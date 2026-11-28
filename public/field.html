@@ -508,9 +508,12 @@
   .evgal-item { position: relative; }
   .pm-item[draggable="true"] { cursor: grab; } .pm-item.drag { opacity: .45; } .pm-item.over { outline: 2px solid #B3A6FF; }
   .pm-item .cr { font-size: 13px; color: var(--dim, #9aa); margin: 0; overflow-wrap: anywhere; }
+  /* W-355 look: an empty credit reads grey, not as an error */
+  .cr.none, .nocredit { color: var(--dim); } .nocredit { align-self: center; font-size: 13px; }
   .pm-item .acts { display: flex; gap: 6px; flex-wrap: wrap; }
   .pm-item .acts button { font-size: 13px; padding: 6px 10px; min-height: 34px; }
   .pm-video { display: grid; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
+  .pm-rm { color: var(--danger); font-size: 13px; justify-self: start; padding: 4px 0; }
   .pm-video video { width: 100%; max-height: 320px; border-radius: 10px; background: #000; }
   .evgal-item .evgal-rm { position: absolute; top: 12px; right: 12px; z-index: 1; min-height: 0; padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(17,19,18,.85); color: var(--danger); font-size: 12.5px; font-weight: 700; width: auto; }
   .evgal .addphoto { width: auto; height: auto; min-height: 120px; }
@@ -835,7 +838,7 @@
         <p class="note" id="cover-info" style="margin:6px 0 0"></p>
         <div class="row">
           <button class="ghost" id="cover-replace">Replace this image</button>
-          <button class="ghost" id="cover-credit">Edit credit</button>
+          <button class="ghost" id="cover-credit">Edit credit</button><span class="nocredit" id="cover-nocredit" hidden>No credit</span>
           <button class="danger" id="cover-reject">Not this place</button>
           <button class="ghost" id="dupe-report">Same as another place</button>
         </div>
@@ -876,7 +879,7 @@
            can see. -->
       <input id="stock-link" type="text" inputmode="url" autocomplete="off"
              autocapitalize="off" style="margin-top:8px"
-             placeholder="Or paste a Pexels, Unsplash or Wikimedia Commons link">
+             placeholder="Or paste a photo link">
       <p class="note" id="stock-note" style="margin:6px 0 0" hidden></p>
       <!-- W-355: the first photo becomes the cover, so it says whose it is. -->
       <p class="note" id="newcover-credit" style="margin:6px 0 0" hidden><span></span> <button class="linkish" id="newcover-credit-btn" type="button">Change</button></p>
@@ -937,7 +940,7 @@
       <label for="f-address">Address</label>
       <input id="f-address" type="text" autocomplete="off">
       <label>Opening hours</label>
-      <p class="note" style="margin:0 0 8px">Set each day you know. A day you leave is 'not listed', never closed.</p>
+      <p class="note" id="hours-help" style="margin:0 0 8px">Set each day you know. A day you leave is 'not listed', never closed.</p>
       <div class="row" style="gap:8px;margin-bottom:10px">
         <button class="ghost" id="hours-24" style="flex:1;padding:9px 12px;font-size:13px">Open 24 hours</button>
         <button class="ghost" id="hours-clear" style="flex:1;padding:9px 12px;font-size:13px">Clear all</button>
@@ -1467,7 +1470,7 @@
   <div>
     <h1 style="margin-top:0">Suna Panel</h1>
     <button class="opt" id="menu-finish">Finish these<small>Places missing a photo, hours or a description</small></button>
-    <button class="opt" id="menu-credits" hidden>Needs a credit <span class="badge" id="credits-count" hidden></span><small>Covers credited to an admin, not the photographer</small></button>
+    <button class="opt" id="menu-credits" hidden>Needs a credit <span class="badge" id="credits-count" hidden></span><small>Covers, photos and videos with no credit</small></button>
     <button class="opt" id="menu-queue">Queue<small id="menu-queue-sub">Nothing waiting</small></button>
     <button class="opt" id="menu-country" hidden>Country<small>Hero image, subtitle, foods and apps</small></button>
     <button class="opt" id="menu-events" hidden>Event photos<small>Upcoming events, missing photos first</small></button>
@@ -1566,7 +1569,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v79';
+const BUILD = 'field-v80';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -2137,7 +2140,11 @@ function renderHours() {
 
   // W-355: a place with no hours says so. The grid's 09:00 to 18:00 pickers read as real hours (Masjid Negara has
   // none stored), so they only appear once he asks to add hours; still nothing is written until he changes one.
-  if (!Object.keys(cap.hours || {}).length && !cap.addingHours) {
+  // W-355 look (2): with no hours set, no 'Clear all' and no 'Set each day' line (Open 24 hours stays).
+  const noHours = !Object.keys(cap.hours || {}).length && !cap.addingHours;
+  if ($('hours-clear')) $('hours-clear').hidden = noHours;
+  if ($('hours-help')) $('hours-help').hidden = noHours;
+  if (noHours) {
     const none = document.createElement('div');
     none.className = 'hnone';
     none.innerHTML = cap.noSetHours ? '<p class="note" style="margin:0 0 8px">No set hours: open access (a bridge, a street, a park). Saved as checked.</p>'
@@ -3627,7 +3634,7 @@ async function addCommonsPhoto(file) {
       stock: { provider: prov.source, ref: prov.ref, photographer: prov.photographer } });
     markTouched('cover');
     renderThumbs(); renderSaveState();
-    stockNote('Added: ' + prov.photographer + ', ' + String(prov.ref).split(' · ').pop() + '.');
+    stockNote(provText(prov) ? 'Added: ' + provText(prov) + '.' : 'Added, with no credit.');
     return true;
   } catch { stockNote('That image could not be fetched from Commons.', true); return false; }
 }
@@ -4124,7 +4131,7 @@ function renderNewCoverCredit() {
   if (!first || cap.hadCover) { el.hidden = true; return; }
   const st = first.stock;
   el.querySelector('span').textContent = 'Cover credit: ' + (st
-    ? (st.photographer || 'no name') + (String(st.ref || '').includes(' · ') ? ', ' + String(st.ref).split(' · ').pop() : (st.provider ? ', ' + capitalise(st.provider) : ''))
+    ? (provText(st) || (st.provider && st.provider !== 'other' && st.provider !== 'commons' ? capitalise(st.provider) : 'no credit'))
     : 'Mine (' + (profile.username || 'you') + ')');
   el.hidden = false;
 }
@@ -6088,7 +6095,7 @@ function switchTab(which) {
    rule lives in one place) and its count is the menu badge's. A count turns purple when > 0. */
 const HOME_GROUPS = [
   ['Waiting on you', [['wait', 'Waiting on you', 'Only what needs your call']]],   // W-315: first
-  ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers credited to an admin, not the photographer'], ['review', 'Review places', 'Keep details current, the most used first'],
+  ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
               ['addplace', 'Add from Google Maps link', 'A tipped place, straight from Google Maps'], ['queue', 'Upload queue', 'Places still uploading from this phone']]],
   ['Events and organisers', [['events', 'Event photos', 'Upcoming events without our photo'], ['claims', 'Claims', 'Organisers waiting for an answer'], ['orgs', 'Organisers and partners', 'Every organiser, their plan and live events'], ['feedback', 'Feedback', 'What people sent from the app'],
                              ['creators', 'Creators', 'The purple Creator tag']]],
@@ -6325,7 +6332,7 @@ function renderPlaceMedia() {
     const card = document.createElement('div'); card.className = 'evgal-item pm-item'; card.draggable = true; card.dataset.i = String(i);
     const im = document.createElement('img'); im.src = sizedURL(g.url, 360); im.alt = ''; im.loading = 'lazy';
     im.onerror = () => { if (im.src !== g.url) im.src = g.url; };
-    const cr = document.createElement('p'); cr.className = 'cr'; cr.textContent = pmCredit(g) || 'No credit yet';
+    const cr = document.createElement('p'); cr.className = 'cr' + (pmCredit(g) ? '' : ' none'); cr.textContent = pmCredit(g) || 'No credit';
     const acts = document.createElement('div'); acts.className = 'acts';
     const mk = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls || 'ghost'; b.textContent = label; b.onclick = fn; acts.appendChild(b); return b; };
     const move = (d) => { const j = i + d; if (j < 0 || j >= gal.length) return; const next = gal.slice(); [next[i], next[j]] = [next[j], next[i]]; pmSave(pmGalleryPatch(next), 'Order saved.'); };
@@ -6335,7 +6342,7 @@ function renderPlaceMedia() {
       const prov = await askCredit({ what: 'This photo’s credit on the place page.', needLicence: true,
         start: { source: 'other', ref: (g.licence ? ' · ' + g.licence : ''), photographer: String(g.credit || '').replace(/^photo(\s*:|\s+by\b)\s*/i, '') } });
       if (!prov) return;
-      const next = gal.map((x, n) => n === i ? Object.assign({}, x, { credit: prov.photographer, licence: String(prov.ref).split(' · ').pop() }) : x);
+      const next = gal.map((x, n) => n === i ? Object.assign({}, x, { credit: prov.photographer || null, licence: refLicence(prov.ref) }) : x);
       pmSave(pmGalleryPatch(next), 'Credit saved.');
     });
     mk('Remove', () => pmSave(pmGalleryPatch(gal.filter((_, n) => n !== i)), 'Removed from the place page.'), 'danger');
@@ -6360,8 +6367,8 @@ function renderPlaceMedia() {
   if (v && v.url) {
     const w = document.createElement('div'); w.className = 'pm-video';
     const el = document.createElement('video'); el.src = v.url; if (v.poster_url) el.poster = v.poster_url; el.controls = true; el.muted = true; el.playsInline = true; el.preload = 'none';
-    const cr = document.createElement('p'); cr.className = 'cr'; cr.textContent = (pmCredit(v) || 'No credit yet') + (v.seconds ? ', ' + v.seconds + ' s' : '') + (v.poster_url ? '' : '. No poster: the place page won’t show it.');
-    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'danger'; rm.textContent = 'Remove the video';
+    const cr = document.createElement('p'); cr.className = 'cr'; cr.className = 'cr' + (pmCredit(v) ? '' : ' none'); cr.textContent = (pmCredit(v) || 'No credit') + (v.seconds ? ', ' + v.seconds + ' s' : '') + (v.poster_url ? '' : '. No poster: the place page won’t show it.');
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'linkish pm-rm'; rm.textContent = 'Remove the video';   // W-354 look (4): a text action
     rm.onclick = () => pmSave({ video: null }, 'Video removed from the place page.');
     // W-362 (f): the frame taken from the video stays the poster unless one is uploaded.
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ghost'; pb.id = 'pm-poster'; pb.textContent = 'Replace poster';
@@ -6384,7 +6391,7 @@ async function pmAddPhotoBlob(fileOrBlob, start) {
     const up = await authedWrite(() => db.storage.from('landmark-covers').upload(path, blob, { contentType: 'image/jpeg', upsert: false }));
     if (up.error) { pmNote(uploadMessage(up.error, 'landmark-covers'), true); return; }
     const url = db.storage.from('landmark-covers').getPublicUrl(path).data.publicUrl;
-    const entry = { url, path, credit: prov.photographer, licence: String(prov.ref).split(' · ').pop() };
+    const entry = { url, path, credit: prov.photographer || null, licence: refLicence(prov.ref) };
     await pmSave(pmGalleryPatch((cap.gallery || []).concat([entry])), 'Added to the place page.');
   } catch (e) { pmNote(e.message || 'Couldn’t add that photo.', true); }
 }
@@ -6459,41 +6466,68 @@ $('in-pm-video').onchange = async (e) => {
     const up2 = await authedWrite(() => db.storage.from('landmark-covers').upload(pp, poster, { contentType: 'image/jpeg', upsert: false }));
     if (up2.error) { pmNote(uploadMessage(up2.error, 'landmark-covers'), true); return; }
     const pub = (p) => db.storage.from('landmark-covers').getPublicUrl(p).data.publicUrl;
-    await pmSave({ video: { url: pub(vp), path: vp, poster_url: pub(pp), credit: prov.photographer, licence: String(prov.ref).split(' · ').pop(), seconds } }, 'Video added to the place page.');
+    await pmSave({ video: { url: pub(vp), path: vp, poster_url: pub(pp), credit: prov.photographer || null, licence: refLicence(prov.ref), seconds } }, 'Video added to the place page.');
   } catch (err) { pmNote(err.message || 'Couldn’t add that video.', true); }
 };
 
 /* ── W-355: Needs a credit ─────────────────────────────────────────────────────────────────── */
 // An uploaded cover was always credited to the operator, so Wikimedia photos read 'admin'. These are the covers
 // whose credit is an admin's username on a 'user' cover; each opens the place with the credit sheet.
-/** The badge only (no list): a head count. Hidden at 0. */
-async function countCredits() {
+/** W-355 look (1): every place with a picture that has no credit: a cover credited to an admin (the old W-355
+ *  case), a cover saved with no credit, a gallery photo or the video with none. One row per place. */
+async function creditRows() {
   const names = [...new Set(['admin', profile && profile.username].filter(Boolean))];
-  const { count } = await db.from('landmarks').select('id', { count: 'exact', head: true })
-    .eq('cover_source', 'user').in('photographer_name', names).not('cover_image_url', 'is', null);
-  const c = $('credits-count'); if (c) { c.textContent = String(count || 0); c.hidden = !count; }
+  const sel = 'id,name,photographer_name,cover_source,cover_image_url,gallery,video';
+  const [a, b, c, d] = await Promise.all([
+    db.from('landmarks').select(sel).eq('cover_source', 'user').in('photographer_name', names).not('cover_image_url', 'is', null).limit(500),
+    db.from('landmarks').select(sel).in('cover_source', ['other', 'commons', 'user']).or('photographer_name.is.null,photographer_name.eq.').not('cover_image_url', 'is', null).limit(500),
+    db.from('landmarks').select(sel).filter('gallery', 'cs', '[{"credit":null}]').limit(500),
+    db.from('landmarks').select(sel).not('video', 'is', null).is('video->>credit', null).limit(500),
+  ]);
+  const err = [a, b, c, d].find((r) => r.error);
+  if (err) throw new Error(err.error.message);
+  return creditList([].concat(a.data || [], b.data || [], c.data || [], d.data || []), names);
+}
+/** Pure: the rows, one per place, saying what needs a credit. */
+function creditList(rows, adminNames) {
+  const by = new Map();
+  for (const r of rows || []) {
+    if (by.has(r.id)) continue;
+    const what = [];
+    const pn = String(r.photographer_name || '').trim();
+    if (r.cover_image_url && r.cover_source !== 'google_places' && r.cover_source) {
+      if (!pn) what.push('Cover, no credit');
+      else if (r.cover_source === 'user' && (adminNames || []).includes(pn)) what.push('Cover credited to ' + pn);
+    }
+    const gal = Array.isArray(r.gallery) ? r.gallery.filter((g) => g && !String(g.credit || '').trim()).length : 0;
+    if (gal) what.push(gal === 1 ? '1 photo, no credit' : gal + ' photos, no credit');
+    if (r.video && r.video.url && !String(r.video.credit || '').trim()) what.push('Video, no credit');
+    if (what.length) by.set(r.id, { id: r.id, name: r.name, what, cover: what.some((w) => w.startsWith('Cover')) });
+  }
+  return [...by.values()].sort((x, y) => String(x.name || '').localeCompare(String(y.name || '')));
+}
+/** The badge only. Hidden at 0. */
+async function countCredits() {
+  let n = 0; try { n = (await creditRows()).length; } catch (e) { return; }
+  const c = $('credits-count'); if (c) { c.textContent = String(n); c.hidden = !n; }
 }
 async function loadCredits() {
   const list = $('credits-list');
   list.innerHTML = '<p class="sub">Loading…</p>';
-  const names = [...new Set(['admin', profile && profile.username].filter(Boolean))];
-  const { data, error } = await db.from('landmarks')
-    .select('id,name,photographer_name,cover_image_url')
-    .eq('cover_source', 'user').in('photographer_name', names).not('cover_image_url', 'is', null)
-    .order('name').limit(500);
-  if (error) { list.innerHTML = '<p class="sub">Couldn’t load the list: ' + escapeHtml(error.message) + '</p>'; return; }
-  const rows = data || [];
+  let rows;
+  try { rows = await creditRows(); } catch (e) { list.innerHTML = '<p class="sub">Couldn’t load the list: ' + escapeHtml(e.message) + '</p>'; return; }
   const c = $('credits-count'); if (c) { c.textContent = String(rows.length); c.hidden = !rows.length; }
-  if (!rows.length) { list.innerHTML = '<p class="sub">Every cover has its photographer’s credit.</p>'; return; }
+  if (!rows.length) { list.innerHTML = '<p class="sub">Every cover, photo and video has its credit.</p>'; return; }
   list.innerHTML = '';
   for (const r of rows) {
     const d = document.createElement('div');
     d.className = 'item';
-    d.innerHTML = '<h3>' + escapeHtml(r.name || 'Unnamed') + '</h3><p>Credited to ' + escapeHtml(r.photographer_name) + '</p>';
+    d.innerHTML = '<h3>' + escapeHtml(r.name || 'Unnamed') + '</h3><p>' + escapeHtml(r.what.join(', ')) + '</p>';
     d.onclick = async () => {
       await openExisting(r.id);
       switchTab('capture');
-      $('cover-credit').click();
+      if (r.cover) $('cover-credit').click();
+      else { const m = $('pm-gal'); if (m) m.scrollIntoView({ block: 'center' }); }
     };
     list.appendChild(d);
   }
@@ -7224,12 +7258,15 @@ function renderCoverInfo() {
   $('cover-reject').hidden = !cap.coverURL;
 
   if (!cap.coverURL) {
+    if ($('cover-nocredit')) $('cover-nocredit').hidden = true;
     img.hidden = true;
     img.removeAttribute('src');
     line.textContent = 'No cover yet — the first photo you add becomes one.';
     return;
   }
   img.hidden = false;
+  // W-355 look (1): 'No credit' in grey beside Edit credit when the cover has none (not for Google's own photos).
+  if ($('cover-nocredit')) $('cover-nocredit').hidden = !!cap.photographer || cap.coverSource === 'google_places';
   img.src = sizedURL(cap.coverURL, 360);
   img.onerror = () => { if (img.src !== cap.coverURL) img.src = cap.coverURL; };
 
@@ -7714,22 +7751,27 @@ function crMine(on) {
   $('cr-mine-note').hidden = !on;
   crValidate();
 }
+// W-355/W-354 look check (Brian 29 Nov 02:14 'the credit and licence shouldn't be mandatory'): either or both may be
+// empty; an empty credit shows no line on the place page and the photo is listed in Needs a credit.
 function crValidate() {
-  const mine = $('cr-mine').getAttribute('aria-pressed') === 'true';
-  const ok = mine || ($('cr-author').value.trim() && crLicence());
-  $('cr-save').disabled = !ok;
-  return ok;
+  $('cr-save').disabled = false;
+  return true;
 }
 function crNote(id, msg, bad) { const el = $(id); el.textContent = msg || ''; el.hidden = !msg; el.className = 'note' + (bad ? ' err' : ''); }
 
 /** The provenance the sheet says, in the three columns' shape (plus the Commons image when one was pasted). */
+/** The licence part of a '<link or commons:File> · <licence>' ref ('' when there's none). Pure. */
+function refLicence(ref) { const r = String(ref || ''); return r.includes(' · ') ? r.split(' · ').pop().trim() : ''; }
+/** 'Jane Tan, CC BY 2.0', 'Jane Tan', 'CC BY 2.0' or '' from a provenance. Pure. */
+function provText(p) { return [p && p.photographer, p && refLicence(p.ref)].filter(Boolean).join(', '); }
 function crProvenance() {
   if ($('cr-mine').getAttribute('aria-pressed') === 'true') return ownProvenance();
   const author = $('cr-author').value.trim(), licence = crLicence(), link = $('cr-source').value.trim();
-  if (crState && crState.commons && crState.commons.author === author) {
-    return { source: 'commons', ref: 'commons:' + crState.commons.file + ' · ' + licence, photographer: author, image: crState.commons.image };
+  if (crState && crState.commons && (crState.commons.author === author || !author)) {
+    return { source: 'commons', ref: 'commons:' + crState.commons.file + ' · ' + licence, photographer: author || null, image: crState.commons.image };
   }
-  return { source: 'other', ref: (link ? link + ' · ' : '') + licence, photographer: author };
+  // cover_source 'other' needs a ref that isn't null: '' when there's neither a link nor a licence.
+  return { source: 'other', ref: link || licence ? link + ' · ' + licence : '', photographer: author || null };
 }
 
 /** Opens the sheet; resolves with the provenance, or null when cancelled. `start` pre-fills it. */
@@ -7788,7 +7830,7 @@ async function saveCoverCredit(prov) {
   if (res.error || !res.data || !res.data.length) { flagResult(res.error && res.error.code === 'signed_out' ? res.error.message : 'The credit could not be saved. Nothing was changed.'); return false; }
   cap.coverSource = prov.source; cap.coverSourceRef = prov.ref; cap.photographer = prov.photographer;
   renderCoverInfo();
-  flagResult('Credit saved: ' + prov.photographer + '.');
+  flagResult(provText(prov) ? 'Credit saved: ' + provText(prov) + '.' : 'Saved with no credit. It’s listed in Needs a credit.');
   return true;
 }
 $('cover-credit').onclick = async () => {

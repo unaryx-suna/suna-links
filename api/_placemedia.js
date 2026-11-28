@@ -20,8 +20,7 @@ export function mediaOf(row) {
   const photos = raw
     .filter((g) => g && https(g.url))
     .map((g) => ({ url: g.url.trim(), credit: bare(g.credit), licence: String(g.licence || '').trim() }))
-    // A photo without a credit isn't shown (the app's rule, I-790); CC ones carry author + licence.
-    .filter((g) => g.credit)
+    // W-355 look (Brian 29 Nov 02:14): credit and licence are optional; a photo without one shows with no credit line.
     .slice(0, MAX_PHOTOS);
   const v = row && row.video && typeof row.video === 'object' ? row.video : null;
   const video = v && https(v.url) && https(v.poster_url)
@@ -141,7 +140,7 @@ mc.textContent='';show(0)})();`;
 export function mediaLD(node, { cover, photos, video, name }) {
   const imgs = [];
   if (cover && node.image) imgs.push(node.image);
-  for (const p of photos) imgs.push({ '@type': 'ImageObject', url: p.url, creditText: p.credit, ...(p.licence ? { license: p.licence } : {}) });
+  for (const p of photos) imgs.push({ '@type': 'ImageObject', url: p.url, ...(p.credit ? { creditText: p.credit } : {}), ...(p.licence ? { license: p.licence } : {}) });   // W-355 look: no empty creditText
   if (imgs.length > 1) node.image = imgs;
   else if (imgs.length === 1) node.image = imgs[0];
   if (video) {

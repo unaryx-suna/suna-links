@@ -38,9 +38,8 @@ const FULL = { gallery: [
   { url: G1, path: 'landmark-gallery/a.jpg', credit: 'Photo: Islamic Arts Museum Malaysia', licence: '' },   // I-790 stores 'Photo: …'
   { url: G2, credit: 'Jane Tan', licence: 'CC BY-SA 4.0' },
   { url: 'https://lh3.googleusercontent.com/p/AF1Qip-x=s1600', credit: 'Google', licence: '' },   // never a Google photo
-  { url: 'https://example.com/no-credit.jpg', credit: '', licence: '' },                            // never without a credit
 ], video: { url: 'https://voogrbonwmvfwtgzzrxc.supabase.co/storage/v1/object/public/landmark-video/v.mp4', poster_url: 'https://voogrbonwmvfwtgzzrxc.supabase.co/storage/v1/object/public/landmark-video/v.jpg', credit: 'Ops', seconds: 18 } };
-await t("with a gallery and a video: cover, 2 photos, the video; the counter alone ('1 / 4'), credits without 'Photo:' or a middot; Google and uncredited photos left out", async () => {
+await t("with a gallery and a video: cover, 2 photos, the video; the counter alone ('1 / 4'), credits without 'Photo:' or a middot; Google photos left out", async () => {
   media = FULL;
   const h = await render();
   assert.match(h, /<div class="hero has-slides"><div class="slides" data-slides/);
@@ -51,7 +50,15 @@ await t("with a gallery and a video: cover, 2 photos, the video; the counter alo
   assert.match(h, /data-credit="Video: Ops"/);
   assert.doesNotMatch(h, /Photo: Photo|data-credit="Photo:|· CC/);
   assert.doesNotMatch(h.replace(/https:\/\/fonts\.(googleapis|gstatic)\.com[^"]*/g, ''), /googleusercontent/);
-  assert.doesNotMatch(h, /no-credit\.jpg/);
+});
+// W-355 look (Brian 29 Nov 02:14): credit and licence optional, so an uncredited photo shows, with no credit line.
+await t('an uncredited photo shows, with an empty credit (no "Photo:", no "Unknown")', async () => {
+  media = { ...FULL, gallery: FULL.gallery.concat([{ url: 'https://example.com/no-credit.jpg', credit: '', licence: '' }]) };
+  const h = await render();
+  assert.equal((h.match(/<figure class="sl/g) || []).length, 5);
+  assert.match(h, /<figure class="sl" data-credit=""><img src="https:\/\/example\.com\/no-credit\.jpg/);
+  assert.doesNotMatch(h, /Unknown|data-credit="Photo:/);
+  media = FULL;
 });
 await t('more than one: story bars (4), arrows, and a thumbnail row under the hero with the video thumb marked', async () => {
   const h = await render();

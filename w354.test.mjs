@@ -21,7 +21,7 @@ await t('the place media block: up to 8 photos, order by drag or ‹ ›, one .m
 await t('every photo and the video ask for a credit AND a licence (no "Mine": the operator is never the credit)', () => {
   assert.match(H, /\$\('cr-mine'\)\.hidden = needLicence;/);
   assert.equal((H.match(/needLicence: true/g) || []).length >= 3, true);
-  assert.match(H, /const entry = \{ url, path, credit: prov\.photographer, licence: String\(prov\.ref\)\.split\(' · '\)\.pop\(\) \};/);
+  assert.match(H, /const entry = \{ url, path, credit: prov\.photographer \|\| null, licence: refLicence\(prov\.ref\) \};/);   // W-355 look: both optional
 });
 await t('photos: the same resize as the event gallery into landmark-covers/<id>/gallery-*.jpg; a Commons link works too', () => {
   assert.match(H, /const \{ blob \} = await evResize\(file\);\s*const path = cap\.id \+ '\/gallery-' \+ stamp\(\) \+ '\.jpg';/);
@@ -30,7 +30,7 @@ await t('photos: the same resize as the event gallery into landmark-covers/<id>/
 await t("a video: .mp4 only ('Needs an .mp4. Convert it first.'), a poster frame from the file, both stored, the seconds kept", () => {
   assert.match(H, /if \(!\(f\.type === 'video\/mp4' \|\| \/\\\.mp4\$\/i\.test\(f\.name\)\)\) \{ pmNote\('Needs an \.mp4\. Convert it first\.', true\); return; \}/);
   assert.match(H, /function pmPosterFrom\(file\)/);
-  assert.match(H, /video: \{ url: pub\(vp\), path: vp, poster_url: pub\(pp\), credit: prov\.photographer, licence: String\(prov\.ref\)\.split\(' · '\)\.pop\(\), seconds \}/);
+  assert.match(H, /video: \{ url: pub\(vp\), path: vp, poster_url: pub\(pp\), credit: prov\.photographer \|\| null, licence: refLicence\(prov\.ref\), seconds \}/);
 });
 await t('add a place: the same name in the city, hidden rows shown "Hidden on purpose" with no Save past them', () => {
   assert.match(H, /db\.rpc\('panel_place_matches', \{ p_name: cap\.name\.trim\(\), p_city: cap\.cityId \|\| null, p_lat: cap\.lat, p_lng: cap\.lon \}\)/);

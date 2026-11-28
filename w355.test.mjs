@@ -47,9 +47,10 @@ await t("the credit sheet: Mine / Someone else's, author + licence required (Sav
   assert.match(H, /<button class="chip" id="cr-mine" aria-pressed="true">Mine<\/button>/);
   for (const l of ['CC BY 4.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0', 'CC BY 2.0']) assert.ok(H.includes(`<option>${l}</option>`), l);
   assert.match(H, /<option value="CC0">CC0<\/option><option>Public domain<\/option><option value="other">Other<\/option>/);   // W-362 (h): Public domain on its own
-  assert.match(H, /const ok = mine \|\| \(\$\('cr-author'\)\.value\.trim\(\) && crLicence\(\)\);\s*\$\('cr-save'\)\.disabled = !ok;/);
+  // W-355 look (Brian 29 Nov 02:14): credit and licence optional, so Save is never off.
+  assert.match(H, /function crValidate\(\) \{\s*\$\('cr-save'\)\.disabled = false;\s*return true;\s*\}/);
   assert.match(H, /source: 'commons', ref: 'commons:' \+ crState\.commons\.file \+ ' · ' \+ licence, photographer: author/);
-  assert.match(H, /source: 'other', ref: \(link \? link \+ ' · ' : ''\) \+ licence, photographer: author/);
+  assert.match(H, /source: 'other', ref: link \|\| licence \? link \+ ' · ' \+ licence : '', photographer: author \|\| null/);
 });
 await t('every cover path asks: the Replace sheet (file and Commons link), a new place\'s first photo, and Edit credit on an existing cover (only the three credit columns)', () => {
   assert.match(H, /replaceTarget\.kind === 'cover'\s*\? await askCredit\(/);
@@ -59,11 +60,11 @@ await t('every cover path asks: the Replace sheet (file and Commons link), a new
 });
 await t("'Needs a credit': user covers credited to an admin username, opening the credit sheet; its badge hides at 0", () => {
   assert.match(H, /\.eq\('cover_source', 'user'\)\.in\('photographer_name', names\)\.not\('cover_image_url', 'is', null\)/);
-  assert.match(H, /await openExisting\(r\.id\);\s*switchTab\('capture'\);\s*\$\('cover-credit'\)\.click\(\);/);
-  assert.match(H, /c\.hidden = !count;/);
+  assert.match(H, /await openExisting\(r\.id\);\s*switchTab\('capture'\);\s*if \(r\.cover\) \$\('cover-credit'\)\.click\(\);/);
+  assert.match(H, /c\.hidden = !n;/);
 });
 await t("a place with no hours says 'Hours not listed' and 'Add hours'; the 9 to 6 pickers only after he asks", () => {
-  assert.match(H, /if \(!Object\.keys\(cap\.hours \|\| \{\}\)\.length && !cap\.addingHours\) \{/);
+  assert.match(H, /const noHours = !Object\.keys\(cap\.hours \|\| \{\}\)\.length && !cap\.addingHours;[\s\S]{0,200}if \(noHours\) \{/);
   assert.match(H, /Hours not listed\./);
   assert.match(H, /add\.textContent = 'Add hours';/);
 });
