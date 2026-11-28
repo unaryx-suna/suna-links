@@ -1563,7 +1563,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v73';
+const BUILD = 'field-v74';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -4032,9 +4032,10 @@ async function deleteStored(entry) {
       // leaving an orphaned object behind a deleted row.
       if (error) throw new Error('storage: ' + error.message);
     }
-    const { error: rErr } = await authedWrite(() =>
-      db.from('landmark_media').delete().eq('id', entry.id));
+    const { data: rRows, error: rErr } = await authedWrite(() =>
+      db.from('landmark_media').delete().eq('id', entry.id).select('id'));
     if (rErr) throw new Error('landmark_media: ' + rErr.message);
+    if (!rRows || !rRows.length) throw new Error('landmark_media: not removed (not yours to remove)');   // W-357: 0 rows is a refusal
     cap.stored = cap.stored.filter((e) => e.id !== entry.id);
     renderThumbs();
   } catch (e) {
@@ -5509,8 +5510,9 @@ async function uploadOne(item) {
           .select('featured_landmark_ids').eq('code', code).maybeSingle();
         const ids = (data && data.featured_landmark_ids) || [];
         if (!ids.includes(row.id)) {
-          await db.from('countries')
-            .update({ featured_landmark_ids: [...ids, row.id] }).eq('code', code);
+          const { data: fRows } = await db.from('countries')
+            .update({ featured_landmark_ids: [...ids, row.id] }).eq('code', code).select('code');
+          if (!fRows || !fRows.length) throw new Error('countries: featured not saved (0 rows)');   // W-357
         }
       }
     } catch (e) {
@@ -5630,6 +5632,7 @@ async function uploadPhotosToExistingPlace(item, row, photos, uid) {
         photographer_name: row.photographer_name || null }
     : { cover_image_url: coverURL, cover_source: 'user' };
   if (!stockCover && profile.username) patch.photographer_name = profile.username;
+  // W-357 note: 0 rows here is expected when another device set a cover first (the guard), so it is not an error.
   const { error: upErr } = await db.from('landmarks')
     .update(patch).eq('id', row.id).is('cover_image_url', null);
   if (upErr) throw new Error('landmarks, update cover, ' + upErr.message);
@@ -5757,9 +5760,10 @@ async function uploadCountryWork(item) {
     const url = db.storage.from('country-media').getPublicUrl(path).data.publicUrl;
     // Cache-bust, because the path never changes: without it the app keeps
     // showing the previous hero from its image cache.
-    const { error: uErr } = await db.from('countries')
-      .update({ hero_image_url: url + '?v=' + Date.now() }).eq('code', code);
+    const { data: hRows, error: uErr } = await db.from('countries')
+      .update({ hero_image_url: url + '?v=' + Date.now() }).eq('code', code).select('code');
     if (uErr) throw new Error('countries: ' + uErr.message);
+    if (!hRows || !hRows.length) throw new Error('countries: hero not saved (0 rows)');   // W-357
     return;
   }
 
@@ -5787,9 +5791,10 @@ async function uploadCountryWork(item) {
   }
 
   if (item.kind === 'country_subtitle') {
-    const { error } = await db.from('countries')
-      .update({ description: c.description }).eq('code', code);
+    const { data: dRows, error } = await db.from('countries')
+      .update({ description: c.description }).eq('code', code).select('code');
     if (error) throw new Error('countries: ' + error.message);
+    if (!dRows || !dRows.length) throw new Error('countries: subtitle not saved (0 rows)');   // W-357
     return;
   }
 
@@ -7189,11 +7194,11 @@ async function rejectCover() {
   });
   if (!res.ok) { flagResult(res.msg, true); return; }
 
-  const { error } = await authedWrite(() => db.from('landmarks')
+  const { data: nRows, error } = await authedWrite(() => db.from('landmarks')
     .update({ cover_image_url: null, cover_source: null,
               cover_source_ref: null, photographer_name: null })
-    .eq('id', cap.id));
-  if (error) {
+    .eq('id', cap.id).select('id'));
+  if (error || !nRows || !nRows.length) {   // W-357: 0 rows is a refusal too
     flagResult('Reported, but the cover is still showing — this row is not yours to edit. Brian can clear it.', true);
     return;
   }
@@ -7394,9 +7399,9 @@ async function replaceMedia(entry, bytes) {
   const patch = { media_url: url, media_type: bytes.isVideo ? 'video' : 'image' };
   if (bytes.width) { patch.width = bytes.width; patch.height = bytes.height; }
   const res = await authedWrite(() =>
-    db.from('landmark_media').update(patch).eq('id', entry.id));
-  if (res.error) {
-    return { ok: false, msg: res.error.code === 'signed_out' ? res.error.message
+    db.from('landmark_media').update(patch).eq('id', entry.id).select('id'));
+  if (res.error || !res.data || !res.data.length) {   // W-357
+    return { ok: false, msg: res.error && res.error.code === 'signed_out' ? res.error.message
       : 'The file uploaded but the row still points at the old one. Nothing was lost.' };
   }
   entry.media_url = url;
@@ -7846,27 +7851,44 @@ async function loadPlaceHints() {
   placeHints = [];
   if (!cap.id || !navigator.onLine) return;
   const { data } = await db.from('place_hints')
-    .select('id,kind,body').eq('landmark_id', cap.id).order('kind');
+    .select('id,kind,body,status').eq('landmark_id', cap.id).order('kind');
   placeHints = data || [];
-  placeHints.forEach((h) => {
+  // W-357 (Thalia via Brian, 28 Nov: "deleting a tip says it worked and the tip comes back"): delete only ever
+  // matched the author's own tips (place_hints_delete_own), so anyone else's matched 0 rows, no error, and it came
+  // back. Remove now HIDES it (status 'hidden', place_hints_update_admin), can be undone, and says so when it can't.
+  const shown = placeHints.filter((h) => h.status !== 'hidden');
+  const removed = placeHints.filter((h) => h.status === 'hidden');
+  const setStatus = async (h, status, okMsg) => {
+    const { data: rows, error } = await authedWrite(() =>
+      db.from('place_hints').update({ status }).eq('id', h.id).select('id,status'));
+    if (error) { hintError(error.message); return; }
+    if (!rows || !rows.length || rows[0].status !== status) { hintError('Only its author can change this tip for now. Nothing was changed.'); return; }
+    hintNote(okMsg);
+    await loadPlaceHints();
+  };
+  const card = (h, action) => {
     const label = (HINT_KINDS.find((k) => k.kind === h.kind) || {}).label || h.kind;
     const d = document.createElement('div');
     d.className = 'item';
-    const t = document.createElement('h3'); t.textContent = label;
+    const t = document.createElement('h3'); t.textContent = label + (h.status === 'draft' ? ' (draft)' : '');
     const p = document.createElement('p'); p.textContent = h.body;
     const x = document.createElement('button');
-    x.className = 'linkish'; x.textContent = 'Delete';
-    x.style.fontSize = '12px';
-    x.onclick = async () => {
-      // `place_hints_delete_own` allows this for the author.
-      const { error } = await authedWrite(() =>
-        db.from('place_hints').delete().eq('id', h.id));
-      if (error) { hintError(error.message); return; }
-      await loadPlaceHints();
-    };
-    d.appendChild(t); d.appendChild(p); d.appendChild(x);
-    list.appendChild(d);
-  });
+    x.className = 'linkish'; x.style.fontSize = '12px';
+    x.textContent = action === 'remove' ? 'Remove' : 'Restore';
+    x.onclick = () => action === 'remove'
+      ? setStatus(h, 'hidden', 'Removed. It no longer shows in the apps or on the place page.')
+      : setStatus(h, 'published', 'Restored. It shows again.');
+    d.append(t, p, x);
+    return d;
+  };
+  shown.forEach((h) => list.appendChild(card(h, 'remove')));
+  if (removed.length) {
+    const fold = document.createElement('details');
+    const sum = document.createElement('summary'); sum.textContent = 'Removed (' + removed.length + ')';
+    fold.appendChild(sum);
+    removed.forEach((h) => fold.appendChild(card(h, 'restore')));
+    list.appendChild(fold);
+  }
 }
 
 function hintError(msg) { $('hint-error').textContent = msg; $('hint-error').hidden = false; }
@@ -8038,9 +8060,10 @@ $('c-subtitle').addEventListener('blur', async () => {
   if (!country) return;
   const description = $('c-subtitle').value.trim() || null;
   try {
-    const { error } = await db.from('countries')
-      .update({ description }).eq('code', country.code);
+    const { data: sRows, error } = await db.from('countries')
+      .update({ description }).eq('code', country.code).select('code');
     if (error) throw new Error(error.message);
+    if (!sRows || !sRows.length) throw new Error('not saved (0 rows)');   // W-357
     countryNote('Subtitle saved.');
   } catch (err) {
     await queueCountryWork({ kind: 'country_subtitle', code: country.code, description },
