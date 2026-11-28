@@ -1563,7 +1563,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v75';
+const BUILD = 'field-v76';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -2460,16 +2460,36 @@ function farLine(far) {
 }
 // W-91 logic end
 
+/* ── W-358 (Brian 28 Nov: "Chotto Matte Bondi and Volta ended up under Surry Hills") ──────────────
+ * `cities` holds main cities and their suburbs (cities.parent_city_id, I-797). A place is filed under its OWN suburb
+ * only when that suburb's centre is within 2 km of the pin; otherwise under the main city the nearest suburb belongs
+ * to (or the nearest main city). Never another suburb. The server's hand-add (I-797) uses the same rule. */
+const SUBURB_KM = 2;
+// W-358 logic begin: pure, tested in w358.test.mjs.
+function cityFor(lat, lon, list) {
+  const withKm = (list || []).map((c) => ({ ...c, km: haversineKm(lat, lon, c.latitude, c.longitude) })).sort((a, b) => a.km - b.km);
+  const nearest = withKm[0];
+  if (!nearest) return null;
+  if (!nearest.parent_city_id) return { city: nearest, ruleKm: nearest.km };
+  if (nearest.km <= SUBURB_KM) return { city: nearest, ruleKm: nearest.km };
+  const parent = withKm.find((c) => c.id === nearest.parent_city_id);
+  return parent ? { city: parent, ruleKm: nearest.km } : { city: withKm.find((c) => !c.parent_city_id) || nearest, ruleKm: nearest.km };
+}
+// W-358 logic end
+
 function pickNearestCity() {
   if (cap.lat == null || !cities.length) {
     cap.cityId = null; cap.cityName = null; cap.cityDistanceKm = null; cap.farCity = null;
     return;
   }
-  const best = nearestCities(cap.lat, cap.lon, 1)[0];
+  // W-358: the suburb rule picks the city; the 25 / 100 km rules still read the nearest row's distance (a Bondi pin
+  // is near Sydney's suburbs, so it is 'near' even when the CBD centre is 7 km away).
+  const chosen = cityFor(cap.lat, cap.lon, cities);
+  const best = chosen ? { ...chosen.city, km: chosen.ruleKm, realKm: chosen.city.km } : null;
   // W-91: an admin's NEW place follows the 25 km rule; edits keep theirs.
   if (profile && profile.is_admin && !cap.editing && best && best.km <= CITY_MAX_KM) {
     const r = cityRule(best, true);
-    cap.cityId = r.cityId; cap.cityName = r.cityName; cap.cityDistanceKm = r.km; cap.farCity = r.far;
+    cap.cityId = r.cityId; cap.cityName = r.cityName; cap.cityDistanceKm = r.cityId ? best.realKm : r.km; cap.farCity = r.far;
     return;
   }
   cap.farCity = null;
@@ -2482,7 +2502,8 @@ function pickNearestCity() {
     if (navigator.onLine) {
       ensureCitiesFresh().then((changed) => {
         if (!changed || cap.lat == null || cap.cityId) return;
-        const retry = nearestCities(cap.lat, cap.lon, 1)[0];
+        const rc = cityFor(cap.lat, cap.lon, cities);   // W-358
+        const retry = rc ? { ...rc.city, km: rc.ruleKm } : null;
         if (retry && retry.km <= CITY_MAX_KM) {
           // W-91: the same rule as a first look, for an admin's new place.
           const r = cityRule(retry, Boolean(profile && profile.is_admin && !cap.editing));
@@ -2493,7 +2514,7 @@ function pickNearestCity() {
     }
     return;
   }
-  cap.cityId = best.id; cap.cityName = best.name; cap.cityDistanceKm = best.km;
+  cap.cityId = best.id; cap.cityName = best.name; cap.cityDistanceKm = best.realKm;
 }
 
 function renderCity() {
@@ -2559,22 +2580,44 @@ function renderCityOptions(filter) {
       .sort((a, b) => a.km - b.km)
       .slice(0, 20);
   } else {
-    opts = nearestCities(cap.lat, cap.lon, far ? 10 : 5);
+    // W-358: main cities first (nearest first), then 'Suburbs of <city>' for the nearest main city.
+    const all = cities.map((c) => ({ ...c, km: haversineKm(cap.lat, cap.lon, c.latitude, c.longitude) })).sort((a, b) => a.km - b.km);
+    const mains = all.filter((c) => !c.parent_city_id).slice(0, far ? 10 : 5);
+    const home = mains[0];
+    const subs = home ? all.filter((c) => c.parent_city_id === home.id).slice(0, 12) : [];
+    opts = mains.concat(subs.length ? [{ heading: 'Suburbs of ' + home.name }] : [], subs);
   }
   if (!opts.length) {
     box.innerHTML = '<p class="sub">No city matches that.</p>';
     return;
   }
+  const choose = (c) => {
+    cap.cityId = c.id; cap.cityName = c.name; cap.cityDistanceKm = c.km;
+    cap.farCity = null;   // W-91: his pick is the city, and it's sent
+    $('city-sheet').hidden = true; renderCity(); renderSaveState();
+  };
   opts.forEach((c) => {
+    if (c.heading) { const h = document.createElement('p'); h.className = 'sub'; h.style.margin = '12px 0 6px'; h.textContent = c.heading; box.appendChild(h); return; }
     const b = document.createElement('button');
     b.className = 'opt';
     b.innerHTML = escapeHtml(c.name) + '<small>'
       + (c.km < 1000 ? c.km.toFixed(1) + ' km' : Math.round(c.km) + ' km')
       + ', ' + escapeHtml(c.country_code || '') + '</small>';
     b.onclick = () => {
-      cap.cityId = c.id; cap.cityName = c.name; cap.cityDistanceKm = c.km;
-      cap.farCity = null;   // W-91: his pick is the city, and it's sent
-      $('city-sheet').hidden = true; renderCity(); renderSaveState();
+      // W-358: a suburb more than 2 km from the pin is probably the wrong one; ask, offering its city.
+      const parent = c.parent_city_id ? cities.find((x) => x.id === c.parent_city_id) : null;
+      if (parent && c.km > SUBURB_KM) {
+        box.innerHTML = '';
+        const q = document.createElement('p'); q.className = 'sub';
+        q.textContent = (cap.name.trim() || 'This place') + ' is ' + c.km.toFixed(1) + ' km from the centre of ' + c.name + ', so it probably isn’t in ' + c.name + '. File it under ' + parent.name + '?';
+        const yes = document.createElement('button'); yes.className = 'opt'; yes.textContent = 'File under ' + parent.name;
+        yes.onclick = () => choose({ ...parent, km: haversineKm(cap.lat, cap.lon, parent.latitude, parent.longitude) });
+        const keep = document.createElement('button'); keep.className = 'opt'; keep.textContent = 'Keep ' + c.name;
+        keep.onclick = () => choose(c);
+        box.append(q, yes, keep);
+        return;
+      }
+      choose(c);
     };
     box.appendChild(b);
   });
@@ -9417,14 +9460,16 @@ const CITIES_TTL_MS = 24 * 3600e3;
 async function loadCities() {
   const cached = await cacheGet('cities');
   if (cached) cities = cached.value;
-  const stale = !cached || (Date.now() - cached.at) > CITIES_TTL_MS;
+  // W-358: a list cached before cities.parent_city_id existed is stale too (it can't tell a suburb from a city).
+  const stale = !cached || (Date.now() - cached.at) > CITIES_TTL_MS
+    || !(Array.isArray(cached.value) && cached.value.length && 'parent_city_id' in cached.value[0]);
   if (navigator.onLine && stale) await refetchCities();
 }
 
 async function refetchCities() {
   if (!navigator.onLine) return false;
   const { data } = await db.from('cities')
-    .select('id,name,latitude,longitude,country_code').limit(2000);
+    .select('id,name,latitude,longitude,country_code,parent_city_id').limit(2000);   // W-358: suburbs know their city
   if (data && data.length) { cities = data; await cacheSet('cities', cities); return true; }
   return false;
 }
