@@ -1563,7 +1563,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v74';
+const BUILD = 'field-v75';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -4884,9 +4884,17 @@ async function doSave() {
       return;
     }
 
+    const queuedRow = buildRow();
+    // W-359 (Brian 28 Nov 18:3x: "Go live when complete"): an edit that completes a place hidden ONLY because it
+    // was unfinished publishes it. Never one hidden on purpose (a held_reason), merged, closed for good, or decided in
+    // the admin ledger (checked when it uploads).
+    if (cap.editing && isComplete() && cap.wasHidden === true && cap.wasApproval === 'pending' && !cap.heldReason && !cap.mergedInto
+        && cap.businessStatus !== 'CLOSED_PERMANENTLY') {
+      queuedRow._publish = { gpid: cap.gpid || '', name: cap.name.trim(), city_id: cap.cityId || null, lat: cap.lat, lon: cap.lon };
+    }
     await idbPut('queue', {
       id: cap.id,
-      row: buildRow(),
+      row: queuedRow,
       // Blobs survive a reload; `sessionStorage` and memory would not.
       photos: cap.photos.map((p) => ({
         photoId: p.photoId, blob: p.blob, width: p.width, height: p.height,
@@ -5236,6 +5244,7 @@ async function drainQueue() {
         await idbDelete('queue', item.id);
         queueNotify(item.id, 'saved');
         if (made && made.cityWarning) showCityLine(item.label, made.cityWarning);
+        if (made && made.liveNow) { const p = $('save-cityline'); p.textContent = (item.label || 'That place') + ': saved. It’s live now.'; p.hidden = false; }   // W-359
       } catch (e) {
         const message = e.message || String(e);
         // **An auth failure costs no attempt, anywhere.** It is not a bad
@@ -5372,8 +5381,9 @@ async function uploadOne(item) {
     // (hours, name, note, address, building, category, location, city) was dropped since 21 Sep while the queue
     // said Saved. Now: the edited columns in ONE targeted update (never the identity columns, never a cover), read
     // back before 'Saved'; then the photos as before.
-    await writeEditedColumns(row);
-    return uploadPhotosToExistingPlace(item, row, photos, uid);
+    const wrote = await writeEditedColumns(row);
+    await uploadPhotosToExistingPlace(item, row, photos, uid);
+    return wrote;
   }
 
   // **Cover first**, because the row carries its URL. `landmark-covers` at
@@ -5541,7 +5551,7 @@ const EDIT_NEVER = new Set(['id', 'submitted_by', 'origin', 'place_kind', 'appro
  *  moved pin. Empty when only photos changed (then nothing but last_verified_at would go, so nothing goes). */
 function editPatch(row) {
   const patch = {};
-  for (const [k, v] of Object.entries(row)) if (!EDIT_NEVER.has(k) && v !== undefined) patch[k] = v;
+  for (const [k, v] of Object.entries(row)) if (!EDIT_NEVER.has(k) && v !== undefined && k[0] !== '_') patch[k] = v;
   if (!('latitude' in patch)) delete patch.coordinate_verified_at;
   const real = Object.keys(patch).filter((k) => k !== 'last_verified_at' && k !== 'coordinate_verified_at');
   return real.length ? patch : null;
@@ -5561,9 +5571,22 @@ function sameValue(a, b) {
   return JSON.stringify(norm(a)) === JSON.stringify(norm(b));
 }
 
+/** W-359: the admin ledger has nothing on this place (no rejected / hidden / merged / ignored decision). */
+async function ledgerClear(p) {
+  const { data, error } = await db.rpc('check_place_decisions', { p_gpids: [p.gpid || ''], p_names: [p.name || ''],
+    p_city_ids: [p.city_id], p_lats: [p.lat], p_lons: [p.lon] });
+  if (error) return false;            // can't tell: stay hidden
+  return !(data || []).length;
+}
+
 async function writeEditedColumns(row) {
-  const patch = editPatch(row);
-  if (!patch) return;
+  let patch = editPatch(row);
+  let live = false;
+  if (row._publish && await ledgerClear(row._publish)) {
+    patch = Object.assign(patch || { last_verified_at: row.last_verified_at || new Date().toISOString() }, { is_hidden: false, approval_status: 'approved' });
+    live = true;
+  }
+  if (!patch) return null;
   const cols = Object.keys(patch);
   const { data, error } = await db.from('landmarks').update(patch).eq('id', row.id).select(['id'].concat(cols).join(','));
   if (error) { const e = new Error('Didn’t save: ' + error.message); e.final = !looksLikeAuthFailure(error.message); throw e; }
@@ -5574,6 +5597,7 @@ async function writeEditedColumns(row) {
   // **'Saved' only after a read-back.** What the server returns is what is stored.
   const off = cols.filter((c) => !sameValue(patch[c], data[0][c]));
   if (off.length) { const e = new Error('Didn’t save: ' + off.join(', ') + ' came back different.'); e.final = true; throw e; }
+  return live ? { liveNow: true } : null;
 }
 
 async function uploadPhotosToExistingPlace(item, row, photos, uid) {
@@ -6991,6 +7015,9 @@ async function openExisting(id) {
   cap.originalCoordSource = data.coordinate_source || null;
   cap.originalLat = data.latitude; cap.originalLon = data.longitude;
   cap.wasHidden = data.is_hidden; cap.wasApproval = data.approval_status || null;
+  // W-359: what decides whether finishing it may publish it.
+  cap.heldReason = data.held_reason || null; cap.mergedInto = data.merged_into || null;
+  cap.businessStatus = data.business_status || null; cap.gpid = data.google_place_id || null;
   cap.onServer = true;
   cap.cityId = data.city_id || null;
   cap.note = data.description || '';
