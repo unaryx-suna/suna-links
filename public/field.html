@@ -939,6 +939,7 @@
       <div class="row" style="gap:8px;margin-bottom:10px">
         <button class="ghost" id="hours-24" style="flex:1;padding:9px 12px;font-size:13px">Open 24 hours</button>
         <button class="ghost" id="hours-clear" style="flex:1;padding:9px 12px;font-size:13px">Clear all</button>
+        <button class="ghost" id="hours-none" style="flex:1;padding:9px 12px;font-size:13px">No set hours</button>
       </div>
       <div id="hours-grid"></div>
       <button class="ghost" id="hours-copy" type="button" hidden style="margin-top:8px;padding:9px 12px;font-size:13px"></button>
@@ -1563,7 +1564,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v76';
+const BUILD = 'field-v77';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -2111,10 +2112,11 @@ function renderHours() {
   if (!Object.keys(cap.hours || {}).length && !cap.addingHours) {
     const none = document.createElement('div');
     none.className = 'hnone';
-    none.innerHTML = '<p class="note" style="margin:0 0 8px">Hours not listed.</p>';
+    none.innerHTML = cap.noSetHours ? '<p class="note" style="margin:0 0 8px">No set hours: open access (a bridge, a street, a park). Saved as checked.</p>'
+      : '<p class="note" style="margin:0 0 8px">Hours not listed.</p>';
     const add = document.createElement('button');
     add.type = 'button'; add.className = 'ghost'; add.id = 'hours-add'; add.textContent = 'Add hours';
-    add.onclick = () => { cap.addingHours = true; renderHours(); };
+    add.onclick = () => { cap.addingHours = true; cap.noSetHours = false; renderHours(); };
     none.appendChild(add);
     box.appendChild(none);
     return;
@@ -2631,7 +2633,10 @@ $('hours-24').onclick = () => {
   for (const d of MON_FIRST) cap.hours[d] = { open: true, periods: [{ from: '00:00', to: '00:00' }] };
   renderHours();
 };
-$('hours-clear').onclick = () => { markTouched('hours'); cap.hours = {}; renderHours(); };
+$('hours-clear').onclick = () => { markTouched('hours'); cap.hours = {}; cap.noSetHours = false; renderHours(); renderSaveState(); };
+// W-360: a bridge, a street, a park with open access. Saved as checked (no hours on purpose), not as missing.
+const NO_SET_HOURS = 'no set hours';
+$('hours-none').onclick = () => { markTouched('hours'); cap.hours = {}; cap.noSetHours = true; cap.addingHours = false; renderHours(); renderSaveState(); };
 
 /* ════════════════════════════════════════════════════════════════════════
    6. The location editor — reachable in EVERY state, including verified ones
@@ -4776,8 +4781,10 @@ function buildRow() {
     // and "closed all week" are different claims.
     operating_hours: buildOperatingHours(),
     hours_source: buildOperatingHours() ? 'admin' : null,
+    // W-360: 'No set hours' is a checked answer: hours null, the ref says so, and when it was checked.
+    ...(cap.noSetHours && !buildOperatingHours() ? { hours_checked_at: new Date().toISOString() } : {}),
     // W-214: new hours drop the old written source; Review places asks for it again.
-    hours_source_ref: buildOperatingHours() ? ((cap.hoursSource || '').trim() || null) : null,   // W-356: where the hours came from
+    hours_source_ref: buildOperatingHours() ? ((cap.hoursSource || '').trim() || null) : (cap.noSetHours ? NO_SET_HOURS : null),   // W-356: where the hours came from; W-360: or 'no set hours'
     building_name: cap.building.trim() || null,
     // **NOT NULL with a `'{}'` default** — an empty array, never null.
     // **`signature_dishes` stays on the table and keeps its data**, but the
@@ -4890,11 +4897,13 @@ const EDIT_KEYS = {
   note: ['description'],
   address: ['address'],
   building: ['building_name'],
-  hours: ['operating_hours', 'hours_source', 'hours_source_ref'],
+  hours: ['operating_hours', 'hours_source', 'hours_source_ref', 'hours_checked_at'],
   category: ['category'],
   location: ['latitude', 'longitude', 'coordinate_source'],
   city: ['city_id'],
 };
+
+const EDIT_TOUCH = { description: 'note', building_name: 'building' };   // W-360: column → the edit it belongs to
 
 function onlyWhatWasEdited(row) {
   const keep = new Set(ALWAYS_WRITE);
@@ -6158,7 +6167,7 @@ let finishServerPaged = false;
  *  not render it either. */
 function applyMissing(q, which) {
   if (which === 'photo') return q.or('cover_image_url.is.null,cover_image_url.eq.');
-  if (which === 'hours') return q.is('operating_hours', null);
+  if (which === 'hours') return q.is('operating_hours', null).or('hours_source_ref.is.null,hours_source_ref.neq.no set hours');   // W-360: not the 'no set hours' ones
   // **`desc` is deliberately NOT filtered here.** The real test is the app's
   // own 40-character floor (`PlaceSheetView.storyText`), and PostgREST cannot
   // express `length(description) < 40` without a computed column or an RPC —
@@ -6967,12 +6976,23 @@ async function openQueued(id) {
   // little else — there is no form to rebuild from it. The server has the rest,
   // and this row exists there by definition, so read it back and re-attach the
   // photographs that have not landed yet.
-  if (item.editing && !row.name && navigator.onLine) {
+  // W-360 (Brian 28 Nov 20:1x, Peyton's team: Saloma Link 'only offers Save as incomplete'): an edit that changed
+  // the name used to skip this and rebuild the form from the PARTIAL row (no cover, city, category or pin), so a live
+  // place reopened from the queue said 'Save as incomplete'. A queued edit now always reopens from the server, and
+  // only the columns it carries are laid on top (and marked edited again).
+  if (item.editing && navigator.onLine) {
     await openExisting(row.id);
+    const put = (col, key, field, fmt) => { if (col in row) { cap[key] = fmt ? fmt(row[col]) : (row[col] ?? ''); if (field) $(field).value = cap[key] || ''; markTouched(EDIT_TOUCH[col] || key); } };
+    put('name', 'name', 'f-name'); put('description', 'note', 'f-note'); put('address', 'address', 'f-address'); put('building_name', 'building', 'f-building');
+    if ('operating_hours' in row) { cap.hours = hoursFromOperating(row.operating_hours); markTouched('hours'); }
+    if ('hours_source_ref' in row) { cap.hoursSource = row.hours_source_ref || ''; $('f-hours-source').value = cap.hoursSource; cap.noSetHours = row.hours_source_ref === NO_SET_HOURS && !row.operating_hours; }
+    if ('category' in row) { cap.category = row.category || ''; markTouched('category'); document.querySelectorAll('#f-categories .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.textContent === cap.category))); }
+    if ('city_id' in row && row.city_id) { cap.cityId = row.city_id; markTouched('city'); }
+    if ('latitude' in row && row.latitude != null) { cap.lat = row.latitude; cap.lon = row.longitude; markTouched('location'); }
     cap.photos = (item.photos || []).map((p) => ({
       photoId: p.photoId, blob: p.blob, width: p.width, height: p.height,
     }));
-    renderThumbs();
+    renderThumbs(); renderHours(); renderLocation();
     renderSaveState();
     return;
   }
@@ -7067,6 +7087,7 @@ async function openExisting(id) {
   cap.address = data.address || '';
   cap.hours = hoursFromOperating(data.operating_hours);
   cap.hoursSource = data.hours_source_ref || '';   // W-356
+  cap.noSetHours = data.hours_source_ref === NO_SET_HOURS && !data.operating_hours;   // W-360
   cap.building = data.building_name || '';
   cap.dishes = Array.isArray(data.signature_dishes) ? data.signature_dishes.join(', ') : '';
 
@@ -10448,8 +10469,9 @@ function rvSourceOk(s) {
 /** What stops Verified: every field needs a value and a source. Empty = can verify. */
 function rvBlockers(p) {
   const b = [];
-  if (!p.operating_hours) b.push('hours');
-  else if (!p.hours_source_ref) b.push('hours source');
+  // W-360: 'no set hours' (open access) is a checked answer, not missing hours.
+  if (!p.operating_hours && p.hours_source_ref !== 'no set hours') b.push('hours');
+  else if (p.operating_hours && !p.hours_source_ref) b.push('hours source');
   if (!p.cover_image_url) b.push('cover');
   else if (!p.cover_source) b.push('cover source');
   if (!p.description || String(p.description).trim().length < 40) b.push('description');
@@ -10466,8 +10488,9 @@ function rvWave(p) {
 /** What a place is missing, in the order the editor shows them. */
 function rvMissing(p) {
   const m = [];
-  if (!p.operating_hours) m.push('hours');
-  else if (!p.hours_source_ref) m.push('hours source');
+  // W-360: 'no set hours' (open access) is a checked answer, not missing hours.
+  if (!p.operating_hours && p.hours_source_ref !== 'no set hours') m.push('hours');
+  else if (p.operating_hours && !p.hours_source_ref) m.push('hours source');
   if (!p.cover_image_url) m.push('cover');
   if (!p.description || String(p.description).trim().length < 40) m.push('description');
   if (!(p.tips > 0)) m.push('tips');

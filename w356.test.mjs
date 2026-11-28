@@ -85,7 +85,7 @@ await t('a day nobody set shows Not listed / Set hours / Closed (no pickers); co
 });
 await t('typed hours need an Hours source before Save, and it is saved as hours_source_ref', () => {
   assert.match(H, /<input id="f-hours-source" type="text"/);
-  assert.match(H, /hours_source_ref: buildOperatingHours\(\) \? \(\(cap\.hoursSource \|\| ''\)\.trim\(\) \|\| null\) : null,/);
+  assert.match(H, /hours_source_ref: buildOperatingHours\(\) \? \(\(cap\.hoursSource \|\| ''\)\.trim\(\) \|\| null\) : \(cap\.noSetHours \? NO_SET_HOURS : null\),/);
   assert.match(H, /&& !hoursNeedSource;/);
 });
 await t('the other save paths say no to 0 rows: Replace cover, Edit credit, Review places', () => {
