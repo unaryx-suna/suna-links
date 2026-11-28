@@ -32,7 +32,7 @@ const fresh = () => table.set(ID, { id: ID, name: 'National Mosque', description
 const write = (row) => vm.runInContext('writeEditedColumns(' + JSON.stringify(row) + ')', ctx);
 
 await t('the queue no longer returns before writing an edit: it writes the edited columns, then the photos', () => {
-  assert.match(H, /if \(item\.editing\) \{[^]*?await writeEditedColumns\(row\);\s*return uploadPhotosToExistingPlace\(item, row, photos, uid\);\s*\}/);
+  assert.match(H, /if \(item\.editing\) \{[^]*?const wrote = await writeEditedColumns\(row\);\s*await uploadPhotosToExistingPlace\(item, row, photos, uid\);\s*return wrote;\s*\}/);
   assert.doesNotMatch(H, /\n  if \(item\.editing\) return uploadPhotosToExistingPlace/);
 });
 await t('change only the hours on an existing place: hours written (source admin + its ref), name/credit/cover untouched, read back', async () => {
