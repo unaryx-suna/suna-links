@@ -32,7 +32,7 @@ t("(1) the place page: no credit, no line (never 'Unknown' or a bare 'Photo:'); 
 });
 t("(1) 'No credit' in grey: the gallery card, the video and beside the cover's Edit credit", () => {
   assert.match(H, /cr\.className = 'cr' \+ \(pmCredit\(g\) \? '' : ' none'\); cr\.textContent = pmCredit\(g\) \|\| 'No credit';/);
-  assert.match(H, /<button class="ghost" id="cover-credit">Edit credit<\/button><span class="nocredit" id="cover-nocredit" hidden>No credit<\/span>/);
+  assert.match(H, /<span class="credit-pair"><button class="ghost" id="cover-credit">Edit credit<\/button><span class="nocredit" id="cover-nocredit" hidden>No credit<\/span><\/span>/);
   assert.match(H, /\.cr\.none, \.nocredit \{ color: var\(--dim\); \}/);
 });
 t("(1) Needs a credit lists every uncredited cover, photo and video, one row per place", () => {

@@ -509,7 +509,8 @@
   .pm-item[draggable="true"] { cursor: grab; } .pm-item.drag { opacity: .45; } .pm-item.over { outline: 2px solid #B3A6FF; }
   .pm-item .cr { font-size: 13px; color: var(--dim, #9aa); margin: 0; overflow-wrap: anywhere; }
   /* W-355 look: an empty credit reads grey, not as an error */
-  .cr.none, .nocredit { color: var(--dim); } .nocredit { align-self: center; font-size: 13px; }
+  .cr.none, .nocredit { color: var(--dim); } .nocredit { font-size: 13px; }
+  .credit-pair { display: inline-flex; align-items: center; gap: 10px; }   /* 'No credit' stays beside Edit credit when the row wraps */
   .pm-item .acts { display: flex; gap: 6px; flex-wrap: wrap; }
   .pm-item .acts button { font-size: 13px; padding: 6px 10px; min-height: 34px; }
   .pm-video { display: grid; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
@@ -838,7 +839,7 @@
         <p class="note" id="cover-info" style="margin:6px 0 0"></p>
         <div class="row">
           <button class="ghost" id="cover-replace">Replace this image</button>
-          <button class="ghost" id="cover-credit">Edit credit</button><span class="nocredit" id="cover-nocredit" hidden>No credit</span>
+          <span class="credit-pair"><button class="ghost" id="cover-credit">Edit credit</button><span class="nocredit" id="cover-nocredit" hidden>No credit</span></span>
           <button class="danger" id="cover-reject">Not this place</button>
           <button class="ghost" id="dupe-report">Same as another place</button>
         </div>
@@ -1024,7 +1025,7 @@
   <!-- W-355: covers credited to an admin username (an uploaded Wikimedia photo said 'admin'). -->
   <div class="wrap" id="pane-credits" hidden>
     <h1>Needs a credit</h1>
-    <p class="sub" id="credits-sub">Covers credited to an admin username. Tap one to say whose photo it is.</p>
+    <p class="sub" id="credits-sub">Covers, photos and videos with no credit, or credited to an admin. Tap one to add it.</p>
     <div id="credits-list"></div>
   </div>
 
