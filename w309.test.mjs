@@ -17,15 +17,15 @@ await handler({ url: '/i/a-quieter-day-in-ipoh--abc123', headers: { host: 'app.u
 let bad = 0;
 const t = (n, fn) => { try { fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
 console.log('w309');
-t('FIX 4: title, og:title and og:image:alt say "A quieter day in Ipoh, by Suna" (no dash)', () => {
-  assert.match(html, /<title>A quieter day in Ipoh, by Suna<\/title>/); assert.match(html, /property="og:title" content="A quieter day in Ipoh, by Suna"/); assert.doesNotMatch(html, / — by /);
+t('FIX 4, then W-364: a Suna plan\'s title, og:title and og:image:alt are the name alone, never "by Suna" (no dash)', () => {
+  assert.match(html, /<title>A quieter day in Ipoh<\/title>/); assert.match(html, /property="og:title" content="A quieter day in Ipoh"/); assert.doesNotMatch(html, /by Suna/); assert.doesNotMatch(html, / — by /);
 });
-t('FIX 2 + 3: stop markers white with ink numbers, a white 30% dashed line; Suna\'s pick is a white 20% chip', () => {
+t('FIX 2 + 3: stop markers white with ink numbers, a white 30% dashed line; no Suna\'s pick (W-364)', () => {
   assert.match(html, /\.num\{[^}]*background:#fff;color:#140F2E;/); assert.match(html, /border-left:2px dashed rgba\(255,255,255,\.3\)/);
-  assert.match(html, /\.pick:not\(\.creator\)\{background:rgba\(255,255,255,\.2\);color:#fff\}/);
+  assert.doesNotMatch(html, /Suna's pick/);   // W-364: the Suna byline and its pill are gone
 });
-t('FIX 1: the cover holds a white 8% block and fades the photo in; Suna\'s mark on white 12%; no-script shows the photo', () => {
-  assert.match(html, /\.cover\{background:rgba\(255,255,255,\.08\)\}/); assert.match(html, /\.by-mark\{background:rgba\(255,255,255,\.12\)!important\}/);
+t('FIX 1: the cover holds a white 8% block and fades the photo in; no Suna mark (W-364); no-script shows the photo', () => {
+  assert.match(html, /\.cover\{background:rgba\(255,255,255,\.08\)\}/); assert.doesNotMatch(html, /by-mark/);   // W-364: no Suna mark as an avatar
   assert.match(html, /<noscript><style>\.cover-img\{opacity:1\}<\/style><\/noscript>/);
 });
 t('FIX 10: ONE id="cta" (sticky, with "Free on iPhone and Android"); the locked card\'s Copy is its data-open-suna twin', () => {

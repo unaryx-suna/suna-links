@@ -47,16 +47,15 @@ export const SHOWN_STOPS = 3;
 const STORE_WEB_I = 'https://apps.apple.com/app/id6759053765?pt=128539200&amp;ct=web-i&amp;mt=8';
 
 /**
- * "By Suna" (W-31, Brian 13 Oct): Suna's own itineraries for a city and its
- * sights. Ops sets partner_slug 'suna' with set_itinerary_partner. The owner
- * is a real account under the hood and is NEVER shown: not in the byline, the
- * title, og: tags or anywhere else this page renders.
+ * Suna's own itineraries for a city and its sights (W-31). Ops sets partner_slug 'suna' with
+ * set_itinerary_partner. The owner is a real account under the hood and is NEVER shown: not in the byline, the
+ * title, og: tags or anywhere else this page renders. W-364 (= I-799, Brian 28 Nov): and no 'By Suna' either.
  */
 export function isBySuna(it) {
   return !!it && it.partner_slug === 'suna';
 }
 
-/** W-183: Suna's own plans, "By Suna" or owned by @sunatravels: no stock images. */
+/** W-183: Suna's own plans (partner 'suna' or owned by @sunatravels): no stock images, and (W-364) no byline. */
 export function isSunaOwn(it) {
   return isBySuna(it) || (!!it && String(it.creator_username || '').toLowerCase() === 'sunatravels');
 }
@@ -484,14 +483,11 @@ a.cta.copy{display:flex;align-items:center;justify-content:center;gap:8px;width:
 .cover{background:rgba(255,255,255,.08)}
 .cover-img{opacity:0;transition:opacity .35s ease}
 .cover-img.in{opacity:1}
-.by-mark{background:rgba(255,255,255,.12)!important}
 /* W-314 OD-web-Q3-10: a visible white 8% shape that pulses until the cover paints (QA saw near-black boxes); the creator's photo the same. */
 .by-avatar{background:rgba(255,255,255,.12)}
 @media (prefers-reduced-motion:no-preference){.cover:has(.cover-img:not(.in)){animation:pv-skel 1.4s ease-in-out infinite}}
 @keyframes pv-skel{50%{background-color:rgba(255,255,255,.16)}}
 @media (prefers-reduced-motion:reduce){.cover-img{transition:none}}
-/* FIX 3: "Suna's pick" is a white 20% chip (no orange surfaces; #FF8C18 is for event labels only). */
-.pick:not(.creator){background:rgba(255,255,255,.2);color:#fff}
 /* FIX 10: the sticky copy bar. */
 body.pv-body{padding-bottom:132px}
 .stick{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(15,17,16,0),#0f1110 28%);text-align:center}
@@ -562,12 +558,10 @@ export function previewBody(data, cover, variants, mascot) {
   // On the web, Follow does what the bar's button does: opens Suna, or the
   // App Store. The client points both at the same place.
   let byline = '';
-  if (isBySuna(it)) {
-    // Suna's mark as the avatar, the app's orange "Suna's pick" pill in place
-    // of the Partner tag, and no Follow: there is no account to follow.
-    byline = '<div class="by"><span class="by-avatar by-mark" aria-hidden="true">'
-      + '<img src="/icons/suna-mark.svg" width="16" height="24" alt=""></span>'
-      + '<div class="by-text"><p class="by-name">By Suna<span class="pick">Suna\'s pick</span></p></div></div>';
+  // W-364 (= iOS I-799, Brian 28 Nov: 'if there's no creator name then leave it blank'): Suna's own plans, and
+  // the @sunatravels account behind them, have NO byline (no 'By Suna', no mark). Only a real creator or partner.
+  if (isSunaOwn(it)) {
+    byline = '';
   } else if (it.partner_name) {
     // A partner's name replaces the creator's: no avatar, no Follow.
     byline = `<div class="by"><div class="by-text"><p class="by-name">By ${escapeHtml(it.partner_name)}`

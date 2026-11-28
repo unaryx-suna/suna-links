@@ -18,7 +18,7 @@ import { segmentAfter, tailOf, decodeSegment, hasLongDash, withHyphens } from '.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { recordOpen, clientIP, scheduleBackground } from './_open-log.js';
-import { loadItinerary, coverFor, coverVariants, coverPreload, previewBody, isBySuna } from './_preview.js';
+import { loadItinerary, coverFor, coverVariants, coverPreload, previewBody, isSunaOwn } from './_preview.js';
 import { MAPS_HEAD, MAPS_CSS } from './_maps.js';
 import { rest } from './_clip.js';   // W-314 OD-web-Q3-3: the name lookup
 
@@ -246,12 +246,12 @@ export default async function handler(req, res) {
         // "Bangkok for you — a Suna itinerary by @booak55"
         rawName = it.name || '';
         const parts = [it.name].filter(Boolean);
-        // A Suna or partner itinerary never names its owner account (W-31):
-        // "by Suna", "by WORQ"; only a creator's own is "by @username".
-        if (isBySuna(it)) parts.push('by Suna');
+        // A Suna or partner itinerary never names its owner account (W-31): a partner's is "by WORQ", a creator's
+        // "by @username". W-364 (= I-799): Suna's own (and @sunatravels) have no 'by' at all, never 'by Suna'.
+        if (isSunaOwn(it)) { /* no byline */ }
         else if (it.partner_name) parts.push(`by ${it.partner_name}`);
         else if (it.creator_username) parts.push(`by @${it.creator_username}`);
-        title = parts.join(', ') || title;   // W-309 W3b FIX 4: 'A quieter day in Ipoh, by Suna' (no dash)
+        title = parts.join(', ') || title;   // W-309 W3b FIX 4: 'A quieter day in Ipoh, by WORQ' (no dash)
 
         // The creator's own opening line is the best description available;
         // fall back to something true rather than something promotional.
