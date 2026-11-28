@@ -65,53 +65,98 @@ export function targetFor(device, ct, target = '') {
   return `https://unaryx.com/get?ct=${encodeURIComponent(CT.test(ct) ? ct : 'invite-link')}`;
 }
 
-// W-314 DEX-148 (1) (Brian 15:25, web-qa-decisions.png frame 1): a real person's link opens a page that keeps
-// who invited them: "@<name> invited you to Suna", their photo, their published plans, a white "Open in Suna",
-// both store buttons and the App Clip banner; the link preview carries the name and photo. An unknown name (or
-// a failed read) keeps the old redirect. Only what Suna already shows publicly: public_profiles (username,
-// photo) and public_itineraries. No first name exists in public data, so the page uses the @username.
-import { page, escapeHtml as esc, rest } from './_clip.js';
-const REST_COVER = (path) => !path ? null : /^https?:\/\//i.test(path) ? path : `https://voogrbonwmvfwtgzzrxc.supabase.co/storage/v1/object/public/itinerary-covers/${String(path).replace(/^\/+/, '').split('/').map(encodeURIComponent).join('/')}`;
-export async function loadInviter(name, readImpl = rest) {
+// W-314 DEX-148 (1) (Brian 15:25): a real person's link opens a page that keeps who invited them; an unknown or
+// hidden name (or a failed read) keeps the old redirect.
+// OD-web-Q3-1 invite page (Ops - Design 29 Nov 02:1x, Brian 02:11 'yes'; claude/design/invite-following/
+// invite-link-page.png): light, Urbanist, no middots. Suna + 'Open in Suna' on top; a white card with their photo
+// (else the initial on lilac #C9BEFF), '@<username> invited you to Suna', the line, chips '<N> countries' '<N>
+// places' (0s hidden); 'Recently saved by @<username>': their 3 newest saves with OUR photos (none: no row); one ink
+// 'Get Suna, free' to this phone's store (a computer: both stores and the QR). The preview: '@<username> invited
+// you to Suna', '<counts>. Follow each other's picks.', and a per-person card from unaryx.com/api/invite-image.
+// The data is invite_card() (claude/sql/20261129050000); until that exists, the profile alone (no chips, no row).
+import { page, escapeHtml as esc, rest, SUPABASE_URL } from './_clip.js';
+const KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
+async function rpcCard(name) {
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/invite_card`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_username: name }), signal: AbortSignal.timeout(4000) });
+  if (r.status === 404) return undefined;            // not deployed yet: fall back to the profile
+  if (!r.ok) throw new Error(`rpc ${r.status}`);
+  const c = await r.json();
+  return c && c.username ? c : null;                 // null = hidden or unknown
+}
+const OURS = /^https:\/\/voogrbonwmvfwtgzzrxc\.supabase\.co\/storage\/v1\/object\/public\/landmark-covers\//;
+export async function loadInviter(name, readImpl = rest, cardImpl = rpcCard) {
   if (!USER.test(name)) return null;
   try {
-    const [p, its] = await Promise.all([
-      readImpl(`public_profiles?select=username,avatar_url&username=eq.${encodeURIComponent(name)}&limit=1`),
-      readImpl(`public_itineraries?select=share_slug,name,resolved_city_name,cover_media_path&creator_username=eq.${encodeURIComponent(name)}&order=published_at.desc&limit=4`),
-    ]);
+    const c = await cardImpl(name);
+    if (c === null) return null;
+    if (c) {
+      return { username: String(c.username), avatar: /^https:\/\//.test(c.avatar_url || '') ? c.avatar_url : null,
+        countries: Number(c.countries) || 0, places: Number(c.places) || 0,
+        saves: (Array.isArray(c.saves) ? c.saves : []).filter((x) => x && x.name && OURS.test(x.image || '')).slice(0, 3) };
+    }
+    const p = await readImpl(`public_profiles?select=username,avatar_url&username=eq.${encodeURIComponent(name)}&limit=1`);
     const u = Array.isArray(p) && p[0];
     if (!u || !u.username) return null;
-    return { username: String(u.username), avatar: /^https:\/\//.test(u.avatar_url || '') ? u.avatar_url : null, plans: (Array.isArray(its) ? its : []).filter((x) => x && x.share_slug && x.name).slice(0, 4) };
+    return { username: String(u.username), avatar: /^https:\/\//.test(u.avatar_url || '') ? u.avatar_url : null, countries: 0, places: 0, saves: [] };
   } catch { return null; }
 }
+/** '13 countries', '161 places', each only when above 0 (Ops). Pure. */
+export function chips(inv) {
+  const n = (x, one, many) => (x > 0 ? `${x} ${x === 1 ? one : many}` : '');
+  return [n(inv.countries, 'country', 'countries'), n(inv.places, 'place', 'places')].filter(Boolean);
+}
+const sized = (u, w) => `${String(u).replace('/storage/v1/object/public/', '/storage/v1/render/image/public/')}?width=${w}&quality=70`;
 export function invitePage(inv, { device, ct, target, url }) {
-  const n = `@${inv.username}`, open = targetFor(device, ct, target);
-  const city = inv.plans[0] && inv.plans[0].resolved_city_name;
-  const plans = inv.plans.map((x) => `<a class="iv-plan" href="/i/${esc(x.share_slug)}">${REST_COVER(x.cover_media_path) ? `<img src="${esc(REST_COVER(x.cover_media_path))}" alt="" width="160" height="200" loading="lazy">` : '<span class="ph" aria-hidden="true"></span>'}<b>${esc(x.name)}</b>${x.resolved_city_name ? `<small>${esc(x.resolved_city_name)}</small>` : ''}</a>`).join('');
+  const n = `@${inv.username}`, c = CT.test(ct) ? ct : 'invite-link';
+  const store = targetFor(device, ct, target);
+  const ios = STORE(c), play = playURL(c, target);
+  const ch = chips(inv);
+  const saves = inv.saves.map((x) => `<figure><img src="${esc(sized(x.image, 360))}" alt="" width="180" height="200" loading="lazy" onerror="this.onerror=null;this.src='${esc(x.image)}'"><figcaption>${esc(x.name)}</figcaption></figure>`).join('');
+  const qr = `https://unaryx.com/api/qr?u=${encodeURIComponent(inv.username)}`;
+  const get = device === 'desktop'
+    ? `<div class="iv-desk"><img src="${esc(qr)}" width="132" height="132" alt="QR code to open this on your phone"><div><b>Get Suna, free</b><span>Point your phone's camera at the code, or:</span>
+       <p><a class="iv-store" href="${esc(ios)}" data-cta="invite-ios">App Store</a><a class="iv-store" href="${esc(play)}" data-cta="invite-android">Google Play</a></p></div></div>`
+    : `<a class="iv-get" href="${esc(store)}" data-cta="invite-get">Get Suna, free</a><p class="iv-help">Opens the App Store on iPhone, Google Play on Android</p>`;
   const body = `<style>
-.iv { max-width: 480px; margin: 0 auto; padding: 32px 16px 48px; text-align: center; }
-.iv .av { width: 88px; height: 88px; margin: 0 auto 16px; border-radius: 50%; object-fit: cover; background: #222; display: block; }
-.iv .av.init { display: grid; place-items: center; font: 700 34px/1 Urbanist, system-ui; color: #140F2E; background: #fff; }
-.iv h1 { margin: 0 0 8px; font: 700 26px/1.2 Urbanist, system-ui; color: #fff; }
-.iv p { margin: 0 0 20px; color: #d0d0d0; font-size: 16px; }
-.iv .open { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 999px; background: #fff; color: #140F2E; font: 700 17px/1 Urbanist, system-ui; text-decoration: none; }
-.iv .stores { display: flex; gap: 10px; justify-content: center; margin: 14px 0 28px; }
-.iv .stores a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #5a5a5a; border-radius: 12px; color: #fff; font-size: 14px; text-decoration: none; }
-.iv h2 { margin: 0 0 12px; text-align: left; color: #9a9a9a; font: 700 12px/1.2 Urbanist, system-ui; letter-spacing: .1em; text-transform: uppercase; }
-.iv .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
-.iv-plan { display: grid; gap: 4px; color: #fff; text-decoration: none; }
-.iv-plan img, .iv-plan .ph { width: 100%; aspect-ratio: 4 / 5; height: auto; border-radius: 14px; object-fit: cover; background: #222; }
-.iv-plan b { font-size: 15px; } .iv-plan small { color: #9a9a9a; font-size: 13px; }
+body.iv-light { background: #F4F3EF; color: #140F2E; }
+.iv { max-width: 480px; margin: 0 auto; padding: 0 16px 40px; }
+.iv-top { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
+.iv-top b { font: 700 22px/1 Urbanist, system-ui; }
+.iv-open { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1.5px solid #140F2E; border-radius: 999px; color: #140F2E; font: 600 14px/1 Urbanist, system-ui; text-decoration: none; }
+.iv-card { background: #fff; border-radius: 20px; padding: 28px 20px 24px; text-align: center; box-shadow: 0 1px 0 rgba(20,15,46,.06); }
+.iv-av { width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 50%; object-fit: cover; display: block; background: #C9BEFF; }
+.iv-av.init { display: grid; place-items: center; font: 700 40px/1 Urbanist, system-ui; color: #140F2E; }
+.iv-card h1 { margin: 0 0 10px; font: 700 26px/1.2 Urbanist, system-ui; overflow-wrap: anywhere; }
+.iv-card p { margin: 0; color: #5C5873; font-size: 16px; line-height: 1.45; }
+.iv-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 16px 0 0; padding: 0; list-style: none; }
+.iv-chips li { padding: 7px 12px; border-radius: 999px; background: #F1EFEA; font: 600 14px/1 Urbanist, system-ui; }
+.iv h2 { margin: 26px 0 12px; font: 700 18px/1.2 Urbanist, system-ui; }
+.iv-saves { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.iv-saves figure { margin: 0; min-width: 0; }
+.iv-saves img { width: 100%; aspect-ratio: 9 / 10; height: auto; object-fit: cover; border-radius: 12px; background: #E6E3DC; display: block; }
+.iv-saves figcaption { margin-top: 6px; font: 600 13px/1.3 Urbanist, system-ui; overflow-wrap: anywhere; }
+.iv-get { display: flex; align-items: center; justify-content: center; min-height: 54px; margin-top: 28px; border-radius: 999px; background: #140F2E; color: #fff; font: 700 17px/1 Urbanist, system-ui; text-decoration: none; }
+.iv-help { margin: 10px 0 0; text-align: center; color: #5C5873; font-size: 13px; }
+.iv-desk { display: flex; gap: 18px; align-items: center; margin-top: 28px; padding: 18px; background: #fff; border-radius: 20px; }
+.iv-desk img { flex: none; border-radius: 10px; }
+.iv-desk b { display: block; font: 700 18px/1.2 Urbanist, system-ui; } .iv-desk span { display: block; margin-top: 4px; color: #5C5873; font-size: 14px; }
+.iv-desk p { display: flex; gap: 8px; margin: 12px 0 0; flex-wrap: wrap; }
+.iv-store { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #140F2E; color: #fff; font: 600 14px/1 Urbanist, system-ui; text-decoration: none; }
 </style>
 <main class="iv">
-  ${inv.avatar ? `<img class="av" src="${esc(inv.avatar)}" alt="">` : `<span class="av init" aria-hidden="true">${esc(inv.username.slice(0, 1).toUpperCase())}</span>`}
-  <h1>${esc(n)} invited you to Suna</h1>
-  <p>Things to do near you, one at a time.</p>
-  <a class="open" href="${esc(open)}" data-cta="invite-open">Open in Suna</a>
-  <div class="stores"><a href="${esc(STORE(CT.test(ct) ? ct : 'invite-link'))}" data-cta="invite-ios">Download on the App Store</a><a href="${esc(playURL(CT.test(ct) ? ct : 'invite-link', target))}" data-cta="invite-android">Get it on Google Play</a></div>
-  ${plans ? `<h2>${esc(n)}’s plans${city ? ` in ${esc(city)}` : ''}</h2><div class="plans">${plans}</div>` : ''}
+  <header class="iv-top"><b>Suna</b><a class="iv-open" href="${esc(store)}" data-cta="invite-open">Open in Suna</a></header>
+  <section class="iv-card">
+    ${inv.avatar ? `<img class="iv-av" src="${esc(inv.avatar)}" alt="">` : `<span class="iv-av init" aria-hidden="true">${esc(inv.username.slice(0, 1).toUpperCase())}</span>`}
+    <h1>${esc(n)} invited you to Suna</h1>
+    <p>Join and you’ll follow each other. See what’s on near you, and the places they love.</p>
+    ${ch.length ? `<ul class="iv-chips">${ch.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  </section>
+  ${saves ? `<h2>Recently saved by ${esc(n)}</h2><div class="iv-saves">${saves}</div>` : ''}
+  ${get}
 </main>`;
-  return page({ title: `${n} invited you to Suna`, description: `${n} is on Suna. See their plans and find things to do near you.`, canonical: url, image: inv.avatar || (inv.plans[0] && REST_COVER(inv.plans[0].cover_media_path)) || null, body, noindex: true, ct });
+  const desc = ch.length ? `${ch.join(', ')}. Follow each other’s picks.` : 'Follow each other’s picks on Suna.';
+  return page({ title: `${n} invited you to Suna`, description: desc, canonical: url, noindex: true, bodyClass: 'iv-light',
+    image: `https://unaryx.com/api/invite-image?u=${encodeURIComponent(inv.username)}`, body, ct: c });
 }
 
 export default async function handler(req, res) {

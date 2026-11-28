@@ -85,22 +85,51 @@ await t('W3 flow pass: no App Store link anywhere on app.unaryx.com names a stor
 if (bad) { console.log(`\n${bad} failed`); process.exit(1); }
 
 // W-314 DEX-148 (1) (Brian 15:25): a real person's link is a page that keeps who invited them.
-await t('a known username: "@aina invited you to Suna", photo, her plans, white Open in Suna (by device), both stores, App Clip meta, og carries name and photo; never cached', async () => {
-  const real = globalThis.fetch;
-  globalThis.fetch = async (u) => new Response(JSON.stringify(String(u).includes('public_profiles')
-    ? [{ username: 'aina', avatar_url: 'https://x.supabase.co/a.jpg' }]
-    : [{ share_slug: 'old-kl--abc', name: 'Old KL on foot', resolved_city_name: 'Kuala Lumpur', cover_media_path: 'c/1.jpg' }]), { status: 200 });
-  try {
-    const r = await call('/u/aina?via=qr', UA.iphone);
-    assert.equal(r.code, 200); assert.equal(r.h['Cache-Control'], 'private, no-store'); assert.equal(r.h['X-Robots-Tag'], 'noindex');
-    assert.match(r.body, /<h1>@aina invited you to Suna<\/h1>/);
-    assert.match(r.body, /<meta property="og:title" content="@aina invited you to Suna">/); assert.match(r.body, /<meta property="og:image" content="https:\/\/x\.supabase\.co\/a\.jpg">/);
-    assert.match(r.body, /<meta name="apple-itunes-app" content="app-id=6759053765, app-clip-bundle-id=com\.unaryx\.TravelMug\.Clip">/);
-    assert.ok(r.body.includes('<a class="open" href="' + STORE('invite-qr').replace(/&/g, '&amp;') + '"'), 'Open in Suna, by device');
-    assert.match(r.body, /Download on the App Store<\/a><a href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.unaryx\.suna&amp;referrer=[^"]*suna_target/);
-    assert.match(r.body, /<h2>@aina’s plans in Kuala Lumpur<\/h2>/); assert.match(r.body, /<a class="iv-plan" href="\/i\/old-kl--abc">/);
-    assert.match(r.body, /itinerary-covers\/c\/1\.jpg/);
-  } finally { globalThis.fetch = real; }
+// OD-web-Q3-1 invite page (Ops 29 Nov 02:1x, Brian 02:11): the design in claude/design/invite-following/.
+const COVER = (n) => `https://voogrbonwmvfwtgzzrxc.supabase.co/storage/v1/object/public/landmark-covers/${n}/cover.jpg`;
+const CARD = { username: 'aina', avatar_url: null, countries: 13, places: 161, saves: [
+  { name: 'Lumphini Park', image: COVER('a') }, { name: 'Wat Pha Lad', image: COVER('b') }, { name: 'SEA LIFE Sydney Aquarium', image: COVER('c') },
+  { name: 'A Google one', image: 'https://lh3.googleusercontent.com/p/x=s800' }] };
+const withFetch = async (fn, impl) => { const real = globalThis.fetch; globalThis.fetch = impl; try { return await fn(); } finally { globalThis.fetch = real; } };
+const cardFetch = (card) => async (u) => String(u).includes('/rpc/invite_card') ? new Response(JSON.stringify(card), { status: 200 }) : new Response('[]', { status: 200 });
+await t('a known username (iPhone): "@aina invited you to Suna", the initial on lilac, chips, 3 saves with our photos, Get Suna, free to the App Store; never cached', async () => {
+  const r = await withFetch(() => call('/u/aina?via=qr', UA.iphone), cardFetch(CARD));
+  assert.equal(r.code, 200); assert.equal(r.h['Cache-Control'], 'private, no-store'); assert.equal(r.h['X-Robots-Tag'], 'noindex');
+  assert.match(r.body, /<h1>@aina invited you to Suna<\/h1>/);
+  assert.match(r.body, /<span class="iv-av init" aria-hidden="true">A<\/span>/); assert.match(r.body, /\.iv-av \{[^}]*background: #C9BEFF;/);
+  assert.match(r.body, /<ul class="iv-chips"><li>13 countries<\/li><li>161 places<\/li><\/ul>/);
+  assert.match(r.body, /<h2>Recently saved by @aina<\/h2>/);
+  assert.equal((r.body.match(/<figure><img /g) || []).length, 3); assert.doesNotMatch(r.body, /googleusercontent/);
+  assert.match(r.body, /<figcaption>SEA LIFE Sydney Aquarium<\/figcaption>/);
+  assert.ok(r.body.includes('<a class="iv-get" href="' + STORE('invite-qr').replace(/&/g, '&amp;') + '"'), 'Get Suna, free: the App Store, ct kept');
+  assert.ok(r.body.includes('<a class="iv-open" href="' + STORE('invite-qr').replace(/&/g, '&amp;') + '"'), 'Open in Suna');
+  assert.match(r.body, /<meta property="og:title" content="@aina invited you to Suna">/);
+  assert.match(r.body, /<meta property="og:description" content="13 countries, 161 places\. Follow each other’s picks\.">/);
+  assert.match(r.body, /<meta property="og:image" content="https:\/\/unaryx\.com\/api\/invite-image\?u=aina">/);
+  assert.match(r.body, /<meta name="apple-itunes-app" content="app-id=6759053765/);
+  assert.doesNotMatch(r.body.replace(/<style[\s\S]*?<\/style>/g, ''), /·/);
+});
+await t('Android: Get Suna, free is Google Play with the profile in the install referrer', async () => {
+  const r = await withFetch(() => call('/u/aina', UA.android), cardFetch(CARD));
+  assert.match(r.body, /<a class="iv-get" href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.unaryx\.suna&amp;referrer=[^"]*suna_target%3D%252Fu%252Faina/);
+});
+await t('a computer: both stores and the QR, no single phone button', async () => {
+  const r = await withFetch(() => call('/u/aina', UA.mac || 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)'), cardFetch(CARD));
+  assert.match(r.body, /<img src="https:\/\/unaryx\.com\/api\/qr\?u=aina"/); assert.match(r.body, /data-cta="invite-ios">App Store<\/a><a class="iv-store" href="https:\/\/play\.google\.com/);
+  assert.doesNotMatch(r.body, /class="iv-get"/);
+});
+await t('no saves with our photos and no counts: no chips, no saves row; the preview says "Follow each other’s picks on Suna."', async () => {
+  const r = await withFetch(() => call('/u/aina', UA.iphone), cardFetch({ username: 'aina', avatar_url: 'https://x.supabase.co/a.jpg', countries: 0, places: 0, saves: [{ name: 'G', image: 'https://lh3.googleusercontent.com/p' }] }));
+  assert.doesNotMatch(r.body, /<ul class="iv-chips"|Recently saved/); assert.match(r.body, /<img class="iv-av" src="https:\/\/x\.supabase\.co\/a\.jpg"/);
+  assert.match(r.body, /<meta property="og:description" content="Follow each other’s picks on Suna\.">/);
+});
+await t('a hidden person (invite_card null): the old redirect, no name', async () => {
+  const r = await withFetch(() => call('/u/aina', UA.iphone), cardFetch(null));
+  assert.equal(r.code, 302); assert.equal(r.h.Location, STORE('invite-link'));
+});
+await t('before invite_card is deployed (404): the profile alone still makes the page', async () => {
+  const r = await withFetch(() => call('/u/aina', UA.iphone), async (u) => String(u).includes('/rpc/') ? new Response('{}', { status: 404 }) : new Response(JSON.stringify([{ username: 'aina', avatar_url: null }]), { status: 200 }));
+  assert.equal(r.code, 200); assert.match(r.body, /<h1>@aina invited you to Suna<\/h1>/); assert.doesNotMatch(r.body, /<ul class="iv-chips"|Recently saved/);
 });
 await t('an unknown username or a failed read: the old redirect', async () => {
   const real = globalThis.fetch;
