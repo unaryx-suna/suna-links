@@ -394,11 +394,12 @@
   .hbody { flex: 1; min-width: 0; }
   .hperiod { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
   /* `color-scheme: dark` so the native wheel is readable on brandInk. */
-  .hperiod input[type=time] {
+  .hperiod input[type=time], .hperiod input.htime {   /* W-362 (j): .htime, a text box that takes 24:00 */
     color-scheme: dark; background: var(--card); color: var(--text);
     border: 1px solid var(--line); border-radius: 10px;
     padding: 7px 9px; font-size: 15px; font-family: inherit; width: auto; flex: none;
   }
+  .hperiod input.htime { width: 5.2em; text-align: center; } .hperiod input.htime.bad { border-color: var(--bad, #e88); }
   .hperiod .dash { color: var(--dim); font-size: 13px; }
   .hperiod .drop { background: none; color: var(--dim); font-size: 16px; padding: 0 4px; }
   .hinherit, .hclosed { font-size: 13px; color: var(--dim); padding-top: 7px; }
@@ -855,6 +856,7 @@
         <div id="pm-video"></div>
         <div class="row" style="margin-top:6px"><button class="ghost" id="pm-vadd" type="button">Add a video</button></div>
         <input id="in-pm-video" type="file" accept="video/mp4,.mp4" hidden>
+        <input id="in-pm-poster" type="file" accept="image/*" hidden>
         <p class="note" id="pm-note" style="margin:6px 0 0" hidden></p>
       </div>
       <div class="thumbs" id="f-thumbs">
@@ -1376,8 +1378,8 @@
         <label for="cr-licence" style="margin-top:10px">Licence</label>
         <select id="cr-licence" style="width:100%">
           <option value="">Choose the licence</option>
-          <option>CC BY 4.0</option><option>CC BY-SA 4.0</option><option>CC BY-SA 3.0</option><option>CC BY 2.0</option>
-          <option value="CC0">CC0 / public domain</option><option value="other">Other</option>
+          <option>CC BY 4.0</option><option>CC BY-SA 4.0</option><option>CC BY 3.0</option><option>CC BY-SA 3.0</option><option>CC BY 2.5</option><option>CC BY 2.0</option><option>CC BY-SA 2.0</option>
+          <option value="CC0">CC0</option><option>Public domain</option><option value="other">Other</option>
         </select>
         <input id="cr-licence-other" type="text" autocomplete="off" placeholder="The licence, as the source writes it" hidden style="margin-top:6px">
         <label for="cr-source" style="margin-top:10px">Source link (optional)</label>
@@ -1564,7 +1566,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v78';
+const BUILD = 'field-v79';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -1834,7 +1836,7 @@ const idbGet    = async (store, key) => idbUnpack(await tx(store, 'readonly', (s
 const idbAll    = async (store)      => idbUnpack((await tx(store, 'readonly', (s) => s.getAll())) || []);
 const idbDelete = (store, key)   => tx(store, 'readwrite', (s) => s.delete(key));
 
-async function cacheSet(key, value) { await idbPut('cache', { key, value, at: Date.now() }); }
+async function cacheSet(key, value) { await idbPut('cache', { key, value, at: Date.now(), build: typeof BUILD === 'undefined' ? null : BUILD }); }   // W-362 (b): the build too
 async function cacheGet(key) { const r = await idbGet('cache', key); return r || null; }
 
 /* ════════════════════════════════════════════════════════════════════════
@@ -2020,6 +2022,32 @@ function effectivePeriods(day) {
   return src == null ? [] : (cap.hours[src].periods || []);
 }
 
+/** W-362 (j): a typed time as 'HH:MM', or null. '9', '9:30', '0930', '18.00' all work; 24:00 only as a closing
+ *  time, stored as 00:00 (which buildOperatingHours already reads as the next day). Pure. */
+function normTime(v, closing) {
+  const t = String(v == null ? '' : v).trim().replace('.', ':');
+  const m = /^(\d{1,2})(?::?(\d{2}))?$/.exec(t);
+  if (!m) return null;
+  const h = +m[1], mi = m[2] == null ? 0 : +m[2];
+  if (h === 24 && mi === 0) return closing ? '00:00' : null;
+  if (h > 23 || mi > 59) return null;
+  return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+}
+/** The box shows a midnight close as 24:00, so it reads as the end of the day. */
+const shownTime = (v, closing) => (closing && v === '00:00' ? '24:00' : v || '');
+function hoursBox(value, closing, onSet) {
+  const el = document.createElement('input');
+  el.type = 'text'; el.inputMode = 'numeric'; el.autocomplete = 'off'; el.className = 'htime';
+  el.placeholder = closing ? '18:00' : '09:00'; el.maxLength = 5; el.value = shownTime(value, closing);
+  el.setAttribute('aria-label', closing ? 'Closes (24:00 for midnight)' : 'Opens');
+  el.onchange = () => {
+    const v = normTime(el.value, closing);
+    el.classList.toggle('bad', v == null);
+    if (v == null) return;
+    el.value = shownTime(v, closing); onSet(v);
+  };
+  return el;
+}
 function hhmm(t) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(t || '');
   return m ? { hour: +m[1], minute: +m[2] } : null;
@@ -2215,14 +2243,11 @@ function renderHours() {
       periods.forEach((p, i) => {
         const wrap = document.createElement('div');
         wrap.className = 'hperiod';
-        const from = document.createElement('input');
-        from.type = 'time'; from.value = p.from;
-        from.onchange = () => { p.from = from.value; commit(); };
+        // W-362 (j): text boxes, because a time picker can't take 24:00 (Night Safari is 18:00 to 24:00).
+        const from = hoursBox(p.from, false, (v) => { p.from = v; commit(); });
         const dash = document.createElement('span');
         dash.className = 'dash'; dash.textContent = '–';
-        const to = document.createElement('input');
-        to.type = 'time'; to.value = p.to;
-        to.onchange = () => { p.to = to.value; commit(); };
+        const to = hoursBox(p.to, true, (v) => { p.to = v; commit(); });
         wrap.appendChild(from); wrap.appendChild(dash); wrap.appendChild(to);
         if (periods.length > 1) {
           const x = document.createElement('button');
@@ -5259,6 +5284,12 @@ function withTimeout(promise, ms, message) {
   ]).finally(() => clearTimeout(t));
 }
 
+/** W-362 (a): the order a drain sends things in. A place goes before anything that points at a place (its tips);
+ *  otherwise the stored order is kept. Pure. */
+function queueOrder(items) {
+  const rank = (it) => (!it.kind || it.kind === 'place' ? 0 : it.kind === 'place_hint' ? 2 : 1);
+  return (items || []).map((it, i) => [it, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]);
+}
 async function drainQueue() {
   if (draining) { drainAgain = true; return; }
   if (!navigator.onLine) { queueNotify(null, 'offline'); return; }
@@ -5266,7 +5297,7 @@ async function drainQueue() {
   draining = true;
   drainAgain = false;
   try {
-    const items = await idbAll('queue');
+    const items = queueOrder(await idbAll('queue'));   // W-362 (a): places before the tips that point at them
 
     // **B1 — ask once, before the first write.** Not per item: the answer is
     // the same for all of them, and one refused insert per item is four
@@ -5299,6 +5330,7 @@ async function drainQueue() {
         if (made && made.liveNow) { const p = $('save-cityline'); p.textContent = (item.label || 'That place') + ': saved. It’s live now.'; p.hidden = false; }   // W-359
       } catch (e) {
         const message = e.message || String(e);
+        if (e.hold) { item.state = 'pending'; item.lastError = message; await idbPut('queue', item); queueNotify(item.id, 'pending', message); continue; }   // W-362 (a)
         // **An auth failure costs no attempt, anywhere.** It is not a bad
         // capture, it is a bad token, and burning the budget on it is what
         // turned a re-sign-in into four dead items.
@@ -5895,6 +5927,8 @@ async function uploadCountryWork(item) {
     delete hint.place_id;
     if (!hint.landmark_id) throw new Error('place_hints: queued hint has no landmark');
     const { error } = await db.from('place_hints').insert(hint);
+    // W-362 (a): its place isn't on the server yet (still queued, or it failed): wait for it, spending no attempt.
+    if (error && /place_hints_landmark_id_fkey/.test(error.message || '')) { const e = new Error('Waiting for its place to save first.'); e.hold = true; throw e; }
     if (error) throw new Error('place_hints: ' + error.message);
     return;
   }
@@ -6262,7 +6296,9 @@ async function fetchFinishRows() {
 /* ── W-354: a place's photos and video ──────────────────────────────────────────────────────── */
 const PM_MAX = 8;
 function pmNote(msg, bad) { const el = $('pm-note'); el.textContent = msg || ''; el.hidden = !msg; el.className = 'note' + (bad ? ' err' : ''); }
-const pmCredit = (g) => [String(g.credit || '').replace(/^(photo|video)(\s*:|\s+by\b)\s*/i, ''), g.licence].filter(Boolean).join(', ');
+// W-362 (e): the licence once, even when the stored credit already ends with it (the place page's creditLine).
+const pmCredit = (g) => { const c = String(g.credit || '').replace(/^(photo|video)(\s*:|\s+by\b)\s*/i, '').trim(), l = String(g.licence || '').trim();
+  if (!l) return c; const base = c.replace(new RegExp('[\\s,·;-]*' + l.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i'), '').trim(); return [base, l].filter(Boolean).join(', '); };
 
 /** One write: the gallery (null when empty) and/or the video, read back into the form. */
 async function pmSave(patch, okMsg) {
@@ -6327,7 +6363,10 @@ function renderPlaceMedia() {
     const cr = document.createElement('p'); cr.className = 'cr'; cr.textContent = (pmCredit(v) || 'No credit yet') + (v.seconds ? ', ' + v.seconds + ' s' : '') + (v.poster_url ? '' : '. No poster: the place page won’t show it.');
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'danger'; rm.textContent = 'Remove the video';
     rm.onclick = () => pmSave({ video: null }, 'Video removed from the place page.');
-    w.append(el, cr, rm); vb.appendChild(w);
+    // W-362 (f): the frame taken from the video stays the poster unless one is uploaded.
+    const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ghost'; pb.id = 'pm-poster'; pb.textContent = 'Replace poster';
+    pb.onclick = () => $('in-pm-poster').click();
+    w.append(el, cr, pb, rm); vb.appendChild(w);
   }
   $('pm-vadd').textContent = v && v.url ? 'Replace the video' : 'Add a video';
 }
@@ -6387,6 +6426,21 @@ function pmPosterFrom(file) {
   });
 }
 $('pm-vadd').onclick = () => $('in-pm-video').click();
+/** W-362 (f): a new poster for the place video: 1600 px JPEG into storage next to it, then the row (the video and
+ *  its credit untouched). The old poster file stays where it was. */
+$('in-pm-poster').onchange = async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f || !cap.id || !cap.video || !cap.video.url) return;
+  pmNote('Uploading the poster…');
+  try {
+    const { blob } = await reencode(f);
+    const pp = cap.id + '/video-poster-' + stamp() + '.jpg';
+    const up = await authedWrite(() => db.storage.from('landmark-covers').upload(pp, blob, { contentType: 'image/jpeg', upsert: false }));
+    if (up.error) { pmNote(uploadMessage(up.error, 'landmark-covers'), true); return; }
+    const url = db.storage.from('landmark-covers').getPublicUrl(pp).data.publicUrl;
+    await pmSave({ video: { ...cap.video, poster_url: url, poster_path: pp } }, 'Poster replaced.');
+  } catch (err) { pmNote(err.message || 'Couldn’t use that picture.', true); }
+};
 $('in-pm-video').onchange = async (e) => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if (!f || !cap.id) return;
@@ -7351,9 +7405,53 @@ async function reportDuplicate(other) {
   $('f-name').value = target.name || '';
   nameSearchSettled = target.name || '';
   clearNameResults();
-  if (!res.ok) { flagResult(res.msg, true); return; }
-  flagResult('Reported as the same place as “' + (other.name || 'that row')
-    + '”. It goes to the admin queue — nothing was merged or deleted here.');
+  if (!profile || !profile.is_admin) {
+    if (!res.ok) { flagResult(res.msg, true); return; }
+    flagResult('Reported as the same place as “' + (other.name || 'that row')
+      + '”. It goes to the admin queue — nothing was merged or deleted here.');
+    return;
+  }
+  // W-362 (d): an admin can merge it here (merge_landmarks: merged_into + hidden, its saves, visits, tips and
+  // photos moved to the one kept). The report above is the record either way; a refused report doesn't stop it.
+  flagResult((res.ok ? 'Reported. ' : '') + mergeLine(target, other));
+  showMergeButton(target, other);
+}
+
+/** W-362 (d): what merging will do, in words. Pure. */
+function mergeLine(dupe, keep) {
+  return 'Merge “' + (dupe.name || 'this place') + '” into “' + (keep.name || 'that place') + '”? Its saves, visits, tips and photos move there and this one is hidden. You get 6 seconds to undo.';
+}
+const MERGE_UNDO_MS = 6000;
+let mergeTimer = null;
+function showMergeButton(dupe, keep) {
+  const el = $('flag-result'); if (!el) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.id = 'merge-go'; b.style.marginTop = '8px';
+  b.textContent = 'Merge into “' + (keep.name || 'that place') + '”';
+  b.onclick = () => startMerge(dupe, keep);
+  el.append(document.createElement('br'), b);
+}
+function startMerge(dupe, keep) {
+  const el = $('flag-result'); el.textContent = 'Merging into “' + (keep.name || 'that place') + '” in 6 seconds. ';
+  const u = document.createElement('button'); u.type = 'button'; u.className = 'linkish'; u.textContent = 'Undo';
+  u.onclick = () => { clearTimeout(mergeTimer); mergeTimer = null; flagResult('Not merged.'); };
+  el.append(u);
+  mergeTimer = setTimeout(() => doMerge(dupe, keep), MERGE_UNDO_MS);
+}
+async function doMerge(dupe, keep) {
+  mergeTimer = null;
+  const { data, error } = await authedWrite(() => db.rpc('merge_landmarks', { p_keep: keep.id, p_dupe: dupe.id }));
+  if (error) { flagResult('Couldn’t merge: ' + (error.message || 'the server refused it') + '. Nothing changed.', true); return; }
+  const moved = data && data.moved ? Object.values(data.moved).reduce((a, n) => a + (Number(n) || 0), 0) : 0;
+  flagResult('Merged into “' + (keep.name || 'that place') + '”' + (moved ? ', ' + moved + ' things moved' : '') + '. This place is hidden now. ');
+  const u = document.createElement('button'); u.type = 'button'; u.className = 'linkish'; u.textContent = 'Unmerge';
+  u.onclick = () => unmerge(dupe, keep);
+  $('flag-result').append(u);
+}
+/** W-362 (d): the way back. The duplicate shows again with its own row; what moved stays with the one kept. */
+async function unmerge(dupe, keep) {
+  const { data, error } = await authedWrite(() => db.from('landmarks').update({ merged_into: null, is_hidden: false }).eq('id', dupe.id).eq('merged_into', keep.id).select('id'));
+  if (error || !data || !data.length) { flagResult('Couldn’t unmerge' + (error ? ': ' + error.message : ': it is no longer merged into that place') + '.', true); return; }
+  flagResult('Unmerged: “' + (dupe.name || 'this place') + '” shows again. Saves, visits, tips and photos that moved stay with “' + (keep.name || 'that place') + '”.');
 }
 
 
@@ -7547,7 +7645,8 @@ function ownProvenance() {
  * API (shown to confirm), stored as the Commons covers already are: cover_source 'commons',
  * cover_source_ref 'commons:<File name> · <licence>', photographer_name the author. Anything else: 'other',
  * '<link> · <licence>'. */
-const CR_LICENCES = ['CC BY 4.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0', 'CC BY 2.0', 'CC0'];
+// W-362 (h): CC BY 2.5, CC BY 3.0, CC BY-SA 2.0 and Public domain added (Commons gives these often).
+const CR_LICENCES = ['CC BY 4.0', 'CC BY-SA 4.0', 'CC BY 3.0', 'CC BY-SA 3.0', 'CC BY 2.5', 'CC BY 2.0', 'CC BY-SA 2.0', 'CC0', 'Public domain'];
 
 /** The Commons file name in a file-page or upload.wikimedia.org link, or null. */
 function commonsFileFromLink(text) {
@@ -7555,17 +7654,30 @@ function commonsFileFromLink(text) {
   if (u.protocol !== 'https:') return null;
   const host = u.hostname.toLowerCase(), path = decodeURIComponent(u.pathname);
   if (/(^|\.)wiki(m|p)edia\.org$/.test(host) && host !== 'upload.wikimedia.org' && host !== 'thumb.wikimedia.org') {
-    const m = path.match(/\/wiki\/(?:File|Image):(.+)$/i) || (u.hash || '').match(/^#\/media\/File:(.+)$/i);
+    // W-362 (i): also index.php?title=File:… and a #/media/File:… hash, decoded.
+    let hash = ''; try { hash = decodeURIComponent(u.hash || ''); } catch { hash = u.hash || ''; }
+    const m = path.match(/\/wiki\/(?:File|Image):(.+)$/i) || hash.match(/^#\/media\/(?:File|Image):(.+)$/i)
+      || String(u.searchParams.get('title') || '').match(/^(?:File|Image):(.+)$/i);
     return m ? m[1].replace(/_/g, ' ') : null;
   }
   if (host === 'upload.wikimedia.org' || host === 'thumb.wikimedia.org') {
     // /wikipedia/commons/a/ab/Name.jpg or /wikipedia/commons/thumb/a/ab/Name.jpg/320px-Name.jpg
-    const m = path.match(/\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/i);
+    // W-362 (i): and a video's /commons/transcoded/a/ab/Name.webm/Name.webm.720p.vp9.webm
+    const m = path.match(/\/commons\/(?:thumb\/|transcoded\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/i);
     return m ? m[1].replace(/_/g, ' ') : null;
   }
   return null;
 }
 
+/** W-362 (h)/(i): Commons' LicenseShortName as one of ours ('CC BY-SA 2.0', 'CC0', 'Public domain'), else as given. Pure. */
+function commonsLicence(raw) {
+  const t = String(raw || '').replace(/\s+/g, ' ').trim();
+  if (/cc0|cc[\s-]?zero/i.test(t)) return 'CC0';
+  if (/public domain|^pd\b/i.test(t)) return 'Public domain';
+  const m = t.match(/^cc[\s-]+(by(?:[\s-]+sa)?)[\s-]+(\d(?:\.\d)?)$/i);   // a ported one ('CC BY 3.0 AU') stays as given
+  if (m) { const v = m[2].includes('.') ? m[2] : m[2] + '.0'; const k = 'CC ' + m[1].toUpperCase().replace(/[\s-]+/g, '-') + ' ' + v; return k; }
+  return t;
+}
 /** Commons' own record for a file: the author, the licence, a 1600 px copy. Null when Commons says nothing. */
 async function commonsInfo(file) {
   const q = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo'
@@ -7578,8 +7690,7 @@ async function commonsInfo(file) {
   if (!ii) return null;
   const meta = ii.extmetadata || {};
   const text = (v) => { const d = document.createElement('div'); d.innerHTML = String((v && v.value) || ''); return d.textContent.replace(/\s+/g, ' ').trim(); };
-  let licence = text(meta.LicenseShortName);
-  if (/public domain|^pd\b|cc0/i.test(licence)) licence = 'CC0';
+  const licence = commonsLicence(text(meta.LicenseShortName));   // W-362 (i)
   return { file: String(page.title || '').replace(/^File:/, ''), author: text(meta.Artist), licence,
            image: ii.thumburl || ii.url, page: ii.descriptionurl || null };
 }
@@ -9476,13 +9587,15 @@ $('menu-update').onclick = () => forceUpdate($('menu-update'));
  *  cheap and a week of not knowing about a new city is the more expensive half
  *  of that trade — a city the panel has not heard of is how a pin ends up
  *  attached to one 1,900km away. */
-const CITIES_TTL_MS = 24 * 3600e3;
+const CITIES_TTL_MS = 10 * 60e3;   // W-362 (b): 10 minutes (was a day: Imbi, Pudu, Southbank, Docklands, Parramatta missing after a reload)
 
+/** W-362 (b): the cached city list is stale when it is older than 10 minutes or from another Panel build. Pure. */
+function citiesStale(cached, now, build) { return !cached || (now - cached.at) > CITIES_TTL_MS || cached.build !== build; }
 async function loadCities() {
   const cached = await cacheGet('cities');
   if (cached) cities = cached.value;
   // W-358: a list cached before cities.parent_city_id existed is stale too (it can't tell a suburb from a city).
-  const stale = !cached || (Date.now() - cached.at) > CITIES_TTL_MS
+  const stale = citiesStale(cached, Date.now(), BUILD)
     || !(Array.isArray(cached.value) && cached.value.length && 'parent_city_id' in cached.value[0]);
   if (navigator.onLine && stale) await refetchCities();
 }
@@ -10536,7 +10649,7 @@ function rvSort(a, b) {
 }
 /* REVIEW-LOGIC-END */
 
-let rvRows = [], rvShown = 0, rvWaveSel = 1, rvBusy = false;
+let rvRows = [], rvShown = 0, rvWaveSel = 1, rvBusy = false, rvAgain = false;   // W-362 (g): rvAgain, a pick made mid-load
 const RV_PAGE = 50;
 const rvChunks = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
 
@@ -10571,8 +10684,8 @@ async function loadReviewCount() {
 }
 
 async function loadReview() {
-  if (rvBusy) return;
-  rvBusy = true;
+  if (rvBusy) { rvAgain = true; return; }   // W-362 (g): don't drop a city picked while the first one loads
+  rvBusy = true; rvAgain = false;
   const list = $('rv-list');
   list.innerHTML = '<p class="sub">Loading…</p>';
   $('rv-more').hidden = true;
@@ -10613,6 +10726,7 @@ async function loadReview() {
         .gte('longitude', Math.min(...lons)).lte('longitude', Math.max(...lons)).limit(1000);
       events = (data || []).filter((e) => e.latitude != null);
     }
+    if ($('rv-city').value !== cityId) { rvAgain = true; return; }   // W-362 (g): another city was picked meanwhile
     rvRows = places.map((p) => ({
       ...p, saves: (use.get(p.id) || {}).saves || 0, itinStops: (use.get(p.id) || {}).itinerary_stops || 0, visits: (use.get(p.id) || {}).visits || 0,
       tips: tips.get(p.id) || 0, inItinerary: stops.has(p.id),
@@ -10621,7 +10735,7 @@ async function loadReview() {
     renderReview(true);
   } catch (e) {
     list.innerHTML = '<p class="sub"></p>'; listFail(list.firstChild, 'places', () => openReview());
-  } finally { rvBusy = false; }
+  } finally { rvBusy = false; if (rvAgain) { rvAgain = false; loadReview(); } }
 }
 
 /** W-214 (b)/(c): one place's review card, under its row. */

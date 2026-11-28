@@ -46,7 +46,7 @@ await t("the credit sheet: Mine / Someone else's, author + licence required (Sav
   assert.match(H, /<h1 style="margin-top:0">Whose photo is this\?<\/h1>/);
   assert.match(H, /<button class="chip" id="cr-mine" aria-pressed="true">Mine<\/button>/);
   for (const l of ['CC BY 4.0', 'CC BY-SA 4.0', 'CC BY-SA 3.0', 'CC BY 2.0']) assert.ok(H.includes(`<option>${l}</option>`), l);
-  assert.match(H, /<option value="CC0">CC0 \/ public domain<\/option><option value="other">Other<\/option>/);
+  assert.match(H, /<option value="CC0">CC0<\/option><option>Public domain<\/option><option value="other">Other<\/option>/);   // W-362 (h): Public domain on its own
   assert.match(H, /const ok = mine \|\| \(\$\('cr-author'\)\.value\.trim\(\) && crLicence\(\)\);\s*\$\('cr-save'\)\.disabled = !ok;/);
   assert.match(H, /source: 'commons', ref: 'commons:' \+ crState\.commons\.file \+ ' · ' \+ licence, photographer: author/);
   assert.match(H, /source: 'other', ref: \(link \? link \+ ' · ' : ''\) \+ licence, photographer: author/);
