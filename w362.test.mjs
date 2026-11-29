@@ -7,9 +7,9 @@ const grab = (re) => { const m = html.match(re); assert.ok(m, 'missing ' + re); 
 const fn = (name) => grab(new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}'));
 const ctx = { URL };
 vm.runInNewContext([
-  fn('queueOrder'), 'const CITIES_TTL_MS = 10 * 60e3;', fn('citiesStale'), fn('mergeLine'), grab(/const pmCredit = [\s\S]*?\};/),
+  fn('queueOrder'), 'const CITIES_TTL_MS = 10 * 60e3;', fn('citiesStale'), fn('mergeLine'), fn('unmergeLine'), 'async ' + fn('unmergeSteps'), grab(/const pmCredit = [\s\S]*?\};/),
   fn('commonsFileFromLink'), fn('commonsLicence'), grab(/const CR_LICENCES = [^\n]+/), fn('normTime'), grab(/const shownTime = [^\n]+/),
-].join('\n') + '\nObject.assign(this, { queueOrder, citiesStale, mergeLine, pmCredit, commonsFileFromLink, commonsLicence, CR_LICENCES, normTime, shownTime });', ctx);
+].join('\n') + '\nObject.assign(this, { queueOrder, citiesStale, mergeLine, unmergeLine, unmergeSteps, pmCredit, commonsFileFromLink, commonsLicence, CR_LICENCES, normTime, shownTime });', ctx);
 const { creditLine } = await import('./api/_placemedia.js');
 let bad = 0;
 const t = (n, f) => { try { f(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
@@ -26,10 +26,10 @@ t('(a) a tip whose place is not on the server yet waits (no attempt spent), on t
 });
 t('(b) the city list is refetched after 10 minutes, or when the Panel build changes', () => {
   const now = 1e12;
-  assert.equal(ctx.citiesStale(null, now, 'field-v80'), true);
-  assert.equal(ctx.citiesStale({ at: now - 5 * 60e3, build: 'field-v80' }, now, 'field-v80'), false);
-  assert.equal(ctx.citiesStale({ at: now - 11 * 60e3, build: 'field-v80' }, now, 'field-v80'), true);
-  assert.equal(ctx.citiesStale({ at: now - 60e3, build: 'field-v78' }, now, 'field-v80'), true);
+  assert.equal(ctx.citiesStale(null, now, 'field-v81'), true);
+  assert.equal(ctx.citiesStale({ at: now - 5 * 60e3, build: 'field-v81' }, now, 'field-v81'), false);
+  assert.equal(ctx.citiesStale({ at: now - 11 * 60e3, build: 'field-v81' }, now, 'field-v81'), true);
+  assert.equal(ctx.citiesStale({ at: now - 60e3, build: 'field-v78' }, now, 'field-v81'), true);
   assert.match(html, /async function cacheSet\(key, value\) \{ await idbPut\('cache', \{ key, value, at: Date\.now\(\), build:/);
 });
 t('(c) every Panel place filter by city is by id (Finish these, Review places), never by name', () => {
@@ -41,7 +41,12 @@ t('(d) admins merge with merge_landmarks after a 6 s Undo; Unmerge clears merged
   assert.match(ctx.mergeLine({ name: 'Botanic Gardens of Sydney' }, { name: 'Royal Botanic Garden Sydney' }), /^Merge “Botanic Gardens of Sydney” into “Royal Botanic Garden Sydney”\? .*6 seconds to undo\.$/);
   assert.match(html, /db\.rpc\('merge_landmarks', \{ p_keep: keep\.id, p_dupe: dupe\.id \}\)/);
   assert.match(html, /const MERGE_UNDO_MS = 6000;/);
-  assert.match(html, /update\(\{ merged_into: null, is_hidden: false \}\)\.eq\('id', dupe\.id\)\.eq\('merged_into', keep\.id\)/);
+  assert.match(html, /update\(fields\)\.eq\('id', dupe\.id\)\.eq\('merged_into', keep\.id\)/);
+  assert.doesNotMatch(html, /is_hidden: false \}\)\.eq\('id', dupe\.id\)/);
+  // Dex 11:1x: the duplicate's is_hidden is read BEFORE merge_landmarks (which hides it) and kept for Unmerge.
+  const dm = html.slice(html.indexOf('async function doMerge('), html.indexOf('function unmergeLine('));
+  assert.ok(dm.indexOf("select('is_hidden')") > 0 && dm.indexOf("select('is_hidden')") < dm.indexOf("rpc('merge_landmarks'"));
+  assert.match(dm, /confirmUnmerge\(dupe, keep, wasHidden\)/);
   assert.match(html, /if \(!profile \|\| !profile\.is_admin\) \{/);
 });
 t('(e) the video credit says the licence once (Panel and place page)', () => {
@@ -86,5 +91,39 @@ t('(j) hours: 24:00 closes at midnight (stored 00:00, shown 24:00); not as an op
   assert.deepEqual(['9', '9:30', '0930', '18.00', '23:59', '25:00', '12:60', 'x'].map((v) => ctx.normTime(v, true)), ['09:00', '09:30', '09:30', '18:00', '23:59', null, null, null]);
   assert.match(html, /const overnight = \(c\.hour \* 60 \+ c\.minute\) <= \(o\.hour \* 60 \+ o\.minute\);/);   // 00:00 = the next day
 });
+// Dex 29 Nov 11:1x: Unmerge restores the duplicate as it was; a Google id clash is said plainly; the confirm says what stays.
+{
+  const dupe = { id: 'd', name: 'Botanic Gardens of Sydney' }, keep = { id: 'k', name: 'Royal Botanic Garden Sydney' };
+  const fake = (...answers) => { const calls = []; return { calls, write: async (f) => { calls.push(J(f)); return answers.shift(); } }; };
+  const at = async (n, f) => { try { await f(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
+  await at('(d) a duplicate that was VISIBLE before the merge shows again on Unmerge', async () => {
+    const w = fake({ data: [{ id: 'd' }], error: null });
+    const r = await ctx.unmergeSteps(w.write, dupe, keep, false);
+    assert.deepEqual(w.calls, [{ merged_into: null, is_hidden: false }]);
+    assert.equal(r.ok, true); assert.match(r.msg, /shows again\. Saves, visits, photos and tips that moved stay with “Royal Botanic Garden Sydney”\.$/);
+  });
+  await at('(d) a duplicate that was HIDDEN before the merge stays hidden on Unmerge', async () => {
+    const w = fake({ data: [{ id: 'd' }], error: null });
+    const r = await ctx.unmergeSteps(w.write, dupe, keep, true);
+    assert.deepEqual(w.calls, [{ merged_into: null, is_hidden: true }]);
+    assert.equal(r.ok, true); assert.match(r.msg, /is back as it was, hidden\./);
+  });
+  await at('(d) the kept place took its Google id: unmerged but kept hidden, in plain words, no raw error', async () => {
+    const w = fake({ data: null, error: { code: '23505', message: 'duplicate key value violates unique constraint "landmarks_google_place_id_unique"' } }, { data: [{ id: 'd' }], error: null });
+    const r = await ctx.unmergeSteps(w.write, dupe, keep, false);
+    assert.deepEqual(w.calls, [{ merged_into: null, is_hidden: false }, { merged_into: null, is_hidden: true }]);
+    assert.equal(r.ok, true); assert.doesNotMatch(r.msg, /duplicate key|constraint|23505/);
+    assert.match(r.msg, /^Unmerged, but “Botanic Gardens of Sydney” stays hidden: “Royal Botanic Garden Sydney” now has the same Google place/);
+  });
+  await at('(d) no longer merged there: nothing written twice, says so', async () => {
+    const w = fake({ data: [], error: null });
+    const r = await ctx.unmergeSteps(w.write, dupe, keep, false);
+    assert.equal(w.calls.length, 1); assert.equal(r.ok, false); assert.match(r.msg, /no longer merged into that place/);
+  });
+  await at('(d) the Unmerge confirm says what happens and that moved saves, visits, photos and tips stay', async () => {
+    assert.match(ctx.unmergeLine(dupe, keep, false), /^Unmerge “Botanic Gardens of Sydney”\? It shows again\. Saves, visits, photos and tips that moved stay with “Royal Botanic Garden Sydney”\. $/);
+    assert.match(ctx.unmergeLine(dupe, keep, true), /It goes back to how it was: hidden\./);
+  });
+}
 if (bad) { console.log(`\n${bad} failed`); process.exit(1); }
 console.log('\nall passed');

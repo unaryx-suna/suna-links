@@ -1570,7 +1570,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v80';
+const BUILD = 'field-v81';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -7477,19 +7477,49 @@ function startMerge(dupe, keep) {
 }
 async function doMerge(dupe, keep) {
   mergeTimer = null;
+  // Dex 29 Nov 11:1x: remember whether the duplicate was already hidden, so Unmerge puts it back as it was.
+  const before = await db.from('landmarks').select('is_hidden').eq('id', dupe.id).maybeSingle();
+  if (before.error || !before.data) { flagResult('Couldn’t merge: this place couldn’t be read. Nothing changed.', true); return; }
+  const wasHidden = before.data.is_hidden === true;
   const { data, error } = await authedWrite(() => db.rpc('merge_landmarks', { p_keep: keep.id, p_dupe: dupe.id }));
   if (error) { flagResult('Couldn’t merge: ' + (error.message || 'the server refused it') + '. Nothing changed.', true); return; }
   const moved = data && data.moved ? Object.values(data.moved).reduce((a, n) => a + (Number(n) || 0), 0) : 0;
   flagResult('Merged into “' + (keep.name || 'that place') + '”' + (moved ? ', ' + moved + ' things moved' : '') + '. This place is hidden now. ');
   const u = document.createElement('button'); u.type = 'button'; u.className = 'linkish'; u.textContent = 'Unmerge';
-  u.onclick = () => unmerge(dupe, keep);
+  u.onclick = () => confirmUnmerge(dupe, keep, wasHidden);
   $('flag-result').append(u);
 }
-/** W-362 (d): the way back. The duplicate shows again with its own row; what moved stays with the one kept. */
-async function unmerge(dupe, keep) {
-  const { data, error } = await authedWrite(() => db.from('landmarks').update({ merged_into: null, is_hidden: false }).eq('id', dupe.id).eq('merged_into', keep.id).select('id'));
-  if (error || !data || !data.length) { flagResult('Couldn’t unmerge' + (error ? ': ' + error.message : ': it is no longer merged into that place') + '.', true); return; }
-  flagResult('Unmerged: “' + (dupe.name || 'this place') + '” shows again. Saves, visits, tips and photos that moved stay with “' + (keep.name || 'that place') + '”.');
+/** W-362 (d): what Unmerge will do, said before it does it. Pure. */
+function unmergeLine(dupe, keep, wasHidden) {
+  return 'Unmerge “' + (dupe.name || 'this place') + '”? ' + (wasHidden ? 'It goes back to how it was: hidden.' : 'It shows again.')
+    + ' Saves, visits, photos and tips that moved stay with “' + (keep.name || 'that place') + '”. ';
+}
+function confirmUnmerge(dupe, keep, wasHidden) {
+  flagResult(unmergeLine(dupe, keep, wasHidden));
+  const y = document.createElement('button'); y.type = 'button'; y.className = 'linkish'; y.id = 'unmerge-yes'; y.textContent = 'Yes, unmerge';
+  y.onclick = () => unmerge(dupe, keep, wasHidden);
+  $('flag-result').append(y);
+}
+/** W-362 (d): put a merged duplicate back as it was before the merge (hidden or not). `write(fields)` runs the
+ * update only where it is still merged into `keep` and resolves { data, error }. If the kept place took its Google
+ * place id in the merge, it can't be public again (one visible place per Google id): it is unmerged but stays hidden,
+ * said in plain words. Pure apart from `write`. */
+async function unmergeSteps(write, dupe, keep, wasHidden) {
+  const name = '“' + (dupe.name || 'this place') + '”', kept = '“' + (keep.name || 'that place') + '”';
+  const stay = ' Saves, visits, photos and tips that moved stay with ' + kept + '.';
+  let { data, error } = await write({ merged_into: null, is_hidden: !!wasHidden });
+  if (error && !wasHidden && (error.code === '23505' || /landmarks_google_place_id_unique/.test(error.message || ''))) {
+    ({ data, error } = await write({ merged_into: null, is_hidden: true }));
+    if (!error && data && data.length) return { ok: true, msg: 'Unmerged, but ' + name + ' stays hidden: ' + kept + ' now has the same Google place, and only one of them can show.' + stay };
+  }
+  if (error) return { ok: false, msg: 'Couldn’t unmerge: ' + (error.message || 'the server refused it') + '. Nothing changed.' };
+  if (!data || !data.length) return { ok: false, msg: 'Couldn’t unmerge: it is no longer merged into that place.' };
+  return { ok: true, msg: 'Unmerged: ' + name + (wasHidden ? ' is back as it was, hidden.' : ' shows again.') + stay };
+}
+async function unmerge(dupe, keep, wasHidden) {
+  const write = (fields) => authedWrite(() => db.from('landmarks').update(fields).eq('id', dupe.id).eq('merged_into', keep.id).select('id'));
+  const r = await unmergeSteps(write, dupe, keep, wasHidden);
+  flagResult(r.msg, !r.ok);
 }
 
 
