@@ -831,6 +831,7 @@
 
     <div class="fg">
       <label>Photos (the first is the cover)</label>
+      <p class="err" id="hidden-line" role="status" hidden></p>
       <!-- NAME-FIRST §2 — what the place already holds, and where it came
            from. Until now the only way to find out a cover was wrong was to
            notice it in the app. -->
@@ -1035,6 +1036,7 @@
     <p class="sub" id="queue-sub">Waiting to upload. This is the only copy — it
       lives on this phone until it lands.</p>
     <button class="ghost" id="btn-retry-all" style="width:100%;margin-bottom:14px">Retry all</button>
+    <p class="note" id="queue-dropped" role="status" hidden></p>
     <div id="queue-list"></div>
   </div>
 
@@ -1254,6 +1256,7 @@
       <button class="chip" type="button" data-w="2" aria-pressed="false">Event venues</button>
       <button class="chip" type="button" data-w="3" aria-pressed="false">Itinerary stops</button>
       <button class="chip" type="button" data-w="4" aria-pressed="false">The rest</button>
+      <button class="chip" type="button" data-w="5" aria-pressed="false">Hidden: needs a cover</button>
     </div>
     <p class="sub" id="rv-sub"></p>
     <div id="rv-list"></div>
@@ -1386,8 +1389,9 @@
           <option value="CC0">CC0</option><option>Public domain</option><option value="other">Other</option>
         </select>
         <input id="cr-licence-other" type="text" autocomplete="off" placeholder="The licence, as the source writes it" hidden style="margin-top:6px">
-        <label for="cr-source" style="margin-top:10px">Source link (optional)</label>
+        <label for="cr-source" style="margin-top:10px">Source link</label>
         <input id="cr-source" type="text" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="Where the photo came from">
+        <p class="note" id="cr-source-note" style="margin:4px 0 0" hidden>A credited photo needs its source link.</p>
       </div>
       <p class="note err" id="cr-note" style="margin:8px 0 0" hidden></p>
       <button class="primary" id="cr-save" style="width:100%;margin-top:12px" disabled>Use this credit</button>
@@ -1570,11 +1574,75 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v83';
+const BUILD = 'field-v84';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+/* W-371 (Peyton's bots share one login; Supabase rotates refresh tokens): a refresh refused as 'Already Used' means
+ * another sign-in of this account refreshed first. supabase-js would then remove the stored session and sign out.
+ * Instead: remember which refresh token was refused (authFetch), keep a NEWER stored session if there is one
+ * (authStorage), try it once (recoverNewerSession), and only then sign out, saying why. */
+// W-371 logic begin: pure, tested in w370.test.mjs.
+const AUTH_KEY = 'sb-voogrbonwmvfwtgzzrxc-auth-token';   // supabase-js's own default key for this project
+const SIGNED_OUT_ELSEWHERE = 'You were signed out because this account signed in somewhere else';
+/** The refresh answer that means "already used". */
+function isAlreadyUsed(status, body) {
+  const b = body || {};
+  return status === 400 && (b.code === 'refresh_token_already_used' || b.error_code === 'refresh_token_already_used'
+    || /already used/i.test(String(b.msg || b.message || b.error_description || '')));
+}
+/** The stored session, when it's a different (newer) one than the refresh token that was refused. */
+function newerStoredSession(raw, usedToken) {
+  let s; try { s = JSON.parse(raw || 'null'); } catch { return null; }
+  if (s && s.currentSession) s = s.currentSession;
+  return s && s.access_token && s.refresh_token && s.refresh_token !== usedToken ? s : null;
+}
+// W-371 logic end
+let refreshUsedToken = null;      // the refresh token the server called already used
+let signedOutElsewhere = false;
+async function authFetch(input, init) {
+  const res = await fetch(input, init);
+  try {
+    const url = String((input && input.url) || input);
+    if (!res.ok && /\/auth\/v1\/token\?grant_type=refresh_token/.test(url)) {
+      const body = await res.clone().json().catch(() => ({}));
+      if (isAlreadyUsed(res.status, body)) {
+        let sent = null; try { sent = JSON.parse(init && init.body).refresh_token; } catch { /* no body */ }
+        refreshUsedToken = sent || 'unknown';
+      }
+    }
+  } catch { /* never in the way of the answer */ }
+  return res;
+}
+const authStorage = {
+  getItem: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+  setItem: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+  removeItem: (k) => {
+    try {
+      // A newer session written by the other sign-in stays, so it can be tried.
+      if (k === AUTH_KEY && refreshUsedToken && newerStoredSession(localStorage.getItem(k), refreshUsedToken)) return;
+      localStorage.removeItem(k);
+    } catch { /* private mode */ }
+  },
+};
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
+  { auth: { storage: authStorage, storageKey: AUTH_KEY }, global: { fetch: authFetch } });
+/** W-371: once, after an 'Already Used' refusal: the newer stored session, else signed out with the reason. */
+async function recoverNewerSession() {
+  const used = refreshUsedToken;
+  if (!used) return false;
+  refreshUsedToken = null;
+  const s = newerStoredSession(authStorage.getItem(AUTH_KEY), used);
+  if (s) {
+    try {
+      const { data, error } = await db.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token });
+      if (!error && data && data.session) { session = data.session; signedOutElsewhere = false; return true; }
+    } catch { /* fall through */ }
+  }
+  signedOutElsewhere = true;
+  try { sessionStorage.setItem('panel-signed-out-elsewhere', '1'); } catch { /* private mode */ }
+  return false;
+}
 
 /** Past this many queued photos, warn. Safari's quota is not generous and the
  *  failure mode — a silent write rejection mid-outing — is the worst available. */
@@ -2884,24 +2952,35 @@ async function runSearch(q) {
   renderCentreLine();
 
   try {
-    // **Apple first, OSM second, and the union is the point of having two.**
-    // Apple's index is materially better for Asian businesses; OSM is better
-    // for some small places Apple has never heard of.
-    let rows = await searchApple(q, centre);
+    const rows = await searchBoth(q, centre, () => seq !== searchSeq);
     if (seq !== searchSeq) return;
-    if (rows.length) searchTrace('apple answered', rows.length + ' result(s)');
-
-    // Zero Apple results is not an answer — try the other index before saying
-    // "nothing found".
-    if (!rows.length) {
-      rows = await searchOSM(q, centre);
-      if (seq !== searchSeq) return;
-      searchTrace('osm answered', rows.length + ' result(s)');
-    }
     renderSearchResults(rows, centre);
-  } catch {
-    if (seq === searchSeq) searchNote('Search is unavailable right now.');
+  } catch (e) {
+    // W-370 (7): a reason, never a 'Searching…' that stays.
+    if (seq === searchSeq) searchNote(searchFailLine(e));
   }
+}
+
+/* W-370 (7) (Thalia, 6 Dec: location search hung). Nothing on this path had a time limit: the MapKit token fetch,
+ * MapKit's search callback (which never fires when Apple refuses the token or the quota is spent) and the OSM
+ * fetch could each wait for ever under 'Searching…'; and an OSM refusal (429/502/504) was read as 'nothing found'.
+ * Now Apple gets 8 seconds and then OSM answers; OSM gets 10, and a refusal or a timeout is said. */
+const APPLE_SEARCH_MS = 8000, OSM_SEARCH_MS = 10000;
+/** Apple first, OSM second, and the union is the point of having two. Apple's index is materially better for Asian
+ *  businesses; OSM is better for some small places Apple has never heard of. Zero Apple results is not an answer. */
+async function searchBoth(q, centre, stale) {
+  const rows = await withTimeout(searchApple(q, centre), APPLE_SEARCH_MS, 'apple timed out')
+    .catch((e) => { searchTrace('apple gave up', e && e.message); return []; });
+  if (rows.length) { searchTrace('apple answered', rows.length + ' result(s)'); return rows; }
+  if (stale && stale()) return [];
+  const osm = await withTimeout(searchOSM(q, centre), OSM_SEARCH_MS, 'Search didn’t answer in 10 seconds.');
+  searchTrace('osm answered', osm.length + ' result(s)');
+  return osm;
+}
+/** The line under the box when search fails. */
+function searchFailLine(e) {
+  const m = String((e && e.message) || '');
+  return (/didn’t answer|^Search /.test(m) ? m : 'Search isn’t working right now.') + ' Paste a Maps link or use your location instead.';
 }
 
 async function searchOSM(q, centre) {
@@ -2910,7 +2989,8 @@ async function searchOSM(q, centre) {
   if (centre) url += '&lat=' + centre.lat + '&lon=' + centre.lon
                    + (centre.span ? '&span=' + centre.span : '');
   const r = await fetch(url);
-  if (!r.ok) return [];
+  // W-370 (7): a refusal is not 'nothing found'.
+  if (!r.ok) throw new Error(r.status === 429 ? 'Search is busy. Try again in a minute.' : 'Search failed (' + r.status + ').');
   const rows = await r.json();
   return Array.isArray(rows) ? rows : [];
 }
@@ -2933,7 +3013,7 @@ let mapkitToken = null, mapkitTokenExp = 0, mapkitReady = null;
 async function mapkitAuth() {
   const now = Date.now() / 1000;
   if (mapkitToken && now < mapkitTokenExp - 60) return mapkitToken;
-  const r = await fetch('/api/mapkit-token');
+  const r = await withTimeout(fetch('/api/mapkit-token'), 6000, 'mapkit token timed out');   // W-370 (7)
   if (!r.ok) throw new Error('no token');
   const { token } = await r.json();
   if (!token) throw new Error('no token');
@@ -3007,6 +3087,8 @@ async function searchApple(q, centre, { placesOnly = false } = {}) {
     return [];                       // OSM answers instead
   }
   return new Promise((resolve) => {
+    // W-370 (7): MapKit never calls back when it refuses the token or the quota is spent; don't wait for ever.
+    const guard = setTimeout(() => { searchTrace('apple search timed out'); resolve([]); }, APPLE_SEARCH_MS);
     try {
       const opts = {};
       // W-96: the name box wants places, not street addresses.
@@ -3024,6 +3106,7 @@ async function searchApple(q, centre, { placesOnly = false } = {}) {
       }
       const search = new mapkit.Search(opts);
       search.search(q, (error, data) => {
+        clearTimeout(guard);
         if (error || !data || !Array.isArray(data.places)) {
           searchTrace('apple search failed', error && error.message ? error.message : error);
           resolve([]);
@@ -4728,6 +4811,7 @@ function isComplete() {
 
 /** Never a dead button: the reason is on screen. */
 function renderSaveState() {
+  renderHiddenLine();   // W-370 (2)
   const why = [];
   if (!cap.name.trim()) why.push('a name');
   if (cap.lat == null) why.push(liveFix ? 'a location' : 'a location (waiting for GPS)');
@@ -4775,14 +4859,22 @@ function renderSaveState() {
   // `landmarks_near` filters `city_id IS NOT NULL`, so a row without one is
   // invisible to everyone but its creator — saving it is not a partial success.
   // W-91: an admin's place 25-100 km out saves with no city, by design.
+  // W-370 (8): landmarks_hours_source_ref_check takes 3 to 300 characters (empty goes as null).
+  const hoursRef = hoursRefValue(cap.hoursSource);
+  const hoursRefBad = !!buildOperatingHours() && !!hoursRef.error && (!cap.editing || (cap.touched && cap.touched.has('hours')));
   const canSave = !!cap.name.trim() && cap.lat != null && !!cap.category
-    && (cap.cityId != null || cap.onServer || cap.farCity != null) && !hoursNeedSource;
+    && (cap.cityId != null || cap.onServer || cap.farCity != null) && !hoursNeedSource && !hoursRefBad;
   if (hoursNeedSource) why.unshift('an hours source (where the hours came from)');
+  // W-370 (1): a place saved without a cover is hidden, and the Panel says so before the save, never a plain 'Saved'.
+  const willHide = !isComplete() && !(cap.editing && cap.wasHidden === false);
+  const noCover = !cap.photos.length && cap.hadCover !== true;
   btn.disabled = !canSave;
-  btn.textContent = isComplete() ? 'Save place' : 'Save as incomplete';
-  $('save-why').textContent = !canSave
-    ? ('Needs ' + why.slice(0, 2).join(' and '))
-    : (isComplete() ? 'Goes live straight away' : ('Will need ' + why.join(', ') + ' to go live'));
+  btn.textContent = isComplete() ? 'Save place' : (willHide ? 'Save hidden' : 'Save as incomplete');
+  $('save-why').textContent = hoursRefBad ? hoursRef.error
+    : !canSave ? ('Needs ' + why.slice(0, 2).join(' and '))
+    : isComplete() ? 'Goes live straight away'
+    : (willHide && noCover) ? COVER_HIDDEN_LINE + (why.length > 1 ? ' It also needs ' + why.filter((w) => w !== 'a photo').join(', ') + '.' : '')
+    : ('Will need ' + why.join(', ') + ' to go live');
 }
 
 /** Records that a field was edited by hand this session. */
@@ -4970,6 +5062,7 @@ async function doSave() {
     }
 
     const queuedRow = buildRow();
+    if (cap.editing) queuedRow._hadCover = cap.hadCover === true;   // W-370 (2): a hidden row's cover comes from this save
     // W-359 (Brian 28 Nov 18:3x: "Go live when complete"): an edit that completes a place hidden ONLY because it
     // was unfinished publishes it. Never one hidden on purpose (a held_reason), merged, closed for good, or decided in
     // the admin ledger (checked when it uploads).
@@ -4998,8 +5091,17 @@ async function doSave() {
       // Resolved at SAVE time from the place's coordinate, not at upload time —
       // by then `cap` has been reset for the next capture.
       countryCode: countryCodeForCapture(),
+      // W-370 (2): a hidden row is saved through panel_finish_hidden_place (a plain update matches 0 rows).
+      wasHidden: cap.editing ? cap.wasHidden === true : false,
       state: 'pending', attempts: 0, lastError: null, at: Date.now(),
     });
+    // W-370 (5): tips written before the place was saved go now, behind it in the queue.
+    const savedName = cap.name.trim() || 'Unnamed place';
+    for (const h of (cap.pendingHints || [])) await queueCountryWork({ kind: 'place_hint', code: null, row: h }, savedName);
+    cap.pendingHints = [];
+    // W-370 (1): never a plain 'Saved' for a place that stays hidden.
+    const savedHidden = !cap.editing ? queuedRow.is_hidden === true : (cap.wasHidden === true && !queuedRow._publish);
+    const savedMissing = savedHidden ? rowMissing({ cover_image_url: (cap.photos.length || cap.hadCover) ? 'x' : '', name: cap.name, category: cap.category, city_id: cap.cityId, latitude: cap.lat, longitude: cap.lon }) : [];
 
     // **§1 — the run advances HERE**, the moment the capture is safely in
     // IndexedDB, not when the upload finishes. A phone connection would
@@ -5025,6 +5127,10 @@ async function doSave() {
       renderCity();
     }
     offerAnotherNearby(lastLat, lastLon);
+    if (savedHidden) {
+      const p = $('save-cityline'); p.textContent = savedName + ' is saved, but hidden. ' + hiddenLine(savedMissing); p.hidden = false;
+      $('another-nearby').textContent = 'Saved, hidden. Add another nearby →';
+    } else { $('another-nearby').textContent = 'Saved. Add another nearby →'; }
     await refreshQueueBadge();
     drainQueue();
   } catch (e) {
@@ -5179,6 +5285,8 @@ async function ensureSession() {
     const { data } = await db.auth.refreshSession();
     if (data && data.session) { session = data.session; return true; }
   } catch { /* fall through — it is genuinely gone */ }
+  // W-371: refused as already used: the newer stored session, once.
+  if (refreshUsedToken && await recoverNewerSession()) return true;
   return false;
 }
 
@@ -5241,6 +5349,7 @@ function showSignedOut(on) {
   const bar = $('signedout-bar');
   if (!bar) return;
   bar.hidden = !on;
+  bar.textContent = signedOutElsewhere ? SIGNED_OUT_ELSEWHERE : SIGNED_OUT_MESSAGE;   // W-371
 }
 $('signedout-bar') && ($('signedout-bar').onclick = async () => {
   if (await ensureSession()) {
@@ -5292,6 +5401,13 @@ function withTimeout(promise, ms, message) {
   ]).finally(() => clearTimeout(t));
 }
 
+/** W-370 (6): what left the queue without landing, on the Queue tab and under the form. */
+function queueDropped(label, message) {
+  const line = (label || 'An item') + ': ' + message;
+  const q = $('queue-dropped'); if (q) { q.textContent = line; q.hidden = false; }
+  const p = $('save-cityline'); if (p) { p.textContent = line; p.hidden = false; }
+}
+
 /** W-362 (a): the order a drain sends things in. A place goes before anything that points at a place (its tips);
  *  otherwise the stored order is kept. Pure. */
 function queueOrder(items) {
@@ -5336,8 +5452,12 @@ async function drainQueue() {
         queueNotify(item.id, 'saved');
         if (made && made.cityWarning) showCityLine(item.label, made.cityWarning);
         if (made && made.liveNow) { const p = $('save-cityline'); p.textContent = (item.label || 'That place') + ': saved. It’s live now.'; p.hidden = false; }   // W-359
+        if (made && made.stillHidden) { const p = $('save-cityline'); p.textContent = (item.label || 'That place') + ' is saved, but hidden. ' + hiddenLine(made.stillHidden); p.hidden = false; }   // W-370 (1)
+        if (made && made.note) { const p = $('save-cityline'); p.textContent = (item.label || 'That place') + ': ' + made.note; p.hidden = false; }   // W-370 (4)
       } catch (e) {
         const message = e.message || String(e);
+        // W-370 (6): refused for good (already there, or a tip whose place can't land): off the queue, and said.
+        if (e.drop) { await idbDelete('queue', item.id); queueDropped(item.label, message); queueNotify(item.id, 'dropped', message); continue; }
         if (e.hold) { item.state = 'pending'; item.lastError = message; await idbPut('queue', item); queueNotify(item.id, 'pending', message); continue; }   // W-362 (a)
         // **An auth failure costs no attempt, anywhere.** It is not a bad
         // capture, it is a bad token, and burning the budget on it is what
@@ -5385,8 +5505,74 @@ async function drainQueue() {
  * The server picks the city (its 25 km rule) and says so when there is none.
  * Edits, and anyone who isn't an admin, write as before.
  */
+/* W-370 (Peyton's team, 6 Dec: 13 places said 'Saved' and stayed hidden, no cover). `landmarks`' one SELECT policy is
+ * `is_hidden = false` for everyone, admins included, so a hidden row can't be read or updated from here (0 rows).
+ * Hidden, unfinished places go through three server functions (claude/sql/20261207100000_w370_panel_hidden_places.sql):
+ * panel_hidden_places (the list), panel_hidden_place (one, to open), panel_finish_hidden_place (save; it publishes
+ * the place once it has a cover). */
+// W-370 logic begin: pure, tested in w370.test.mjs.
+const COVER_HIDDEN_LINE = 'Add a cover photo (with its credit and source link) or this place stays hidden.';
+const MISSING_WORDS = { cover: 'a cover photo', name: 'a name', category: 'a category', city: 'a city', location: 'a location' };
+/** (2) The one line a hidden place shows: what it needs to go live. */
+function hiddenLine(missing) {
+  const w = (missing || []).map((m) => MISSING_WORDS[m] || m);
+  if (!w.length) return 'Hidden. Save to publish it.';
+  return 'Hidden until it has ' + (w.length > 1 ? w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1] : w[0]) + '.';
+}
+/** (8) The hours source the way landmarks_hours_source_ref_check takes it: trimmed, null when empty, and why not. */
+function hoursRefValue(v) {
+  const t = String(v == null ? '' : v).trim();
+  if (!t) return { value: null, error: null };
+  if (t.length < 3) return { value: t, error: 'The hours source needs at least 3 characters.' };
+  if (t.length > 300) return { value: t, error: 'The hours source is ' + t.length + ' characters. Keep it to 300.' };
+  return { value: t, error: null };
+}
+/** (5) Where a new tip goes: straight in when its place is on the server, after it when the place is queued, and
+ *  with the capture (queued when it's saved) when the place isn't saved yet. */
+function hintRoute(onServer, placeQueued) { return placeQueued ? 'queue' : onServer ? 'insert' : 'hold'; }
+/** (6) A queued write the database refused for good. 23505 (409): it's already there, so it leaves the queue.
+ *  23503 (409) on a tip: wait while its place is still queued, otherwise it can't land, so it leaves too. */
+function queueRefusal(kind, error, placeQueued, body) {
+  const code = error && error.code, msg = String((error && error.message) || '');
+  if (code === '23505' || /duplicate key/i.test(msg)) {
+    return { drop: true, message: kind === 'place_hint' ? 'This tip is already there. Removed from the queue.' : 'Already in Suna. Removed from the queue.' };
+  }
+  if (kind === 'place_hint' && (code === '23503' || /place_hints_landmark_id_fkey/.test(msg))) {
+    if (placeQueued) return { hold: true, message: 'Waiting for its place to save first.' };
+    return { drop: true, message: 'Not saved: its place isn’t in Suna. Removed from the queue.' + (body ? ' The tip: “' + body + '”' : '') };
+  }
+  return null;
+}
+/** (4) Someone else's photo with a credit or a licence and no source link (a Commons file is its own link). */
+function creditNeedsLink(other, author, licence, link, commons) {
+  return !!other && !commons && !!(String(author || '').trim() || String(licence || '').trim()) && !String(link || '').trim();
+}
+/** What panel_finish_hidden_place's refusal means, in words. */
+function finishRefusal(reason) {
+  if (reason === 'held') return 'Didn’t save: this place is hidden on purpose, so it can’t be changed here.';
+  if (reason === 'not_yours') return 'Didn’t save: this place isn’t yours to edit.';
+  if (reason === 'not_found') return 'Didn’t save: this place no longer exists.';
+  if (reason === 'sign_in') return 'Not authenticated. Sign in again.';
+  return 'Didn’t save: ' + (reason || 'the server said no') + '.';
+}
+/** The columns a hidden row is short of, as panel_hidden_places names them. */
+function rowMissing(r) {
+  const m = [];
+  if (!String((r && r.cover_image_url) || '').trim()) m.push('cover');
+  if (!String((r && r.name) || '').trim()) m.push('name');
+  if (!String((r && r.category) || '').trim()) m.push('category');
+  if (!(r && r.city_id)) m.push('city');
+  if (!r || r.latitude == null || r.longitude == null) m.push('location');
+  return m;
+}
+const NO_HIDDEN_RPC = 'The server can’t open hidden places yet (W-370 update pending).';
+/** A missing server function, so the Panel says that instead of a code. */
+function rpcMissing(error) { return !!error && (error.code === 'PGRST202' || /could not find the function|does not exist/i.test(String(error.message || ''))); }
+// W-370 logic end
+
 // W-88 logic begin: pure, tested in add-place.test.mjs.
-const MANUAL_KEYS = ['description', 'operating_hours', 'hours_source', 'building_name', 'photographer_name',
+// W-370 (4): hours_source_ref too (admin-add-place drops it until it lists it; the Panel then writes it itself).
+const MANUAL_KEYS = ['description', 'operating_hours', 'hours_source', 'hours_source_ref', 'building_name', 'photographer_name',
   'cover_image_url', 'cover_source', 'cover_source_ref', 'last_verified_at', 'approval_status', 'is_hidden'];
 
 /** The request for one queued capture: `buildRow`'s row in the manual shape.
@@ -5398,6 +5584,9 @@ function manualBody(row, confirmDuplicate) {
   // pick); left out, the server applies the 25 km rule itself.
   if (row.city_id) m.city_id = row.city_id;
   for (const k of MANUAL_KEYS) if (row[k] != null && row[k] !== '') m[k] = row[k];
+  // W-370 (4): a credited cover (not 'user' or Google's) keeps its ref, '' included: landmarks_cover_source_has_ref
+  // refuses a null one, and dropping '' made the server write null.
+  if (m.cover_source && m.cover_source !== 'user' && m.cover_source !== 'google_places') m.cover_source_ref = row.cover_source_ref == null ? '' : row.cover_source_ref;
   const b = { manual: m };
   if (confirmDuplicate) b.confirm_duplicate = true;
   return b;
@@ -5447,6 +5636,12 @@ async function uploadOne(item) {
   const row = { ...item.row };
   const photos = item.photos || [];
   const uid = session.user.id;
+  // W-370 (8): an empty hours source goes as null (items queued by earlier builds may carry ''); too long says so.
+  if ('hours_source_ref' in row) {
+    const h = hoursRefValue(row.hours_source_ref);
+    if (h.error) { const e = new Error('Didn’t save: ' + h.error); e.final = true; throw e; }
+    row.hours_source_ref = h.value;
+  }
 
   /* ── §4 — A PHOTO RUN NEVER WRITES THE LANDMARK ROW ──────────────────
    *
@@ -5467,6 +5662,9 @@ async function uploadOne(item) {
    * It also removes the ownership question entirely: a targeted column update
    * cannot take a row from its author.
    */
+  // W-370 (2): a hidden row can't be updated from here (RLS shows it to no one): the server function saves it and
+  // publishes it once it has a cover.
+  if (item.editing && item.wasHidden) return finishHiddenPlace(row, photos, uid);
   if (item.editing) {
     // W-356 (Brian 28 Nov 18:0x: "it says Saved but nothing actually saves"): this used to return
     // uploadPhotosToExistingPlace, which returns at once with no photos, so every edit of an existing place
@@ -5564,8 +5762,22 @@ async function uploadOne(item) {
     const op = item.editing ? 'update-on-conflict' : 'insert';
     const { error: rowErr } = await db.from('landmarks').upsert(row, { onConflict: 'id' });
     if (rowErr) {
+      // W-370 (6): 409 / 23505 (the same name at the same pin is already there): off the queue, said plainly.
+      const r = queueRefusal('place', rowErr, false);
+      if (r && r.drop) { const e = new Error(r.message); e.drop = true; throw e; }
       throw new Error('landmarks, ' + op + ', ' + rowErr.message);
     }
+  } else {
+    // W-370 (4): admin-add-place doesn't take the hours source yet, so it's written here once the row exists.
+    if (row.hours_source_ref && !made.existing) {
+      const res = row.is_hidden
+        ? await db.rpc('panel_finish_hidden_place', { p_id: row.id, p_patch: { hours_source_ref: row.hours_source_ref } })
+        : await db.from('landmarks').update({ hours_source_ref: row.hours_source_ref }).eq('id', row.id).select('id,hours_source_ref');
+      const ok = !res.error && (row.is_hidden ? !!(res.data && res.data.ok) : !!(res.data && res.data.length));
+      if (!ok) made.note = 'saved, but not its hours source (' + ((res.error && res.error.message) || 'the place wasn’t updated') + '). Add it again.';
+      else if (row.is_hidden && res.data.live) made.liveNow = true;
+    }
+    if (row.is_hidden && !made.liveNow) made.stillHidden = rowMissing(row);
   }
 
   // The rest go to the media strip. **The uid MUST be the first path segment**
@@ -5690,6 +5902,47 @@ async function writeEditedColumns(row) {
   const off = cols.filter((c) => !sameValue(patch[c], data[0][c]));
   if (off.length) { const e = new Error('Didn’t save: ' + off.join(', ') + ' came back different.'); e.final = true; throw e; }
   return live ? { liveNow: true } : null;
+}
+
+/** W-370 (2): an edit of a hidden, unfinished place (its owner or an admin), through panel_finish_hidden_place:
+ *  the edited columns, and the first photo as its cover when it has none; the server publishes it once it's
+ *  complete. Every photo also goes to the media strip, as for a live place. */
+async function finishHiddenPlace(row, photos, uid) {
+  const patch = editPatch(row) || {};
+  delete patch._publish;
+  if (photos.length && !row._hadCover) {
+    const coverPath = row.id + '/cover.jpg';
+    const { error: cErr } = await db.storage.from('landmark-covers')
+      .upload(coverPath, photos[0].blob, { contentType: 'image/jpeg', upsert: true });
+    if (cErr && !(await coverAlreadyLanded(cErr, coverPath, photos[0].blob))) throw new Error('landmark-covers, upload, ' + cErr.message);
+    patch.cover_image_url = db.storage.from('landmark-covers').getPublicUrl(coverPath).data.publicUrl;
+    const stockCover = row.cover_source && row.cover_source !== 'user';
+    patch.cover_source = stockCover ? row.cover_source : 'user';
+    patch.cover_source_ref = stockCover ? (row.cover_source_ref == null ? '' : row.cover_source_ref) : null;
+    patch.photographer_name = stockCover ? (row.photographer_name || null) : (profile.username || null);
+  }
+  const { data, error } = await db.rpc('panel_finish_hidden_place', { p_id: row.id, p_patch: patch });
+  if (error) { const e = new Error(rpcMissing(error) ? 'Didn’t save: ' + NO_HIDDEN_RPC : 'Didn’t save: ' + error.message); e.final = !looksLikeAuthFailure(error.message); throw e; }
+  if (!data || !data.ok) { const e = new Error(finishRefusal(data && data.reason)); e.final = !(data && data.reason === 'sign_in'); throw e; }
+  await addToMediaStrip(row, photos, uid);
+  return data.live ? { liveNow: true } : { stillHidden: rowMissing(data.row) };
+}
+
+/** Every photo of this save into `landmark_media` (needs a username: the column is NOT NULL). */
+async function addToMediaStrip(row, photos, uid) {
+  for (const p of photos) {
+    if (!profile.username) break;
+    const path = uid + '/' + row.id + '/' + p.photoId + '.jpg';
+    const { error: uErr } = await db.storage.from('user-landmark-photos')
+      .upload(path, p.blob, { contentType: 'image/jpeg', upsert: true });
+    if (uErr) throw new Error('user-landmark-photos, upload, ' + uErr.message);
+    const url = db.storage.from('user-landmark-photos').getPublicUrl(path).data.publicUrl;
+    const { error: mErr } = await db.from('landmark_media').upsert({
+      id: p.photoId, landmark_id: row.id, user_id: uid, username: profile.username, media_url: url,
+      media_type: 'image', is_private: false, width: p.width, height: p.height,
+    }, { onConflict: 'id' });
+    if (mErr) throw new Error('landmark_media, insert, ' + mErr.message);
+  }
 }
 
 async function uploadPhotosToExistingPlace(item, row, photos, uid) {
@@ -5936,8 +6189,14 @@ async function uploadCountryWork(item) {
     if (!hint.landmark_id) throw new Error('place_hints: queued hint has no landmark');
     const { error } = await db.from('place_hints').insert(hint);
     // W-362 (a): its place isn't on the server yet (still queued, or it failed): wait for it, spending no attempt.
-    if (error && /place_hints_landmark_id_fkey/.test(error.message || '')) { const e = new Error('Waiting for its place to save first.'); e.hold = true; throw e; }
-    if (error) throw new Error('place_hints: ' + error.message);
+    // W-370 (6): only while its place is still in the queue; a tip that's already there, or whose place can't land,
+    // leaves the queue and says so (it used to wait for ever on the 409).
+    if (error) {
+      const r = queueRefusal('place_hint', error, await placeInQueue(hint.landmark_id), hint.body);
+      if (r && r.hold) { const e = new Error(r.message); e.hold = true; throw e; }
+      if (r && r.drop) { const e = new Error(r.message); e.drop = true; throw e; }
+      throw new Error('place_hints: ' + error.message);
+    }
     return;
   }
 
@@ -6253,6 +6512,8 @@ function finishSelect() {
 async function fetchFinishRows() {
   const scope = finishScopeValue();
   const unfinished = finishMissing === 'unfinished';
+  // W-370 (2)/(3): hidden rows are invisible to a plain select (RLS), so Unfinished comes from panel_hidden_places.
+  if (unfinished) return hiddenFinishRows(scope);
 
   const base = () => {
     let q = db.from('landmarks').select(finishSelect());
@@ -6299,6 +6560,22 @@ async function fetchFinishRows() {
     }
   }
   return [];
+}
+
+/** W-370: Unfinished = the hidden places this account may finish, from the server function, scoped and sorted here. */
+let finishNote = null;   // W-370: why the list is empty when it couldn't be read
+async function hiddenFinishRows(scope) {
+  finishServerPaged = false;
+  if (finishServerOffset > 0) return [];
+  finishServerOffset = 1;
+  const { data, error } = await db.rpc('panel_hidden_places', { p_limit: 1000 });
+  if (error) { finishNote = rpcMissing(error) ? NO_HIDDEN_RPC : 'Couldn’t load: ' + error.message; return []; }
+  const cityOk = scope.startsWith('city:') ? (r) => r.city_id === scope.slice(5)
+    : scope.startsWith('country:') ? (r) => cities.some((c) => c.id === r.city_id && c.country_code === scope.slice(8)) : () => true;
+  const fix = (cap.lat != null) ? { lat: cap.lat, lon: cap.lon } : liveFix;
+  return (data || []).filter(cityOk).map((r) => ({ ...r, is_hidden: true,
+    km: fix && fix.lat != null && r.latitude != null ? haversineKm(fix.lat, fix.lon, r.latitude, r.longitude) : null }))
+    .sort((a, b) => (a.km ?? 1e9) - (b.km ?? 1e9));
 }
 
 /* ── W-354: a place's photos and video ──────────────────────────────────────────────────────── */
@@ -6552,6 +6829,8 @@ async function loadFinishList(append) {
   const batch = await fetchFinishRows();
   if (append) finishRows = finishRows.concat(batch);
   else finishRows = batch;
+  if (finishNote && !finishRows.length) { list.innerHTML = '<p class="sub"></p>'; list.firstChild.textContent = finishNote; finishNote = null; return; }
+  finishNote = null;
 
   if (!finishRows.length) {
     const waiting = (await idbAll('queue')).length;
@@ -7146,9 +7425,15 @@ async function openQueued(id) {
  *  it now passes, flips `is_hidden` to false — that is the whole review
  *  workflow, and it happens on the bus home. */
 async function openExisting(id) {
-  const { data, error } = await db.from('landmarks').select('*').eq('id', id).maybeSingle();
+  let { data, error } = await db.from('landmarks').select('*').eq('id', id).maybeSingle();
   // `select('*')` so `submitted_by`, `cover_image_url` and the More fields all
   // come back — this is one row on demand, not a list.
+  // W-370 (2): no row and no error is what RLS does to a hidden one: ask the server function for it.
+  if (!error && !data) {
+    const h = await db.rpc('panel_hidden_place', { p_id: id });
+    if (h.error) { showSaveError(rpcMissing(h.error) ? 'Could not open that place. ' + NO_HIDDEN_RPC : 'Could not open that place: ' + h.error.message); return; }
+    data = h.data || null;
+  }
   if (error || !data) { showSaveError('Could not open that place.'); return; }
   cap = blank();
   cap.id = data.id;
@@ -7254,6 +7539,7 @@ function renderCoverInfo() {
   // The block carries "Same as another place" too, which is about the PLACE
   // and not about its cover — so it shows for any opened row, with the cover
   // half hidden when there is nothing to show.
+  renderHiddenLine();
   if (!cap.editing) { block.hidden = true; flagResult(''); return; }
   block.hidden = false;
   $('cover-reject').hidden = !cap.coverURL;
@@ -7278,6 +7564,15 @@ function renderCoverInfo() {
   line.textContent = bits.length
     ? 'Cover: ' + bits.join(', ')
     : 'Cover: nothing records where this one came from.';
+}
+
+/** W-370 (2): a reopened hidden place says, in one line, what it needs to go live. */
+function renderHiddenLine() {
+  const el = $('hidden-line'); if (!el) return;
+  const on = !!(cap && cap.editing && cap.wasHidden === true);
+  el.hidden = !on;
+  if (on) el.textContent = hiddenLine(rowMissing({ cover_image_url: (cap.coverURL || cap.photos.length) ? 'x' : '', name: cap.name,
+    category: cap.category, city_id: cap.cityId, latitude: cap.lat, longitude: cap.lon }));
 }
 
 function flagResult(msg, bad) {
@@ -7597,6 +7892,17 @@ async function bytesForReplacement(file) {
   return { blob, type: 'image/jpeg', width, height, isVideo: false };
 }
 
+/** W-370 (2): one write to the open place: a plain update for a live row; for a hidden one, the server function
+ *  (which publishes it once complete). Answers like an update: `{ data: [row] }`, or an error, or no rows. */
+async function openRowWrite(patch) {
+  if (cap.wasHidden !== true) return db.from('landmarks').update(patch).eq('id', cap.id).select('id');
+  const { data, error } = await db.rpc('panel_finish_hidden_place', { p_id: cap.id, p_patch: patch });
+  if (error) return { data: null, error: rpcMissing(error) ? { message: NO_HIDDEN_RPC } : error };
+  if (!data || !data.ok) return { data: null, error: { message: finishRefusal(data && data.reason) } };
+  if (data.live) { cap.wasHidden = false; cap.wasApproval = 'approved'; }
+  return { data: [data.row], error: null };
+}
+
 /** The cover, replaced. Storage first, then the row — an object with nothing
  *  pointing at it is litter; a row pointing at an object that does not exist is
  *  a broken image on every surface in the app. */
@@ -7616,7 +7922,7 @@ async function replaceCover(bytes, provenance) {
     cover_source_ref: provenance.ref,
     photographer_name: provenance.photographer,
   };
-  const res = await authedWrite(() => db.from('landmarks').update(patch).eq('id', cap.id).select('id'));
+  const res = await authedWrite(() => openRowWrite(patch));
   // W-356: a refusal RLS turns into '0 rows updated' is a refusal, not a success.
   if (res.error || !res.data || !res.data.length) {
     return { ok: false, msg: res.error && res.error.code === 'signed_out' ? res.error.message
@@ -7777,6 +8083,7 @@ function crMine(on) {
   $('cr-other-box').hidden = on;
   $('cr-mine-note').hidden = !on;
   crValidate();
+  if ($('cr-source-note')) crSourceHint();
 }
 // W-355/W-354 look check (Brian 29 Nov 02:14 'the credit and licence shouldn't be mandatory'): either or both may be
 // empty; an empty credit shows no line on the place page and the photo is listed in Needs a credit.
@@ -7832,6 +8139,13 @@ $('cr-mine').onclick = () => crMine(true);
 $('cr-other').onclick = () => crMine(false);
 $('cr-close').onclick = () => crFinish(null);
 for (const id of ['cr-author', 'cr-licence-other', 'cr-source']) $(id).addEventListener('input', crValidate);
+// W-370 (4): a credit (who, or a licence) with no source link: say the link is needed (Save stays on: Brian 29 Nov).
+function crSourceHint() {
+  const other = $('cr-other').getAttribute('aria-pressed') === 'true';
+  $('cr-source-note').hidden = !creditNeedsLink(other, $('cr-author').value, crLicence(), $('cr-source').value, !!(crState && crState.commons));
+}
+for (const id of ['cr-author', 'cr-licence-other', 'cr-source']) $(id).addEventListener('input', crSourceHint);
+$('cr-licence').addEventListener('change', crSourceHint);
 $('cr-licence').onchange = () => { $('cr-licence-other').hidden = $('cr-licence').value !== 'other'; crValidate(); };
 $('cr-save').onclick = () => { if (crValidate()) crFinish(crProvenance()); };
 onLinkReady('cr-commons', async () => {
@@ -7853,7 +8167,7 @@ onLinkReady('cr-commons', async () => {
 /** The cover's credit, changed without touching the photo: the three provenance columns and nothing else. */
 async function saveCoverCredit(prov) {
   const patch = { cover_source: prov.source, cover_source_ref: prov.ref, photographer_name: prov.photographer };
-  const res = await authedWrite(() => db.from('landmarks').update(patch).eq('id', cap.id).select('id'));
+  const res = await authedWrite(() => openRowWrite(patch));
   if (res.error || !res.data || !res.data.length) { flagResult(res.error && res.error.code === 'signed_out' ? res.error.message : 'The credit could not be saved. Nothing was changed.'); return false; }
   cap.coverSource = prov.source; cap.coverSourceRef = prov.ref; cap.photographer = prov.photographer;
   renderCoverInfo();
@@ -8099,18 +8413,26 @@ $('btn-add-hint').onclick = async () => {
     // still works.
     source_tier: profile.is_admin ? 'authored' : 'community',
   };
-  try {
-    const { error } = await authedWrite(() => db.from('place_hints').insert(row));
-    if (error) throw new Error(error.message);
-  } catch (err) {
-    // The place may not be on the server yet — a hint on a queued capture has
-    // nothing to point at. Queue it with the same machinery as everything else.
-    await queueCountryWork({ kind: 'place_hint', code: null, row },
-      cap.name.trim() || 'Unnamed place');
-    hintNote('Hint queued.');
-    $('hint-body').value = ''; $('hint-count').textContent = '0/' + HINT_MAX;
-    return;
+  // W-370 (5): a tip only goes in once its place row exists. Not saved yet: it waits with the capture and is queued
+  // behind it on Save. Queued: it goes behind it now. On the server: straight in, and any refusal is shown.
+  const clearBody = () => { $('hint-body').value = ''; $('hint-count').textContent = '0/' + HINT_MAX; };
+  const route = hintRoute(!!cap.onServer, await placeInQueue(cap.id));
+  if (route === 'hold') {
+    cap.pendingHints = (cap.pendingHints || []).concat([row]);
+    hintNote('Tip added. It saves with the place.'); clearBody(); return;
   }
+  if (route === 'queue' || !navigator.onLine) {
+    await queueCountryWork({ kind: 'place_hint', code: null, row }, cap.name.trim() || 'Unnamed place');
+    hintNote('Tip queued. It saves after the place.'); clearBody(); return;
+  }
+  let error = null;
+  try { ({ error } = await authedWrite(() => db.from('place_hints').insert(row))); }
+  catch (err) { error = { message: err.message || String(err), network: true }; }
+  if (error && (error.network || /load failed|failed to fetch|network/i.test(error.message || ''))) {
+    await queueCountryWork({ kind: 'place_hint', code: null, row }, cap.name.trim() || 'Unnamed place');
+    hintNote('No connection. Tip queued.'); clearBody(); return;
+  }
+  if (error) { hintError('Tip not saved: ' + (error.message || 'the server said no') + '.'); return; }
   $('hint-body').value = '';
   $('hint-count').textContent = '0/' + HINT_MAX;
   await loadPlaceHints();
@@ -9434,6 +9756,12 @@ $('am-fill-clear').onclick = () => {
   amFillPick = null; $('am-fill-chosen').hidden = true; $('am-fill').hidden = false; $('am-fill').value = ''; amReset();
 };
 
+/** W-370 (5): is this place waiting in the queue? */
+async function placeInQueue(id) {
+  if (!id) return false;
+  try { const it = await idbGet('queue', id); return !!(it && (!it.kind || it.kind === 'place')); } catch { return false; }
+}
+
 async function queueCountryWork(item, label, id) {
   await idbPut('queue', {
     id: id || crypto.randomUUID(),
@@ -9728,6 +10056,16 @@ async function loadProfile() {
   }
 }
 
+/** The front door again; W-371: with the reason when this account signed in somewhere else. */
+function showLoginSignedOut() { session = null; $('app').hidden = true; $('login').hidden = false; showLoginReason(); }
+function showLoginReason() {
+  let again = signedOutElsewhere;
+  try { again = again || sessionStorage.getItem('panel-signed-out-elsewhere') === '1'; } catch { /* private mode */ }
+  if (!again || session) return;
+  $('login-error').textContent = SIGNED_OUT_ELSEWHERE;
+  try { sessionStorage.removeItem('panel-signed-out-elsewhere'); } catch { /* private mode */ }
+}
+
 async function boot() {
   idb = await openIDB();
 
@@ -9735,8 +10073,12 @@ async function boot() {
   if (s) await showApp(s);
   db.auth.onAuthStateChange(async (_ev, next) => {
     if (next && !session) await showApp(next);
-    if (!next) { session = null; $('app').hidden = true; $('login').hidden = false; }
+    // W-371: signed out by an 'Already Used' refresh: try the newer stored session once (outside this callback, which
+    // supabase-js holds a lock for), and say why when there's none.
+    if (!next && refreshUsedToken) { setTimeout(async () => { if (!(await recoverNewerSession())) showLoginSignedOut(); }, 0); return; }
+    if (!next) showLoginSignedOut();
   });
+  showLoginReason();
 
   renderBuildStamp();
 
@@ -10679,8 +11021,9 @@ function rvBlockers(p) {
   if (!p.business_status || !p.business_status_checked_at) b.push('open or closed');
   return b;
 }
-/** The wave a place is in: the first that fits. */
+/** The wave a place is in: the first that fits. W-370 (3): 5 = hidden until it has a cover. */
 function rvWave(p) {
+  if (p.hidden) return 5;
   if (rvUse(p) > 0) return 1;
   if (p.eventVenue) return 2;
   if (p.inItinerary) return 3;
@@ -10705,6 +11048,7 @@ function rvWhen(iso) {
 }
 /** One row's second line. */
 function rvLine(p) {
+  if (p.hidden) return hiddenLine(p.missing);   // W-370 (3)
   const miss = rvMissing(p);
   return (p.saves || 0) + ((p.saves || 0) === 1 ? ' save' : ' saves')
     + (p.itinStops ? ', ' + p.itinStops + ' in plans' : '') + (p.visits ? ', ' + p.visits + ' visits' : '')
@@ -10720,6 +11064,7 @@ function rvSort(a, b) {
 }
 /* REVIEW-LOGIC-END */
 
+let rvHiddenNote = null;   // W-370 (3): why the hidden list couldn't be read
 let rvRows = [], rvShown = 0, rvWaveSel = 1, rvBusy = false, rvAgain = false;   // W-362 (g): rvAgain, a pick made mid-load
 const RV_PAGE = 50;
 const rvChunks = (a, n) => { const out = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out; };
@@ -10797,12 +11142,17 @@ async function loadReview() {
         .gte('longitude', Math.min(...lons)).lte('longitude', Math.max(...lons)).limit(1000);
       events = (data || []).filter((e) => e.latitude != null);
     }
+    // W-370 (3): this city's places hidden until they have a cover (RLS hides them from the select above).
+    const hid = await db.rpc('panel_hidden_places', { p_limit: 1000 });
+    rvHiddenNote = hid.error ? (rpcMissing(hid.error) ? NO_HIDDEN_RPC : 'Couldn’t load hidden places: ' + hid.error.message) : null;
+    const hidden = (hid.data || []).filter((h) => (h.missing || []).includes('cover') && (h.city_id === cityId || h.city_id == null))
+      .map((h) => ({ ...h, hidden: true }));
     if ($('rv-city').value !== cityId) { rvAgain = true; return; }   // W-362 (g): another city was picked meanwhile
-    rvRows = places.map((p) => ({
+    rvRows = hidden.concat(places.map((p) => ({
       ...p, saves: (use.get(p.id) || {}).saves || 0, itinStops: (use.get(p.id) || {}).itinerary_stops || 0, visits: (use.get(p.id) || {}).visits || 0,
       tips: tips.get(p.id) || 0, inItinerary: stops.has(p.id),
       eventVenue: p.latitude != null && events.some((e) => haversineKm(p.latitude, p.longitude, e.latitude, e.longitude) * 1000 <= RV_EVENT_M),
-    })).sort(rvSort);
+    }))).sort(rvSort);
     renderReview(true);
   } catch (e) {
     list.innerHTML = '<p class="sub"></p>'; listFail(list.firstChild, 'places', () => openReview());
@@ -10869,7 +11219,7 @@ function renderReview(reset) {
   const list = $('rv-list');
   const rows = rvRows.filter((p) => rvWave(p) === rvWaveSel);
   if (reset) { list.innerHTML = ''; rvShown = 0; }
-  const counts = [1, 2, 3, 4].map((w) => rvRows.filter((p) => rvWave(p) === w).length);
+  const counts = [1, 2, 3, 4, 5].map((w) => rvRows.filter((p) => rvWave(p) === w).length);
   for (const b of document.querySelectorAll('#rv-wave .chip')) {
     if (!b.dataset.base) b.dataset.base = b.textContent;
     b.textContent = b.dataset.base + ' ' + counts[Number(b.dataset.w) - 1];
@@ -10881,11 +11231,12 @@ function renderReview(reset) {
     d.className = 'item';
     d.innerHTML = '<h3>' + escapeHtml(p.name || 'Unnamed') + (p.business_status && p.business_status !== 'OPERATIONAL' ? ' <small>, ' + escapeHtml(p.business_status.toLowerCase().replace('_', ' ')) + '</small>' : '') + '</h3>'
       + '<p>' + escapeHtml(rvLine(p)) + '</p>';
-    d.onclick = (e) => { if (!e.target.closest('.rv-card')) rvToggleCard(d, p); };
+    // W-370 (3): a hidden place opens straight in the editor, where its cover goes.
+    d.onclick = (e) => { if (p.hidden) { switchTab('capture'); openExisting(p.id); return; } if (!e.target.closest('.rv-card')) rvToggleCard(d, p); };
     list.appendChild(d);
   }
-  if (!rows.length) list.innerHTML = '<p class="sub">Nothing to check here.</p>';
-  $('rv-sub').textContent = rows.length ? 'Showing ' + rvShown + ' of ' + rows.length + ', most saved first.' : '';
+  if (!rows.length) { list.innerHTML = '<p class="sub"></p>'; list.firstChild.textContent = rvWaveSel === 5 && rvHiddenNote ? rvHiddenNote : 'Nothing to check here.'; }
+  $('rv-sub').textContent = rows.length ? 'Showing ' + rvShown + ' of ' + rows.length + (rvWaveSel === 5 ? '.' : ', most saved first.') : '';
   $('rv-more').hidden = rvShown >= rows.length;
 }
 

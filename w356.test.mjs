@@ -86,10 +86,12 @@ await t('a day nobody set shows Not listed / Set hours / Closed (no pickers); co
 await t('typed hours need an Hours source before Save, and it is saved as hours_source_ref', () => {
   assert.match(H, /<input id="f-hours-source" type="text"/);
   assert.match(H, /hours_source_ref: buildOperatingHours\(\) \? \(\(cap\.hoursSource \|\| ''\)\.trim\(\) \|\| null\) : \(cap\.noSetHours \? NO_SET_HOURS : null\),/);
-  assert.match(H, /&& !hoursNeedSource;/);
+  assert.match(H, /&& !hoursNeedSource && !hoursRefBad;/);   // W-370 (8): and a source of 3 to 300 characters
 });
 await t('the other save paths say no to 0 rows: Replace cover, Edit credit, Review places', () => {
-  assert.equal((H.match(/\.update\(patch\)\.eq\('id', cap\.id\)\.select\('id'\)\);/g) || []).length, 2);
+  // W-370: both go through openRowWrite (a plain update with a read-back; a hidden row through its server function).
+  assert.equal((H.match(/const res = await authedWrite\(\(\) => openRowWrite\(patch\)\);/g) || []).length, 2);
+  assert.match(H, /if \(cap\.wasHidden !== true\) return db\.from\('landmarks'\)\.update\(patch\)\.eq\('id', cap\.id\)\.select\('id'\);/);
   assert.match(H, /if \(!data \|\| !data\.length\) \{ say\('Not saved: this place wasn’t updated/);
 });
 if (bad) { console.log(`\n${bad} failed`); process.exit(1); }
