@@ -163,7 +163,7 @@ await t('the page: admin-only menu row (both gates), one pane, build and worker 
   assert.match(html, /'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback'\]\) \{/); // W-202 added Claims after it
   const build = html.match(/const BUILD = '([^']+)'/)[1];
   assert.equal(sw.match(/const CACHE_VERSION = '([^']+)'/)[1], build);
-  assert.equal(build, 'field-v82');
+  assert.equal(build, 'field-v83');
 });
 await t('the copy says Google Maps, never bare "Maps" (Brian, 15 Oct: "Maps" reads as Apple Maps)', () => {
   assert.match(html, /<h1 class=\"am-h\">Add from Google Maps link <span/);
@@ -271,7 +271,7 @@ await t('W-91 over 100 km: blocked as before; non-admins keep the 100 km rule', 
 await t('W-91 BUILD and the worker move together', () => {
   const sw = readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8');
   assert.equal(html.match(/const BUILD = '([^']+)'/)[1], sw.match(/const CACHE_VERSION = '([^']+)'/)[1]);
-  assert.equal(html.match(/const BUILD = '([^']+)'/)[1], 'field-v82');
+  assert.equal(html.match(/const BUILD = '([^']+)'/)[1], 'field-v83');
 });
 
 // ── W-96: the update tap, and what the name box may suggest ──
@@ -311,6 +311,15 @@ await t('W-96 the update: the tap moves a waiting worker on, the page reloads on
   assert.match(html, /sw\.addEventListener\('controllerchange', reloadOnce, \{ once: true \}\);/);
   assert.match(html, /if \(reloadingForUpdate\) return;/);
   assert.match(html, /swRegistration = reg;\s*showWaitingWorker\(reg\);/);
+});
+
+await t('W-369: the server\'s plain reason (why) is shown as it is; without one, the old lines stay', () => {
+  const why = 'That link is a map view with no place in it. In Google Maps, open the place, tap Share and paste that link.';
+  assert.equal(amDescribe(400, { error: 'not a Google Maps place link or place id', reason: 'map_view', why }).note, why);
+  const pin = 'Google has no place within 50 m of that pin. Open the place itself in Google Maps, tap Share and paste that link.';
+  assert.equal(amDescribe(404, { error: 'Google found no place for that link', why: pin }).note, pin);
+  assert.equal(amDescribe(404, { error: 'Google found no place for that link', why: null }).note, 'Google found no place for that link.');
+  assert.match(amDescribe(400, { error: 'not a Google Maps place link or place id' }).note, /^That is not a Google Maps link to a place\./);
 });
 
 console.log(failed ? `\n${failed} failed` : '\nall passed');

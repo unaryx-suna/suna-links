@@ -1570,7 +1570,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v82';
+const BUILD = 'field-v83';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -9294,6 +9294,8 @@ function amDescribe(status, body) {
   }
   const why = status === 401 ? 'Sign in again: the session has run out.'
     : status === 403 ? 'Only admins can add places here.'
+    // W-369: the server's own plain reason when it gives one (a map view, a directions link, an empty pin).
+    : (status === 400 || status === 404) && typeof body.why === 'string' && body.why.trim() ? body.why.trim()
     : status === 404 ? 'Google found no place for that link.'
     : status === 400 && /not a Google Maps/.test(body.error || '') ? 'That is not a Google Maps link to a place. Open the place in Google Maps, tap Share, and paste that link.'
     : (body.error || 'Something went wrong (' + status + ').');

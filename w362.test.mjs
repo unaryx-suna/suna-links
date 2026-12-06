@@ -26,10 +26,10 @@ t('(a) a tip whose place is not on the server yet waits (no attempt spent), on t
 });
 t('(b) the city list is refetched after 10 minutes, or when the Panel build changes', () => {
   const now = 1e12;
-  assert.equal(ctx.citiesStale(null, now, 'field-v82'), true);
-  assert.equal(ctx.citiesStale({ at: now - 5 * 60e3, build: 'field-v82' }, now, 'field-v82'), false);
-  assert.equal(ctx.citiesStale({ at: now - 11 * 60e3, build: 'field-v82' }, now, 'field-v82'), true);
-  assert.equal(ctx.citiesStale({ at: now - 60e3, build: 'field-v78' }, now, 'field-v82'), true);
+  assert.equal(ctx.citiesStale(null, now, 'field-v83'), true);
+  assert.equal(ctx.citiesStale({ at: now - 5 * 60e3, build: 'field-v83' }, now, 'field-v83'), false);
+  assert.equal(ctx.citiesStale({ at: now - 11 * 60e3, build: 'field-v83' }, now, 'field-v83'), true);
+  assert.equal(ctx.citiesStale({ at: now - 60e3, build: 'field-v78' }, now, 'field-v83'), true);
   assert.match(html, /async function cacheSet\(key, value\) \{ await idbPut\('cache', \{ key, value, at: Date\.now\(\), build:/);
 });
 t('(c) every Panel place filter by city is by id (Finish these, Review places), never by name', () => {
