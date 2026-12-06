@@ -20,16 +20,17 @@ t('(a) a drain sends places first, then other work, then tips; otherwise the sto
   assert.deepEqual(J(ctx.queueOrder(q)).map((x) => x.id), [3, 4, 2, 1, 5]);
 });
 t('(a) a tip whose place is not on the server yet waits (no attempt spent), on the fkey error only', () => {
-  assert.match(html, /if \(error && \/place_hints_landmark_id_fkey\/\.test\(error\.message \|\| ''\)\) \{ const e = new Error\('Waiting for its place to save first\.'\); e\.hold = true; throw e; \}/);
+  // W-370 (6): the wait is now decided by queueRefusal (only while its place is still queued; tested in w370.test.mjs).
+  assert.match(html, /const r = queueRefusal\('place_hint', error, await placeInQueue\(hint\.landmark_id\), hint\.body\);\s*if \(r && r\.hold\) \{ const e = new Error\(r\.message\); e\.hold = true; throw e; \}/);
   assert.match(html, /if \(e\.hold\) \{ item\.state = 'pending'; item\.lastError = message; await idbPut\('queue', item\); queueNotify\(item\.id, 'pending', message\); continue; \}/);
   assert.match(html, /const items = queueOrder\(await idbAll\('queue'\)\);/);
 });
 t('(b) the city list is refetched after 10 minutes, or when the Panel build changes', () => {
   const now = 1e12;
-  assert.equal(ctx.citiesStale(null, now, 'field-v82'), true);
-  assert.equal(ctx.citiesStale({ at: now - 5 * 60e3, build: 'field-v82' }, now, 'field-v82'), false);
-  assert.equal(ctx.citiesStale({ at: now - 11 * 60e3, build: 'field-v82' }, now, 'field-v82'), true);
-  assert.equal(ctx.citiesStale({ at: now - 60e3, build: 'field-v78' }, now, 'field-v82'), true);
+  assert.equal(ctx.citiesStale(null, now, 'field-v84'), true);
+  assert.equal(ctx.citiesStale({ at: now - 5 * 60e3, build: 'field-v84' }, now, 'field-v84'), false);
+  assert.equal(ctx.citiesStale({ at: now - 11 * 60e3, build: 'field-v84' }, now, 'field-v84'), true);
+  assert.equal(ctx.citiesStale({ at: now - 60e3, build: 'field-v78' }, now, 'field-v84'), true);
   assert.match(html, /async function cacheSet\(key, value\) \{ await idbPut\('cache', \{ key, value, at: Date\.now\(\), build:/);
 });
 t('(c) every Panel place filter by city is by id (Finish these, Review places), never by name', () => {
