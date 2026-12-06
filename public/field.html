@@ -628,6 +628,54 @@
   .rp-pill { display: inline-block; padding: 3px 8px; border-radius: 8px; background: rgba(255,255,255,.08); font-size: 12.5px; font-weight: 700; }
   .rp-pill.p { background: rgba(179,166,255,.18); color: #B3A6FF; }
   @media (max-width: 899px) { .rp-table th.dk, .rp-table td.dk { display: none; } }
+  /* W-373 (frame C): Add an event / edit, and the CSV import. The Panel's own pieces: .wt-edit fields, .seg, .tog,
+     .og-sec headings, .rp-table, .sheet. One column on a phone; two and the app card beside them on a desktop. */
+  .evline { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; } .evline > .opt { flex: 1; min-width: 0; margin: 0; }
+  .ev-edit { flex: none; border-radius: 12px; padding: 0 16px; min-height: 44px; }
+  .ed-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; } .ed-btns button { min-height: 44px; padding: 0 18px; }
+  .ed-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 6px; } .ed-head h1 { margin: 0; }
+  .ed-head .ghost { width: auto; min-height: 40px; padding: 0 16px; font-size: 14px; flex: none; }
+  .ed-cols { display: grid; gap: 24px; }
+  .ed-form.wt-edit { margin-top: 8px; } .ed-form .og-sec { margin: 16px 0 0; }
+  .ed-full, .ed-form .og-sec { grid-column: 1 / -1; }
+  .ed-form textarea { min-height: 96px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: #fff; font: 15px/1.4 inherit; width: 100%; box-sizing: border-box; }
+  .ed-form input:disabled { opacity: .45; }
+  .ed-form .seg { min-height: 44px; }
+  .ed-count { justify-self: end; color: var(--muted); font-size: 12.5px; } .ed-count.bad, .ed-note.bad, .wt-saved.bad { color: #FF7A6B; }
+  .ed-note { margin: 0; color: var(--muted); font-size: 13px; }
+  .ed-tg { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--muted); font: 14px inherit; cursor: pointer; white-space: nowrap; }
+  .ed-tg[aria-pressed="true"] { color: #fff; }
+  #ed-hours { display: grid; gap: 8px; }
+  .ed-day { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; align-items: center; } .ed-day > span:first-child { font-size: 13.5px; }
+  .ed-day > :nth-child(2) { grid-row: 2; grid-column: 1; } .ed-day > :nth-child(3) { grid-row: 2; grid-column: 2; } .ed-day > :nth-child(4) { grid-row: 1; grid-column: 2; justify-self: end; }
+  .ed-day select { min-height: 44px; padding: 0 8px; } .ed-day .ed-tg { gap: 6px; font-size: 13px; } .ed-day .ed-tg .tog { width: 40px; height: 24px; } .ed-day .ed-tg .tog::after { width: 18px; height: 18px; }
+  .ed-day [aria-pressed="true"] > .tog::after { left: 19px; }
+  .ed-drop { min-height: 150px; border: 1px dashed var(--line); border-radius: 14px; display: flex !important; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; overflow: hidden; }
+  .ed-drop img { width: 100%; height: 100%; max-height: 220px; object-fit: cover; display: block; }
+  .ed-pcol { display: grid; gap: 10px; align-content: start; }
+  .ed-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+  .ed-acts .primary, .ed-acts .ghost { width: auto; min-height: 48px; padding: 0 22px; border-radius: 999px; font-size: 15px; }
+  .ed-acts .ghost { background: none; border: 1px solid #3A3D3B; }
+  .ed-card { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #1F2120; padding: 8px; }
+  .ed-card .pic { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #2A2C2B; } .ed-card .pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ed-card .tx { padding: 10px 6px 6px; display: grid; gap: 3px; } .ed-card small { color: #F59E3B; font-weight: 800; font-size: 12px; letter-spacing: .4px; }
+  .ed-card b { font: 800 19px/1.2 Urbanist, system-ui, sans-serif; color: #fff; } .ed-card .at { color: #B3A6FF; font-size: 13.5px; } .ed-card .pr { color: var(--muted); font-size: 13px; }
+  @media (min-width: 900px) {
+    #app > #pane-events:has(#ev-edit-screen:not([hidden])) { max-width: 1180px; }
+    .ed-cols { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } .ed-side { position: sticky; top: 16px; }
+    .ed-day { grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; } .ed-day > * { grid-row: 1 !important; } .ed-day > :nth-child(2) { grid-column: 2; } .ed-day > :nth-child(3) { grid-column: 3; } .ed-day > :nth-child(4) { grid-column: 4; }
+    .csv-tbl td:nth-child(3), .csv-tbl td:nth-child(4), .csv-tbl td:nth-child(5) { white-space: nowrap; }
+    #csv-sheet { align-items: center; justify-content: center; padding: 24px 24px 24px 284px; }
+    #csv-sheet > div { max-width: 900px; border: 1px solid var(--line); border-radius: 22px; padding: 24px 26px; }
+  }
+  .ed-side .og-sec { margin-top: 8px; }
+  #csv-sheet .ed-head h1 { font-size: 20px; } #csv-sheet .sub { margin: 4px 0 14px; } #csv-sheet .sub a { color: #B3A6FF; text-decoration: none; }
+  .csv-x { width: 44px; height: 44px; padding: 0; background: none; color: #fff; font-size: 24px; line-height: 1; flex: none; }
+  .csv-drop { display: flex !important; align-items: center; justify-content: center; min-height: 80px; margin: 0 0 14px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-size: 14px; cursor: pointer; text-align: center; padding: 0 12px; }
+  .csv-drop u { color: #B3A6FF; text-decoration: none; margin-left: 6px; }
+  .csv-tbl { margin: 0 0 14px; } .csv-tbl td { font-size: 14px; padding: 10px 12px; } .csv-tbl th { padding: 10px 12px; }
+  .csv-tbl td.bad { color: #FF7A6B; } .csv-tbl td.dim { color: var(--muted); } .csv-tbl td.ok { color: #7ee2a0; }
+  #csv-acts .primary { background: #fff; color: var(--btn-ink, #111); }
   /* ════ W-288 DESKTOP (Ops - Design 09:0x, claude/design/panel-v2/desktop/): above 900 px a 260 px sidebar on every
      tool, a desktop Home, tables for Payments and Orders, Finish these beside its editor, Add a place in two
      columns. Under 900 px nothing here applies: the phone Panel is unchanged. */
@@ -1057,6 +1105,7 @@
     <div id="ev-list-screen">
       <h1>Event photos</h1>
       <p class="sub">Upcoming events without our photo first.</p>
+      <div class="ed-btns"><button class="ghost" type="button" id="ev-add">Add an event</button><button class="ghost" type="button" id="ev-csv">Import from a CSV</button></div>
 
       <input id="ev-search" type="search" placeholder="Search by name" autocomplete="off">
       <div class="chips seg" style="margin-top:8px">
@@ -1107,6 +1156,9 @@
       <button class="opt" id="ev-next" style="margin-top:12px">Next event without a photo</button>
       <button class="linkish" id="ev-done-back" style="margin-top:8px">Back to the list</button>
     </div>
+
+    <!-- W-373 (frame C): Add an event, and the same page to edit any event. Drawn by edRender(). -->
+    <div id="ev-edit-screen" hidden></div>
   </div>
 
   <!-- ════ Creators (W-27) ═════════════════════════════════════════════
@@ -1527,6 +1579,17 @@
   </div>
 </div>
 
+<!-- W-373 (frame C): Import events from a CSV -->
+<div class="sheet" id="csv-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="csv-h">
+  <div>
+    <div class="ed-head"><h1 id="csv-h">Import events from a CSV</h1><button class="csv-x" type="button" id="csv-close" aria-label="Close">&times;</button></div>
+    <p class="sub">One event per row. <a id="csv-template" href="#" download="suna-events-template.csv">Download the template</a> (title, city, area, start, end, hours, venue, address, price, link, organiser, description, photo URL, credit, source link).</p>
+    <label class="csv-drop" id="csv-drop"><span id="csv-file">Drop the file, or choose one</span><input type="file" id="csv-in" accept=".csv,text/csv" hidden></label>
+    <div class="rp-table csv-tbl" id="csv-table" hidden></div>
+    <div class="ed-acts" id="csv-acts" hidden><button class="primary" type="button" id="csv-add">Add events as drafts</button><span class="ed-note" id="csv-line"></span></div>
+  </div>
+</div>
+
 <!-- duplicate -->
 <div class="sheet" id="dupe-sheet" hidden>
   <div>
@@ -1574,7 +1637,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v84';
+const BUILD = 'field-v85';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8799,10 +8862,10 @@ const EV_OURS = '/storage/v1/object/public/event-photos/';
  */
 /* UPDATE THIS WHEN A CITY IS ADDED TO `event_cities`. */
 const EV_CITIES = [
-  { slug: 'melbourne',    name: 'Melbourne',    lat: -37.8136, lng: 144.9631, radius_km: 60, tz: 'Australia/Melbourne' },
-  { slug: 'sydney',       name: 'Sydney',       lat: -33.8688, lng: 151.2093, radius_km: 60, tz: 'Australia/Sydney' },
-  { slug: 'kuala-lumpur', name: 'Kuala Lumpur', lat:   3.139,  lng: 101.687,  radius_km: 50, tz: 'Asia/Kuala_Lumpur' },
-  { slug: 'singapore',    name: 'Singapore',    lat:   1.3521, lng: 103.8198, radius_km: 30, tz: 'Asia/Singapore' },
+  { slug: 'melbourne',    name: 'Melbourne',    lat: -37.8136, lng: 144.9631, radius_km: 60, tz: 'Australia/Melbourne', cc: 'AU' },
+  { slug: 'sydney',       name: 'Sydney',       lat: -33.8688, lng: 151.2093, radius_km: 60, tz: 'Australia/Sydney', cc: 'AU' },
+  { slug: 'kuala-lumpur', name: 'Kuala Lumpur', lat:   3.139,  lng: 101.687,  radius_km: 50, tz: 'Asia/Kuala_Lumpur', cc: 'MY' },
+  { slug: 'singapore',    name: 'Singapore',    lat:   1.3521, lng: 103.8198, radius_km: 30, tz: 'Asia/Singapore', cc: 'SG' },
 ];
 
 let evRows = [];            // the loaded upcoming events
@@ -8972,7 +9035,15 @@ function renderEventList() {
     card.appendChild(thumb);
     card.appendChild(body);
     card.onclick = () => openEventPhoto(row.id);
-    list.appendChild(card);
+    // W-373: the same page as Add an event, for this one.
+    const line2 = document.createElement('div');
+    line2.className = 'evline';
+    const edit = document.createElement('button');
+    edit.type = 'button'; edit.className = 'ghost ev-edit'; edit.textContent = 'Edit';
+    edit.setAttribute('aria-label', 'Edit ' + (row.name || 'event'));
+    edit.onclick = () => openEventEditor(row.id);
+    line2.append(card, edit);
+    list.appendChild(line2);
   }
 }
 
@@ -9128,6 +9199,7 @@ function showEventScreen(which) {
   $('ev-list-screen').hidden = which !== 'list';
   $('ev-photo-screen').hidden = which !== 'photo';
   $('ev-done-screen').hidden = which !== 'done';
+  $('ev-edit-screen').hidden = which !== 'edit';   // W-373
   if (which === 'list') {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
   }
@@ -9390,6 +9462,614 @@ window.addEventListener('paste', (e) => {
   const file = item.getAsFile();
   if (file) { e.preventDefault(); evAccept(file); }
 });
+
+/* ── W-373: Add an event / edit an event, and the CSV import (Ops - Design frame C, Brian 7 Dec 00:18) ───────────
+
+   One page for a new event and for any event in Events. Every field is a real `world_events` column:
+     title → name · city → the time zone, the currency and the address search (events carry no city: the apps and the
+     website find it from the pin) · area → the last part of `venue` ('Pentas 1, klpac, Sentul'; the website reads its
+     area from there) · kind → category (NOT NULL) · starts/ends + hours → start_time, end_time, recurrence_type
+     ('once' | 'period'), daily_start_time/daily_end_time (same hours every day), day_hours [{date,start,end}] (each
+     day's hours, W-265; a closed day has no entry; 'Till late' is end '23:59' with late: true) and hours_text (the
+     line the website and SaveToSuna show) · address → latitude/longitude · price → price_type free | paid | unknown,
+     price_amount, price_currency (from the city's country) · link → source_url (https only, a CHECK) · organiser →
+     organizer_name · description (300) · photo → image_url + storage_path in `event-photos` (events/<id>-<ms>.jpg, as
+     uploadEventPhoto), image_credit; its source link → image_source_url only once that column exists (staged for Dex).
+   Publish = status 'approved' (needs a pin: world_events_approved_needs_coords); Save as draft = 'pending' (what
+   Event Review lists). An edit sends only the columns that changed, so Ops's own hours_text stays until the hours do. */
+// W-373 logic begin (pure; w373.test.mjs runs these in a vm)
+const ED_CUR = { MY: ['MYR', 'RM'], SG: ['SGD', 'S$'], AU: ['AUD', 'A$'] };
+const ED_KINDS = ['Music', 'Art', 'Festival', 'Market', 'Culture', 'Theatre', 'Sport', 'Nightlife', 'Food', 'Pop-up', 'Comedy', 'Craft', 'Other'];
+const ED_DESC_MAX = 300;
+const ED_COLS = 'id,name,description,category,latitude,longitude,image_url,storage_path,image_credit,start_time,end_time,status,daily_start_time,daily_end_time,recurrence_type,price_type,price_amount,price_currency,venue,organizer_name,source_url,hours_text,day_hours';
+const CSV_COLS = ['title', 'city', 'area', 'start', 'end', 'hours', 'venue', 'address', 'price', 'link', 'organiser', 'description', 'photo URL', 'credit', 'source link'];
+const edCities = () => (typeof EV_CITIES !== 'undefined' ? EV_CITIES : []);
+const edCity = (slug) => edCities().find((c) => c.slug === slug) || null;
+const edHttps = (s) => /^https:\/\/[^\s/]+\.[^\s]+$/.test(String(s || '').trim());
+const edNorm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+
+function edBlank(city) {
+  return { id: null, status: null, title: '', city: city || 'kuala-lumpur', area: '', kind: 'Other', start: '', end: '', same: false, open: '', close: '',
+    days: {}, venue: '', address: '', lat: null, lng: null, price: 'unknown', amount: '', link: '', organiser: '', description: '',
+    credit: '', source: '', image_url: '', storage_path: '' };
+}
+/** Every date from start to end ('YYYY-MM-DD'), or [] when either is missing or end is first. */
+function edDates(start, end) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start || '')) return [];
+  const last = /^\d{4}-\d{2}-\d{2}$/.test(end || '') ? end : start;
+  const out = []; let t = Date.parse(start + 'T12:00:00Z'); const stop = Date.parse(last + 'T12:00:00Z');
+  if (isNaN(t) || isNaN(stop) || stop < t) return [];
+  for (; t <= stop && out.length < 400; t += 864e5) out.push(new Date(t).toISOString().slice(0, 10));
+  return out;
+}
+/** Each date with its hours: { date, open, close ('HH:MM' | 'late' | ''), closed }. */
+function edSchedule(ed) {
+  return edDates(ed.start, ed.end).map((d) => {
+    const x = ed.same ? { open: ed.open, close: ed.close, closed: false } : (ed.days[d] || { open: '', close: '', closed: false });
+    return { date: d, open: x.open || '', close: x.close || '', closed: Boolean(x.closed) };
+  });
+}
+/** What stops a save, in the fewest words: [[field, message]]. `publish` also needs the pin. */
+function edValidate(ed, publish, orig) {
+  const m = [];
+  if (!String(ed.title || '').trim()) m.push(['title', 'No title']);
+  if (!edCity(ed.city)) m.push(['city', 'Unknown city']);
+  if (!ed.start) m.push(['start', 'No start date']);
+  else if (ed.end && ed.end < ed.start) m.push(['end', 'Ends before it starts']);
+  const days = edDates(ed.start, ed.end);
+  if (days.length > 62 && !ed.same) m.push(['hours', 'Over 62 days: use Same hours every day']);
+  const sched = edSchedule(ed), open = sched.filter((d) => !d.closed);
+  if (days.length && !open.length) m.push(['hours', 'Every day is closed']);
+  if (open.some((d) => d.close && !d.open)) m.push(['hours', 'No opening time']);
+  if (open.some((d) => d.open && d.close && d.close !== 'late' && d.close <= d.open)) m.push(['hours', 'Closes before it opens']);
+  if (ed.price === 'paid' && !/^\d+(\.\d{1,2})?$/.test(String(ed.amount || '').trim())) m.push(['amount', 'Price not a number']);
+  if (String(ed.link || '').trim() && !edHttps(ed.link)) m.push(['link', 'Link must start with https://']);
+  if (String(ed.description || '').trim().length > ED_DESC_MAX && !(orig && ed.description === orig.description)) m.push(['description', 'Over 300 characters']);
+  if (String(ed.image_url || '').trim() && !/^https:\/\//.test(String(ed.image_url).trim())) m.push(['photo', 'Photo URL must start with https://']);
+  if (String(ed.credit || '').trim() && !String(ed.source || '').trim()) m.push(['source', 'A credited photo needs its source link too.']);
+  else if (String(ed.source || '').trim() && !edHttps(ed.source)) m.push(['source', 'Source link must start with https://']);
+  if (publish && (ed.lat == null || ed.lng == null)) m.push(['address', 'No address']);
+  return m;
+}
+/** '15:00' → '3pm', '09:30' → '9:30am'. */
+function edClock(hm) { const [h, mi] = String(hm).split(':').map(Number); return ((h % 12) || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + (h < 12 ? 'am' : 'pm'); }
+function edDayShort(d) { const t = new Date(d + 'T12:00:00Z'); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][t.getUTCDay()] + ' ' + t.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][t.getUTCMonth()]; }
+/** 'Sat 12 to Sun 13 Dec', or both months when they differ. */
+function edSpan(a, b) { const x = edDayShort(a), y = edDayShort(b); return x.slice(-3) === y.slice(-3) && a.slice(0, 4) === b.slice(0, 4) ? x.slice(0, -4) + ' to ' + y : x + ' to ' + y; }
+function edRange(open, close) {
+  if (!open) return '';
+  if (close === 'late') return edClock(open) + ' till late';
+  if (!close) return edClock(open);
+  const a = edClock(open), b = edClock(close);
+  return (a.slice(-2) === b.slice(-2) ? a.slice(0, -2) : a) + '–' + b;
+}
+/** hours_text, as Ops writes it, and never over the column's 120. */
+function edHoursText(ed) {
+  const s = edSchedule(ed); if (!s.length) return null;
+  const first = s[0].date, last = s[s.length - 1].date;
+  let t;
+  if (ed.same || s.length === 1) {
+    const r = edRange(s[0].open, s[0].close);
+    t = s.length === 1 ? edDayShort(first) + (r ? ', ' + r : '') : edSpan(first, last) + (r ? ', ' + r + ' daily' : '');
+  } else {
+    t = s.map((d) => edDayShort(d.date) + ' ' + (d.closed ? 'closed' : edRange(d.open, d.close))).map((x) => x.trim()).join(', ');
+    if (t.length > 120) t = edSpan(first, last) + ', times vary by day';
+  }
+  return t.length > 120 ? t.slice(0, 119) + '…' : t;
+}
+/** start_time and end_time in the city's own zone. No close: three hours, as Ops enters them; Till late: 23:59. */
+function edWindow(ed) {
+  const c = edCity(ed.city), tz = c ? c.tz : 'Asia/Kuala_Lumpur';
+  const open = edSchedule(ed).filter((d) => !d.closed); if (!open.length) return { start_time: null, end_time: null };
+  const a = open[0], b = open[open.length - 1];
+  const start_time = wtIso(a.date, a.open || '00:00', tz);
+  let end_time;
+  if (b.close === 'late') end_time = wtIso(b.date, '23:59', tz);
+  else if (b.close) end_time = wtIso(b.date, b.close, tz);
+  else if (b.open) end_time = new Date(Date.parse(wtIso(b.date, b.open, tz)) + 3 * 3600e3).toISOString();
+  else end_time = wtIso(b.date, '23:59', tz);
+  return { start_time, end_time };
+}
+/** The form as world_events columns. `o.sourceCol`: image_source_url exists. */
+function edRow(ed, publish, o = {}) {
+  const c = edCity(ed.city), cur = c && ED_CUR[c.cc] ? ED_CUR[c.cc][0] : null;
+  const s = edSchedule(ed), multi = s.length > 1, w = edWindow(ed);
+  let daily_start_time = null, daily_end_time = null, day_hours = null;
+  if (multi && ed.same && ed.open) { daily_start_time = ed.open; daily_end_time = ed.close && ed.close !== 'late' ? ed.close : null; }
+  if (multi && !ed.same) {
+    const rows = s.filter((d) => !d.closed && d.open).map((d) => (d.close === 'late' ? { date: d.date, start: d.open, end: '23:59', late: true } : d.close ? { date: d.date, start: d.open, end: d.close } : { date: d.date, start: d.open }));
+    day_hours = rows.length ? rows : null;
+  }
+  const venue = [String(ed.venue || '').trim(), String(ed.area || '').trim()].filter(Boolean).join(', ');
+  const row = {
+    name: String(ed.title || '').trim(), description: String(ed.description || '').trim(), category: ed.kind || 'Other',
+    latitude: ed.lat == null ? null : Number(ed.lat), longitude: ed.lng == null ? null : Number(ed.lng),
+    start_time: w.start_time, end_time: w.end_time, status: publish ? 'approved' : 'pending',
+    recurrence_type: multi ? 'period' : 'once', daily_start_time, daily_end_time, day_hours, hours_text: edHoursText(ed),
+    price_type: ed.price === 'free' ? 'free' : ed.price === 'paid' ? 'paid' : 'unknown',
+    price_amount: ed.price === 'paid' && String(ed.amount).trim() !== '' ? Number(ed.amount) : null, price_currency: cur,
+    venue: venue || null, organizer_name: String(ed.organiser || '').trim() || null, source_url: String(ed.link || '').trim() || null,
+    image_url: String(ed.image_url || '').trim(), storage_path: ed.storage_path || '', image_credit: String(ed.credit || '').trim() || null,
+  };
+  if (o.sourceCol) row.image_source_url = String(ed.source || '').trim() || null;
+  return row;
+}
+/** A new row: the form plus who gathered it. */
+function edInsertRow(ed, publish, o) { return Object.assign(edRow(ed, publish, o), { gathered_by: 'ops' }); }
+/** An edit: only the columns the person changed, plus status when Publish / Save as draft changes it. */
+function edPatch(origEd, origStatus, ed, publish, o) {
+  const a = edRow(origEd, publish, o), b = edRow(ed, publish, o), p = {};
+  for (const k of Object.keys(b)) if (k !== 'status' && JSON.stringify(a[k]) !== JSON.stringify(b[k])) p[k] = b[k];
+  if (b.status !== origStatus) p.status = b.status;
+  return p;
+}
+/** The event's Suna city: the nearest to its pin, or by its currency, or KL. */
+function edCityOf(row) {
+  const cs = edCities();
+  if (row && row.latitude != null && row.longitude != null) {
+    let best = null, bd = Infinity;
+    for (const c of cs) { const d = (c.lat - row.latitude) ** 2 + (c.lng - row.longitude) ** 2; if (d < bd) { bd = d; best = c; } }
+    if (best) return best.slug;
+  }
+  const byCur = { MYR: 'kuala-lumpur', SGD: 'singapore', AUD: 'melbourne' }[row && row.price_currency];
+  return byCur || 'kuala-lumpur';
+}
+/** A world_events row as the form. */
+function edFromRow(row) {
+  const ed = edBlank(edCityOf(row)), c = edCity(ed.city), tz = c ? c.tz : 'Asia/Kuala_Lumpur';
+  ed.id = row.id; ed.status = row.status || null; ed.title = row.name || ''; ed.kind = row.category || 'Other';
+  const a = row.start_time ? wtLocal(row.start_time, tz) : { day: '', hm: '' }, b = row.end_time ? wtLocal(row.end_time, tz) : { day: '', hm: '' };
+  ed.start = a.day; let endDay = b.day || a.day;
+  if (b.hm === '00:00' && endDay > a.day) endDay = new Date(Date.parse(endDay + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+  ed.end = endDay < ed.start ? ed.start : endDay;
+  const dh = Array.isArray(row.day_hours) ? row.day_hours.filter((x) => x && x.date && x.start) : [];
+  if (dh.length) {
+    ed.same = false;
+    for (const d of edDates(ed.start, ed.end)) {
+      const x = dh.find((y) => y.date === d);
+      ed.days[d] = x ? { open: x.start, close: x.late ? 'late' : (x.end || ''), closed: false } : { open: '', close: '', closed: true };
+    }
+  } else if (row.daily_start_time) {
+    ed.same = true; ed.open = String(row.daily_start_time).slice(0, 5);
+    ed.close = row.daily_end_time ? String(row.daily_end_time).slice(0, 5) : (/till late/i.test(row.hours_text || '') ? 'late' : '');
+  } else {
+    ed.same = true; ed.open = a.hm && a.hm !== '00:00' ? a.hm : '';
+    ed.close = /till late/i.test(row.hours_text || '') ? 'late' : (b.hm && ed.open && b.hm > ed.open && (b.day === a.day || ed.end > ed.start) ? b.hm : '');
+  }
+  const parts = String(row.venue || '').split(',').map((x) => x.trim()).filter(Boolean), last = parts[parts.length - 1] || '';
+  if (parts.length >= 2 && last.length <= 24 && !/\d/.test(last) && (!c || edNorm(last) !== edNorm(c.name))) { ed.area = last; ed.venue = parts.slice(0, -1).join(', '); }
+  else ed.venue = parts.join(', ');
+  ed.lat = row.latitude == null ? null : row.latitude; ed.lng = row.longitude == null ? null : row.longitude;
+  ed.price = row.price_type === 'free' ? 'free' : row.price_type === 'paid' ? 'paid' : 'unknown';
+  ed.amount = row.price_amount == null ? '' : String(Number(row.price_amount));
+  ed.link = row.source_url || ''; ed.organiser = row.organizer_name || ''; ed.description = row.description || '';
+  ed.credit = row.image_credit || ''; ed.source = row.image_source_url || ''; ed.image_url = row.image_url || ''; ed.storage_path = row.storage_path || '';
+  return ed;
+}
+/** '15:00' → '3 PM', '09:30' → '9:30 AM' (the card and the CSV table, as the frame). */
+function edClockUp(hm) { const [h, mi] = String(hm).split(':').map(Number); return ((h % 12) || 12) + (mi ? ':' + String(mi).padStart(2, '0') : '') + ' ' + (h < 12 ? 'AM' : 'PM'); }
+/** 'Wed 9 Dec, 5 PM till late', 'Wed 9 Dec, 9:30 AM to 11 AM'. */
+function csvWhen(ed) {
+  if (!ed.start) return '';
+  const r = !ed.open ? '' : ed.close === 'late' ? edClockUp(ed.open) + ' till late' : ed.close ? edClockUp(ed.open) + ' to ' + edClockUp(ed.close) : edClockUp(ed.open);
+  return (ed.end && ed.end !== ed.start ? edSpan(ed.start, ed.end) : edDayShort(ed.start)) + (r ? ', ' + r : '');
+}
+/** The app card on the right: the same data. */
+function edCard(ed) {
+  const c = edCity(ed.city), sym = c && ED_CUR[c.cc] ? ED_CUR[c.cc][1] : '';
+  const first = edSchedule(ed).find((d) => !d.closed);
+  const when = first ? (edDayShort(first.date) + (first.open ? ', ' + edClockUp(first.open) : '')).toUpperCase() : '';
+  const price = ed.price === 'free' ? 'Free' : ed.price === 'paid' && /^\d+(\.\d+)?$/.test(String(ed.amount).trim()) ? 'From ' + sym + String(ed.amount).trim() : '';
+  return { when, title: String(ed.title || '').trim() || 'Event title', at: String(ed.venue || '').trim() ? 'At ' + String(ed.venue).trim() : '', price };
+}
+
+/** Save the form: a new event is one insert (the id chosen here, so its photo's key is known first); an edit sends
+ *  only what changed. RLS answers a refusal with no rows, so no rows is a failure, never 'Saved'. */
+async function edWrite(db, ed, orig, publish, o, newId) {
+  let res;
+  if (ed.id) {
+    const patch = edPatch(orig, orig.status, ed, publish, o);
+    if (!Object.keys(patch).length) return { same: true };
+    res = await db.from('world_events').update(patch).eq('id', ed.id).select('id,status');
+  } else res = await db.from('world_events').insert(Object.assign({ id: newId }, edInsertRow(ed, publish, o))).select('id,status');
+  if (res.error) throw new Error(res.error.message);
+  if (!res.data || !res.data.length) throw new Error('Not saved: not found, or not allowed');
+  return res.data[0];
+}
+/** RFC 4180-ish: quoted fields with commas, quotes ("") and line breaks; CRLF, LF or CR; a BOM. */
+function csvParse(text) {
+  const s = String(text || '').replace(/^﻿/, ''), rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (q) { if (ch === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; continue; }
+    if (ch === '"' && f === '') q = true;
+    else if (ch === ',') { row.push(f); f = ''; }
+    else if (ch === '\r' || ch === '\n') { if (ch === '\r' && s[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += ch;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  return rows.filter((r) => r.some((x) => String(x).trim() !== ''));
+}
+/** The template: the header and one example row. */
+function csvTemplate() {
+  const ex = ['Taman Connaught Night Market', 'Kuala Lumpur', 'Cheras', '2026-12-09', '2026-12-09', '5 PM till late', 'Jalan Cerdas', 'Jalan Cerdas, Taman Connaught, Cheras', 'Free', 'https://example.com', '', 'One of the longest night markets in KL.', '', '', ''];
+  const cell = (x) => (/[",\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x);
+  return CSV_COLS.join(',') + '\r\n' + ex.map(cell).join(',') + '\r\n';
+}
+/** The rows as { line, cells: {column: value} }, or { error } when it isn't the template. */
+function csvRead(text) {
+  const all = csvParse(text); if (!all.length) return { error: 'The file is empty' };
+  const key = (h) => edNorm(h).replace(/^organizer$/, 'organiser').replace(/^photo ?url$/, 'photo url').replace(/^source ?link$/, 'source link');
+  const head = all[0].map(key);
+  if (!head.includes('title') || !head.includes('start')) return { error: 'Not the template: use Download the template' };
+  return { rows: all.slice(1).map((r, i) => { const cells = {}; head.forEach((h, j) => { cells[h] = String(r[j] == null ? '' : r[j]).trim(); }); return { line: i + 1, cells }; }) };
+}
+const CSV_MON = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
+/** '2026-12-09', '9/12/2026' (day first), '9 Dec 2026', 'Wed 9 Dec', '9 December' → 'YYYY-MM-DD'; null if not a date. */
+function csvDate(s, now = Date.now()) {
+  const t = String(s || '').trim(); let y, m, d;
+  let x = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if (x) { y = +x[1]; m = +x[2]; d = +x[3]; }
+  else if ((x = t.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})$/))) { d = +x[1]; m = +x[2]; y = +x[3] < 100 ? 2000 + +x[3] : +x[3]; }
+  else if ((x = t.match(/^(?:[a-z]{3,9},?\s+)?(\d{1,2})\s+([a-z]{3,9})\.?,?(?:\s+(\d{4}))?$/i)) && (CSV_MON[x[2].toLowerCase()] || CSV_MON[x[2].toLowerCase().slice(0, 3)])) {
+    d = +x[1]; m = CSV_MON[x[2].toLowerCase()] || CSV_MON[x[2].toLowerCase().slice(0, 3)];
+    if (x[3]) y = +x[3]; else { const n = new Date(now); y = n.getUTCFullYear(); if (Date.UTC(y, m - 1, d) < now - 60 * 864e5) y++; }
+  } else return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return dt.toISOString().slice(0, 10);
+}
+/** '5 PM', '5pm', '17:00', '9.30am', 'noon' → 'HH:MM'; null if not a time. */
+function csvTime(s) {
+  const t = String(s || '').trim().toLowerCase(); if (t === 'noon') return '12:00';
+  const x = t.match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?$/); if (!x) return null;
+  let h = +x[1]; const mi = x[2] ? +x[2] : 0, ap = x[3] ? x[3][0] : '';
+  if (mi > 59 || h > 23 || (ap && (h < 1 || h > 12))) return null;
+  if (ap === 'p' && h < 12) h += 12; if (ap === 'a' && h === 12) h = 0;
+  if (!ap && !x[2] && h < 1) return null;
+  return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0');
+}
+/** '' → no hours; '7 PM'; '9:30 AM to 11 AM'; '10:00-22:00'; '5 PM till late' → { open, close }; null if not times. */
+function csvHours(s) {
+  const t = String(s || '').trim(); if (!t) return { open: '', close: '' };
+  const x = t.match(/^(.+?)\s*(?:\bto\b|–|—|-|\buntil\b|\btill\b|\btil\b)\s*(.+)$/i);
+  const late = /^(late|till late|until late)$/i;
+  if (!x) { const late1 = t.match(/^(.+?)\s+(?:till|until|til)\s+late$/i); if (late1) { const o = csvTime(late1[1]); return o ? { open: o, close: 'late' } : null; } const o = csvTime(t); return o ? { open: o, close: '' } : null; }
+  const o = csvTime(x[1]); if (!o) return null;
+  if (late.test(x[2].trim())) return { open: o, close: 'late' };
+  const c = csvTime(x[2]); return c ? { open: o, close: c } : null;
+}
+/** 'Free' / '0' → free; '' / 'Not stated' → unknown; 'RM 20', 'From S$15.50', '20' → paid; null if not a number. */
+function csvPrice(s) {
+  const t = String(s || '').trim();
+  if (!t || /^(not stated|unknown|tbc|tba)$/i.test(t)) return { price: 'unknown', amount: '' };
+  if (/^(free|0|0\.00)$/i.test(t)) return { price: 'free', amount: '' };
+  const x = t.replace(/^from\s+/i, '').replace(/^(rm|s\$|a\$|\$|myr|sgd|aud)\s*/i, '').replace(/,/g, '');
+  return /^\d+(\.\d{1,2})?$/.test(x) ? { price: 'paid', amount: String(Number(x)) } : null;
+}
+function csvCity(s) {
+  const t = edNorm(s), alias = { kl: 'kuala-lumpur', sg: 'singapore', melb: 'melbourne', syd: 'sydney' };
+  if (alias[t]) return alias[t];
+  const c = edCities().find((x) => edNorm(x.name) === t || x.slug === t.replace(/\s+/g, '-'));
+  return c ? c.slug : null;
+}
+/** One CSV row as the form, or why it can't be added. */
+function csvRowEd(cells, now) {
+  const g = (k) => String(cells[k] || '').trim();
+  const ed = edBlank(); ed.same = true; ed.title = g('title'); ed.area = g('area'); ed.venue = g('venue'); ed.link = g('link'); ed.organiser = g('organiser');
+  ed.description = g('description'); ed.image_url = g('photo url'); ed.credit = g('credit'); ed.source = g('source link');
+  if (cells.kind && ED_KINDS.includes(g('kind'))) ed.kind = g('kind');
+  const pin = typeof wtPinFrom === 'function' ? wtPinFrom(g('address')) : null; if (pin) { ed.lat = pin.latitude; ed.lng = pin.longitude; }
+  if (!ed.title) return { ed, why: 'No title' };
+  if (!g('city')) return { ed, why: 'No city' };
+  const city = csvCity(g('city')); if (!city) return { ed, why: 'Unknown city' }; ed.city = city;
+  if (!g('start')) return { ed, why: 'No start date' };
+  ed.start = csvDate(g('start'), now); if (!ed.start) return { ed, why: 'Start not a date' };
+  ed.end = g('end') ? csvDate(g('end'), now) : ed.start; if (!ed.end) return { ed, why: 'End not a date' };
+  const h = csvHours(g('hours')); if (!h) return { ed, why: 'Hours not a time' }; ed.open = h.open; ed.close = h.close;
+  const p = csvPrice(g('price')); if (!p) return { ed, why: 'Price not a number' }; ed.price = p.price; ed.amount = p.amount;
+  const bad = edValidate(ed, false); if (bad.length) return { ed, why: bad[0][1] };
+  return { ed, why: '' };
+}
+/** The duplicate key: same title, same start date and same city. */
+function csvKey(title, day, city) { return edNorm(title) + '|' + day + '|' + city; }
+function csvKeyOfRow(r) { const slug = edCityOf(r), c = edCity(slug); return csvKey(r.name, wtLocal(r.start_time, c ? c.tz : 'Asia/Kuala_Lumpur').day, slug); }
+/** Every row's verdict before anything is written: ready / fix (why) / dup ('Already on Suna, skipped'). */
+function csvCheck(rows, existing, now) {
+  const have = new Set((existing || []).map(csvKeyOfRow)), seen = new Map();
+  return rows.map((r) => {
+    const { ed, why } = csvRowEd(r.cells, now);
+    if (why) return { line: r.line, ed, verdict: 'fix', why };
+    const k = csvKey(ed.title, ed.start, ed.city);
+    if (have.has(k)) return { line: r.line, ed, verdict: 'dup', why: 'Already on Suna, skipped' };
+    if (seen.has(k)) return { line: r.line, ed, verdict: 'fix', why: 'Same as row ' + seen.get(k) };
+    seen.set(k, r.line);
+    return { line: r.line, ed, verdict: 'ready', why: 'Ready' };
+  });
+}
+/** The existing events the file could repeat: one select around its dates (admins see every status). */
+async function csvExisting(db, checked) {
+  const days = checked.map((x) => x.ed.start).filter(Boolean).sort(); if (!days.length) return [];
+  const from = new Date(Date.parse(days[0] + 'T00:00:00Z') - 2 * 864e5).toISOString(), to = new Date(Date.parse(days[days.length - 1] + 'T00:00:00Z') + 3 * 864e5).toISOString();
+  const { data, error } = await db.from('world_events').select('id,name,start_time,latitude,longitude,price_currency').gte('start_time', from).lte('start_time', to).limit(5000);
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+/** The line beside the button, and the button. */
+function csvSummary(checked) {
+  const n = (v) => checked.filter((x) => x.verdict === v).length, ready = n('ready'), fix = n('fix'), dup = n('dup');
+  const bits = [fix ? fix + (fix === 1 ? ' needs' : ' need') + ' fixing' : '', dup ? dup + ' already listed' : ''].filter(Boolean);
+  return { ready, fix, dup, line: bits.length ? bits.join(', ') + '.' : '', button: ready === 1 ? 'Add 1 event as a draft' : 'Add ' + ready + ' events as drafts' };
+}
+/** Insert the ready rows as drafts, one by one so each says how it went. A row already added is never sent again. */
+async function csvAddDrafts(db, checked, o) {
+  let added = 0;
+  for (const x of checked) {
+    if (x.verdict !== 'ready' || x.added) continue;
+    try {
+      const { data, error } = await db.from('world_events').insert(edInsertRow(x.ed, false, o)).select('id');
+      if (error) throw new Error(error.message);
+      if (!data || !data.length) throw new Error('not allowed');
+      x.added = true; x.id = data[0].id; x.result = 'Added'; added++;
+    } catch (err) { x.result = 'Didn’t save: ' + ((err && err.message) || 'unknown error'); }
+  }
+  return added;
+}
+// W-373 logic end
+
+/* W-373: the page and the dialog. The logic above decides; this only draws and wires. */
+let ed = null, edOrig = null, edBusy = false, edPhoto = null, edPhotoUrl = '', edUp = null, edSrcCol = null, edTimer = null, edSeq = 0;
+let csvRows = [], csvBusy = false, csvName = '';
+
+/** image_source_url exists yet? (staged for Dex; until then the source link is checked but not stored). */
+async function edSourceCol() {
+  if (edSrcCol !== null) return edSrcCol;
+  try {
+    const { error } = await db.from('world_events').select('image_source_url').limit(1);
+    if (!error) edSrcCol = true; else if (/column|42703/i.test((error.code || '') + ' ' + (error.message || ''))) edSrcCol = false; else return false;
+  } catch (e) { return false; }
+  return edSrcCol;
+}
+const edClone = (x) => JSON.parse(JSON.stringify(x));
+async function openEventEditor(id) {
+  showEventScreen('edit');
+  edPhoto = null; edUp = null; edBusy = false; if (edPhotoUrl) { URL.revokeObjectURL(edPhotoUrl); edPhotoUrl = ''; }
+  const box = $('ev-edit-screen');
+  if (!id) { ed = edBlank('kuala-lumpur'); edOrig = null; edRender(); return; }
+  box.innerHTML = '<p class="sub">Loading…</p>';
+  try {
+    const sc = await edSourceCol();
+    const { data, error } = await db.from('world_events').select(ED_COLS + (sc ? ',image_source_url' : '')).eq('id', id).maybeSingle();
+    if (error || !data) throw new Error(error ? error.message : 'not found');
+    ed = edFromRow(data); edOrig = edClone(ed); edRender();
+  } catch (err) { box.innerHTML = '<button class="linkish" id="ed-back">&larr; All events</button><p class="sub">Couldn’t open that event.</p>'; }
+}
+function edRender() {
+  const v = (x) => escapeHtml(x == null ? '' : String(x));
+  const c = edCity(ed.city), sym = c && ED_CUR[c.cc] ? ED_CUR[c.cc][1] : '';
+  const dp = (id, val, ph) => '<span class="wt-dp"><input type="date" id="' + id + '" value="' + v(val) + '"><span class="wt-dp-t' + (val ? '' : ' empty') + '" id="' + id + '-t">' + escapeHtml(val ? wtDayLong(val) : ph) + '</span></span>';
+  const seg = (k, l) => '<button type="button" data-ed-price="' + k + '" aria-pressed="' + (ed.price === k) + '">' + l + '</button>';
+  $('ev-edit-screen').innerHTML = '<button class="linkish" id="ed-back">&larr; All events</button>'
+    + '<div class="ed-cols"><div><div class="ed-head"><h1 id="ed-h">' + (ed.id ? 'Edit the event' : 'Add an event') + '</h1><button class="ghost" type="button" id="ed-csv">Import from a CSV</button></div>'
+    + '<div class="wt-edit ed-form">'
+    + '<label class="ed-full"><span>Title</span><input id="ed-title" value="' + v(ed.title) + '" autocomplete="off"></label>'
+    + '<label><span>City</span><select id="ed-city">' + EV_CITIES.map((x) => '<option value="' + x.slug + '"' + (x.slug === ed.city ? ' selected' : '') + '>' + escapeHtml(x.name) + '</option>').join('') + '</select></label>'
+    + '<label><span>Area</span><input id="ed-area" value="' + v(ed.area) + '" list="ed-areas" autocomplete="off"><datalist id="ed-areas"></datalist></label>'
+    + '<label><span>Kind</span><select id="ed-kind">' + ED_KINDS.map((k) => '<option' + (k === ed.kind ? ' selected' : '') + '>' + k + '</option>').join('') + (ED_KINDS.includes(ed.kind) ? '' : '<option selected>' + v(ed.kind) + '</option>') + '</select></label>'
+    + '<p class="og-sec ed-full">When</p>'
+    + '<label><span>Starts</span>' + dp('ed-start', ed.start, 'Pick a date') + '</label><label><span>Ends</span>' + dp('ed-end', ed.end, 'Pick a date') + '</label>'
+    + '<div class="ed-full" id="ed-hours"></div>'
+    + '<p class="og-sec ed-full">Where</p>'
+    + '<label><span>Venue</span><input id="ed-venue" value="' + v(ed.venue) + '" autocomplete="off"></label>'
+    + '<label><span>Address</span><input id="ed-addr" type="search" value="' + v(ed.address) + '" placeholder="Search an address" autocomplete="off"></label>'
+    + '<div class="ed-full" id="ed-addr-out"></div>'
+    + '<p class="og-sec ed-full">Price and links</p>'
+    + '<label><span>Price</span><span class="seg" id="ed-price">' + seg('free', 'Free') + seg('paid', 'Paid') + seg('unknown', 'Not stated') + '</span></label>'
+    + '<label><span>From</span><input id="ed-amount" inputmode="decimal" value="' + v(ed.amount ? sym + ' ' + ed.amount : '') + '" placeholder="' + escapeHtml(sym) + ' 60"' + (ed.price === 'paid' ? '' : ' disabled') + '></label>'
+    + '<label><span>Tickets or info link</span><input id="ed-link" value="' + v(ed.link) + '" placeholder="https://" inputmode="url" autocomplete="off"></label>'
+    + '<label><span>Organiser</span><input id="ed-org" value="' + v(ed.organiser) + '" autocomplete="off"></label>'
+    + '<label class="ed-full ed-desc"><span>Description</span><textarea id="ed-desc" placeholder="One or two sentences, in our own words.">' + v(ed.description) + '</textarea><small class="ed-count" id="ed-count"></small></label>'
+    + '<p class="og-sec ed-full">Photo</p>'
+    + '<label class="ed-drop wt-drop" id="ed-drop"><span id="ed-drop-in"></span><input type="file" accept="image/*" id="ed-photo" hidden></label>'
+    + '<div class="ed-pcol"><label><span>Photo credit</span><input id="ed-credit" value="' + v(ed.credit) + '" placeholder="e.g. klpac" autocomplete="off"></label>'
+    + '<label><span>Source link</span><input id="ed-source" value="' + v(ed.source) + '" placeholder="Where the photo is from" inputmode="url" autocomplete="off"></label></div>'
+    + '<p class="ed-full ed-note" id="ed-credit-note">A credited photo needs its source link too.</p>'
+    + '<div class="ed-acts"><button class="primary" type="button" id="ed-pub">Publish</button><button class="ghost" type="button" id="ed-draft">Save as draft</button></div>'
+    + '<p class="wt-saved ed-full" id="ed-msg" role="status"></p>'
+    + '</div></div><aside class="ed-side"><p class="og-sec">How it looks in the app</p><div class="ed-card" id="ed-card"></div></aside></div>';
+  edAreas(); edHours(); edPin(); edDrop(); edLive();
+}
+/** The area list: Suna's own areas under the chosen city (cities.parent_city_id). */
+function edAreas() {
+  const c = edCity(ed.city), list = typeof cities !== 'undefined' && Array.isArray(cities) ? cities : [];
+  const parent = c && list.find((x) => !x.parent_city_id && edNorm(x.name) === edNorm(c.name));
+  $('ed-areas').innerHTML = parent ? list.filter((x) => x.parent_city_id === parent.id).map((x) => '<option value="' + escapeHtml(x.name) + '">').join('') : '';
+}
+function edHours() {
+  const days = edDates(ed.start, ed.end), lab = (d) => escapeHtml(edDayShort(d));
+  const close = (hm) => wtClockOptions(hm === 'late' ? '' : hm, 'Closes').replace('</option>', '</option><option value="late"' + (hm === 'late' ? ' selected' : '') + '>Till late</option>');
+  const row = (d, x, label) => '<div class="ed-day"><span>' + label + '</span><select data-ed-day="' + d + '" data-k="open" aria-label="Opens">' + wtClockOptions(x.open, 'Opens') + '</select>'
+    + '<select data-ed-day="' + d + '" data-k="close" aria-label="Closes">' + close(x.close) + '</select>'
+    + (d === '*' ? '<span></span>' : '<button type="button" class="ed-tg" data-ed-closed="' + d + '" aria-pressed="' + Boolean(x.closed) + '"><i class="tog"></i>Closed</button>') + '</div>';
+  let h = '<button type="button" class="ed-tg" id="ed-same" aria-pressed="' + Boolean(ed.same) + '"><i class="tog"></i>Same hours every day</button>';
+  if (ed.same || days.length <= 1) h += row('*', { open: ed.same ? ed.open : (ed.days[days[0]] || {}).open || ed.open, close: ed.same ? ed.close : (ed.days[days[0]] || {}).close || ed.close }, days.length === 1 ? lab(days[0]) : 'Every day');
+  else if (days.length > 62) h += '<p class="ed-note">Over 62 days: use Same hours every day.</p>';
+  else h += days.map((d) => row(d, ed.days[d] || { open: '', close: '', closed: false }, lab(d))).join('');
+  $('ed-hours').innerHTML = h;
+}
+function edPin(note) {
+  const out = $('ed-addr-out'); if (!out) return;
+  const line = note || (ed.lat != null ? 'Pin set' + (ed.address ? ': ' + ed.address : '.') : '');
+  out.innerHTML = line ? '<p class="ed-note">' + escapeHtml(line) + '</p>' : '';
+}
+function edDrop() {
+  const src = edPhotoUrl || (/^https?:/.test(ed.image_url || '') ? ed.image_url : '');
+  $('ed-drop-in').innerHTML = src ? '<img src="' + escapeHtml(src) + '" alt="">' : 'Drop a photo, or choose one';
+}
+/** The counter, the credit line and the card: everything that follows what is typed. */
+function edLive() {
+  const n = String(ed.description || '').length;
+  $('ed-count').textContent = n + ' / ' + ED_DESC_MAX; $('ed-count').classList.toggle('bad', n > ED_DESC_MAX);
+  $('ed-credit-note').classList.toggle('bad', Boolean(String(ed.credit).trim() && !String(ed.source).trim()));
+  const k = edCard(ed), pic = edPhotoUrl || (/^https?:/.test(ed.image_url || '') ? ed.image_url : '');
+  $('ed-card').innerHTML = '<div class="pic">' + (pic ? '<img src="' + escapeHtml(pic) + '" alt="">' : '') + '</div><div class="tx">'
+    + (k.when ? '<small>' + escapeHtml(k.when) + '</small>' : '') + '<b>' + escapeHtml(k.title) + '</b>'
+    + (k.at ? '<span class="at">' + escapeHtml(k.at) + '</span>' : '') + (k.price ? '<span class="pr">' + escapeHtml(k.price) + '</span>' : '') + '</div>';
+}
+function edMsg(t, bad) { const m = $('ed-msg'); if (!m) return; m.textContent = t || ''; m.classList.toggle('bad', Boolean(bad)); }
+async function edTakePhoto(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '')) { edMsg('That file is not a photo.', true); return; }
+  try {
+    edMsg('Preparing…');
+    const { blob } = await evResize(file);
+    edPhoto = blob; edUp = null; if (edPhotoUrl) URL.revokeObjectURL(edPhotoUrl); edPhotoUrl = URL.createObjectURL(blob);
+    edMsg(''); edDrop(); edLive();
+  } catch (err) { edMsg((err && err.message) || 'Could not read that photo.', true); }
+}
+/** The address box: a pasted Maps link or 'lat, lng' sets the pin; words search Apple then OSM near the city. */
+function edAddrInput(q) {
+  clearTimeout(edTimer); const seq = ++edSeq;
+  const pin = wtPinFrom(q);
+  if (pin) { ed.lat = pin.latitude; ed.lng = pin.longitude; ed.address = ''; edPin('Pin set.'); return; }
+  if (q.trim().length < 3) { edPin(); return; }
+  edPin('Searching…');
+  edTimer = setTimeout(async () => {
+    const c = edCity(ed.city) || EV_CITIES[0];
+    try {
+      const rows = await searchBoth(q.trim(), { lat: c.lat, lon: c.lng, span: SPAN_NEAR }, () => seq !== edSeq);
+      if (seq !== edSeq) return;
+      const out = $('ed-addr-out'); if (!out) return;
+      if (!rows.length) { edPin('Nothing found. Paste a Google Maps link instead.'); return; }
+      out.innerHTML = rows.slice(0, 6).map((r, i) => '<button type="button" class="opt" data-ed-hit="' + i + '">' + escapeHtml(r.name) + '<small>' + escapeHtml(r.address || '') + '</small></button>').join('');
+      out.onclick = (e) => {
+        const b = e.target.closest('[data-ed-hit]'); if (!b) return;
+        const r = rows[Number(b.dataset.edHit)];
+        ed.lat = r.lat; ed.lng = r.lon; ed.address = r.address || r.name; $('ed-addr').value = ed.address;
+        if (!String(ed.venue).trim() && r.name) { ed.venue = r.name; $('ed-venue').value = r.name; }
+        out.onclick = null; edPin(); edLive();
+      };
+    } catch (err) { if (seq === edSeq) edPin(searchFailLine(err)); }
+  }, 400);
+}
+async function edSave(publish) {
+  if (edBusy || !ed) return;
+  const bad = edValidate(ed, publish, edOrig);
+  if (bad.length) { edMsg(bad.map((b) => b[1].replace(/\.$/, '')).join('. ') + '.', true); return; }
+  edBusy = true;
+  const btn = $(publish ? 'ed-pub' : 'ed-draft'), was = btn.textContent;
+  $('ed-pub').disabled = true; $('ed-draft').disabled = true; btn.textContent = 'One moment…'; edMsg('');
+  try {
+    const sc = await edSourceCol();
+    const newId = ed.id || ed._newId || (ed._newId = crypto.randomUUID());
+    if (edPhoto && !edUp) {
+      // Same bucket and key shape as uploadEventPhoto; remembered, so a retry doesn't upload twice.
+      const path = 'events/' + newId + '-' + Date.now() + '.jpg';
+      const { error } = await db.storage.from('event-photos').upload(path, edPhoto, { contentType: 'image/jpeg', upsert: false });
+      if (error) throw new Error('Photo: ' + error.message);
+      edUp = { path, url: db.storage.from('event-photos').getPublicUrl(path).data.publicUrl };
+    }
+    if (edUp) { ed.image_url = edUp.url; ed.storage_path = edUp.path; }
+    const r = await edWrite(db, ed, edOrig, publish, { sourceCol: sc }, newId);
+    if (r.same) { edMsg('No changes.'); return; }
+    ed.id = r.id; ed.status = r.status; delete ed._newId; edOrig = edClone(ed); edPhoto = null; edUp = null;
+    edMsg((publish ? 'Published.' : 'Saved as draft.') + (!sc && String(ed.source).trim() ? ' The source link isn’t stored yet.' : ''));
+    $('ed-h').textContent = 'Edit the event';
+    evRows = []; loadEventList(true).catch(() => {});
+  } catch (err) { edMsg((err && err.message) || 'Didn’t save.', true); }
+  finally { edBusy = false; const p = $('ed-pub'), d = $('ed-draft'); if (p) p.disabled = false; if (d) d.disabled = false; if (btn) btn.textContent = was; }
+}
+(function edWire() {
+  const box = $('ev-edit-screen');
+  const set = { 'ed-title': 'title', 'ed-area': 'area', 'ed-venue': 'venue', 'ed-link': 'link', 'ed-org': 'organiser', 'ed-desc': 'description', 'ed-credit': 'credit', 'ed-source': 'source', 'ed-kind': 'kind' };
+  const onField = (e) => {
+    if (!ed) return; const t = e.target, id = t.id;
+    if (set[id]) { ed[set[id]] = t.value; edLive(); return; }
+    if (id === 'ed-city') { ed.city = t.value; edRender(); return; }
+    if (id === 'ed-amount') { ed.amount = t.value.replace(/^[^\d.]+/, '').replace(/,/g, '').trim(); edLive(); return; }
+    if (id === 'ed-start' || id === 'ed-end') {
+      ed[id === 'ed-start' ? 'start' : 'end'] = t.value;
+      if (id === 'ed-start' && (!ed.end || ed.end < ed.start)) ed.end = t.value;
+      for (const k of ['start', 'end']) { const l = $('ed-' + k + '-t'); l.textContent = ed[k] ? wtDayLong(ed[k]) : 'Pick a date'; l.classList.toggle('empty', !ed[k]); $('ed-' + k).value = ed[k]; }
+      edHours(); edLive(); return;
+    }
+    if (t.dataset.edDay) {
+      const d = t.dataset.edDay, k = t.dataset.k, days = edDates(ed.start, ed.end);
+      if (d === '*') { ed[k] = t.value; if (!ed.same && days.length === 1) ed.days[days[0]] = Object.assign({ open: '', close: '', closed: false }, ed.days[days[0]], { [k]: t.value }); }
+      else ed.days[d] = Object.assign({ open: '', close: '', closed: false }, ed.days[d], { [k]: t.value });
+      edLive(); return;
+    }
+    if (id === 'ed-photo') { edTakePhoto((t.files || [])[0]); t.value = ''; }
+  };
+  box.addEventListener('input', (e) => { if (e.target.id === 'ed-addr') edAddrInput(e.target.value); else if (e.target.type !== 'file') onField(e); });
+  box.addEventListener('change', (e) => { if (e.target.type === 'file') onField(e); });
+  box.addEventListener('click', (e) => {
+    const t = e.target.closest('button'); if (!t || !ed) return;
+    if (t.id === 'ed-back') { showEventScreen('list'); renderEventList(); return; }
+    if (t.id === 'ed-csv') { openCsv(); return; }
+    if (t.id === 'ed-pub') { edSave(true); return; }
+    if (t.id === 'ed-draft') { edSave(false); return; }
+    if (t.id === 'ed-same') {
+      const days = edDates(ed.start, ed.end);
+      if (ed.same) for (const d of days) if (!ed.days[d]) ed.days[d] = { open: ed.open, close: ed.close, closed: false };
+      if (!ed.same) { const f = days.map((d) => ed.days[d]).find((x) => x && !x.closed && x.open); if (f && !ed.open) { ed.open = f.open; ed.close = f.close; } }
+      ed.same = !ed.same; edHours(); edLive(); return;
+    }
+    if (t.dataset.edClosed) { const d = t.dataset.edClosed; ed.days[d] = Object.assign({ open: '', close: '', closed: false }, ed.days[d]); ed.days[d].closed = !ed.days[d].closed; t.setAttribute('aria-pressed', String(ed.days[d].closed)); edLive(); return; }
+    if (t.dataset.edPrice) { ed.price = t.dataset.edPrice; for (const b of $('ed-price').children) b.setAttribute('aria-pressed', String(b.dataset.edPrice === ed.price)); $('ed-amount').disabled = ed.price !== 'paid'; edLive(); }
+  });
+  box.addEventListener('dragover', (e) => { if (e.target.closest('#ed-drop')) e.preventDefault(); });
+  box.addEventListener('drop', (e) => { if (!e.target.closest('#ed-drop')) return; e.preventDefault(); edTakePhoto(((e.dataTransfer && e.dataTransfer.files) || [])[0]); });
+})();
+
+/* The CSV dialog: the template, the file, every row's check, then the ready rows as drafts. */
+function openCsv() {
+  $('csv-template').href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csvTemplate());
+  $('csv-sheet').hidden = false;
+  csvDraw();
+}
+function csvDraw() {
+  $('csv-file').innerHTML = csvName ? escapeHtml(csvName) + ', ' + csvRows.length + (csvRows.length === 1 ? ' row' : ' rows') + ' <u>Change</u>' : 'Drop the file, or choose one';
+  const tbl = $('csv-table'), acts = $('csv-acts');
+  tbl.hidden = !csvRows.length; acts.hidden = !csvRows.length;
+  if (!csvRows.length) { tbl.innerHTML = ''; return; }
+  const c = (x) => { const k = edCity(x.ed.city); return k ? k.name : ''; };
+  const sym = (x) => { const k = edCity(x.ed.city); return k && ED_CUR[k.cc] ? ED_CUR[k.cc][1] : ''; };
+  const price = (x) => (x.ed.price === 'free' ? 'Free' : x.ed.price === 'paid' ? sym(x) + ' ' + x.ed.amount : 'Not stated');
+  const check = (x) => (x.result ? '<td class="' + (x.added ? 'ok' : 'bad') + '">' + escapeHtml(x.result) + '</td>' : '<td class="' + (x.verdict === 'fix' ? 'bad' : x.verdict === 'dup' ? 'dim' : '') + '">' + escapeHtml(x.why) + '</td>');
+  tbl.innerHTML = '<table><thead><tr><th>Row</th><th>Title</th><th class="dk">City</th><th class="dk">When</th><th class="dk">Price</th><th>Check</th></tr></thead><tbody>'
+    + csvRows.map((x) => '<tr><td>' + x.line + '</td><td>' + escapeHtml(x.ed.title) + '</td><td class="dk">' + escapeHtml(c(x)) + '</td><td class="dk">' + escapeHtml(csvWhen(x.ed)) + '</td><td class="dk">' + escapeHtml(price(x)) + '</td>' + check(x) + '</tr>').join('') + '</tbody></table>';
+  const s = csvSummary(csvRows), left = csvRows.filter((x) => x.verdict === 'ready' && !x.added).length;
+  const b = $('csv-add');
+  if (!csvBusy) { b.textContent = s.button; b.disabled = !left; }
+  $('csv-line').textContent = csvRows.some((x) => x.result) ? csvRows.filter((x) => x.added).length + ' added as drafts.' : s.line;
+}
+async function csvTake(file) {
+  if (!file || csvBusy) return;
+  csvName = file.name || 'events.csv'; csvRows = [];
+  $('csv-line').textContent = '';
+  let text = ''; try { text = await file.text(); } catch (e) { $('csv-file').textContent = 'Couldn’t read that file.'; return; }
+  const r = csvRead(text);
+  if (r.error) { csvName = ''; csvDraw(); $('csv-file').textContent = r.error + '.'; return; }
+  $('csv-file').textContent = 'Checking…';
+  let checked = csvCheck(r.rows, [], Date.now());
+  try { checked = csvCheck(r.rows, await csvExisting(db, checked), Date.now()); }
+  catch (err) { csvName = ''; csvDraw(); $('csv-file').textContent = 'Couldn’t check against Suna’s events. Try again.'; return; }
+  csvRows = checked; csvDraw();
+}
+async function csvAdd() {
+  if (csvBusy || !csvRows.some((x) => x.verdict === 'ready' && !x.added)) return;
+  csvBusy = true; const b = $('csv-add'); b.disabled = true; b.textContent = 'One moment…';
+  try { await csvAddDrafts(db, csvRows, { sourceCol: await edSourceCol() }); }
+  finally { csvBusy = false; csvDraw(); evRows = []; loadEventList(true).catch(() => {}); }
+}
+$('csv-in').onchange = (e) => { csvTake((e.target.files || [])[0]); e.target.value = ''; };
+$('csv-add').onclick = () => csvAdd();
+$('csv-close').onclick = () => { if (!csvBusy) $('csv-sheet').hidden = true; };
+$('csv-drop').addEventListener('dragover', (e) => e.preventDefault());
+$('csv-drop').addEventListener('drop', (e) => { e.preventDefault(); csvTake(((e.dataTransfer && e.dataTransfer.files) || [])[0]); });
+$('ev-add').onclick = () => openEventEditor(null);
+$('ev-csv').onclick = () => openCsv();
 
 /* ── Creators (W-27) ────────────────────────────────────────────────────────
 
