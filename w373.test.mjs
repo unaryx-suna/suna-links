@@ -193,14 +193,21 @@ await t('CSV parsing: quoted commas, "" quotes, line breaks in quotes, CRLF, a B
   assert.deepEqual(J(need().csvParse('a,b\rc,d')), [['a', 'b'], ['c', 'd']]);
   assert.deepEqual(J(need().csvParse('a,,c')), [['a', '', 'c']]);
 });
-await t('the template has the 15 columns, and it reads back as one ready row', () => {
+await t('the template has the 16 columns (kind added, Dex 7 Dec 03:3x), and it reads back as one ready row', () => {
   const tpl = need().csvTemplate();
-  assert.equal(tpl.split('\r\n')[0], 'title,city,area,start,end,hours,venue,address,price,link,organiser,description,photo URL,credit,source link');
+  assert.equal(tpl.split('\r\n')[0], 'title,kind,city,area,start,end,hours,venue,address,price,link,organiser,description,photo URL,credit,source link');
   const r = need().csvRead(tpl); assert.equal(r.rows.length, 1);
   const c = need().csvCheck(r.rows, [], Date.parse('2026-12-07T00:00:00Z'));
   assert.equal(c[0].verdict, 'ready', c[0].why);
   assert.match(H, /<a id="csv-template" href="#" download="suna-events-template\.csv">Download the template<\/a>/);
   assert.deepEqual(J(need().csvRead('name,when\nx,y')), { error: 'Not the template: use Download the template' });
+});
+await t("kind: one of the Panel's kinds in any case; empty is Other; anything else is 'Unknown kind'", () => {
+  const now = Date.parse('2026-12-07T00:00:00Z');
+  const row = (kind) => need().csvRowEd({ title: 'Jazz Night', kind, city: 'Kuala Lumpur', start: '2026-12-12', end: '2026-12-12', hours: '8 PM to 11 PM', venue: 'Bar', price: 'Free' }, now);
+  assert.equal(row('music').ed.kind, 'Music'); assert.ok(!row('Music').why);
+  assert.equal(row('').ed.kind, need().edBlank().kind);
+  assert.equal(row('Opera').why, 'Unknown kind');
 });
 await t('dates, times, hours and prices as people type them', () => {
   const now = Date.parse('2026-12-07T00:00:00Z');
@@ -283,9 +290,9 @@ await t('the page: Add an event + Import from a CSV in Events, an Edit on every 
   // the photo goes where the Panel's event photos go: event-photos, events\/<id>-<ms>.jpg
   assert.match(H, /const path = 'events\/' \+ newId \+ '-' \+ Date\.now\(\) \+ '\.jpg';\n      const \{ error \} = await db\.storage\.from\('event-photos'\)\.upload\(path, edPhoto, \{ contentType: 'image\/jpeg', upsert: false \}\);/);
 });
-await t('field-v85 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
-  assert.match(H, /const BUILD = 'field-v85';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v85'/);
+await t('field-v86 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
+  assert.match(H, /const BUILD = 'field-v86';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v86'/);
 });
 
 console.log(bad ? '\n' + bad + ' failed' : '\nall passed');

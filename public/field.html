@@ -1583,7 +1583,7 @@
 <div class="sheet" id="csv-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="csv-h">
   <div>
     <div class="ed-head"><h1 id="csv-h">Import events from a CSV</h1><button class="csv-x" type="button" id="csv-close" aria-label="Close">&times;</button></div>
-    <p class="sub">One event per row. <a id="csv-template" href="#" download="suna-events-template.csv">Download the template</a> (title, city, area, start, end, hours, venue, address, price, link, organiser, description, photo URL, credit, source link).</p>
+    <p class="sub">One event per row. <a id="csv-template" href="#" download="suna-events-template.csv">Download the template</a> (title, kind, city, area, start, end, hours, venue, address, price, link, organiser, description, photo URL, credit, source link).</p>
     <label class="csv-drop" id="csv-drop"><span id="csv-file">Drop the file, or choose one</span><input type="file" id="csv-in" accept=".csv,text/csv" hidden></label>
     <div class="rp-table csv-tbl" id="csv-table" hidden></div>
     <div class="ed-acts" id="csv-acts" hidden><button class="primary" type="button" id="csv-add">Add events as drafts</button><span class="ed-note" id="csv-line"></span></div>
@@ -1637,7 +1637,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v85';
+const BUILD = 'field-v86';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -9482,7 +9482,7 @@ const ED_CUR = { MY: ['MYR', 'RM'], SG: ['SGD', 'S$'], AU: ['AUD', 'A$'] };
 const ED_KINDS = ['Music', 'Art', 'Festival', 'Market', 'Culture', 'Theatre', 'Sport', 'Nightlife', 'Food', 'Pop-up', 'Comedy', 'Craft', 'Other'];
 const ED_DESC_MAX = 300;
 const ED_COLS = 'id,name,description,category,latitude,longitude,image_url,storage_path,image_credit,start_time,end_time,status,daily_start_time,daily_end_time,recurrence_type,price_type,price_amount,price_currency,venue,organizer_name,source_url,hours_text,day_hours';
-const CSV_COLS = ['title', 'city', 'area', 'start', 'end', 'hours', 'venue', 'address', 'price', 'link', 'organiser', 'description', 'photo URL', 'credit', 'source link'];
+const CSV_COLS = ['title', 'kind', 'city', 'area', 'start', 'end', 'hours', 'venue', 'address', 'price', 'link', 'organiser', 'description', 'photo URL', 'credit', 'source link'];
 const edCities = () => (typeof EV_CITIES !== 'undefined' ? EV_CITIES : []);
 const edCity = (slug) => edCities().find((c) => c.slug === slug) || null;
 const edHttps = (s) => /^https:\/\/[^\s/]+\.[^\s]+$/.test(String(s || '').trim());
@@ -9692,7 +9692,7 @@ function csvParse(text) {
 }
 /** The template: the header and one example row. */
 function csvTemplate() {
-  const ex = ['Taman Connaught Night Market', 'Kuala Lumpur', 'Cheras', '2026-12-09', '2026-12-09', '5 PM till late', 'Jalan Cerdas', 'Jalan Cerdas, Taman Connaught, Cheras', 'Free', 'https://example.com', '', 'One of the longest night markets in KL.', '', '', ''];
+  const ex = ['Taman Connaught Night Market', 'Market', 'Kuala Lumpur', 'Cheras', '2026-12-09', '2026-12-09', '5 PM till late', 'Jalan Cerdas', 'Jalan Cerdas, Taman Connaught, Cheras', 'Free', 'https://example.com', '', 'One of the longest night markets in KL.', '', '', ''];
   const cell = (x) => (/[",\r\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x);
   return CSV_COLS.join(',') + '\r\n' + ex.map(cell).join(',') + '\r\n';
 }
@@ -9758,7 +9758,8 @@ function csvRowEd(cells, now) {
   const g = (k) => String(cells[k] || '').trim();
   const ed = edBlank(); ed.same = true; ed.title = g('title'); ed.area = g('area'); ed.venue = g('venue'); ed.link = g('link'); ed.organiser = g('organiser');
   ed.description = g('description'); ed.image_url = g('photo url'); ed.credit = g('credit'); ed.source = g('source link');
-  if (cells.kind && ED_KINDS.includes(g('kind'))) ed.kind = g('kind');
+  // W-373 (Dex 7 Dec 03:3x): the template has a kind column; one of the Panel's kinds, any case; empty is Other.
+  if (g('kind')) { const k = ED_KINDS.find((x) => x.toLowerCase() === g('kind').toLowerCase()); if (!k) return { ed, why: 'Unknown kind' }; ed.kind = k; }
   const pin = typeof wtPinFrom === 'function' ? wtPinFrom(g('address')) : null; if (pin) { ed.lat = pin.latitude; ed.lng = pin.longitude; }
   if (!ed.title) return { ed, why: 'No title' };
   if (!g('city')) return { ed, why: 'No city' };
