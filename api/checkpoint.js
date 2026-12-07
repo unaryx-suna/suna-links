@@ -41,7 +41,7 @@ async function read(path, key) {
     headers: { apikey: key, Authorization: `Bearer ${key}` },
     signal: AbortSignal.timeout(1500),
   });
-  if (!r.ok) return null;
+  if (!r.ok) throw new Error(`read ${r.status}`);   // a failed read is not 'no such code'
   const rows = await r.json();
   return Array.isArray(rows) ? rows[0] || null : null;
 }
@@ -51,21 +51,31 @@ function nameOf(row) {
   return typeof name === 'string' && name.trim() ? name.trim().slice(0, 80) : null;
 }
 
-/** The place's name for an active code (a /cp/ code first, then a checkpoint sticker), or null. Never throws. */
-export async function placeFor(code, key = process.env.SUPABASE_SERVICE_ROLE_KEY) {
-  if (!key) return null;
-  const c = String(code || '').toLowerCase();
+/** Dex 7 Dec 22:3x (5) (Android QWC-1): what the database says about a code. `known` is true for an active
+ *  checkpoint (a /cp/ code first, then a checkpoint sticker), false when the database answered and it is none
+ *  (or the code can't be one), null when we couldn't ask (no key, slow, failed). `name` is its place, or null.
+ *  Never throws. */
+export async function lookup(code, key = process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!code) return { known: false, name: null };
+  if (!key) return { known: null, name: null };
+  const c = String(code).toLowerCase();
   try {
     if (DB_CODE.test(c)) {
-      const name = nameOf(await read(`checkpoints?code=eq.${c}&active=is.true&select=landmarks(name)&limit=1`, key));
-      if (name) return name;
+      const row = await read(`checkpoints?code=eq.${c}&active=is.true&select=landmarks(name)&limit=1`, key);
+      if (row) return { known: true, name: nameOf(row) };
     }
-    const s = String(code || '').toUpperCase();
-    if (!STICKER.test(s)) return null;
+    const s = String(code).toUpperCase();
+    if (!STICKER.test(s)) return { known: false, name: null };
     const pc = await read(`print_codes?code=eq.${s}&kind=eq.sticker&target_type=eq.checkpoint&select=target&limit=1`, key);
-    if (!pc || !UUID.test(String(pc.target || ''))) return null;
-    return nameOf(await read(`checkpoints?id=eq.${pc.target}&active=is.true&select=landmarks(name)&limit=1`, key));
-  } catch { return null; }
+    if (!pc || !UUID.test(String(pc.target || ''))) return { known: false, name: null };
+    const row = await read(`checkpoints?id=eq.${pc.target}&active=is.true&select=landmarks(name)&limit=1`, key);
+    return row ? { known: true, name: nameOf(row) } : { known: false, name: null };
+  } catch { return { known: null, name: null }; }
+}
+
+/** The place's name for an active code, or null. Never throws. */
+export async function placeFor(code, key = process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  return (await lookup(code, key)).name;
 }
 
 /** The code from `/cp/<code>`, or null when it isn't one a card could carry. */
@@ -133,9 +143,34 @@ export function checkpointBody(code, place = null) {
 </main>`;
 }
 
+// Dex 7 Dec 22:3x (5) (Android QWC-1): a code the database says isn't a checkpoint gets no points card, only
+// what it is and the store button for her phone (public/android.js turns it into Google Play on Android).
+export function unknownBody() {
+  return `${CSS}<main class="cp">
+  <div class="cp-body">
+    <p class="cp-mark">SUNA</p>
+    <h1>This isn’t a Suna checkpoint</h1>
+    <p class="cp-what">Check the card and scan it again.</p>
+  </div>
+  <div class="cp-actions">
+    <a class="store" href="${escapeHtml(STORE)}" rel="noopener" data-cta="checkpoint_unknown_store">Get Suna</a>
+  </div>
+</main>`;
+}
+
 export default async function handler(req, res) {
   const code = codeFrom(req.url);
-  const place = await placeFor(code);
+  const { known, name: place } = await lookup(code);
+  if (known === false) {
+    return send(res, page({
+      title: 'Not a Suna checkpoint',
+      description: 'This code isn’t a Suna checkpoint.',
+      canonical: `${ORIGIN}/cp/`,
+      body: unknownBody(),
+      noindex: true,
+      android: { from: 'checkpoint' },
+    }), 3600, 404);
+  }
   send(res, page({
     title: 'You found a Suna checkpoint',
     description: 'Get Suna and open this link again within 24 hours to keep the points. Most points each week wins a ticket to a Suna event, up to RM100.',

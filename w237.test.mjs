@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 let calls = 0, seen = [], answer = () => ({ ok: true, status: 200, json: async () => [] });
 globalThis.fetch = async (url, opts) => { calls++; seen.push({ url: String(url), opts }); return answer(); };
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-key-for-tests';
-const { default: handler, codeFrom, checkpointBody, placeFor } = await import('./api/checkpoint.js');
+const { default: handler, codeFrom, checkpointBody, placeFor, lookup } = await import('./api/checkpoint.js');
+const ROW = () => ({ ok: true, status: 200, json: async () => [{ landmarks: null }] });   // an active checkpoint, no place name
 async function call(url) {
   const o = { code: 0, hdr: {}, body: '' };
   const res = { status(c) { o.code = c; return this; }, setHeader(k, v) { o.hdr[k.toLowerCase()] = v; return this; }, send(b) { o.body = b; return this; }, end() { return this; } };
@@ -25,7 +26,8 @@ await t('the AASA claims /cp/* after the others, appclips unchanged; /cp/* is ro
   assert.deepEqual(v.rewrites.find((r) => r.source === '/cp/:path*'), { source: '/cp/:path*', destination: '/api/checkpoint' });
 });
 await t('W1 (Figma 3700:6631): SUNA, the headline, the 5-point card, the 24-hour line, three steps, rules, both stores; noindex; cached', async () => {
-  const r = await call('/cp/KL-KWAI-01');
+  answer = ROW;
+  const r = await call('/cp/klkwai01');
   assert.equal(r.code, 200);
   assert.match(r.body, /<meta name="robots" content="noindex">/);
   assert.match(r.body, /<p class="cp-mark">SUNA<\/p>\s*<h1>You found a Suna checkpoint<\/h1>/);
@@ -39,7 +41,7 @@ await t('W1 (Figma 3700:6631): SUNA, the headline, the 5-point card, the 24-hour
   const play = r.body.match(/<a class="play" href="([^"]+)"[^>]*data-android="store"[^>]*>Get it on Google Play<\/a>/);
   assert.ok(play, 'the Play button');
   const ref = new URL(play[1].replace(/&amp;/g, '&')).searchParams.get('referrer');
-  assert.equal(ref, 'utm_source=suna&utm_campaign=checkpoint&suna_target=%2Fcp%2FKL-KWAI-01');
+  assert.equal(ref, 'utm_source=suna&utm_campaign=checkpoint&suna_target=%2Fcp%2Fklkwai01');
   assert.match(r.hdr['cache-control'], /s-maxage=3600/);
   for (const f of ['public/cp/coin-ring.svg', 'public/cp/coin-face.png']) assert.ok(readFileSync(f).length > 100, f);
 });
@@ -58,15 +60,18 @@ await t('place lookup: an active code shows its place name; the read asks only f
   answer = () => ({ ok: true, status: 200, json: async () => [{ landmarks: { name: '<b>x</b>' } }] });
   assert.match((await call('/cp/abcde12345')).body, /<p class="cp-place">&lt;b&gt;x&lt;\/b&gt;<\/p>/);
 });
-await t('place lookup: unknown, inactive, failed, slow or no key → "This checkpoint"; a code not of the database\'s shape is never looked up; no find is ever logged', async () => {
-  for (const a of [() => ({ ok: true, status: 200, json: async () => [] }), () => ({ ok: false, status: 500, json: async () => ({}) }), () => { throw new Error('down'); }, () => ({ ok: true, status: 200, json: async () => [{ landmarks: null }] })]) {
+await t('place lookup: failed, slow, no key, or an active code with no place → "This checkpoint" (the points page); a code not of the database\'s shape is never looked up; no find is ever logged', async () => {
+  for (const a of [() => ({ ok: false, status: 500, json: async () => ({}) }), () => { throw new Error('down'); }, ROW]) {
     answer = a;
-    assert.match((await call('/cp/abcde12345')).body, /<p class="cp-place">This checkpoint<\/p>/);
+    const r = await call('/cp/abcde12345');
+    assert.equal(r.code, 200);
+    assert.match(r.body, /<p class="cp-place">This checkpoint<\/p>/);
   }
   calls = 0;
   for (const c of ['KL-KWAI-01', 'abc', 'a'.repeat(17), 'abc-def-12']) await call('/cp/' + c);
   assert.equal(calls, 0, 'only 6-16 lowercase letters and digits are looked up');
   assert.equal(await placeFor('abcde12345', ''), null, 'no key: no read');
+  assert.deepEqual(await lookup('abcde12345', ''), { known: null, name: null }, 'no key: not "unknown"');
   for (const { url, opts } of seen) assert.doesNotMatch(url + JSON.stringify(opts || {}), /log_checkpoint_find|checkpoint_finds|rpc\//);
   answer = () => ({ ok: true, status: 200, json: async () => [] });
 });
@@ -75,8 +80,21 @@ await t('a code a card couldn\'t carry: the same page without a target, nothing 
   assert.equal(codeFrom('/cp/ab'), null);
   assert.equal(codeFrom('/cp/KL-KWAI-01?x=1'), 'KL-KWAI-01');
   const r = await call('/cp/%3Cscript%3Ealert(1)%3C%2Fscript%3E');
-  assert.equal(r.code, 200);
-  assert.doesNotMatch(r.body, /suna_target|<script>alert/);
+  assert.equal(r.code, 404, 'not a checkpoint');
+  assert.doesNotMatch(r.body, /suna_target|<script>alert|5 points/);
   assert.match(checkpointBody(null), /utm_campaign%3Dcheckpoint"/, 'Play without a target');
+});
+await t("Dex 7 Dec 22:3x (5) / Android QWC-1: an unknown code says it isn't a checkpoint, no points, one store button (Play on Android via android.js); noindex; 404", async () => {
+  for (const [c, a] of [['abcde12345', () => ({ ok: true, status: 200, json: async () => [] })], ['KL-KWAI-01', null], ['zz', null]]) {
+    if (a) answer = a;
+    const r = await call('/cp/' + c);
+    assert.equal(r.code, 404, c);
+    assert.match(r.body, /<p class="cp-mark">SUNA<\/p>\s*<h1>This isn’t a Suna checkpoint<\/h1>\s*<p class="cp-what">Check the card and scan it again\.<\/p>/, c);
+    assert.doesNotMatch(r.body.slice(r.body.indexOf('<main class="cp">')), /points|cp-card|Claim|You found/, c);
+    assert.equal((r.body.match(/<a class="store" href="https:\/\/apps\.apple\.com\/app\/id6759053765[^"]*"[^>]*>Get Suna<\/a>/g) || []).length, 1, c);
+    assert.match(r.body, /<script src="\/android\.js" data-from="checkpoint">/, c);
+    assert.match(r.body, /<meta name="robots" content="noindex">/, c);
+  }
+  answer = () => ({ ok: true, status: 200, json: async () => [] });
 });
 process.exit(bad ? 1 : 0);
