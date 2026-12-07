@@ -28,7 +28,9 @@ t('a post reported 3 times says so; posts sit under Reported', () => {
   assert.equal(it[1].label, 'Reported post, 3 reports'); assert.equal(it[2].label, 'Reported post'); assert.equal(ctx.wtGroup(it[1]), 'reported');
 });
 t('loadWait calls panel_waiting_reads and still loads when it is missing (try, no throw)', () => {
-  assert.match(html, /try \{ const r = await db\.rpc\('panel_waiting_reads'\); if \(!r\.error\) reads = r\.data \|\| \[\]; \} catch/);
+  // Dex 7 Dec 23:4x (2): started with the other reads, caught, and the queue redraws when it lands.
+  assert.match(html, /Promise\.resolve\(\)\.then\(\(\) => db\.rpc\('panel_waiting_reads'\)\)\.then\(\(r\) => \{ if \(!r\.error\) reads = r\.data \|\| \[\]; \}\)\.catch\(/);
+  assert.match(html, /sidePs\.forEach\(\(p\) => p\.then\(\(\) => draw\(true\)\)\);/);
   assert.match(html, /for \(const x of wtServerItems\(reads\)\) items\.push\(x\);/);
 });
 t('SQL: admin-only security definer, read-only, pending edits and still-visible reported posts; anon has no execute', () => {

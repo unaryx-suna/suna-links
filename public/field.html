@@ -603,6 +603,10 @@
   @media (min-width: 900px) { .wt-nofm .wt-back { display: none; } }
   .pn-skel { height: 64px; margin: 8px 0; border-radius: 14px; background: rgba(255,255,255,.08); }
   @media (prefers-reduced-motion: no-preference) { .pn-skel { animation: pn-skel 1.4s ease-in-out infinite; } }
+  /* Dex 7 Dec 23:4x (2): the queue's loading rows have its rows' shape (thumb, label, title, line), not grey slabs. */
+  .wt-sk { cursor: default; } .wt-sk .wt-tx i { display: block; height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); margin: 6px 0; }
+  .wt-sk .wt-tx i:nth-child(1) { width: 30%; } .wt-sk .wt-tx i:nth-child(2) { width: 70%; height: 13px; } .wt-sk .wt-tx i:nth-child(3) { width: 45%; }
+  @media (prefers-reduced-motion: no-preference) { .wt-sk .wt-th, .wt-sk .wt-tx i { animation: pn-skel 1.4s ease-in-out infinite; } }
   @keyframes pn-skel { 50% { background: rgba(255,255,255,.14); } }
   /* W-315 (3): report views (tiles + a table). */
   .rp-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0 0 16px; }
@@ -1114,6 +1118,7 @@
       <div class="chips seg" style="margin-top:8px">
         <button class="chip" id="ev-filter-missing" aria-pressed="true">Missing photo</button>
         <button class="chip" id="ev-filter-all" aria-pressed="false">All</button>
+        <button class="chip" id="ev-filter-pending" aria-pressed="false">Pending</button>
       </div>
 
       <div id="ev-list" style="margin-top:12px"></div>
@@ -1648,7 +1653,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v88';
+const BUILD = 'field-v89';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -6389,6 +6394,7 @@ $('menu-door').onclick = () => { closeMenu(); switchTab('door'); };
 $('menu-signout').onclick = () => { closeMenu(); signOut(); };
 
 /** W-314 OD-web-Q8-4: three grey rows while a list loads for the first time. */
+function wtSkel(id) { const el = $(id); if (el && !el.children.length) el.innerHTML = '<div class="wt-row wt-sk" aria-hidden="true"><span class="wt-th"></span><span class="wt-tx"><i></i><i></i><i></i></span></div>'.repeat(3); }
 function pnSkel(id) { const el = $(id); if (el && !el.children.length) el.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; }
 function switchTab(which) {
   // Only `capture` still has a button in the bar; the rest are menu entries.
@@ -6417,7 +6423,7 @@ function switchTab(which) {
   if (which === 'payments') loadTickets('payments');
   if (which === 'orders') { if (orRows.length) renderOrders(); else pnSkel('or-list'); loadOrders(true); }
   if (which === 'inbox') { if (ibRows.length) renderInbox(); else pnSkel('ib-list'); loadInbox(true); }
-  if (which === 'wait') { if (wtItems.length) renderWait(); else { pnSkel('wt-need'); pnSkel('wt-ai'); } loadWait(true); } else wtFlush();
+  if (which === 'wait') { if (wtItems.length) renderWait(); else { wtSkel('wt-need'); wtSkel('wt-ai'); } loadWait(true); } else wtFlush();
   if (which === 'orgs') { if (ogRows.length) renderOrgs(); else pnSkel('og-table'); loadOrgs(); }
   if (which === 'feedback') { if (fbkRows.length) renderFeedback(); else pnSkel('fbk-table'); loadFeedback(); }
   if (which === 'door') loadTickets('door'); else drStop();
@@ -8881,7 +8887,7 @@ const EV_CITIES = [
 ];
 
 let evRows = [];            // the loaded upcoming events
-let evFilter = 'missing';       // 'all' | 'missing'
+let evFilter = 'missing';       // 'all' | 'missing' | 'pending'
 let evCurrent = null;       // the event on the photo screen
 let evLoading = null;       // the in-flight load, so two callers share one
 let evBusy = false;         // a photo is being resized and queued
@@ -8964,14 +8970,17 @@ async function loadEventList(force) {
     try {
       // Admins see pending rows through "Admins have full access"; everyone
       // else gets approved ones only, which is why the menu entry is hidden.
-      const { data, error } = await db.from('world_events')
-        .select('id,name,start_time,end_time,status,image_url,storage_path,image_credit,venue,latitude,longitude,gallery,organiser:organisers(name,plan)')
-        .gte('end_time', new Date().toISOString())
-        .in('status', ['pending', 'approved'])
-        .order('start_time', { ascending: true })
-        .limit(400);
+      // Dex 7 Dec 23:4x (2): the soonest 400 left out pending listings further off (a January listing wasn't
+      // findable). Every upcoming pending listing now loads too, and the search asks the server (evSearch).
+      const nowIso = new Date().toISOString();
+      const [{ data, error }, pend] = await Promise.all([
+        db.from('world_events').select(EV_SELECT).gte('end_time', nowIso).in('status', ['pending', 'approved'])
+          .order('start_time', { ascending: true }).limit(400),
+        db.from('world_events').select(EV_SELECT).gte('end_time', nowIso).eq('status', 'pending')
+          .order('start_time', { ascending: true }).limit(300),
+      ]);
       if (error) throw new Error(error.message);
-      evRows = data || [];
+      evRows = evMerge(data || [], (pend && !pend.error && pend.data) || []);
       note.hidden = true;
       renderEventList();
     } catch (err) {
@@ -8982,6 +8991,31 @@ async function loadEventList(force) {
   try { await evLoading; } finally { evLoading = null; }
 }
 
+const EV_SELECT = 'id,name,start_time,end_time,status,image_url,storage_path,image_credit,venue,latitude,longitude,gallery,organiser:organisers(name,plan)';
+/** Rows of `b` not already in `a`, added in start order. Pure. */
+function evMerge(a, b) {
+  const seen = new Set(a.map((r) => r.id));
+  return a.concat(b.filter((r) => r && !seen.has(r.id) && seen.add(r.id)))
+    .sort((x, y) => Date.parse(x.start_time || 0) - Date.parse(y.start_time || 0));
+}
+/** A name search past the loaded rows: upcoming pending and live events whose name has the words. */
+let evSearchT = null, evSearched = '';
+function evSearch() {
+  clearTimeout(evSearchT);
+  const q = ($('ev-search').value || '').trim();
+  if (q.length < 3 || q.toLowerCase() === evSearched) return;
+  evSearchT = setTimeout(async () => {
+    evSearched = q.toLowerCase();
+    const pat = '%' + q.replace(/[%_\\,()]/g, ' ').trim().replace(/\s+/g, '%') + '%';
+    try {
+      const { data, error } = await db.from('world_events').select(EV_SELECT).gte('end_time', new Date().toISOString())
+        .in('status', ['pending', 'approved']).ilike('name', pat).order('start_time', { ascending: true }).limit(50);
+      if (error || !data || !data.length) return;
+      const before = evRows.length; evRows = evMerge(evRows, data);
+      if (evRows.length !== before) renderEventList();
+    } catch (err) { /* the local list still shows */ }
+  }, 300);
+}
 function renderEventList() {
   const q = ($('ev-search').value || '').trim().toLowerCase();
   const list = $('ev-list');
@@ -8989,8 +9023,10 @@ function renderEventList() {
 
   $('ev-filter-missing').setAttribute('aria-pressed', String(evFilter === 'missing'));
   $('ev-filter-all').setAttribute('aria-pressed', String(evFilter === 'all'));
+  $('ev-filter-pending').setAttribute('aria-pressed', String(evFilter === 'pending'));
 
   let rows = evRows.slice();
+  if (evFilter === 'pending') rows = rows.filter((r) => r.status === 'pending');
   if (q) rows = rows.filter((r) => (r.name || '').toLowerCase().includes(q));
   if (evFilter === 'missing') rows = rows.filter((r) => !evHasOurPhoto(r));
 
@@ -9003,7 +9039,7 @@ function renderEventList() {
     note.hidden = false;
     note.innerHTML = evFilter === 'missing'
       ? 'Every upcoming event has a photo. <button class="linkish" id="ev-show-all">Show all</button>'
-      : (q ? 'Nothing matches that.' : 'No upcoming events.');
+      : (q ? 'Nothing matches that.' : evFilter === 'pending' ? 'Nothing waiting for review.' : 'No upcoming events.');
     const showAll = $('ev-show-all');
     if (showAll) showAll.onclick = () => { evFilter = 'all'; renderEventList(); };
     return;
@@ -9437,7 +9473,8 @@ async function evOpenFromHash() {
   return true;
 }
 
-$('ev-search').oninput = () => renderEventList();
+$('ev-search').oninput = () => { renderEventList(); evSearch(); };
+$('ev-filter-pending').onclick = () => { evFilter = 'pending'; renderEventList(); };
 $('ev-filter-missing').onclick = () => { evFilter = 'missing'; renderEventList(); };
 $('ev-filter-all').onclick = () => { evFilter = 'all'; renderEventList(); };
 $('ev-back').onclick = () => showEventScreen('list');
@@ -11103,6 +11140,14 @@ async function loadWait(render) {
   const note = $('wt-note');
   try {
     const nowIso = new Date().toISOString();
+    // OD-web-Q8-8 / Q8-9: organiser edits and reported posts, through the admin-only panel_waiting_reads()
+    // (claude/sql/20261129030000). Until that function exists the rest of the queue still loads.
+    let reads = [];
+    const sidePs = [
+      loadClaims(false).catch(() => { /* claims: their own note */ }),
+      loadOrders(false).catch(() => { /* orders: their own note */ }),
+      Promise.resolve().then(() => db.rpc('panel_waiting_reads')).then((r) => { if (!r.error) reads = r.data || []; }).catch(() => { /* not deployed yet */ }),
+    ];
     const [ev, live, rp, fl, fb] = await Promise.all([
       db.from('world_events').select('id,name,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,price_type,price_amount,created_at,source_url,organiser:organisers(name)')
         .eq('status', 'pending').gte('end_time', nowIso).order('created_at', { ascending: true }).limit(200),
@@ -11114,12 +11159,10 @@ async function loadWait(render) {
       db.from('feedback').select('id,created_at,kind,body,status').is('handled_at', null).order('created_at', { ascending: true }).limit(100),
     ]);
     for (const r of [ev, live, rp, fl, fb]) if (r.error) throw new Error(r.error.message);
-    try { await loadClaims(false); } catch (err) { /* claims: their own note */ }
-    try { await loadOrders(false); } catch (err) { /* orders: their own note */ }
-    // OD-web-Q8-8 / Q8-9: organiser edits and reported posts, through the admin-only panel_waiting_reads()
-    // (claude/sql/20261129030000). Until that function exists the rest of the queue still loads.
-    let reads = [];
-    try { const r = await db.rpc('panel_waiting_reads'); if (!r.error) reads = r.data || []; } catch (err) { /* not deployed yet */ }
+    // Dex 7 Dec 23:4x (2): the queue drew nothing until claims, orders and panel_waiting_reads had also come
+    // back, one after another (about 3 s warm, 7 s with cold functions). They now start with the reads above
+    // (sidePs), the listings draw as soon as those land, and each of the three redraws the queue when it arrives.
+    const build = (reads) => {
     const byPhoto = new Map();
     for (const r of live.data || []) { if (!r.image_url) continue; const k = String(r.image_url).split('?')[0]; if (!byPhoto.has(k)) byPhoto.set(k, []); byPhoto.get(k).push(r); }
     // DX-3: the same name (any case) as another upcoming listing on the same day or at the same venue.
@@ -11147,14 +11190,26 @@ async function loadWait(render) {
     for (const f of fl.data || []) items.push({ key: 'fl:' + f.id, part: 'ai', kind: 'flag', label: 'Place check', title: f.suspected_problem || (f.flag_reasons || []).join(', ') || 'Place to check', sub: wtWord((f.flag_reasons || []).join(', ')), at: f.created_at, f });
     for (const f of fb.data || []) items.push({ key: 'fb:' + f.id, part: 'ai', kind: 'feedback', label: 'Feedback to sort', title: String(f.body || '').slice(0, 80) || 'Feedback', sub: wtWord(f.kind), at: f.created_at, fb: f });
     items.sort((a, b) => Date.parse(a.at || 0) - Date.parse(b.at || 0));
-    wtItems = items;
+    // A decision still in its Undo window stays off the list, whichever read lands first.
+    return wtPending ? items.filter((x) => x.key !== wtPending.it.key) : items;
+    };
+    const draw = (late) => {
+      wtItems = build(reads);
+      const n = wtItems.filter((x) => x.part === 'need').length;
+      $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
+      if (render) renderWait(late);
+      renderSide();
+    };
     note.hidden = true;
+    draw(false);
+    sidePs.forEach((p) => p.then(() => draw(true)));
+    await Promise.all(sidePs);
   } catch (err) {
     note.hidden = false; listFail(note, 'the queue', () => loadWait(true));
   } finally { wtBusy = false; }
   const n = wtItems.filter((x) => x.part === 'need').length;
   $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
-  if (render) renderWait();
+  if (render) renderWait(true);
   renderSide();
 }
 /** OD-web-Q8-8 / Q8-9: panel_waiting_reads() rows as queue items. Both need a person, so both are Needs you
@@ -11176,7 +11231,7 @@ function wtRowHTML(it, now) {
     + '<span class="wt-tx"><small' + (it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? ' class="red"' : '') + '>' + escapeHtml(it.label) + '</small><b>' + escapeHtml(it.title) + '</b><span>' + escapeHtml(it.sub || '') + '</span></span>'
     + '<span class="wt-end"><span class="wt-age' + (red ? ' red' : '') + '">' + escapeHtml(wtAge(it.at, now)) + '</span>' + quick + ai + '</span></div>';
 }
-function renderWait() {
+function renderWait(keepDetail) {
   const now = Date.now();
   const counts = {}; for (const [k] of WT_GROUPS) counts[k] = k === 'all' ? wtItems.length : wtItems.filter((x) => wtGroup(x) === k).length;
   $('wt-chips').innerHTML = WT_GROUPS.map(([k, l]) => '<button type="button" data-wtf="' + k + '" aria-pressed="' + (wtFilter === k) + '">' + l + '<em>' + counts[k] + '</em></button>').join('');
@@ -11191,6 +11246,8 @@ function renderWait() {
   if (wtSel && !wtItems.some((x) => x.key === wtSel)) wtSel = null;
   if (wtSel && !shown.some((x) => x.key === wtSel)) wtSel = null;
   if (!wtSel && DK.matches) { const first = need[0] || ai[0]; if (first) wtSel = first.key; }
+  // A late read never redraws the pane she is typing in (Dex 7 Dec 23:4x (2)); only the lists move.
+  if (keepDetail && wtSel && $('wt-detail').contains(document.activeElement)) { for (const r of document.querySelectorAll('#pane-wait .wt-row[data-wt]')) r.classList.toggle('on', r.dataset.wt === wtSel); return; }
   wtDetail();
 }
 function wtDetail() {
@@ -11214,7 +11271,8 @@ function wtDetail() {
   else if (it.kind === 'post') actions = '<p>Reported ' + it.x.reports + (it.x.reports === 1 ? ' time' : ' times') + ': ' + escapeHtml(it.x.detail || '') + '. Hiding a post from the Panel comes next; until then tell Dex the post id ' + escapeHtml(String(it.x.id).slice(0, 8)) + '.</p>';
   else if (it.kind === 'order') actions = '<p>Its checklist and the organiser\'s messages are in Orders.</p><button type="button" class="wt-btn w" data-wt-go="orders">Open in Orders</button>';
   else if (it.kind === 'feedback') actions = '<p>Nothing goes live without your Approve.</p><button type="button" class="wt-btn" data-wt-do="sorted" data-wt="' + escapeHtml(it.key) + '">Mark sorted</button><button type="button" class="wt-btn w" disabled title="Send to AI needs the panel-ai server piece">Send to AI</button><p class="wt-soon">Send to AI turns on soon. Fix it yourself for now.</p>';
-  else actions = '<p>Nothing goes live without your Approve.</p>' + (e && planKeys.length ? '<button type="button" class="wt-btn" data-wt-fixme>Fix it myself</button>' : '<button type="button" class="wt-btn" data-wt-go="' + (it.kind === 'fix' ? 'events' : 'review') + '">Fix it myself</button>') + '<button type="button" class="wt-btn w" disabled title="Send to AI needs the panel-ai server piece">Send to AI</button><p class="wt-soon">Send to AI turns on soon. Fix it yourself for now.</p>';
+  // Dex 7 Dec 23:4x (1): every listing can be turned down with its reason, complete or not (no credit or pin needed).
+  else actions = '<p>Nothing goes live without your Approve.</p>' + (e ? '<button type="button" class="wt-btn" data-wt-do="down" data-wt="' + escapeHtml(it.key) + '">Turn down</button>' : '') + (e && planKeys.length ? '<button type="button" class="wt-btn" data-wt-fixme>Fix it myself</button>' : '<button type="button" class="wt-btn" data-wt-go="' + (it.kind === 'fix' ? 'events' : 'review') + '">Fix it myself</button>') + '<button type="button" class="wt-btn w" disabled title="Send to AI needs the panel-ai server piece">Send to AI</button><p class="wt-soon">Send to AI turns on soon. Fix it yourself for now.</p>';
   box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
     + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + '<input type="file" accept="image/*" id="wt-photo" hidden></label>' : '') + '<div><p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p><h2>' + escapeHtml(it.title) + '</h2>' + miss + '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p></div></div>'
     + (it.same ? '<p class="wt-dup">Possible duplicate of <b>' + escapeHtml(it.same.name) + '</b>' + (it.same.status === 'approved' ? ' (live)' : ' (in review)') + '. <a href="https://app.unaryx.com/e/' + escapeHtml(it.same.id) + '" target="_blank" rel="noopener">Open that one ↗</a> <a href="https://app.unaryx.com/e/' + escapeHtml(it.e.id) + '" target="_blank" rel="noopener">Open this one ↗</a></p>' : '') + (e && plan ? plan + '<details class="wt-fixme" id="wt-fixme"><summary>Fix it myself</summary>' + wtEditHTML(it) + '</details>' : (e ? wtEditHTML(it) : '') + plan) + '<div id="wt-why-box" hidden><textarea class="wt-why" id="wt-why" placeholder="Why it isn\'t listed (the organiser sees this)"></textarea><div class="wt-btns" style="margin-top:8px"><button type="button" class="wt-btn" data-wt-cancel>Cancel</button><button type="button" class="wt-btn w" data-wt-do="down-go" data-wt="' + escapeHtml(it.key) + '">Turn down</button></div></div>'
@@ -11223,6 +11281,22 @@ function wtDetail() {
 }
 /** W-315 (6-one-queue.png, desktop listing open): fix a listing in place. Each field saves as it changes,
  *  only while the listing is still pending; a listing that becomes complete moves up to Needs you. */
+/** The city a pin-less listing is probably in, for its map: a city named in its venue line (the longest
+ *  name wins), else the city the Panel is in, else Kuala Lumpur. Events don't store a city. Pure on `cities`. */
+function wtCityFor(e, list = (typeof cities !== 'undefined' ? cities : []), here = (typeof cap !== 'undefined' && cap ? cap.cityId : null)) {
+  const ok = (c) => c && Number.isFinite(Number(c.latitude)) && Number.isFinite(Number(c.longitude)) && c.latitude != null && c.longitude != null;
+  const v = ' ' + String((e && e.venue) || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ') + ' ';
+  let best = null;
+  for (const c of list || []) {
+    const n = String((c && c.name) || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    if (n.length >= 4 && ok(c) && v.includes(' ' + n + ' ') && (!best || n.length > best.n)) best = { c, n: n.length };
+  }
+  if (best) return best.c;
+  const mine = (list || []).find((c) => c && c.id === here);
+  if (ok(mine)) return mine;
+  const kl = (list || []).find((c) => c && /^kuala lumpur$/i.test(String(c.name || '').trim()));
+  return ok(kl) ? kl : null;
+}
 function wtEditHTML(it) {
   const e = it.e, v = (x) => escapeHtml(x == null ? '' : String(x));
   const pin = e.latitude != null && e.longitude != null ? Number(e.latitude).toFixed(5) + ', ' + Number(e.longitude).toFixed(5) : '';
@@ -11232,7 +11306,10 @@ function wtEditHTML(it) {
   const when = '<label class="wt-when"><span>When</span><span class="wt-wrow"><span class="wt-dp"><input type="date" id="wt-day" value="' + v(a.day) + '" aria-label="Date"><span class="wt-dp-t' + (a.day ? '' : ' empty') + '" id="wt-day-t">' + escapeHtml(a.day ? wtDayLong(a.day) : 'Pick a date') + '</span></span>'
     + '<select id="wt-t1" aria-label="Starts">' + wtClockOptions(a.hm, 'Start time') + '</select><span>to</span><select id="wt-t2" aria-label="Ends">' + wtClockOptions(b.hm, 'Add end time') + '</select></span></label>';
   // W315-5: a map with the pin and the paste-a-link field; raw coordinates only behind 'Enter coordinates'.
-  const map = pin ? '<img class="wt-map" alt="The pin on a map" src="/api/map?lat=' + Number(e.latitude).toFixed(5) + '&lng=' + Number(e.longitude).toFixed(5) + '&w=560&h=180" onerror="this.hidden=true">' : '';
+  // Dex 7 Dec 23:4x (2): no pin yet, the map still draws the listing's city (no pin on it) instead of nothing.
+  const town = pin ? null : wtCityFor(e);
+  const map = pin ? '<img class="wt-map" alt="The pin on a map" src="/api/map?lat=' + Number(e.latitude).toFixed(5) + '&lng=' + Number(e.longitude).toFixed(5) + '&w=560&h=180" onerror="this.hidden=true">'
+    : town ? '<img class="wt-map" alt="' + escapeHtml(town.name) + ' on a map, no pin yet" src="/api/map?lat=' + Number(town.latitude).toFixed(5) + '&lng=' + Number(town.longitude).toFixed(5) + '&w=560&h=180&pin=0" onerror="this.hidden=true">' : '';
   const pinF = '<div class="wt-pinbox"><span class="wt-pinl">Pin</span>' + map + '<p class="wt-pinst">' + (pin ? 'Pin set. <button type="button" class="wt-mv" data-wt-movepin>Move the pin</button>' : 'No pin yet.') + '</p>'
     + '<input id="wt-pin" value="" placeholder="Paste a Google Maps link" aria-label="Paste a Google Maps link">'
     + '<details class="wt-xy"><summary>Enter coordinates</summary><input id="wt-pinxy" value="' + v(pin) + '" placeholder="lat, lng" aria-label="Coordinates"></details></div>';

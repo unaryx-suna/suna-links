@@ -43,7 +43,9 @@
     profiles: [{ id: ADMIN.id, username: 'fixture-admin', is_admin: true, is_creator: false },
       { id: id(800), username: 'fixture-creator', is_admin: false, is_creator: true, creator_since: iso(NOW - 10 * D), avatar_url: PIC }],
     landmarks: [place(1), place(2, { cover_image_url: null, description: null }), place(3, { opening_hours: null }), place(4, { is_hidden: true, name: 'Hidden fixture place' })],
-    world_events: [event(1), event(2), event(3, { status: 'pending', name: 'Waiting fixture event' }), event(4, { status: 'cancelled', cancelled_at: iso(NOW - D) })],
+    world_events: [event(1), event(2), event(3, { status: 'pending', name: 'Waiting fixture event' }), event(4, { status: 'cancelled', cancelled_at: iso(NOW - D) }),
+      // Dex 7 Dec 23:4x: a listing missing info (no pin, no credit), far off, in the venue line's city.
+      event(5, { status: 'pending', name: 'Fixture listing, no pin', latitude: null, longitude: null, image_url: PIC, image_credit: null, venue: 'Fixture Hall, Kuala Lumpur', start_time: iso(NOW + 60 * D), end_time: iso(NOW + 60 * D + 3 * H) })],
     cities: [CITY],
     countries: [{ code: 'MY', country_code: 'MY', name: 'Malaysia', hero_image_url: PIC, subtitle: 'Fixture subtitle', is_live: true }],
     country_foods: [{ id: id(950), country_code: 'MY', name: 'Nasi lemak', image_url: PIC, sort_order: 1 }],
