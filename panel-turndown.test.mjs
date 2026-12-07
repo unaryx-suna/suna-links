@@ -53,5 +53,11 @@ await t('(2) Events: a Pending chip, every upcoming pending listing loaded, and 
   const evMerge = new Function(fnSrc('evMerge') + '; return evMerge;')();
   assert.deepEqual(evMerge([{ id: 1, start_time: '2027-01-02' }], [{ id: 1, start_time: '2027-01-02' }, { id: 2, start_time: '2027-01-01' }]).map((r) => r.id), [2, 1]);
 });
+await t('HOTFIX field-v90: a draw asked for while the boot\'s badge-only load runs is kept, so the queue never sits on loading rows', () => {
+  const lw = fnSrc('loadWait');
+  assert.match(lw, /if \(render\) wtWantRender = true;\n\s*if \(wtBusy\) return;/);
+  assert.match(lw, /if \(render \|\| wtWantRender\) renderWait\(late\);/);
+  assert.match(lw, /if \(render \|\| wtWantRender\) renderWait\(true\);\n\s*wtWantRender = false;/);
+});
 console.log(bad ? `\n✗ ${bad} failed` : '\nall passed');
 process.exit(bad ? 1 : 0);

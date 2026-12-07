@@ -1653,7 +1653,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v89';
+const BUILD = 'field-v90';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -11135,7 +11135,11 @@ const WT_PLAN = {
   place: ['Place', "Check the hours, photo or closing on the place's own site"],
   feedback: ['Sort', 'Read it and say which part of Suna it is about'],
 };
+// HOTFIX field-v90: the boot's badge-only load (render false) was still running when the tab asked to draw,
+// so the tab's call returned early and the rows never drew. A draw asked for while a load runs is kept.
+let wtWantRender = false;
 async function loadWait(render) {
+  if (render) wtWantRender = true;
   if (wtBusy) return; wtBusy = true;
   const note = $('wt-note');
   try {
@@ -11197,7 +11201,7 @@ async function loadWait(render) {
       wtItems = build(reads);
       const n = wtItems.filter((x) => x.part === 'need').length;
       $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
-      if (render) renderWait(late);
+      if (render || wtWantRender) renderWait(late);
       renderSide();
     };
     note.hidden = true;
@@ -11209,7 +11213,8 @@ async function loadWait(render) {
   } finally { wtBusy = false; }
   const n = wtItems.filter((x) => x.part === 'need').length;
   $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
-  if (render) renderWait(true);
+  if (render || wtWantRender) renderWait(true);
+  wtWantRender = false;
   renderSide();
 }
 /** OD-web-Q8-8 / Q8-9: panel_waiting_reads() rows as queue items. Both need a person, so both are Needs you
