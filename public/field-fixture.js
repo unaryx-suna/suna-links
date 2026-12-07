@@ -1,0 +1,167 @@
+/* Panel fixture mode (Dex 7 Dec 10:4x (5)): `?fixture=1` on a preview host only (*.vercel.app, localhost),
+ * never app.unaryx.com. The Panel draws every tab and editor from the fixture data below, signed in as a
+ * fake admin. No data request leaves the page: every fetch is answered here; anything not known gets a 404.
+ * Loaded by field.html before supabase-js, so the client and its fetch wrapper both use this fetch.
+ *
+ * Not a back door: the session is fake and unsigned, so the real database would refuse it; and this file
+ * answers in place of the network, it never forwards. On app.unaryx.com the loader never runs.
+ */
+(function () {
+  'use strict';
+  var host = location.hostname;
+  if (host === 'app.unaryx.com' || !(/\.vercel\.app$/.test(host) || /^(localhost|127\.0\.0\.1)$/.test(host))) return;
+  if (!/[?&]fixture=1(&|$)/.test(location.search)) return;
+
+  var NOW = Date.now(), H = 3600000, D = 86400000;
+  var iso = function (ms) { return new Date(ms).toISOString(); };
+  var ADMIN = { id: '00000000-0000-4000-8000-00000000f1f1', email: 'fixture-admin@example.test', role: 'authenticated', aud: 'authenticated', app_metadata: { provider: 'email' }, user_metadata: {}, created_at: iso(NOW - 90 * D) };
+  // A fake, unsigned token (header.payload.sig) that supabase-js can read the expiry of. The database would refuse it.
+  var b64 = function (o) { return btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_'); };
+  var TOKEN = b64({ alg: 'none', typ: 'JWT' }) + '.' + b64({ sub: ADMIN.id, role: 'authenticated', exp: Math.floor(NOW / 1000) + 30 * 86400, email: ADMIN.email }) + '.fixture';
+  var SESSION = { access_token: TOKEN, refresh_token: 'fixture-refresh', token_type: 'bearer', expires_in: 30 * 86400, expires_at: Math.floor(NOW / 1000) + 30 * 86400, user: ADMIN };
+  try { localStorage.setItem('sb-voogrbonwmvfwtgzzrxc-auth-token', JSON.stringify(SESSION)); } catch (e) { /* private mode */ }
+
+  // A small grey picture, so covers draw without a request.
+  var PIC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="#3a3f44"/><text x="50%" y="52%" fill="#9aa" font-family="sans-serif" font-size="28" text-anchor="middle">fixture</text></svg>');
+  var KL = { lat: 3.1478, lng: 101.6953 };
+  var id = function (n) { return 'f1f1f1f1-0000-4000-8000-' + String(n).padStart(12, '0'); };
+  var CITY = { id: id(900), name: 'Kuala Lumpur', country_code: 'MY', latitude: KL.lat, longitude: KL.lng };
+
+  var place = function (n, o) {
+    return Object.assign({ id: id(n), name: 'Fixture place ' + n, latitude: KL.lat + n / 2000, longitude: KL.lng + n / 2000, city_id: CITY.id, cities: { name: 'Kuala Lumpur', country_code: 'MY' },
+      address: n + ' Jalan Fixture, 50450 Kuala Lumpur', category: 'cafe', description: 'A quiet cafe for the fixture.', short_description: 'Quiet cafe.', cover_image_url: PIC,
+      google_place_id: 'fixture-gp-' + n, opening_hours: { weekday_text: ['Monday: 9:00 AM – 6:00 PM'] }, hours_source_ref: null, is_hidden: false, tags: ['coffee'], created_at: iso(NOW - n * D), updated_at: iso(NOW - n * H),
+      photo_credit: null, website: 'https://example.test', phone: '+60 3-0000 0000', price_level: 2, rating: 4.4, user_ratings_total: 120 }, o || {});
+  };
+  var event = function (n, o) {
+    return Object.assign({ id: id(500 + n), name: 'Fixture event ' + n, status: 'approved', venue: 'Fixture Hall', latitude: KL.lat, longitude: KL.lng, image_url: n % 2 ? null : PIC,
+      start_time: iso(NOW + n * D), end_time: iso(NOW + n * D + 3 * H), category: 'Music', description: 'A fixture event.', price_type: 'free', source_url: 'https://example.test/e' + n,
+      organizer_name: 'Fixture Org', organiser_id: id(700), created_at: iso(NOW - D), submitted_email: 'org@example.test', kind: 'other', occasions: [], invite_only: false }, o || {});
+  };
+
+  var T = {
+    profiles: [{ id: ADMIN.id, username: 'fixture-admin', is_admin: true, is_creator: false },
+      { id: id(800), username: 'fixture-creator', is_admin: false, is_creator: true, creator_since: iso(NOW - 10 * D), avatar_url: PIC }],
+    landmarks: [place(1), place(2, { cover_image_url: null, description: null }), place(3, { opening_hours: null }), place(4, { is_hidden: true, name: 'Hidden fixture place' })],
+    world_events: [event(1), event(2), event(3, { status: 'pending', name: 'Waiting fixture event' }), event(4, { status: 'cancelled', cancelled_at: iso(NOW - D) })],
+    cities: [CITY],
+    countries: [{ code: 'MY', country_code: 'MY', name: 'Malaysia', hero_image_url: PIC, subtitle: 'Fixture subtitle', is_live: true }],
+    country_foods: [{ id: id(950), country_code: 'MY', name: 'Nasi lemak', image_url: PIC, sort_order: 1 }],
+    country_apps: [{ id: id(960), country_code: 'MY', app_id: id(961), sort_order: 1 }],
+    app_catalog: [{ id: id(961), name: 'Grab', icon_url: PIC, category: 'Transport' }],
+    landmark_media: [{ id: id(970), landmark_id: id(1), url: PIC, path: 'fixture/1.jpg', kind: 'photo', credit: null, created_at: iso(NOW - D) }],
+    place_hints: [{ id: id(980), name: 'Fixture tip', note: 'A place someone tipped', status: 'new', created_at: iso(NOW - 2 * H), latitude: KL.lat, longitude: KL.lng }],
+    feedback: [{ id: id(990), body: 'Fixture feedback: the map is great.', message: 'Fixture feedback: the map is great.', kind: 'idea', status: 'new', handled_at: null, created_at: iso(NOW - 3 * H), app_version: '3.2.9', platform: 'ios', user_id: id(800) }],
+    organisers: [{ id: id(700), slug: 'fixture-org', name: 'Fixture Org', plan: 'listed', logo_path: null, email: 'org@example.test', created_at: iso(NOW - 20 * D) }],
+    flagged_places: [{ id: id(1000), landmark_id: id(3), reason: 'Closed down?', created_at: iso(NOW - 5 * H), landmarks: { name: 'Fixture place 3' } }],
+    reports: [],
+    tags: [{ id: 'coffee', name: 'Coffee' }, { id: 'views', name: 'Views' }],
+    public_itinerary_stops: [],
+  };
+  var RPC = {
+    panel_hidden_places: [T.landmarks[3]],
+    panel_hidden_place: T.landmarks[3],
+    panel_finish_hidden_place: { id: id(4) },
+    panel_waiting_reads: [],
+    panel_place_matches: [],
+    check_place_decisions: [],
+    admin_place_use_counts: [{ landmark_id: id(1), uses: 12 }, { landmark_id: id(2), uses: 3 }],
+    admin_event_tickets: [{ id: id(1100), event_id: id(501), event_name: 'Fixture event 1', status: 'pending', pay_ref: 'FIX-0001', buyer_name: 'Fixture Buyer', buyer_email: 'buyer@example.test', amount_due: 25, paid_via: null, seat_no: 'A1', created_at: iso(NOW - H) }],
+  };
+  var FN = {
+    'admin-add-place': function (b) { return b && b.action === 'check' ? { ok: true, exists: false } : { ok: true, place: place(99, { name: 'Fixture added place' }) }; },
+    'event-claim': function () {
+      var ev = { id: id(501), name: 'Fixture event 1', city: 'Kuala Lumpur', start_time: iso(NOW + D), organiser: null };
+      return { ok: true,
+        claims: [{ id: id(1200), event: ev, name: 'Fixture Claimer', role: 'Organiser', email: 'c***@example.test', email_full: 'claim@example.test', domain_match: false, proof: 'https://example.test/proof', message: 'This is our event.', status: 'pending', created_at: iso(NOW - 2 * H) }],
+        approved: [{ id: id(1201), event: Object.assign({}, ev, { name: 'Fixture event 2' }), name: 'Earlier Claimer', email_full: 'old@example.test', status: 'approved', decided_at: iso(NOW - 3 * D), created_at: iso(NOW - 4 * D) }] };
+    },
+  };
+
+  var log = function (u, why) { try { (window.__fixtureMisses = window.__fixtureMisses || []).push(why + ' ' + u); } catch (e) { /* */ } };
+  var json = function (body, status, headers) { return new Response(body === undefined ? '' : JSON.stringify(body), { status: status || 200, headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}) }); };
+
+  /** PostgREST, roughly: eq/is/in filters, order skipped, limit kept, .single() via the Accept header. */
+  function rest(url, init, table) {
+    var method = (init && init.method || 'GET').toUpperCase();
+    var rows = T[table];
+    if (!rows) { log(url.href, 'TABLE'); rows = []; }
+    if (method === 'POST' || method === 'PATCH' || method === 'PUT') {
+      var b = null; try { b = JSON.parse(init.body); } catch (e) { b = {}; }
+      var out = (Array.isArray(b) ? b : [b]).map(function (r) { return Object.assign({ id: id(Math.floor(Math.random() * 1e6)) }, rows[0] || {}, r); });
+      return single(init) ? json(out[0]) : json(out, method === 'POST' ? 201 : 200);
+    }
+    if (method === 'DELETE') return json([], 200);
+    var list = rows.slice();
+    url.searchParams.forEach(function (v, k) {
+      if (['select', 'order', 'limit', 'offset', 'or', 'and', 'on_conflict', 'columns'].indexOf(k) >= 0) return;
+      var m = /^(eq|is|in|neq)\.(.*)$/.exec(v); if (!m) return;
+      var want = m[2];
+      list = list.filter(function (r) {
+        if (!(k in r)) return true;   // a filter on a column the fixture doesn't have: keep the row
+        var have = r[k] == null ? 'null' : String(r[k]);
+        if (m[1] === 'eq' || m[1] === 'is') return have === want;
+        if (m[1] === 'neq') return have !== want;
+        return want.replace(/^\(|\)$/g, '').split(',').map(function (s) { return s.replace(/^"|"$/g, ''); }).indexOf(have) >= 0;
+      });
+    });
+    var lim = Number(url.searchParams.get('limit')); if (lim) list = list.slice(0, lim);
+    var headers = { 'Content-Range': '0-' + Math.max(0, list.length - 1) + '/' + list.length };
+    if (method === 'HEAD') return new Response(null, { status: 200, headers: headers });
+    if (single(init)) return list.length ? json(list[0], 200, headers) : json({ code: 'PGRST116', message: 'no rows' }, 406);
+    return json(list, 200, headers);
+  }
+  function single(init) {
+    var h = init && init.headers; var a = '';
+    if (h && typeof h.get === 'function') a = h.get('Accept') || h.get('accept') || '';
+    else if (h) a = h.Accept || h.accept || '';
+    return /vnd\.pgrst\.object/.test(a);
+  }
+
+  function answer(input, init) {
+    var raw = String((input && input.url) || input);
+    var url; try { url = new URL(raw, location.href); } catch (e) { return json({}, 404); }
+    if (!init && input && input.method) init = { method: input.method, headers: input.headers };
+    var p = url.pathname;
+    var m;
+    if ((m = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(p))) {
+      if (m[1] in RPC) return json(RPC[m[1]]);
+      log(raw, 'RPC'); return json(null);
+    }
+    if ((m = /^\/rest\/v1\/([a-z_]+)$/.exec(p))) return rest(url, init, m[1]);
+    if ((m = /^\/functions\/v1\/([a-z-]+)$/.exec(p))) {
+      var b = null; try { b = JSON.parse(init && init.body); } catch (e) { b = null; }
+      if (FN[m[1]]) return json(FN[m[1]](b));
+      log(raw, 'FN'); return json({ ok: true, items: [], rows: [], orders: [] });
+    }
+    if (/^\/auth\/v1\/user/.test(p)) return json(ADMIN);
+    if (/^\/auth\/v1\/token/.test(p)) return json(SESSION);
+    if (/^\/auth\/v1\/logout/.test(p)) return new Response(null, { status: 204 });
+    if (/^\/storage\/v1\/object\/sign\//.test(p)) return json({ signedURL: PIC });
+    if (/^\/storage\/v1\/object\/list\//.test(p)) return json([]);
+    if (/^\/storage\/v1\//.test(p)) return json({ Key: p.replace(/^\/storage\/v1\/object\//, ''), Id: id(1300) });
+    if (p === '/api/panel-order') {
+      var ob = null; try { ob = JSON.parse(init && init.body); } catch (e) { ob = {}; }
+      if (ob && ob.action === 'inbox_list') return json({ ok: true, items: [
+        { id: id(1400), kind: 'event_listed', title: 'Waiting fixture event', created_at: iso(NOW - 40 * 60000), read_at: null, test: false },
+        { id: id(1401), kind: 'payment_received', title: 'RM200 from Fixture Org', created_at: iso(NOW - 5 * H), read_at: iso(NOW - 4 * H), test: false, amount_total: 20000, currency: 'myr' },
+        { id: id(1402), kind: 'partner_joined', title: 'Fixture Org joined', created_at: iso(NOW - 26 * H), read_at: null, test: true }] });
+      if (ob && ob.action === 'list') return json({ ok: true, due_today: 1, orders: [
+        { session_id: 'cs_test_fixture0001', email: 'org@example.test', country: 'MY', currency: 'myr', amount_total: 20000, livemode: false, step: 'details_in',
+          items: [{ key: 'content_kit', qty: 1 }], event_date: iso(NOW + 20 * D).slice(0, 10), ready_by: iso(NOW).slice(0, 10), guarantee: false, rounds_used: 0, extra_rounds_paid: 0,
+          drafts_url: null, staff_note: '', checklist: [{ key: 'brief', label: 'Brief read', done: true, due: iso(NOW - D) }, { key: 'drafts', label: 'Drafts sent', done: false, due: iso(NOW + 2 * D) }] }] });
+      return json({ ok: true, items: [], orders: [], payments: [] });
+    }
+    if (p === '/api/place-search') return json({ results: [] });
+    if (url.origin === location.origin && /^\/(field|icons|fonts|vendor|field-[a-z.]+)/.test(p)) return null;   // the page's own files
+    log(raw, 'BLOCKED'); return json({ error: 'fixture mode: no network' }, 404);
+  }
+
+  var real = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var r = answer(input, init);
+    return r === null ? real(input, init) : Promise.resolve(r);
+  };
+  window.__SUNA_FIXTURE__ = true;
+  document.documentElement.setAttribute('data-fixture', '1');
+})();
