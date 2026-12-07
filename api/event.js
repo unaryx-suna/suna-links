@@ -191,7 +191,7 @@ export function eventBody(e, now = new Date(), more = [], { ct = 'web-e' } = {})
   <div class="actions">${actions}</div>
   <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')}</dl>
   ${desc || organiser ? `<section class="about">${desc ? `<h2>About</h2><p class="desc">${escapeHtml(desc)}</p>` : ''}${organiser}</section>` : ''}
-  ${rows ? `<h2>More on this week</h2>${rows}` : ''}
+  ${rows ? `<h2>More nearby this week</h2>${rows}` : ''}
   ${footer({ tickets: Boolean(tickets) })}
 </main>`;
 }

@@ -268,11 +268,11 @@ await t('/e/: Directions is Google Maps in the HTML, with the Apple/Google sheet
   state.eventRow = ev(U(4), 0, { latitude: 0, longitude: 0, start_time: '2027-03-05T11:30:00Z', end_time: '2027-03-05T14:00:00Z' });
   assert.doesNotMatch((await render(event, `/e/${U(4)}`)).body, /id="directions"/, 'no pin, no Directions');
 });
-await t('/e/: More on this week: 3 nearest in 5 km, never this one, rows link to /e/', async () => {
+await t('/e/: More nearby this week: 3 nearest in 5 km, never this one, rows link to /e/', async () => {
   state.eventRow = ev(U(4), 0, { start_time: '2027-03-05T11:30:00Z', end_time: '2027-03-05T14:00:00Z' });
   state.events = [ev(U(4), 0), ev(U(1), 0.001), ev(U(2), 0.002), ev(U(3), 0.003), ev(U(5), 0.004), ev(U(6), 0.2)];
   const r = await render(event, `/e/${U(4)}`);
-  assert.match(r.body, /<h2>More on this week<\/h2>/);
+  assert.match(r.body, /<h2>More nearby this week<\/h2>/);
   const rows = [...r.body.matchAll(/<a class="row" href="\/e\/([0-9a-f-]+)">/g)].map((m) => m[1][0]);
   assert.deepEqual(rows.sort(), ['1', '2', '3']);
   state.events = [ev(U(6), 0.2)];
