@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Private tool on a public domain. robots.txt disallows it too; both, because
      a meta tag is ignored on a page a crawler was told not to fetch and the
      disallow is ignored by crawlers that do not read it. -->
@@ -37,6 +37,8 @@
   h1 { font-size: 19px; margin: 18px 0 4px; }
   .sub { color: var(--dim); font-size: 13px; margin: 0 0 18px; }
   label { display: block; font-size: 12px; color: var(--muted); margin: 18px 0 6px; }
+  /* QW1-13 (web QA pass 1, a11y): pinch zoom is allowed, so every field is at least 16 px or iOS zooms on focus. */
+  input, select, textarea { font-size: 16px; }
   input[type=text], input[type=email], input[type=tel], input[type=search], textarea, select {
     width: 100%; background: var(--card); color: var(--text);
     border: 1px solid var(--line); border-radius: 12px;
@@ -397,7 +399,7 @@
   .hperiod input[type=time], .hperiod input.htime {   /* W-362 (j): .htime, a text box that takes 24:00 */
     color-scheme: dark; background: var(--card); color: var(--text);
     border: 1px solid var(--line); border-radius: 10px;
-    padding: 7px 9px; font-size: 15px; font-family: inherit; width: auto; flex: none;
+    padding: 7px 9px; font-size: 16px; font-family: inherit; width: auto; flex: none;   /* QW1-13: 16 or iOS zooms on focus */
   }
   .hperiod input.htime { width: 5.2em; text-align: center; } .hperiod input.htime.bad { border-color: var(--bad, #e88); }
   .hperiod .dash { color: var(--dim); font-size: 13px; }
@@ -1637,7 +1639,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v86';
+const BUILD = 'field-v87';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
