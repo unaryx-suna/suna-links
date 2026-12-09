@@ -802,13 +802,13 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links { max-width: none; }
     #team-person-sheet { align-items: stretch; justify-content: flex-end; }
     #team-person-sheet > div { width: 400px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
-    #team-add-sheet, #shift-cell-sheet, #new-task-sheet { align-items: center; justify-content: center; }
+    #team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet { align-items: center; justify-content: center; }
     #admin-task-sheet { align-items: stretch; justify-content: flex-end; }
     #admin-task-sheet > div { width: 440px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
-    #team-add-sheet > form, #shift-cell-sheet > form, #new-task-sheet > form { width: 420px; border-radius: 20px; border: 1px solid var(--line); }
+    #team-add-sheet > form, #shift-cell-sheet > form, #new-task-sheet > form, #link-week-sheet > form { width: 420px; border-radius: 20px; border: 1px solid var(--line); }
   }
 
   .sheet > form { width: 100%; background: #1A1C1B; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; }   /* W-402: form sheets */
@@ -851,6 +851,21 @@
   .sm-ev-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .sm-ev-t { min-width: 0; } .sm-ev-t small { display: block; color: #C9BFFF; font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
   .sm-ev-t b { display: block; font-size: 15.5px; font-weight: 800; line-height: 1.25; margin-top: 2px; } .sm-ev-t em { display: block; font-style: normal; color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  /* W-402 part 4: links. */
+  .lk-row { display: grid; grid-template-columns: minmax(160px, 1fr) auto minmax(180px, 1.2fr) auto; gap: 16px; align-items: center; padding: 14px 16px; margin-bottom: 10px; }
+  @media (max-width: 899px) { .lk-row { grid-template-columns: 1fr; gap: 8px; } }
+  .lk-who b { display: block; font-size: 16px; font-weight: 800; } .lk-who small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+  .lk-nums { display: flex; gap: 18px; } .lk-nums span b { display: block; font-size: 22px; font-weight: 800; line-height: 1.1; } .lk-nums span small { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .lk-none { color: var(--muted); font-size: 14px; } .lk-src { color: var(--muted); font-size: 13.5px; }
+  .lk-add { min-height: 38px; width: auto; padding: 0 12px; font-size: 13px; border-radius: 10px; white-space: nowrap; }
+  .lk-foot { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  #lk-period { display: inline-flex; width: auto; }
+  .sm-link { display: grid; grid-template-columns: 112px 1fr; gap: 14px; padding: 14px; align-items: center; }
+  .sm-link img { width: 112px; height: 112px; border-radius: 10px; background: #fff; display: block; }
+  .sm-link b { display: block; font-size: 16px; font-weight: 800; } .sm-link small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; margin-top: 2px; }
+  .sm-link .r2 { display: flex; gap: 8px; margin-top: 10px; } .sm-link .r2 button { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; width: auto; }
+  #sm-link-nums { margin: 10px 0 4px; } #sm-link-nums .lk-nums { justify-content: space-between; } #sm-link-nums .lk-nums span { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
   /* Staff mode: the Panel on their phone (frames 6, 7, 8, 11). */
   #staff-app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
   .sm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -1312,6 +1327,13 @@
     <p class="err" id="ph-note" hidden></p>
     <div id="ph-groups"></div>
   </div>
+  <div class="wrap" id="pane-links" hidden>
+    <div class="tm-head"><div><h1>Links</h1><p class="sub">Each person’s own link. Who opened it, from where, and what came of it.</p></div>
+      <div class="r"><div class="seg" id="lk-period"><button type="button" data-p="week">This week</button><button type="button" data-p="month">This month</button></div></div></div>
+    <div id="lk-list"></div>
+    <p class="err" id="lk-note" hidden></p>
+    <p class="lk-foot">Opens are counted as they happen. iPhone installs come as weekly totals per link from the App Store, and Android installs from Google Play. Sign-ups count people who open the app from their link or scan their code. Ops adds the week’s numbers.</p>
+  </div>
   <div class="wrap" id="pane-shifts" hidden>
     <div class="tm-head"><div><h1>Shifts</h1><p class="sub"><span id="sh-sub"></span><span class="sh-nav"><button type="button" id="sh-prev" aria-label="Week before">‹</button><button type="button" id="sh-next" aria-label="Week after">›</button></span></p></div>
       <div class="r"><button class="ghost" type="button" id="sh-copy">Copy last week</button><button class="primary" type="button" id="sh-publish">Publish week</button></div></div>
@@ -1672,6 +1694,7 @@
     <button class="opt" id="menu-team" hidden>Team<small>Who’s in, hours, and what each person can see</small></button>
     <button class="opt" id="menu-shifts" hidden>Shifts <span class="badge zero" id="shifts-count">0</span><small>The week’s shifts and requests</small></button>
     <button class="opt" id="menu-photos" hidden>Photos from events <span class="badge zero" id="photos-count">0</span><small>What the team shot, to review</small></button>
+    <button class="opt" id="menu-links" hidden>Links<small>Each person’s own link and what came of it</small></button>
     <button class="opt" id="menu-finish">Finish these<small>Places missing a photo, hours or a description</small></button>
     <button class="opt" id="menu-credits" hidden>Needs a credit <span class="badge" id="credits-count" hidden></span><small>Covers, photos and videos with no credit</small></button>
     <button class="opt" id="menu-queue">Queue<small id="menu-queue-sub">Nothing waiting</small></button>
@@ -1802,6 +1825,17 @@
   </div>
 </div>
 
+<div class="sheet" id="link-week-sheet" hidden>
+  <form id="lw-form" role="dialog" aria-labelledby="lw-title">
+    <h1 id="lw-title" style="margin-top:0"></h1>
+    <label for="lw-week">Week</label><select id="lw-week"></select>
+    <div class="sc-times"><div><label for="lw-iphone">iPhone installs</label><input id="lw-iphone" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div><div><label for="lw-android">Android installs</label><input id="lw-android" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div></div>
+    <label for="lw-signups">Sign-ups</label><input id="lw-signups" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
+    <p class="err" id="lw-note" hidden></p>
+    <button class="primary" type="submit" style="margin-top:16px;width:100%">Save</button>
+    <button class="linkish" type="button" id="lw-close" style="margin-top:10px">Cancel</button>
+  </form>
+</div>
 <!-- ════ W-402 staff mode: the Panel on a staff member's own phone. Only this draws for them; the database refuses the rest. ════ -->
 <div id="staff-app" hidden>
   <div class="card sm-a2hs" id="sm-a2hs" hidden><p>Add this to your Home Screen: tap Share, then Add to Home Screen.</p><button type="button" id="sm-a2hs-x" aria-label="Dismiss">✕</button></div>
@@ -1864,6 +1898,9 @@
   <section id="sm-me" hidden>
     <div class="sm-top"><h1>Me</h1></div>
     <p class="sm-date" id="sm-me-name"></p>
+    <div class="card sm-link" id="sm-link" hidden><img id="sm-qr" alt="Your link’s QR code" width="112" height="112"><div><b>Your link</b><small id="sm-link-url"></small><div class="r2"><button class="ghost" type="button" id="sm-copy">Copy</button><button class="ghost" type="button" id="sm-share">Share</button></div></div></div>
+    <div id="sm-link-nums" hidden></div>
+    <p class="sub" id="sm-link-hint" hidden>Share it or show the code. What it brings in shows here.</p>
     <p class="home-h">Hours</p>
     <div id="sm-me-hours"></div>
     <button class="ghost" type="button" id="sm-signout" style="width:100%;min-height:48px;margin-top:28px">Sign out</button>
@@ -1923,7 +1960,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v93';
+const BUILD = 'field-v94';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -6634,6 +6671,7 @@ function openMenu() {
   $('menu-team').hidden = !(profile && profile.is_admin);
   $('menu-shifts').hidden = !(profile && profile.is_admin);
   $('menu-photos').hidden = !(profile && profile.is_admin);
+  $('menu-links').hidden = !(profile && profile.is_admin);
   idbAll('queue').then((items) => {
     const failed = items.filter((i) => i.state === 'failed').length;
     $('menu-queue-sub').textContent = !items.length ? 'Nothing waiting'
@@ -6667,6 +6705,7 @@ $('menu-door').onclick = () => { closeMenu(); switchTab('door'); };
 $('menu-team').onclick = () => { closeMenu(); switchTab('team'); };
 $('menu-shifts').onclick = () => { closeMenu(); switchTab('shifts'); };
 $('menu-photos').onclick = () => { closeMenu(); switchTab('photos'); };
+$('menu-links').onclick = () => { closeMenu(); switchTab('links'); };
 $('menu-signout').onclick = () => { closeMenu(); signOut(); };
 
 /** W-314 OD-web-Q8-4: three grey rows while a list loads for the first time. */
@@ -6674,7 +6713,7 @@ function wtSkel(id) { const el = $(id); if (el && !el.children.length) el.innerH
 function pnSkel(id) { const el = $(id); if (el && !el.children.length) el.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; }
 function switchTab(which) {
   // Only `capture` still has a button in the bar; the rest are menu entries.
-  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback', 'team', 'shifts', 'photos']) {
+  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback', 'team', 'shifts', 'photos', 'links']) {
     $('pane-' + t).hidden = t !== which;
   }
   $('tab-capture').setAttribute('aria-selected', String(which === 'home'));
@@ -6705,6 +6744,7 @@ function switchTab(which) {
   if (which === 'door') loadTickets('door'); else drStop();
   if (which === 'team' || which === 'shifts') tmShowAdmin(which);   // W-402
   if (which === 'photos') tmShowPhotos();
+  if (which === 'links') tmShowLinks();
   // The quiet line hides itself on the Queue tab and comes back off it.
   refreshQueueBadge();
 }
@@ -6714,7 +6754,7 @@ function switchTab(which) {
    rule lives in one place) and its count is the menu badge's. A count turns purple when > 0. */
 const HOME_GROUPS = [
   ['Waiting on you', [['wait', 'Waiting on you', 'Only what needs your call']]],   // W-315: first
-  ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['photos', 'Photos from events', 'What the team shot, to review']]],   // W-402
+  ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['photos', 'Photos from events', 'What the team shot, to review'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
   ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
               ['addplace', 'Add from Google Maps link', 'A tipped place, straight from Google Maps'], ['queue', 'Upload queue', 'Places still uploading from this phone']]],
   ['Events and organisers', [['events', 'Event photos', 'Upcoming events without our photo'], ['claims', 'Claims', 'Organisers waiting for an answer'], ['orgs', 'Organisers and partners', 'Every organiser, their plan and live events'], ['feedback', 'Feedback', 'What people sent from the app'],
@@ -6723,7 +6763,7 @@ const HOME_GROUPS = [
   ['Country screens', [['country', 'Welcome to (country)', 'Hero photo, foods to try, essential apps']]],
 ];
 const SIDE_GROUPS = [
-  ['Team', [['team', 'Team'], ['shifts', 'Shifts'], ['photos', 'Photos from events']]],   // W-402
+  ['Team', [['team', 'Team'], ['shifts', 'Shifts'], ['photos', 'Photos from events'], ['links', 'Links']]],   // W-402
   ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets'], ['feedback', 'Feedback']]],
   ['Tools', [['capture', 'Add a place'], ['addplace', 'Google Maps link'], ['queue', 'Upload queue'], ['door', 'Door']]],
 ];
@@ -11053,6 +11093,7 @@ async function loadProfile() {
   $('menu-team').hidden = !profile.is_admin;
   $('menu-shifts').hidden = !profile.is_admin;
   $('menu-photos').hidden = !profile.is_admin;
+  $('menu-links').hidden = !profile.is_admin;
   if (profile.is_admin) tmLoadTeam().catch(() => {});   // W-402: the Shifts requests badge
   if (profile.is_admin) tmLoadTasks(false).catch(() => {});   // W-402: the Photos from events badge
   // W-202: the pending count on the menu row, fetched once per sign-in.
@@ -12934,6 +12975,24 @@ function tmWhen(iso, today) {
 function tmReminderLine(t) { return t.reminder_sent_at ? 'Reminder sent' : t.remind_at ? 'Reminder at ' + tmClock(Date.parse(t.remind_at)) : ''; }
 /** Events near the office (about 40 km of KL). */
 const TM_NEAR = { latMin: 2.8, latMax: 3.5, lngMin: 101.35, lngMax: 102.0 };
+/* W-402 part 4: links (pure). */
+const TM_SRC = { qr: 'QR', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', whatsapp: 'WhatsApp', web: 'Other sites', direct: 'Direct' };
+/** Frame 4's line: Instagram 61%, QR 28%, WhatsApp 11%. iPhone 64% (top 3 sources; whole percents). */
+function tmSourcesLine(bySource, byDevice, opens) {
+  if (!opens) return '';
+  const pct = (n) => Math.round((n / opens) * 100);
+  const top = Object.entries(bySource || {}).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, n]) => (TM_SRC[k] || k) + ' ' + pct(n) + '%');
+  const ios = (byDevice || {}).ios || 0, and = (byDevice || {}).android || 0;
+  const dev = ios >= and ? (ios ? 'iPhone ' + pct(ios) + '%' : '') : 'Android ' + pct(and) + '%';
+  return (top.length ? top.join(', ') + '.' : '') + (dev ? ' ' + dev : '');
+}
+function tmLinkUrl(ct) { return 'unaryx.com/get?ct=' + ct; }
+/** The numbers to show: never a zero (OD rule); null when there's nothing yet. */
+function tmLinkNums(r) {
+  if (!r) return null;
+  const out = [['opens', r.opens || 0], ['installs', (r.iphone_installs || 0) + (r.android_installs || 0)], ['sign-ups', r.signups || 0]].filter(([, n]) => n > 0);
+  return out.length ? out : null;
+}
 /* TEAM-LOGIC-END */
 
 let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWeekMon = null, tmPersonSel = null, tmCell = null;
@@ -13476,6 +13535,65 @@ function smTodayEvent() {
   for (const { t, ev } of mine) box.appendChild(smEvRow(ev, t.title, () => smOpenTask(t.id)));
 }
 
+/* ── W-402 part 4: own links (frames 4 and 11) ── */
+let lkRows = [], lkPeriod = 'month', lkSel = null;
+function lkRange(period) { const today = tmDay(Date.now()); return period === 'week' ? [tmMonday(today), today] : [today.slice(0, 8) + '01', today]; }
+async function lkLoad() { const [a, b] = lkRange(lkPeriod); const { data, error } = await db.rpc('staff_link_stats', { p_from: a, p_to: b }); if (error) throw error; lkRows = data || []; }
+function lkNumsHTML(r) {
+  const n = tmLinkNums(r); if (!n) return '';
+  return '<span class="lk-nums">' + n.map(([k, v]) => '<span><b>' + v + '</b><small>' + k + '</small></span>').join('') + '</span>';
+}
+function renderLinks() {
+  for (const b of document.querySelectorAll('#lk-period button')) b.setAttribute('aria-pressed', String(b.dataset.p === lkPeriod));
+  const box = $('lk-list'); box.replaceChildren();
+  if (!tmStaff.length) { box.innerHTML = '<p class="sub">Add people on Team first.</p>'; return; }
+  for (const p of tmStaff) {
+    const r = lkRows.find((x) => x.staff_id === p.id);
+    const row = document.createElement('div'); row.className = 'card lk-row';
+    row.innerHTML = '<div class="lk-who"><b>' + tmEsc(p.name) + '</b><small>' + tmEsc(p.link_ct ? tmLinkUrl(p.link_ct) : 'No link yet') + '</small></div>'
+      + (lkNumsHTML(r) || '<span class="lk-none">Nothing yet</span>')
+      + '<span class="lk-src">' + tmEsc(r ? tmSourcesLine(r.by_source, r.by_device, r.opens) : '') + '</span>';
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'ghost lk-add'; add.textContent = 'Add week’s numbers';
+    add.onclick = () => lkOpenAdd(p); row.appendChild(add);
+    box.appendChild(row);
+  }
+}
+for (const b of document.querySelectorAll('#lk-period button')) b.onclick = async () => { lkPeriod = b.dataset.p; await lkLoad().catch(() => {}); renderLinks(); };
+async function tmShowLinks() {
+  pnSkel('lk-list');
+  try { if (!tmStaff.length) await tmLoadTeam(); await lkLoad(); renderLinks(); }
+  catch (e) { listFail($('lk-note'), 'the links', () => tmShowLinks()); }
+}
+function lkOpenAdd(p) {
+  lkSel = p; const mon = tmMonday(tmDay(Date.now()));
+  $('lw-title').textContent = p.name.split(' ')[0] + '’s numbers';
+  const w = $('lw-week'); w.replaceChildren();
+  for (const d of [mon, tmAddDays(mon, -7), tmAddDays(mon, -14)]) { const o = document.createElement('option'); o.value = d; o.textContent = tmWeekLabel(d); w.appendChild(o); }
+  for (const id of ['lw-iphone', 'lw-android', 'lw-signups']) $(id).value = '';
+  $('lw-note').hidden = true; $('link-week-sheet').hidden = false;
+}
+$('lw-close').onclick = () => { $('link-week-sheet').hidden = true; };
+$('lw-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const n = (id) => Math.max(0, parseInt($(id).value, 10) || 0);
+  const { error } = await db.from('staff_link_weekly').upsert({ staff_id: lkSel.id, week_start: $('lw-week').value, iphone_installs: n('lw-iphone'), android_installs: n('lw-android'), signups: n('lw-signups'), entered_by: session.user.id, entered_at: new Date().toISOString() }, { onConflict: 'staff_id,week_start' });
+  if (error) { $('lw-note').hidden = false; $('lw-note').textContent = 'Didn’t save. Try again.'; return; }
+  $('link-week-sheet').hidden = true; await lkLoad().catch(() => {}); renderLinks();
+};
+/* Me: her link and QR, and what it brought in. */
+async function smRenderLink() {
+  const ct = tmMe.link_ct, card = $('sm-link'); card.hidden = !ct; if (!ct) return;
+  $('sm-qr').src = 'https://unaryx.com/api/qr?get=' + encodeURIComponent(ct);
+  $('sm-link-url').textContent = tmLinkUrl(ct);
+  const [a, b] = lkRange('month');
+  const { data } = await db.rpc('staff_link_stats', { p_from: a, p_to: b }).then((r) => r, () => ({ data: null }));
+  const r = (data || [])[0];
+  const nums = $('sm-link-nums'); nums.innerHTML = lkNumsHTML(r); nums.hidden = !tmLinkNums(r);
+  $('sm-link-hint').hidden = !!tmLinkNums(r);
+}
+$('sm-copy').onclick = async () => { try { await navigator.clipboard.writeText('https://' + tmLinkUrl(tmMe.link_ct)); $('sm-copy').textContent = 'Copied'; setTimeout(() => { $('sm-copy').textContent = 'Copy'; }, 1500); } catch (e) { /* no clipboard: the link is on screen */ } };
+$('sm-share').onclick = () => { const url = 'https://' + tmLinkUrl(tmMe.link_ct); if (navigator.share) navigator.share({ title: 'Suna', url }).catch(() => {}); else $('sm-copy').click(); };
+
 /* ── Staff mode: the Panel on their phone (frames 6, 7, 8, 11) ── */
 let smShifts = [], smEvents = [], smReqs = [], smWeekMin = 0, smTab = 'today', smTimer = null, smKind = 'time';
 async function smLoad() {
@@ -13498,7 +13616,7 @@ function smRender() {
   for (const b of document.querySelectorAll('#sm-tabs button')) b.setAttribute('aria-selected', String(b.dataset.sm === tab));
   smChip();
   if (smTab === 'today') smRenderToday();
-  if (smTab === 'me') smRenderMe();
+  if (smTab === 'me') { smRenderMe(); smRenderLink(); }
   if (smTab === 'ask') smRenderAsk();
   if (smTab === 'tasks') smRenderTasks();
   if (smTab === 'events') smRenderEvents();

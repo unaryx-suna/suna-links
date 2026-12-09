@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine };')();
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine, tmSourcesLine, tmLinkNums, tmLinkUrl };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w402');
@@ -110,6 +110,16 @@ await t('part 3: when (TODAY, 7 PM / FRI 11 DEC, 8 PM) and the reminder line', (
   assert.equal(L.tmReminderLine({ remind_at: at('2026-12-10', '17:00'), reminder_sent_at: at('2026-12-10', '17:05') }), 'Reminder sent');
   assert.equal(L.tmReminderLine({}), '');
 });
+
+await t('part 4: the sources line, the link, and never a zero', () => {
+  assert.equal(L.tmSourcesLine({ instagram: 87, qr: 40, whatsapp: 15 }, { ios: 91, android: 51 }, 142), 'Instagram 61%, QR 28%, WhatsApp 11%. iPhone 64%');
+  assert.equal(L.tmSourcesLine({ qr: 70, direct: 30 }, { android: 60, ios: 40 }, 100), 'QR 70%, Direct 30%. Android 60%');
+  assert.equal(L.tmSourcesLine({}, {}, 0), '');
+  assert.equal(L.tmLinkUrl('staff-aina'), 'unaryx.com/get?ct=staff-aina');
+  assert.deepEqual(L.tmLinkNums({ opens: 142, iphone_installs: 15, android_installs: 8, signups: 9 }), [['opens', 142], ['installs', 23], ['sign-ups', 9]]);
+  assert.deepEqual(L.tmLinkNums({ opens: 4, iphone_installs: 0, android_installs: 0, signups: 0 }), [['opens', 4]]);
+  assert.equal(L.tmLinkNums({ opens: 0 }), null);
+});
 await t('markup: admin-only Team and Shifts (both gates), the staff app outside the Panel, the location notice, no middot', () => {
   assert.match(html, /\$\('menu-team'\)\.hidden = !\(profile && profile\.is_admin\);/);
   assert.match(html, /\$\('menu-team'\)\.hidden = !profile\.is_admin;/);
@@ -124,8 +134,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /Your phone’s location is read once, when you tap Clock in or Clock out\./);
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v93';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v93'/);
+  assert.match(html, /const BUILD = 'field-v94';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v94'/);
 });
 
 let chromium = null;
@@ -148,6 +158,13 @@ else {
   // The clock is pinned to Thursday 10 Dec in KL (frame 6's day): 09:45 before the shift, 12:00 mid-shift, 15:45 near the end.
   const open = async (q, w, geo, hhmm = '12:00') => {
     const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
+    // unaryx.com/api/qr (the site's part 4) drawn here, so the shots show the code: the qrcode package when it's around.
+    await ctx.route('https://unaryx.com/api/qr*', async (r) => {
+      const ct = new URL(r.request().url()).searchParams.get('get') || '';
+      let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="2" y="2" width="6" height="6" fill="#140F2E"/></svg>';
+      for (const dir of [process.env.QRCODE_PATH, new URL('../wt-w384/', import.meta.url).pathname]) { try { if (dir) { svg = await createRequire(dir + '/')('qrcode').toString('https://unaryx.com/get?ct=' + ct + '&src=qr', { type: 'svg', margin: 2, color: { dark: '#140F2E', light: '#FFFFFF' } }); break; } } catch { /* next */ } }
+      return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: svg });
+    });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.clock.install({ time: new Date('2026-12-10T' + hhmm + ':00+08:00') });
     await p.goto(base + q); await p.waitForTimeout(900);
@@ -287,6 +304,27 @@ else {
       await p.click('#st-back'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#sm-events'), true);
       assert.deepEqual(errs, []); await ctx.close();
+    });
+
+    await t(`${w}: part 4: Links (frame 4) and the link on Me (frame 11)`, async () => {
+      const { ctx, p, errs } = await open('', w);
+      await p.evaluate(() => switchTab('links')); await p.waitForTimeout(500);
+      const rows = await p.$$eval('#lk-list .lk-row', (r) => r.map((x) => x.textContent));
+      assert.equal(rows.length, 2);
+      assert.match(rows[0], /Ainaunaryx\.com\/get\?ct=staff-aina142opens23installs9sign-upsInstagram 61%, QR 28%, WhatsApp 11%\. iPhone 64%/);
+      assert.match(rows[1], /Nothing yet/); assert.doesNotMatch(rows[1], /\b0\b/, 'no zero counters');
+      await shot(p, `${w}-links`);
+      await p.click('#lk-list .lk-add'); await p.waitForTimeout(200);
+      assert.equal(await p.$$eval('#lw-week option', (o) => o.length), 3);
+      await shot(p, `${w}-links-add`);
+      await ctx.close();
+      const s = await open('&as=staff', w, null, '09:45');
+      await s.p.click('#sm-tabs [data-sm="me"]'); await s.p.waitForTimeout(400);
+      assert.equal(await s.p.getAttribute('#sm-qr', 'src'), 'https://unaryx.com/api/qr?get=staff-aina');
+      assert.equal(await s.p.textContent('#sm-link-url'), 'unaryx.com/get?ct=staff-aina');
+      assert.match(await s.p.textContent('#sm-link-nums'), /142opens23installs9sign-ups/);
+      await shot(s.p, `${w}-staff-me-link`);
+      assert.deepEqual(errs.concat(s.errs), []); await s.ctx.close();
     });
   }
   await t('admin, not staff: the Panel as before (no staff app)', async () => {
