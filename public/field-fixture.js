@@ -103,6 +103,10 @@
   T.staff_task_files = [];
   for (var q = 0; q < 6; q++) T.staff_task_files.push({ id: id(2000 + q), task_id: id(1901), uploaded_by: AINA, kind: q === 2 ? 'video' : q === 5 ? 'drive' : 'photo', storage_path: q === 5 ? null : id(1901) + '/p' + q + '.jpg', drive_url: q === 5 ? 'https://drive.google.com/file/d/fixture/view' : null, name: 'IMG_' + (4100 + q) + '.jpg', bytes: q === 5 ? 2100000000 : 3200000, duration_s: q === 2 ? 42 : null, brief: false, review: 'waiting', created_at: iso(NOW - (60 - q) * 60000) });
   for (var r = 0; r < 4; r++) T.staff_task_files.push({ id: id(2100 + r), task_id: id(1905), uploaded_by: AINA, kind: 'photo', storage_path: id(1905) + '/w' + r + '.jpg', drive_url: null, name: 'WORQ_' + r + '.jpg', bytes: 2800000, duration_s: null, brief: false, review: 'content', created_at: iso(NOW - 2 * D) });
+  // W-402 part 5: leads.
+  T.staff_leads = [{ id: id(2200), created_by: AINA, business: 'Kopi Kaki Collective, Bangsar', who: 'Daniel, owner', contact: '012-000 0000', wants: ['list_events', 'partner'], note: 'Busy Sat mornings, 40 covers, live acoustic Fridays', photos: [id(2200) + '/a.jpg'], status: 'new', created_at: at(TODAY, '15:20') > iso(NOW) ? iso(NOW - H) : at(TODAY, '15:20') },
+    { id: id(2201), created_by: MEI, business: 'Rooftop Jazz KL', who: null, contact: null, wants: ['partner'], note: null, photos: [], status: 'won', decided_at: iso(NOW - 2 * D), won_at: iso(NOW - D), created_at: iso(NOW - 2 * D) }];
+  if (AS_STAFF) T.staff_leads = T.staff_leads.filter(function (x) { return x.created_by === AINA; });
   if (AS_STAFF) T.shift_requests = T.shift_requests.filter(function (r) { return r.staff_id === AINA; });
   var RPC = {
     panel_hidden_places: [T.landmarks[3]],
@@ -110,6 +114,7 @@
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
     staff_decide_request: { ok: true },
     staff_task_move: { ok: true },
+    staff_lead_photos: true,
     staff_link_stats: AS_STAFF ? [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }]
       : [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }, { staff_id: MEI, opens: 0, by_source: {}, by_device: {}, iphone_installs: 0, android_installs: 0, signups: 0 }],
     staff_notice_seen: null,

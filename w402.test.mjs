@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine, tmSourcesLine, tmLinkNums, tmLinkUrl };')();
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine, tmSourcesLine, tmLinkNums, tmLinkUrl, tmLeadFrom, tmWantsLine };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w402');
@@ -120,6 +120,14 @@ await t('part 4: the sources line, the link, and never a zero', () => {
   assert.deepEqual(L.tmLinkNums({ opens: 4, iphone_installs: 0, android_installs: 0, signups: 0 }), [['opens', 4]]);
   assert.equal(L.tmLinkNums({ opens: 0 }), null);
 });
+
+await t('part 5: From Aina, today 3:20 PM / From Mei, 8 Dec; what they want', () => {
+  const now = Date.parse(at('2026-12-10', '18:00'));
+  assert.equal(L.tmLeadFrom({ created_at: at('2026-12-10', '15:20') }, 'Aina', now), 'From Aina, today 3:20 PM');
+  assert.equal(L.tmLeadFrom({ created_at: at('2026-12-08', '10:00') }, 'Mei', now), 'From Mei, 8 Dec');
+  assert.equal(L.tmWantsLine(['list_events', 'partner']), 'List events, Partner');
+  assert.equal(L.tmWantsLine([]), '');
+});
 await t('markup: admin-only Team and Shifts (both gates), the staff app outside the Panel, the location notice, no middot', () => {
   assert.match(html, /\$\('menu-team'\)\.hidden = !\(profile && profile\.is_admin\);/);
   assert.match(html, /\$\('menu-team'\)\.hidden = !profile\.is_admin;/);
@@ -134,8 +142,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /Your phone’s location is read once, when you tap Clock in or Clock out\./);
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v94';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v94'/);
+  assert.match(html, /const BUILD = 'field-v95';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v95'/);
 });
 
 let chromium = null;
@@ -325,6 +333,30 @@ else {
       assert.match(await s.p.textContent('#sm-link-nums'), /142opens23installs9sign-ups/);
       await shot(s.p, `${w}-staff-me-link`);
       assert.deepEqual(errs.concat(s.errs), []); await s.ctx.close();
+    });
+
+    await t(`${w}: part 5: Leads (frame 3) and New business lead (frame 12)`, async () => {
+      const { ctx, p, errs } = await open('', w);
+      await p.evaluate(() => switchTab('leads')); await p.waitForTimeout(500);
+      const cards = await p.$$eval('#ld-list .ld-card', (c) => c.map((x) => x.textContent));
+      assert.equal(cards.length, 2);
+      assert.match(cards[0], /Kopi Kaki Collective, BangsarFrom Aina, today 11 AMDaniel, owner\. 012-000 0000Wants: List events, PartnerNote: Busy Sat mornings/);
+      assert.match(cards[0], /I’ll follow upGive to OpsNot now/);
+      assert.match(cards[1], /Rooftop Jazz KLFrom Mei, \d+ Dec\. Won/);
+      await shot(p, `${w}-leads`);
+      await p.click('#ld-list .ld-card .primary'); await p.waitForTimeout(300);
+      assert.deepEqual(errs, []); await ctx.close();
+      const s = await open('&as=staff', w, null, '09:45');
+      await s.p.click('#sm-tabs [data-sm="me"]'); await s.p.waitForTimeout(400);
+      assert.match(await s.p.textContent('#sm-leads'), /Kopi Kaki Collective, BangsarSent to Brian/);
+      await s.p.click('#sm-lead-new'); await s.p.waitForTimeout(200);
+      assert.equal(await s.p.isVisible('#sl-form'), true);
+      assert.equal(await s.p.getAttribute('#sm-tabs [data-sm="me"]', 'aria-selected'), 'true');
+      await s.p.fill('#sl-business', 'Kopi Kaki Collective, Bangsar'); await s.p.click('#sl-wants [data-w="partner"]');
+      await shot(s.p, `${w}-staff-lead`);
+      await s.p.click('#sl-send'); await s.p.waitForTimeout(500);
+      assert.equal(await s.p.isVisible('#sm-me'), true, 'back on Me after sending');
+      assert.deepEqual(s.errs, []); await s.ctx.close();
     });
   }
   await t('admin, not staff: the Panel as before (no staff app)', async () => {

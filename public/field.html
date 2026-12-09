@@ -802,7 +802,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads { max-width: none; }
     #team-person-sheet { align-items: stretch; justify-content: flex-end; }
     #team-person-sheet > div { width: 400px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
     #team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet { align-items: center; justify-content: center; }
@@ -866,6 +866,20 @@
   .sm-link b { display: block; font-size: 16px; font-weight: 800; } .sm-link small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; margin-top: 2px; }
   .sm-link .r2 { display: flex; gap: 8px; margin-top: 10px; } .sm-link .r2 button { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; width: auto; }
   #sm-link-nums { margin: 10px 0 4px; } #sm-link-nums .lk-nums { justify-content: space-between; } #sm-link-nums .lk-nums span { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+
+  /* W-402 part 5: leads. */
+  .ld-card { display: flex; gap: 14px; align-items: flex-start; padding: 16px; margin-bottom: 10px; }
+  .ld-card.small { padding: 12px 16px; align-items: center; }
+  .ld-th { flex: none; width: 88px; height: 88px; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #1F3A3A, #5A44C8); }
+  .ld-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ld-t { flex: 1; min-width: 0; } .ld-t b { display: block; font-size: 16px; font-weight: 800; } .ld-t small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .ld-t p { margin: 6px 0 0; font-size: 14px; color: #E2E4E3; }
+  .ld-b { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .ld-card.small .ld-b { margin-top: 8px; }
+  .ld-b button { min-height: 38px; width: auto; padding: 0 14px; font-size: 13.5px; border-radius: 10px; }
+  .ld-b:empty { display: none; }
+  .sm-lead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; margin-bottom: 8px; } .sm-lead b { font-size: 15px; font-weight: 800; }
+  .sm-new-lead { display: block; width: 100%; min-height: 46px; border: 1px solid var(--line); border-radius: 12px; background: #1A1C1B; color: #fff; font-weight: 800; font-size: 14.5px; margin-top: 4px; }
+  #sl-wants { display: flex; flex-wrap: wrap; gap: 8px; } #sl-wants .chip { border-radius: 18px; }
   /* Staff mode: the Panel on their phone (frames 6, 7, 8, 11). */
   #staff-app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
   .sm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -1334,6 +1348,12 @@
     <p class="err" id="lk-note" hidden></p>
     <p class="lk-foot">Opens are counted as they happen. iPhone installs come as weekly totals per link from the App Store, and Android installs from Google Play. Sign-ups count people who open the app from their link or scan their code. Ops adds the week’s numbers.</p>
   </div>
+  <div class="wrap" id="pane-leads" hidden>
+    <h1>Leads</h1>
+    <p class="sub">Businesses the team met. Check them, then follow up.</p>
+    <div id="ld-list"></div>
+    <p class="err" id="ld-note" hidden></p>
+  </div>
   <div class="wrap" id="pane-shifts" hidden>
     <div class="tm-head"><div><h1>Shifts</h1><p class="sub"><span id="sh-sub"></span><span class="sh-nav"><button type="button" id="sh-prev" aria-label="Week before">‹</button><button type="button" id="sh-next" aria-label="Week after">›</button></span></p></div>
       <div class="r"><button class="ghost" type="button" id="sh-copy">Copy last week</button><button class="primary" type="button" id="sh-publish">Publish week</button></div></div>
@@ -1695,6 +1715,7 @@
     <button class="opt" id="menu-shifts" hidden>Shifts <span class="badge zero" id="shifts-count">0</span><small>The week’s shifts and requests</small></button>
     <button class="opt" id="menu-photos" hidden>Photos from events <span class="badge zero" id="photos-count">0</span><small>What the team shot, to review</small></button>
     <button class="opt" id="menu-links" hidden>Links<small>Each person’s own link and what came of it</small></button>
+    <button class="opt" id="menu-leads" hidden>Leads <span class="badge zero" id="leads-count">0</span><small>Businesses the team met</small></button>
     <button class="opt" id="menu-finish">Finish these<small>Places missing a photo, hours or a description</small></button>
     <button class="opt" id="menu-credits" hidden>Needs a credit <span class="badge" id="credits-count" hidden></span><small>Covers, photos and videos with no credit</small></button>
     <button class="opt" id="menu-queue">Queue<small id="menu-queue-sub">Nothing waiting</small></button>
@@ -1895,12 +1916,32 @@
     <p class="st-fine">No faces of children. Ask before you film someone up close.</p>
     <div class="st-move"><button class="ghost" type="button" id="st-start">Start</button><button class="primary" type="button" id="st-done">Mark done</button></div>
   </section>
+  <section id="sm-lead" hidden>
+    <button class="sm-back" type="button" id="sl-back">‹ Me</button>
+    <h1>New business lead</h1>
+    <p class="sub">Goes to Brian to check.</p>
+    <form id="sl-form">
+      <label for="sl-business">Business</label><input id="sl-business" type="text" maxlength="120" autocomplete="off" required placeholder="Name and area">
+      <label for="sl-who">Who you spoke to</label><input id="sl-who" type="text" maxlength="120" autocomplete="off">
+      <label for="sl-contact">Phone or email</label><input id="sl-contact" type="text" maxlength="160" autocomplete="off" inputmode="email">
+      <label>What they want</label>
+      <div id="sl-wants"><button class="chip" type="button" data-w="list_events">List events</button><button class="chip" type="button" data-w="partner">Partner</button><button class="chip" type="button" data-w="content_kit">Content kit</button><button class="chip" type="button" data-w="not_sure">Not sure</button></div>
+      <label for="sl-text">Note</label><textarea id="sl-text" maxlength="2000"></textarea>
+      <label for="sl-photos">Photos (optional)</label><input id="sl-photos" type="file" accept="image/*" multiple><p class="sub" id="sl-photos-line" style="margin:6px 0 0"></p>
+      <p class="err" id="sl-note" hidden></p>
+      <button class="primary" type="submit" id="sl-send" style="margin-top:18px;width:100%">Send to Brian</button>
+    </form>
+  </section>
   <section id="sm-me" hidden>
     <div class="sm-top"><h1>Me</h1></div>
     <p class="sm-date" id="sm-me-name"></p>
     <div class="card sm-link" id="sm-link" hidden><img id="sm-qr" alt="Your link’s QR code" width="112" height="112"><div><b>Your link</b><small id="sm-link-url"></small><div class="r2"><button class="ghost" type="button" id="sm-copy">Copy</button><button class="ghost" type="button" id="sm-share">Share</button></div></div></div>
     <div id="sm-link-nums" hidden></div>
     <p class="sub" id="sm-link-hint" hidden>Share it or show the code. What it brings in shows here.</p>
+    <p class="home-h" id="sm-leads-h" hidden>Leads</p>
+    <div id="sm-leads"></div>
+    <button class="sm-new-lead" type="button" id="sm-lead-new" hidden>+ New business lead</button>
+    <p class="sm-msg" id="sm-lead-msg" role="status" hidden></p>
     <p class="home-h">Hours</p>
     <div id="sm-me-hours"></div>
     <button class="ghost" type="button" id="sm-signout" style="width:100%;min-height:48px;margin-top:28px">Sign out</button>
@@ -1960,7 +2001,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v94';
+const BUILD = 'field-v95';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -6672,6 +6713,7 @@ function openMenu() {
   $('menu-shifts').hidden = !(profile && profile.is_admin);
   $('menu-photos').hidden = !(profile && profile.is_admin);
   $('menu-links').hidden = !(profile && profile.is_admin);
+  $('menu-leads').hidden = !(profile && profile.is_admin);
   idbAll('queue').then((items) => {
     const failed = items.filter((i) => i.state === 'failed').length;
     $('menu-queue-sub').textContent = !items.length ? 'Nothing waiting'
@@ -6706,6 +6748,7 @@ $('menu-team').onclick = () => { closeMenu(); switchTab('team'); };
 $('menu-shifts').onclick = () => { closeMenu(); switchTab('shifts'); };
 $('menu-photos').onclick = () => { closeMenu(); switchTab('photos'); };
 $('menu-links').onclick = () => { closeMenu(); switchTab('links'); };
+$('menu-leads').onclick = () => { closeMenu(); switchTab('leads'); };
 $('menu-signout').onclick = () => { closeMenu(); signOut(); };
 
 /** W-314 OD-web-Q8-4: three grey rows while a list loads for the first time. */
@@ -6713,7 +6756,7 @@ function wtSkel(id) { const el = $(id); if (el && !el.children.length) el.innerH
 function pnSkel(id) { const el = $(id); if (el && !el.children.length) el.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; }
 function switchTab(which) {
   // Only `capture` still has a button in the bar; the rest are menu entries.
-  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback', 'team', 'shifts', 'photos', 'links']) {
+  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback', 'team', 'shifts', 'photos', 'links', 'leads']) {
     $('pane-' + t).hidden = t !== which;
   }
   $('tab-capture').setAttribute('aria-selected', String(which === 'home'));
@@ -6745,6 +6788,7 @@ function switchTab(which) {
   if (which === 'team' || which === 'shifts') tmShowAdmin(which);   // W-402
   if (which === 'photos') tmShowPhotos();
   if (which === 'links') tmShowLinks();
+  if (which === 'leads') tmShowLeads();
   // The quiet line hides itself on the Queue tab and comes back off it.
   refreshQueueBadge();
 }
@@ -6754,7 +6798,7 @@ function switchTab(which) {
    rule lives in one place) and its count is the menu badge's. A count turns purple when > 0. */
 const HOME_GROUPS = [
   ['Waiting on you', [['wait', 'Waiting on you', 'Only what needs your call']]],   // W-315: first
-  ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['photos', 'Photos from events', 'What the team shot, to review'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
+  ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['photos', 'Photos from events', 'What the team shot, to review'], ['leads', 'Leads', 'Businesses the team met'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
   ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
               ['addplace', 'Add from Google Maps link', 'A tipped place, straight from Google Maps'], ['queue', 'Upload queue', 'Places still uploading from this phone']]],
   ['Events and organisers', [['events', 'Event photos', 'Upcoming events without our photo'], ['claims', 'Claims', 'Organisers waiting for an answer'], ['orgs', 'Organisers and partners', 'Every organiser, their plan and live events'], ['feedback', 'Feedback', 'What people sent from the app'],
@@ -6763,11 +6807,11 @@ const HOME_GROUPS = [
   ['Country screens', [['country', 'Welcome to (country)', 'Hero photo, foods to try, essential apps']]],
 ];
 const SIDE_GROUPS = [
-  ['Team', [['team', 'Team'], ['shifts', 'Shifts'], ['photos', 'Photos from events'], ['links', 'Links']]],   // W-402
+  ['Team', [['team', 'Team'], ['shifts', 'Shifts'], ['photos', 'Photos from events'], ['leads', 'Leads'], ['links', 'Links']]],   // W-402
   ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets'], ['feedback', 'Feedback']]],
   ['Tools', [['capture', 'Add a place'], ['addplace', 'Google Maps link'], ['queue', 'Upload queue'], ['door', 'Door']]],
 ];
-const HOME_COUNT = { shifts: 'shifts-count', photos: 'photos-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
+const HOME_COUNT = { shifts: 'shifts-count', photos: 'photos-count', leads: 'leads-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
 /** W-288: the feature row is a toggle (the purple switch shows aria-pressed), no star glyph. */
 function featuredHTML() {
   return '<span>Feature on its Welcome to screen<small>Fills the Top Places block. Added after the place uploads.</small></span><i class="tog" aria-hidden="true"></i>';
@@ -11094,6 +11138,8 @@ async function loadProfile() {
   $('menu-shifts').hidden = !profile.is_admin;
   $('menu-photos').hidden = !profile.is_admin;
   $('menu-links').hidden = !profile.is_admin;
+  $('menu-leads').hidden = !profile.is_admin;
+  if (profile.is_admin) ldLoad(false).catch(() => {});   // W-402: the Leads badge
   if (profile.is_admin) tmLoadTeam().catch(() => {});   // W-402: the Shifts requests badge
   if (profile.is_admin) tmLoadTasks(false).catch(() => {});   // W-402: the Photos from events badge
   // W-202: the pending count on the menu row, fetched once per sign-in.
@@ -12993,6 +13039,15 @@ function tmLinkNums(r) {
   const out = [['opens', r.opens || 0], ['installs', (r.iphone_installs || 0) + (r.android_installs || 0)], ['sign-ups', r.signups || 0]].filter(([, n]) => n > 0);
   return out.length ? out : null;
 }
+/* W-402 part 5: leads (pure). */
+const TM_WANTS = [['list_events', 'List events'], ['partner', 'Partner'], ['content_kit', 'Content kit'], ['not_sure', 'Not sure']];
+const TM_LEAD_TAG = { new: ['pur', 'New'], following: ['warn', 'Following up'], ops: ['', 'With Ops'], not_now: ['', 'Not now'], won: ['ok', 'Won'] };
+/** From Aina, today 3:20 PM / From Mei, 8 Dec. */
+function tmLeadFrom(l, name, now) {
+  const d = tmDay(Date.parse(l.created_at));
+  return 'From ' + name + ', ' + (d === tmDay(now) ? 'today ' + tmClock(Date.parse(l.created_at)) : tmDayShort(d).replace(/^\w+ /, ''));
+}
+function tmWantsLine(w) { const m = Object.fromEntries(TM_WANTS); return (w || []).map((k) => m[k]).filter(Boolean).join(', '); }
 /* TEAM-LOGIC-END */
 
 let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWeekMon = null, tmPersonSel = null, tmCell = null;
@@ -13259,15 +13314,17 @@ async function tkUpload(taskId, file, brief, onPct) {
   const kind = tmKindOf(file.type);
   const path = taskId + '/' + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) + '.' + tmExt(file.name, file.type);
   const dur = kind === 'video' ? await tkDuration(file) : null;
+  await tkPut(path, file, onPct);
+  const { error: e2 } = await db.from('staff_task_files').insert({ task_id: taskId, uploaded_by: session.user.id, kind, storage_path: path, name: file.name.slice(0, 200), bytes: file.size, duration_s: dur, brief });
+  if (e2) throw e2;
+}
+/** Put one file in staff-uploads: small ones in one go, big ones resumably. */
+async function tkPut(path, file, onPct) {
   if (file.size <= TM_CHUNK) {
     const { error } = await db.storage.from('staff-uploads').upload(path, file, { contentType: file.type || 'application/octet-stream', upsert: false });
     if (error) throw error;
     if (onPct) onPct(100);
-  } else {
-    await tkTus(path, file, onPct);
-  }
-  const { error: e2 } = await db.from('staff_task_files').insert({ task_id: taskId, uploaded_by: session.user.id, kind, storage_path: path, name: file.name.slice(0, 200), bytes: file.size, duration_s: dur, brief });
-  if (e2) throw e2;
+  } else await tkTus(path, file, onPct);
 }
 async function tkTus(path, file, onPct) {
   const { data: { session: s } } = await db.auth.getSession();
@@ -13594,6 +13651,83 @@ async function smRenderLink() {
 $('sm-copy').onclick = async () => { try { await navigator.clipboard.writeText('https://' + tmLinkUrl(tmMe.link_ct)); $('sm-copy').textContent = 'Copied'; setTimeout(() => { $('sm-copy').textContent = 'Copy'; }, 1500); } catch (e) { /* no clipboard: the link is on screen */ } };
 $('sm-share').onclick = () => { const url = 'https://' + tmLinkUrl(tmMe.link_ct); if (navigator.share) navigator.share({ title: 'Suna', url }).catch(() => {}); else $('sm-copy').click(); };
 
+/* ── W-402 part 5: leads (frames 3 and 12) ── */
+let ldRows = [], smLeadWants = new Set();
+async function ldLoad(staffMode) {
+  const q = db.from('staff_leads').select('*').order('created_at', { ascending: false }).limit(200);
+  const { data, error } = staffMode ? await q.eq('created_by', tmMe.id) : await q;
+  if (error) throw error;
+  ldRows = data || [];
+  if (!staffMode) { const n = ldRows.filter((l) => l.status === 'new').length; const b = $('leads-count'); if (b) { b.textContent = String(n); b.classList.toggle('zero', !n); } }
+}
+async function renderLeads() {
+  const box = $('ld-list'); box.replaceChildren();
+  if (!ldRows.length) { box.innerHTML = '<p class="sub">No leads yet. They show here when the team sends one.</p>'; return; }
+  const paths = ldRows.filter((l) => l.status === 'new').flatMap((l) => l.photos || []);
+  const { data } = paths.length ? await db.storage.from('staff-uploads').createSignedUrls(paths, 3600) : { data: [] };
+  const urls = {}; for (const r of Array.isArray(data) ? data : []) if (r && r.path) urls[r.path] = r.signedUrl || r.signedURL;
+  const now = Date.now();
+  for (const l of ldRows) {
+    const who = tmStaff.find((s) => s.id === l.created_by), name = who ? who.name : 'the team';
+    const tag = TM_LEAD_TAG[l.status] || ['', l.status];
+    const card = document.createElement('div'); card.className = 'card ld-card' + (l.status === 'new' ? '' : ' small');
+    const ph = (l.photos || [])[0];
+    card.innerHTML = (l.status === 'new' ? '<span class="ld-th">' + (ph && urls[ph] ? '<img alt="" src="' + tmEsc(urls[ph]) + '">' : '') + '</span>' : '')
+      + '<div class="ld-t"><b>' + tmEsc(l.business) + '</b><small>' + tmEsc(tmLeadFrom(l, name, now)) + (l.status !== 'new' && l.decided_at ? '. ' + tmEsc(tag[1]) : '') + '</small>'
+      + (l.status === 'new' ? (l.who || l.contact ? '<p>' + tmEsc([l.who, l.contact].filter(Boolean).join('. ')) + '</p>' : '')
+        + (l.wants && l.wants.length ? '<p>Wants: ' + tmEsc(tmWantsLine(l.wants)) + '</p>' : '') + (l.note ? '<p>Note: ' + tmEsc(l.note) + '</p>' : '') : '')
+      + '<div class="ld-b"></div></div><span class="tag ' + tag[0] + '">' + tmEsc(tag[1]) + '</span>';
+    const im = card.querySelector('img'); if (im) im.onerror = () => im.remove();
+    const bx = card.querySelector('.ld-b');
+    const act = (label, status, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls || 'ghost'; b.textContent = label;
+      b.onclick = async () => { b.disabled = true; const patch = { status, decided_by: session.user.id, decided_at: new Date().toISOString() }; if (status === 'won') patch.won_at = patch.decided_at;
+        const { error } = await db.from('staff_leads').update(patch).eq('id', l.id); if (error) { b.disabled = false; $('ld-note').hidden = false; $('ld-note').textContent = 'Didn’t save. Try again.'; return; }
+        await ldLoad(false).catch(() => {}); renderLeads(); };
+      bx.appendChild(b); };
+    if (l.status === 'new') { act('I’ll follow up', 'following', 'primary'); act('Give to Ops', 'ops'); act('Not now', 'not_now'); }
+    else if (l.status === 'following' || l.status === 'ops') act('Won', 'won');
+    box.appendChild(card);
+  }
+}
+async function tmShowLeads() {
+  pnSkel('ld-list');
+  try { if (!tmStaff.length) await tmLoadTeam(); await ldLoad(false); await renderLeads(); }
+  catch (e) { listFail($('ld-note'), 'the leads', () => tmShowLeads()); }
+}
+/* Staff: Me's leads, and New business lead (frame 12). */
+function smRenderLeads() {
+  const can = !!smAccess.leads;
+  $('sm-leads-h').hidden = !can && !ldRows.length; $('sm-lead-new').hidden = !can;
+  const box = $('sm-leads'); box.replaceChildren();
+  for (const l of ldRows.slice(0, 10)) {
+    const tag = l.status === 'new' ? ['pur', 'Sent to Brian'] : TM_LEAD_TAG[l.status] || ['', l.status];
+    const el = document.createElement('div'); el.className = 'card sm-lead';
+    el.innerHTML = '<b>' + tmEsc(l.business) + '</b><span class="tag ' + tag[0] + '">' + tmEsc(tag[1]) + '</span>';
+    box.appendChild(el);
+  }
+}
+$('sm-lead-new').onclick = () => { smFrom = 'me'; smTab = 'lead'; smRender(); };
+$('sl-back').onclick = () => { smTab = 'me'; smRender(); };
+function smRenderLeadForm() {
+  for (const b of document.querySelectorAll('#sl-wants button')) b.setAttribute('aria-pressed', String(smLeadWants.has(b.dataset.w)));
+}
+for (const b of document.querySelectorAll('#sl-wants button')) b.onclick = () => { smLeadWants.has(b.dataset.w) ? smLeadWants.delete(b.dataset.w) : smLeadWants.add(b.dataset.w); smRenderLeadForm(); };
+$('sl-photos').onchange = (e) => { const n = (e.target.files || []).length; $('sl-photos-line').textContent = n ? plural(Math.min(n, 6), 'photo') + ' to send' + (n > 6 ? ' (the first 6)' : '') : ''; };
+$('sl-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $('sl-send'), note = $('sl-note'); note.hidden = true; btn.disabled = true;
+  const row = { created_by: tmMe.id, business: $('sl-business').value.trim(), who: $('sl-who').value.trim() || null, contact: $('sl-contact').value.trim() || null, wants: [...smLeadWants], note: $('sl-text').value.trim() || null };
+  const { data, error } = await db.from('staff_leads').insert(row).select('id').single();
+  if (error || !data) { btn.disabled = false; note.hidden = false; note.textContent = 'Didn’t send. Try again.'; return; }
+  const files = [...($('sl-photos').files || [])].slice(0, 6), paths = [];
+  for (const f of files) { const path = data.id + '/' + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) + '.' + tmExt(f.name, f.type); try { await tkPut(path, f, (p) => { btn.textContent = 'Sending photos ' + p + '%'; }); paths.push(path); } catch (x) { /* the lead is sent; this photo isn't */ } }
+  if (paths.length) await db.rpc('staff_lead_photos', { p_id: data.id, p_photos: paths }).then(() => {}, () => {});
+  btn.disabled = false; btn.textContent = 'Send to Brian';
+  for (const id of ['sl-business', 'sl-who', 'sl-contact', 'sl-text']) $(id).value = ''; $('sl-photos').value = ''; $('sl-photos-line').textContent = ''; smLeadWants = new Set();
+  await ldLoad(true).catch(() => {}); smTab = 'me'; smRender();
+  if (paths.length < files.length) { $('sm-lead-msg').hidden = false; $('sm-lead-msg').textContent = 'Sent. ' + (files.length - paths.length) + ' photo' + (files.length - paths.length === 1 ? '' : 's') + ' didn’t go; the lead is with Brian.'; }
+};
+
 /* ── Staff mode: the Panel on their phone (frames 6, 7, 8, 11) ── */
 let smShifts = [], smEvents = [], smReqs = [], smWeekMin = 0, smTab = 'today', smTimer = null, smKind = 'time';
 async function smLoad() {
@@ -13608,15 +13742,17 @@ async function smLoad() {
   smWeekMin = ((hr.data || [])[0] || {}).worked_min || 0;
   await tmLoadTasks(true).catch(() => {});   // part 2
   await smLoadEvents().catch(() => {});      // part 3
+  await ldLoad(true).catch(() => {});        // part 5
 }
 function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin); }
 function smRender() {
-  for (const t of ['today', 'ask', 'events', 'tasks', 'task', 'me']) $('sm-' + t).hidden = t !== smTab;
-  const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? smFrom : smTab;
+  for (const t of ['today', 'ask', 'events', 'tasks', 'task', 'me', 'lead']) $('sm-' + t).hidden = t !== smTab;
+  const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? smFrom : smTab === 'lead' ? 'me' : smTab;
   for (const b of document.querySelectorAll('#sm-tabs button')) b.setAttribute('aria-selected', String(b.dataset.sm === tab));
   smChip();
   if (smTab === 'today') smRenderToday();
-  if (smTab === 'me') { smRenderMe(); smRenderLink(); }
+  if (smTab === 'me') { smRenderMe(); smRenderLink(); smRenderLeads(); }
+  if (smTab === 'lead') smRenderLeadForm();
   if (smTab === 'ask') smRenderAsk();
   if (smTab === 'tasks') smRenderTasks();
   if (smTab === 'events') smRenderEvents();

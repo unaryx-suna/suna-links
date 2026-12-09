@@ -42,7 +42,7 @@ t('markup: an admin-only menu row with the Needs you count, the pane, the first 
   assert.doesNotMatch(cut('/* W315-LOGIC-START */', '/* W315-LOGIC-END */'), /panel-ai['"]?\s*[,)]|functions\.invoke|\/functions\/v1\//, 'nothing calls a model yet');
 });
 t('(3) the sidebar for an admin: Waiting on you, then Reports (Places, Events, Organisers and partners, Money and tickets, Feedback) and Tools; Home is Waiting on you on a computer', () => {
-  assert.match(html, /const SIDE_GROUPS = \[\n  \['Team', \[\['team', 'Team'\], \['shifts', 'Shifts'\], \['photos', 'Photos from events'\], \['links', 'Links'\]\]\],   \/\/ W-402\n  \['Reports', \[\['review', 'Places'\], \['events', 'Events'\], \['orgs', 'Organisers and partners'\], \['orders', 'Money and tickets'\], \['feedback', 'Feedback'\]\]\],\n  \['Tools', \[\['capture', 'Add a place'\], \['addplace', 'Google Maps link'\], \['queue', 'Upload queue'\], \['door', 'Door'\]\]\],/);
+  assert.match(html, /const SIDE_GROUPS = \[\n  \['Team', \[\['team', 'Team'\], \['shifts', 'Shifts'\], \['photos', 'Photos from events'\], \['leads', 'Leads'\], \['links', 'Links'\]\]\],   \/\/ W-402\n  \['Reports', \[\['review', 'Places'\], \['events', 'Events'\], \['orgs', 'Organisers and partners'\], \['orders', 'Money and tickets'\], \['feedback', 'Feedback'\]\]\],\n  \['Tools', \[\['capture', 'Add a place'\], \['addplace', 'Google Maps link'\], \['queue', 'Upload queue'\], \['door', 'Door'\]\]\],/);
   assert.match(html, /if \(DK\.matches && which === 'home' && profile && profile\.is_admin\) \{ switchTab\('wait'\); return; \}/);
 });
 t('(3) Organisers and partners: four tiles, All / Listed / Partner / Founding with counts, a search, the table; a row opens the organiser beside it', () => {
