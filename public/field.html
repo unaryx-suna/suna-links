@@ -765,6 +765,75 @@
     .dk-cap .savebar .primary { width: 220px; flex: none; } .dk-cap .savebar .why { text-align: left; margin: 0; }
     #pane-capture .doors { max-width: 460px; }
   }
+
+  /* ════ W-402 Team (claude/design/panel-team-0912/panel-team-v3.png) ════ */
+  .tm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .tm-head .r { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .tm-pill { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line); background: #1A1C1B; font-weight: 700; font-size: 13px; color: #fff; }
+  .tm-head .primary, .tm-head .ghost { min-height: 40px; width: auto; padding: 0 16px; font-size: 14px; border-radius: 12px; }
+  .tm-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 6px; }
+  .tm-person { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--line); color: #fff; text-align: left; font-family: inherit; cursor: pointer; }
+  .tm-av { flex: none; width: 40px; height: 40px; border-radius: 20px; background: #C9BFFF; color: var(--btn-ink); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+  .tm-pt { min-width: 0; flex: 1; } .tm-pt b { display: block; font-size: 16px; font-weight: 800; }
+  .tm-pt small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .tm-dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: var(--ok); margin-right: 6px; vertical-align: 1px; }
+  .tm-wk { flex: none; color: var(--muted); font-size: 13px; font-weight: 600; }
+  .tm-acc { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: #fff; font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1.3; text-align: left; cursor: pointer; }
+  .tm-acc[aria-disabled="true"] { cursor: default; opacity: .7; }
+  .tm-fine { color: var(--muted); font-size: 13px; margin: 12px 0 16px; }
+  #tp-remove { min-height: 44px; padding: 0 16px; font-size: 14px; }
+  .sh-nav { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }
+  .sh-nav button { width: 32px; height: 32px; border-radius: 16px; background: #1A1C1B; border: 1px solid var(--line); color: #fff; font-size: 16px; padding: 0; }
+  .sh-wrap { overflow-x: auto; margin: 6px 0 18px; padding: 14px; }
+  .sh-row { display: grid; grid-template-columns: 64px repeat(7, minmax(64px, 1fr)); gap: 6px; align-items: stretch; min-width: 560px; margin-bottom: 6px; }
+  .sh-row > b { align-self: center; font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+  .sh-head span { color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 0 4px 2px; } .sh-head span.today { color: #fff; }
+  .sh-cell { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: #1F2120; color: #fff; font-weight: 800; font-size: 14px; text-align: left; padding: 6px 8px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
+  .sh-cell.off { color: var(--dim); font-weight: 600; background: none; }
+  .sh-cell.draft { border-style: dashed; border-color: #5C5F5D; }
+  .sh-cell.ask { border: 1.5px dashed #C9BFFF; }
+  .sh-cell small { display: block; color: #C9BFFF; font-size: 12px; font-weight: 700; margin-top: 2px; }
+  .sh-req-box { padding: 6px 16px; }
+  .sh-req-box > b { display: block; font-weight: 800; font-size: 16px; padding: 10px 0 4px; }
+  .sh-req { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .sh-req > div:first-child { flex: 1; min-width: 0; } .sh-req b { display: block; font-size: 14.5px; font-weight: 700; } .sh-req small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .sh-req-b { display: flex; gap: 8px; flex: none; } .sh-req-b button { min-height: 40px; width: auto; padding: 0 16px; font-size: 14px; border-radius: 12px; }
+  .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  input[type=time], input[type=date] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
+  @media (min-width: 900px) {
+    #app > #pane-team, #app > #pane-shifts { max-width: none; }
+    #team-person-sheet { align-items: stretch; justify-content: flex-end; }
+    #team-person-sheet > div { width: 400px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
+    #team-add-sheet, #shift-cell-sheet { align-items: center; justify-content: center; }
+    #team-add-sheet > div, #shift-cell-sheet > div { width: 420px; border-radius: 20px; border: 1px solid var(--line); }
+  }
+  /* Staff mode: the Panel on their phone (frames 6, 7, 8, 11). */
+  #staff-app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
+  .sm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sm-top h1 { margin-top: 16px; } .sm-top .tm-pill { margin-top: 18px; }
+  .sm-date { color: var(--muted); font-size: 14px; margin: 2px 0 16px; }
+  .sm-card { padding: 20px 18px; text-align: center; margin-bottom: 14px; }
+  .sm-k { margin: 0; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+  .sm-big { margin: 6px 0 4px; font-size: 26px; font-weight: 800; line-height: 1.15; }
+  .sm-line { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  .sm-btn { width: 100%; min-height: 52px; margin-top: 16px; }
+  .sm-msg { margin: 12px 0 0; color: var(--warn); font-size: 14.5px; font-weight: 700; }
+  .sm-ask { display: inline-block; margin-top: 12px; background: none; border: 0; text-decoration: underline; font-size: 14px; color: var(--muted); }
+  .sm-stay { padding: 16px; margin-bottom: 14px; background: #2A2350; border: 1px solid #5A44C8; }
+  .sm-stay b { display: block; font-size: 16px; font-weight: 800; } .sm-stay p { margin: 4px 0 0; color: #E4DEFF; font-size: 14px; }
+  .sm-stay .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .sm-stay .row3 button { min-height: 44px; border-radius: 12px; background: #1A1C1B; color: #fff; border: 1px solid #5A44C8; font-size: 14px; }
+  .sm-stay .fine { color: #D4CCF5; font-size: 13px; margin-top: 10px; }
+  .sm-pend { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
+  .sm-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: flex; justify-content: center; gap: 0; background: rgba(17,19,18,.97); border-top: 1px solid var(--line); padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); }
+  .sm-tabs button { flex: 1; max-width: 160px; min-height: 48px; background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .sm-tabs button[aria-selected="true"] { color: #fff; }
+  .sm-back { background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 15px; padding: 14px 0 0; }
+  .sm-hr { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .sm-hr b { font-weight: 800; } .sm-hr span { color: var(--muted); } .sm-hr em { font-style: normal; font-weight: 800; }
+  .sm-a2hs { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 12px 0 4px; font-size: 14px; color: #fff; }
+  .sm-a2hs p { margin: 0; flex: 1; } .sm-a2hs button { background: none; border: 0; color: var(--muted); font-weight: 700; padding: 0 4px; min-height: 32px; }
+  #sa-kind { margin-bottom: 4px; }
 </style>
 </head>
 <body>
@@ -772,7 +841,7 @@
 <!-- ─────────────────────────── sign in ─────────────────────────── -->
 <div id="login" class="wrap">
   <h1>Suna Panel</h1>
-  <p class="sub">Sign in with the account you use for the CMS.</p>
+  <p class="sub">Sign in with your work email.</p>
 
   <div id="login-email-step">
     <label for="email">Email</label>
@@ -1185,6 +1254,21 @@
     <p class="sub" id="cr-results-note" hidden></p>
   </div>
 
+  <!-- ════ W-402 Team and Shifts (frames 1, 2 and 5; admin only, and the tables are RLS is_admin for everyone else) ════ -->
+  <div class="wrap" id="pane-team" hidden>
+    <div class="tm-head"><div><h1>Team</h1><p class="sub">Who’s in, and what everyone is on.</p></div>
+      <div class="r"><span class="tm-pill" id="tm-total" hidden></span><button class="primary" type="button" id="tm-add">Add a person</button></div></div>
+    <div class="tm-people" id="tm-people"></div>
+    <p class="sub" id="tm-note" hidden></p>
+  </div>
+  <div class="wrap" id="pane-shifts" hidden>
+    <div class="tm-head"><div><h1>Shifts</h1><p class="sub"><span id="sh-sub"></span><span class="sh-nav"><button type="button" id="sh-prev" aria-label="Week before">‹</button><button type="button" id="sh-next" aria-label="Week after">›</button></span></p></div>
+      <div class="r"><button class="ghost" type="button" id="sh-copy">Copy last week</button><button class="primary" type="button" id="sh-publish">Publish week</button></div></div>
+    <div class="card sh-wrap" id="sh-grid"></div>
+    <div class="card sh-req-box" id="sh-req-box" hidden><b>Requests</b><div id="sh-reqs"></div></div>
+    <p class="sub" id="sh-note" hidden></p>
+  </div>
+
   <!-- ════ Claims (W-202, Ops OPS-138) ═══════════════════════════════════
        "Claim this page" on unaryx.com, for an admin on the go. Everything
        goes through the event-claim function's admin actions, which check
@@ -1534,6 +1618,8 @@
 <div class="sheet" id="menu-sheet" hidden>
   <div>
     <h1 style="margin-top:0">Suna Panel</h1>
+    <button class="opt" id="menu-team" hidden>Team<small>Who’s in, hours, and what each person can see</small></button>
+    <button class="opt" id="menu-shifts" hidden>Shifts <span class="badge zero" id="shifts-count">0</span><small>The week’s shifts and requests</small></button>
     <button class="opt" id="menu-finish">Finish these<small>Places missing a photo, hours or a description</small></button>
     <button class="opt" id="menu-credits" hidden>Needs a credit <span class="badge" id="credits-count" hidden></span><small>Covers, photos and videos with no credit</small></button>
     <button class="opt" id="menu-queue">Queue<small id="menu-queue-sub">Nothing waiting</small></button>
@@ -1609,6 +1695,87 @@
   </div>
 </div>
 
+<!-- ════ W-402 sheets: a person's access (frame 5), Add a person, one shift ════ -->
+<div class="sheet" id="team-person-sheet" hidden>
+  <div role="dialog" aria-labelledby="tp-name">
+    <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
+    <p class="home-h" id="tp-can" style="margin-top:8px"></p>
+    <div id="tp-access"></div>
+    <p class="tm-fine">Tasks, shifts and hours are always on.</p>
+    <button class="danger" type="button" id="tp-remove">Remove access</button>
+    <p class="sub" id="tp-note" hidden></p>
+  </div>
+</div>
+<div class="sheet" id="team-add-sheet" hidden>
+  <form id="ta-form" role="dialog" aria-labelledby="ta-h">
+    <h1 id="ta-h" style="margin-top:0">Add a person</h1>
+    <p class="sub">They sign in with a code sent to this email. Everything starts switched off except tasks, shifts and hours.</p>
+    <label for="ta-name">Name</label><input id="ta-name" type="text" autocomplete="off" maxlength="60" required>
+    <label for="ta-email">Email</label><input id="ta-email" type="email" inputmode="email" autocapitalize="off" autocomplete="off" required>
+    <p class="err" id="ta-note" hidden></p>
+    <button class="primary" type="submit" id="ta-send" style="margin-top:16px;width:100%">Add</button>
+    <button class="linkish" type="button" id="ta-close" style="margin-top:10px">Cancel</button>
+  </form>
+</div>
+<div class="sheet" id="shift-cell-sheet" hidden>
+  <form id="sc-form" role="dialog" aria-labelledby="sc-title">
+    <h1 id="sc-title" style="margin-top:0"></h1>
+    <div class="sc-times"><div><label for="sc-from">From</label><input id="sc-from" type="time" step="900" required></div><div><label for="sc-to">To</label><input id="sc-to" type="time" step="900" required></div></div>
+    <p class="err" id="sc-note" hidden></p>
+    <button class="primary" type="submit" style="margin-top:16px;width:100%">Save</button>
+    <button class="danger" type="button" id="sc-off" style="margin-top:10px;width:100%;min-height:48px">Make it a day off</button>
+    <button class="linkish" type="button" id="sc-close" style="margin-top:10px">Cancel</button>
+  </form>
+</div>
+
+<!-- ════ W-402 staff mode: the Panel on a staff member's own phone. Only this draws for them; the database refuses the rest. ════ -->
+<div id="staff-app" hidden>
+  <div class="card sm-a2hs" id="sm-a2hs" hidden><p>Add this to your Home Screen: tap Share, then Add to Home Screen.</p><button type="button" id="sm-a2hs-x" aria-label="Dismiss">✕</button></div>
+  <section id="sm-today">
+    <div class="sm-top"><h1 id="sm-hi"></h1><span class="tm-pill" id="sm-hours" hidden></span></div>
+    <p class="sm-date" id="sm-date"></p>
+    <div class="card sm-card" id="sm-shift"></div>
+    <div class="card sm-stay" id="sm-stay" hidden>
+      <b id="sm-stay-h"></b><p id="sm-stay-sub"></p>
+      <div class="row3" id="sm-stay-btns"><button type="button" data-min="30">30 min</button><button type="button" data-min="60">1 hour</button><button type="button" data-min="120">2 hours</button></div>
+      <p id="sm-stay-asked" role="status" hidden></p>
+      <p class="fine" id="sm-stay-fine"></p>
+    </div>
+    <p class="sm-pend" id="sm-pending" hidden></p>
+  </section>
+  <section id="sm-ask" hidden>
+    <button class="sm-back" type="button" id="sa-back">‹ Today</button>
+    <h1>Ask for a different time</h1>
+    <p class="sub">Brian approves it.</p>
+    <form id="sa-form">
+      <label for="sa-day">Day</label><select id="sa-day"></select>
+      <label>Instead</label>
+      <div class="seg" id="sa-kind"><button type="button" data-k="time">Different time</button><button type="button" data-k="day">Different day</button><button type="button" data-k="off">Day off</button></div>
+      <div id="sa-newday-wrap" hidden><label for="sa-newday">New day</label><input id="sa-newday" type="date"></div>
+      <div class="sc-times" id="sa-times"><div><label for="sa-from">From</label><input id="sa-from" type="time" step="900" value="12:00"></div><div><label for="sa-to">To</label><input id="sa-to" type="time" step="900" value="18:00"></div></div>
+      <label for="sa-why">Why (optional)</label><input id="sa-why" type="text" maxlength="200" autocomplete="off">
+      <p class="err" id="sa-note" hidden></p>
+      <button class="primary" type="submit" id="sa-send" style="margin-top:18px;width:100%">Send request</button>
+    </form>
+  </section>
+  <section id="sm-me" hidden>
+    <div class="sm-top"><h1>Me</h1></div>
+    <p class="sm-date" id="sm-me-name"></p>
+    <p class="home-h">Hours</p>
+    <div id="sm-me-hours"></div>
+    <button class="ghost" type="button" id="sm-signout" style="width:100%;min-height:48px;margin-top:28px">Sign out</button>
+  </section>
+  <nav class="sm-tabs" id="sm-tabs" aria-label="Staff"><button type="button" data-sm="today" aria-selected="true">Today</button><button type="button" data-sm="me" aria-selected="false">Me</button></nav>
+</div>
+<div class="sheet" id="sm-notice" hidden>
+  <div role="dialog" aria-labelledby="sm-notice-h">
+    <h1 id="sm-notice-h" style="margin-top:0">Before you clock in</h1>
+    <p>Clocking in checks that you’re at the office. Your phone’s location is read once, when you tap Clock in or Clock out.</p>
+    <p>Suna keeps only whether you were at the office and how far away you were, never where you were. Nothing is tracked in between.</p>
+    <button class="primary" type="button" id="sm-notice-ok" style="width:100%;margin-top:8px">OK</button>
+  </div>
+</div>
+
 <!-- Fixture mode (Dex 7 Dec 10:4x (5)): ?fixture=1 on a preview host only (*.vercel.app, localhost), never
      app.unaryx.com. field-fixture.js answers every request in the page from fixture data, as a fake admin. -->
 <script>
@@ -1653,7 +1820,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v90';
+const BUILD = 'field-v91';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -6361,6 +6528,8 @@ function openMenu() {
   $('menu-credits').hidden = !(profile && profile.is_admin);
   $('menu-feedback').hidden = !(profile && profile.is_admin);
   $('menu-door').hidden = !(profile && profile.is_admin);
+  $('menu-team').hidden = !(profile && profile.is_admin);
+  $('menu-shifts').hidden = !(profile && profile.is_admin);
   idbAll('queue').then((items) => {
     const failed = items.filter((i) => i.state === 'failed').length;
     $('menu-queue-sub').textContent = !items.length ? 'Nothing waiting'
@@ -6391,6 +6560,8 @@ $('menu-wait').onclick = () => { closeMenu(); switchTab('wait'); };
 $('menu-orgs').onclick = () => { closeMenu(); switchTab('orgs'); };
 $('menu-feedback').onclick = () => { closeMenu(); switchTab('feedback'); };
 $('menu-door').onclick = () => { closeMenu(); switchTab('door'); };
+$('menu-team').onclick = () => { closeMenu(); switchTab('team'); };
+$('menu-shifts').onclick = () => { closeMenu(); switchTab('shifts'); };
 $('menu-signout').onclick = () => { closeMenu(); signOut(); };
 
 /** W-314 OD-web-Q8-4: three grey rows while a list loads for the first time. */
@@ -6398,7 +6569,7 @@ function wtSkel(id) { const el = $(id); if (el && !el.children.length) el.innerH
 function pnSkel(id) { const el = $(id); if (el && !el.children.length) el.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; }
 function switchTab(which) {
   // Only `capture` still has a button in the bar; the rest are menu entries.
-  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback']) {
+  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback', 'team', 'shifts']) {
     $('pane-' + t).hidden = t !== which;
   }
   $('tab-capture').setAttribute('aria-selected', String(which === 'home'));
@@ -6427,6 +6598,7 @@ function switchTab(which) {
   if (which === 'orgs') { if (ogRows.length) renderOrgs(); else pnSkel('og-table'); loadOrgs(); }
   if (which === 'feedback') { if (fbkRows.length) renderFeedback(); else pnSkel('fbk-table'); loadFeedback(); }
   if (which === 'door') loadTickets('door'); else drStop();
+  if (which === 'team' || which === 'shifts') tmShowAdmin(which);   // W-402
   // The quiet line hides itself on the Queue tab and comes back off it.
   refreshQueueBadge();
 }
@@ -6436,6 +6608,7 @@ function switchTab(which) {
    rule lives in one place) and its count is the menu badge's. A count turns purple when > 0. */
 const HOME_GROUPS = [
   ['Waiting on you', [['wait', 'Waiting on you', 'Only what needs your call']]],   // W-315: first
+  ['Team', [['team', 'Team', 'Who’s in, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests']]],   // W-402
   ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
               ['addplace', 'Add from Google Maps link', 'A tipped place, straight from Google Maps'], ['queue', 'Upload queue', 'Places still uploading from this phone']]],
   ['Events and organisers', [['events', 'Event photos', 'Upcoming events without our photo'], ['claims', 'Claims', 'Organisers waiting for an answer'], ['orgs', 'Organisers and partners', 'Every organiser, their plan and live events'], ['feedback', 'Feedback', 'What people sent from the app'],
@@ -6444,10 +6617,11 @@ const HOME_GROUPS = [
   ['Country screens', [['country', 'Welcome to (country)', 'Hero photo, foods to try, essential apps']]],
 ];
 const SIDE_GROUPS = [
+  ['Team', [['team', 'Team'], ['shifts', 'Shifts']]],   // W-402
   ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets'], ['feedback', 'Feedback']]],
   ['Tools', [['capture', 'Add a place'], ['addplace', 'Google Maps link'], ['queue', 'Upload queue'], ['door', 'Door']]],
 ];
-const HOME_COUNT = { credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
+const HOME_COUNT = { shifts: 'shifts-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
 /** W-288: the feature row is a toggle (the purple switch shows aria-pressed), no star glyph. */
 function featuredHTML() {
   return '<span>Feature on its Welcome to screen<small>Fills the Top Places block. Added after the place uploads.</small></span><i class="tog" aria-hidden="true"></i>';
@@ -10770,6 +10944,9 @@ async function loadProfile() {
   $('menu-orgs').hidden = !profile.is_admin;
   $('menu-feedback').hidden = !profile.is_admin;
   $('menu-door').hidden = !profile.is_admin;
+  $('menu-team').hidden = !profile.is_admin;
+  $('menu-shifts').hidden = !profile.is_admin;
+  if (profile.is_admin) tmLoadTeam().catch(() => {});   // W-402: the Shifts requests badge
   // W-202: the pending count on the menu row, fetched once per sign-in.
   if (profile.is_admin) loadClaims(false).catch(() => {});
   if (profile.is_admin) countCredits().catch(() => {});   // W-355: the Needs a credit badge
@@ -10892,6 +11069,12 @@ async function boot() {
 
 async function showApp(s) {
   session = s;
+  // W-402: a staff member (not an admin) gets only the staff app: nothing of the Panel loads, GPS isn't watched.
+  const { data: me } = await db.from('staff').select('id,name,active,seen_notice_at,link_ct').eq('id', s.user.id).maybeSingle().then((r) => r, () => ({ data: null }));
+  if (me && me.active) {
+    const { data: pr } = await db.from('profiles').select('is_admin').eq('id', s.user.id).maybeSingle().then((r) => r, () => ({ data: null }));
+    if (!(pr && pr.is_admin)) { await showStaffApp(me); return; }
+  }
   $('login').hidden = true;
   $('app').hidden = false;
   await Promise.all([loadProfile(), loadCategories(), loadCities()]);
@@ -12472,6 +12655,453 @@ async function renderSide() {
   // The phone's menu (sign out, the build, the rest) has no burger here: one row at the bottom opens it.
   const foot = dkEl('div', 'dk-foot'); const more = dkEl('button', 'dk-nav', 'Account and build'); more.type = 'button';
   more.onclick = () => openMenu(); foot.appendChild(more); side.appendChild(foot);
+}
+
+/* ════ W-402 TEAM, part 1 (Dex 10 Dec 00:0x; Brian approved Ops - Design's v3 9 Dec 23:46, claude/design/panel-team-0912/) ═══
+   Admin: Team (frame 1's people row: today's shift, who's in, hours this week; tap a person for frame 5's switches) and
+   Shifts (frame 2: the week grid, Copy last week, tap a day, Publish week, Requests with No / Approve).
+   Staff: their own app on the phone (frames 6, 7, 8, 11): Today (their shift, Clock in at the office, ask to stay, ask for a
+   different time) and Me (hours). Staff see only this; the database refuses them the rest (RLS on every table, W-402
+   migration). The phone's location is read once on the Clock in / Clock out tap and sent to staff_clock(), which keeps only
+   'at the office' yes/no and the distance in metres; the Panel never watches it. */
+/* TEAM-LOGIC-START */
+const TM_TZ_MS = 8 * 3600000;   // Asia/Kuala_Lumpur, no daylight saving
+const TM_WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const TM_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function tmEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function tmKL(ms) { const d = new Date(Number(ms) + TM_TZ_MS); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), wd: d.getUTCDay(), h: d.getUTCHours(), min: d.getUTCMinutes() }; }
+function tmDay(ms) { const k = tmKL(ms); return k.y + '-' + String(k.m + 1).padStart(2, '0') + '-' + String(k.d).padStart(2, '0'); }
+function tmDayMs(day) { return Date.parse(day + 'T00:00:00+08:00'); }
+function tmAddDays(day, n) { return tmDay(tmDayMs(day) + n * 86400000 + 3600000); }
+function tmMonday(day) { const wd = tmKL(tmDayMs(day)).wd; return tmAddDays(day, -((wd + 6) % 7)); }
+function tmIso(day, hhmm) { return day + 'T' + hhmm + ':00+08:00'; }
+function tmHHMM(ms) { const k = tmKL(ms); return String(k.h).padStart(2, '0') + ':' + String(k.min).padStart(2, '0'); }
+/** 9:58 AM, 10 AM, 12 PM. */
+function tmClock(ms) { const k = tmKL(ms); const h = k.h % 12 || 12; return h + (k.min ? ':' + String(k.min).padStart(2, '0') : '') + (k.h < 12 ? ' AM' : ' PM'); }
+/** The grid's short form: 10-4, 9:30-4, 2-8. */
+function tmShort(s, e) { const f = (ms) => { const k = tmKL(ms); return (k.h % 12 || 12) + (k.min ? ':' + String(k.min).padStart(2, '0') : ''); }; return f(Date.parse(s)) + '-' + f(Date.parse(e)); }
+/** 9:58, 4:00 (frame 11's in-and-out times). */
+function tmHm(ms) { const k = tmKL(ms); return (k.h % 12 || 12) + ':' + String(k.min).padStart(2, '0'); }
+function tmRange(s, e) { return tmClock(Date.parse(s)) + ' to ' + tmClock(Date.parse(e)); }
+/** 6 h 12 min, 45 min, 6 h. */
+function tmDur(min) { min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; }
+function tmDayLong(day) { const k = tmKL(tmDayMs(day)); return TM_WD[k.wd] + ' ' + k.d + ' ' + TM_MON[k.m]; }
+function tmDayShort(day) { const k = tmKL(tmDayMs(day)); return TM_WD[k.wd].slice(0, 3) + ' ' + k.d + ' ' + TM_MON[k.m].slice(0, 3); }
+function tmColHead(day) { const k = tmKL(tmDayMs(day)); return TM_WD[k.wd].slice(0, 3) + ' ' + k.d; }
+function tmWeekLabel(monday) { const k = tmKL(tmDayMs(monday)); return 'Week of ' + k.d + ' ' + TM_MON[k.m]; }
+function tmWeek(monday) { return [0, 1, 2, 3, 4, 5, 6].map((i) => tmAddDays(monday, i)); }
+/** A shift from a day and two HH:MM times; an end at or before the start runs past midnight. */
+function tmShiftTimes(day, from, to) {
+  const s = tmIso(day, from); let e = tmIso(day, to);
+  if (Date.parse(e) <= Date.parse(s)) e = tmIso(tmAddDays(day, 1), to);
+  return { starts_at: s, ends_at: e };
+}
+/** The last clock event decides: in or out. */
+function tmLast(events, staffId) { return (events || []).filter((e) => !staffId || e.staff_id === staffId).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] || null; }
+/** Today for one person (frames 6 and 7): none | before | in | ending | done. */
+function tmToday(shift, last, now) {
+  if (!shift) return 'none';
+  const s = Date.parse(shift.starts_at), e = Date.parse(shift.ends_at);
+  const isIn = last && last.kind === 'in' && last.shift_id === shift.id;
+  if (isIn) return now >= e - 15 * 60000 ? 'ending' : 'in';
+  if (last && last.kind === 'out' && last.shift_id === shift.id) return 'done';
+  if (now > e) return 'done';
+  return 'before';
+}
+/** Can the Clock in button work now? From 30 minutes before the start to the end (the server checks it too). */
+function tmCanClockIn(shift, now) { return !!shift && now >= Date.parse(shift.starts_at) - 30 * 60000 && now <= Date.parse(shift.ends_at); }
+/** Frame 1's line under a name. */
+function tmStatusLine(shift, last, now) {
+  if (!shift) return { dot: false, text: 'Off today' };
+  const st = tmToday(shift, last, now);
+  if (st === 'in' || st === 'ending') return { dot: true, text: 'In since ' + tmClock(Date.parse(last.at)) + ', shift ' + tmRange(shift.starts_at, shift.ends_at) };
+  if (st === 'done' && last && last.shift_id === shift.id) return { dot: false, text: 'Clocked out ' + tmClock(Date.parse(last.at)) + ', shift ' + tmRange(shift.starts_at, shift.ends_at) };
+  return { dot: false, text: 'Shift ' + tmRange(shift.starts_at, shift.ends_at) };
+}
+const TM_STAY = { 30: '30 min', 60: '1 hour', 120: '2 hours' };
+/** Frame 2's request line (the reason goes underneath, in quotes). */
+function tmReqLine(r, name, shift, today) {
+  const when = r.for_day === today ? 'today' : tmDayShort(r.for_day);
+  if (r.kind === 'stay') return name + ', ' + when + ': stay ' + TM_STAY[r.stay_minutes] + (shift ? ' past ' + tmClock(Date.parse(shift.ends_at)) : '');
+  if (r.kind === 'off') return name + ', ' + when + ': day off' + (shift ? ' instead of ' + tmRange(shift.starts_at, shift.ends_at) : '');
+  if (r.kind === 'day') return name + ', ' + when + ': ' + tmDayShort(r.new_day) + ', ' + tmRange(r.new_starts_at, r.new_ends_at) + ' instead';
+  return name + ', ' + when + ': ' + tmRange(r.new_starts_at, r.new_ends_at) + (shift ? ' instead of ' + tmRange(shift.starts_at, shift.ends_at) : '');
+}
+/** Frame 11's hours rows: one per clocked shift, newest first. */
+function tmHoursRows(shifts, events) {
+  const rows = [];
+  for (const sh of shifts || []) {
+    const ev = (events || []).filter((e) => e.shift_id === sh.id).sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    const ins = ev.filter((e) => e.kind === 'in');
+    if (!ins.length) continue;
+    let min = 0, first = null, lastOut = null;
+    for (const i of ins) {
+      const o = ev.find((e) => e.kind === 'out' && Date.parse(e.at) > Date.parse(i.at));
+      if (!first) first = i.at;
+      if (!o) continue;
+      lastOut = o.at;
+      const a = Math.max(Date.parse(i.at), Date.parse(sh.starts_at)), b = Math.min(Date.parse(o.at), Date.parse(sh.ends_at));
+      min += Math.max(0, (b - a) / 60000);
+    }
+    rows.push({ day: sh.day, text: 'Shift ' + tmShort(sh.starts_at, sh.ends_at) + ', in ' + tmHm(Date.parse(first)) + (lastOut ? '-' + tmHm(Date.parse(lastOut)) : ''), min, open: !lastOut });
+  }
+  return rows.sort((a, b) => (a.day < b.day ? 1 : -1));
+}
+/** Copy last week: last week's shifts moved 7 days on, for anyone who has no shift on that day yet. */
+function tmCopyWeek(lastWeek, thisWeek) {
+  const have = new Set((thisWeek || []).map((s) => s.staff_id + '|' + s.day));
+  return (lastWeek || []).map((s) => ({ staff_id: s.staff_id, day: tmAddDays(s.day, 7), starts_at: new Date(Date.parse(s.starts_at) + 7 * 86400000).toISOString(), ends_at: new Date(Date.parse(s.ends_at) + 7 * 86400000).toISOString(), published: false }))
+    .filter((s) => !have.has(s.staff_id + '|' + s.day));
+}
+const TM_ACCESS = [['events', 'Events happening'], ['leads', 'Leads they send'], ['finish', 'Finish these (places)'], ['event_photos', 'Event photos'], ['claims', 'Claims and organisers'], ['orders', 'Orders and payments']];
+const TM_REASON = {
+  not_at_office: 'You’re not at the office.', no_shift: 'No shift to clock in to right now.', already_in: 'You’re already clocked in.',
+  not_in: 'You’re not clocked in.', no_location: 'Couldn’t read your location. Try again.',
+};
+/* TEAM-LOGIC-END */
+
+let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWeekMon = null, tmPersonSel = null, tmCell = null;
+let tmMe = null;   // the signed-in person's staff row, in staff mode
+
+async function tmLoadTeam() {
+  const now = Date.now(), today = tmDay(now), mon = tmMonday(today);
+  const [st, sh, ev, rq, hr] = await Promise.all([
+    db.from('staff').select('id,name,email,active,link_ct,created_at').eq('active', true).order('created_at'),
+    db.from('shifts').select('*').gte('day', tmAddDays(mon, -7)).lte('day', tmAddDays(mon, 27)),
+    db.from('clock_events').select('staff_id,shift_id,kind,at').gte('at', new Date(now - 2 * 86400000).toISOString()),
+    db.from('shift_requests').select('*').eq('status', 'pending').order('created_at'),
+    db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
+  ]);
+  if (st.error) throw st.error;
+  tmStaff = st.data || []; tmShifts = sh.data || []; tmEvents = ev.data || []; tmReqs = rq.data || [];
+  tmHours = {}; for (const h of hr.data || []) tmHours[h.staff_id] = h.worked_min || 0;
+  const n = tmReqs.length; const b = $('shifts-count'); if (b) { b.textContent = String(n); b.classList.toggle('zero', !n); }
+  if (DK.matches) renderSide();
+}
+function tmPersonShift(id, day) { return tmShifts.find((s) => s.staff_id === id && s.day === day) || null; }
+
+function renderTeam() {
+  const now = Date.now(), today = tmDay(now);
+  const total = Object.values(tmHours).reduce((a, b) => a + b, 0);
+  const tot = $('tm-total'); tot.hidden = !total; tot.textContent = 'Team this week ' + tmDur(total);
+  const box = $('tm-people'); box.replaceChildren();
+  if (!tmStaff.length) { box.innerHTML = '<p class="sub">No one yet. Add a person to give them a sign-in.</p>'; return; }
+  for (const p of tmStaff) {
+    const sh = tmPersonShift(p.id, today), last = tmLast(tmEvents, p.id), line = tmStatusLine(sh, last, now);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'card tm-person';
+    b.innerHTML = '<span class="tm-av">' + tmEsc((p.name || '?').slice(0, 1).toUpperCase()) + '</span><span class="tm-pt"><b>' + tmEsc(p.name) + '</b><small>'
+      + (line.dot ? '<i class="tm-dot" aria-hidden="true"></i>' : '') + tmEsc(line.text) + '</small></span>'
+      + (tmHours[p.id] ? '<span class="tm-wk">' + tmEsc(tmDur(tmHours[p.id])) + ' this week</span>' : '');
+    b.onclick = () => tmOpenPerson(p.id);
+    box.appendChild(b);
+  }
+}
+
+async function tmOpenPerson(id) {
+  const p = tmStaff.find((x) => x.id === id); if (!p) return;
+  tmPersonSel = id;
+  $('tp-name').textContent = p.name;
+  const since = tmKL(Date.parse(p.created_at));
+  $('tp-sub').textContent = 'Staff since ' + since.d + ' ' + TM_MON[since.m].slice(0, 3) + (p.link_ct ? ', link ' + p.link_ct : '');
+  $('tp-can').textContent = 'What ' + p.name.split(' ')[0] + ' can see';
+  const list = $('tp-access'); list.innerHTML = '<p class="sub">Loading…</p>';
+  $('tp-note').hidden = true;
+  $('team-person-sheet').hidden = false;
+  const { data, error } = await db.from('staff_access').select('*').eq('staff_id', id).maybeSingle();
+  if (error) { listFail($('tp-note'), 'their access', () => tmOpenPerson(id)); list.replaceChildren(); return; }
+  const a = data || {};
+  list.replaceChildren();
+  const fixed = document.createElement('div'); fixed.className = 'tm-acc'; fixed.innerHTML = '<span>Tasks, shifts and hours</span><i class="tog" aria-hidden="true"></i>';
+  fixed.setAttribute('aria-pressed', 'true'); fixed.setAttribute('aria-disabled', 'true'); list.appendChild(fixed);
+  for (const [k, label] of TM_ACCESS) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tm-acc'; b.setAttribute('role', 'switch');
+    b.setAttribute('aria-pressed', String(!!a[k])); b.setAttribute('aria-checked', String(!!a[k]));
+    b.innerHTML = '<span>' + tmEsc(label) + '</span><i class="tog" aria-hidden="true"></i>';
+    b.onclick = async () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-checked', String(on));
+      const { error: e2 } = await db.from('staff_access').upsert({ staff_id: id, [k]: on, updated_at: new Date().toISOString() }, { onConflict: 'staff_id' });
+      if (e2) { b.setAttribute('aria-pressed', String(!on)); b.setAttribute('aria-checked', String(!on)); $('tp-note').hidden = false; $('tp-note').textContent = 'Didn’t save. Try again.'; }
+    };
+    list.appendChild(b);
+  }
+}
+$('tp-close').onclick = () => { $('team-person-sheet').hidden = true; };
+$('tp-remove').onclick = async () => {
+  const p = tmStaff.find((x) => x.id === tmPersonSel); if (!p) return;
+  const btn = $('tp-remove');
+  if (btn.dataset.sure !== '1') { btn.dataset.sure = '1'; btn.textContent = 'Remove ' + p.name.split(' ')[0] + '’s access?'; return; }
+  btn.dataset.sure = ''; btn.textContent = 'Remove access';
+  const { error } = await db.from('staff').update({ active: false, removed_at: new Date().toISOString() }).eq('id', p.id);
+  if (error) { $('tp-note').hidden = false; $('tp-note').textContent = 'Didn’t save. Try again.'; return; }
+  $('team-person-sheet').hidden = true;
+  await tmLoadTeam().catch(() => {}); renderTeam();
+};
+
+$('tm-add').onclick = () => { $('ta-name').value = ''; $('ta-email').value = ''; $('ta-note').hidden = true; $('team-add-sheet').hidden = false; $('ta-name').focus(); };
+$('ta-close').onclick = () => { $('team-add-sheet').hidden = true; };
+$('ta-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = $('ta-send'), note = $('ta-note');
+  btn.disabled = true; note.hidden = true;
+  try {
+    const res = await fetch(SUPABASE_URL + '/functions/v1/staff-add?forceFunctionRegion=ap-southeast-2', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token, apikey: SUPABASE_ANON_KEY },
+      body: JSON.stringify({ name: $('ta-name').value, email: $('ta-email').value }) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok || !out.ok) { note.hidden = false; note.textContent = out.error || 'Couldn’t add them. Try again.'; return; }
+    $('team-add-sheet').hidden = true;
+    await tmLoadTeam(); renderTeam(); tmOpenPerson(out.id);
+  } catch (err) { note.hidden = false; note.textContent = 'Couldn’t add them. Check your connection.'; }
+  finally { btn.disabled = false; }
+};
+
+function renderShifts() {
+  const now = Date.now(), today = tmDay(now);
+  if (!tmWeekMon) tmWeekMon = tmMonday(tmAddDays(today, 4));   // from Friday on, next week is the one to plan
+  const days = tmWeek(tmWeekMon);
+  const inWeek = tmShifts.filter((s) => s.day >= days[0] && s.day <= days[6]);
+  const drafts = inWeek.filter((s) => !s.published).length;
+  $('sh-sub').textContent = tmWeekLabel(tmWeekMon) + '. ' + (drafts ? 'Not published yet: staff can’t see ' + (drafts === inWeek.length ? 'it' : plural(drafts, 'change')) + '.' : 'Tap a day to change it.');
+  $('sh-publish').disabled = !drafts;
+  const g = $('sh-grid'); g.replaceChildren();
+  const head = document.createElement('div'); head.className = 'sh-row sh-head';
+  head.innerHTML = '<span></span>' + days.map((d) => '<span' + (d === today ? ' class="today"' : '') + '>' + tmEsc(tmColHead(d)) + '</span>').join('');
+  g.appendChild(head);
+  if (!tmStaff.length) { const p = document.createElement('p'); p.className = 'sub'; p.textContent = 'Add people on Team first.'; g.appendChild(p); }
+  for (const p of tmStaff) {
+    const row = document.createElement('div'); row.className = 'sh-row';
+    const nm = document.createElement('b'); nm.textContent = p.name.split(' ')[0]; row.appendChild(nm);
+    for (const d of days) {
+      const s = tmPersonShift(p.id, d);
+      const ask = tmReqs.find((r) => r.staff_id === p.id && r.for_day === d && r.kind !== 'stay');
+      const c = document.createElement('button'); c.type = 'button';
+      c.className = 'sh-cell' + (s ? '' : ' off') + (s && !s.published ? ' draft' : '') + (ask ? ' ask' : '');
+      c.innerHTML = (s ? tmEsc(tmShort(s.starts_at, s.ends_at)) : 'Off') + (ask ? '<small>Asks ' + tmEsc(ask.kind === 'off' ? 'off' : ask.kind === 'day' ? tmColHead(ask.new_day) : tmShort(ask.new_starts_at, ask.new_ends_at)) + '</small>' : '');
+      c.setAttribute('aria-label', p.name + ', ' + tmDayLong(d) + ': ' + (s ? tmRange(s.starts_at, s.ends_at) + (s.published ? '' : ', not published') : 'off'));
+      c.onclick = () => tmOpenCell(p, d, s);
+      row.appendChild(c);
+    }
+    g.appendChild(row);
+  }
+  const rq = $('sh-reqs'); rq.replaceChildren();
+  $('sh-req-box').hidden = !tmReqs.length;
+  for (const r of tmReqs) {
+    const p = tmStaff.find((x) => x.id === r.staff_id); if (!p) continue;
+    const el = document.createElement('div'); el.className = 'sh-req';
+    el.innerHTML = '<div><b>' + tmEsc(tmReqLine(r, p.name.split(' ')[0], tmPersonShift(r.staff_id, r.for_day), today)) + '</b>' + (r.reason ? '<small>“' + tmEsc(r.reason) + '”</small>' : '') + '</div>';
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'ghost'; no.textContent = 'No';
+    const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'primary'; yes.textContent = 'Approve';
+    const go = async (ok) => {
+      no.disabled = yes.disabled = true;
+      const { data, error } = await db.rpc('staff_decide_request', { p_id: r.id, p_approve: ok });
+      if (error || !data || !data.ok) { no.disabled = yes.disabled = false; $('sh-note').hidden = false; $('sh-note').textContent = 'Didn’t save. Try again.'; return; }
+      await tmLoadTeam().catch(() => {}); renderShifts();
+    };
+    no.onclick = () => go(false); yes.onclick = () => go(true);
+    const btns = document.createElement('div'); btns.className = 'sh-req-b'; btns.append(no, yes); el.appendChild(btns);
+    rq.appendChild(el);
+  }
+}
+$('sh-prev').onclick = () => { tmWeekMon = tmAddDays(tmWeekMon, -7); renderShifts(); };
+$('sh-next').onclick = () => { tmWeekMon = tmAddDays(tmWeekMon, 7); renderShifts(); };
+$('sh-copy').onclick = async () => {
+  const days = tmWeek(tmWeekMon), prev = tmWeek(tmAddDays(tmWeekMon, -7));
+  const rows = tmCopyWeek(tmShifts.filter((s) => s.day >= prev[0] && s.day <= prev[6]), tmShifts.filter((s) => s.day >= days[0] && s.day <= days[6]));
+  if (!rows.length) { $('sh-note').hidden = false; $('sh-note').textContent = 'Nothing to copy: last week is empty or this week is already set.'; return; }
+  const { error } = await db.from('shifts').insert(rows);
+  $('sh-note').hidden = !error; if (error) $('sh-note').textContent = 'Didn’t copy. Try again.';
+  await tmLoadTeam().catch(() => {}); renderShifts();
+};
+$('sh-publish').onclick = async () => {
+  const days = tmWeek(tmWeekMon);
+  const { error } = await db.from('shifts').update({ published: true, updated_at: new Date().toISOString() }).gte('day', days[0]).lte('day', days[6]).eq('published', false);
+  $('sh-note').hidden = !error; if (error) $('sh-note').textContent = 'Didn’t publish. Try again.';
+  await tmLoadTeam().catch(() => {}); renderShifts();
+};
+function tmOpenCell(p, day, s) {
+  tmCell = { p, day, s };
+  $('sc-title').textContent = p.name.split(' ')[0] + ', ' + tmDayShort(day);
+  $('sc-from').value = s ? tmHHMM(Date.parse(s.starts_at)) : '10:00';
+  $('sc-to').value = s ? tmHHMM(Date.parse(s.ends_at)) : '16:00';
+  $('sc-off').hidden = !s; $('sc-note').hidden = true;
+  $('shift-cell-sheet').hidden = false;
+}
+$('sc-close').onclick = () => { $('shift-cell-sheet').hidden = true; };
+$('sc-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const { p, day, s } = tmCell; const t = tmShiftTimes(day, $('sc-from').value, $('sc-to').value);
+  const { error } = s ? await db.from('shifts').update({ ...t, updated_at: new Date().toISOString() }).eq('id', s.id)
+    : await db.from('shifts').insert({ staff_id: p.id, day, ...t, published: false });
+  if (error) { $('sc-note').hidden = false; $('sc-note').textContent = /check/.test(error.message || '') ? 'A shift is up to 16 hours.' : 'Didn’t save. Try again.'; return; }
+  $('shift-cell-sheet').hidden = true; await tmLoadTeam().catch(() => {}); renderShifts();
+};
+$('sc-off').onclick = async () => {
+  const { s } = tmCell; if (!s) return;
+  const { error } = await db.from('shifts').delete().eq('id', s.id);
+  if (error) { $('sc-note').hidden = false; $('sc-note').textContent = 'Didn’t save. Try again.'; return; }
+  $('shift-cell-sheet').hidden = true; await tmLoadTeam().catch(() => {}); renderShifts();
+};
+async function tmShowAdmin(which) {
+  if (!tmStaff.length && !tmShifts.length) pnSkel(which === 'team' ? 'tm-people' : 'sh-grid');
+  else (which === 'team' ? renderTeam : renderShifts)();
+  try { await tmLoadTeam(); (which === 'team' ? renderTeam : renderShifts)(); }
+  catch (e) { listFail($(which === 'team' ? 'tm-note' : 'sh-note'), which === 'team' ? 'the team' : 'shifts', () => tmShowAdmin(which)); }
+}
+
+/* ── Staff mode: the Panel on their phone (frames 6, 7, 8, 11) ── */
+let smShifts = [], smEvents = [], smReqs = [], smWeekMin = 0, smTab = 'today', smTimer = null, smKind = 'time';
+async function smLoad() {
+  const now = Date.now(), today = tmDay(now), mon = tmMonday(today);
+  const [sh, ev, rq, hr] = await Promise.all([
+    db.from('shifts').select('*').eq('staff_id', tmMe.id).gte('day', tmAddDays(today, -14)).lte('day', tmAddDays(today, 21)).order('day'),
+    db.from('clock_events').select('shift_id,kind,at').eq('staff_id', tmMe.id).gte('at', new Date(now - 15 * 86400000).toISOString()),
+    db.from('shift_requests').select('*').eq('staff_id', tmMe.id).gte('for_day', tmAddDays(today, -1)).order('created_at', { ascending: false }),
+    db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
+  ]);
+  smShifts = sh.data || []; smEvents = (ev.data || []).map((e) => ({ ...e, staff_id: tmMe.id })); smReqs = rq.data || [];
+  smWeekMin = ((hr.data || [])[0] || {}).worked_min || 0;
+}
+function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin); }
+function smRender() {
+  for (const t of ['today', 'ask', 'me']) $('sm-' + t).hidden = t !== smTab;
+  for (const b of document.querySelectorAll('#sm-tabs button')) b.setAttribute('aria-selected', String(b.dataset.sm === (smTab === 'ask' ? 'today' : smTab)));
+  smChip();
+  if (smTab === 'today') smRenderToday();
+  if (smTab === 'me') smRenderMe();
+  if (smTab === 'ask') smRenderAsk();
+}
+function smRenderToday() {
+  const now = Date.now(), today = tmDay(now);
+  $('sm-hi').textContent = 'Hi ' + tmMe.name.split(' ')[0];
+  $('sm-date').textContent = tmDayLong(today);
+  const sh = smShifts.find((s) => s.day === today) || null, last = tmLast(smEvents), st = tmToday(sh, last, now);
+  const card = $('sm-shift'); const stay = $('sm-stay');
+  stay.hidden = st !== 'ending';
+  const asked = sh && smReqs.find((r) => r.kind === 'stay' && r.for_day === today);
+  if (st === 'none') {
+    const next = smShifts.find((s) => s.day > today);
+    card.innerHTML = '<p class="sm-k">Today</p><p class="sm-big">No shift today</p>' + (next ? '<p class="sm-line">Next: ' + tmEsc(tmDayShort(next.day)) + ', ' + tmEsc(tmRange(next.starts_at, next.ends_at)) + '</p>' : '');
+  } else if (st === 'in' || st === 'ending') {
+    card.innerHTML = '<p class="sm-k">In since ' + tmEsc(tmClock(Date.parse(last.at))) + '</p><p class="sm-big">Shift ends ' + tmEsc(tmClock(Date.parse(sh.ends_at))) + '</p>'
+      + '<button class="ghost sm-btn" type="button" id="sm-out">Clock out</button><p class="sm-msg" id="sm-msg" role="status" hidden></p>';
+    $('sm-out').onclick = () => smClock('out');
+    if (st === 'ending') {
+      $('sm-stay-h').textContent = 'Your shift ends in ' + tmDur((Date.parse(sh.ends_at) - now) / 60000);
+      $('sm-stay-sub').textContent = 'You’ll be clocked out at ' + tmClock(Date.parse(sh.ends_at)) + '. Need longer?';
+      $('sm-stay-btns').hidden = !!asked; $('sm-stay-asked').hidden = !asked;
+      if (asked) $('sm-stay-asked').textContent = asked.status === 'approved' ? 'Brian said yes: ' + TM_STAY[asked.stay_minutes] + ' more.' : asked.status === 'declined' ? 'Brian said no to staying longer.' : 'Asked to stay ' + TM_STAY[asked.stay_minutes] + '. Waiting for Brian.';
+      $('sm-stay-fine').textContent = 'Brian approves it. If he hasn’t by ' + tmClock(Date.parse(sh.ends_at)) + ', you’re clocked out then and the extra time is kept for him to add.';
+    }
+  } else if (st === 'done') {
+    card.innerHTML = '<p class="sm-k">Your shift today</p><p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p><p class="sm-line">' + (last && last.shift_id === sh.id ? 'Clocked out ' + tmEsc(tmClock(Date.parse(last.at))) + '.' : 'Shift over.') + '</p>';
+  } else {
+    card.innerHTML = '<p class="sm-k">Your shift today</p><p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p>'
+      + '<p class="sm-msg" id="sm-msg" role="status" hidden></p>'
+      + '<button class="primary sm-btn" type="button" id="sm-in"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Clock in</button>'
+      + (tmCanClockIn(sh, now) ? '' : '<p class="sm-line">Opens at ' + tmEsc(tmClock(Date.parse(sh.starts_at) - 30 * 60000)) + '.</p>')
+      + '<button class="linkish sm-ask" type="button" id="sm-ask-link">Ask for a different time</button>';
+    $('sm-in').onclick = () => smClock('in');
+    $('sm-ask-link').onclick = () => { smTab = 'ask'; smRender(); };
+  }
+  const pend = smReqs.filter((r) => r.kind !== 'stay' && r.status === 'pending');
+  $('sm-pending').hidden = !pend.length;
+  $('sm-pending').textContent = pend.length ? 'Waiting for Brian: ' + pend.map((r) => tmDayShort(r.for_day) + (r.kind === 'off' ? ', day off' : r.kind === 'day' ? ', move to ' + tmDayShort(r.new_day) : ', ' + tmRange(r.new_starts_at, r.new_ends_at))).join('; ') + '.' : '';
+}
+function smSay(text) { const m = $('sm-msg'); if (m) { m.hidden = !text; m.textContent = text || ''; } }
+/** The one moment the location is read: this tap. Never watched. */
+function smWhere() {
+  return new Promise((ok) => {
+    if (!navigator.geolocation) return ok({ err: 'none' });
+    navigator.geolocation.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      (e) => ok({ err: e && e.code === 1 ? 'denied' : 'fail' }), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+}
+async function smClock(kind) {
+  if (!tmMe.seen_notice_at) { $('sm-notice').hidden = false; $('sm-notice-ok').onclick = async () => { $('sm-notice').hidden = true; tmMe.seen_notice_at = new Date().toISOString(); db.rpc('staff_notice_seen').then(() => {}, () => {}); smClock(kind); }; return; }
+  const btn = $(kind === 'in' ? 'sm-in' : 'sm-out'); if (btn) { btn.disabled = true; btn.textContent = 'Checking where you are…'; }
+  smSay('');
+  const at = await smWhere();
+  if (at.err) {
+    if (btn) { btn.disabled = false; btn.textContent = kind === 'in' ? 'Clock in' : 'Clock out'; }
+    smSay(at.err === 'denied' ? 'Allow location for this page in your phone’s settings, then try again. It’s only read when you tap.' : 'Couldn’t read your location. Try again.');
+    return;
+  }
+  const { data, error } = await db.rpc('staff_clock', { p_kind: kind, p_lat: at.lat, p_lng: at.lng });
+  if (error || !data || !data.ok) {
+    if (btn) { btn.disabled = false; btn.textContent = kind === 'in' ? 'Clock in' : 'Clock out'; }
+    smSay(error ? 'Didn’t go through. Try again.' : (TM_REASON[data.reason] || 'Didn’t go through. Try again.') + (data && data.reason === 'not_at_office' ? ' Clock in when you’re there, or ask for a different time.' : ''));
+    return;
+  }
+  await smLoad().catch(() => {}); smRender();
+}
+for (const b of document.querySelectorAll('#sm-stay-btns button')) b.onclick = async () => {
+  const today = tmDay(Date.now()), sh = smShifts.find((s) => s.day === today);
+  if (!sh) return;
+  for (const x of document.querySelectorAll('#sm-stay-btns button')) x.disabled = true;
+  const { error } = await db.from('shift_requests').insert({ staff_id: tmMe.id, shift_id: sh.id, kind: 'stay', for_day: today, stay_minutes: Number(b.dataset.min) });
+  for (const x of document.querySelectorAll('#sm-stay-btns button')) x.disabled = false;
+  if (error) { $('sm-stay-asked').hidden = false; $('sm-stay-asked').textContent = 'Didn’t send. Try again.'; return; }
+  await smLoad().catch(() => {}); smRender();
+};
+function smRenderAsk() {
+  const today = tmDay(Date.now());
+  const sel = $('sa-day'); const keep = sel.value; sel.replaceChildren();
+  for (const s of smShifts.filter((x) => x.day >= today)) {
+    const o = document.createElement('option'); o.value = s.day; o.textContent = tmDayShort(s.day) + ' (your shift ' + tmRange(s.starts_at, s.ends_at) + ')'; sel.appendChild(o);
+  }
+  if (!sel.options.length) { const o = document.createElement('option'); o.value = ''; o.textContent = 'No shifts coming up'; sel.appendChild(o); }
+  if (keep && [...sel.options].some((o) => o.value === keep)) sel.value = keep;
+  for (const b of document.querySelectorAll('#sa-kind button')) b.setAttribute('aria-pressed', String(b.dataset.k === smKind));
+  $('sa-newday-wrap').hidden = smKind !== 'day'; $('sa-times').hidden = smKind === 'off';
+  $('sa-send').disabled = !sel.value;
+}
+$('sa-back').onclick = () => { smTab = 'today'; smRender(); };
+for (const b of document.querySelectorAll('#sa-kind button')) b.onclick = () => { smKind = b.dataset.k; smRenderAsk(); };
+$('sa-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const day = $('sa-day').value; if (!day) return;
+  const sh = smShifts.find((s) => s.day === day);
+  const row = { staff_id: tmMe.id, shift_id: sh ? sh.id : null, kind: smKind, for_day: day, reason: $('sa-why').value.trim() || null };
+  if (smKind !== 'off') {
+    const d = smKind === 'day' ? $('sa-newday').value : day;
+    if (!d) { $('sa-note').hidden = false; $('sa-note').textContent = 'Pick the day.'; return; }
+    const t = tmShiftTimes(d, $('sa-from').value, $('sa-to').value);
+    row.new_starts_at = t.starts_at; row.new_ends_at = t.ends_at; if (smKind === 'day') row.new_day = d;
+  }
+  $('sa-send').disabled = true;
+  const { error } = await db.from('shift_requests').insert(row);
+  $('sa-send').disabled = false;
+  if (error) { $('sa-note').hidden = false; $('sa-note').textContent = 'Didn’t send. Try again.'; return; }
+  $('sa-note').hidden = true; $('sa-why').value = '';
+  await smLoad().catch(() => {}); smTab = 'today'; smRender();
+};
+function smRenderMe() {
+  $('sm-me-name').textContent = tmMe.name;
+  const box = $('sm-me-hours'); box.replaceChildren();
+  const rows = tmHoursRows(smShifts, smEvents);
+  if (!rows.length) { box.innerHTML = '<p class="sub">Your hours show here after your first shift.</p>'; return; }
+  for (const r of rows) {
+    const el = document.createElement('div'); el.className = 'sm-hr';
+    el.innerHTML = '<b>' + tmEsc(tmDayShort(r.day)) + '</b><span>' + tmEsc(r.text) + '</span><em>' + (r.open ? 'In now' : tmEsc(tmDur(r.min))) + '</em>';
+    box.appendChild(el);
+  }
+}
+for (const b of document.querySelectorAll('#sm-tabs button')) b.onclick = () => { smTab = b.dataset.sm; smRender(); };
+$('sm-signout').onclick = () => signOut();
+async function showStaffApp(me) {
+  tmMe = me;
+  $('login').hidden = true; $('app').hidden = true; $('staff-app').hidden = false;
+  document.documentElement.classList.add('staff-mode');
+  const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  let dismissed = false; try { dismissed = localStorage.getItem('staff-a2hs-dismissed') === '1'; } catch (e) { /* private mode */ }
+  $('sm-a2hs').hidden = standalone || dismissed;
+  $('sm-a2hs-x').onclick = () => { $('sm-a2hs').hidden = true; try { localStorage.setItem('staff-a2hs-dismissed', '1'); } catch (e) { /* private mode */ } };
+  try { await smLoad(); } catch (e) { /* drawn with what there is */ }
+  smRender();
+  clearInterval(smTimer);
+  // Once a minute: the 15-minute card and the automatic clock-out show without a reload. No location is read here.
+  smTimer = setInterval(async () => { if (document.visibilityState !== 'visible' || !tmMe) return; await smLoad().catch(() => {}); if (smTab !== 'ask') smRender(); }, 60000);
 }
 
 function dkHold(t, now) {

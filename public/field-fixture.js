@@ -60,8 +60,42 @@
     tags: [{ id: 'coffee', name: 'Coffee' }, { id: 'views', name: 'Views' }],
     public_itinerary_stops: [],
   };
+  // W-402 Team: two people, this week's shifts, a request each, clock events. `&as=staff` signs the fixture in as
+  // Aina (staff, not admin); `&state=before|in|ending|done` sets her day; `&clock=far` answers Clock in as off-site.
+  var Q = location.search, AS_STAFF = /[?&]as=staff(&|$)/.test(Q), ST = (/[?&]state=([a-z]+)/.exec(Q) || [])[1] || 'before';
+  var KLday = function (ms) { var d = new Date(ms + 8 * H); return d.toISOString().slice(0, 10); };
+  var TODAY = KLday(NOW), AINA = AS_STAFF ? ADMIN.id : id(1500), MEI = id(1501);
+  if (AS_STAFF) T.profiles[0].is_admin = false;
+  var at = function (day, hh) { return new Date(Date.parse(day + 'T' + hh + ':00+08:00')).toISOString(); };
+  var addDay = function (day, n) { return KLday(Date.parse(day + 'T12:00:00+08:00') + n * D); };
+  var wd = new Date(Date.parse(TODAY + 'T12:00:00+08:00') + 8 * H).getUTCDay(), MON = addDay(TODAY, -((wd + 6) % 7));
+  var aToday = { s: at(TODAY, '10:00'), e: at(TODAY, '16:00') };   // the tests pin the clock (before 09:45, in 12:00, ending 15:45)
+  T.staff = [{ id: AINA, name: 'Aina', email: 'aina@example.test', active: true, link_ct: 'staff-aina', created_at: iso(NOW - 3 * D), seen_notice_at: /[?&]notice=1/.test(Q) ? null : iso(NOW - D) },
+    { id: MEI, name: 'Mei', email: 'mei@example.test', active: true, link_ct: 'staff-mei', created_at: iso(NOW - 2 * D), seen_notice_at: iso(NOW - D) }];
+  T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: false, claims: false, orders: false }];
+  T.shifts = [];
+  for (var i = -7; i < 14; i++) {
+    var dd = addDay(MON, i), k = ((i % 7) + 7) % 7;
+    if (dd === TODAY) T.shifts.push({ id: id(1600 + i + 7), staff_id: AINA, day: dd, starts_at: aToday.s, ends_at: aToday.e, published: true });
+    else if (k < 5) T.shifts.push({ id: id(1600 + i + 7), staff_id: AINA, day: dd, starts_at: at(dd, '10:00'), ends_at: at(dd, '16:00'), published: i < 7 });
+    if (k !== 1 && k !== 6) T.shifts.push({ id: id(1700 + i + 7), staff_id: MEI, day: dd, starts_at: at(dd, k === 5 ? '10:00' : '14:00'), ends_at: at(dd, k === 5 ? '16:00' : '20:00'), published: i < 7 });
+  }
+  var aShift = T.shifts.filter(function (s) { return s.staff_id === AINA && s.day === TODAY; })[0];
+  T.clock_events = [];
+  for (var j = 1; j <= 2; j++) { var pd = addDay(TODAY, -j), ps = T.shifts.filter(function (s) { return s.staff_id === AINA && s.day === pd; })[0];
+    if (ps) T.clock_events.push({ staff_id: AINA, shift_id: ps.id, kind: 'in', at: iso(Date.parse(ps.starts_at) - 2 * 60000) }, { staff_id: AINA, shift_id: ps.id, kind: 'out', at: ps.ends_at }); }
+  if (ST === 'in' || ST === 'ending' || ST === 'done') T.clock_events.push({ staff_id: AINA, shift_id: aShift.id, kind: 'in', at: at(TODAY, '09:58') });
+  if (ST === 'done') T.clock_events.push({ staff_id: AINA, shift_id: aShift.id, kind: 'out', at: aShift.ends_at });
+  var thu = addDay(MON, 10);
+  T.shift_requests = [{ id: id(1800), staff_id: AINA, shift_id: null, kind: 'time', for_day: thu, new_starts_at: at(thu, '12:00'), new_ends_at: at(thu, '18:00'), reason: 'Dentist in the morning', status: 'pending', created_at: iso(NOW - H) },
+    { id: id(1801), staff_id: MEI, shift_id: null, kind: 'stay', for_day: TODAY, stay_minutes: 60, reason: 'The event runs late', status: 'pending', created_at: iso(NOW - 30 * 60000) }];
+  if (AS_STAFF) T.shift_requests = T.shift_requests.filter(function (r) { return r.staff_id === AINA; });
   var RPC = {
     panel_hidden_places: [T.landmarks[3]],
+    staff_hours: AS_STAFF ? [{ staff_id: AINA, worked_min: 372, extra_min: 0 }] : [{ staff_id: AINA, worked_min: 1040, extra_min: 0 }, { staff_id: MEI, worked_min: 860, extra_min: 0 }],
+    staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
+    staff_decide_request: { ok: true },
+    staff_notice_seen: null,
     panel_hidden_place: T.landmarks[3],
     panel_finish_hidden_place: { id: id(4) },
     panel_waiting_reads: [],
@@ -71,6 +105,7 @@
     admin_event_tickets: [{ id: id(1100), event_id: id(501), event_name: 'Fixture event 1', status: 'pending', pay_ref: 'FIX-0001', buyer_name: 'Fixture Buyer', buyer_email: 'buyer@example.test', amount_due: 25, paid_via: null, seat_no: 'A1', created_at: iso(NOW - H) }],
   };
   var FN = {
+    'staff-add': function (b) { return { ok: true, id: id(1502), link_ct: 'staff-' + String((b && b.name) || 'x').toLowerCase().split(' ')[0] }; },
     'admin-add-place': function (b) { return b && b.action === 'check' ? { ok: true, exists: false } : { ok: true, place: place(99, { name: 'Fixture added place' }) }; },
     'event-claim': function () {
       var ev = { id: id(501), name: 'Fixture event 1', city: 'Kuala Lumpur', start_time: iso(NOW + D), organiser: null };

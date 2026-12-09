@@ -1,0 +1,203 @@
+// W-402 part 1 (Dex 10 Dec 00:0x; Ops - Design v3, Brian 9 Dec 23:46): Team, Shifts and the staff app in the Panel.
+// The logic between the TEAM markers runs with no browser; then the Panel in fixture mode on localhost, as an admin and
+// as staff (Playwright, when it's there). SHOTS=<dir> saves the 390 and 1440 shots. `node w402.test.mjs`
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
+const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast };')();
+let bad = 0;
+const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
+console.log('w402');
+const at = (day, hh) => new Date(Date.parse(day + 'T' + hh + ':00+08:00')).toISOString();
+
+await t('KL dates: the day, Monday, adding days across months', () => {
+  assert.equal(L.tmDay(Date.parse('2026-12-09T17:30:00Z')), '2026-12-10');   // 01:30 in KL
+  assert.equal(L.tmMonday('2026-12-17'), '2026-12-14');
+  assert.equal(L.tmMonday('2026-12-20'), '2026-12-14');
+  assert.equal(L.tmMonday('2026-12-14'), '2026-12-14');
+  assert.equal(L.tmAddDays('2026-12-30', 3), '2027-01-02');
+  assert.deepEqual(L.tmWeek('2026-12-14'), ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20']);
+});
+await t('times as the frames write them: 10 AM, 9:58 AM, 10-4, 10 AM to 4 PM, 6 h 12 min', () => {
+  assert.equal(L.tmClock(Date.parse(at('2026-12-10', '09:58'))), '9:58 AM');
+  assert.equal(L.tmClock(Date.parse(at('2026-12-10', '12:00'))), '12 PM');
+  assert.equal(L.tmShort(at('2026-12-10', '10:00'), at('2026-12-10', '16:00')), '10-4');
+  assert.equal(L.tmShort(at('2026-12-10', '09:30'), at('2026-12-10', '16:00')), '9:30-4');
+  assert.equal(L.tmRange(at('2026-12-10', '10:00'), at('2026-12-10', '16:00')), '10 AM to 4 PM');
+  assert.equal(L.tmDur(372), '6 h 12 min'); assert.equal(L.tmDur(45), '45 min'); assert.equal(L.tmDur(360), '6 h');
+  assert.equal(L.tmDayLong('2026-12-10'), 'Thursday 10 December'); assert.equal(L.tmDayShort('2026-12-17'), 'Thu 17 Dec');
+});
+await t('a shift ending at or before its start runs past midnight', () => {
+  assert.deepEqual(L.tmShiftTimes('2026-12-14', '18:00', '01:00'), { starts_at: '2026-12-14T18:00:00+08:00', ends_at: '2026-12-15T01:00:00+08:00' });
+  assert.deepEqual(L.tmShiftTimes('2026-12-14', '10:00', '16:00'), { starts_at: '2026-12-14T10:00:00+08:00', ends_at: '2026-12-14T16:00:00+08:00' });
+});
+const SH = { id: 's1', staff_id: 'a', day: '2026-12-10', starts_at: at('2026-12-10', '10:00'), ends_at: at('2026-12-10', '16:00'), published: true };
+await t('today: before, in, the last 15 minutes, done; Clock in opens 30 minutes before', () => {
+  const ms = (hh) => Date.parse(at('2026-12-10', hh));
+  assert.equal(L.tmToday(null, null, ms('11:00')), 'none');
+  assert.equal(L.tmToday(SH, null, ms('09:00')), 'before');
+  const inn = { kind: 'in', shift_id: 's1', at: at('2026-12-10', '09:58') };
+  assert.equal(L.tmToday(SH, inn, ms('12:00')), 'in');
+  assert.equal(L.tmToday(SH, inn, ms('15:45')), 'ending');
+  assert.equal(L.tmToday(SH, { kind: 'out', shift_id: 's1', at: at('2026-12-10', '16:00') }, ms('16:05')), 'done');
+  assert.equal(L.tmToday(SH, null, ms('16:30')), 'done');
+  assert.equal(L.tmCanClockIn(SH, ms('09:29')), false); assert.equal(L.tmCanClockIn(SH, ms('09:30')), true); assert.equal(L.tmCanClockIn(SH, ms('16:01')), false);
+});
+await t('Team lines: In since 9:58 AM, shift 10 AM to 4 PM / Shift 2 PM to 8 PM / Off today', () => {
+  const inn = { kind: 'in', shift_id: 's1', at: at('2026-12-10', '09:58') };
+  assert.deepEqual(L.tmStatusLine(SH, inn, Date.parse(at('2026-12-10', '12:00'))), { dot: true, text: 'In since 9:58 AM, shift 10 AM to 4 PM' });
+  assert.deepEqual(L.tmStatusLine({ ...SH, starts_at: at('2026-12-10', '14:00'), ends_at: at('2026-12-10', '20:00') }, null, Date.parse(at('2026-12-10', '12:00'))), { dot: false, text: 'Shift 2 PM to 8 PM' });
+  assert.deepEqual(L.tmStatusLine(null, null, 0), { dot: false, text: 'Off today' });
+});
+await t('request lines as frame 2 writes them', () => {
+  const thu = { ...SH, day: '2026-12-17', starts_at: at('2026-12-17', '10:00'), ends_at: at('2026-12-17', '16:00') };
+  assert.equal(L.tmReqLine({ kind: 'time', for_day: '2026-12-17', new_starts_at: at('2026-12-17', '12:00'), new_ends_at: at('2026-12-17', '18:00') }, 'Aina', thu, '2026-12-10'), 'Aina, Thu 17 Dec: 12 PM to 6 PM instead of 10 AM to 4 PM');
+  const mei = { ...SH, starts_at: at('2026-12-10', '14:00'), ends_at: at('2026-12-10', '20:00') };
+  assert.equal(L.tmReqLine({ kind: 'stay', for_day: '2026-12-10', stay_minutes: 60 }, 'Mei', mei, '2026-12-10'), 'Mei, today: stay 1 hour past 8 PM');
+  assert.equal(L.tmReqLine({ kind: 'off', for_day: '2026-12-17' }, 'Aina', thu, '2026-12-10'), 'Aina, Thu 17 Dec: day off instead of 10 AM to 4 PM');
+});
+await t('hours rows (frame 11): Shift 10-4, in 9:58-4:00, inside the shift only', () => {
+  const ev = [{ shift_id: 's1', kind: 'in', at: at('2026-12-10', '09:58') }, { shift_id: 's1', kind: 'out', at: at('2026-12-10', '16:00') }];
+  assert.deepEqual(L.tmHoursRows([SH], ev), [{ day: '2026-12-10', text: 'Shift 10-4, in 9:58-4:00', min: 360, open: false }]);
+  assert.equal(L.tmHoursRows([SH], [ev[0]])[0].open, true);
+  assert.deepEqual(L.tmHoursRows([SH], []), []);
+});
+await t('Copy last week: moved 7 days, unpublished, never over a day already set', () => {
+  const last = [{ ...SH, day: '2026-12-07', starts_at: at('2026-12-07', '10:00'), ends_at: at('2026-12-07', '16:00') }, { ...SH, day: '2026-12-08', starts_at: at('2026-12-08', '10:00'), ends_at: at('2026-12-08', '16:00') }];
+  const out = L.tmCopyWeek(last, [{ staff_id: 'a', day: '2026-12-15' }]);
+  assert.equal(out.length, 1); assert.equal(out[0].day, '2026-12-14'); assert.equal(out[0].published, false);
+  assert.equal(Date.parse(out[0].starts_at), Date.parse(at('2026-12-14', '10:00')));
+});
+await t('markup: admin-only Team and Shifts (both gates), the staff app outside the Panel, the location notice, no middot', () => {
+  assert.match(html, /\$\('menu-team'\)\.hidden = !\(profile && profile\.is_admin\);/);
+  assert.match(html, /\$\('menu-team'\)\.hidden = !profile\.is_admin;/);
+  assert.match(html, /\$\('menu-shifts'\)\.hidden = !profile\.is_admin;/);
+  assert.ok(html.indexOf('<div id="staff-app" hidden>') > html.indexOf('<div id="app" hidden>'));
+  const showApp = html.slice(html.indexOf('async function showApp(s) {'), html.indexOf('async function showApp(s) {') + 1200);
+  assert.ok(showApp.indexOf('showStaffApp(me)') < showApp.indexOf('loadCategories()'), 'staff decided before the Panel loads anything');
+  assert.ok(showApp.indexOf('showStaffApp(me)') < showApp.indexOf('watchGPS'), 'and before GPS') ;
+  const staffCode = cut('/* ── Staff mode', 'function dkHold(');
+  assert.ok(!/watchPosition/.test(staffCode), 'the location is never watched');
+  assert.equal((staffCode.match(/getCurrentPosition/g) || []).length, 1, 'read in one place: the tap');
+  assert.match(html, /Your phone’s location is read once, when you tap Clock in or Clock out\./);
+  const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
+  assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
+  assert.match(html, /const BUILD = 'field-v91';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v91'/);
+});
+
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch {
+  for (const p of [process.env.PLAYWRIGHT_PATH, '/Users/brianwong/.npm/_npx/e41f203b7505f1fb/node_modules']) { try { if (p) { ({ chromium } = createRequire(p + '/')('playwright')); break; } } catch { /* next */ } }
+}
+if (!chromium) console.log('  skip the browser checks: no Playwright');
+else {
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.css': 'text/css' };
+  const srv = createServer((req, res) => {
+    let p = new URL(req.url, 'http://x').pathname; if (p === '/field') p = '/field.html';
+    const f = new URL('./public' + p, import.meta.url);
+    if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': MIME[p.slice(p.lastIndexOf('.'))] || 'application/octet-stream' }); res.end(readFileSync(f));
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const base = 'http://localhost:' + srv.address().port + '/field?fixture=1';
+  const browser = await chromium.launch();
+  const SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  // The clock is pinned to Thursday 10 Dec in KL (frame 6's day): 09:45 before the shift, 12:00 mid-shift, 15:45 near the end.
+  const open = async (q, w, geo, hhmm = '12:00') => {
+    const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.clock.install({ time: new Date('2026-12-10T' + hhmm + ':00+08:00') });
+    await p.goto(base + q); await p.waitForTimeout(900);
+    return { ctx, p, errs };
+  };
+  const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: false }); };
+
+  for (const w of [390, 1440]) {
+    await t(`${w}: admin Team: each person with today's line and hours; frame 5's switches`, async () => {
+      const { ctx, p, errs } = await open('&state=in', w);
+      await p.evaluate(() => switchTab('team')); await p.waitForTimeout(400);
+      const names = await p.$$eval('#tm-people .tm-person b', (b) => b.map((x) => x.textContent));
+      assert.deepEqual(names, ['Aina', 'Mei']);
+      assert.match(await p.textContent('#tm-total'), /^Team this week 31 h 40 min$/);
+      assert.match(await p.textContent('#tm-people'), /17 h 20 min this week/);
+      assert.match(await p.textContent('#tm-people'), /In since 9:58 AM, shift 10 AM to 4 PM/);
+      assert.match(await p.textContent('#tm-people'), /Shift 2 PM to 8 PM/);
+      await shot(p, `${w}-team`);
+      await p.click('#tm-people .tm-person'); await p.waitForTimeout(300);
+      const sw = await p.$$eval('#tp-access .tm-acc', (b) => b.map((x) => [x.textContent, x.getAttribute('aria-pressed')]));
+      assert.deepEqual(sw.map((x) => x[0]), ['Tasks, shifts and hours', 'Events happening', 'Leads they send', 'Finish these (places)', 'Event photos', 'Claims and organisers', 'Orders and payments']);
+      assert.deepEqual(sw.map((x) => x[1]), ['true', 'true', 'true', 'true', 'false', 'false', 'false']);
+      await shot(p, `${w}-team-access`);
+      await p.click('#tp-close'); await p.click('#tm-add'); await p.waitForTimeout(200);
+      await shot(p, `${w}-team-add`);
+      assert.deepEqual(errs, []); await ctx.close();
+    });
+    await t(`${w}: admin Shifts: the week grid, a request marked on its day, Requests with No and Approve`, async () => {
+      const { ctx, p, errs } = await open('', w);
+      await p.evaluate(() => { switchTab('shifts'); }); await p.waitForTimeout(400);
+      await p.evaluate(() => { tmWeekMon = tmMonday(tmDay(Date.now())); renderShifts(); });
+      const rows = await p.$$eval('#sh-grid .sh-row:not(.sh-head) > b', (b) => b.map((x) => x.textContent));
+      assert.deepEqual(rows, ['Aina', 'Mei']);
+      assert.equal(await p.$$eval('#sh-grid .sh-cell', (c) => c.length), 14);
+      const reqs = await p.$$eval('#sh-reqs .sh-req b', (b) => b.map((x) => x.textContent));
+      assert.equal(reqs.length, 2); assert.match(reqs[1], /^Mei, today: stay 1 hour past /);
+      assert.equal(await p.$$eval('#sh-reqs .sh-req .primary', (b) => b.map((x) => x.textContent).join()), 'Approve,Approve');
+      await shot(p, `${w}-shifts`);
+      await p.evaluate(() => { tmWeekMon = tmAddDays(tmMonday(tmDay(Date.now())), 7); renderShifts(); });
+      assert.match(await p.textContent('#sh-grid'), /Asks 12-6/);
+      assert.match(await p.textContent('#sh-sub'), /Not published yet/);
+      await shot(p, `${w}-shifts-next-week`);
+      await p.click('#sh-grid .sh-cell'); await p.waitForTimeout(200);
+      assert.equal(await p.isVisible('#shift-cell-sheet'), true);
+      await shot(p, `${w}-shift-cell`);
+      assert.deepEqual(errs, []); await ctx.close();
+    });
+    await t(`${w}: staff see only the staff app: Today before the shift, then Clock in at the office`, async () => {
+      const { ctx, p, errs } = await open('&as=staff&notice=1', w, { latitude: 3.12780, longitude: 101.67850 }, '09:45');
+      assert.equal(await p.isVisible('#app'), false); assert.equal(await p.isVisible('#staff-app'), true);
+      assert.equal(await p.textContent('#sm-hi'), 'Hi Aina');
+      assert.equal(await p.textContent('#sm-hours'), '6 h 12 min');
+      assert.match(await p.textContent('#sm-shift'), /Your shift today10 AM to 4 PM/);
+      await shot(p, `${w}-staff-today`);
+      await p.click('#sm-in'); await p.waitForTimeout(200);
+      assert.equal(await p.isVisible('#sm-notice'), true, 'the notice before the first Clock in');
+      await shot(p, `${w}-staff-notice`);
+      assert.deepEqual(errs, []); await ctx.close();
+    });
+    await t(`${w}: staff off-site: 'You're not at the office' and Ask for a different time`, async () => {
+      const { ctx, p, errs } = await open('&as=staff&clock=far', w, { latitude: 3.15, longitude: 101.70 }, '09:45');
+      await p.click('#sm-in'); await p.waitForTimeout(400);
+      assert.match(await p.textContent('#sm-msg'), /^You’re not at the office\. /);
+      await shot(p, `${w}-staff-offsite`);
+      await p.click('#sm-ask-link'); await p.waitForTimeout(200);
+      assert.equal(await p.isVisible('#sa-form'), true);
+      await shot(p, `${w}-staff-ask`);
+      assert.deepEqual(errs, []); await ctx.close();
+    });
+    await t(`${w}: staff in the last 15 minutes: ask to stay 30 min, 1 hour or 2 hours`, async () => {
+      const { ctx, p, errs } = await open('&as=staff&state=ending', w, null, '15:45');
+      assert.equal(await p.isVisible('#sm-stay'), true);
+      assert.match(await p.textContent('#sm-stay-h'), /^Your shift ends in 15 min$/);
+      assert.match(await p.textContent('#sm-shift'), /In since 9:58 AMShift ends 4 PM/);
+      assert.equal(await p.$$eval('#sm-stay-btns button', (b) => b.map((x) => x.textContent).join()), '30 min,1 hour,2 hours');
+      await shot(p, `${w}-staff-ending`);
+      await p.click('#sm-tabs [data-sm="me"]'); await p.waitForTimeout(200);
+      assert.match(await p.textContent('#sm-me-hours'), /Shift 10-4, in 9:58-4:00/);
+      await shot(p, `${w}-staff-me`);
+      assert.deepEqual(errs, []); await ctx.close();
+    });
+  }
+  await t('admin, not staff: the Panel as before (no staff app)', async () => {
+    const { ctx, p } = await open('', 390);
+    assert.equal(await p.isVisible('#staff-app'), false); assert.equal(await p.isVisible('#app'), true);
+    await ctx.close();
+  });
+  await browser.close(); srv.close();
+}
+console.log(bad ? `\n${bad} failed` : '\nall passed');
+if (bad) process.exitCode = 1;
