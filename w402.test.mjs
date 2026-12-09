@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast };')();
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w402');
@@ -72,6 +72,36 @@ await t('Copy last week: moved 7 days, unpublished, never over a day already set
   assert.equal(out.length, 1); assert.equal(out[0].day, '2026-12-14'); assert.equal(out[0].published, false);
   assert.equal(Date.parse(out[0].starts_at), Date.parse(at('2026-12-14', '10:00')));
 });
+
+await t('part 2: task card lines: Due Fri, Due today (red), Event today, Done 8 Dec', () => {
+  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-11' }, '2026-12-10', null), { text: 'Due Fri', cls: '' });
+  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-10' }, '2026-12-10', null), { text: 'Due today', cls: 'bad' });
+  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-08' }, '2026-12-10', null), { text: 'Due 8 Dec', cls: 'bad' });
+  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-24' }, '2026-12-10', null), { text: 'Due 24 Dec', cls: '' });
+  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: null }, '2026-12-10', '2026-12-10'), { text: 'Event today', cls: '' });
+  assert.deepEqual(L.tmDueLabel({ status: 'done', done_at: '2026-12-08T05:00:00Z' }, '2026-12-10', null), { text: 'Done 8 Dec', cls: '' });
+});
+await t('part 2: file tags, Drive links only, kinds, the resumable metadata', () => {
+  assert.equal(L.tmFileTag({ kind: 'video', duration_s: 42 }), 'Video, 0:42');
+  assert.equal(L.tmFileTag({ kind: 'drive', bytes: 2100000000 }), 'Drive link, 2.1 GB');
+  assert.equal(L.tmFileTag({ kind: 'photo' }), '');
+  assert.equal(L.tmDriveOk('https://drive.google.com/file/d/x/view'), true); assert.equal(L.tmDriveOk('https://evil.example/drive.google.com'), false);
+  assert.equal(L.tmKindOf('video/quicktime'), 'video'); assert.equal(L.tmKindOf('image/heic'), 'photo');
+  assert.equal(L.tmExt('IMG_1.MOV', 'video/quicktime'), 'mov'); assert.equal(L.tmExt('', 'video/mp4'), 'mp4');
+  assert.equal(L.tmTusMeta({ bucketName: 'staff-uploads', objectName: 'a/b.mp4' }), 'bucketName ' + Buffer.from('staff-uploads').toString('base64') + ',objectName ' + Buffer.from('a/b.mp4').toString('base64'));
+});
+await t('part 2: Photos from events groups by task, the event name first, waiting groups on top', () => {
+  const staff = [{ id: 'a', name: 'Aina' }, { id: 'm', name: 'Mei' }];
+  const tasks = [{ id: 't1', title: 'Shoot the WORQ venue', assignee: 'a' }, { id: 't2', title: 'Cover it', assignee: 'm', event_id: 'e1' }];
+  const events = [{ id: 'e1', name: 'ArtBeat Christmas Market', venue: 'Sunway Pyramid' }];
+  const files = [{ id: 1, task_id: 't1', kind: 'photo', review: 'content', created_at: '2026-12-08T03:00:00Z' }, { id: 2, task_id: 't2', kind: 'photo', review: 'waiting', created_at: '2026-12-10T03:00:00Z' },
+    { id: 3, task_id: 't2', kind: 'video', review: 'waiting', created_at: '2026-12-10T03:01:00Z' }, { id: 4, task_id: 't2', kind: 'drive', review: 'waiting', created_at: '2026-12-10T03:02:00Z' }, { id: 5, task_id: 't1', kind: 'photo', brief: true, review: 'waiting', created_at: '2026-12-07T03:00:00Z' }];
+  const g = L.tmGroups(files, tasks, staff, events);
+  assert.deepEqual(g.map((x) => x.title), ['ArtBeat Christmas Market, Sunway Pyramid', 'Shoot the WORQ venue']);
+  assert.equal(L.tmGroupSub(g[0], '2026-12-10'), 'Mei, today, 1 photo, 1 video, 1 Drive link');
+  assert.equal(L.tmGroupSub(g[1], '2026-12-10'), 'Aina, 8 Dec, 1 photo, used');
+  assert.equal(g[1].files.length, 1, 'the brief is not sent for review');
+});
 await t('markup: admin-only Team and Shifts (both gates), the staff app outside the Panel, the location notice, no middot', () => {
   assert.match(html, /\$\('menu-team'\)\.hidden = !\(profile && profile\.is_admin\);/);
   assert.match(html, /\$\('menu-team'\)\.hidden = !profile\.is_admin;/);
@@ -86,8 +116,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /Your phone’s location is read once, when you tap Clock in or Clock out\./);
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v91';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v91'/);
+  assert.match(html, /const BUILD = 'field-v92';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v92'/);
 });
 
 let chromium = null;
@@ -189,6 +219,48 @@ else {
       await p.click('#sm-tabs [data-sm="me"]'); await p.waitForTimeout(200);
       assert.match(await p.textContent('#sm-me-hours'), /Shift 10-4, in 9:58-4:00/);
       await shot(p, `${w}-staff-me`);
+      assert.deepEqual(errs, []); await ctx.close();
+    });
+
+    await t(`${w}: part 2: the board, New task, a task, Photos from events`, async () => {
+      const { ctx, p, errs } = await open('&state=in', w);
+      await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
+      const cols = await p.$$eval('#tm-board .tk-col', (c) => c.map((x) => [x.querySelector('.tk-h b').textContent, x.querySelectorAll('.tk-card').length]));
+      assert.deepEqual(cols, [['To do', 3], ['Doing', 2], ['Done', 1]]);
+      assert.match(await p.textContent('#tm-board'), /Due today/);
+      await shot(p, `${w}-team-board`);
+      await p.click('#tm-newtask'); await p.waitForTimeout(300);
+      assert.deepEqual(await p.$$eval('#nt-for option', (o) => o.map((x) => x.textContent)), ['Aina', 'Mei']);
+      await shot(p, `${w}-new-task`);
+      await p.click('#nt-close');
+      await p.click('#tm-board .tk-card'); await p.waitForTimeout(400);
+      assert.equal(await p.isVisible('#admin-task-sheet'), true);
+      await shot(p, `${w}-task-admin`);
+      await p.click('#at-close');
+      await p.evaluate(() => switchTab('photos')); await p.waitForTimeout(600);
+      const heads = await p.$$eval('#ph-groups .ph-h b', (b) => b.map((x) => x.textContent));
+      assert.deepEqual(heads, ['Christmas Lights at Pavilion, Pavilion KL', 'Shoot the WORQ venue for the invite']);
+      assert.match(await p.textContent('#ph-groups'), /Aina, today, 4 photos, 1 video, 1 Drive link/);
+      assert.match(await p.textContent('#ph-groups'), /Video, 0:42/);
+      await p.click('#ph-groups .ph-grid .tk-tile'); await p.click('#ph-groups .ph-grid .tk-tile:nth-child(2)'); await p.waitForTimeout(200);
+      assert.equal(await p.textContent('#ph-dl-sel'), 'Download selected (2)');
+      await shot(p, `${w}-photos`);
+      await p.click('#ph-groups .ph-acts .danger'); await p.waitForTimeout(400);
+      assert.deepEqual(errs, []); await ctx.close();
+    });
+    await t(`${w}: part 2 staff: Your tasks on Today, the Tasks tab, the task page with Add photos and the Drive link`, async () => {
+      const { ctx, p, errs } = await open('&as=staff', w, null, '09:45');
+      assert.match(await p.textContent('#sm-today-tasks'), /Shot list: the tree/);
+      await p.click('#sm-tabs [data-sm="tasks"]'); await p.waitForTimeout(300);
+      assert.deepEqual(await p.$$eval('#sm-task-list .home-h', (h) => h.map((x) => x.textContent)), ['Doing', 'To do', 'Done']);
+      await shot(p, `${w}-staff-tasks`);
+      await p.click('#sm-task-list .tk-card:has-text("Shot list")'); await p.waitForTimeout(500);
+      assert.equal(await p.textContent('#st-title'), 'Christmas Lights at Pavilion');
+      assert.equal(await p.textContent('#st-when'), 'Today, 7 PM');
+      assert.equal(await p.textContent('#st-sent-h'), 'Sent for review (6)');
+      await shot(p, `${w}-staff-task`);
+      await p.fill('#st-drive', 'https://example.com/x'); await p.click('#st-drive-form button'); await p.waitForTimeout(200);
+      assert.match(await p.textContent('#st-msg'), /Paste a Google Drive link/);
       assert.deepEqual(errs, []); await ctx.close();
     });
   }

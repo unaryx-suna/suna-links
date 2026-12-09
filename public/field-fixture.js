@@ -89,12 +89,27 @@
   var thu = addDay(MON, 10);
   T.shift_requests = [{ id: id(1800), staff_id: AINA, shift_id: null, kind: 'time', for_day: thu, new_starts_at: at(thu, '12:00'), new_ends_at: at(thu, '18:00'), reason: 'Dentist in the morning', status: 'pending', created_at: iso(NOW - H) },
     { id: id(1801), staff_id: MEI, shift_id: null, kind: 'stay', for_day: TODAY, stay_minutes: 60, reason: 'The event runs late', status: 'pending', created_at: iso(NOW - 30 * 60000) }];
+  // W-402 part 2: tasks on the board, one tied to an event, files sent for review.
+  var EV1 = event(9, { start_time: at(TODAY, '19:00'), end_time: at(TODAY, '22:00'), name: 'Christmas Lights at Pavilion', venue: 'Pavilion KL', gallery: [] });
+  T.world_events.push(EV1);
+  T.staff_tasks = [
+    { id: id(1900), title: 'Photograph 5 cafes on Jalan Petaling', assignee: AINA, status: 'todo', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 5 * H) },
+    { id: id(1901), title: 'Shot list: the tree, the crowd, 3 stalls, one reel', assignee: AINA, status: 'todo', due_on: TODAY, note: 'Ask for Farah at the info desk.', event_id: EV1.id, created_at: iso(NOW - 4 * H) },
+    { id: id(1902), title: 'Call 3 venues about the business night', assignee: MEI, status: 'todo', due_on: TODAY, note: null, event_id: null, created_at: iso(NOW - 3 * H) },
+    { id: id(1903), title: 'Write 3 story captions for Twinkle Pinkle', assignee: AINA, status: 'doing', due_on: addDay(TODAY, 3), note: null, event_id: null, created_at: iso(NOW - 2 * D) },
+    { id: id(1904), title: 'Check hours for 12 places in Sentul', assignee: MEI, status: 'doing', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 2 * D) },
+    { id: id(1905), title: 'Shoot the WORQ venue for the invite', assignee: AINA, status: 'done', due_on: addDay(TODAY, -2), note: null, event_id: null, done_at: iso(NOW - 2 * D), created_at: iso(NOW - 3 * D) }];
+  if (AS_STAFF) T.staff_tasks = T.staff_tasks.filter(function (x) { return x.assignee === AINA; });
+  T.staff_task_files = [];
+  for (var q = 0; q < 6; q++) T.staff_task_files.push({ id: id(2000 + q), task_id: id(1901), uploaded_by: AINA, kind: q === 2 ? 'video' : q === 5 ? 'drive' : 'photo', storage_path: q === 5 ? null : id(1901) + '/p' + q + '.jpg', drive_url: q === 5 ? 'https://drive.google.com/file/d/fixture/view' : null, name: 'IMG_' + (4100 + q) + '.jpg', bytes: q === 5 ? 2100000000 : 3200000, duration_s: q === 2 ? 42 : null, brief: false, review: 'waiting', created_at: iso(NOW - (60 - q) * 60000) });
+  for (var r = 0; r < 4; r++) T.staff_task_files.push({ id: id(2100 + r), task_id: id(1905), uploaded_by: AINA, kind: 'photo', storage_path: id(1905) + '/w' + r + '.jpg', drive_url: null, name: 'WORQ_' + r + '.jpg', bytes: 2800000, duration_s: null, brief: false, review: 'content', created_at: iso(NOW - 2 * D) });
   if (AS_STAFF) T.shift_requests = T.shift_requests.filter(function (r) { return r.staff_id === AINA; });
   var RPC = {
     panel_hidden_places: [T.landmarks[3]],
     staff_hours: AS_STAFF ? [{ staff_id: AINA, worked_min: 372, extra_min: 0 }] : [{ staff_id: AINA, worked_min: 1040, extra_min: 0 }, { staff_id: MEI, worked_min: 860, extra_min: 0 }],
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
     staff_decide_request: { ok: true },
+    staff_task_move: { ok: true },
     staff_notice_seen: null,
     panel_hidden_place: T.landmarks[3],
     panel_finish_hidden_place: { id: id(4) },
@@ -174,6 +189,7 @@
     if (/^\/auth\/v1\/user/.test(p)) return json(ADMIN);
     if (/^\/auth\/v1\/token/.test(p)) return json(SESSION);
     if (/^\/auth\/v1\/logout/.test(p)) return new Response(null, { status: 204 });
+    if (p === '/storage/v1/object/sign/staff-uploads') { var sb = null; try { sb = JSON.parse(init && init.body); } catch (e) { sb = {}; } return json(((sb && sb.paths) || []).map(function (x) { return { path: x, signedURL: '/storage/v1/object/sign/staff-uploads/' + x, error: null }; })); }   // W-402
     if (/^\/storage\/v1\/object\/sign\//.test(p)) return json({ signedURL: PIC });
     if (/^\/storage\/v1\/object\/list\//.test(p)) return json([]);
     if (/^\/storage\/v1\//.test(p)) return json({ Key: p.replace(/^\/storage\/v1\/object\//, ''), Id: id(1300) });
