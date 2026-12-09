@@ -94,7 +94,7 @@
   T.world_events.push(EV1);
   T.staff_tasks = [
     { id: id(1900), title: 'Photograph 5 cafes on Jalan Petaling', assignee: AINA, status: 'todo', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 5 * H) },
-    { id: id(1901), title: 'Shot list: the tree, the crowd, 3 stalls, one reel', assignee: AINA, status: 'todo', due_on: TODAY, note: 'Ask for Farah at the info desk.', event_id: EV1.id, created_at: iso(NOW - 4 * H) },
+    { id: id(1901), title: 'Shot list: the tree, the crowd, 3 stalls, one reel', assignee: AINA, status: 'todo', due_on: TODAY, note: 'Ask for Farah at the info desk.', event_id: EV1.id, remind_at: at(TODAY, '17:00'), reminder_sent_at: null, created_at: iso(NOW - 4 * H) },
     { id: id(1902), title: 'Call 3 venues about the business night', assignee: MEI, status: 'todo', due_on: TODAY, note: null, event_id: null, created_at: iso(NOW - 3 * H) },
     { id: id(1903), title: 'Write 3 story captions for Twinkle Pinkle', assignee: AINA, status: 'doing', due_on: addDay(TODAY, 3), note: null, event_id: null, created_at: iso(NOW - 2 * D) },
     { id: id(1904), title: 'Check hours for 12 places in Sentul', assignee: MEI, status: 'doing', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 2 * D) },

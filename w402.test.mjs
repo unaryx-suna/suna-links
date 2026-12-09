@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub };')();
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w402');
@@ -102,6 +102,14 @@ await t('part 2: Photos from events groups by task, the event name first, waitin
   assert.equal(L.tmGroupSub(g[1], '2026-12-10'), 'Aina, 8 Dec, 1 photo, used');
   assert.equal(g[1].files.length, 1, 'the brief is not sent for review');
 });
+
+await t('part 3: when (TODAY, 7 PM / FRI 11 DEC, 8 PM) and the reminder line', () => {
+  assert.equal(L.tmWhen(at('2026-12-10', '19:00'), '2026-12-10'), 'Today, 7 PM');
+  assert.equal(L.tmWhen(at('2026-12-11', '20:00'), '2026-12-10'), 'Fri 11 Dec, 8 PM');
+  assert.equal(L.tmReminderLine({ remind_at: at('2026-12-10', '17:00') }), 'Reminder at 5 PM');
+  assert.equal(L.tmReminderLine({ remind_at: at('2026-12-10', '17:00'), reminder_sent_at: at('2026-12-10', '17:05') }), 'Reminder sent');
+  assert.equal(L.tmReminderLine({}), '');
+});
 await t('markup: admin-only Team and Shifts (both gates), the staff app outside the Panel, the location notice, no middot', () => {
   assert.match(html, /\$\('menu-team'\)\.hidden = !\(profile && profile\.is_admin\);/);
   assert.match(html, /\$\('menu-team'\)\.hidden = !profile\.is_admin;/);
@@ -116,8 +124,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /Your phone’s location is read once, when you tap Clock in or Clock out\./);
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v92';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v92'/);
+  assert.match(html, /const BUILD = 'field-v93';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v93'/);
 });
 
 let chromium = null;
@@ -250,7 +258,7 @@ else {
     });
     await t(`${w}: part 2 staff: Your tasks on Today, the Tasks tab, the task page with Add photos and the Drive link`, async () => {
       const { ctx, p, errs } = await open('&as=staff', w, null, '09:45');
-      assert.match(await p.textContent('#sm-today-tasks'), /Shot list: the tree/);
+      assert.match(await p.textContent('#sm-today-tasks'), /Photograph 5 cafes on Jalan Petaling/);
       await p.click('#sm-tabs [data-sm="tasks"]'); await p.waitForTimeout(300);
       assert.deepEqual(await p.$$eval('#sm-task-list .home-h', (h) => h.map((x) => x.textContent)), ['Doing', 'To do', 'Done']);
       await shot(p, `${w}-staff-tasks`);
@@ -261,6 +269,23 @@ else {
       await shot(p, `${w}-staff-task`);
       await p.fill('#st-drive', 'https://example.com/x'); await p.click('#st-drive-form button'); await p.waitForTimeout(200);
       assert.match(await p.textContent('#st-msg'), /Paste a Google Drive link/);
+      assert.deepEqual(errs, []); await ctx.close();
+    });
+
+    await t(`${w}: part 3 staff: 'Your event today' on Today; Events: hers with the reminder, then Happening this week`, async () => {
+      const { ctx, p, errs } = await open('&as=staff', w, null, '09:45');
+      assert.match(await p.textContent('#sm-today-ev'), /Today, 7 PMChristmas Lights at PavilionShot list/);
+      assert.doesNotMatch(await p.textContent('#sm-today-tasks'), /Shot list/, 'not twice');
+      await shot(p, `${w}-staff-today-event`);
+      await p.click('#sm-tabs [data-sm="events"]'); await p.waitForTimeout(300);
+      assert.match(await p.textContent('#sm-ev-mine'), /Christmas Lights at PavilionReminder at 5 PM/);
+      assert.equal(await p.isVisible('#sm-ev-week-h'), true);
+      assert.ok((await p.$$('#sm-ev-week .sm-ev')).length >= 1);
+      await shot(p, `${w}-staff-events`);
+      await p.click('#sm-ev-mine .sm-ev'); await p.waitForTimeout(400);
+      assert.equal(await p.textContent('#st-back'), '‹ Events');
+      await p.click('#st-back'); await p.waitForTimeout(200);
+      assert.equal(await p.isVisible('#sm-events'), true);
       assert.deepEqual(errs, []); await ctx.close();
     });
   }

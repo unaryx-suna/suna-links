@@ -843,6 +843,14 @@
   .st-move { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; } .st-move button { min-height: 48px; }
   .st-fine { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
   #at-move { margin-top: 14px; }
+
+  /* W-402 part 3: event rows (frame 9). */
+  .sm-ev { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin-bottom: 8px; color: #fff; font-family: inherit; }
+  button.sm-ev { cursor: pointer; }
+  .sm-ev-th { flex: none; width: 52px; height: 52px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #5A44C8, #1F3A3A); }
+  .sm-ev-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sm-ev-t { min-width: 0; } .sm-ev-t small { display: block; color: #C9BFFF; font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+  .sm-ev-t b { display: block; font-size: 15.5px; font-weight: 800; line-height: 1.25; margin-top: 2px; } .sm-ev-t em { display: block; font-style: normal; color: var(--muted); font-size: 13px; margin-top: 2px; }
   /* Staff mode: the Panel on their phone (frames 6, 7, 8, 11). */
   #staff-app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
   .sm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
@@ -1808,6 +1816,8 @@
       <p class="fine" id="sm-stay-fine"></p>
     </div>
     <p class="sm-pend" id="sm-pending" hidden></p>
+    <p class="home-h" id="sm-today-ev-h" hidden>Your event today</p>
+    <div id="sm-today-ev"></div>
     <p class="home-h" id="sm-today-tasks-h" hidden>Your tasks</p>
     <div id="sm-today-tasks"></div>
   </section>
@@ -1825,6 +1835,13 @@
       <p class="err" id="sa-note" hidden></p>
       <button class="primary" type="submit" id="sa-send" style="margin-top:18px;width:100%">Send request</button>
     </form>
+  </section>
+  <section id="sm-events" hidden>
+    <div class="sm-top"><h1>Events</h1></div>
+    <p class="sm-date">On this week</p>
+    <p class="home-h" id="sm-ev-mine-h" hidden>Yours</p><div id="sm-ev-mine"></div>
+    <p class="home-h" id="sm-ev-week-h" hidden>Happening this week</p><div id="sm-ev-week"></div>
+    <p class="sub" id="sm-ev-none" hidden>No events for you this week.</p>
   </section>
   <section id="sm-tasks" hidden>
     <div class="sm-top"><h1>Tasks</h1></div>
@@ -1851,7 +1868,7 @@
     <div id="sm-me-hours"></div>
     <button class="ghost" type="button" id="sm-signout" style="width:100%;min-height:48px;margin-top:28px">Sign out</button>
   </section>
-  <nav class="sm-tabs" id="sm-tabs" aria-label="Staff"><button type="button" data-sm="today" aria-selected="true">Today</button><button type="button" data-sm="tasks" aria-selected="false">Tasks</button><button type="button" data-sm="me" aria-selected="false">Me</button></nav>
+  <nav class="sm-tabs" id="sm-tabs" aria-label="Staff"><button type="button" data-sm="today" aria-selected="true">Today</button><button type="button" data-sm="events" aria-selected="false">Events</button><button type="button" data-sm="tasks" aria-selected="false">Tasks</button><button type="button" data-sm="me" aria-selected="false">Me</button></nav>
 </div>
 <div class="sheet" id="sm-notice" hidden>
   <div role="dialog" aria-labelledby="sm-notice-h">
@@ -1906,7 +1923,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v92';
+const BUILD = 'field-v93';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12907,6 +12924,16 @@ function tmGroupSub(g, today) {
   if (!g.waiting) { const used = g.files.some((f) => f.review === 'content' || f.review === 'event'); parts.push(used ? 'used' : 'not used'); }
   return parts.filter(Boolean).join(', ');
 }
+/* W-402 part 3: events (pure). */
+/** TODAY, 7 PM / FRI 11 DEC, 8 PM (frame 9's small line, shown in capitals by CSS). */
+function tmWhen(iso, today) {
+  const ms = Date.parse(iso), d = tmDay(ms);
+  return (d === today ? 'Today' : TM_WD[tmKL(ms).wd].slice(0, 3) + ' ' + tmDayShort(d).replace(/^\w+ /, '')) + ', ' + tmClock(ms);
+}
+/** Under her event: Reminder at 5 PM, or Reminder sent. */
+function tmReminderLine(t) { return t.reminder_sent_at ? 'Reminder sent' : t.remind_at ? 'Reminder at ' + tmClock(Date.parse(t.remind_at)) : ''; }
+/** Events near the office (about 40 km of KL). */
+const TM_NEAR = { latMin: 2.8, latMax: 3.5, lngMin: 101.35, lngMax: 102.0 };
 /* TEAM-LOGIC-END */
 
 let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWeekMon = null, tmPersonSel = null, tmCell = null;
@@ -13110,7 +13137,7 @@ async function tmLoadTasks(staffMode) {
   const f = ids.length ? await db.from('staff_task_files').select('*').in('task_id', ids).order('created_at') : { data: [] };
   tkFiles = f.data || [];
   const evIds = [...new Set(tkTasks.map((t) => t.event_id).filter(Boolean))];
-  const ev = evIds.length ? await db.from('world_events').select('id,name,venue,start_time,gallery').in('id', evIds) : { data: [] };
+  const ev = evIds.length ? await db.from('world_events').select('id,name,venue,start_time,gallery,image_url').in('id', evIds) : { data: [] };
   tkEvents = ev.data || [];
   const w = tkFiles.filter((x) => !x.brief && x.review === 'waiting').length;
   const b = $('photos-count'); if (b) { b.textContent = String(w); b.classList.toggle('zero', !w); }
@@ -13189,7 +13216,7 @@ async function tkTus(path, file, onPct) {
   const auth = { Authorization: 'Bearer ' + s.access_token, apikey: SUPABASE_ANON_KEY, 'Tus-Resumable': '1.0.0' };
   const made = await fetch(base, { method: 'POST', headers: { ...auth, 'Upload-Length': String(file.size), 'x-upsert': 'false',
     'Upload-Metadata': tmTusMeta({ bucketName: 'staff-uploads', objectName: path, contentType: file.type || 'application/octet-stream', cacheControl: '3600' }) } });
-  if (made.status !== 201) throw new Error('upload start ' + made.status);
+  if (made.status !== 201) throw new Error((made.status === 413 ? 'too large ' : 'upload start ') + made.status + ' ' + (await made.text().catch(() => '')).slice(0, 200));
   const loc = new URL(made.headers.get('Location'), base).href;
   let off = 0, tries = 0;
   while (off < file.size) {
@@ -13201,6 +13228,8 @@ async function tkTus(path, file, onPct) {
     if (h && h.ok) off = Number(h.headers.get('Upload-Offset')) || off;
   }
 }
+/** The storage server refused the size (the project's upload limit, until Brian raises it to 500 MB). */
+function tkTooBig(e) { const m = String((e && (e.message || e.error || e.statusCode)) || ''); return /413|too large|exceed|maximum allowed size|Payload too large/i.test(m); }
 function tkDuration(file) {
   return new Promise((ok) => {
     const v = document.createElement('video'); const url = URL.createObjectURL(file); let done = false;
@@ -13233,7 +13262,7 @@ async function tkOpenAdmin(id) {
   tkOpenId = id;
   const p = tmStaff.find((s) => s.id === t.assignee), ev = t.event_id && tkEvents.find((e) => e.id === t.event_id);
   $('at-title').textContent = t.title;
-  $('at-sub').textContent = [p ? 'For ' + p.name : '', tmDueLabel(t, tmDay(Date.now()), tkEventDay(t)).text, ev ? ev.name : ''].filter(Boolean).join('. ');
+  $('at-sub').textContent = [p ? 'For ' + p.name : '', tmDueLabel(t, tmDay(Date.now()), tkEventDay(t)).text, ev ? ev.name + (ev.start_time ? ', ' + tmWhen(ev.start_time, tmDay(Date.now())) : '') : '', tmReminderLine(t)].filter(Boolean).join('. ');
   $('at-note').hidden = !t.note; $('at-note').textContent = t.note || '';
   for (const b of document.querySelectorAll('#at-move button')) b.setAttribute('aria-pressed', String(b.dataset.st === t.status));
   const files = tkFiles.filter((f) => f.task_id === id), urls = await tkSigned(files);
@@ -13348,15 +13377,18 @@ function smRenderTasks() {
 }
 function smTodayTasks() {
   const box = $('sm-today-tasks'); box.replaceChildren();
-  const rows = tkTasks.filter((t) => t.status !== 'done');
+  const today = tmDay(Date.now()), evToday = new Set(smMine().filter((x) => tmDay(Date.parse(x.ev.start_time)) === today).map((x) => x.t.id));
+  const rows = tkTasks.filter((t) => t.status !== 'done' && !evToday.has(t.id));
   $('sm-today-tasks-h').hidden = !rows.length;
   for (const t of rows.slice(0, 5)) box.appendChild(tkCard(t, smOpenTask));
 }
+let smFrom = 'tasks';
 async function smOpenTask(id) {
-  tkOpenId = id; smTab = 'task'; smRender();
+  smFrom = smTab === 'task' ? smFrom : smTab; tkOpenId = id; smTab = 'task'; smRender();
 }
 async function smRenderTask() {
   const t = tkTasks.find((x) => x.id === tkOpenId); if (!t) { smTab = 'tasks'; smRender(); return; }
+  $('st-back').textContent = '‹ ' + ({ today: 'Today', events: 'Events', tasks: 'Tasks' }[smFrom] || 'Tasks');
   const ev = t.event_id && tkEvents.find((e) => e.id === t.event_id);
   $('st-when').textContent = ev && ev.start_time ? (tmDay(Date.parse(ev.start_time)) === tmDay(Date.now()) ? 'Today' : tmDayShort(tmDay(Date.parse(ev.start_time)))) + ', ' + tmClock(Date.parse(ev.start_time)) : tmDueLabel(t, tmDay(Date.now()), null).text;
   $('st-title').textContent = ev ? ev.name : t.title;
@@ -13372,7 +13404,7 @@ async function smRenderTask() {
   $('st-sent-h').hidden = !mine.length;
   for (const f of mine) g.appendChild(tkTile(f, urls));
 }
-$('st-back').onclick = () => { smTab = 'tasks'; smRender(); };
+$('st-back').onclick = () => { smTab = smFrom || 'tasks'; smRender(); };
 $('st-add').onclick = () => $('st-input').click();
 $('st-input').onchange = async (e) => {
   const files = [...(e.target.files || [])]; e.target.value = '';
@@ -13381,7 +13413,7 @@ $('st-input').onchange = async (e) => {
   for (const f of files) {
     if (f.size > 500 * 1024 * 1024) { msg.textContent = f.name + ' is over 500 MB. Paste a Google Drive link for it instead.'; continue; }
     try { await tkUpload(tkOpenId, f, false, (pct) => { msg.textContent = 'Sending ' + (n + 1) + ' of ' + files.length + ': ' + pct + '%'; }); n++; }
-    catch (x) { msg.textContent = 'Didn’t send ' + f.name + '. Check your connection and try again.'; }
+    catch (x) { msg.textContent = 'Didn’t send ' + f.name + (tkTooBig(x) ? ': the server says it’s too big. Paste a Google Drive link for it instead.' : '. Check your connection and try again.'); }
   }
   if (n === files.length) msg.textContent = n === 1 ? 'Sent.' : 'All ' + n + ' sent.';
   await tmLoadTasks(true).catch(() => {}); smRenderTask();
@@ -13400,6 +13432,50 @@ for (const id of ['st-start', 'st-done']) $(id).onclick = async () => {
   if (data && data.ok) { await tmLoadTasks(true).catch(() => {}); smRenderTask(); }
 };
 
+/* ── W-402 part 3: Events (frame 9) and 'Your event today' ── */
+let smAccess = {}, smWeekEvents = [];
+function smEvRow(ev, sub, onClick) {
+  const b = document.createElement(onClick ? 'button' : 'div'); b.className = 'sm-ev';
+  if (onClick) { b.type = 'button'; b.onclick = onClick; }
+  b.innerHTML = '<span class="sm-ev-th">' + (ev.image_url ? '<img alt="" loading="lazy" src="' + tmEsc(ev.image_url) + '">' : '') + '</span>'
+    + '<span class="sm-ev-t"><small>' + tmEsc(tmWhen(ev.start_time, tmDay(Date.now()))) + '</small><b>' + tmEsc(ev.name) + '</b>' + (sub ? '<em>' + tmEsc(sub) + '</em>' : '') + '</span>';
+  const im = b.querySelector('img'); if (im) im.onerror = () => im.remove();
+  return b;
+}
+function smMine() {
+  const now = Date.now();
+  return tkTasks.filter((t) => t.event_id && t.status !== 'done').map((t) => ({ t, ev: tkEvents.find((e) => e.id === t.event_id) }))
+    .filter((x) => x.ev && x.ev.start_time && Date.parse(x.ev.start_time) > now - 3 * 3600000).sort((a, b) => Date.parse(a.ev.start_time) - Date.parse(b.ev.start_time));
+}
+function smRenderEvents() {
+  const mine = smMine(), box = $('sm-ev-mine'); box.replaceChildren();
+  $('sm-ev-mine-h').hidden = !mine.length;
+  for (const { t, ev } of mine) box.appendChild(smEvRow(ev, tmReminderLine(t), () => smOpenTask(t.id)));
+  const week = $('sm-ev-week'); week.replaceChildren();
+  const show = !!smAccess.events;
+  const ids = new Set(mine.map((x) => x.ev.id));
+  const rows = smWeekEvents.filter((e) => !ids.has(e.id));
+  $('sm-ev-week-h').hidden = !show || !rows.length;
+  if (show) for (const e of rows) week.appendChild(smEvRow(e, e.venue || '', () => window.open('https://app.unaryx.com/e/' + e.id, '_blank', 'noopener')));
+  $('sm-ev-none').hidden = !!(mine.length || (show && rows.length));
+}
+async function smLoadEvents() {
+  const { data: a } = await db.from('staff_access').select('*').eq('staff_id', tmMe.id).maybeSingle();
+  smAccess = a || {};
+  if (!smAccess.events) { smWeekEvents = []; return; }
+  const now = Date.now();
+  const { data } = await db.from('world_events').select('id,name,venue,start_time,image_url,latitude,longitude').eq('status', 'approved')
+    .gte('start_time', new Date(now - 3 * 3600000).toISOString()).lte('start_time', new Date(now + 7 * 86400000).toISOString())
+    .gte('latitude', TM_NEAR.latMin).lte('latitude', TM_NEAR.latMax).gte('longitude', TM_NEAR.lngMin).lte('longitude', TM_NEAR.lngMax)
+    .order('start_time').limit(30);
+  smWeekEvents = (data || []).filter((e) => e.start_time);
+}
+function smTodayEvent() {
+  const today = tmDay(Date.now()), mine = smMine().filter((x) => tmDay(Date.parse(x.ev.start_time)) === today);
+  const box = $('sm-today-ev'); box.replaceChildren(); $('sm-today-ev-h').hidden = !mine.length;
+  for (const { t, ev } of mine) box.appendChild(smEvRow(ev, t.title, () => smOpenTask(t.id)));
+}
+
 /* ── Staff mode: the Panel on their phone (frames 6, 7, 8, 11) ── */
 let smShifts = [], smEvents = [], smReqs = [], smWeekMin = 0, smTab = 'today', smTimer = null, smKind = 'time';
 async function smLoad() {
@@ -13413,17 +13489,19 @@ async function smLoad() {
   smShifts = sh.data || []; smEvents = (ev.data || []).map((e) => ({ ...e, staff_id: tmMe.id })); smReqs = rq.data || [];
   smWeekMin = ((hr.data || [])[0] || {}).worked_min || 0;
   await tmLoadTasks(true).catch(() => {});   // part 2
+  await smLoadEvents().catch(() => {});      // part 3
 }
 function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin); }
 function smRender() {
-  for (const t of ['today', 'ask', 'tasks', 'task', 'me']) $('sm-' + t).hidden = t !== smTab;
-  const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? 'tasks' : smTab;
+  for (const t of ['today', 'ask', 'events', 'tasks', 'task', 'me']) $('sm-' + t).hidden = t !== smTab;
+  const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? smFrom : smTab;
   for (const b of document.querySelectorAll('#sm-tabs button')) b.setAttribute('aria-selected', String(b.dataset.sm === tab));
   smChip();
   if (smTab === 'today') smRenderToday();
   if (smTab === 'me') smRenderMe();
   if (smTab === 'ask') smRenderAsk();
   if (smTab === 'tasks') smRenderTasks();
+  if (smTab === 'events') smRenderEvents();
   if (smTab === 'task') smRenderTask();
   window.scrollTo(0, 0);
 }
@@ -13460,6 +13538,7 @@ function smRenderToday() {
     $('sm-in').onclick = () => smClock('in');
     $('sm-ask-link').onclick = () => { smTab = 'ask'; smRender(); };
   }
+  smTodayEvent();
   smTodayTasks();
   const pend = smReqs.filter((r) => r.kind !== 'stay' && r.status === 'pending');
   $('sm-pending').hidden = !pend.length;
@@ -13558,7 +13637,7 @@ async function showStaffApp(me) {
   smRender();
   clearInterval(smTimer);
   // Once a minute: the 15-minute card and the automatic clock-out show without a reload. No location is read here.
-  smTimer = setInterval(async () => { if (document.visibilityState !== 'visible' || !tmMe) return; await smLoad().catch(() => {}); if (smTab === 'today' || smTab === 'me') smRender(); }, 60000);
+  smTimer = setInterval(async () => { if (document.visibilityState !== 'visible' || !tmMe) return; await smLoad().catch(() => {}); if (smTab === 'today' || smTab === 'me' || smTab === 'events') smRender(); }, 60000);
 }
 
 function dkHold(t, now) {
