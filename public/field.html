@@ -911,6 +911,47 @@
   .sm-hr { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .sm-hr b { font-weight: 800; } .sm-hr span { color: var(--muted); } .sm-hr em { font-style: normal; font-weight: 800; }
   .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: #C9BFFF; } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
+
+  /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): one spacing rule for the Team pages and the staff app ── */
+  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app { padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads { padding-left: 32px; padding-right: 32px; } }
+  :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
+  :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
+  :is(#pane-team, #pane-photos, #pane-leads, #pane-links) .card + .card, #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }
+  .tm-people, .tk-board, .tk-col { gap: 12px; } .tk-col .tk-card + .tk-card { margin-top: 12px; }
+  .tm-person, .ld-card.small, .sm-ev { min-height: 56px; }
+  :is(#pane-team, #pane-photos, #pane-leads, #pane-links) .card { padding: 16px; }
+  #staff-app .sm-card { padding: 20px; } #staff-app .sm-ev + .sm-ev, #staff-app .tk-card + .tk-card { margin-top: 12px; }
+  :is(#team-person-sheet, #team-add-sheet, #shift-cell-sheet, #new-task-sheet, #admin-task-sheet, #link-week-sheet, #office-sheet) > :is(form, div) { padding: 28px 24px calc(32px + env(safe-area-inset-bottom, 0px)); }
+  :is(#team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet, #office-sheet) label { margin: 20px 0 8px; display: block; }
+  :is(#team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet, #office-sheet) button + button { margin-top: 12px; }
+  #staff-app section { padding-bottom: 24px; }
+  /* Search on long lists */
+  .ls-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 24px; }
+  .ls-q { position: relative; flex: 1 1 260px; max-width: 420px; }
+  .ls-q input { width: 100%; padding-left: 40px; padding-right: 40px; }
+  .ls-q::before { content: ''; position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); background: no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a8a4' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E"); pointer-events: none; }
+  .ls-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 18px; }
+  .ls-chip { width: auto; min-height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.08); color: #fff; border: 0; font-weight: 700; font-size: 14px; }
+  .ls-chip[aria-pressed="true"] { background: #fff; color: #140F2E; }
+  .ls-none { text-align: center; padding: 48px 16px; } .ls-none b { display: block; font-size: 17px; } .ls-none small { display: block; color: var(--muted); margin: 6px 0 16px; }
+  .ls-none button { width: auto; padding: 0 20px; min-height: 44px; border-radius: 999px; }
+  .tk-more { width: 100%; background: none; border: 0; color: var(--muted); text-align: left; padding: 12px 0 0; min-height: 0; font-weight: 700; font-size: 13.5px; }
+  /* The office card (admins, top of Team) and its sheet */
+  .of-card { display: flex; gap: 16px; align-items: center; margin: 0 0 32px; }
+  .of-map { position: relative; flex: none; width: 120px; height: 84px; border-radius: 12px; overflow: hidden; background: #1f2a33; }
+  .of-map img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .of-map i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 2px dashed rgba(179,166,255,.9); background: rgba(179,166,255,.12); }
+  .of-map i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #6E56CF; border: 2px solid #fff; }
+  .of-t { flex: 1; min-width: 0; } .of-t small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .8px; color: var(--dim); }
+  .of-t b { display: block; font-size: 16px; margin: 2px 0; } .of-t span { display: block; color: var(--muted); font-size: 13px; }
+  .of-card > button { width: auto; flex: none; padding: 0 18px; min-height: 40px; }
+  #office-sheet .of-res { display: grid; gap: 0; margin-top: 8px; } #office-sheet .of-res button { text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 0; min-height: 56px; color: #fff; }
+  #office-sheet .of-res small { display: block; color: var(--muted); font-weight: 500; }
+  .of-live { position: relative; height: 220px; border-radius: 14px; overflow: hidden; margin-top: 16px; background: #1f2a33; }
+  .of-live img { width: 100%; height: 100%; object-fit: cover; } .of-live > span { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 2; }
+  .sm-at { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  @media (min-width: 900px) { #office-sheet { align-items: stretch; justify-content: flex-end; } #office-sheet > div { width: 440px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); } }
   .sm-a2hs { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 12px 0 4px; font-size: 14px; color: #fff; }
   .sm-a2hs p { margin: 0; flex: 1; } .sm-a2hs button { background: none; border: 0; color: var(--muted); font-weight: 700; padding: 0 4px; min-height: 32px; }
   #sa-kind { margin-bottom: 4px; }
@@ -1338,7 +1379,10 @@
   <div class="wrap" id="pane-team" hidden>
     <div class="tm-head"><div><h1>Team</h1><p class="sub">Who’s in, and what everyone is on.</p></div>
       <div class="r"><span class="tm-pill" id="tm-total" hidden></span><button class="ghost" type="button" id="tm-add">Add a person</button><button class="primary" type="button" id="tm-newtask">New task</button></div></div>
+    <div class="card of-card" id="of-card" hidden></div>
+    <div class="ls-bar" id="tm-people-bar" hidden></div>
     <div class="tm-people" id="tm-people"></div>
+    <div class="ls-bar" id="tk-bar" style="margin-top:32px"></div>
     <div class="tk-board" id="tm-board"></div>
     <p class="sub" id="tm-note" hidden></p>
   </div>
@@ -1346,6 +1390,7 @@
     <div class="tm-head"><div><h1>Photos from events</h1><p class="sub">What the team shot. Pick what to use; download any time.</p></div>
       <div class="r"><button class="ghost" type="button" id="ph-dl-sel" disabled>Download selected</button><button class="primary" type="button" id="ph-dl-all">Download all</button></div></div>
     <p class="err" id="ph-note" hidden></p>
+    <div class="ls-bar" id="ph-bar"></div>
     <div id="ph-groups"></div>
   </div>
   <div class="wrap" id="pane-links" hidden>
@@ -1358,6 +1403,7 @@
   <div class="wrap" id="pane-leads" hidden>
     <h1>Leads</h1>
     <p class="sub">Businesses the team met. Check them, then follow up.</p>
+    <div class="ls-bar" id="ld-bar"></div>
     <div id="ld-list"></div>
     <p class="err" id="ld-note" hidden></p>
   </div>
@@ -1854,6 +1900,21 @@
   </div>
 </div>
 
+<div class="sheet" id="office-sheet" hidden>
+  <div role="dialog" aria-labelledby="of-h">
+    <div class="tm-head" style="flex-wrap:nowrap"><h1 id="of-h" style="margin:0">Office</h1><button class="linkish" type="button" id="of-cancel">Cancel</button></div>
+    <div class="ls-q" style="max-width:none;margin-top:20px"><input id="of-q" type="search" placeholder="Search an address" aria-label="Search an address" autocomplete="off"></div>
+    <p class="sub" id="of-q-note" hidden></p>
+    <div class="of-res" id="of-res"></div>
+    <div id="of-picked"></div>
+    <div class="of-live" id="of-live"></div>
+    <label for="of-name">Name</label><input id="of-name" type="text" maxlength="80" autocomplete="off">
+    <label>Clock-in distance</label><div class="seg" id="of-r" role="group" aria-label="Clock-in distance"><button type="button" data-m="100">100 m</button><button type="button" data-m="150">150 m</button><button type="button" data-m="250">250 m</button></div>
+    <label>Check-in distance at events</label><div class="seg" id="of-er" role="group" aria-label="Check-in distance at events"><button type="button" data-m="100">100 m</button><button type="button" data-m="300">300 m</button><button type="button" data-m="1000">1 km</button></div>
+    <p class="err" id="of-note" hidden></p>
+    <button class="primary" type="button" id="of-save" style="width:100%;margin-top:24px">Save</button>
+  </div>
+</div>
 <div class="sheet" id="link-week-sheet" hidden>
   <form id="lw-form" role="dialog" aria-labelledby="lw-title">
     <h1 id="lw-title" style="margin-top:0"></h1>
@@ -1902,8 +1963,9 @@
   <section id="sm-events" hidden>
     <div class="sm-top"><h1>Events</h1></div>
     <p class="sm-date">On this week</p>
+    <div class="ls-bar" id="sm-ev-bar" style="margin-top:16px"></div>
     <p class="home-h" id="sm-ev-mine-h" hidden>Yours</p><div id="sm-ev-mine"></div>
-    <p class="home-h" id="sm-ev-week-h" hidden>Happening this week</p><div id="sm-ev-week"></div>
+    <div id="sm-ev-week"></div><p class="home-h" id="sm-ev-week-h" hidden>Happening this week</p>
     <p class="sub" id="sm-ev-none" hidden>No events for you this week.</p>
   </section>
   <section id="sm-tasks" hidden>
@@ -2029,7 +2091,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v98';
+const BUILD = 'field-v99';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13094,6 +13156,22 @@ function tmHereLine(d) {
 /** Themis: show the notice again only if its wording changes. NOTICE_SINCE = when this wording went in. */
 const TM_NOTICE_SINCE = '2026-12-10T00:00:00Z';
 function tmNoticeSeen(at) { return !!at && Date.parse(at) >= Date.parse(TM_NOTICE_SINCE); }
+/** W-407: does a row match what she typed? Every word, anywhere in its fields, any case. */
+function tmMatch(fields, q) {
+  const hay = fields.filter(Boolean).join(' ').toLowerCase(), words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+  return words.every((w) => hay.includes(w));
+}
+/** 'No events match "pickleball"' */
+function tmNoMatch(noun, q) { return 'No ' + noun + ' match "' + String(q).trim() + '"'; }
+/** Staff Events grouped by day: Today, Tomorrow, Fri 11 Dec, …; each group in time order. */
+function tmEvDays(events, today) {
+  const by = new Map();
+  for (const e of [...events].sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time))) {
+    const d = tmDay(Date.parse(e.start_time)); if (!by.has(d)) by.set(d, []); by.get(d).push(e);
+  }
+  const tmr = tmAddDays(today, 1);
+  return [...by.entries()].map(([d, list]) => ({ day: d, label: d === today ? 'Today' : d === tmr ? 'Tomorrow, ' + tmDayShort(d) : tmDayShort(d), list }));
+}
 /* TEAM-LOGIC-END */
 
 let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWeekMon = null, tmPersonSel = null, tmCell = null;
@@ -13111,6 +13189,7 @@ async function tmLoadTeam() {
   if (st.error) throw st.error;
   tmStaff = st.data || []; tmShifts = sh.data || []; tmEvents = ev.data || []; tmReqs = rq.data || [];
   tmHours = {}; for (const h of hr.data || []) tmHours[h.staff_id] = h.worked_min || 0;
+  await tmLoadOffice().catch(() => {});   // W-407
   const n = tmReqs.length; const b = $('shifts-count'); if (b) { b.textContent = String(n); b.classList.toggle('zero', !n); }
   if (DK.matches) renderSide();
 }
@@ -13121,8 +13200,14 @@ function renderTeam() {
   const total = Object.values(tmHours).reduce((a, b) => a + b, 0);
   const tot = $('tm-total'); tot.hidden = !total; tot.textContent = 'Team this week ' + tmDur(total);
   const box = $('tm-people'); box.replaceChildren();
+  renderOffice();
   if (!tmStaff.length) { box.innerHTML = '<p class="sub">No one yet. Add a person to give them a sign-in.</p>'; return; }
-  for (const p of tmStaff) {
+  // W-407: search once the team passes 15 people.
+  const big = tmStaff.length > 15; $('tm-people-bar').hidden = !big;
+  const st = big ? lsBar('tm-people-bar', { placeholder: 'Search people', onChange: renderTeam }) : { q: '' };
+  const people = tmStaff.filter((p) => tmMatch([p.name, p.email], st.q));
+  if (!people.length) { lsNone(box, 'people', 'Try a first name.', 'tm-people-bar', renderTeam); return; }
+  for (const p of people) {
     const sh = tmPersonShift(p.id, today), last = tmLast(tmEvents, p.id), line = tmStatusLine(sh, last, now);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'card tm-person';
     b.innerHTML = '<span class="tm-av">' + tmEsc((p.name || '?').slice(0, 1).toUpperCase()) + '</span><span class="tm-pt"><b>' + tmEsc(p.name) + '</b><small>'
@@ -13314,14 +13399,32 @@ function tkCard(t, onOpen) {
   b.onclick = () => onOpen(t.id);
   return b;
 }
+let tkDoneShown = 2;
 function renderBoard() {
   const box = $('tm-board'); if (!box) return;
   box.replaceChildren();
+  // W-407: search + Everyone / each person / Due this week; Done shows the last 2, then 'Show 10 more'.
+  const f = lsBar('tk-bar', { placeholder: 'Search tasks', chips: [['', 'Everyone'], ...tmStaff.map((p) => [p.id, p.name.split(' ')[0]]), ['due', 'Due this week']], onChange: () => { tkDoneShown = 2; renderBoard(); } });
+  const today = tmDay(Date.now()), weekEnd = tmAddDays(tmMonday(today), 6);
+  const keep = (t) => {
+    const p = tmStaff.find((s) => s.id === t.assignee), ev = t.event_id && tkEvents.find((e) => e.id === t.event_id);
+    if (f.chip === 'due' && !(t.due_on && t.due_on <= weekEnd && t.status !== 'done')) return false;
+    if (f.chip && f.chip !== 'due' && t.assignee !== f.chip) return false;
+    return tmMatch([t.title, t.note, p && p.name, ev && ev.name], f.q);
+  };
+  const all = tkTasks.filter(keep);
+  if (!all.length && (f.q.trim() || f.chip)) { box.style.display = 'block'; lsNone(box, 'tasks', 'Try a word from the task, or a name.', 'tk-bar', renderBoard); return; }
+  box.style.display = '';
   for (const [st, name] of [['todo', 'To do'], ['doing', 'Doing'], ['done', 'Done']]) {
-    const rows = tkTasks.filter((t) => t.status === st).sort((a, b) => (a.due_on || '9') < (b.due_on || '9') ? -1 : 1);
+    const rows = all.filter((t) => t.status === st).sort((a, b) => st === 'done' ? ((b.done_at || '') < (a.done_at || '') ? -1 : 1) : ((a.due_on || '9') < (b.due_on || '9') ? -1 : 1));
     const col = document.createElement('div'); col.className = 'card tk-col';
     col.innerHTML = '<div class="tk-h"><b>' + name + '</b>' + (rows.length ? '<span>' + rows.length + '</span>' : '') + '</div>';
-    for (const t of (st === 'done' ? rows.slice(0, 12) : rows)) col.appendChild(tkCard(t, tkOpenAdmin));
+    const shown = st === 'done' ? rows.slice(0, tkDoneShown) : rows;
+    for (const t of shown) col.appendChild(tkCard(t, tkOpenAdmin));
+    if (shown.length < rows.length) {
+      const m = document.createElement('button'); m.type = 'button'; m.className = 'tk-more';
+      m.textContent = 'Show ' + Math.min(10, rows.length - shown.length) + ' more'; m.onclick = () => { tkDoneShown += 10; renderBoard(); }; col.appendChild(m);
+    }
     box.appendChild(col);
   }
 }
@@ -13448,7 +13551,16 @@ $('at-close').onclick = () => { $('admin-task-sheet').hidden = true; };
 async function renderPhotos() {
   const box = $('ph-groups'); box.replaceChildren();
   const today = tmDay(Date.now());
-  const groups = tmGroups(tkFiles, tkTasks, tmStaff, tkEvents);
+  // W-407: Waiting / Used / Not used, plus a person; search the event or the person.
+  const f = lsBar('ph-bar', { placeholder: 'Search events or people', chips: [['waiting', 'Waiting'], ['used', 'Used'], ['not_used', 'Not used'], ...tmStaff.map((p) => ['p:' + p.name, p.name.split(' ')[0]])], onChange: renderPhotos });
+  const groups = tmGroups(tkFiles, tkTasks, tmStaff, tkEvents).filter((g) => {
+    if (f.chip === 'waiting' && !g.waiting) return false;
+    if (f.chip === 'used' && !g.files.some((x) => x.review === 'content' || x.review === 'event')) return false;
+    if (f.chip === 'not_used' && !g.files.some((x) => x.review === 'not_used')) return false;
+    if (f.chip.startsWith('p:') && g.person !== f.chip.slice(2)) return false;
+    return tmMatch([g.title, g.person], f.q);
+  });
+  if (!groups.length && (f.q.trim() || f.chip)) { lsNone(box, 'photos', 'Try an event or a person.', 'ph-bar', renderPhotos); return; }
   $('ph-dl-sel').textContent = 'Download selected' + (tkSel.size ? ' (' + tkSel.size + ')' : ''); $('ph-dl-sel').disabled = !tkSel.size;
   $('ph-dl-all').disabled = !groups.length;
   if (!groups.length) { box.innerHTML = '<p class="sub">Nothing yet. What the team sends from a task shows here.</p>'; return; }
@@ -13645,16 +13757,24 @@ function smMine() {
     .filter((x) => x.ev && x.ev.start_time && Date.parse(x.ev.start_time) > now - 3 * 3600000).sort((a, b) => Date.parse(a.ev.start_time) - Date.parse(b.ev.start_time));
 }
 function smRenderEvents() {
-  const mine = smMine(), box = $('sm-ev-mine'); box.replaceChildren();
+  // W-407: search (name, venue, area), This week / Today / Mine, grouped by day; Yours first.
+  const f = lsBar('sm-ev-bar', { placeholder: 'Search name, venue or area', chips: [['week', 'This week'], ['today', 'Today'], ['mine', 'Mine']], def: 'week', onChange: smRenderEvents });
+  const today = tmDay(Date.now());
+  const ok = (ev) => (f.chip !== 'today' || tmDay(Date.parse(ev.start_time)) === today) && tmMatch([ev.name, ev.venue], f.q);
+  const mine = smMine().filter((x) => ok(x.ev)), box = $('sm-ev-mine'); box.replaceChildren();
   $('sm-ev-mine-h').hidden = !mine.length;
   for (const { t, ev } of mine) box.appendChild(smEvRow(ev, tmReminderLine(t), () => smOpenTask(t.id)));
-  const week = $('sm-ev-week'); week.replaceChildren();
-  const show = !!smAccess.events;
-  const ids = new Set(mine.map((x) => x.ev.id));
-  const rows = smWeekEvents.filter((e) => !ids.has(e.id));
-  $('sm-ev-week-h').hidden = !show || !rows.length;
-  if (show) for (const e of rows) week.appendChild(smEvRow(e, e.venue || '', () => window.open('https://app.unaryx.com/e/' + e.id, '_blank', 'noopener')));
-  $('sm-ev-none').hidden = !!(mine.length || (show && rows.length));
+  const week = $('sm-ev-week'); week.replaceChildren(); $('sm-ev-week-h').hidden = true;
+  const show = !!smAccess.events && f.chip !== 'mine';
+  const ids = new Set(smMine().map((x) => x.ev.id));
+  const rows = show ? smWeekEvents.filter((e) => !ids.has(e.id) && ok(e)) : [];
+  for (const g of tmEvDays(rows, today)) {
+    const h = document.createElement('p'); h.className = 'home-h'; h.textContent = g.label; week.appendChild(h);
+    for (const e of g.list) week.appendChild(smEvRow(e, e.venue || '', () => window.open('https://app.unaryx.com/e/' + e.id, '_blank', 'noopener')));
+  }
+  const any = mine.length || rows.length;
+  $('sm-ev-none').hidden = true;
+  if (!any) { if (f.q.trim()) lsNone(week, 'events', 'Try a venue or an area.', 'sm-ev-bar', smRenderEvents); else $('sm-ev-none').hidden = false; }
 }
 async function smLoadEvents() {
   const { data: a } = await db.from('staff_access').select('*').eq('staff_id', tmMe.id).maybeSingle();
@@ -13671,6 +13791,125 @@ function smTodayEvent() {
   const today = tmDay(Date.now()), mine = smMine().filter((x) => tmDay(Date.parse(x.ev.start_time)) === today);
   const box = $('sm-today-ev'); box.replaceChildren(); $('sm-today-ev-h').hidden = !mine.length;
   for (const { t, ev } of mine) box.appendChild(smEvRow(ev, t.title, () => smOpenTask(t.id)));
+}
+
+
+/* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): the office on Team, searchable long lists ── */
+let tmOffice = null, tmEvRadius = 300;
+async function tmLoadOffice() {
+  const [o, r] = await Promise.all([db.rpc('staff_office'), db.rpc('staff_event_radius')]);
+  tmOffice = o.error ? null : o.data; if (!r.error && r.data) tmEvRadius = r.data;
+}
+const ofMapSrc = (lat, lng, w, h) => '/api/map?lat=' + Number(lat).toFixed(5) + '&lng=' + Number(lng).toFixed(5) + '&w=' + w + '&h=' + h + '&pin=0';
+function renderOffice() {
+  const c = $('of-card'); if (!c) return;
+  c.hidden = !(tmOffice && tmOffice.lat != null);   // admins get the pin; staff never see this pane
+  if (c.hidden) return;
+  const o = tmOffice;
+  c.innerHTML = '<span class="of-map">' + (o.lat != null ? '<img alt="" src="' + ofMapSrc(o.lat, o.lng, 240, 168) + '" onerror="this.remove()">' : '') + '<i aria-hidden="true"></i></span>'
+    + '<span class="of-t"><small>OFFICE</small><b>' + tmEsc(o.name || '') + '</b>' + (o.address ? '<span>' + tmEsc(o.address) + '</span>' : '')
+    + '<span>Clock-in works within ' + tmEsc(String(o.radius_m || 150)) + ' m</span></span><button class="ghost" type="button" id="of-change">Change</button>';
+  $('of-change').onclick = ofOpen;
+}
+let ofPick = null, ofMap = null, ofPin = null, ofSeq = 0, ofTyping = null;
+function ofSeg(id, m) { for (const b of document.querySelectorAll('#' + id + ' button')) b.setAttribute('aria-pressed', String(Number(b.dataset.m) === m)); }
+function ofSegVal(id) { const b = document.querySelector('#' + id + ' button[aria-pressed="true"]'); return b ? Number(b.dataset.m) : null; }
+for (const id of ['of-r', 'of-er']) for (const b of document.querySelectorAll('#' + id + ' button')) b.onclick = () => ofSeg(id, Number(b.dataset.m));
+function ofOpen() {
+  const o = tmOffice || {};
+  ofPick = o.lat != null ? { lat: o.lat, lng: o.lng, address: o.address || null } : null;
+  $('of-q').value = ''; $('of-res').replaceChildren(); $('of-q-note').hidden = true; $('of-note').hidden = true;
+  $('of-name').value = o.name || '';
+  ofSeg('of-r', [100, 150, 250].includes(o.radius_m) ? o.radius_m : 150); ofSeg('of-er', [100, 300, 1000].includes(tmEvRadius) ? tmEvRadius : 300);
+  ofPicked(); $('office-sheet').hidden = false;
+  ofLive();
+}
+function ofPicked() {
+  const p = ofPick, box = $('of-picked');
+  box.innerHTML = p && p.label ? '<p style="margin:12px 0 0"><b>' + tmEsc(p.label) + '</b>' + (p.address ? '<br><small class="sub">' + tmEsc(p.address) + '</small>' : '') + '</p>' : '';
+}
+/* The map: a live MapKit map with a draggable pin; if MapKit doesn't load, the snapshot (and search still sets the pin). */
+async function ofLive() {
+  const host = $('of-live'); host.replaceChildren(); ofMap = null; ofPin = null;
+  if (!ofPick) { host.hidden = true; return; }
+  host.hidden = false;
+  const label = document.createElement('span'); label.textContent = 'Drag the pin to the entrance';
+  try {
+    await initMapkit(); if (typeof mapkit.Map !== 'function') throw new Error('map');
+    const at = new mapkit.Coordinate(Number(ofPick.lat), Number(ofPick.lng));
+    ofMap = new mapkit.Map(host, { center: at, colorScheme: mapkit.Map.ColorSchemes.Dark, showsPointsOfInterest: false, isRotationEnabled: false });
+    ofMap.region = new mapkit.CoordinateRegion(at, new mapkit.CoordinateSpan(0.004, 0.004));
+    ofPin = new mapkit.MarkerAnnotation(at, { color: '#6E56CF', glyphColor: '#FFFFFF', draggable: true });
+    ofMap.addAnnotation(ofPin);
+    ofPin.addEventListener('drag-end', () => { ofPick.lat = Number(ofPin.coordinate.latitude.toFixed(6)); ofPick.lng = Number(ofPin.coordinate.longitude.toFixed(6)); });
+    host.appendChild(label);
+  } catch (e) {
+    host.innerHTML = '<img alt="The office on a map" src="' + ofMapSrc(ofPick.lat, ofPick.lng, 640, 220).replace('&pin=0', '') + '" onerror="this.remove()">';
+    label.textContent = 'The pin is where the search put it'; host.appendChild(label);
+  }
+}
+$('of-q').oninput = () => {
+  clearTimeout(ofTyping); const q = $('of-q').value.trim();
+  if (q.length < 3) { $('of-res').replaceChildren(); $('of-q-note').hidden = true; return; }
+  ofTyping = setTimeout(async () => {
+    const seq = ++ofSeq, note = $('of-q-note');
+    try {
+      const rows = await searchBoth(q, tmOffice && tmOffice.lat != null ? { lat: tmOffice.lat, lon: tmOffice.lng } : null, () => seq !== ofSeq);
+      if (seq !== ofSeq) return;
+      const box = $('of-res'); box.replaceChildren();
+      note.hidden = !!rows.length; note.textContent = rows.length ? '' : 'Nothing found. Try the building or the street.';
+      for (const r of rows.slice(0, 5)) {
+        const b = document.createElement('button'); b.type = 'button';
+        b.innerHTML = '<b>' + tmEsc(r.name || '') + '</b>' + (r.address ? '<small>' + tmEsc(r.address) + '</small>' : '');
+        b.onclick = () => { ofPick = { lat: Number(r.lat), lng: Number(r.lon), label: r.name, address: r.address || r.name };
+          if (!$('of-name').value.trim()) $('of-name').value = r.name || ''; box.replaceChildren(); $('of-q').value = r.name || ''; ofPicked(); ofLive(); };
+        box.appendChild(b);
+      }
+    } catch (e) { if (seq === ofSeq) { note.hidden = false; note.textContent = 'Search isn’t working right now. Try again in a minute.'; } }
+  }, 400);
+};
+$('of-cancel').onclick = () => { $('office-sheet').hidden = true; };
+$('of-save').onclick = async () => {
+  const note = $('of-note'), say = (t) => { note.hidden = false; note.textContent = t; };
+  note.hidden = true;
+  if (!ofPick) { say('Search for the office first.'); return; }
+  const name = $('of-name').value.trim(); if (!name) { say('Give the office a name.'); $('of-name').focus(); return; }
+  const btn = $('of-save'); btn.disabled = true;
+  const { data, error } = await db.rpc('staff_office_set', { p_name: name, p_address: ofPick.address || null, p_lat: ofPick.lat, p_lng: ofPick.lng, p_radius_m: ofSegVal('of-r') || 150 });
+  let ok = !error && data && data.ok;
+  const er = ofSegVal('of-er');
+  if (ok && er && er !== tmEvRadius) { const r = await db.rpc('staff_event_radius_set', { p_radius_m: er }); ok = !r.error && r.data && r.data.ok; }
+  btn.disabled = false;
+  if (!ok) { say(error ? 'Didn’t save. Try again.' : ({ bad_location: 'That pin isn’t on the map. Search again.', bad_radius: 'Pick a distance.', bad_name: 'Give the office a name.' })[data && data.reason] || 'Didn’t save. Try again.'); return; }
+  await tmLoadOffice().catch(() => {}); renderOffice(); $('office-sheet').hidden = true;
+};
+
+/* A search bar with chips. `chips`: [[key, label]]; one chip on at a time (tap again for none) unless `multi`. */
+const lsState = {};
+function lsBar(id, { placeholder, chips = [], def = '', onChange }) {
+  const bar = $(id); if (!bar) return;
+  const st = lsState[id] || (lsState[id] = { q: '', chip: def });
+  if (bar.dataset.built !== chips.map((c) => c[0]).join('|')) {
+    bar.dataset.built = chips.map((c) => c[0]).join('|');
+    bar.innerHTML = '<div class="ls-q"><input type="search" placeholder="' + tmEsc(placeholder) + '" aria-label="' + tmEsc(placeholder) + '" autocomplete="off"><button class="ls-x" type="button" aria-label="Clear search" hidden>×</button></div>'
+      + chips.map(([k, l]) => '<button type="button" class="ls-chip" data-k="' + tmEsc(k) + '">' + tmEsc(l) + '</button>').join('');
+    const inp = bar.querySelector('input'), x = bar.querySelector('.ls-x');
+    inp.value = st.q;
+    inp.oninput = () => { st.q = inp.value; x.hidden = !st.q; onChange(); };
+    x.onclick = () => { st.q = ''; inp.value = ''; x.hidden = true; onChange(); inp.focus(); };
+    for (const b of bar.querySelectorAll('.ls-chip')) b.onclick = () => { st.chip = st.chip === b.dataset.k && !def ? '' : b.dataset.k; lsChips(id); onChange(); };
+  }
+  bar.querySelector('.ls-x').hidden = !st.q;
+  lsChips(id);
+  return st;
+}
+function lsChips(id) { const st = lsState[id]; for (const b of $(id).querySelectorAll('.ls-chip')) b.setAttribute('aria-pressed', String(st.chip === b.dataset.k)); }
+function lsNone(box, noun, hint, id, onChange) {
+  const st = lsState[id], d = document.createElement('div'); d.className = 'ls-none';
+  d.innerHTML = st.q.trim() ? '<b>' + tmEsc(tmNoMatch(noun, st.q)) + '</b><small>' + tmEsc(hint) + '</small><button class="ghost" type="button">Clear search</button>'
+    : '<b>Nothing here right now.</b><small>Try another filter.</small>';
+  const b = d.querySelector('button'); if (b) b.onclick = () => { st.q = ''; const i = $(id).querySelector('input'); if (i) i.value = ''; onChange(); };
+  box.appendChild(d);
 }
 
 /* ── W-402 part 4: own links (frames 4 and 11) ── */
@@ -13743,12 +13982,18 @@ async function ldLoad(staffMode) {
 }
 async function renderLeads() {
   const box = $('ld-list'); box.replaceChildren();
-  if (!ldRows.length) { box.innerHTML = '<p class="sub">No leads yet. They show here when the team sends one.</p>'; return; }
-  const paths = ldRows.filter((l) => l.status === 'new').flatMap((l) => l.photos || []);
+  if (!ldRows.length) { box.innerHTML = '<p class="sub">No leads yet. They show here when the team sends one.</p>'; $('ld-bar').hidden = true; return; }
+  // W-407: New / Following up / Won, and search.
+  $('ld-bar').hidden = false;
+  const f = lsBar('ld-bar', { placeholder: 'Search businesses or names', chips: [['new', 'New'], ['following', 'Following up'], ['won', 'Won']], onChange: renderLeads });
+  const rows = ldRows.filter((l) => (!f.chip || (f.chip === 'following' ? ['following', 'ops'].includes(l.status) : l.status === f.chip))
+    && tmMatch([l.business, l.who, l.contact, l.note, (tmStaff.find((s) => s.id === l.created_by) || {}).name], f.q));
+  if (!rows.length) { lsNone(box, 'leads', 'Try a business or a name.', 'ld-bar', renderLeads); return; }
+  const paths = rows.filter((l) => l.status === 'new').flatMap((l) => l.photos || []);
   const { data } = paths.length ? await db.storage.from('staff-uploads').createSignedUrls(paths, 3600) : { data: [] };
   const urls = {}; for (const r of Array.isArray(data) ? data : []) if (r && r.path) urls[r.path] = r.signedUrl || r.signedURL;
   const now = Date.now();
-  for (const l of ldRows) {
+  for (const l of rows) {
     const who = tmStaff.find((s) => s.id === l.created_by), name = who ? who.name : 'the team';
     const tag = TM_LEAD_TAG[l.status] || ['', l.status];
     const card = document.createElement('div'); card.className = 'card ld-card' + (l.status === 'new' ? '' : ' small');
@@ -13822,6 +14067,7 @@ async function smLoad() {
   smShifts = sh.data || []; smEvents = (ev.data || []).map((e) => ({ ...e, staff_id: tmMe.id })); smReqs = rq.data || [];
   smWeekMin = ((hr.data || [])[0] || {}).worked_min || 0;
   await tmLoadTasks(true).catch(() => {});   // part 2
+  await tmLoadOffice().catch(() => {});   // W-407: 'At <office>' under the shift
   await smLoadEvents().catch(() => {});      // part 3
   await ldLoad(true).catch(() => {});        // part 5
 }
@@ -13852,7 +14098,7 @@ function smRenderToday() {
     const next = smShifts.find((s) => s.day > today);
     card.innerHTML = '<p class="sm-k">Today</p><p class="sm-big">No shift today</p>' + (next ? '<p class="sm-line">Next: ' + tmEsc(tmDayShort(next.day)) + ', ' + tmEsc(tmRange(next.starts_at, next.ends_at)) + '</p>' : '');
   } else if (st === 'in' || st === 'ending') {
-    card.innerHTML = '<p class="sm-k">In since ' + tmEsc(tmClock(Date.parse(last.at))) + '</p><p class="sm-big">Shift ends ' + tmEsc(tmClock(Date.parse(sh.ends_at))) + '</p>'
+    card.innerHTML = '<p class="sm-k">In since ' + tmEsc(tmClock(Date.parse(last.at))) + '</p><p class="sm-big">Shift ends ' + tmEsc(tmClock(Date.parse(sh.ends_at))) + '</p>' + smAt()
       + '<button class="ghost sm-btn" type="button" id="sm-out">Clock out</button><p class="sm-msg" id="sm-msg" role="status" hidden></p>';
     $('sm-out').onclick = () => smClock('out');
     if (st === 'ending') {
@@ -13865,7 +14111,7 @@ function smRenderToday() {
   } else if (st === 'done') {
     card.innerHTML = '<p class="sm-k">Your shift today</p><p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p><p class="sm-line">' + (last && last.shift_id === sh.id ? 'Clocked out ' + tmEsc(tmClock(Date.parse(last.at))) + '.' : 'Shift over.') + '</p>';
   } else {
-    card.innerHTML = '<p class="sm-k">Your shift today</p><p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p>'
+    card.innerHTML = '<p class="sm-k">Your shift today</p><p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p>' + smAt()
       + '<p class="sm-msg" id="sm-msg" role="status" hidden></p>'
       + '<button class="primary sm-btn" type="button" id="sm-in"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Clock in</button>'
       + (tmCanClockIn(sh, now) ? '' : '<p class="sm-line">Opens at ' + tmEsc(tmClock(Date.parse(sh.starts_at) - 30 * 60000)) + '.</p>')
@@ -13879,6 +14125,8 @@ function smRenderToday() {
   $('sm-pending').hidden = !pend.length;
   $('sm-pending').textContent = pend.length ? 'Waiting for Brian: ' + pend.map((r) => tmDayShort(r.for_day) + (r.kind === 'off' ? ', day off' : r.kind === 'day' ? ', move to ' + tmDayShort(r.new_day) : ', ' + tmRange(r.new_starts_at, r.new_ends_at))).join('; ') + '.' : '';
 }
+/** W-407: 'At WORQ Bangsar' under the shift (the office as it is now). */
+function smAt() { return tmOffice && tmOffice.name ? '<p class="sm-at">At ' + tmEsc(tmOffice.name) + '</p>' : ''; }
 function smSay(text) { const m = $('sm-msg'); if (m) { m.hidden = !text; m.textContent = text || ''; } }
 /** The one moment the location is read: this tap. Never watched. */
 function smWhere() {

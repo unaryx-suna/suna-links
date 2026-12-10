@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine, tmSourcesLine, tmLinkNums, tmLinkUrl, tmLeadFrom, tmWantsLine, tmA2hsHint, tmHereLine, tmNoticeSeen };')();
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine, tmSourcesLine, tmLinkNums, tmLinkUrl, tmLeadFrom, tmWantsLine, tmA2hsHint, tmHereLine, tmNoticeSeen, tmMatch, tmNoMatch, tmEvDays };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w402');
@@ -100,6 +100,13 @@ await t('Themis: the notice shows again only when its wording changed', () => {
   assert.equal(L.tmNoticeSeen(null), false);
   assert.equal(L.tmNoticeSeen('2026-12-09T15:00:00Z'), false, 'saw the old placeholder: sees the new wording');
   assert.equal(L.tmNoticeSeen('2026-12-10T06:00:00Z'), true);
+await t('W-407: search matches every word, any case; events group by day', () => {
+  assert.equal(L.tmMatch(['Christmas Lights at Pavilion', 'Pavilion KL'], 'pavilion lights'), true);
+  assert.equal(L.tmMatch(['Christmas Lights at Pavilion'], 'pickleball'), false);
+  assert.equal(L.tmMatch(['x'], '  '), true, 'empty search matches all');
+  assert.equal(L.tmNoMatch('events', ' pickleball '), 'No events match "pickleball"');
+  const g = L.tmEvDays([{ start_time: '2026-12-12T12:00:00Z' }, { start_time: '2026-12-10T11:00:00Z' }, { start_time: '2026-12-11T12:00:00Z' }], '2026-12-10');
+  assert.deepEqual(g.map((x) => x.label), ['Today', 'Tomorrow, Fri 11 Dec', 'Sat 12 Dec']);
 });
 await t('W-405 -7: the Home Screen hint per platform, none on a computer', () => {
   assert.match(L.tmA2hsHint('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 5), /tap Share, then Add to Home Screen/);
@@ -160,8 +167,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v98';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v98'/);
+  assert.match(html, /const BUILD = 'field-v99';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v99'/);
 });
 
 let chromium = null;
@@ -211,7 +218,19 @@ else {
       assert.match(await p.textContent('#tm-people'), /17 h 20 min this week/);
       assert.match(await p.textContent('#tm-people'), /In since 9:58 AM, shift 10 AM to 4 PM/);
       assert.match(await p.textContent('#tm-people'), /Shift 2 PM to 8 PM/);
+      // W-407: the office card on top of Team, and its Change sheet
+      assert.match(await p.textContent('#of-card'), /OFFICEWORQ BangsarMenara UOA Bangsar, Tower B, Level 9Clock-in works within 150 m/);
       await shot(p, `${w}-team`);
+      await p.click('#of-change'); await p.waitForTimeout(400);
+      assert.equal(await p.isVisible('#office-sheet'), true);
+      assert.equal(await p.inputValue('#of-name'), 'WORQ Bangsar');
+      assert.equal(await p.getAttribute('#of-r button[data-m="150"]', 'aria-pressed'), 'true');
+      assert.equal(await p.getAttribute('#of-er button[data-m="300"]', 'aria-pressed'), 'true', 'W-409 (c): event check-in distance beside the office');
+      await shot(p, `${w}-office-sheet`);
+      await p.fill('#of-name', ''); await p.click('#of-save'); await p.waitForTimeout(150);
+      assert.equal(await p.textContent('#of-note'), 'Give the office a name.');
+      await p.fill('#of-name', 'WORQ Bangsar'); await p.click('#of-r button[data-m="250"]'); await p.click('#of-save'); await p.waitForTimeout(400);
+      assert.equal(await p.isVisible('#office-sheet'), false, 'saved and closed');
       await p.click('#tm-people .tm-person'); await p.waitForTimeout(300);
       const sw = await p.$$eval('#tp-access .tm-acc', (b) => b.map((x) => [x.textContent, x.getAttribute('aria-pressed')]));
       assert.deepEqual(sw.map((x) => x[0]), ['Tasks, shifts and hours', 'Events happening', 'Leads they send', 'Finish these (places)', 'Event photos', 'Claims and organisers', 'Orders and payments']);
@@ -249,6 +268,7 @@ else {
       assert.equal(await p.textContent('#sm-hi'), 'Hi Aina');
       assert.equal(await p.textContent('#sm-hours'), '6 h 12 min');
       assert.match(await p.textContent('#sm-shift'), /Your shift today10 AM to 4 PM/);
+      assert.equal(await p.textContent('#sm-shift .sm-at'), 'At WORQ Bangsar', 'W-407: the office under the shift');
       await shot(p, `${w}-staff-today`);
       await p.click('#sm-in'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#sm-notice'), true, 'the notice before the first Clock in');
@@ -289,7 +309,16 @@ else {
       const cols = await p.$$eval('#tm-board .tk-col', (c) => c.map((x) => [x.querySelector('.tk-h b').textContent, x.querySelectorAll('.tk-card').length]));
       assert.deepEqual(cols, [['To do', 3], ['Doing', 2], ['Done', 1]]);
       assert.match(await p.textContent('#tm-board'), /Due today/);
+      // W-407: search and person / Due this week above the board; Done shows the last 2 then 'Show n more'
+      assert.equal(await p.getAttribute('#tk-bar .ls-chip[data-k=""]', 'aria-pressed'), 'true', 'Everyone');
+      const doneCol = (await p.$$('#tm-board .tk-col'))[2];
+      assert.ok((await doneCol.$$('.tk-card')).length <= 2);
       await shot(p, `${w}-team-board`);
+      await p.fill('#tk-bar input', 'cafes'); await p.waitForTimeout(150);
+      assert.deepEqual(await p.$$eval('#tm-board .tk-card b', (b) => b.map((x) => x.textContent)), ['Photograph 5 cafes on Jalan Petaling']);
+      await p.fill('#tk-bar input', 'zzz'); await p.waitForTimeout(150);
+      assert.equal(await p.textContent('#tm-board .ls-none b'), 'No tasks match "zzz"');
+      await p.click('#tm-board .ls-none button'); await p.waitForTimeout(150);
       await p.click('#tm-newtask'); await p.waitForTimeout(300);
       assert.deepEqual(await p.$$eval('#nt-for option', (o) => o.map((x) => x.textContent)), ['Aina', 'Mei']);
       assert.equal(await p.textContent('label.tk-drop[for=nt-files]'), '+ Add files'); assert.equal(await p.isVisible('#nt-files'), false, 'W-405 -3: never the raw input');
@@ -312,6 +341,7 @@ else {
       assert.deepEqual(p.storage.filter((u) => /\/storage\/v1\/storage\/v1\//.test(u)), [], 'no doubled /storage/v1');
       await p.click('#ph-groups .ph-grid .tk-tile'); await p.click('#ph-groups .ph-grid .tk-tile:nth-child(2)'); await p.waitForTimeout(200);
       assert.equal(await p.textContent('#ph-dl-sel'), 'Download selected (2)');
+      assert.equal((await p.$$('#ph-bar .ls-chip')).length >= 3, true, 'W-407: Waiting / Used / Not used + people');
       await shot(p, `${w}-photos`);
       assert.equal(await p.$eval('#ph-groups .ph-acts button:last-child', (b) => b.className + '|' + b.textContent), 'ghost|Not used', 'W-405 -4');
       await p.click('#ph-groups .ph-acts button:last-child'); await p.waitForTimeout(400);
@@ -364,11 +394,23 @@ else {
       await shot(p, `${w}-staff-today-event`);
       await p.click('#sm-tabs [data-sm="events"]'); await p.waitForTimeout(300);
       assert.match(await p.textContent('#sm-ev-mine'), /Christmas Lights at PavilionReminder at 5 PM/);
-      assert.equal(await p.isVisible('#sm-ev-week-h'), true);
+      // W-407: grouped by day, with a search and This week / Today / Mine
+      const days = await p.$$eval('#sm-ev-week .home-h', (h) => h.map((x) => x.textContent));
+      assert.ok(days.length >= 1 && /^(Today|Tomorrow, \w{3} \d+ \w{3}|\w{3} \d+ \w{3})$/.test(days[0]), JSON.stringify(days));
       assert.ok((await p.$$('#sm-ev-week .sm-ev')).length >= 1);
+      assert.equal(await p.getAttribute('#sm-ev-bar .ls-chip[data-k="week"]', 'aria-pressed'), 'true');
       const none = await p.$$eval('.sm-ev-th.none', (x) => x.map((e) => ({ svg: !!e.querySelector('svg'), text: e.textContent.trim(), bg: getComputedStyle(e).backgroundColor })));
       assert.ok(none.length >= 1, 'a no-photo event'); for (const n of none) { assert.ok(n.svg); assert.equal(n.text, ''); assert.equal(n.bg, 'rgba(255, 255, 255, 0.08)'); }
       await shot(p, `${w}-staff-events`);
+      await p.fill('#sm-ev-bar input', 'pickleball'); await p.waitForTimeout(150);
+      assert.equal(await p.textContent('#sm-ev-week .ls-none b'), 'No events match "pickleball"');
+      assert.match(await p.textContent('#sm-ev-week .ls-none'), /Try a venue or an area\.Clear search/);
+      await shot(p, `${w}-staff-events-nomatch`);
+      await p.click('#sm-ev-week .ls-none button'); await p.waitForTimeout(150);
+      assert.ok((await p.$$('#sm-ev-week .sm-ev')).length >= 1, 'Clear search brings them back');
+      await p.click('#sm-ev-bar .ls-chip[data-k="mine"]'); await p.waitForTimeout(150);
+      assert.equal((await p.$$('#sm-ev-week .sm-ev')).length, 0, 'Mine: only hers'); assert.ok((await p.$$('#sm-ev-mine .sm-ev')).length >= 1);
+      await p.click('#sm-ev-bar .ls-chip[data-k="week"]'); await p.waitForTimeout(150);
       await p.click('#sm-ev-mine .sm-ev'); await p.waitForTimeout(400);
       assert.equal(await p.textContent('#st-back'), '‹ Events');
       await p.click('#st-back'); await p.waitForTimeout(200);
@@ -405,6 +447,9 @@ else {
       assert.match(cards[0], /Kopi Kaki Collective, BangsarFrom Aina, today 11 AMDaniel, owner\. 012-000 0000Wants: List events, PartnerNote: Busy Sat mornings/);
       assert.match(cards[0], /I’ll follow upGive to OpsNot now/);
       assert.match(cards[1], /Rooftop Jazz KLFrom Mei, \d+ Dec\. Won/);
+      await p.click('#ld-bar .ls-chip[data-k="won"]'); await p.waitForTimeout(150);
+      assert.deepEqual(await p.$$eval('#ld-list .ld-t b', (b) => b.map((x) => x.textContent)), ['Rooftop Jazz KL'], 'W-407: Won');
+      await p.click('#ld-bar .ls-chip[data-k="won"]'); await p.waitForTimeout(150);
       await shot(p, `${w}-leads`);
       await p.click('#ld-list .ld-card .primary'); await p.waitForTimeout(300);
       assert.deepEqual(errs, []); await ctx.close();

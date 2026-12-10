@@ -117,6 +117,11 @@
     panel_hidden_places: [T.landmarks[3]],
     staff_hours: AS_STAFF ? [{ staff_id: AINA, worked_min: 372, extra_min: 0 }] : [{ staff_id: AINA, worked_min: 1040, extra_min: 0 }, { staff_id: MEI, worked_min: 860, extra_min: 0 }],
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
+    staff_office: AS_STAFF ? { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150 }
+      : { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150, lat: 3.1277608, lng: 101.6784637 },
+    staff_office_set: { ok: true },
+    staff_event_radius: 300,
+    staff_event_radius_set: { ok: true, radius_m: 300 },
     staff_im_here: /[?&]here=far/.test(Q) ? { ok: false, reason: 'not_at_event', distance_m: 1240, radius_m: 300 } : { ok: true, distance_m: 120, radius_m: 300 },
     staff_decide_request: { ok: true },
     staff_task_move: { ok: true },
