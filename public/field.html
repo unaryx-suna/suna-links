@@ -837,6 +837,11 @@
   [aria-pressed="true"] > .tk-check { background: #5A44C8; border-color: #5A44C8; }
   .ph-acts { display: flex; flex-wrap: wrap; gap: 8px; } .ph-acts button { min-height: 40px; width: auto; padding: 0 14px; font-size: 13.5px; border-radius: 10px; }
   .ph-acts button:disabled, #ph-dl-sel:disabled { opacity: .45; }
+  .tk-drop { display: block !important; width: 100%; padding: 18px 12px; border: 1.5px dashed #3A3D3C; border-radius: 14px; background: #161817; color: #fff; font-weight: 800; font-size: 15px; text-align: center; cursor: pointer; margin: 14px 0 0; }   /* W-405 OD-web-W402-3 */
+  .txt-danger { display: block; width: auto; min-height: 40px; margin: 8px auto 0; padding: 0 8px; background: none; border: 0; color: var(--danger); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }   /* W-405 OD-web-W402-5 */
+  .sm-ev-th.none { background: rgba(255,255,255,.08); display: grid; place-items: center; }   /* W-405 OD-web-W402-6 */
+  .sm-ev-th.none svg { width: 22px; height: 22px; color: rgba(255,255,255,.5); }
+  #admin-task-sheet .tm-head { flex-wrap: nowrap; } #admin-task-sheet #at-close { flex: none; padding-top: 4px; }   /* W-405 OD-web-W402-2: Close top right */
   .st-add { display: block; width: 100%; min-height: 88px; border: 1.5px dashed #3A3D3C; border-radius: 14px; background: #161817; color: #fff; font-weight: 800; font-size: 15px; margin: 16px 0 10px; }
   .st-add small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; margin-top: 4px; }
   .st-drive { display: flex; gap: 8px; } .st-drive input { flex: 1; } .st-drive button { width: auto; padding: 0 14px; min-height: 48px; border-radius: 12px; }
@@ -891,6 +896,7 @@
   .sm-line { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
   .sm-btn { width: 100%; min-height: 52px; margin-top: 16px; }
   .sm-msg { margin: 12px 0 0; color: var(--warn); font-size: 14.5px; font-weight: 700; }
+  #sm-msg { color: rgba(255,255,255,.65); }   /* W-405 OD-web-W402-1: the shift card's line (not at the office) is white 65 %, never orange */
   .sm-ask { display: inline-block; margin-top: 12px; background: none; border: 0; text-decoration: underline; font-size: 14px; color: var(--muted); }
   .sm-stay { padding: 16px; margin-bottom: 14px; background: #2A2350; border: 1px solid #5A44C8; }
   .sm-stay b { display: block; font-size: 16px; font-weight: 800; } .sm-stay p { margin: 4px 0 0; color: #E4DEFF; font-size: 14px; }
@@ -1819,7 +1825,7 @@
     <div class="sc-times"><div><label for="sc-from">From</label><input id="sc-from" type="time" step="900" required></div><div><label for="sc-to">To</label><input id="sc-to" type="time" step="900" required></div></div>
     <p class="err" id="sc-note" hidden></p>
     <button class="primary" type="submit" style="margin-top:16px;width:100%">Save</button>
-    <button class="danger" type="button" id="sc-off" style="margin-top:10px;width:100%;min-height:48px">Make it a day off</button>
+    <button class="txt-danger" type="button" id="sc-off">Make it a day off</button>
     <button class="linkish" type="button" id="sc-close" style="margin-top:10px">Cancel</button>
   </form>
 </div>
@@ -1831,7 +1837,7 @@
     <label for="nt-for">For</label><select id="nt-for"></select>
     <div class="sc-times"><div><label for="nt-due">Due</label><input id="nt-due" type="date"></div><div><label for="nt-event">Event</label><select id="nt-event"><option value="">No event</option></select></div></div>
     <label for="nt-note">Note</label><textarea id="nt-note" maxlength="2000" placeholder="Shot list, who to ask for, anything to know"></textarea>
-    <label for="nt-files">Files</label><input id="nt-files" type="file" multiple accept="image/*,video/*,application/pdf"><p class="sub" id="nt-files-line" style="margin:6px 0 0"></p>
+    <label class="tk-drop" for="nt-files">+ Add files</label><input id="nt-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="nt-files-line" style="margin:6px 0 0"></p>
     <p class="err" id="nt-note-err" hidden></p>
     <button class="primary" type="submit" id="nt-send" style="margin-top:16px;width:100%">Add task</button>
     <button class="linkish" type="button" id="nt-close" style="margin-top:10px">Cancel</button>
@@ -1841,6 +1847,7 @@
   <div role="dialog" aria-labelledby="at-title">
     <div class="tm-head"><div><h1 id="at-title" style="margin-top:0"></h1><p class="sub" id="at-sub"></p></div><button class="linkish" type="button" id="at-close">Close</button></div>
     <p id="at-note" style="white-space:pre-wrap" hidden></p>
+    <p class="sub" id="at-meta" hidden></p>
     <p class="home-h" id="at-files-h" hidden>Files</p><div class="st-grid" id="at-files"></div>
     <div class="seg" id="at-move"><button type="button" data-st="todo">To do</button><button type="button" data-st="doing">Doing</button><button type="button" data-st="done">Done</button></div>
   </div>
@@ -1859,7 +1866,7 @@
 </div>
 <!-- ════ W-402 staff mode: the Panel on a staff member's own phone. Only this draws for them; the database refuses the rest. ════ -->
 <div id="staff-app" hidden>
-  <div class="card sm-a2hs" id="sm-a2hs" hidden><p>Add this to your Home Screen: tap Share, then Add to Home Screen.</p><button type="button" id="sm-a2hs-x" aria-label="Dismiss">✕</button></div>
+  <div class="card sm-a2hs" id="sm-a2hs" hidden><p id="sm-a2hs-t"></p><button type="button" id="sm-a2hs-x" aria-label="Dismiss">✕</button></div>
   <section id="sm-today">
     <div class="sm-top"><h1 id="sm-hi"></h1><span class="tm-pill" id="sm-hours" hidden></span></div>
     <p class="sm-date" id="sm-date"></p>
@@ -1927,7 +1934,7 @@
       <label>What they want</label>
       <div id="sl-wants"><button class="chip" type="button" data-w="list_events">List events</button><button class="chip" type="button" data-w="partner">Partner</button><button class="chip" type="button" data-w="content_kit">Content kit</button><button class="chip" type="button" data-w="not_sure">Not sure</button></div>
       <label for="sl-text">Note</label><textarea id="sl-text" maxlength="2000"></textarea>
-      <label for="sl-photos">Photos (optional)</label><input id="sl-photos" type="file" accept="image/*" multiple><p class="sub" id="sl-photos-line" style="margin:6px 0 0"></p>
+      <label class="tk-drop" for="sl-photos">+ Add photos</label><input id="sl-photos" type="file" accept="image/*" multiple hidden><p class="sub" id="sl-photos-line" style="margin:6px 0 0"></p>
       <p class="err" id="sl-note" hidden></p>
       <button class="primary" type="submit" id="sl-send" style="margin-top:18px;width:100%">Send to Brian</button>
     </form>
@@ -2001,7 +2008,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v95';
+const BUILD = 'field-v96';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13048,6 +13055,12 @@ function tmLeadFrom(l, name, now) {
   return 'From ' + name + ', ' + (d === tmDay(now) ? 'today ' + tmClock(Date.parse(l.created_at)) : tmDayShort(d).replace(/^\w+ /, ''));
 }
 function tmWantsLine(w) { const m = Object.fromEntries(TM_WANTS); return (w || []).map((k) => m[k]).filter(Boolean).join(', '); }
+/** W-405 OD-web-W402-7: the Add to Home Screen hint for this phone ('' on a computer). */
+function tmA2hsHint(ua, touch) {
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1)) return 'Add this to your Home Screen: tap Share, then Add to Home Screen.';
+  if (/Android/.test(ua)) return 'Add this to your Home screen: tap the menu ⋮, then Add to Home screen.';
+  return '';
+}
 /* TEAM-LOGIC-END */
 
 let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWeekMon = null, tmPersonSel = null, tmCell = null;
@@ -13372,13 +13385,18 @@ function tkTile(f, urls, opts) {
   return el;
 }
 
+/* W-405 OD-web-W402-6: an event with no photo: white 8 % and a white 50 % image glyph, never a dash. */
+const TM_NO_PIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg>';
+
 /* The task, for an admin: what it is, its brief, what came back; move it. */
 async function tkOpenAdmin(id) {
   const t = tkTasks.find((x) => x.id === id); if (!t) return;
   tkOpenId = id;
   const p = tmStaff.find((s) => s.id === t.assignee), ev = t.event_id && tkEvents.find((e) => e.id === t.event_id);
   $('at-title').textContent = t.title;
-  $('at-sub').textContent = [p ? 'For ' + p.name : '', tmDueLabel(t, tmDay(Date.now()), tkEventDay(t)).text, ev ? ev.name + (ev.start_time ? ', ' + tmWhen(ev.start_time, tmDay(Date.now())) : '') : '', tmReminderLine(t)].filter(Boolean).join('. ');
+  $('at-sub').textContent = p ? 'For ' + p.name : '';   // W-405 OD-web-W402-2: the title, the 'For …' line, then the note
+  const meta = [tmDueLabel(t, tmDay(Date.now()), tkEventDay(t)).text, ev ? ev.name + (ev.start_time ? ', ' + tmWhen(ev.start_time, tmDay(Date.now())) : '') : '', tmReminderLine(t)].filter(Boolean).join('. ');
+  $('at-meta').hidden = !meta; $('at-meta').textContent = meta;
   $('at-note').hidden = !t.note; $('at-note').textContent = t.note || '';
   for (const b of document.querySelectorAll('#at-move button')) b.setAttribute('aria-pressed', String(b.dataset.st === t.status));
   const files = tkFiles.filter((f) => f.task_id === id), urls = await tkSigned(files);
@@ -13426,7 +13444,7 @@ async function renderPhotos() {
       const b = document.createElement('button'); b.type = 'button'; b.className = cls || 'ghost'; b.textContent = label; b.disabled = !sel.length;
       b.onclick = () => tkReview(sel, review, g); return b;
     };
-    acts.append(act('Use selected for content', 'content'), act('Add to the event’s photos', 'event'), act('Not used', 'not_used', 'danger'));
+    acts.append(act('Use selected for content', 'content'), act('Add to the event’s photos', 'event'), act('Not used', 'not_used', 'ghost'));
     if (!g.task.event_id) acts.children[1].hidden = true;
     card.appendChild(acts);
     box.appendChild(card);
@@ -13553,7 +13571,7 @@ let smAccess = {}, smWeekEvents = [];
 function smEvRow(ev, sub, onClick) {
   const b = document.createElement(onClick ? 'button' : 'div'); b.className = 'sm-ev';
   if (onClick) { b.type = 'button'; b.onclick = onClick; }
-  b.innerHTML = '<span class="sm-ev-th">' + (ev.image_url ? '<img alt="" loading="lazy" src="' + tmEsc(ev.image_url) + '">' : '') + '</span>'
+  b.innerHTML = (ev.image_url ? '<span class="sm-ev-th"><img alt="" loading="lazy" src="' + tmEsc(ev.image_url) + '"></span>' : '<span class="sm-ev-th none">' + TM_NO_PIC + '</span>')
     + '<span class="sm-ev-t"><small>' + tmEsc(tmWhen(ev.start_time, tmDay(Date.now()))) + '</small><b>' + tmEsc(ev.name) + '</b>' + (sub ? '<em>' + tmEsc(sub) + '</em>' : '') + '</span>';
   const im = b.querySelector('img'); if (im) im.onerror = () => im.remove();
   return b;
@@ -13885,7 +13903,10 @@ async function showStaffApp(me) {
   document.documentElement.classList.add('staff-mode');
   const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   let dismissed = false; try { dismissed = localStorage.getItem('staff-a2hs-dismissed') === '1'; } catch (e) { /* private mode */ }
-  $('sm-a2hs').hidden = standalone || dismissed;
+  // W-405 OD-web-W402-7: the hint for this phone; none on a computer; once closed, never again on that phone.
+  const hint = tmA2hsHint(navigator.userAgent || '', navigator.maxTouchPoints || 0);
+  $('sm-a2hs-t').textContent = hint;
+  $('sm-a2hs').hidden = standalone || dismissed || !hint;
   $('sm-a2hs-x').onclick = () => { $('sm-a2hs').hidden = true; try { localStorage.setItem('staff-a2hs-dismissed', '1'); } catch (e) { /* private mode */ } };
   try { await smLoad(); } catch (e) { /* drawn with what there is */ }
   smRender();

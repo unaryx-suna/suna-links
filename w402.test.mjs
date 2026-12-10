@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine, tmSourcesLine, tmLinkNums, tmLinkUrl, tmLeadFrom, tmWantsLine };')();
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine, tmSourcesLine, tmLinkNums, tmLinkUrl, tmLeadFrom, tmWantsLine, tmA2hsHint };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w402');
@@ -90,6 +90,13 @@ await t('part 2: file tags, Drive links only, kinds, the resumable metadata', ()
   assert.equal(L.tmExt('IMG_1.MOV', 'video/quicktime'), 'mov'); assert.equal(L.tmExt('', 'video/mp4'), 'mp4');
   assert.equal(L.tmTusMeta({ bucketName: 'staff-uploads', objectName: 'a/b.mp4' }), 'bucketName ' + Buffer.from('staff-uploads').toString('base64') + ',objectName ' + Buffer.from('a/b.mp4').toString('base64'));
 });
+await t('W-405 -7: the Home Screen hint per platform, none on a computer', () => {
+  assert.match(L.tmA2hsHint('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 5), /tap Share, then Add to Home Screen/);
+  assert.match(L.tmA2hsHint('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), /tap Share/, 'iPad on desktop mode');
+  assert.match(L.tmA2hsHint('Mozilla/5.0 (Linux; Android 14; Pixel 8)', 5), /menu ⋮, then Add to Home screen/);
+  assert.equal(L.tmA2hsHint('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0), '');
+  assert.equal(L.tmA2hsHint('Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 0), '');
+});
 await t('part 2: Photos from events groups by task, the event name first, waiting groups on top', () => {
   const staff = [{ id: 'a', name: 'Aina' }, { id: 'm', name: 'Mei' }];
   const tasks = [{ id: 't1', title: 'Shoot the WORQ venue', assignee: 'a' }, { id: 't2', title: 'Cover it', assignee: 'm', event_id: 'e1' }];
@@ -142,8 +149,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /Your phone’s location is read once, when you tap Clock in or Clock out\./);
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v95';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v95'/);
+  assert.match(html, /const BUILD = 'field-v96';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v96'/);
 });
 
 let chromium = null;
@@ -220,6 +227,8 @@ else {
       await shot(p, `${w}-shifts-next-week`);
       await p.click('#sh-grid .sh-cell'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#shift-cell-sheet'), true);
+      assert.equal(await p.getAttribute('#sc-off', 'class'), 'txt-danger', 'W-405 -5: a small red text action');
+      assert.ok(await p.$eval('#sc-off', (b) => b.previousElementSibling.matches('button.primary[type=submit]') || b.previousElementSibling.previousElementSibling.matches('button.primary')), 'under Save');
       await shot(p, `${w}-shift-cell`);
       assert.deepEqual(errs, []); await ctx.close();
     });
@@ -239,6 +248,7 @@ else {
       const { ctx, p, errs } = await open('&as=staff&clock=far', w, { latitude: 3.15, longitude: 101.70 }, '09:45');
       await p.click('#sm-in'); await p.waitForTimeout(400);
       assert.match(await p.textContent('#sm-msg'), /^You’re not at the office\. /);
+      assert.equal(await p.$eval('#sm-msg', (m) => getComputedStyle(m).color), 'rgba(255, 255, 255, 0.65)', 'W-405 -1');
       await shot(p, `${w}-staff-offsite`);
       await p.click('#sm-ask-link'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#sa-form'), true);
@@ -267,10 +277,13 @@ else {
       await shot(p, `${w}-team-board`);
       await p.click('#tm-newtask'); await p.waitForTimeout(300);
       assert.deepEqual(await p.$$eval('#nt-for option', (o) => o.map((x) => x.textContent)), ['Aina', 'Mei']);
+      assert.equal(await p.textContent('label.tk-drop[for=nt-files]'), '+ Add files'); assert.equal(await p.isVisible('#nt-files'), false, 'W-405 -3: never the raw input');
       await shot(p, `${w}-new-task`);
       await p.click('#nt-close');
       await p.click('#tm-board .tk-card'); await p.waitForTimeout(400);
       assert.equal(await p.isVisible('#admin-task-sheet'), true);
+      assert.match(await p.textContent('#at-sub'), /^For \w+$/, 'W-405 -2: the For line alone');
+      assert.ok(await p.$eval('#at-close', (c) => { const r = c.getBoundingClientRect(), h = document.getElementById('at-title').getBoundingClientRect(); return r.top < h.bottom && r.left > h.left; }), 'Close top right');
       await shot(p, `${w}-task-admin`);
       await p.click('#at-close');
       await p.evaluate(() => switchTab('photos')); await p.waitForTimeout(600);
@@ -285,7 +298,8 @@ else {
       await p.click('#ph-groups .ph-grid .tk-tile'); await p.click('#ph-groups .ph-grid .tk-tile:nth-child(2)'); await p.waitForTimeout(200);
       assert.equal(await p.textContent('#ph-dl-sel'), 'Download selected (2)');
       await shot(p, `${w}-photos`);
-      await p.click('#ph-groups .ph-acts .danger'); await p.waitForTimeout(400);
+      assert.equal(await p.$eval('#ph-groups .ph-acts button:last-child', (b) => b.className + '|' + b.textContent), 'ghost|Not used', 'W-405 -4');
+      await p.click('#ph-groups .ph-acts button:last-child'); await p.waitForTimeout(400);
       assert.deepEqual(errs, []); await ctx.close();
     });
     await t(`${w}: part 2 staff: Your tasks on Today, the Tasks tab, the task page with Add photos and the Drive link`, async () => {
@@ -313,6 +327,8 @@ else {
       assert.match(await p.textContent('#sm-ev-mine'), /Christmas Lights at PavilionReminder at 5 PM/);
       assert.equal(await p.isVisible('#sm-ev-week-h'), true);
       assert.ok((await p.$$('#sm-ev-week .sm-ev')).length >= 1);
+      const none = await p.$$eval('.sm-ev-th.none', (x) => x.map((e) => ({ svg: !!e.querySelector('svg'), text: e.textContent.trim(), bg: getComputedStyle(e).backgroundColor })));
+      assert.ok(none.length >= 1, 'a no-photo event'); for (const n of none) { assert.ok(n.svg); assert.equal(n.text, ''); assert.equal(n.bg, 'rgba(255, 255, 255, 0.08)'); }
       await shot(p, `${w}-staff-events`);
       await p.click('#sm-ev-mine .sm-ev'); await p.waitForTimeout(400);
       assert.equal(await p.textContent('#st-back'), '‹ Events');
