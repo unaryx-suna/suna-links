@@ -100,6 +100,7 @@ await t('Themis: the notice shows again only when its wording changed', () => {
   assert.equal(L.tmNoticeSeen(null), false);
   assert.equal(L.tmNoticeSeen('2026-12-09T15:00:00Z'), false, 'saw the old placeholder: sees the new wording');
   assert.equal(L.tmNoticeSeen('2026-12-10T06:00:00Z'), true);
+});
 await t('W-407: search matches every word, any case; events group by day', () => {
   assert.equal(L.tmMatch(['Christmas Lights at Pavilion', 'Pavilion KL'], 'pavilion lights'), true);
   assert.equal(L.tmMatch(['Christmas Lights at Pavilion'], 'pickleball'), false);

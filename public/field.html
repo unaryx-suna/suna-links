@@ -917,7 +917,7 @@
   @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads { padding-left: 32px; padding-right: 32px; } }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
-  :is(#pane-team, #pane-photos, #pane-leads, #pane-links) .card + .card, #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }
+  #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }   /* lists; grids (people, board) use gap */
   .tm-people, .tk-board, .tk-col { gap: 12px; } .tk-col .tk-card + .tk-card { margin-top: 12px; }
   .tm-person, .ld-card.small, .sm-ev { min-height: 56px; }
   :is(#pane-team, #pane-photos, #pane-leads, #pane-links) .card { padding: 16px; }
@@ -938,7 +938,7 @@
   .ls-none button { width: auto; padding: 0 20px; min-height: 44px; border-radius: 999px; }
   .tk-more { width: 100%; background: none; border: 0; color: var(--muted); text-align: left; padding: 12px 0 0; min-height: 0; font-weight: 700; font-size: 13.5px; }
   /* The office card (admins, top of Team) and its sheet */
-  .of-card { display: flex; gap: 16px; align-items: center; margin: 0 0 32px; }
+  .of-card { display: flex; gap: 16px; align-items: center; margin: 0 0 32px; max-width: 640px; }
   .of-map { position: relative; flex: none; width: 120px; height: 84px; border-radius: 12px; overflow: hidden; background: #1f2a33; }
   .of-map img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .of-map i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 2px dashed rgba(179,166,255,.9); background: rgba(179,166,255,.12); }
@@ -13743,11 +13743,11 @@ for (const id of ['st-start', 'st-done']) $(id).onclick = async () => {
 
 /* ── W-402 part 3: Events (frame 9) and 'Your event today' ── */
 let smAccess = {}, smWeekEvents = [];
-function smEvRow(ev, sub, onClick) {
+function smEvRow(ev, sub, onClick, timeOnly) {
   const b = document.createElement(onClick ? 'button' : 'div'); b.className = 'sm-ev';
   if (onClick) { b.type = 'button'; b.onclick = onClick; }
   b.innerHTML = (ev.image_url ? '<span class="sm-ev-th"><img alt="" loading="lazy" src="' + tmEsc(ev.image_url) + '"></span>' : '<span class="sm-ev-th none">' + TM_NO_PIC + '</span>')
-    + '<span class="sm-ev-t"><small>' + tmEsc(tmWhen(ev.start_time, tmDay(Date.now()))) + '</small><b>' + tmEsc(ev.name) + '</b>' + (sub ? '<em>' + tmEsc(sub) + '</em>' : '') + '</span>';
+    + '<span class="sm-ev-t"><small>' + tmEsc(timeOnly ? tmClock(Date.parse(ev.start_time)) : tmWhen(ev.start_time, tmDay(Date.now()))) + '</small><b>' + tmEsc(ev.name) + '</b>' + (sub ? '<em>' + tmEsc(sub) + '</em>' : '') + '</span>';
   const im = b.querySelector('img'); if (im) im.onerror = () => im.remove();
   return b;
 }
@@ -13770,7 +13770,7 @@ function smRenderEvents() {
   const rows = show ? smWeekEvents.filter((e) => !ids.has(e.id) && ok(e)) : [];
   for (const g of tmEvDays(rows, today)) {
     const h = document.createElement('p'); h.className = 'home-h'; h.textContent = g.label; week.appendChild(h);
-    for (const e of g.list) week.appendChild(smEvRow(e, e.venue || '', () => window.open('https://app.unaryx.com/e/' + e.id, '_blank', 'noopener')));
+    for (const e of g.list) week.appendChild(smEvRow(e, e.venue || '', () => window.open('https://app.unaryx.com/e/' + e.id, '_blank', 'noopener'), true));   // the day is the heading
   }
   const any = mine.length || rows.length;
   $('sm-ev-none').hidden = true;
