@@ -2091,7 +2091,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v99';
+const BUILD = 'field-v100';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -9984,7 +9984,8 @@ window.addEventListener('paste', (e) => {
 const ED_CUR = { MY: ['MYR', 'RM'], SG: ['SGD', 'S$'], AU: ['AUD', 'A$'] };
 const ED_KINDS = ['Music', 'Art', 'Festival', 'Market', 'Culture', 'Theatre', 'Sport', 'Nightlife', 'Food', 'Pop-up', 'Comedy', 'Craft', 'Other'];
 const ED_DESC_MAX = 300;
-const ED_COLS = 'id,name,description,category,latitude,longitude,image_url,storage_path,image_credit,start_time,end_time,status,daily_start_time,daily_end_time,recurrence_type,price_type,price_amount,price_currency,venue,organizer_name,source_url,hours_text,day_hours';
+const ED_ENTRY = [['walk_in', 'Walk in'], ['free_rsvp', 'Free, RSVP'], ['paid', 'Paid'], ['', 'Not sure']];   // W-410; the same list as TM_ENTRY (each block is tested on its own)
+const ED_COLS = 'id,name,description,category,latitude,longitude,image_url,storage_path,image_credit,start_time,end_time,status,daily_start_time,daily_end_time,recurrence_type,price_type,price_amount,price_currency,venue,organizer_name,source_url,hours_text,day_hours,entry_type';   // W-410: entry_type
 const CSV_COLS = ['title', 'kind', 'city', 'area', 'start', 'end', 'hours', 'venue', 'address', 'price', 'link', 'organiser', 'description', 'photo URL', 'credit', 'source link'];
 const edCities = () => (typeof EV_CITIES !== 'undefined' ? EV_CITIES : []);
 const edCity = (slug) => edCities().find((c) => c.slug === slug) || null;
@@ -9993,7 +9994,7 @@ const edNorm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
 
 function edBlank(city) {
   return { id: null, status: null, title: '', city: city || 'kuala-lumpur', area: '', kind: 'Other', start: '', end: '', same: false, open: '', close: '',
-    days: {}, venue: '', address: '', lat: null, lng: null, price: 'unknown', amount: '', link: '', organiser: '', description: '',
+    days: {}, venue: '', address: '', lat: null, lng: null, price: 'unknown', entry: '', amount: '', link: '', organiser: '', description: '',
     credit: '', source: '', image_url: '', storage_path: '' };
 }
 /** Every date from start to end ('YYYY-MM-DD'), or [] when either is missing or end is first. */
@@ -10091,6 +10092,7 @@ function edRow(ed, publish, o = {}) {
     recurrence_type: multi ? 'period' : 'once', daily_start_time, daily_end_time, day_hours, hours_text: edHoursText(ed),
     price_type: ed.price === 'free' ? 'free' : ed.price === 'paid' ? 'paid' : 'unknown',
     price_amount: ed.price === 'paid' && String(ed.amount).trim() !== '' ? Number(ed.amount) : null, price_currency: cur,
+    entry_type: ed.entry || null,   // W-410: '' = Not sure; the database guesses it for a new event and keeps a choice made here
     venue: venue || null, organizer_name: String(ed.organiser || '').trim() || null, source_url: String(ed.link || '').trim() || null,
     image_url: String(ed.image_url || '').trim(), storage_path: ed.storage_path || '', image_credit: String(ed.credit || '').trim() || null,
   };
@@ -10144,6 +10146,7 @@ function edFromRow(row) {
   else ed.venue = parts.join(', ');
   ed.lat = row.latitude == null ? null : row.latitude; ed.lng = row.longitude == null ? null : row.longitude;
   ed.price = row.price_type === 'free' ? 'free' : row.price_type === 'paid' ? 'paid' : 'unknown';
+  ed.entry = ED_ENTRY.some(([k]) => k === row.entry_type) ? row.entry_type : '';
   ed.amount = row.price_amount == null ? '' : String(Number(row.price_amount));
   ed.link = row.source_url || ''; ed.organiser = row.organizer_name || ''; ed.description = row.description || '';
   ed.credit = row.image_credit || ''; ed.source = row.image_source_url || ''; ed.image_url = row.image_url || ''; ed.storage_path = row.storage_path || '';
@@ -10369,6 +10372,7 @@ function edRender() {
     + '<div class="ed-full" id="ed-addr-out"></div>'
     + '<p class="og-sec ed-full">Price and links</p>'
     + '<label><span>Price</span><span class="seg" id="ed-price">' + seg('free', 'Free') + seg('paid', 'Paid') + seg('unknown', 'Not stated') + '</span></label>'
+    + '<label><span>Entry</span><span class="seg" id="ed-entry">' + ED_ENTRY.map(([k, l]) => '<button type="button" data-ed-entry="' + k + '" aria-pressed="' + (ed.entry === k) + '">' + l + '</button>').join('') + '</span></label>'
     + '<label><span>From</span><input id="ed-amount" inputmode="decimal" value="' + v(ed.amount ? sym + ' ' + ed.amount : '') + '" placeholder="' + escapeHtml(sym) + ' 60"' + (ed.price === 'paid' ? '' : ' disabled') + '></label>'
     + '<label><span>Tickets or info link</span><input id="ed-link" value="' + v(ed.link) + '" placeholder="https://" inputmode="url" autocomplete="off"></label>'
     + '<label><span>Organiser</span><input id="ed-org" value="' + v(ed.organiser) + '" autocomplete="off"></label>'
@@ -10520,6 +10524,7 @@ async function edSave(publish) {
       ed.same = !ed.same; edHours(); edLive(); return;
     }
     if (t.dataset.edClosed) { const d = t.dataset.edClosed; ed.days[d] = Object.assign({ open: '', close: '', closed: false }, ed.days[d]); ed.days[d].closed = !ed.days[d].closed; t.setAttribute('aria-pressed', String(ed.days[d].closed)); edLive(); return; }
+    if (t.dataset.edEntry !== undefined) { ed.entry = t.dataset.edEntry; for (const b of $('ed-entry').children) b.setAttribute('aria-pressed', String(b.dataset.edEntry === ed.entry)); edLive(); return; }
     if (t.dataset.edPrice) { ed.price = t.dataset.edPrice; for (const b of $('ed-price').children) b.setAttribute('aria-pressed', String(b.dataset.edPrice === ed.price)); $('ed-amount').disabled = ed.price !== 'paid'; edLive(); }
   });
   box.addEventListener('dragover', (e) => { if (e.target.closest('#ed-drop')) e.preventDefault(); });
@@ -11519,6 +11524,9 @@ function ibWaiting(it) { return !it.read_at && !!(IB_KIND[it.kind] || [])[2]; }
 /* ORDERS-LOGIC-END */
 
 /* W315-LOGIC-START */
+/* W-410 (WALKIN-1012): how people get in. world_events.entry_type; '' is Not sure (null). */
+const TM_ENTRY = [['walk_in', 'Walk in'], ['free_rsvp', 'Free, RSVP'], ['paid', 'Paid'], ['', 'Not sure']];
+function tmEntryLabel(v) { return v === 'walk_in' ? 'Walk in' : v === 'free_rsvp' ? 'Free, RSVP' : ''; }
 /* ── W-315 (Brian 22:18): Waiting on you ─────────────────────────────────────────────────────────────
    Two parts. NEEDS YOU (the badge counts only these): listings that are ready (Approve / Turn down with a
    reason), claims, and the server reads still to connect (reported posts and people, organiser edits).
@@ -11621,7 +11629,7 @@ async function loadWait(render) {
       Promise.resolve().then(() => db.rpc('panel_waiting_reads')).then((r) => { if (!r.error) reads = r.data || []; }).catch(() => { /* not deployed yet */ }),
     ];
     const [ev, live, rp, fl, fb] = await Promise.all([
-      db.from('world_events').select('id,name,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,price_type,price_amount,created_at,source_url,organiser:organisers(name)')
+      db.from('world_events').select('id,name,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
         .eq('status', 'pending').gte('end_time', nowIso).order('created_at', { ascending: true }).limit(200),
       db.from('world_events').select('id,name,image_url,start_time,venue,status').in('status', ['pending', 'approved']).gte('end_time', nowIso).limit(1500),
       db.from('reports').select('id,created_at,landmark_id,issue_type,landmark_name,status')
@@ -11732,7 +11740,7 @@ function wtDetail() {
   const e = it.e;
   const pic = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="">' : 'No photo yet';
   const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';
-  const facts = e ? [wtWhen(e), e.venue, e.latitude != null ? 'Pin set' : 'No pin', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : '', e.organiser && e.organiser.name ? 'By ' + e.organiser.name : ''].filter(Boolean).join(', ')
+  const facts = e ? [wtWhen(e), e.venue, e.latitude != null ? 'Pin set' : 'No pin', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : '', tmEntryLabel(e.entry_type), e.organiser && e.organiser.name ? 'By ' + e.organiser.name : ''].filter(Boolean).join(', ')
     : it.f ? 'Flagged ' + wtAge(it.at, Date.now()) + ' ago' : it.fb ? String(it.fb.body || '') : it.r ? 'Reported ' + wtAge(it.at, Date.now()) + ' ago' : it.sub;
   const planKeys = it.miss ? it.miss.map((m) => m[0]) : it.kind === 'place' || it.kind === 'flag' ? ['place'] : it.kind === 'feedback' ? ['feedback'] : [];
   const plan = planKeys.length ? '<p class="sub" style="margin:18px 0 6px">What AI will do</p><dl class="wt-plan">' + planKeys.map((k) => '<div><dt>' + escapeHtml(WT_PLAN[k][0]) + '</dt><dd>' + escapeHtml(WT_PLAN[k][1]) + '</dd></div>').join('')
@@ -11789,6 +11797,7 @@ function wtEditHTML(it) {
   return '<div class="wt-edit">' + when
     + '<label><span>Price</span><span class="wt-price"><select id="wt-pt"><option value=""' + (!e.price_type ? ' selected' : '') + '>Not set</option><option value="free"' + (e.price_type === 'free' ? ' selected' : '') + '>Free</option><option value="paid"' + (e.price_type === 'paid' ? ' selected' : '') + '>Paid</option></select>'
     + '<input id="wt-pa" inputmode="decimal" placeholder="From (amount)" value="' + v(e.price_amount) + '"' + (e.price_type === 'paid' ? '' : ' hidden') + '></span></label>'
+    + '<label><span>Entry</span><select id="wt-et">' + TM_ENTRY.map(([k, l]) => '<option value="' + k + '"' + ((e.entry_type || '') === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>'
     + '<label><span>Photo credit</span><input id="wt-cr" value="' + v(e.image_credit) + '" placeholder="Who took it"></label>'
     + '<label><span>Kind</span><input id="wt-cat" value="' + v(e.category) + '" placeholder="Festival, Market, Music…"></label>'
     + '<label><span>Venue</span><input id="wt-ven" value="' + v(e.venue) + '" placeholder="Venue and street"></label>'
@@ -11859,6 +11868,7 @@ function wtField(ev) {
   const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.e) return;
   const id = ev.target.id;
   if (id === 'wt-pt') { $('wt-pa').hidden = ev.target.value !== 'paid'; wtSave(it, { price_type: ev.target.value || null, price_amount: ev.target.value === 'paid' ? (Number($('wt-pa').value) || null) : null }); return; }
+  if (id === 'wt-et') { wtSave(it, { entry_type: ev.target.value || null }); return; }   // W-410
   const map = { 'wt-pa': () => ({ price_amount: Number(ev.target.value) || null }), 'wt-cr': () => ({ image_credit: ev.target.value.trim() || null }), 'wt-cat': () => ({ category: ev.target.value.trim() || null }), 'wt-ven': () => ({ venue: ev.target.value.trim() || null }),
     'wt-day': () => { const t = $('wt-day-t'); if (t) { t.textContent = ev.target.value ? wtDayLong(ev.target.value) : 'Pick a date'; t.classList.toggle('empty', !ev.target.value); } return wtWhenPatch(it); }, 'wt-t1': () => wtWhenPatch(it), 'wt-t2': () => wtWhenPatch(it),
     'wt-pinxy': () => { const p = wtPinFrom(ev.target.value); if (!p) { $('wt-saved').textContent = ev.target.value.trim() ? "That isn't a pin: lat, lng" : ''; return null; } return p; },

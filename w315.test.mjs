@@ -78,6 +78,9 @@ t('fix in place: price (Not set / Free / Paid + amount), credit, kind, venue, pi
   assert.match(h, /id="wt-cr" value="A &quot;B&quot;"/); assert.match(h, /id="wt-ven" value="Arch &lt;G&gt;"/);
   assert.match(h, /id="wt-pinxy" value="3\.15000, 101\.70000"/); assert.match(h, /<img class="wt-map"[^>]*src="\/api\/map\?lat=3\.15000&lng=101\.70000&w=560&h=180"/); assert.match(h, /Pin set\. <button type="button" class="wt-mv" data-wt-movepin>Move the pin<\/button><\/p><input id="wt-pin" value=""/);
   assert.match(L.wtEditHTML({ e: { price_type: null } }), /<option value="" selected>Not set<\/option>[\s\S]*id="wt-pa"[^>]* hidden>/);
+  // W-410: the entry tag, a three-way choice plus Not sure
+  assert.match(L.wtEditHTML({ e: { entry_type: 'walk_in' } }), /<label><span>Entry<\/span><select id="wt-et"><option value="walk_in" selected>Walk in<\/option><option value="free_rsvp">Free, RSVP<\/option><option value="paid">Paid<\/option><option value="">Not sure<\/option><\/select><\/label>/);
+  assert.match(L.wtEditHTML({ e: { entry_type: null } }), /<option value="" selected>Not sure<\/option>/);
   assert.match(html, /update\(patch\)\.eq\('id', it\.e\.id\)\.eq\('status', 'pending'\)/);
   assert.match(html, /queueCountryWork\(\{ kind: 'event_photo', eventID: it\.e\.id/);
 });

@@ -96,6 +96,7 @@ await t('price: Free → free, no amount; Not stated → unknown; Paid → the n
   const free = need().edRow(filled({ price: 'free', amount: '60' }), true);
   assert.equal(free.price_type, 'free'); assert.equal(free.price_amount, null);
   const ns = need().edRow(filled({ price: 'unknown', amount: '' }), true);
+  assert.equal(need().edRow(filled({ entry: 'walk_in' }), true).entry_type, 'walk_in', 'W-410: the entry tag'); assert.equal(need().edRow(filled({ entry: '' }), true).entry_type, null, 'W-410: Not sure is null');
   assert.equal(ns.price_type, 'unknown'); assert.equal(ns.price_amount, null); assert.equal(ns.price_currency, 'MYR');
   assert.equal(need().edRow(filled({ city: 'melbourne', price: 'paid', amount: '25.50' }), true).price_currency, 'AUD');
 });
@@ -290,9 +291,9 @@ await t('the page: Add an event + Import from a CSV in Events, an Edit on every 
   // the photo goes where the Panel's event photos go: event-photos, events\/<id>-<ms>.jpg
   assert.match(H, /const path = 'events\/' \+ newId \+ '-' \+ Date\.now\(\) \+ '\.jpg';\n      const \{ error \} = await db\.storage\.from\('event-photos'\)\.upload\(path, edPhoto, \{ contentType: 'image\/jpeg', upsert: false \}\);/);
 });
-await t('field-v99 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
-  assert.match(H, /const BUILD = 'field-v99';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v99'/);
+await t('field-v100 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
+  assert.match(H, /const BUILD = 'field-v100';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v100'/);
 });
 
 console.log(bad ? '\n' + bad + ' failed' : '\nall passed');
