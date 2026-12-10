@@ -910,6 +910,7 @@
   .sm-back { background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 15px; padding: 14px 0 0; }
   .sm-hr { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
   .sm-hr b { font-weight: 800; } .sm-hr span { color: var(--muted); } .sm-hr em { font-style: normal; font-weight: 800; }
+  .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: #C9BFFF; } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
   .sm-a2hs { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 12px 0 4px; font-size: 14px; color: #fff; }
   .sm-a2hs p { margin: 0; flex: 1; } .sm-a2hs button { background: none; border: 0; color: var(--muted); font-weight: 700; padding: 0 4px; min-height: 32px; }
   #sa-kind { margin-bottom: 4px; }
@@ -1914,7 +1915,7 @@
     <p class="sm-k" id="st-when" style="margin-top:10px;text-align:left"></p>
     <h1 id="st-title" style="margin-top:4px"></h1>
     <p class="sub" id="st-note" style="white-space:pre-wrap"></p>
-    <p class="home-h" id="st-brief-h" hidden>From Brian</p><div class="st-grid" id="st-brief"></div>
+    <p class="home-h" id="st-brief-h" hidden>Brief</p><div class="st-grid" id="st-brief"></div>
     <div class="card sm-card st-here" id="st-here" hidden>
       <p class="sm-line" style="margin-top:0">Tap when you get to the event. It opens your uploads.</p>
       <p class="sm-msg" id="st-here-msg" role="status" hidden></p>
@@ -1962,11 +1963,25 @@
   <nav class="sm-tabs" id="sm-tabs" aria-label="Staff"><button type="button" data-sm="today" aria-selected="true">Today</button><button type="button" data-sm="events" aria-selected="false">Events</button><button type="button" data-sm="tasks" aria-selected="false">Tasks</button><button type="button" data-sm="me" aria-selected="false">Me</button></nav>
 </div>
 <div class="sheet" id="sm-notice" hidden>
-  <div role="dialog" aria-labelledby="sm-notice-h">
+  <div role="dialog" aria-labelledby="sm-notice-h" class="sm-notice">
+    <!-- Themis's notice (row dex-themis-staff-location-notice-0912, reply 84), PDPA s7(3): English, then Bahasa Malaysia. Word for word. -->
     <h1 id="sm-notice-h" style="margin-top:0">Before you clock in</h1>
-    <p>Clocking in checks that you’re at the office. Your phone’s location is read once, when you tap Clock in or Clock out.</p>
-    <p>Suna keeps only whether you were at the office and how far away you were, never where you were. Nothing is tracked in between.</p>
-    <button class="primary" type="button" id="sm-notice-ok" style="width:100%;margin-top:8px">OK</button>
+    <p>When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar.</p>
+    <p>We keep only "at the office: yes or no", the distance in metres, and the time. We do not store your coordinates, and we do not track your location at any other time.</p>
+    <p>We use this to record your working hours and pay you correctly.</p>
+    <p>You need to turn on location to clock in on this page. If you can't, tap "Ask Brian".</p>
+    <p>Only Brian, your supervisor and our payroll or accountant can see your clock records. We keep them for 7 years after the year they relate to.</p>
+    <p>You can ask to see or correct your records, or ask a question, at <a href="mailto:dpo@unaryx.com">dpo@unaryx.com</a>.</p>
+    <h2 lang="ms">Sebelum anda daftar masuk</h2>
+    <div lang="ms">
+    <p>Apabila anda mengetik Daftar masuk atau Daftar keluar, telefon anda menyemak lokasi anda sekali, untuk mengesahkan bahawa anda berada dalam lingkungan kira-kira 150 m dari pejabat kami di WORQ Bangsar.</p>
+    <p>Kami hanya menyimpan "di pejabat: ya atau tidak", jarak dalam meter dan masa. Kami tidak menyimpan koordinat anda, dan kami tidak menjejaki lokasi anda pada bila-bila masa lain.</p>
+    <p>Kami menggunakan maklumat ini untuk merekod waktu kerja anda dan membayar gaji anda dengan betul.</p>
+    <p>Anda perlu menghidupkan lokasi untuk daftar masuk di halaman ini. Jika anda tidak dapat berbuat demikian, ketik "Tanya Brian".</p>
+    <p>Hanya Brian, penyelia anda dan pihak penggajian atau akauntan kami boleh melihat rekod daftar masuk anda. Kami menyimpannya selama 7 tahun selepas tahun yang berkaitan.</p>
+    <p>Anda boleh meminta untuk melihat atau membetulkan rekod anda, atau bertanya soalan, di <a href="mailto:dpo@unaryx.com">dpo@unaryx.com</a>.</p>
+    </div>
+    <button class="primary" type="button" id="sm-notice-ok" style="width:100%;margin-top:8px">I understand / Saya faham</button>
   </div>
 </div>
 
@@ -2014,7 +2029,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v97';
+const BUILD = 'field-v98';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13076,6 +13091,9 @@ function tmHereLine(d) {
   const m = d.distance_m, away = m >= 1000 ? (Math.round(m / 100) / 10) + ' km' : (Math.round(m / 10) * 10) + ' m';
   return base.replace(/\.$/, '') + ' (' + away + ' away).';
 }
+/** Themis: show the notice again only if its wording changes. NOTICE_SINCE = when this wording went in. */
+const TM_NOTICE_SINCE = '2026-12-10T00:00:00Z';
+function tmNoticeSeen(at) { return !!at && Date.parse(at) >= Date.parse(TM_NOTICE_SINCE); }
 /* TEAM-LOGIC-END */
 
 let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWeekMon = null, tmPersonSel = null, tmCell = null;
@@ -13568,7 +13586,7 @@ async function smUnlocked(taskId) {
   return smHere === 'open' || smHere.has(taskId);
 }
 $('st-here-btn').onclick = async () => {
-  if (!tmMe.seen_notice_at) { $('sm-notice').hidden = false; $('sm-notice-ok').onclick = () => { $('sm-notice').hidden = true; tmMe.seen_notice_at = new Date().toISOString(); db.rpc('staff_notice_seen').then(() => {}, () => {}); $('st-here-btn').click(); }; return; }
+  if (!tmNoticeSeen(tmMe.seen_notice_at)) { $('sm-notice').hidden = false; $('sm-notice-ok').onclick = () => { $('sm-notice').hidden = true; tmMe.seen_notice_at = new Date().toISOString(); db.rpc('staff_notice_seen').then(() => {}, () => {}); $('st-here-btn').click(); }; return; }
   const btn = $('st-here-btn'), msg = $('st-here-msg'), say = (t) => { msg.hidden = !t; msg.textContent = t || ''; };
   btn.disabled = true; btn.textContent = 'Checking where you are…'; say(''); $('st-here-ask').hidden = true;
   const at = await smWhere();
@@ -13871,7 +13889,7 @@ function smWhere() {
   });
 }
 async function smClock(kind) {
-  if (!tmMe.seen_notice_at) { $('sm-notice').hidden = false; $('sm-notice-ok').onclick = async () => { $('sm-notice').hidden = true; tmMe.seen_notice_at = new Date().toISOString(); db.rpc('staff_notice_seen').then(() => {}, () => {}); smClock(kind); }; return; }
+  if (!tmNoticeSeen(tmMe.seen_notice_at)) { $('sm-notice').hidden = false; $('sm-notice-ok').onclick = async () => { $('sm-notice').hidden = true; tmMe.seen_notice_at = new Date().toISOString(); db.rpc('staff_notice_seen').then(() => {}, () => {}); smClock(kind); }; return; }
   const btn = $(kind === 'in' ? 'sm-in' : 'sm-out'); if (btn) { btn.disabled = true; btn.textContent = 'Checking where you are…'; }
   smSay('');
   const at = await smWhere();

@@ -70,7 +70,7 @@
   var addDay = function (day, n) { return KLday(Date.parse(day + 'T12:00:00+08:00') + n * D); };
   var wd = new Date(Date.parse(TODAY + 'T12:00:00+08:00') + 8 * H).getUTCDay(), MON = addDay(TODAY, -((wd + 6) % 7));
   var aToday = { s: at(TODAY, '10:00'), e: at(TODAY, '16:00') };   // the tests pin the clock (before 09:45, in 12:00, ending 15:45)
-  T.staff = [{ id: AINA, name: 'Aina', email: 'aina@example.test', active: true, link_ct: 'staff-aina', created_at: iso(NOW - 3 * D), seen_notice_at: /[?&]notice=1/.test(Q) ? null : iso(NOW - D) },
+  T.staff = [{ id: AINA, name: 'Aina', email: 'aina@example.test', active: true, link_ct: 'staff-aina', created_at: iso(NOW - 3 * D), seen_notice_at: /[?&]notice=1/.test(Q) ? null : iso(NOW) },
     { id: MEI, name: 'Mei', email: 'mei@example.test', active: true, link_ct: 'staff-mei', created_at: iso(NOW - 2 * D), seen_notice_at: iso(NOW - D) }];
   T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: false, claims: false, orders: false }];
   T.shifts = [];
@@ -103,7 +103,10 @@
   // W-409: Aina has said 'I'm here' at the Pavilion task (&here=0: not yet).
   T.staff_checkins = /[?&]here=(0|far)/.test(Q) ? [] : [{ task_id: id(1901), near: true }];
   T.staff_task_files = [];
-  for (var q = 0; q < 6; q++) T.staff_task_files.push({ id: id(2000 + q), task_id: id(1901), uploaded_by: AINA, kind: q === 2 ? 'video' : q === 5 ? 'drive' : 'photo', storage_path: q === 5 ? null : id(1901) + '/p' + q + '.jpg', drive_url: q === 5 ? 'https://drive.google.com/file/d/fixture/view' : null, name: 'IMG_' + (4100 + q) + '.jpg', bytes: q === 5 ? 2100000000 : 3200000, duration_s: q === 2 ? 42 : null, brief: false, review: 'waiting', created_at: iso(NOW - (60 - q) * 60000) });
+  var BEFORE = /[?&]here=(0|far)/.test(Q);   // W-409: before I'm here she has sent nothing; Brian's brief is there
+  if (BEFORE) T.staff_task_files.push({ id: id(2090), task_id: id(1901), uploaded_by: id(1), kind: 'photo', storage_path: id(1901) + '/brief0.jpg', drive_url: null, name: 'Tree_angle.jpg', bytes: 900000, duration_s: null, brief: true, review: 'waiting', created_at: iso(NOW - D) },
+    { id: id(2091), task_id: id(1901), uploaded_by: id(1), kind: 'photo', storage_path: id(1901) + '/brief1.jpg', drive_url: null, name: 'Stalls_map.jpg', bytes: 700000, duration_s: null, brief: true, review: 'waiting', created_at: iso(NOW - D) });
+  for (var q = 0; q < (BEFORE ? 0 : 6); q++) T.staff_task_files.push({ id: id(2000 + q), task_id: id(1901), uploaded_by: AINA, kind: q === 2 ? 'video' : q === 5 ? 'drive' : 'photo', storage_path: q === 5 ? null : id(1901) + '/p' + q + '.jpg', drive_url: q === 5 ? 'https://drive.google.com/file/d/fixture/view' : null, name: 'IMG_' + (4100 + q) + '.jpg', bytes: q === 5 ? 2100000000 : 3200000, duration_s: q === 2 ? 42 : null, brief: false, review: 'waiting', created_at: iso(NOW - (60 - q) * 60000) });
   for (var r = 0; r < 4; r++) T.staff_task_files.push({ id: id(2100 + r), task_id: id(1905), uploaded_by: AINA, kind: 'photo', storage_path: id(1905) + '/w' + r + '.jpg', drive_url: null, name: 'WORQ_' + r + '.jpg', bytes: 2800000, duration_s: null, brief: false, review: 'content', created_at: iso(NOW - 2 * D) });
   // W-402 part 5: leads.
   T.staff_leads = [{ id: id(2200), created_by: AINA, business: 'Kopi Kaki Collective, Bangsar', who: 'Daniel, owner', contact: '012-000 0000', wants: ['list_events', 'partner'], note: 'Busy Sat mornings, 40 covers, live acoustic Fridays', photos: [id(2200) + '/a.jpg'], status: 'new', created_at: at(TODAY, '15:20') > iso(NOW) ? iso(NOW - H) : at(TODAY, '15:20') },

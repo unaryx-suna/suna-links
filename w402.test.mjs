@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine, tmSourcesLine, tmLinkNums, tmLinkUrl, tmLeadFrom, tmWantsLine, tmA2hsHint, tmHereLine };')();
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmDay, tmMonday, tmAddDays, tmClock, tmShort, tmRange, tmDur, tmDayLong, tmDayShort, tmShiftTimes, tmToday, tmCanClockIn, tmStatusLine, tmReqLine, tmHoursRows, tmCopyWeek, tmWeek, tmLast, tmDueLabel, tmFileTag, tmDriveOk, tmKindOf, tmExt, tmTusMeta, tmGroups, tmGroupSub, tmWhen, tmReminderLine, tmSourcesLine, tmLinkNums, tmLinkUrl, tmLeadFrom, tmWantsLine, tmA2hsHint, tmHereLine, tmNoticeSeen };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w402');
@@ -96,6 +96,11 @@ await t('W-409: the too-far line under I\'m here', () => {
   assert.equal(L.tmHereLine({ ok: false, reason: 'no_event_pin' }), 'This event has no map pin yet. Ask Brian.');
   assert.equal(L.tmHereLine({ ok: false, reason: 'no_location' }), 'Couldn’t read your location. Try again.');
 });
+await t('Themis: the notice shows again only when its wording changed', () => {
+  assert.equal(L.tmNoticeSeen(null), false);
+  assert.equal(L.tmNoticeSeen('2026-12-09T15:00:00Z'), false, 'saw the old placeholder: sees the new wording');
+  assert.equal(L.tmNoticeSeen('2026-12-10T06:00:00Z'), true);
+});
 await t('W-405 -7: the Home Screen hint per platform, none on a computer', () => {
   assert.match(L.tmA2hsHint('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 5), /tap Share, then Add to Home Screen/);
   assert.match(L.tmA2hsHint('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5), /tap Share/, 'iPad on desktop mode');
@@ -152,11 +157,11 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   const staffCode = cut('/* ── Staff mode', 'function dkHold(');
   assert.ok(!/watchPosition/.test(staffCode), 'the location is never watched');
   assert.equal((staffCode.match(/getCurrentPosition/g) || []).length, 1, 'read in one place: the tap');
-  assert.match(html, /Your phone’s location is read once, when you tap Clock in or Clock out\./);
+  assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v97';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v97'/);
+  assert.match(html, /const BUILD = 'field-v98';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v98'/);
 });
 
 let chromium = null;
@@ -247,6 +252,10 @@ else {
       await shot(p, `${w}-staff-today`);
       await p.click('#sm-in'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#sm-notice'), true, 'the notice before the first Clock in');
+      const nt = await p.textContent('#sm-notice');
+      for (const x of ['Before you clock in', 'within about 150 m of our office at WORQ Bangsar', 'We keep them for 7 years after the year they relate to.', 'dpo@unaryx.com', 'Sebelum anda daftar masuk', 'Tanya Brian']) assert.ok(nt.includes(x), x);
+      assert.equal(await p.textContent('#sm-notice-ok'), 'I understand / Saya faham');
+      assert.ok(nt.indexOf('Before you clock in') < nt.indexOf('Sebelum anda'), 'English first, then BM');
       await shot(p, `${w}-staff-notice`);
       assert.deepEqual(errs, []); await ctx.close();
     });
@@ -331,6 +340,8 @@ else {
         await p.click('#sm-task-list .tk-card:has-text("Shot list")'); await p.waitForTimeout(500);
         assert.equal(await p.isVisible('#st-here-btn'), true); assert.equal(await p.isVisible('#st-add'), false); assert.equal(await p.isVisible('#st-drive-form'), false);
         assert.equal(await p.isVisible('#st-brief') || true, true);
+        assert.equal(await p.textContent('#st-brief-h'), 'Brief'); assert.equal(await p.isVisible('#st-brief-h'), true, 'OD-web-W409-1: Brian\'s files under Brief');
+        assert.equal(await p.isVisible('#st-sent-h'), false, 'nothing sent yet: no Sent for review (0)');
         if (far) await shot(p, `${w}-staff-im-here`);
         await p.click('#st-here-btn'); await p.waitForTimeout(500);
         if (far) {
@@ -340,6 +351,7 @@ else {
           await shot(p, `${w}-staff-im-here-far`);
         } else {
           assert.equal(await p.isVisible('#st-here'), false); assert.equal(await p.isVisible('#st-add'), true); assert.equal(await p.isVisible('#st-drive-form'), true);
+          await shot(p, `${w}-staff-im-here-near`);
         }
         assert.deepEqual(errs, []); await ctx.close();
       }
