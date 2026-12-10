@@ -100,6 +100,8 @@
     { id: id(1904), title: 'Check hours for 12 places in Sentul', assignee: MEI, status: 'doing', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 2 * D) },
     { id: id(1905), title: 'Shoot the WORQ venue for the invite', assignee: AINA, status: 'done', due_on: addDay(TODAY, -2), note: null, event_id: null, done_at: iso(NOW - 2 * D), created_at: iso(NOW - 3 * D) }];
   if (AS_STAFF) T.staff_tasks = T.staff_tasks.filter(function (x) { return x.assignee === AINA; });
+  // W-409: Aina has said 'I'm here' at the Pavilion task (&here=0: not yet).
+  T.staff_checkins = /[?&]here=(0|far)/.test(Q) ? [] : [{ task_id: id(1901), near: true }];
   T.staff_task_files = [];
   for (var q = 0; q < 6; q++) T.staff_task_files.push({ id: id(2000 + q), task_id: id(1901), uploaded_by: AINA, kind: q === 2 ? 'video' : q === 5 ? 'drive' : 'photo', storage_path: q === 5 ? null : id(1901) + '/p' + q + '.jpg', drive_url: q === 5 ? 'https://drive.google.com/file/d/fixture/view' : null, name: 'IMG_' + (4100 + q) + '.jpg', bytes: q === 5 ? 2100000000 : 3200000, duration_s: q === 2 ? 42 : null, brief: false, review: 'waiting', created_at: iso(NOW - (60 - q) * 60000) });
   for (var r = 0; r < 4; r++) T.staff_task_files.push({ id: id(2100 + r), task_id: id(1905), uploaded_by: AINA, kind: 'photo', storage_path: id(1905) + '/w' + r + '.jpg', drive_url: null, name: 'WORQ_' + r + '.jpg', bytes: 2800000, duration_s: null, brief: false, review: 'content', created_at: iso(NOW - 2 * D) });
@@ -112,6 +114,7 @@
     panel_hidden_places: [T.landmarks[3]],
     staff_hours: AS_STAFF ? [{ staff_id: AINA, worked_min: 372, extra_min: 0 }] : [{ staff_id: AINA, worked_min: 1040, extra_min: 0 }, { staff_id: MEI, worked_min: 860, extra_min: 0 }],
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
+    staff_im_here: /[?&]here=far/.test(Q) ? { ok: false, reason: 'not_at_event', distance_m: 1240, radius_m: 300 } : { ok: true, distance_m: 120, radius_m: 300 },
     staff_decide_request: { ok: true },
     staff_task_move: { ok: true },
     staff_lead_photos: true,
