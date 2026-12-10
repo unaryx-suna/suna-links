@@ -99,7 +99,8 @@ await t('W-409: the too-far line under I\'m here', () => {
 await t('Themis: the notice shows again only when its wording changed', () => {
   assert.equal(L.tmNoticeSeen(null), false);
   assert.equal(L.tmNoticeSeen('2026-12-09T15:00:00Z'), false, 'saw the old placeholder: sees the new wording');
-  assert.equal(L.tmNoticeSeen('2026-12-10T06:00:00Z'), true);
+  assert.equal(L.tmNoticeSeen('2026-12-10T06:00:00Z'), false, 'W-411: tapped before the I\'m here line: sees it once more');
+  assert.equal(L.tmNoticeSeen('2026-12-10T14:00:00Z'), true);
 });
 await t('W-407: search matches every word, any case; events group by day', () => {
   assert.equal(L.tmMatch(['Christmas Lights at Pavilion', 'Pavilion KL'], 'pavilion lights'), true);
@@ -168,8 +169,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v100';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v100'/);
+  assert.match(html, /const BUILD = 'field-v101';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v101'/);
 });
 
 let chromium = null;
@@ -274,7 +275,7 @@ else {
       await p.click('#sm-in'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#sm-notice'), true, 'the notice before the first Clock in');
       const nt = await p.textContent('#sm-notice');
-      for (const x of ['Before you clock in', 'within about 150 m of our office at WORQ Bangsar', 'We keep them for 7 years after the year they relate to.', 'dpo@unaryx.com', 'Sebelum anda daftar masuk', 'Tanya Brian']) assert.ok(nt.includes(x), x);
+      for (const x of ['Before you clock in', 'within about 150 m of our office at WORQ Bangsar', 'At an event, when you tap I’m here, the Panel checks your location once', 'Di acara, apabila anda menekan I’m here', 'We keep them for 7 years after the year they relate to.', 'dpo@unaryx.com', 'Sebelum anda daftar masuk', 'Tanya Brian']) assert.ok(nt.includes(x), x);
       assert.equal(await p.textContent('#sm-notice-ok'), 'I understand / Saya faham');
       assert.ok(nt.indexOf('Before you clock in') < nt.indexOf('Sebelum anda'), 'English first, then BM');
       await shot(p, `${w}-staff-notice`);

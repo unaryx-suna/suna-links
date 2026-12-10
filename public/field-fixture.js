@@ -70,7 +70,7 @@
   var addDay = function (day, n) { return KLday(Date.parse(day + 'T12:00:00+08:00') + n * D); };
   var wd = new Date(Date.parse(TODAY + 'T12:00:00+08:00') + 8 * H).getUTCDay(), MON = addDay(TODAY, -((wd + 6) % 7));
   var aToday = { s: at(TODAY, '10:00'), e: at(TODAY, '16:00') };   // the tests pin the clock (before 09:45, in 12:00, ending 15:45)
-  T.staff = [{ id: AINA, name: 'Aina', email: 'aina@example.test', active: true, link_ct: 'staff-aina', created_at: iso(NOW - 3 * D), seen_notice_at: /[?&]notice=1/.test(Q) ? null : iso(NOW) },
+  T.staff = [{ id: AINA, name: 'Aina', email: 'aina@example.test', active: true, link_ct: 'staff-aina', created_at: iso(NOW - 3 * D), seen_notice_at: /[?&]notice=1/.test(Q) ? null : '2026-12-31T00:00:00Z' },
     { id: MEI, name: 'Mei', email: 'mei@example.test', active: true, link_ct: 'staff-mei', created_at: iso(NOW - 2 * D), seen_notice_at: iso(NOW - D) }];
   T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: false, claims: false, orders: false }];
   T.shifts = [];

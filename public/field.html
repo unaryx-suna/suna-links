@@ -2029,6 +2029,7 @@
     <!-- Themis's notice (row dex-themis-staff-location-notice-0912, reply 84), PDPA s7(3): English, then Bahasa Malaysia. Word for word. -->
     <h1 id="sm-notice-h" style="margin-top:0">Before you clock in</h1>
     <p>When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar.</p>
+    <p>At an event, when you tap I’m here, the Panel checks your location once to confirm you're there before you can upload photos, videos and contacts for that event. We keep only whether you were there and how far away, never where you are.</p>
     <p>We keep only "at the office: yes or no", the distance in metres, and the time. We do not store your coordinates, and we do not track your location at any other time.</p>
     <p>We use this to record your working hours and pay you correctly.</p>
     <p>You need to turn on location to clock in on this page. If you can't, tap "Ask Brian".</p>
@@ -2037,6 +2038,7 @@
     <h2 lang="ms">Sebelum anda daftar masuk</h2>
     <div lang="ms">
     <p>Apabila anda mengetik Daftar masuk atau Daftar keluar, telefon anda menyemak lokasi anda sekali, untuk mengesahkan bahawa anda berada dalam lingkungan kira-kira 150 m dari pejabat kami di WORQ Bangsar.</p>
+    <p>Di acara, apabila anda menekan I’m here, Panel menyemak lokasi anda sekali sahaja untuk mengesahkan anda berada di situ sebelum anda boleh memuat naik foto, video dan kenalan untuk acara itu. Kami hanya menyimpan sama ada anda berada di situ dan jaraknya, bukan lokasi anda.</p>
     <p>Kami hanya menyimpan "di pejabat: ya atau tidak", jarak dalam meter dan masa. Kami tidak menyimpan koordinat anda, dan kami tidak menjejaki lokasi anda pada bila-bila masa lain.</p>
     <p>Kami menggunakan maklumat ini untuk merekod waktu kerja anda dan membayar gaji anda dengan betul.</p>
     <p>Anda perlu menghidupkan lokasi untuk daftar masuk di halaman ini. Jika anda tidak dapat berbuat demikian, ketik "Tanya Brian".</p>
@@ -2091,7 +2093,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v100';
+const BUILD = 'field-v101';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13164,7 +13166,7 @@ function tmHereLine(d) {
   return base.replace(/\.$/, '') + ' (' + away + ' away).';
 }
 /** Themis: show the notice again only if its wording changes. NOTICE_SINCE = when this wording went in. */
-const TM_NOTICE_SINCE = '2026-12-10T00:00:00Z';
+const TM_NOTICE_SINCE = '2026-12-10T13:00:00Z';   // W-411: the I'm here line (Brian 'Yes' 21:0x): everyone sees it once more
 function tmNoticeSeen(at) { return !!at && Date.parse(at) >= Date.parse(TM_NOTICE_SINCE); }
 /** W-407: does a row match what she typed? Every word, anywhere in its fields, any case. */
 function tmMatch(fields, q) {
