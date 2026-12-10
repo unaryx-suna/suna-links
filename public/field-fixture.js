@@ -196,7 +196,7 @@
     if (/^\/auth\/v1\/user/.test(p)) return json(ADMIN);
     if (/^\/auth\/v1\/token/.test(p)) return json(SESSION);
     if (/^\/auth\/v1\/logout/.test(p)) return new Response(null, { status: 204 });
-    if (p === '/storage/v1/object/sign/staff-uploads') { var sb = null; try { sb = JSON.parse(init && init.body); } catch (e) { sb = {}; } return json(((sb && sb.paths) || []).map(function (x) { return { path: x, signedURL: '/storage/v1/object/sign/staff-uploads/' + x, error: null }; })); }   // W-402
+    if (p === '/storage/v1/object/sign/staff-uploads') { var sb = null; try { sb = JSON.parse(init && init.body); } catch (e) { sb = {}; } return json(((sb && sb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/staff-uploads/' + x + '?token=fixture', error: null }; })); }   // W-402
     if (/^\/storage\/v1\/object\/sign\//.test(p)) return json({ signedURL: PIC });
     if (/^\/storage\/v1\/object\/list\//.test(p)) return json([]);
     if (/^\/storage\/v1\//.test(p)) return json({ Key: p.replace(/^\/storage\/v1\/object\//, ''), Id: id(1300) });

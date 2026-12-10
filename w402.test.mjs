@@ -173,7 +173,10 @@ else {
       for (const dir of [process.env.QRCODE_PATH, new URL('../wt-w384/', import.meta.url).pathname]) { try { if (dir) { svg = await createRequire(dir + '/')('qrcode').toString('https://unaryx.com/get?ct=' + ct + '&src=qr', { type: 'svg', margin: 2, color: { dark: '#140F2E', light: '#FFFFFF' } }); break; } } catch { /* next */ } }
       return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: svg });
     });
-    const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    // W-403: file links never reach live storage from a test; a doubled /storage/v1 would show up in `storage`.
+    const storage = [];
+    await ctx.route('**/storage/v1/**', (r) => { const u = r.request().url(); storage.push(u); if (/\/object\/sign\//.test(u) && r.request().method() === 'GET') return r.fulfill({ status: 200, contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48"><rect width="64" height="48" fill="#3a3f44"/></svg>' }); return r.fallback(); });
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.storage = storage;
     await p.clock.install({ time: new Date('2026-12-10T' + hhmm + ':00+08:00') });
     await p.goto(base + q); await p.waitForTimeout(900);
     return { ctx, p, errs };
@@ -275,6 +278,10 @@ else {
       assert.deepEqual(heads, ['Christmas Lights at Pavilion, Pavilion KL', 'Shoot the WORQ venue for the invite']);
       assert.match(await p.textContent('#ph-groups'), /Aina, today, 4 photos, 1 video, 1 Drive link/);
       assert.match(await p.textContent('#ph-groups'), /Video, 0:42/);
+      // W-403: a task photo loads from its signed link, built once (no doubled /storage/v1).
+      await p.waitForFunction(() => [...document.querySelectorAll('#ph-groups img')].some((i) => i.complete && i.naturalWidth > 0), null, { timeout: 3000 });
+      assert.ok(p.storage.some((u) => /\/storage\/v1\/object\/sign\/staff-uploads\//.test(u)), 'a signed photo link was opened');
+      assert.deepEqual(p.storage.filter((u) => /\/storage\/v1\/storage\/v1\//.test(u)), [], 'no doubled /storage/v1');
       await p.click('#ph-groups .ph-grid .tk-tile'); await p.click('#ph-groups .ph-grid .tk-tile:nth-child(2)'); await p.waitForTimeout(200);
       assert.equal(await p.textContent('#ph-dl-sel'), 'Download selected (2)');
       await shot(p, `${w}-photos`);
