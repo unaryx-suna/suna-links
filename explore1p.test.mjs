@@ -25,6 +25,10 @@ await t('round state: Opens, Open, Closed', () => {
   const r = { release_at: '2026-01-29T16:00:00Z', ends_at: '2026-02-14T15:59:00Z' };
   assert.equal(L.xpState(r, Date.parse('2026-01-20T00:00:00Z')), 'Opens 30 Jan'); assert.equal(L.xpState(r, Date.parse('2026-02-01T00:00:00Z')), 'Open'); assert.equal(L.xpState(r, Date.parse('2026-02-20T00:00:00Z')), 'Closed');
 });
+await t('W-414: a tie goes to the higher caption score', () => {
+  const b = L.xpBoard([{ entry_id: 'p', status: 'valid', judges: 1, photos_avg: 9, captions_avg: 8, total_score: 88 }, { entry_id: 'c', status: 'valid', judges: 1, photos_avg: 8, captions_avg: 9, total_score: 88 }], {});
+  assert.deepEqual(b.map((r) => r.entry_id), ['c', 'p']);
+});
 await t('average score over judges; null when nobody scored', () => {
   assert.equal(L.xpAvg([{ photos: 9, captions: 10 }, { photos: 9, captions: 9 }]), 9.3); assert.equal(L.xpAvg([]), null);
 });

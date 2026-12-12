@@ -2184,7 +2184,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v103';
+const BUILD = 'field-v104';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13103,7 +13103,7 @@ function xpBoard(rows, judging) {
     const photos = Math.round(Number(r.photos_avg || 0) * w.photos) / 10, captions = Math.round(Number(r.captions_avg || 0) * w.captions) / 10;
     const total = Number(r.total_score || 0);
     return Object.assign({}, r, { photos, captions, stops: Math.round((total - photos - captions) * 10) / 10, total });
-  }).sort((a, b) => b.total - a.total);
+  }).sort((a, b) => b.total - a.total || b.captions - a.captions);   // W-414: a tie goes to the higher caption score, then the panel's vote; nothing random
 }
 const xpHandle = (h) => (String(h || '').startsWith('@') ? String(h) : '@' + (h || ''));
 const xpInitial = (h) => (String(h || '').replace(/^@/, '')[0] || '?').toUpperCase();
