@@ -1,0 +1,60 @@
+// W-413 (Dex 12 Dec 13:1x): Waiting on you cleanup, in the Panel's fixture mode (?w413=1). `node w413.test.mjs`
+// (1) testers' reports and posts only under TEST, never in Needs you or the badge; (3) no 'No photo credit' on a
+// Ticketmaster listing; (4) parked place checks never show; (5) a report on a person reads 'Reported user', 'A user'.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
+let bad = 0;
+const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 6).join('\n       ')); } };
+console.log('w413');
+await t('source: parked checks are never asked for; the credit rule skips Ticketmaster', () => {
+  assert.match(html, /db\.from\('flagged_places'\)[^\n]*\n\s*\.in\('status', \['pending', 'needs_review'\]\)/);
+  assert.match(html, /!e\.image_credit && e\.gathered_by !== 'ticketmaster'/);
+});
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch {
+  for (const p of [process.env.PLAYWRIGHT_PATH, '/Users/brianwong/.npm/_npx/e41f203b7505f1fb/node_modules']) { try { if (p) { ({ chromium } = createRequire(p + '/')('playwright')); break; } } catch { /* next */ } }
+}
+if (!chromium) console.log('  skip the browser checks: no Playwright');
+else {
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' };
+  const srv = createServer((req, res) => {
+    let p = new URL(req.url, 'http://x').pathname; if (p === '/field') p = '/field.html';
+    const f = new URL('./public' + p, import.meta.url);
+    if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': MIME[p.slice(p.lastIndexOf('.'))] || 'application/octet-stream' }); res.end(readFileSync(f));
+  });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch();
+  await t('1440: Waiting on you', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto('http://localhost:' + srv.address().port + '/field?fixture=1&w413=1'); await p.waitForTimeout(900);
+    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
+    const need = await p.locator('#wt-need').textContent(), ai = await p.locator('#wt-ai').textContent();
+    assert.ok(need.includes('Real reported post') && !need.includes('QA reported post'), 'a tester\'s post is not in Needs you');
+    assert.ok(ai.includes('Real reported place') && !ai.includes('QA reported place'), 'a tester\'s report is not in the main list');
+    const badge = Number(await p.locator('#wait-count').textContent());
+    assert.equal(badge, await p.locator('#wt-need .wt-row[data-wt]').count(), 'the badge counts only the shown Needs you rows');
+    assert.ok(!(need + ai).includes('Parked fixture check'), 'parked checks never show');
+    assert.match(ai, /Uncredited fixture show[\s\S]*No photo credit/);
+    const tm = await p.locator('.wt-row', { hasText: 'Ticketmaster fixture show' }).textContent();
+    assert.ok(!tm.includes('No photo credit'), 'Ticketmaster: no credit asked');
+    assert.match(ai, /Reported user\s*A user/);
+    const chip = p.locator('#wt-chips [data-wtf="test"]'); assert.equal(await chip.count(), 1);
+    await chip.click(); await p.waitForTimeout(300);
+    const testList = (await p.locator('#wt-need').textContent()) + (await p.locator('#wt-ai').textContent());
+    assert.ok(testList.includes('QA reported post') && testList.includes('QA reported place') && !testList.includes('Real reported post'));
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  await t('no tester items: no TEST chip', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
+    await p.goto('http://localhost:' + srv.address().port + '/field?fixture=1'); await p.waitForTimeout(900);
+    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(700);
+    assert.equal(await p.locator('#wt-chips [data-wtf="test"]').count(), 0); await ctx.close();
+  });
+  await browser.close(); srv.close();
+}
+console.log(bad ? `\n✗ ${bad} failed\n` : '\n✓ w413 checks pass\n');
+process.exit(bad ? 1 : 0);

@@ -166,6 +166,20 @@
     admin_place_use_counts: [{ landmark_id: id(1), uses: 12 }, { landmark_id: id(2), uses: 3 }],
     admin_event_tickets: [{ id: id(1100), event_id: id(501), event_name: 'Fixture event 1', status: 'pending', pay_ref: 'FIX-0001', buyer_name: 'Fixture Buyer', buyer_email: 'buyer@example.test', amount_due: 25, paid_via: null, seat_no: 'A1', created_at: iso(NOW - H) }],
   };
+  // W-413: ?w413=1 adds a tester's report and post (TEST only), a real one of each, a report on a person, a parked
+  // place check (never shown) and two uncredited listings, one gathered from Ticketmaster (no credit asked).
+  if (/[?&]w413=1/.test(Q)) {
+    T.profiles.push({ id: id(4001), username: 'suna_qa1', is_tester: true }, { id: id(4002), username: 'fixture-person', is_tester: false });
+    T.reports = [
+      { id: id(4100), created_at: iso(NOW - 3 * H), landmark_id: id(1), issue_type: 'wrong_hours', landmark_name: 'QA reported place', status: 'pending', user_id: id(4001) },
+      { id: id(4101), created_at: iso(NOW - 3 * H), landmark_id: id(2), issue_type: 'closed', landmark_name: 'Real reported place', status: 'pending', user_id: id(4002) },
+      { id: id(4102), created_at: iso(NOW - 2 * H), landmark_id: null, issue_type: 'harassment', landmark_name: 'user:someone', status: 'pending', user_id: id(4002) }];
+    T.flagged_places.push({ id: id(4200), place_id: id(2), status: 'parked', flag_reasons: ['closed'], suspected_problem: 'Parked fixture check', created_at: iso(NOW - 2 * H) });
+    T.world_events.push(event(20, { status: 'pending', name: 'Ticketmaster fixture show', image_url: PIC, image_credit: null, gathered_by: 'ticketmaster', price_type: 'paid' }),
+      event(21, { status: 'pending', name: 'Uncredited fixture show', image_url: PIC, image_credit: null, gathered_by: 'ops', price_type: 'paid' }));
+    RPC.panel_waiting_reads = [{ kind: 'post', id: id(4300), at: iso(NOW - 4 * H), title: 'QA reported post', detail: 'spam', ref_id: id(4001), reports: 1, test: true },
+      { kind: 'post', id: id(4301), at: iso(NOW - 4 * H), title: 'Real reported post', detail: 'spam', ref_id: id(4002), reports: 2, test: false }];
+  }
   var FN = {
     'staff-add': function (b) { return { ok: true, id: id(1502), link_ct: 'staff-' + String((b && b.name) || 'x').toLowerCase().split(' ')[0] }; },
     'admin-add-place': function (b) { return b && b.action === 'check' ? { ok: true, exists: false } : { ok: true, place: place(99, { name: 'Fixture added place' }) }; },

@@ -61,7 +61,8 @@ t('(3) Feedback: To sort / All, newest first', () => {
   assert.match(html, /\[\['open', 'To sort', open\.length\], \['all', 'All', fbkRows\.length\]\]/);
 });
 t('the chips: All, Listings, Edits, Claims, Reported, Orders, Feedback; every row in one group; orders waiting on us are Needs you', () => {
-  assert.deepEqual(L.WT_GROUPS.map((g) => g[1]), ['All', 'Listings', 'Edits', 'Claims', 'Reported', 'Orders', 'Feedback']);
+  assert.deepEqual(L.WT_GROUPS.map((g) => g[1]), ['All', 'Listings', 'Edits', 'Claims', 'Reported', 'Orders', 'Feedback', 'TEST']);   // W-413: TEST shows only when there are tester items
+  assert.equal(L.wtGroup({ kind: 'post', test: true }), 'test');
   assert.deepEqual(['ready', 'fix', 'claim', 'place', 'flag', 'order', 'feedback'].map((k) => L.wtGroup({ kind: k })), ['listings', 'listings', 'claims', 'reported', 'reported', 'orders', 'feedback']);
   assert.match(html, /const WT_OUR_MOVE = \['paid', 'details_in', 'changes', 'approved'\];/);
   assert.match(html, /kind: 'order', label: 'Order, waiting on us'/);

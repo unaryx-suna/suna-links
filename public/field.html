@@ -2184,7 +2184,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v102';
+const BUILD = 'field-v103';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -11635,8 +11635,8 @@ function tmEntryLabel(v) { return v === 'walk_in' ? 'Walk in' : v === 'free_rsvp
    written (approving sends the submitter "Your event is live", which can't be taken back). */
 let wtItems = [], wtSel = null, wtPending = null, wtBusy = false, wtFilter = 'all';
 // The chips (6-one-queue.png): every row belongs to one group.
-const WT_GROUPS = [['all', 'All'], ['listings', 'Listings'], ['edits', 'Edits'], ['claims', 'Claims'], ['reported', 'Reported'], ['orders', 'Orders'], ['feedback', 'Feedback']];
-const wtGroup = (it) => (it.kind === 'ready' || it.kind === 'fix' ? 'listings' : it.kind === 'claim' ? 'claims' : it.kind === 'edit' ? 'edits' : it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? 'reported' : it.kind === 'order' ? 'orders' : it.kind === 'feedback' ? 'feedback' : 'other');
+const WT_GROUPS = [['all', 'All'], ['listings', 'Listings'], ['edits', 'Edits'], ['claims', 'Claims'], ['reported', 'Reported'], ['orders', 'Orders'], ['feedback', 'Feedback'], ['test', 'TEST']];   // W-413 (1): TEST last, only when there are some
+const wtGroup = (it) => (it.test ? 'test' : it.kind === 'ready' || it.kind === 'fix' ? 'listings' : it.kind === 'claim' ? 'claims' : it.kind === 'edit' ? 'edits' : it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? 'reported' : it.kind === 'order' ? 'orders' : it.kind === 'feedback' ? 'feedback' : 'other');
 const WT_OUR_MOVE = ['paid', 'details_in', 'changes', 'approved'];
 const WT_DAY = 86400000;
 const WT_UNDO_MS = 6000;
@@ -11696,7 +11696,7 @@ function wtMissing(e, dupOf) {
   const m = [];
   if (!e.image_url) m.push(['photo', 'No photo']);
   if (!e.price_type) m.push(['price', 'No price']);
-  if (e.image_url && !e.image_credit) m.push(['credit', 'No photo credit']);
+  if (e.image_url && !e.image_credit && e.gathered_by !== 'ticketmaster') m.push(['credit', 'No photo credit']);   // W-413 (3): Ticketmaster's own image
   if (e.latitude == null || e.longitude == null) m.push(['pin', 'No pin']);
   if (dupOf) m.push(['dup', 'Same photo as ' + dupOf]);
   return m;
@@ -11728,16 +11728,20 @@ async function loadWait(render) {
       Promise.resolve().then(() => db.rpc('panel_waiting_reads')).then((r) => { if (!r.error) reads = r.data || []; }).catch(() => { /* not deployed yet */ }),
     ];
     const [ev, live, rp, fl, fb] = await Promise.all([
-      db.from('world_events').select('id,name,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
+      db.from('world_events').select('id,name,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
         .eq('status', 'pending').gte('end_time', nowIso).order('created_at', { ascending: true }).limit(200),
       db.from('world_events').select('id,name,image_url,start_time,venue,status').in('status', ['pending', 'approved']).gte('end_time', nowIso).limit(1500),
-      db.from('reports').select('id,created_at,landmark_id,issue_type,landmark_name,status')
+      db.from('reports').select('id,created_at,landmark_id,issue_type,landmark_name,status,user_id')
         .or('status.is.null,status.not.in.(ignored,resolved_deleted,resolved_updated)').order('created_at', { ascending: true }).limit(100),
       db.from('flagged_places').select('id,place_id,flag_reasons,suspected_problem,status,created_at')
         .in('status', ['pending', 'needs_review']).order('created_at', { ascending: true }).limit(100),
       db.from('feedback').select('id,created_at,kind,body,status').is('handled_at', null).order('created_at', { ascending: true }).limit(100),
     ]);
     for (const r of [ev, live, rp, fl, fb]) if (r.error) throw new Error(r.error.message);
+    // W-413 (1): reports from testers (QA accounts) go under the TEST filter, never in Needs you or the badge.
+    const rpUsers = [...new Set((rp.data || []).map((r) => r.user_id).filter(Boolean))];
+    let testers = new Set();
+    if (rpUsers.length) { const tq = await db.from('profiles').select('id').in('id', rpUsers).eq('is_tester', true); testers = new Set(((tq && tq.data) || []).map((x) => x.id)); }
     // Dex 7 Dec 23:4x (2): the queue drew nothing until claims, orders and panel_waiting_reads had also come
     // back, one after another (about 3 s warm, 7 s with cold functions). They now start with the reads above
     // (sidePs), the listings draw as soon as those land, and each of the three redraws the queue when it arrives.
@@ -11765,7 +11769,7 @@ async function loadWait(render) {
       items.push({ key: 'or:' + o.session_id, part: 'need', kind: 'order', label: 'Order, waiting on us', title: o.business || 'Order', sub: (o.ready_by ? 'Ready by ' + wtDay(o.ready_by) : '') + (o.step ? (o.ready_by ? ', ' : '') + (o.ready_by ? String(o.step).replace(/_/g, ' ') : wtWord(o.step)) : ''), at: o.step_at || o.created_at, o });
     }
     for (const x of wtServerItems(reads)) items.push(x);
-    for (const r of rp.data || []) items.push({ key: 'rp:' + r.id, part: 'ai', kind: 'place', label: 'Reported place', title: r.landmark_name || 'A place', sub: wtWord(r.issue_type || 'Something is wrong'), at: r.created_at, r });
+    for (const r of rp.data || []) { const who = /^user:/i.test(r.landmark_name || ''); items.push({ key: 'rp:' + r.id, part: 'ai', kind: 'place', label: who ? 'Reported user' : 'Reported place', title: who ? 'A user' : (r.landmark_name || 'A place'), sub: wtWord(r.issue_type || 'Something is wrong'), at: r.created_at, r, test: testers.has(r.user_id) }); }   // W-413 (1), (5)
     for (const f of fl.data || []) items.push({ key: 'fl:' + f.id, part: 'ai', kind: 'flag', label: 'Place check', title: f.suspected_problem || (f.flag_reasons || []).join(', ') || 'Place to check', sub: wtWord((f.flag_reasons || []).join(', ')), at: f.created_at, f });
     for (const f of fb.data || []) items.push({ key: 'fb:' + f.id, part: 'ai', kind: 'feedback', label: 'Feedback to sort', title: String(f.body || '').slice(0, 80) || 'Feedback', sub: wtWord(f.kind), at: f.created_at, fb: f });
     items.sort((a, b) => Date.parse(a.at || 0) - Date.parse(b.at || 0));
@@ -11774,7 +11778,7 @@ async function loadWait(render) {
     };
     const draw = (late) => {
       wtItems = build(reads);
-      const n = wtItems.filter((x) => x.part === 'need').length;
+      const n = wtItems.filter((x) => x.part === 'need' && !x.test).length;
       $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
       if (render || wtWantRender) renderWait(late);
       renderSide();
@@ -11786,7 +11790,7 @@ async function loadWait(render) {
   } catch (err) {
     note.hidden = false; listFail(note, 'the queue', () => loadWait(true));
   } finally { wtBusy = false; }
-  const n = wtItems.filter((x) => x.part === 'need').length;
+  const n = wtItems.filter((x) => x.part === 'need' && !x.test).length;
   $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
   if (render || wtWantRender) renderWait(true);
   wtWantRender = false;
@@ -11798,7 +11802,7 @@ function wtServerItems(rows) {
   const out = [];
   for (const x of rows || []) {
     if (x.kind === 'edit') out.push({ key: 'ed:' + x.id, part: 'need', kind: 'edit', label: 'Organiser edit', title: x.title || 'An event', sub: x.detail ? 'Changed ' + x.detail : 'Changed their event', at: x.at, x });
-    else if (x.kind === 'post') out.push({ key: 'po:' + x.id, part: 'need', kind: 'post', label: x.reports > 1 ? 'Reported post, ' + x.reports + ' reports' : 'Reported post', title: x.title || 'A post', sub: wtWord(x.detail || 'No reason given'), at: x.at, x });
+    else if (x.kind === 'post') out.push({ key: 'po:' + x.id, part: 'need', kind: 'post', label: x.reports > 1 ? 'Reported post, ' + x.reports + ' reports' : 'Reported post', title: x.title || 'A post', sub: wtWord(x.detail || 'No reason given'), at: x.at, x , test: x.test === true });   // W-413 (1): every reporter a tester
   }
   return out;
 }
@@ -11813,9 +11817,10 @@ function wtRowHTML(it, now) {
 }
 function renderWait(keepDetail) {
   const now = Date.now();
-  const counts = {}; for (const [k] of WT_GROUPS) counts[k] = k === 'all' ? wtItems.length : wtItems.filter((x) => wtGroup(x) === k).length;
-  $('wt-chips').innerHTML = WT_GROUPS.map(([k, l]) => '<button type="button" data-wtf="' + k + '" aria-pressed="' + (wtFilter === k) + '">' + l + '<em>' + counts[k] + '</em></button>').join('');
-  const shown = wtItems.filter((x) => wtFilter === 'all' || wtGroup(x) === wtFilter);
+  const counts = {}; for (const [k] of WT_GROUPS) counts[k] = k === 'all' ? wtItems.filter((x) => !x.test).length : wtItems.filter((x) => wtGroup(x) === k).length;
+  if (wtFilter === 'test' && !counts.test) wtFilter = 'all';
+  $('wt-chips').innerHTML = WT_GROUPS.filter(([k]) => k !== 'test' || counts.test).map(([k, l]) => '<button type="button" data-wtf="' + k + '" aria-pressed="' + (wtFilter === k) + '">' + l + '<em>' + counts[k] + '</em></button>').join('');
+  const shown = wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === wtFilter));   // W-413 (1): tests only under TEST
   const need = shown.filter((x) => x.part === 'need'), ai = shown.filter((x) => x.part === 'ai');
   $('wt-n-need').textContent = String(need.length); $('wt-n-ai').textContent = String(ai.length);
   // Reported posts and people, and organiser edits, need a server read (STATUS 25 Nov): shown, never counted.
@@ -11927,7 +11932,7 @@ function wtRecheck(it) {
   else { it.part = 'ai'; it.kind = 'fix'; it.label = 'Listing, missing info'; it.miss = miss; it.sub = miss.map((m) => m[1]).join(', ').replace(/^./, (c) => c.toUpperCase()); }
   it.thumb = it.e.image_url || it.thumb;
   if (was !== it.part) renderWait(); else { const r = document.querySelector('#pane-wait .wt-row[data-wt="' + CSS.escape(it.key) + '"]'); if (r) r.outerHTML = wtRowHTML(it, Date.now()); }
-  const n = wtItems.filter((x) => x.part === 'need').length; $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
+  const n = wtItems.filter((x) => x.part === 'need' && !x.test).length; $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
 }
 let wtTyping = null;
 async function wtMovePin(btn) {
@@ -12019,7 +12024,7 @@ async function wtCommit(p) {
     alertOnce('Couldn\'t save "' + p.it.title + '": ' + (err && err.message ? err.message : 'try again'));
     loadWait(true);
   }
-  const n = wtItems.filter((x) => x.part === 'need').length;
+  const n = wtItems.filter((x) => x.part === 'need' && !x.test).length;
   $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0); renderSide();
 }
 function wtFlush() { if (wtPending) wtCommit(wtPending); }
