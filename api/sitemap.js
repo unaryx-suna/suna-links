@@ -13,6 +13,7 @@
 // stop listing most of the catalogue, so `fetchAll` below pages explicitly with
 // Range and keeps going until a page comes back short.
 
+import { placeVerified } from './place.js';   // W-412 (d): the same PLACE-TRUTH rule as the redirect
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 // Publishable key: public by design, the same one every page here already ships.
 const PUBLISHABLE_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -131,15 +132,20 @@ export default async function handler(req, res) {
     // the whole sitemap (a few pages), alongside the places, never one per place.
     const [places, tips] = await Promise.all([
       fetchAll(
-        'landmarks?select=id,name,category,description,updated_at'
+        'landmarks?select=id,name,category,description,updated_at,city_id,cover_image_url,operating_hours,business_status,description_needs_review,approval_status,merged_into'
         + '&is_hidden=eq.false'
         + '&name=not.is.null'
         + '&order=updated_at.desc'
       ),
       publishedTips(),
     ]);
+    // W-412 (d): verified KL / Singapore places now live at unaryx.com/places/... (its sitemap-places.xml lists them),
+    // and their old URLs 301 there, so they leave this sitemap.
+    let moved = new Set();
+    try { moved = new Set((await fetchAll('cities?select=id&name=in.(%22Kuala%20Lumpur%22,%22Singapore%22)')).map((c) => c.id)); } catch { /* keep them listed */ }
     for (const row of places) {
       if (!row.id || isLodging(row) || !hasRealContent(row, undefined, tips.get(String(row.id).toLowerCase()))) continue;
+      if (moved.has(row.city_id) && placeVerified(row)) continue;
       entries.push(urlEntry({
         loc: `/place/${row.id}`,
         lastmod: row.updated_at,
