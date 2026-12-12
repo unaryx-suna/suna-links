@@ -113,6 +113,33 @@
     { id: id(2201), created_by: MEI, business: 'Rooftop Jazz KL', who: null, contact: null, wants: ['partner'], note: null, photos: [], status: 'won', decided_at: iso(NOW - 2 * D), won_at: iso(NOW - D), created_at: iso(NOW - 2 * D) }];
   if (AS_STAFF) T.staff_leads = T.staff_leads.filter(function (x) { return x.created_by === AINA; });
   if (AS_STAFF) T.shift_requests = T.shift_requests.filter(function (r) { return r.staff_id === AINA; });
+  // EXPLORE-1 (frames 5a-5c): one round, the frame's eight entrants. ?explore=closed shows it decided with a winner (5c).
+  var XCLOSED = /[?&]explore=closed/.test(Q), XQ = id(3000), BRIAN = id(3090), KALLI = id(3091);
+  T.quests = [{ id: XQ, slug: 'kuala-kubu-bharu', title: 'Explore Kuala Kubu Bharu', kind: 'competition', town_name: 'Kuala Kubu Bharu', prize_text: 'RM3,000', min_stops: 4,
+    release_at: iso(NOW - (XCLOSED ? 30 : 6) * D), ends_at: iso(NOW + (XCLOSED ? -15 : 9) * D), judging: { photos: 40, captions: 40, completion: 20 }, decided_at: XCLOSED ? iso(NOW - 2 * D) : null }];
+  var XSTOPS = ['Bukit Batu Pahat', 'Teng Wun Bakery', 'KKB Heritage Town', 'KKB Art Lane', 'Kuan Jin Kok Temple', 'Sungai Selangor Dam', 'KKB Hot Spring'];
+  T.quest_stops = XSTOPS.map(function (nm, i) { return { quest_id: XQ, n: i + 1, unlock_radius_m: 150, landmarks: { name: nm } }; });
+  var XCAP = ['Paragliders over the whole valley by 9 am.', 'Kaya buns still warm at 8 am.', 'The 1930s shophouses after the flood rebuild.', 'Murals of the old tin town, one per door.', 'Incense and quiet before the crowds.', 'The dam at sunrise, then the hot spring when the fog lifts.', 'Hot water, cold air, no one else.'];
+  //        handle, stops done, sent (hours ago), flags, status, [photos avg, captions avg, judges], mine
+  var XE = [['@aina.travels', 4, 52, [], 'valid', [8.5, 8.3], true], ['@rizal.goes', 6, 33, [], 'valid', [8.1, 7.9], false], ['@mei.weekends', 4, 28, ['new_device'], 'valid', [7.9, 7.5], true],
+    ['@nadia.wanders', 7, 9, [], XCLOSED ? 'winner' : 'shortlisted', [9.25, 9.0], false], ['@daniel.eats', 4, 100, ['start_close', 'poor_gps'], 'valid', null, false], ['@kenji.kl', 5, 74, ['account_new'], 'valid', [6.5, 6.2], false],
+    ['@sofia.trails', 4, 1, ['attest_failed'], 'valid', null, false], ['@farah.outdoors', 4, 120, ['staff'], 'disqualified', null, false], ['@yusof.rides', 2, null, [], 'in_progress', null, false]];
+  T.explore_entries = []; T.explore_checkins = []; T.explore_scores = []; T.explore_leaderboard_admin = [];
+  XE.forEach(function (x, i) {
+    var eid = id(3100 + i), sent = x[2] === null ? null : iso(NOW - x[2] * H - (XCLOSED ? 16 * D : 0));
+    T.explore_entries.push({ id: eid, quest_id: XQ, user_id: id(3200 + i), social_platform: 'instagram', social_handle: x[0], submitted_at: sent, status: x[4], flags: x[3],
+      status_reason: x[4] === 'winner' ? 'Video call done 15 Feb. Travel proof: toll receipt 14 Feb. Penny approved 16 Feb.' : x[4] === 'disqualified' ? 'Staff can’t enter.' : null, paid_at: null, receipt_ref: null });
+    for (var n = 1; n <= x[1]; n++) T.explore_checkins.push({ entry_id: eid, n: n, checked_at: iso(NOW - (x[2] || 1) * H - n * H), metres: 40 + n * 9, poor_gps: x[3].indexOf('poor_gps') >= 0 && n === 2,
+      photo_path: eid + '/' + n + '.jpg', photo_ok: true, selfie_path: (n === 4 || n === 6) ? eid + '/s' + n + '.jpg' : null, caption: XCAP[n - 1] });
+    if (x[5]) {
+      T.explore_scores.push({ entry_id: eid, judge_id: BRIAN, photos: Math.round(x[5][0]), captions: Math.round(x[5][1]) + (i === 3 ? 1 : 0), note: null });
+      if (i === 3) T.explore_scores.push({ entry_id: eid, judge_id: KALLI, photos: 9, captions: 9, note: null });
+      if (x[6]) T.explore_scores.push({ entry_id: eid, judge_id: ADMIN.id, photos: Math.round(x[5][0]), captions: Math.round(x[5][1]), note: 'Strong set.' });
+      var comp = Math.min(10, 10 * x[1] / 7) * 2;
+      T.explore_leaderboard_admin.push({ quest_id: XQ, entry_id: eid, user_id: id(3200 + i), social_handle: x[0], status: x[4], flags: x[3], stops_done: x[1], stops_total: 7,
+        photos_avg: x[5][0], captions_avg: x[5][1], judges: i === 3 ? 2 : 1, total_score: Math.round((x[5][0] * 4 + x[5][1] * 4 + comp) * 10) / 10 });
+    }
+  });
   var RPC = {
     panel_hidden_places: [T.landmarks[3]],
     staff_hours: AS_STAFF ? [{ staff_id: AINA, worked_min: 372, extra_min: 0 }] : [{ staff_id: AINA, worked_min: 1040, extra_min: 0 }, { staff_id: MEI, worked_min: 860, extra_min: 0 }],
@@ -129,6 +156,8 @@
     staff_link_stats: AS_STAFF ? [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }]
       : [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }, { staff_id: MEI, opens: 0, by_source: {}, by_device: {}, iphone_installs: 0, android_installs: 0, signups: 0 }],
     staff_notice_seen: null,
+    explore_entry_scores: [{ judge_id: id(3090), judge: 'Brian', photos: 9, captions: 10, note: null }, { judge_id: id(3091), judge: 'Kalliope', photos: 9, captions: 9, note: null }],
+    explore_score: null, explore_set_status: null, explore_mark_paid: { ok: true },
     panel_hidden_place: T.landmarks[3],
     panel_finish_hidden_place: { id: id(4) },
     panel_waiting_reads: [],
@@ -137,6 +166,20 @@
     admin_place_use_counts: [{ landmark_id: id(1), uses: 12 }, { landmark_id: id(2), uses: 3 }],
     admin_event_tickets: [{ id: id(1100), event_id: id(501), event_name: 'Fixture event 1', status: 'pending', pay_ref: 'FIX-0001', buyer_name: 'Fixture Buyer', buyer_email: 'buyer@example.test', amount_due: 25, paid_via: null, seat_no: 'A1', created_at: iso(NOW - H) }],
   };
+  // W-413: ?w413=1 adds a tester's report and post (TEST only), a real one of each, a report on a person, a parked
+  // place check (never shown) and two uncredited listings, one gathered from Ticketmaster (no credit asked).
+  if (/[?&]w413=1/.test(Q)) {
+    T.profiles.push({ id: id(4001), username: 'suna_qa1', is_tester: true }, { id: id(4002), username: 'fixture-person', is_tester: false });
+    T.reports = [
+      { id: id(4100), created_at: iso(NOW - 3 * H), landmark_id: id(1), issue_type: 'wrong_hours', landmark_name: 'QA reported place', status: 'pending', user_id: id(4001) },
+      { id: id(4101), created_at: iso(NOW - 3 * H), landmark_id: id(2), issue_type: 'closed', landmark_name: 'Real reported place', status: 'pending', user_id: id(4002) },
+      { id: id(4102), created_at: iso(NOW - 2 * H), landmark_id: null, issue_type: 'harassment', landmark_name: 'user:someone', status: 'pending', user_id: id(4002) }];
+    T.flagged_places.push({ id: id(4200), place_id: id(2), status: 'parked', flag_reasons: ['closed'], suspected_problem: 'Parked fixture check', created_at: iso(NOW - 2 * H) });
+    T.world_events.push(event(20, { status: 'pending', name: 'Ticketmaster fixture show', image_url: PIC, image_credit: null, gathered_by: 'ticketmaster', price_type: 'paid' }),
+      event(21, { status: 'pending', name: 'Uncredited fixture show', image_url: PIC, image_credit: null, gathered_by: 'ops', price_type: 'paid' }));
+    RPC.panel_waiting_reads = [{ kind: 'post', id: id(4300), at: iso(NOW - 4 * H), title: 'QA reported post', detail: 'spam', ref_id: id(4001), reports: 1, test: true },
+      { kind: 'post', id: id(4301), at: iso(NOW - 4 * H), title: 'Real reported post', detail: 'spam', ref_id: id(4002), reports: 2, test: false }];
+  }
   var FN = {
     'staff-add': function (b) { return { ok: true, id: id(1502), link_ct: 'staff-' + String((b && b.name) || 'x').toLowerCase().split(' ')[0] }; },
     'admin-add-place': function (b) { return b && b.action === 'check' ? { ok: true, exists: false } : { ok: true, place: place(99, { name: 'Fixture added place' }) }; },
@@ -207,6 +250,7 @@
     if (/^\/auth\/v1\/user/.test(p)) return json(ADMIN);
     if (/^\/auth\/v1\/token/.test(p)) return json(SESSION);
     if (/^\/auth\/v1\/logout/.test(p)) return new Response(null, { status: 204 });
+    if (p === '/storage/v1/object/sign/explore-entries') { var xb = null; try { xb = JSON.parse(init && init.body); } catch (e) { xb = {}; } return json(((xb && xb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/explore-entries/' + x + '?token=fixture', error: null }; })); }
     if (p === '/storage/v1/object/sign/staff-uploads') { var sb = null; try { sb = JSON.parse(init && init.body); } catch (e) { sb = {}; } return json(((sb && sb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/staff-uploads/' + x + '?token=fixture', error: null }; })); }   // W-402
     if (/^\/storage\/v1\/object\/sign\//.test(p)) return json({ signedURL: PIC });
     if (/^\/storage\/v1\/object\/list\//.test(p)) return json([]);
