@@ -360,6 +360,42 @@ export function placeTitle(name, city) {
   return n.slice(0, 60 - end.length - 1).replace(/\s+\S*$/, '') + '…' + end;
 }
 
+
+// ── W-412 (d): verified KL / Singapore places now have their page on unaryx.com ──
+// The same rule and slugs as unaryx-site's place-page.js / things-to-do.js (PLACE-TRUTH): approved, visible, not
+// merged, not closed, description not flagged, a cover in our own storage, and hours or a description. The slug is
+// the name, or name-<id8> where two verified places in the city share it. Universal links never reach this code
+// (iOS and Android open the app first), so this only moves browsers and crawlers.
+const UNARYX_CITY = { 'Kuala Lumpur': 'kuala-lumpur', Singapore: 'singapore' };
+export function placeSlugify(name) {
+  return String(name || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'place';
+}
+export function placeVerified(p) {
+  if (!p || p.is_hidden || p.merged_into || p.approval_status !== 'approved') return false;
+  if (/closed/i.test(p.business_status || '')) return false;
+  if (p.description_needs_review) return false;
+  if (!String(p.cover_image_url || '').startsWith(`${SUPABASE_URL}/storage/v1/object/public/`)) return false;
+  const hasHours = p.operating_hours && typeof p.operating_hours === 'object' && Object.keys(p.operating_hours).length > 0;
+  return !!(hasHours || String(p.description || '').trim());
+}
+/** The unaryx.com page for a place, or null (unverified, or a city without place pages yet). */
+export function unaryxPlacePath(placeId, citySlug, cityPlaces) {
+  const ok = (cityPlaces || []).filter(placeVerified);
+  const me = ok.find((p) => String(p.id).toLowerCase() === String(placeId).toLowerCase());
+  if (!me || !citySlug) return null;
+  const s = placeSlugify(me.name);
+  const shared = ok.filter((p) => placeSlugify(p.name) === s).length > 1;
+  return `/places/${citySlug}/${shared ? `${s}-${String(me.id).slice(0, 8)}` : s}`;
+}
+async function unaryxPlaceURL(place, cityName) {
+  const citySlug = UNARYX_CITY[cityName];
+  if (!citySlug || !place.city_id) return null;
+  const rows = await rest(`landmarks?city_id=eq.${encodeURIComponent(place.city_id)}&is_hidden=eq.false&approval_status=eq.approved&merged_into=is.null&cover_image_url=not.is.null`
+    + `&select=id,name,description,cover_image_url,operating_hours,business_status,description_needs_review,approval_status,is_hidden,merged_into&limit=1000`, 2500);
+  const path = Array.isArray(rows) ? unaryxPlacePath(place.id, citySlug, rows) : null;
+  return path ? `https://unaryx.com${path}` : null;
+}
+
 export default async function handler(req, res) {
   const ref = placeRefFrom(req.url || '');
   // The full UUID. A short link has none until exactly one row answers it.
@@ -397,6 +433,13 @@ export default async function handler(req, res) {
         if (place.city_id) {
           const cityRows = await rest(`cities?id=eq.${encodeURIComponent(place.city_id)}&select=name&limit=1`);
           cityName = cityRows?.[0]?.name || '';
+        }
+
+        // W-412 (d): a verified KL / Singapore place moved to unaryx.com: 301 there. '?action=…' (Save in Suna from
+        // the new page, when the app isn't installed) stays here so it isn't sent back in a loop.
+        if (!/[?&]action=/.test(req.url || '')) {
+          const to = await unaryxPlaceURL(place, cityName).catch(() => null);
+          if (to) { res.statusCode = 301; res.setHeader('Location', to); res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600'); res.end(); return; }
         }
 
         // W-314 OD-web-Q9-5: 'Tal Barahi Temple, Pokhara · Suna' (60 at most; the name in title case if it was all caps).
