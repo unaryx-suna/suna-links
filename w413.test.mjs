@@ -48,6 +48,43 @@ else {
     assert.ok(testList.includes('QA reported post') && testList.includes('QA reported place') && !testList.includes('Real reported post'));
     assert.deepEqual(errs, []); await ctx.close();
   });
+  await t('1440: (2) Not a problem / Fixed: the frame\'s panes, one tap, the toast with Undo, then the write', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto('http://localhost:' + srv.address().port + '/field?fixture=1&w413=1'); await p.waitForTimeout(900);
+    await p.evaluate(() => { switchTab('wait'); const r = db.rpc.bind(db); window.__rpc = []; db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; }); await p.waitForTimeout(900);
+    await p.locator('.wt-row[data-wt]', { hasText: 'Real reported post' }).click(); await p.waitForTimeout(500);
+    const d = await p.locator('#wt-detail').textContent();
+    for (const s of ['Reported post', '@lina.eats', 'Best satay', 'Reason', 'Spam', 'Reported by', '@harith.k', 'Not a problem', 'Fixed']) assert.ok(d.includes(s), s);
+    assert.ok(!d.includes('Send to AI') && !d.includes('tell Dex'), 'the old lines are gone');
+    const before = Number(await p.locator('#wait-count').textContent());
+    await p.locator('#wt-detail [data-wt-do="fixed"]').click(); await p.waitForTimeout(200);
+    assert.equal((await p.locator('.wt-toast').textContent()).replace('Undo', '').trim(), 'Marked fixed');
+    assert.ok(!(await p.locator('#wt-need').textContent()).includes('Real reported post'));
+    assert.equal(Number(await p.locator('#wait-count').textContent()), before - 1, 'the badge drops by one');
+    await p.waitForTimeout(6600);
+    const calls = (await p.evaluate(() => window.__rpc)).filter((c) => c[0] === 'panel_decide_report');
+    assert.deepEqual(calls.map((c) => [c[1].p_kind, c[1].p_decision]), [['post', 'actioned']]);
+    // A place check: titled by its place, the reason in words, the small map; Not a problem, then Undo: nothing written.
+    await p.locator('.wt-row[data-wt]', { hasText: 'Fixture place 2' }).first().click(); await p.waitForTimeout(400);
+    const fd = await p.locator('#wt-detail').textContent();
+    assert.match(fd, /Place check[\s\S]*Fixture place 2/); assert.match(fd, /Pin 1\.\d km from the address/); assert.equal(await p.locator('#wt-detail .wt-rep-map').count(), 1);
+    await p.locator('#wt-detail [data-wt-do="notok"]').click(); await p.waitForTimeout(200);
+    assert.equal((await p.locator('.wt-toast').textContent()).replace('Undo', '').trim(), 'Marked not a problem');
+    await p.locator('.wt-toast button').click(); await p.waitForTimeout(6600);
+    assert.equal((await p.evaluate(() => window.__rpc)).filter((c) => c[0] === 'panel_decide_report').length, 1, 'Undo writes nothing');
+    assert.ok((await p.locator('#wt-ai').textContent()).includes('Fixture place 2'), 'back in the list');
+    if (process.env.SHOTS) { await p.locator('.wt-row[data-wt]', { hasText: 'Real reported place' }).click(); await p.waitForTimeout(500); await p.screenshot({ path: process.env.SHOTS + '/dismiss-place-1440.png' }); }
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  await t('390: the item opens full screen with the two buttons pinned at the bottom', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }); const p = await ctx.newPage();
+    await p.goto('http://localhost:' + srv.address().port + '/field?fixture=1&w413=1'); await p.waitForTimeout(900);
+    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
+    await p.locator('.wt-row[data-wt]', { hasText: 'Real reported post' }).click(); await p.waitForTimeout(600);
+    const b = await p.locator('#wt-detail [data-wt-do="fixed"]').boundingBox(); assert.ok(b && b.y + b.height <= 844 && b.y > 700, 'pinned near the bottom: ' + JSON.stringify(b));
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/dismiss-post-390.png' });
+    await ctx.close();
+  });
   await t('no tester items: no TEST chip', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage();
     await p.goto('http://localhost:' + srv.address().port + '/field?fixture=1'); await p.waitForTimeout(900);

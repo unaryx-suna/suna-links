@@ -177,6 +177,11 @@
     T.flagged_places.push({ id: id(4200), place_id: id(2), status: 'parked', flag_reasons: ['closed'], suspected_problem: 'Parked fixture check', created_at: iso(NOW - 2 * H) });
     T.world_events.push(event(20, { status: 'pending', name: 'Ticketmaster fixture show', image_url: PIC, image_credit: null, gathered_by: 'ticketmaster', price_type: 'paid' }),
       event(21, { status: 'pending', name: 'Uncredited fixture show', image_url: PIC, image_credit: null, gathered_by: 'ops', price_type: 'paid' }));
+    T.flagged_places.push({ id: id(4201), place_id: id(2), status: 'pending', flag_reasons: ['pin_mismatch'], suspected_problem: 'pin_mismatch', created_at: iso(NOW - 26 * H),
+      original_latitude: 3.1500, original_longitude: 101.7000, suggested_latitude: 3.1500, suggested_longitude: 101.7126 });
+    T.community_posts = [{ id: id(4301), photo_url: PIC, caption: 'Best satay on the street after 10 PM. Go hungry.', username: 'lina.eats' }];
+    RPC.panel_post_reporters = [{ username: 'harith.k', reason: 'spam', at: iso(NOW - 4 * H) }];
+    RPC.panel_decide_report = 1;
     RPC.panel_waiting_reads = [{ kind: 'post', id: id(4300), at: iso(NOW - 4 * H), title: 'QA reported post', detail: 'spam', ref_id: id(4001), reports: 1, test: true },
       { kind: 'post', id: id(4301), at: iso(NOW - 4 * H), title: 'Real reported post', detail: 'spam', ref_id: id(4002), reports: 2, test: false }];
   }

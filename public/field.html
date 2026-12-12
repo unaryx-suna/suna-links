@@ -553,6 +553,19 @@
   .wt-pill { padding: 4px 8px; border-radius: 8px; background: rgba(179,166,255,.16); color: #B3A6FF; font-size: 12.5px; font-weight: 700; }
   .wt-detail { border: 1px solid var(--line); border-radius: 18px; padding: 18px; background: rgba(255,255,255,.03); }
   .wt-detail[hidden] { display: none; }
+  /* W-413 (2) panel-dismiss-keep.png */
+  .wt-chip { display: inline-block; padding: 3px 7px; border-radius: 6px; background: #2A2C2B; color: #fff !important; font-weight: 800; }
+  .wt-rep-h { margin: 10px 0 2px; font-size: 22px; } .wt-rep-sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+  .wt-rep { padding-top: 6px; } .wt-rep-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
+  .wt-rep-by { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 800; } .wt-rep-av { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #2A2C2B; font-size: 11px; }
+  .wt-rep-cap { margin: 0 0 12px; color: #D9DCDA; }
+  .wt-rep-dl { margin: 6px 0 0; } .wt-rep-dl div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 13.5px; } .wt-rep-dl dt { color: var(--muted); } .wt-rep-dl dd { margin: 0; text-align: right; font-weight: 700; }
+  .wt-rep-link { margin-top: 14px; padding: 0; border: 0; background: none; color: #B9A8FF; font-weight: 800; font-size: 13.5px; cursor: pointer; }
+  .wt-rep-map { position: relative; margin-bottom: 8px; } .wt-rep-map svg { display: block; width: 100%; border-radius: 12px; }
+  .wt-rep-map span { position: absolute; bottom: 10px; padding: 3px 7px; border-radius: 6px; background: #1A1C1B; font-size: 11px; font-weight: 800; } .wt-rep-map .l { left: 10px; } .wt-rep-map .r { right: 10px; }
+  .wt-detail .wt-foot.wt-rep-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .wt-detail .wt-rep-foot .wt-btn { width: 100%; margin: 0; }
+  .wt-detail .wt-tx small.wt-chip { display: inline-block; width: auto; padding: 3px 7px; text-transform: none; letter-spacing: 0; font-size: 11px; color: #fff; background: #2A2C2B; } .wt-rep-foot .wt-btn { border-radius: 999px; background: rgba(255,255,255,.10); border-color: transparent; } .wt-rep-foot .wt-btn.w { background: #fff; }
+  @media (max-width: 899px) { .wt-detail .wt-rep-foot { position: sticky; bottom: 0; background: #141615; z-index: 2; } }
   .wt-dtop { display: grid; gap: 14px; }
   @media (min-width: 900px) { .wt-dtop { grid-template-columns: 200px minmax(0, 1fr); } .wt-pic { aspect-ratio: 1; max-height: none; } }
   .wt-pic { aspect-ratio: 16 / 9; max-height: 220px; border-radius: 14px; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); overflow: hidden; }
@@ -814,7 +827,9 @@
   .xp-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .xp-acts button { min-height: 40px; border-radius: 999px; }
   .xp-red { color: #FF8C86 !important; }
   .xp-dq { margin-top: 10px; display: grid; gap: 8px; }
+  .xp-m { display: none; } .xp-who > span { display: flex; flex-direction: column; gap: 4px; }
   @media (max-width: 899px) { .xp-egrid { grid-template-columns: 1fr; } .xp-win input { width: 100%; } }
+  @media (max-width: 600px) { .xp-d { display: none; } .xp-m { display: flex; flex-wrap: wrap; gap: 4px; } .xp-m .xp-l { margin-right: 0; } .xp-t td { white-space: normal; } }   /* OD-web-EX-3 */
   .tm-head .r { flex-wrap: wrap; } .tm-head .r > * { white-space: nowrap; } .tm-head .r .tm-pill { flex-basis: auto; }
   .tm-pill { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line); background: #1A1C1B; font-weight: 700; font-size: 13px; color: #fff; }
   .tm-head .primary, .tm-head .ghost { min-height: 40px; width: auto; padding: 0 16px; font-size: 14px; border-radius: 12px; }
@@ -2184,7 +2199,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v104';
+const BUILD = 'field-v105';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -11733,7 +11748,7 @@ async function loadWait(render) {
       db.from('world_events').select('id,name,image_url,start_time,venue,status').in('status', ['pending', 'approved']).gte('end_time', nowIso).limit(1500),
       db.from('reports').select('id,created_at,landmark_id,issue_type,landmark_name,status,user_id')
         .or('status.is.null,status.not.in.(ignored,resolved_deleted,resolved_updated)').order('created_at', { ascending: true }).limit(100),
-      db.from('flagged_places').select('id,place_id,flag_reasons,suspected_problem,status,created_at')
+      db.from('flagged_places').select('id,place_id,flag_reasons,suspected_problem,status,created_at,original_latitude,original_longitude,suggested_latitude,suggested_longitude')
         .in('status', ['pending', 'needs_review']).order('created_at', { ascending: true }).limit(100),
       db.from('feedback').select('id,created_at,kind,body,status').is('handled_at', null).order('created_at', { ascending: true }).limit(100),
     ]);
@@ -11741,6 +11756,10 @@ async function loadWait(render) {
     // W-413 (1): reports from testers (QA accounts) go under the TEST filter, never in Needs you or the badge.
     const rpUsers = [...new Set((rp.data || []).map((r) => r.user_id).filter(Boolean))];
     let testers = new Set();
+    // W-413 (2) (panel-dismiss-keep.png): a place check is titled by its place, its reason underneath.
+    const flIds = [...new Set((fl.data || []).map((f) => f.place_id).filter(Boolean))];
+    const flPlaces = new Map();
+    if (flIds.length) { const lq = await db.from('landmarks').select('id,name,address').in('id', flIds); for (const l of ((lq && lq.data) || [])) flPlaces.set(l.id, l); }
     if (rpUsers.length) { const tq = await db.from('profiles').select('id').in('id', rpUsers).eq('is_tester', true); testers = new Set(((tq && tq.data) || []).map((x) => x.id)); }
     // Dex 7 Dec 23:4x (2): the queue drew nothing until claims, orders and panel_waiting_reads had also come
     // back, one after another (about 3 s warm, 7 s with cold functions). They now start with the reads above
@@ -11770,7 +11789,7 @@ async function loadWait(render) {
     }
     for (const x of wtServerItems(reads)) items.push(x);
     for (const r of rp.data || []) { const who = /^user:/i.test(r.landmark_name || ''); items.push({ key: 'rp:' + r.id, part: 'ai', kind: 'place', label: who ? 'Reported user' : 'Reported place', title: who ? 'A user' : (r.landmark_name || 'A place'), sub: wtWord(r.issue_type || 'Something is wrong'), at: r.created_at, r, test: testers.has(r.user_id) }); }   // W-413 (1), (5)
-    for (const f of fl.data || []) items.push({ key: 'fl:' + f.id, part: 'ai', kind: 'flag', label: 'Place check', title: f.suspected_problem || (f.flag_reasons || []).join(', ') || 'Place to check', sub: wtWord((f.flag_reasons || []).join(', ')), at: f.created_at, f });
+    for (const f of fl.data || []) { const pl = flPlaces.get(f.place_id); items.push({ key: 'fl:' + f.id, part: 'ai', kind: 'flag', label: 'Place check', title: (pl && pl.name) || f.suspected_problem || 'Place to check', sub: wtFlagWhy(f), at: f.created_at, f, pl }); }
     for (const f of fb.data || []) items.push({ key: 'fb:' + f.id, part: 'ai', kind: 'feedback', label: 'Feedback to sort', title: String(f.body || '').slice(0, 80) || 'Feedback', sub: wtWord(f.kind), at: f.created_at, fb: f });
     items.sort((a, b) => Date.parse(a.at || 0) - Date.parse(b.at || 0));
     // A decision still in its Undo window stays off the list, whichever read lands first.
@@ -11841,6 +11860,7 @@ function wtDetail() {
   for (const r of document.querySelectorAll('#pane-wait .wt-row[data-wt]')) r.classList.toggle('on', r.dataset.wt === wtSel);
   if (!it) { box.hidden = true; box.replaceChildren(); return; }
   const list = wtItems.filter((x) => x.part === it.part && (wtFilter === 'all' || wtGroup(x) === wtFilter)), i = list.indexOf(it);
+  if (it.kind === 'post' || it.kind === 'place' || it.kind === 'flag') { wtReportDetail(it, box, list, i); return; }   // W-413 (2)
   const e = it.e;
   const pic = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="">' : 'No photo yet';
   const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';
@@ -12001,14 +12021,14 @@ function wtDecide(it, what, why) {
   wtItems.splice(idx, 1);
   const next = wtItems.filter((x) => x.part === part)[Math.min(idx, wtItems.filter((x) => x.part === part).length - 1)] || null;
   wtSel = next ? next.key : null;
-  renderWait();
-  const words = what === 'approve' ? 'Approved' : what === 'sorted' ? 'Marked sorted' : 'Turned down';
+  renderWait(); wtBadge();   // W-413 (2): the badge drops on the tap, not after the Undo window
+  const words = what === 'approve' ? 'Approved' : what === 'sorted' ? 'Marked sorted' : what === 'notok' ? 'Marked not a problem' : what === 'fixed' ? 'Marked fixed' : 'Turned down';
   const t = document.createElement('div'); t.className = 'wt-toast'; t.setAttribute('role', 'status');
-  t.append(document.createTextNode(words + ': ' + String(it.title).slice(0, 40)));
+  t.append(document.createTextNode(what === 'notok' || what === 'fixed' ? words : words + ': ' + String(it.title).slice(0, 40)));   // W-413 (2): the frame's toast is the words alone
   const u = document.createElement('button'); u.type = 'button'; u.textContent = 'Undo'; t.appendChild(u);
   document.body.appendChild(t);
   const p = { it, what, why, idx, t, timer: setTimeout(() => wtCommit(p), WT_UNDO_MS) };
-  u.onclick = () => { clearTimeout(p.timer); t.remove(); wtPending = null; wtItems.splice(Math.min(p.idx, wtItems.length), 0, it); wtSel = it.key; renderWait(); };
+  u.onclick = () => { clearTimeout(p.timer); t.remove(); wtPending = null; wtItems.splice(Math.min(p.idx, wtItems.length), 0, it); wtSel = it.key; renderWait(); wtBadge(); };
   wtPending = p;
 }
 async function wtCommit(p) {
@@ -12017,6 +12037,7 @@ async function wtCommit(p) {
     let r;
     if (p.what === 'approve') r = await db.from('world_events').update({ status: 'approved' }).eq('id', p.it.e.id).eq('status', 'pending').select('id');
     else if (p.what === 'down') r = await db.from('world_events').update({ status: 'rejected', review_note: p.why }).eq('id', p.it.e.id).eq('status', 'pending').select('id');
+    else if (p.what === 'notok' || p.what === 'fixed') r = await wtDecideReport(p.it, p.what);
     else if (p.what === 'sorted') r = await db.from('feedback').update({ status: 'sorted', handled_at: new Date().toISOString(), handled_by: (profile && profile.username) || 'panel' }).eq('id', p.it.fb.id).select('id');
     if (r && r.error) throw new Error(r.error.message);
     if (r && (!r.data || !r.data.length)) throw new Error('nothing changed (already decided?)');
@@ -12027,7 +12048,86 @@ async function wtCommit(p) {
   const n = wtItems.filter((x) => x.part === 'need' && !x.test).length;
   $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0); renderSide();
 }
+/* ── W-413 (2) (claude/design/panel-dismiss-keep-1212/panel-dismiss-keep.png, Brian 14:25): Not a problem / Fixed on
+   reported posts, reported places and place checks. One tap, no reason; the 5 s Undo as Approve has. Writes (nothing is
+   deleted): post dismissed / actioned, reported place ignored / actioned, place check parked / approved, through
+   panel_decide_report (admin only, records who and when). Until that function is live, places and checks write directly
+   (admins may), and a post says it couldn't save. ── */
+const WT_DECISION = { post: { notok: 'dismissed', fixed: 'actioned' }, place: { notok: 'ignored', fixed: 'actioned' }, flag: { notok: 'parked', fixed: 'approved' } };
+function wtReportId(it) { return it.kind === 'post' ? it.x.id : it.kind === 'place' ? it.r.id : it.f.id; }
+async function wtDecideReport(it, what) {
+  const decision = WT_DECISION[it.kind][what], id = wtReportId(it);
+  const r = await db.rpc('panel_decide_report', { p_kind: it.kind, p_id: id, p_decision: decision });
+  if (!r.error) return { data: r.data > 0 ? [{ id }] : [], error: null };
+  const missing = r.error.code === 'PGRST202' || /Could not find the function/i.test(r.error.message || '');
+  if (!missing || it.kind === 'post') return r;
+  if (it.kind === 'place') return db.from('reports').update({ status: decision }).eq('id', id).select('id');
+  return db.from('flagged_places').update({ status: decision, reviewed_at: new Date().toISOString(), reviewed_by: session && session.user ? session.user.id : null }).eq('id', id).in('status', ['pending', 'needs_review']).select('id');
+}
+/** A place check's reason in plain words: 'Pin 1.4 km from the address' when both points are known. Pure. */
+function wtFlagWhy(f) {
+  const km = wtKm(f.original_latitude, f.original_longitude, f.suggested_latitude, f.suggested_longitude);
+  if (km !== null) return 'Pin ' + (km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km') + ' from the address';
+  return wtWord(f.suspected_problem || (f.flag_reasons || []).join(', ') || 'Something to check');
+}
+function wtKm(a, b, c, d) {
+  if ([a, b, c, d].some((v) => v == null || !Number.isFinite(Number(v)))) return null;
+  const R = 6371, r = (x) => x * Math.PI / 180, dLat = r(c - a), dLng = r(d - b);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+/** The area part of an address ('Bangsar' from '12 Jalan Telawi, Bangsar, 59100 Kuala Lumpur'). Pure. */
+function wtArea(addr) {
+  const parts = String(addr || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const k = parts.findIndex((x) => /^\d{5}\b/.test(x));
+  return k > 0 ? parts[k - 1] : parts.length > 1 ? parts[parts.length - 2] : '';
+}
+function wtRows(rows) { return '<dl class="wt-rep-dl">' + rows.filter((r) => r && r[1]).map(([k, v]) => '<div><dt>' + escapeHtml(k) + '</dt><dd>' + escapeHtml(v) + '</dd></div>').join('') + '</dl>'; }
+function wtWhenLong(iso) { try { return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kuala_Lumpur' }).replace(',', '').replace(/\s?(am|pm)$/i, (m) => ' ' + m.trim().toUpperCase()); } catch (e) { return ''; } }
+function wtPinMap(f) {
+  if (wtKm(f.original_latitude, f.original_longitude, f.suggested_latitude, f.suggested_longitude) === null) return '';
+  return '<div class="wt-rep-map"><svg viewBox="0 0 600 240" aria-label="Where the pin is and where the address is"><rect width="600" height="240" fill="#26282A"/>'
+    + '<path d="M120,0 L180,240 M380,0 L330,240 M0,90 L600,40 M0,200 L600,150" stroke="#3A3D40" stroke-width="16" fill="none"/>'
+    + '<path d="M180,90 L430,150" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><circle cx="180" cy="90" r="11" fill="#fff"/><circle cx="430" cy="150" r="11" fill="none" stroke="#fff" stroke-width="4"/></svg>'
+    + '<span class="l">Pin</span><span class="r">Address</span></div>';
+}
+async function wtReportDetail(it, box, list, i) {
+  const key = it.key, head = (sub) => '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+    + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(it.title) + '</h2>' + (sub ? '<p class="wt-rep-sub">' + escapeHtml(sub) + '</p>' : '');
+  const foot = '<div class="wt-foot wt-rep-foot"><button type="button" class="wt-btn" data-wt-do="notok" data-wt="' + escapeHtml(key) + '">Not a problem</button><button type="button" class="wt-btn w" data-wt-do="fixed" data-wt="' + escapeHtml(key) + '">Fixed</button></div>';
+  const draw = (sub, body) => { if (wtSel !== key) return; box.innerHTML = head(sub) + '<div class="wt-rep">' + body + '</div>' + foot; box.hidden = false; };
+  if (it.kind === 'post') {
+    const x = it.x;
+    draw('', wtRows([['Reason', wtWord(x.detail || 'No reason given')], ['Reported by', x.reports > 1 ? x.reports + ' people' : '1 person'], ['Reported', wtWhenLong(x.at)]]));
+    const [pq, rq] = await Promise.all([
+      db.from('community_posts').select('photo_url,caption,username').eq('id', x.id).maybeSingle().then((r) => r, () => ({ data: null })),
+      db.rpc('panel_post_reporters', { p_post: x.id }).then((r) => r, () => ({ data: null })),
+    ]);
+    const post = pq.data, who = (rq.data || []).map((r) => r.username ? '@' + r.username : null).filter(Boolean);
+    draw('', (post && post.photo_url ? '<img class="wt-rep-photo" src="' + escapeHtml(post.photo_url) + '" alt="">' : '')
+      + (post ? '<p class="wt-rep-by"><span class="wt-rep-av">' + escapeHtml(String(post.username || '?')[0].toUpperCase()) + '</span>@' + escapeHtml(post.username || 'someone') + '</p>' + (post.caption ? '<p class="wt-rep-cap">' + escapeHtml(post.caption) + '</p>' : '') : '')
+      + wtRows([['Reason', wtWord(x.detail || 'No reason given')], ['Reported by', who.length ? who.join(', ') : (x.reports > 1 ? x.reports + ' people' : '1 person')], ['Reported', wtWhenLong(x.at)]]));
+    return;
+  }
+  if (it.kind === 'place') {
+    const r = it.r, user = /^user:/i.test(r.landmark_name || '');
+    draw('', wtRows([['Reason', wtWord(r.issue_type || 'Something is wrong')], ['Reported', wtWhenLong(r.created_at)]]));
+    const [lq, uq] = await Promise.all([
+      r.landmark_id ? db.from('landmarks').select('name,address,operating_hours').eq('id', r.landmark_id).maybeSingle().then((x) => x, () => ({ data: null })) : Promise.resolve({ data: null }),
+      r.user_id ? db.from('profiles').select('username').eq('id', r.user_id).maybeSingle().then((x) => x, () => ({ data: null })) : Promise.resolve({ data: null }),
+    ]);
+    const l = lq.data, u = uq.data, wd = l && l.operating_hours && l.operating_hours.weekdayDescriptions;
+    const today = Array.isArray(wd) ? wd[(new Date(Date.now() + 8 * 3600000).getUTCDay() + 6) % 7] : null;
+    const hours = /hour|open|clos/i.test(r.issue_type || '') && today ? String(today).replace(/^[A-Za-z]+:\s*/, '').replace(/ | /g, ' ').replace(/\s*[–-]\s*/, ' to ') : null;
+    draw(l ? wtArea(l.address) : '', wtRows([['Reason', wtWord(r.issue_type || 'Something is wrong')], hours ? ['Hours on Suna', hours] : null, ['Reported by', u && u.username ? '@' + u.username : 'Someone'], ['Reported', wtWhenLong(r.created_at)]])
+      + (user ? '' : '<button type="button" class="wt-rep-link" data-wt-go="review">Fix it myself</button>'));
+    return;
+  }
+  const f = it.f;
+  draw(it.pl ? wtArea(it.pl.address) : '', wtPinMap(f) + wtRows([['Why', wtFlagWhy(f)], ['Raised', wtDay(f.created_at)]]) + '<button type="button" class="wt-rep-link" data-wt-go="review">Fix it myself</button>');
+}
 function wtFlush() { if (wtPending) wtCommit(wtPending); }
+function wtBadge() { const n = wtItems.filter((x) => x.part === 'need' && !x.test).length; $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0); renderSide(); }
 /* W315-LOGIC-END */
 function alertOnce(msg) { const n = $('wt-note'); n.hidden = false; n.textContent = msg; }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') wtFlush(); });
@@ -12046,6 +12146,7 @@ $('pane-wait').addEventListener('click', (ev) => {
     const it = wtItems.find((x) => x.key === d.dataset.wt); if (!it || d.disabled) return;
     if (d.dataset.wtDo === 'approve') { if (it.e.latitude == null) return; wtDecide(it, 'approve'); return; }
     if (d.dataset.wtDo === 'sorted') { wtDecide(it, 'sorted'); return; }
+    if (d.dataset.wtDo === 'notok' || d.dataset.wtDo === 'fixed') { wtDecide(it, d.dataset.wtDo); return; }   // W-413 (2)
     if (d.dataset.wtDo === 'down') { wtSel = it.key; wtDetail(); $('wt-why-box').hidden = false; $('wt-why').focus(); return; }
     if (d.dataset.wtDo === 'down-go') { const why = $('wt-why').value.trim(); if (!why) { $('wt-why').focus(); return; } wtDecide(it, 'down', why); return; }
   }
@@ -13143,6 +13244,8 @@ async function xpLoad() {
   $('x-entries-count').textContent = String(counts['entries sent'] || 0);
   $('x-judging-count').textContent = String(counts['left to score'] || 0);
 }
+/** OD-web-EX-2: one scale, the total out of 100 as on the leaderboard; null until a judge scored it. */
+function xpTotal(id) { const r = xpRows.find((x) => x.entry_id === id); return r && r.judges > 0 ? Number(r.total_score) : null; }
 const xpStopName = (n) => { const s = xpStops.find((x) => Number(x.n) === Number(n)); return (s && s.landmarks && s.landmarks.name) || 'Stop ' + n; };
 const xpDone = (e) => (xpChecks[e.id] || []).filter((c) => c.photo_ok && c.caption).length;
 function xpLbl(text, cls) { return '<span class="xp-l' + (cls ? ' ' + cls : '') + '">' + tmEsc(text) + '</span>'; }
@@ -13163,9 +13266,9 @@ function xpRenderEntries() {
   const rows = xpFilter(xpEntries, xpChip, $('xp-search').value, xpScoresBy, xpMe()), total = xpStops.length;
   const box = $('xp-table');
   if (!rows.length) { box.innerHTML = '<p class="sub xp-empty">' + (xpEntries.some(xpSent) ? 'Nothing here.' : 'No entries sent yet.') + '</p>'; return; }
-  box.innerHTML = '<table class="xp-t"><thead><tr><th>Entrant</th><th>Stops</th><th>Sent</th><th>Flags</th><th>Score</th><th>Status</th></tr></thead><tbody>'
-    + rows.map((e) => { const a = xpAvg(xpScoresBy[e.id]); return '<tr data-id="' + e.id + '"><td><span class="xp-who">' + xpAv(e.social_handle) + tmEsc(xpHandle(e.social_handle)) + '</span></td><td>' + xpDone(e) + ' of ' + total + '</td><td>' + tmEsc(xpWhen(e.submitted_at)) + '</td><td>'
-      + (e.flags || []).map((f) => xpLbl(xpFlag(f), 'r')).join('') + '</td><td>' + (a === null ? '<span class="xp-mute">Not scored</span>' : '<b>' + a.toFixed(1) + '</b>') + '</td><td>' + xpStatusLbl(e.status) + '</td></tr>'; }).join('')
+  box.innerHTML = '<table class="xp-t"><thead><tr><th>Entrant</th><th class="xp-d">Stops</th><th class="xp-d">Sent</th><th class="xp-d">Flags</th><th>Score</th><th class="xp-d">Status</th></tr></thead><tbody>'
+    + rows.map((e) => { const a = xpTotal(e.id), flags = (e.flags || []).map((f) => xpLbl(xpFlag(f), 'r')).join(''); return '<tr data-id="' + e.id + '"><td><span class="xp-who">' + xpAv(e.social_handle) + '<span>' + tmEsc(xpHandle(e.social_handle)) + '<span class="xp-m">' + flags + xpStatusLbl(e.status) + '</span></span></span></td><td class="xp-d">' + xpDone(e) + ' of ' + total + '</td><td class="xp-d">' + tmEsc(xpWhen(e.submitted_at)) + '</td><td class="xp-d">'
+      + flags + '</td><td>' + (a === null ? '<span class="xp-mute">Not scored</span>' : '<b>' + a.toFixed(1) + '</b>') + '</td><td class="xp-d">' + xpStatusLbl(e.status) + '</td></tr>'; }).join('')
     + '</tbody></table>';
   for (const tr of box.querySelectorAll('tr[data-id]')) tr.onclick = () => xpOpenEntry(tr.dataset.id);
 }

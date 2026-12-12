@@ -93,6 +93,8 @@ else {
       const labels = await p.locator('#xp-labels').textContent(); assert.match(labels, /Round 1/); assert.match(labels, /Open/);
       assert.equal(await p.locator('#xp-counts .xp-count').count(), 4);
       assert.equal(await p.locator('#xp-table tbody tr').count(), 8);
+      const nadia = await p.locator('#xp-table tr', { hasText: '@nadia.wanders' }).textContent(); assert.match(nadia, /93\.0/, 'EX-2: the total out of 100, as on the leaderboard');
+      if (w < 600) { assert.ok(await p.locator('#xp-table tr', { hasText: '@daniel.eats' }).locator('.xp-m').isVisible(), 'EX-3: flags and status under the handle'); assert.ok(!(await p.locator('#xp-table th', { hasText: 'Flags' }).isVisible())); }
       const txt = await p.locator('#xp-table').textContent();
       for (const s of ['@nadia.wanders', 'New device', 'Started close', 'Poor GPS', 'New account', 'Attest failed', 'Staff', 'Not scored', 'Shortlist', 'Disqualified', '7 of 7']) assert.ok(txt.includes(s), s);
       assert.ok(!txt.includes('@yusof.rides'), 'not sent: not listed');
