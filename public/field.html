@@ -2003,6 +2003,7 @@
     <p class="sub" id="at-meta" hidden></p>
     <p class="home-h" id="at-files-h" hidden>Files</p><div class="st-grid" id="at-files"></div>
     <div class="seg" id="at-move"><button type="button" data-st="todo">To do</button><button type="button" data-st="doing">Doing</button><button type="button" data-st="done">Done</button></div>
+    <p class="sub" id="at-msg" role="status" hidden></p>
   </div>
 </div>
 
@@ -2199,7 +2200,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v105';
+const BUILD = 'field-v106';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13987,6 +13988,7 @@ const TM_NO_PIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 /* The task, for an admin: what it is, its brief, what came back; move it. */
 async function tkOpenAdmin(id) {
   const t = tkTasks.find((x) => x.id === id); if (!t) return;
+  if (tkOpenId !== id) $('at-msg').hidden = true;   // W-415 (1): a message belongs to the task it was for
   tkOpenId = id;
   const p = tmStaff.find((s) => s.id === t.assignee), ev = t.event_id && tkEvents.find((e) => e.id === t.event_id);
   $('at-title').textContent = t.title;
@@ -14001,9 +14003,17 @@ async function tkOpenAdmin(id) {
   $('at-files-h').hidden = !files.length;
   $('admin-task-sheet').hidden = false;
 }
+/* W-415 (1): tapping the state a task is already in did a move anyway (Brian's 'Create account' read todo with a fresh
+   updated_at at 16:55 UTC 12 Dec, then done at 17:24); a refused move snapped back without a word. Now: the current state
+   does nothing, a move says where it went, a refused one says so. */
+const TK_WORDS = { todo: 'To do', doing: 'Doing', done: 'Done' };
+function tkMoveMsg(el, ok, st) { el.hidden = false; el.textContent = ok ? 'Moved to ' + TK_WORDS[st] + '.' : 'Didn’t move. Try again.'; }
 for (const b of document.querySelectorAll('#at-move button')) b.onclick = async () => {
-  const { data } = await db.rpc('staff_task_move', { p_id: tkOpenId, p_status: b.dataset.st });
-  if (data && data.ok) { await tmLoadTasks(false).catch(() => {}); renderBoard(); tkOpenAdmin(tkOpenId); }
+  const t = tkTasks.find((x) => x.id === tkOpenId); if (!t || t.status === b.dataset.st) return;
+  const { data, error } = await db.rpc('staff_task_move', { p_id: tkOpenId, p_status: b.dataset.st });
+  const ok = !error && data && data.ok;
+  if (ok) { await tmLoadTasks(false).catch(() => {}); renderBoard(); await tkOpenAdmin(tkOpenId); }
+  tkMoveMsg($('at-msg'), ok, b.dataset.st);
 };
 $('at-close').onclick = () => { $('admin-task-sheet').hidden = true; };
 
@@ -14197,8 +14207,11 @@ $('st-drive-form').onsubmit = async (e) => {
   await tmLoadTasks(true).catch(() => {}); smRenderTask();
 };
 for (const id of ['st-start', 'st-done']) $(id).onclick = async () => {
-  const { data } = await db.rpc('staff_task_move', { p_id: tkOpenId, p_status: id === 'st-start' ? 'doing' : 'done' });
-  if (data && data.ok) { await tmLoadTasks(true).catch(() => {}); smRenderTask(); }
+  const st = id === 'st-start' ? 'doing' : 'done';
+  const { data, error } = await db.rpc('staff_task_move', { p_id: tkOpenId, p_status: st });
+  const ok = !error && data && data.ok;   // W-415 (1): a refused move says so instead of doing nothing
+  if (ok) { await tmLoadTasks(true).catch(() => {}); smRenderTask(); }
+  tkMoveMsg($('st-msg'), ok, st);
 };
 
 /* ── W-402 part 3: Events (frame 9) and 'Your event today' ── */

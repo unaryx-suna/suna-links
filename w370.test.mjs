@@ -323,9 +323,9 @@ await t("W-371 no newer session: signed out with 'You were signed out because th
   assert.match(H, /bar\.textContent = signedOutElsewhere \? SIGNED_OUT_ELSEWHERE : SIGNED_OUT_MESSAGE;/);
   assert.match(H, /if \(refreshUsedToken && await recoverNewerSession\(\)\) return true;/);
 });
-await t('field-v105 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
-  assert.match(H, /const BUILD = 'field-v105';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v105'/);
+await t('field-v106 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
+  assert.match(H, /const BUILD = 'field-v106';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v106'/);
 });
 
 if (bad) { console.log(`\n${bad} failed`); process.exit(1); }
