@@ -52,7 +52,8 @@ else {
       await p.locator('#wt-pl-pin').fill('https://maps.google.com/?q=3.1490,101.7010'); await p.locator('#wt-pl-pin').press('Tab'); await p.waitForTimeout(900);
       const w8 = (await p.evaluate(() => window.__w)).filter((x) => x[0] === 'landmarks').map((x) => x[1]);
       assert.deepEqual(w8, [{ address: '2 Jalan Fixture Baru, 50450 Kuala Lumpur' }, { latitude: 3.149, longitude: 101.701 }]);
-      assert.equal(await p.locator('#wt-saved').textContent(), 'Saved');
+      assert.match(await p.locator('#wt-pl-addr').locator('xpath=..').locator('.wt-ok').textContent(), /Saved/, "'Saved' beside the field");
+      assert.equal(await p.locator('.wt-row.on .wt-tx small').evaluate((e) => getComputedStyle(e).color === getComputedStyle(document.body).color ? 'same' : e.className), 'grey', 'grey label');
       if (SHOTS) { await p.locator('#wt-fixme').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/check-fix-${w}.png` }); }
       assert.equal(await p.locator('#wt-detail [data-wt-do="fixed"]').count(), 1);
       assert.deepEqual(errs, []); await ctx.close();

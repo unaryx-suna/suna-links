@@ -612,7 +612,13 @@
   .wt-edit input, .wt-edit select { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: #fff; font: 15px inherit; width: 100%; box-sizing: border-box; }
   .wt-price { display: flex; gap: 8px; } .wt-price select { flex: 0 0 110px; }
   .wt-dup { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(255,122,107,.12); color: #fff; font-size: 14.5px; } .wt-dup a { color: #B3A6FF; margin-left: 8px; display: inline-flex; min-height: 44px; align-items: center; }
+  .wt-tx small.grey { color: var(--muted); }   /* OD-web-W417-2: Place check / Reported … labels in grey */
   .wt-saved { margin: 0; min-height: 18px; color: var(--muted); font-size: 13px; }
+  /* OD-web-W417-1: 'Enter coordinates' is a field like Name and Address; every field's focus is the lilac ring, never the blue system one; 'Saved' sits briefly beside the field */
+  .wt-xy > summary { padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: var(--muted); }
+  .wt-xy[open] > summary { margin-bottom: 8px; }
+  .wt-edit input:focus, .wt-edit select:focus, .wt-edit textarea:focus, .wt-xy > summary:focus-visible { outline: none; border-color: #A99BFF; box-shadow: 0 0 0 3px rgba(169,155,255,.28); }
+  .wt-ok { margin-left: 8px; color: #BDE8B4; font-size: 12.5px; font-weight: 700; transition: opacity .3s; }
   .wt-drop { cursor: pointer; text-align: center; } .wt-drop small { color: var(--muted); }
   .wt-why { width: 100%; min-height: 88px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: #fff; font: 15px/1.4 inherit; }
   .wt-toast { position: fixed; z-index: 40; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border-radius: 14px; background: #fff; color: #140F2E; font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
@@ -2346,7 +2352,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v114';
+const BUILD = 'field-v115';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -11987,7 +11993,7 @@ function wtRowHTML(it, now) {
   const quick = it.kind === 'ready' ? '<span class="wt-btns"><button type="button" class="wt-btn" data-wt-do="down" data-wt="' + escapeHtml(it.key) + '">Turn down</button><button type="button" class="wt-btn w" data-wt-do="approve" data-wt="' + escapeHtml(it.key) + '"' + (it.e.latitude == null ? ' disabled title="No pin yet"' : '') + '>Approve</button></span>' : '';
   const ai = '';   // W315-7: no Send to AI in the rows while it's off; the pane's footer has it and says why
   return '<div class="wt-row' + (wtSel === it.key ? ' on' : '') + '" role="button" tabindex="0" data-wt="' + escapeHtml(it.key) + '"><span class="wt-th">' + th + '</span>'
-    + '<span class="wt-tx"><small' + (it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? ' class="red"' : '') + '>' + escapeHtml(it.label) + '</small><b>' + escapeHtml(it.title) + '</b><span>' + escapeHtml(it.sub || '') + '</span></span>'
+    + '<span class="wt-tx"><small' + (it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? ' class="grey"' : '') + '>' + escapeHtml(it.label) + '</small><b>' + escapeHtml(it.title) + '</b><span>' + escapeHtml(it.sub || '') + '</span></span>'
     + '<span class="wt-end"><span class="wt-age' + (red ? ' red' : '') + '">' + escapeHtml(wtAge(it.at, now)) + '</span>' + quick + ai + '</span></div>';
 }
 function renderWait(keepDetail) {
@@ -12286,12 +12292,15 @@ function wtPlaceEditHTML(l, withHours) {
     + (withHours ? '<label><span>Hours, one day a line</span><textarea id="wt-pl-hours" rows="7" placeholder="Monday: 9 AM to 6 PM">' + v(wd.join('\n')) + '</textarea></label>' : '')
     + '<p class="wt-saved" id="wt-saved" role="status"></p></div></details>';
 }
-async function wtPlaceSave(it, patch) {
+async function wtPlaceSave(it, patch, fieldId) {
   const note = $('wt-saved'), l = it.place; if (!l) return false; if (note) note.textContent = 'Saving…';
   const { data, error } = await db.from('landmarks').update(patch).eq('id', l.id).select('id');
   if (error || !data || !data.length) { if (note) note.textContent = 'Not saved: ' + (error ? error.message : 'try again'); return false; }
   Object.assign(l, patch); if (patch.name) { it.title = patch.name; const h = document.querySelector('#wt-detail .wt-rep-h'); if (h) h.textContent = patch.name; }
-  if (note) note.textContent = 'Saved';
+  if (note) note.textContent = '';
+  const f = fieldId && $(fieldId), lab = f && (f.closest('label') ? f.closest('label').querySelector('span') : f.closest('.wt-pinbox') && f.closest('.wt-pinbox').querySelector('.wt-pinl'));
+  if (lab) { let ok = lab.querySelector('.wt-ok'); if (!ok) { ok = document.createElement('span'); ok.className = 'wt-ok'; lab.appendChild(ok); } ok.textContent = 'Saved'; ok.style.opacity = '1'; clearTimeout(ok._t); ok._t = setTimeout(() => { ok.style.opacity = '0'; }, 2000); }
+  else if (note) note.textContent = 'Saved';
   return true;
 }
 function wtPlaceField(ev) {
@@ -12303,7 +12312,7 @@ function wtPlaceField(ev) {
     'wt-pl-hours': () => ({ operating_hours: Object.assign({}, it.place.operating_hours || {}, { weekdayDescriptions: val.split('\n').map((x) => x.trim()).filter(Boolean) }) }) };
   if (!map[id]) return false;
   clearTimeout(wtTyping);
-  wtTyping = setTimeout(() => { const patch = map[id](); if (patch) wtPlaceSave(it, patch); }, ev.type === 'change' ? 0 : 700);
+  wtTyping = setTimeout(() => { const patch = map[id](); if (patch) wtPlaceSave(it, patch, id); }, ev.type === 'change' ? 0 : 700);
   return true;
 }
 async function wtReportDetail(it, box, list, i) {
