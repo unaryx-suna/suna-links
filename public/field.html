@@ -579,7 +579,7 @@
   .wt-pic { aspect-ratio: 16 / 9; max-height: 220px; border-radius: 14px; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); overflow: hidden; }
   .wt-pic img { width: 100%; height: 100%; object-fit: cover; }
   .wt-dtop h2 { margin: 4px 0 8px; font: 800 24px/1.15 Urbanist, system-ui, sans-serif; }
-  .wt-miss { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; } .wt-miss span { padding: 4px 8px; border-radius: 8px; background: rgba(245,181,68,.16); color: #F5B544; font-size: 13px; font-weight: 700; }
+  .wt-miss { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; } .wt-miss span { padding: 4px 8px; border-radius: 8px; background: rgba(245,181,68,.16); color: #F5B544; font-size: 13px; font-weight: 700; } .wt-miss span.dup { background: rgba(255,255,255,.14); color: #fff; }
   .wt-plan { margin: 16px 0 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
   .wt-plan div { display: grid; grid-template-columns: 90px 1fr; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 15px; } .wt-plan div:first-child { border-top: 0; }
   .wt-plan dt { color: var(--muted); } .wt-plan dd { margin: 0; }
@@ -615,6 +615,8 @@
   .wt-drop { cursor: pointer; text-align: center; } .wt-drop small { color: var(--muted); }
   .wt-why { width: 100%; min-height: 88px; margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: #fff; font: 15px/1.4 inherit; }
   .wt-toast { position: fixed; z-index: 40; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 18px; border-radius: 14px; background: #fff; color: #140F2E; font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,.4); }
+  /* OD-web-W412-6: on a phone the toast is full width and one line, so it never wraps over the buttons */
+  @media (max-width: 599px) { .wt-toast { left: 16px; right: 16px; transform: none; justify-content: space-between; white-space: nowrap; font-size: 14px; } .wt-tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .wt-toast button { flex: none; } }
   .wt-toast button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #140F2E; color: #fff; font: 700 14px/1 inherit; cursor: pointer; }
   #pane-wait .wt-chips { margin: 0 0 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .wt-chips button { flex: none; }
@@ -2344,7 +2346,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v110';
+const BUILD = 'field-v111';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12015,7 +12017,7 @@ function wtDetail() {
   if (it.kind === 'post' || it.kind === 'place' || it.kind === 'flag') { wtReportDetail(it, box, list, i); return; }   // W-413 (2)
   const e = it.e;
   const pic = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="">' : 'No photo yet';
-  const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';
+  const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span' + (m[0] === 'dup' ? ' class="dup"' : '') + '>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';   // OD-web-W412-7: 'Same photo as' is the grey label
   const facts = e ? [wtWhen(e), e.venue, e.latitude != null ? 'Pin set' : 'No pin', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : '', tmEntryLabel(e.entry_type), e.organiser && e.organiser.name ? 'By ' + e.organiser.name : ''].filter(Boolean).join(', ')
     : it.f ? 'Flagged ' + wtAge(it.at, Date.now()) + ' ago' : it.fb ? String(it.fb.body || '') : it.r ? 'Reported ' + wtAge(it.at, Date.now()) + ' ago' : it.sub;
   const planKeys = it.miss ? it.miss.map((m) => m[0]) : it.kind === 'place' || it.kind === 'flag' ? ['place'] : it.kind === 'feedback' ? ['feedback'] : [];
@@ -12177,7 +12179,7 @@ function wtDecide(it, what, why) {
   renderWait(); wtBadge();   // W-413 (2): the badge drops on the tap, not after the Undo window
   const words = what === 'approve' ? 'Approved' : what === 'sorted' ? 'Marked sorted' : what === 'notok' ? 'Marked not a problem' : what === 'fixed' ? 'Marked fixed' : 'Turned down';
   const t = document.createElement('div'); t.className = 'wt-toast'; t.setAttribute('role', 'status');
-  t.append(document.createTextNode(what === 'notok' || what === 'fixed' ? words : words + ': ' + String(it.title).slice(0, 40)));   // W-413 (2): the frame's toast is the words alone
+  t.append(wtToastText(what === 'notok' || what === 'fixed' ? words : words + ': ' + String(it.title).slice(0, 40)));   // W-413 (2): the frame's toast is the words alone
   const u = document.createElement('button'); u.type = 'button'; u.textContent = 'Undo'; t.appendChild(u);
   document.body.appendChild(t);
   const p = { it, what, why, idx, t, timer: setTimeout(() => wtCommit(p), WT_UNDO_MS) };
@@ -12279,6 +12281,8 @@ async function wtReportDetail(it, box, list, i) {
   const f = it.f;
   draw(it.pl ? wtArea(it.pl.address) : '', wtPinMap(f) + wtRows([['Why', wtFlagWhy(f)], ['Raised', wtDay(f.created_at)]]) + '<button type="button" class="wt-rep-link" data-wt-go="review">Fix it myself</button>');
 }
+/** The toast's words in a span, so a long one ends in '…' on one line on a phone (W412-6). */
+function wtToastText(s) { const e = document.createElement('span'); e.className = 'wt-tt'; e.textContent = s; return e; }
 function wtFlush() { if (wtPending) wtCommit(wtPending); }
 /* ── W412-5 'Poster shows children' (claude/design/panel-shows-children-1312/panel-shows-children.png, Brian 13 Dec 15:24): one row
    under the poster in the listing pane and the Event photos editor. On: forest switch, 'Kept off the website' on the poster, saves at
@@ -12293,7 +12297,7 @@ async function scSave(eventId, on, apply) {
   if (error) { apply(!on); return false; }
   if (scToast) scToast.remove();
   const t = document.createElement('div'); t.className = 'wt-toast'; t.setAttribute('role', 'status');
-  t.append(document.createTextNode(on ? 'Poster kept off the website' : 'Poster back on the website'));
+  t.append(wtToastText(on ? 'Poster kept off the website' : 'Poster back on the website'));
   const u = document.createElement('button'); u.type = 'button'; u.textContent = 'Undo'; t.appendChild(u); document.body.appendChild(t); scToast = t;
   const timer = setTimeout(() => { t.remove(); if (scToast === t) scToast = null; }, WT_UNDO_MS);
   u.onclick = async () => { clearTimeout(timer); t.remove(); scToast = null; apply(!on); const r = await db.from('world_events').update({ shows_children: !on }).eq('id', eventId); if (r.error) apply(on); };
