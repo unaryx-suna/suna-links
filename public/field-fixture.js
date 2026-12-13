@@ -72,7 +72,9 @@
   var aToday = { s: at(TODAY, '10:00'), e: at(TODAY, '16:00') };   // the tests pin the clock (before 09:45, in 12:00, ending 15:45)
   T.staff = [{ id: AINA, name: 'Aina', email: 'aina@example.test', active: true, link_ct: 'staff-aina', created_at: iso(NOW - 3 * D), seen_notice_at: /[?&]notice=1/.test(Q) ? null : '2026-12-31T00:00:00Z' },
     { id: MEI, name: 'Mei', email: 'mei@example.test', active: true, link_ct: 'staff-mei', created_at: iso(NOW - 2 * D), seen_notice_at: iso(NOW - D) }];
-  T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: false, claims: false, orders: false }];
+  // W-416: ?areas=on turns all four areas on (staff-areas.png frame 1); the default keeps the old switches (only Finish on).
+  var AREAS_ON = /[?&]areas=on/.test(Q);
+  T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: AREAS_ON, claims: AREAS_ON, orders: AREAS_ON }];
   T.shifts = [];
   for (var i = -7; i < 14; i++) {
     var dd = addDay(MON, i), k = ((i % 7) + 7) % 7;
@@ -156,6 +158,27 @@
     staff_link_stats: AS_STAFF ? [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }]
       : [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }, { staff_id: MEI, opens: 0, by_source: {}, by_device: {}, iphone_installs: 0, android_installs: 0, signups: 0 }],
     staff_notice_seen: null,
+    // W-416 (staff-areas.png)
+    staff_finish_places: [
+      { id: id(4500), name: 'Kopi Lane Cafe', address: '12 Jalan Telawi, Bangsar, 59100 Kuala Lumpur', cover_image_url: null, missing: ['photo'], km: 0.6, near: 'the office', sent: false },
+      { id: id(4501), name: 'Rumah Teh Ampang', address: '3 Jalan Ampang, Ampang, 68000 Ampang', cover_image_url: PIC, missing: ['hours'], km: 0.8, near: 'the office', sent: false },
+      { id: id(4502), name: 'Galeri Seni Kecil', address: '8 Lorong Kurau, Bangsar, 59100 Kuala Lumpur', cover_image_url: PIC, missing: ['description'], km: 1.1, near: 'the office', sent: false },
+      { id: id(4503), name: 'Taman Tasik Titiwangsa', address: 'Jalan Kuantan, Titiwangsa, 53200 Kuala Lumpur', cover_image_url: PIC, missing: ['description'], km: 0.4, near: 'Christmas Lights at Pavilion', sent: true }],
+    staff_my_event_photos: [
+      { id: id(4600), task_title: 'Shot list', event_name: 'Christmas Carols at Pavilion', event_start: iso(NOW - 1 * D), kind: 'photo', name: 'a.jpg', storage_path: id(1901) + '/a.jpg', review: 'used', created_at: iso(NOW - D) },
+      { id: id(4601), task_title: 'Shot list', event_name: 'Christmas Carols at Pavilion', event_start: iso(NOW - 1 * D), kind: 'photo', name: 'b.jpg', storage_path: id(1901) + '/b.jpg', review: null, created_at: iso(NOW - D) },
+      { id: id(4602), task_title: 'Shot list', event_name: 'Christmas Carols at Pavilion', event_start: iso(NOW - 1 * D), kind: 'photo', name: 'c.jpg', storage_path: id(1901) + '/c.jpg', review: 'not_used', created_at: iso(NOW - D) },
+      { id: id(4603), task_title: 'Reel', event_name: 'ZERO Immersive Percussion', event_start: iso(NOW - 2 * D), kind: 'photo', name: 'd.jpg', storage_path: id(1905) + '/d.jpg', review: null, created_at: iso(NOW - 2 * D) },
+      { id: id(4604), task_title: 'Reel', event_name: 'ZERO Immersive Percussion', event_start: iso(NOW - 2 * D), kind: 'photo', name: 'e.jpg', storage_path: id(1905) + '/e.jpg', review: null, created_at: iso(NOW - 2 * D) }],
+    staff_event_claims: [
+      { event_id: id(4700), event_name: 'Business owners night', start_time: iso(NOW + 30 * D), organiser: 'Emspaced', claim_name: 'Hana', claim_role: 'Organiser', claim_status: 'approved', claimed_at: iso(NOW - D) },
+      { event_id: id(4701), event_name: 'Kopi and kaya morning market', start_time: iso(NOW + 2 * D), organiser: 'Kopi Lane Cafe', claim_name: 'Wei', claim_role: 'Owner', claim_status: 'waiting', claimed_at: iso(NOW - H) },
+      { event_id: id(4702), event_name: 'Open studio weekend', start_time: iso(NOW + 9 * D), organiser: 'Sentul Arts Collective', claim_name: null, claim_role: null, claim_status: null, claimed_at: null }],
+    staff_orders: [
+      { session_ref: 'a1b2c3', business: 'Emspaced', items: [{ key: 'partner_plan_3_months', qty: 1 }], amount_total: 27000, currency: 'myr', step: 'delivered', created_at: iso(NOW - 3 * D), test: false },
+      { session_ref: 'd4e5f6', business: 'Kopi Lane Cafe', items: [{ key: 'content_kit', qty: 1 }], amount_total: 18000, currency: 'myr', step: 'awaiting_payment', created_at: iso(NOW - D), test: false },
+      { session_ref: 'g7h8i9', business: 'Sentul Arts Collective', items: [{ key: 'featured_event', qty: 1 }], amount_total: 9000, currency: 'myr', step: 'refunded', created_at: iso(NOW - 5 * D), test: false }],
+    staff_place_fix_submit: id(4800),
     // W-415 (2): the frame's board (the staff fixture is Mei Ling's view)
     staff_link_leaderboard: [['Aina', 42, 118], ['Hafiz', 35, 96], ['Mei Ling', 28, 71, true], ['Daniel', 17, 40], ['Priya', 6, 6], ['Farah', 0, 0]].map(function (r, i) {
       return { rank: i + 1, first_name: r[0], me: !!r[3], opens_week: r[1], opens_all: r[2], signups_week: 0, signups_all: 0, installs_week: 0, installs_all: 0 }; }),

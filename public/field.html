@@ -951,6 +951,32 @@
   .lb-dark { background: #fff; color: #140F2E; border: 0; } .lb-light { background: #242625; color: #fff; border: 1px solid var(--line); }
   #lb-a-rows .lb-list { display: none; }
   @media (max-width: 699px) { #lb-a-rows .lb-t { display: none; } #lb-a-rows .lb-list { display: block; } }
+
+  /* W-416 staff areas (staff-areas.png) */
+  .sa-who { display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin: 6px 0 4px; } .sa-who b { display: block; font-size: 16px; font-weight: 800; } .sa-who small { color: var(--muted); font-size: 13px; }
+  .sa-av { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #5A44C8; color: #fff; font-weight: 800; }
+  .sa-h { margin: 22px 0 8px; color: var(--muted); font-size: 13px; font-weight: 700; }
+  .sa-list { padding: 0; overflow: hidden; } .sa-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 16px; background: none; border: 0; text-align: left; color: inherit; font: inherit; }
+  .sa-list .sa-row, html.staff .sa-list .sa-row { border-radius: 0; min-height: 0; background: none; box-shadow: none; border-left: 0; border-right: 0; border-bottom: 0; }
+  .sa-row + .sa-row { border-top: 1px solid var(--line); } .sa-row b { display: block; font-size: 15px; font-weight: 800; } .sa-row small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .sa-row .sa-t { flex: 1; min-width: 0; } .sa-row .chev { color: var(--muted); } .sa-row .amt { font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .sa-th { flex: none; width: 48px; height: 48px; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.08); display: grid; place-items: center; } .sa-th img { width: 100%; height: 100%; object-fit: cover; }
+  .sa-th svg { width: 20px; height: 20px; color: rgba(255,255,255,.5); }
+  .sa-chips { margin: 8px 0 14px; }
+  .sa-l { display: inline-block; margin-top: 5px; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+  .sa-l.ink { background: #fff; color: #140F2E; } .sa-l.ok { background: #BFE0B4; color: #140F2E; } .sa-l.grey { background: #ECECEA; color: #545867; }
+  .sa-fine { color: var(--muted); font-size: 12.5px; margin: 10px 0 0; }
+  .sa-ev { margin: 6px 0 18px; } .sa-ev b { display: block; font-size: 15px; font-weight: 800; } .sa-ev small { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 8px; }
+  .sa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .sa-ph { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.08); }
+  .sa-ph img { width: 100%; height: 100%; object-fit: cover; display: block; } .sa-ph .sa-l { position: absolute; left: 6px; bottom: 6px; margin: 0; }
+  .sa-ph.drive { display: grid; place-items: center; font-size: 12px; color: var(--muted); padding: 6px; text-align: center; }
+  .sa-fix { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); } .sa-fix > b { display: block; font-size: 19px; font-weight: 800; } .sa-fix > small { color: var(--muted); font-size: 13px; }
+  .sa-fix-tiles { display: flex; gap: 8px; } .sa-fix-tiles img, .sa-fix-add { width: 96px; height: 96px; border-radius: 10px; object-fit: cover; }
+  .sa-fix-add { display: grid; place-items: center; margin: 0; background: rgba(255,255,255,.08); color: var(--muted); font-size: 26px; cursor: pointer; }
+  .sa-fix .primary { width: 100%; margin-top: 16px; }
+  @media (prefers-color-scheme: light) {
+    html.staff .sa-l.ink { background: #140F2E; color: #fff; } html.staff .sa-th, html.staff .sa-ph, html.staff .sa-fix-add { background: #ECECEA; } html.staff .sa-th svg { color: rgba(20,15,46,.4); }
+  }
   .lk-none { color: var(--muted); font-size: 14px; } .lk-src { color: var(--muted); font-size: 13.5px; }
   .lk-add { min-height: 38px; width: auto; padding: 0 12px; font-size: 13px; border-radius: 10px; white-space: nowrap; }
   .lk-foot { color: var(--muted); font-size: 13px; margin-top: 10px; }
@@ -2176,15 +2202,11 @@
   </section>
   <section id="sm-me" hidden>
     <div class="sm-top"><h1>Me</h1></div>
-    <p class="sm-date" id="sm-me-name"></p>
-    <div class="lb lb-staff" id="lb-staff" hidden>
-      <h2>Who’s leading</h2>
-      <span class="lb-chips" id="lb-s-chips"><button type="button" class="chip" data-p="week">This week</button><button type="button" class="chip" data-p="all">All time</button></span>
-      <div class="card lb-mine" id="lb-mine" hidden><p class="sm-k">Your link</p><p class="lb-url" id="lb-url"></p>
-        <img id="lb-qr" alt="Your link’s QR code" width="180" height="180" hidden>
-        <div class="lb-btns"><button type="button" class="lb-dark" id="lb-showqr">Show my QR</button><button type="button" class="lb-light" id="lb-copy">Copy link</button></div></div>
-      <div class="card lb-card" id="lb-s-rows"></div>
-    </div>
+    <div class="card sa-who"><span class="sa-av" id="sa-av"></span><span><b id="sm-me-name"></b><small>Host</small></span></div>
+    <p class="sa-h" id="sa-work-h" hidden>Your work</p>
+    <div class="card sa-list" id="sa-work" hidden></div>
+    <p class="sa-h">More</p>
+    <div class="card sa-list" id="sa-more"></div>
     <div class="card sm-link" id="sm-link" hidden><img id="sm-qr" alt="Your link’s QR code" width="112" height="112"><div><b>Your link</b><small id="sm-link-url"></small><div class="r2"><button class="ghost" type="button" id="sm-copy">Copy</button><button class="ghost" type="button" id="sm-share">Share</button></div></div></div>
     <div id="sm-link-nums" hidden></div>
     <p class="sub" id="sm-link-hint" hidden>Share it or show the code. What it brings in shows here.</p>
@@ -2196,6 +2218,50 @@
     <div id="sm-me-hours"></div>
     <button class="ghost" type="button" id="sm-signout" style="width:100%;min-height:48px;margin-top:28px">Sign out</button>
   </section>
+  <section id="sm-leading" hidden>
+    <button class="sm-back" type="button" data-sa-back>‹ Me</button>
+    <div class="lb lb-staff" id="lb-staff">
+      <h1>Who’s leading</h1>
+      <span class="lb-chips" id="lb-s-chips"><button type="button" class="chip" data-p="week">This week</button><button type="button" class="chip" data-p="all">All time</button></span>
+      <div class="card lb-mine" id="lb-mine" hidden><p class="sm-k">Your link</p><p class="lb-url" id="lb-url"></p>
+        <img id="lb-qr" alt="Your link’s QR code" width="180" height="180" hidden>
+        <div class="lb-btns"><button type="button" class="lb-dark" id="lb-showqr">Show my QR</button><button type="button" class="lb-light" id="lb-copy">Copy link</button></div></div>
+      <div class="card lb-card" id="lb-s-rows"></div>
+    </div>
+  </section>
+  <!-- W-416 (claude/design/staff-areas-1312/staff-areas.png, Brian 13 Dec 11:54): the four Access areas, each only when its switch is on (and the database checks staff_can too) -->
+  <section id="sm-finish" hidden>
+    <button class="sm-back" type="button" data-sa-back>‹ Me</button><h1>Finish these</h1>
+    <span class="lb-chips sa-chips" id="sa-finish-chips"><button type="button" class="chip" data-c="office">Near you</button><button type="button" class="chip" data-c="events">Near your events</button></span>
+    <div class="card sa-list" id="sa-finish-rows"></div>
+  </section>
+  <section id="sm-photos" hidden>
+    <button class="sm-back" type="button" data-sa-back>‹ Me</button><h1>Event photos</h1>
+    <span class="lb-chips sa-chips" id="sa-photos-chips"><button type="button" class="chip" data-c="all">All</button><button type="button" class="chip" data-c="waiting">Waiting</button><button type="button" class="chip" data-c="used">Used</button><button type="button" class="chip" data-c="not_used">Not used</button></span>
+    <div id="sa-photos-rows"></div>
+  </section>
+  <section id="sm-claims" hidden>
+    <button class="sm-back" type="button" data-sa-back>‹ Me</button><h1>Claims and organisers</h1>
+    <span class="lb-chips sa-chips" id="sa-claims-chips"><button type="button" class="chip" data-c="all">Your events</button><button type="button" class="chip" data-c="week">This week</button></span>
+    <div class="card sa-list" id="sa-claims-rows"></div>
+    <p class="sa-fine">View only. Contact details stay with admins.</p>
+  </section>
+  <section id="sm-orders" hidden>
+    <button class="sm-back" type="button" data-sa-back>‹ Me</button><h1>Orders and payments</h1>
+    <span class="lb-chips sa-chips" id="sa-orders-chips"><button type="button" class="chip" data-c="all">All</button><button type="button" class="chip" data-c="waiting">Waiting</button><button type="button" class="chip" data-c="paid">Paid</button></span>
+    <div class="card sa-list" id="sa-orders-rows"></div>
+    <p class="sa-fine">View only. Card and bank details are never shown.</p>
+  </section>
+  <div class="sheet" id="sa-fix-sheet" hidden><div class="sa-fix">
+    <b id="sa-fix-name"></b><small id="sa-fix-area"></small>
+    <label id="sa-fix-label"></label>
+    <div id="sa-fix-photo" hidden><div class="sa-fix-tiles"><img id="sa-fix-prev" alt="" hidden><label class="sa-fix-add" for="sa-fix-file">+</label></div><input id="sa-fix-file" type="file" accept="image/*" hidden><p class="sa-fine" style="margin:6px 0 0">Your own photo, taken at the place.</p></div>
+    <textarea id="sa-fix-text" maxlength="600" hidden></textarea>
+    <p class="sm-msg" id="sa-fix-msg" role="status" hidden></p>
+    <button class="primary" type="button" id="sa-fix-send">Send for review</button>
+    <p class="sa-fine" style="text-align:center">An admin checks it before it shows in Suna.</p>
+    <button class="ghost" type="button" id="sa-fix-close" style="width:100%;min-height:44px;margin-top:6px">Close</button>
+  </div></div>
   <nav class="sm-tabs" id="sm-tabs" aria-label="Staff"><button type="button" data-sm="today" aria-selected="true">Today</button><button type="button" data-sm="events" aria-selected="false">Events</button><button type="button" data-sm="tasks" aria-selected="false">Tasks</button><button type="button" data-sm="me" aria-selected="false">Me</button></nav>
 </div>
 <div class="sheet" id="sm-notice" hidden>
@@ -2267,7 +2333,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v107';
+const BUILD = 'field-v108';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14581,6 +14647,139 @@ async function smRenderLink() {
 $('sm-copy').onclick = async () => { try { await navigator.clipboard.writeText('https://' + tmLinkUrl(tmMe.link_ct)); $('sm-copy').textContent = 'Copied'; setTimeout(() => { $('sm-copy').textContent = 'Copy'; }, 1500); } catch (e) { /* no clipboard: the link is on screen */ } };
 $('sm-share').onclick = () => { const url = 'https://' + tmLinkUrl(tmMe.link_ct); if (navigator.share) navigator.share({ title: 'Suna', url }).catch(() => {}); else $('sm-copy').click(); };
 
+
+/* ── W-416 staff areas (claude/design/staff-areas-1312/staff-areas.png, Brian 13 Dec 11:54). Each area shows only when its
+   Access switch is on; the database answers only then too (staff_can), so a hidden row is never the only lock. ── */
+/* SA-LOGIC-START */
+const SA_AREAS = [['finish', 'Finish these'], ['event_photos', 'Event photos'], ['claims', 'Claims and organisers'], ['orders', 'Orders and payments']];
+const SA_MISSING = { photo: 'No photo', hours: 'No hours', description: 'No description' };
+/** A place's first missing piece. Pure. */
+function saPiece(row) { return (row.missing || [])[0] || null; }
+/** The line under a Me row: a count only when there is something (never 0). Pure. */
+function saLine(area, n) {
+  if (area === 'finish') return n > 0 ? n + (n === 1 ? ' place needs' : ' places need') + ' a photo, hours or a description' : 'Places near you and your events';
+  if (area === 'event_photos') return n > 0 ? n + ' waiting for review' : 'Your photos from events';
+  if (area === 'claims') return 'On your events';
+  return 'Partner orders';
+}
+/** A photo's review label. Pure. */
+function saReview(r) { return r === 'used' ? ['Used', 'ok'] : r === 'not_used' ? ['Not used', 'grey'] : ['Waiting', 'ink']; }
+/** A claim's label: Claimed / Waiting for proof / Turned down / Not claimed. Pure. */
+function saClaim(st) { return st === 'approved' ? ['Claimed', 'ok'] : st === 'turned_down' ? ['Turned down', 'grey'] : st ? ['Waiting for proof', 'ink'] : ['Not claimed', 'grey']; }
+/** An order's state: Waiting for payment / Refunded / Paid (from its step). Pure. */
+function saOrder(step) { const s = String(step || ''); return /refund/.test(s) ? ['Refunded', 'grey', 'paid'] : /^(created|pending|awaiting|unpaid|open)/.test(s) || !s ? ['Waiting for payment', 'ink', 'waiting'] : ['Paid', 'ok', 'paid']; }
+/** Items as words ('content_kit' x1 -> 'Content kit'). Pure. */
+function saItems(items) { return (Array.isArray(items) ? items : []).map((i) => { const w = String(i.key || i.name || '').replace(/_/g, ' ').trim(); return (w.charAt(0).toUpperCase() + w.slice(1)) + (i.qty > 1 ? ' x' + i.qty : ''); }).filter(Boolean).join(', '); }
+/** Money as the frame writes it: 'RM 270' (no decimals when whole). Pure. */
+function saMoney(minor, cur) { const v = Number(minor || 0) / 100, c = String(cur || 'myr').toUpperCase(); const sym = c === 'MYR' ? 'RM' : c === 'SGD' ? 'S$' : c === 'AUD' ? 'A$' : c; return sym + ' ' + (Number.isInteger(v) ? v.toLocaleString('en-MY') : v.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); }
+/* SA-LOGIC-END */
+let saData = { finish: null, photos: null, claims: null, orders: null }, saChip = { finish: 'office', photos: 'all', claims: 'all', orders: 'all' }, saFix = null;
+const saOn = (k) => !!(smAccess && smAccess[k]);
+async function saAccess() { if (!smAccess || !Object.keys(smAccess).length) { const { data } = await db.from('staff_access').select('*').eq('staff_id', tmMe.id).maybeSingle(); smAccess = data || {}; } }
+function saRow(html, onClick) { const b = document.createElement(onClick ? 'button' : 'div'); b.className = 'sa-row'; if (onClick) { b.type = 'button'; b.onclick = onClick; } b.innerHTML = html; return b; }
+const saChev = '<span class="chev">›</span>';
+const saNoPic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>';
+async function saRenderMe() {
+  $('sa-av').textContent = (tmMe.name || '?').trim().charAt(0).toUpperCase();
+  await saAccess().catch(() => {});
+  const work = $('sa-work'); work.replaceChildren();
+  const on = SA_AREAS.filter(([k]) => saOn(k));
+  $('sa-work-h').hidden = work.hidden = !on.length;
+  const tabOf = { finish: 'finish', event_photos: 'photos', claims: 'claims', orders: 'orders' };
+  for (const [k, label] of on) {
+    const row = saRow('<span class="sa-t"><b>' + tmEsc(label) + '</b><small data-sa-line="' + k + '">' + tmEsc(saLine(k, 0)) + '</small></span>' + saChev, () => { smTab = tabOf[k]; smRender(); });
+    work.appendChild(row);
+  }
+  const more = $('sa-more'); more.replaceChildren();
+  more.appendChild(saRow('<span class="sa-t"><b>Who’s leading</b></span>' + saChev, () => { smTab = 'leading'; smRender(); }));
+  if (saOn('leads')) more.appendChild(saRow('<span class="sa-t"><b>New business lead</b></span>' + saChev, () => { smTab = 'lead'; smRender(); }));
+  $('sm-lead-new').hidden = true;   // the More row replaces the old button
+  // counts, only when there's something
+  if (saOn('finish')) saLoad('finish').then(() => { const n = (saData.finish || []).filter((r) => !r.sent).length; const el = work.querySelector('[data-sa-line="finish"]'); if (el) el.textContent = saLine('finish', n); }).catch(() => {});
+  if (saOn('event_photos')) saLoad('photos').then(() => { const n = (saData.photos || []).filter((r) => !r.review).length; const el = work.querySelector('[data-sa-line="event_photos"]'); if (el) el.textContent = saLine('event_photos', n); }).catch(() => {});
+}
+async function saLoad(k) {
+  const fn = { finish: 'staff_finish_places', photos: 'staff_my_event_photos', claims: 'staff_event_claims', orders: 'staff_orders' }[k];
+  const { data, error } = await db.rpc(fn); if (error) throw error; saData[k] = data || []; return saData[k];
+}
+function saChips(k) { for (const b of document.querySelectorAll('#sa-' + k + '-chips .chip')) b.setAttribute('aria-pressed', String(b.dataset.c === saChip[k])); }
+for (const k of ['finish', 'photos', 'claims', 'orders']) for (const b of document.querySelectorAll('#sa-' + k + '-chips .chip')) b.onclick = () => { saChip[k] = b.dataset.c; saDraw(k); };
+for (const b of document.querySelectorAll('[data-sa-back]')) b.onclick = () => { smTab = 'me'; smRender(); };
+async function saShow(k) {
+  const box = $('sa-' + k + '-rows'); if (!saData[k]) box.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div>';
+  try { await saLoad(k); } catch (e) { box.innerHTML = '<p class="sub" style="padding:14px 16px">Couldn’t load. Pull to refresh.</p>'; return; }
+  saDraw(k);
+}
+function saEmpty(box, line) { box.innerHTML = '<p class="sub" style="padding:14px 16px;margin:0">' + tmEsc(line) + '</p>'; }
+async function saDraw(k) {
+  saChips(k); const box = $('sa-' + k + '-rows'); box.replaceChildren(); const rows = saData[k] || [];
+  if (k === 'finish') {
+    const list = rows.filter((r) => (saChip.finish === 'office' ? r.near === 'the office' : r.near !== 'the office'));
+    if (!list.length) return saEmpty(box, 'Nothing to finish here right now.');
+    for (const r of list) {
+      const piece = saPiece(r), area = tmEsc(wtArea(r.address));
+      const th = r.cover_image_url ? '<span class="sa-th"><img alt="" loading="lazy" src="' + tmEsc(r.cover_image_url) + '"></span>' : '<span class="sa-th">' + saNoPic + '</span>';
+      const lab = r.sent ? '<span class="sa-l grey">Sent for review</span>' : '<span class="sa-l ink">' + tmEsc(SA_MISSING[piece] || 'Check it') + '</span>';
+      box.appendChild(saRow(th + '<span class="sa-t"><b>' + tmEsc(r.name) + '</b><small>' + area + '</small>' + lab + '</span>' + saChev, r.sent ? null : () => saOpenFix(r, piece)));
+    }
+  } else if (k === 'photos') {
+    const keep = (r) => saChip.photos === 'all' || (saChip.photos === 'waiting' ? !r.review : r.review === saChip.photos);
+    const list = rows.filter(keep); if (!list.length) return saEmpty(box, 'No photos here yet.');
+    const urls = await tkSigned(list.map((r) => ({ storage_path: r.storage_path, kind: r.kind }))).catch(() => ({}));
+    const groups = new Map(); for (const r of list) { const key = r.event_name || r.task_title || 'Other'; if (!groups.has(key)) groups.set(key, { r, items: [] }); groups.get(key).items.push(r); }
+    for (const [name, g] of groups) {
+      const sec = document.createElement('div'); sec.className = 'sa-ev';
+      sec.innerHTML = '<b>' + tmEsc(name) + '</b><small>' + (g.r.event_start ? tmEsc(tmDayShort(tmDay(Date.parse(g.r.event_start)))) : '') + '</small><div class="sa-grid">'
+        + g.items.map((r) => { const [t, c] = saReview(r.review), u = r.storage_path && urls[r.storage_path];
+          return u ? '<div class="sa-ph"><img alt="" loading="lazy" src="' + tmEsc(u) + '"><span class="sa-l ' + c + '">' + t + '</span></div>'
+            : '<div class="sa-ph drive">' + tmEsc(r.kind === 'drive' ? 'Drive link' : r.kind === 'video' ? 'Video' : (r.name || 'File')) + '<span class="sa-l ' + c + '">' + t + '</span></div>'; }).join('') + '</div>';
+      box.appendChild(sec);
+    }
+  } else if (k === 'claims') {
+    const now = Date.now(), mon = tmDayMs(tmMonday(tmDay(now))), end = mon + 7 * 86400000;
+    const list = rows.filter((r) => saChip.claims === 'all' || (r.start_time && Date.parse(r.start_time) >= mon && Date.parse(r.start_time) < end));
+    if (!list.length) return saEmpty(box, 'No events here yet.');
+    for (const r of list) { const [t, c] = saClaim(r.claim_status);
+      box.appendChild(saRow('<span class="sa-t"><b>' + tmEsc(r.organiser || r.claim_name || r.event_name) + '</b><small>' + tmEsc([r.event_name, r.start_time ? tmDayShort(tmDay(Date.parse(r.start_time))).replace(/^\w+ /, '') : ''].filter(Boolean).join(', ')) + '</small><span class="sa-l ' + c + '">' + t + '</span></span>')); }
+  } else {
+    const list = rows.filter((r) => saChip.orders === 'all' || saOrder(r.step)[2] === saChip.orders);
+    if (!list.length) return saEmpty(box, 'No orders here yet.');
+    for (const r of list) { const [t, c] = saOrder(r.step);
+      box.appendChild(saRow('<span class="sa-t"><b>' + tmEsc(r.business || 'Partner') + '</b><small>' + tmEsc(saItems(r.items)) + '</small><span class="sa-l ' + c + '">' + t + '</span></span><span class="amt">' + tmEsc(saMoney(r.amount_total, r.currency)) + '</span>')); }
+  }
+}
+function saOpenFix(r, piece) {
+  saFix = { r, piece, file: null };
+  $('sa-fix-name').textContent = r.name; $('sa-fix-area').textContent = wtArea(r.address);
+  $('sa-fix-label').textContent = piece === 'photo' ? 'Add a photo' : piece === 'hours' ? 'Opening hours' : 'A short line about it';
+  $('sa-fix-photo').hidden = piece !== 'photo'; $('sa-fix-text').hidden = piece === 'photo';
+  $('sa-fix-text').value = ''; $('sa-fix-text').placeholder = piece === 'hours' ? 'Mon to Fri 8 AM to 6 PM, Sat 9 AM to 2 PM' : 'What it is and why go';
+  $('sa-fix-prev').hidden = true; $('sa-fix-file').value = ''; $('sa-fix-msg').hidden = true; $('sa-fix-send').disabled = false;
+  $('sa-fix-sheet').hidden = false;
+}
+$('sa-fix-file').onchange = () => { const f = $('sa-fix-file').files[0]; if (!f || !saFix) return; saFix.file = f; const p = $('sa-fix-prev'); p.src = URL.createObjectURL(f); p.hidden = false; };
+$('sa-fix-close').onclick = () => { $('sa-fix-sheet').hidden = true; saFix = null; };
+$('sa-fix-send').onclick = async () => {
+  if (!saFix) return; const msg = $('sa-fix-msg'), say = (t) => { msg.hidden = false; msg.textContent = t; };
+  let path = null, hours = null, note = null;
+  if (saFix.piece === 'photo') {
+    if (!saFix.file) return say('Add a photo first.');
+    const ext = (String(saFix.file.name).split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5) || 'jpg';
+    path = 'fix/' + saFix.r.id + '/' + tmMe.id + '/' + Date.now() + '.' + ext;
+    $('sa-fix-send').disabled = true;
+    const up = await db.storage.from('staff-uploads').upload(path, saFix.file, { upsert: false });
+    if (up.error) { $('sa-fix-send').disabled = false; return say('Didn’t upload. Try again.'); }
+  } else {
+    const v = $('sa-fix-text').value.trim(); if (v.length < 3) return say(saFix.piece === 'hours' ? 'Add the hours first.' : 'Add a short line first.');
+    if (saFix.piece === 'hours') hours = v; else note = v;
+  }
+  const { error } = await db.rpc('staff_place_fix_submit', { p_landmark: saFix.r.id, p_photo_path: path, p_hours: hours, p_note: note });
+  $('sa-fix-send').disabled = false;
+  if (error) return say('Didn’t send. Try again.');
+  const row = (saData.finish || []).find((x) => x.id === saFix.r.id); if (row) row.sent = true;
+  $('sa-fix-sheet').hidden = true; saFix = null; saDraw('finish');
+};
+
 /* ── W-402 part 5: leads (frames 3 and 12) ── */
 let ldRows = [], smLeadWants = new Set();
 async function ldLoad(staffMode) {
@@ -14683,12 +14882,14 @@ async function smLoad() {
 }
 function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin); }
 function smRender() {
-  for (const t of ['today', 'ask', 'events', 'tasks', 'task', 'me', 'lead']) $('sm-' + t).hidden = t !== smTab;
-  const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? smFrom : smTab === 'lead' ? 'me' : smTab;
+  for (const t of ['today', 'ask', 'events', 'tasks', 'task', 'me', 'lead', 'leading', 'finish', 'photos', 'claims', 'orders']) $('sm-' + t).hidden = t !== smTab;
+  const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? smFrom : ['lead', 'leading', 'finish', 'photos', 'claims', 'orders'].includes(smTab) ? 'me' : smTab;   // W-416: the areas live under Me
   for (const b of document.querySelectorAll('#sm-tabs button')) b.setAttribute('aria-selected', String(b.dataset.sm === tab));
   smChip();
   if (smTab === 'today') smRenderToday();
-  if (smTab === 'me') { smRenderMe(); smRenderLink(); smRenderLeads(); }
+  if (smTab === 'me') { smRenderMe(); smRenderLeads(); saRenderMe(); }
+  if (smTab === 'leading') smRenderLink();
+  if (['finish', 'photos', 'claims', 'orders'].includes(smTab)) saShow(smTab);
   if (smTab === 'lead') smRenderLeadForm();
   if (smTab === 'ask') smRenderAsk();
   if (smTab === 'tasks') smRenderTasks();

@@ -169,8 +169,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v107';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v107'/);
+  assert.match(html, /const BUILD = 'field-v108';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v108'/);
 });
 
 let chromium = null;
@@ -436,6 +436,7 @@ else {
       const s = await open('&as=staff', w, null, '09:45');
       await s.p.click('#sm-tabs [data-sm="me"]'); await s.p.waitForTimeout(400);
       // W-415 (2): Me's link card became 'Who's leading' (own link, Show my QR, Copy link, then the board).
+      await s.p.locator('#sa-more .sa-row', { hasText: 'Who’s leading' }).click(); await s.p.waitForTimeout(500);   // W-416: its own screen from Me
       assert.equal(await s.p.getAttribute('#lb-qr', 'src'), 'https://unaryx.com/api/qr?get=staff-aina');
       assert.equal(await s.p.textContent('#lb-url'), 'unaryx.com/get?ct=staff-aina');
       assert.ok(await s.p.isVisible('#lb-s-rows'));
@@ -460,7 +461,7 @@ else {
       const s = await open('&as=staff', w, null, '09:45');
       await s.p.click('#sm-tabs [data-sm="me"]'); await s.p.waitForTimeout(400);
       assert.match(await s.p.textContent('#sm-leads'), /Kopi Kaki Collective, BangsarSent to Brian/);
-      await s.p.click('#sm-lead-new'); await s.p.waitForTimeout(200);
+      await s.p.click('#sa-more .sa-row:has-text("New business lead")'); await s.p.waitForTimeout(200);
       assert.equal(await s.p.isVisible('#sl-form'), true);
       assert.equal(await s.p.getAttribute('#sm-tabs [data-sm="me"]', 'aria-selected'), 'true');
       await s.p.fill('#sl-business', 'Kopi Kaki Collective, Bangsar'); await s.p.click('#sl-wants [data-w="partner"]');

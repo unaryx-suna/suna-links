@@ -34,7 +34,7 @@ else {
   await t('staff, light device: the Panel is light; Me has Who\'s leading with own link, QR on tap, the board with Leading and You, no sign-ups', async () => {
     const { ctx, p, errs } = await open('&as=staff', 390, 'light');
     assert.equal(await bg(p), 'rgb(245, 245, 243)');
-    await p.evaluate(() => { smTab = 'me'; smRender(); }); await p.waitForTimeout(700);
+    await p.evaluate(() => { smTab = 'leading'; smRender(); }); await p.waitForTimeout(700);   // W-416: Who's leading opens from Me
     assert.ok(await p.locator('#lb-staff').isVisible());
     assert.match(await p.locator('#lb-url').textContent(), /unaryx\.com\/get\?ct=staff-/);
     assert.ok(!(await p.locator('#lb-qr').isVisible())); await p.locator('#lb-showqr').click(); assert.ok(await p.locator('#lb-qr').isVisible());
