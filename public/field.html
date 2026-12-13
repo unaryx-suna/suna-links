@@ -969,13 +969,18 @@
   .sa-ev { margin: 6px 0 18px; } .sa-ev b { display: block; font-size: 15px; font-weight: 800; } .sa-ev small { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 8px; }
   .sa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .sa-ph { position: relative; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: rgba(255,255,255,.08); }
   .sa-ph img { width: 100%; height: 100%; object-fit: cover; display: block; } .sa-ph .sa-l { position: absolute; left: 6px; bottom: 6px; margin: 0; }
+  .sa-ph.none { display: grid; place-items: center; } .sa-ph.none svg { width: 24px; height: 24px; color: rgba(255,255,255,.4); }   /* OD-web-SA-1 */
+  .sm-ev-th { background: rgba(255,255,255,.08); }
   .sa-ph.drive { display: grid; place-items: center; font-size: 12px; color: var(--muted); padding: 6px; text-align: center; }
   .sa-fix { padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); } .sa-fix > b { display: block; font-size: 19px; font-weight: 800; } .sa-fix > small { color: var(--muted); font-size: 13px; }
   .sa-fix-tiles { display: flex; gap: 8px; } .sa-fix-tiles img, .sa-fix-add { width: 96px; height: 96px; border-radius: 10px; object-fit: cover; }
   .sa-fix-add { display: grid; place-items: center; margin: 0; background: rgba(255,255,255,.08); color: var(--muted); font-size: 26px; cursor: pointer; }
   .sa-fix .primary { width: 100%; margin-top: 16px; }
   @media (prefers-color-scheme: light) {
-    html.staff .sa-l.ink { background: #140F2E; color: #fff; } html.staff .sa-th, html.staff .sa-ph, html.staff .sa-fix-add { background: #ECECEA; } html.staff .sa-th svg { color: rgba(20,15,46,.4); }
+    html.staff .sa-l.ink { background: #140F2E; color: #fff; } html.staff .sa-th, html.staff .sa-ph, html.staff .sa-fix-add { background: #ECECEA; } html.staff .sa-th svg, html.staff .sa-ph svg { color: rgba(20,15,46,.4); }
+    html.staff .ls-chip { background: #fff; color: #140F2E; border: 1px solid #E4E4E0; } html.staff .ls-chip[aria-pressed="true"] { background: #5A44C8; color: #fff; border-color: transparent; }   /* OD-web-SL-1 */
+    html.staff .sm-ev-th { background: #ECECEA; }   /* OD-web-SL-2: the tile behind a missing or broken poster */
+    html.staff .tk-drop { background: #fff; color: #140F2E; border: 1px solid #E4E4E0; }   /* OD-web-SL-3: a secondary, not a second primary */
   }
   .lk-none { color: var(--muted); font-size: 14px; } .lk-src { color: var(--muted); font-size: 13.5px; }
   .lk-add { min-height: 38px; width: auto; padding: 0 12px; font-size: 13px; border-radius: 10px; white-space: nowrap; }
@@ -2140,7 +2145,6 @@
   <section id="sm-ask" hidden>
     <button class="sm-back" type="button" id="sa-back">‹ Today</button>
     <h1>Ask for a different time</h1>
-    <p class="sub">Brian approves it.</p>
     <form id="sa-form">
       <label for="sa-day">Day</label><select id="sa-day"></select>
       <label>Instead</label>
@@ -2154,7 +2158,6 @@
   </section>
   <section id="sm-events" hidden>
     <div class="sm-top"><h1>Events</h1></div>
-    <p class="sm-date">On this week</p>
     <div class="ls-bar" id="sm-ev-bar" style="margin-top:16px"></div>
     <p class="home-h" id="sm-ev-mine-h" hidden>Yours</p><div id="sm-ev-mine"></div>
     <div id="sm-ev-week"></div><p class="home-h" id="sm-ev-week-h" hidden>Happening this week</p>
@@ -2187,7 +2190,6 @@
   <section id="sm-lead" hidden>
     <button class="sm-back" type="button" id="sl-back">‹ Me</button>
     <h1>New business lead</h1>
-    <p class="sub">Goes to Brian to check.</p>
     <form id="sl-form">
       <label for="sl-business">Business</label><input id="sl-business" type="text" maxlength="120" autocomplete="off" required placeholder="Name and area">
       <label for="sl-who">Who you spoke to</label><input id="sl-who" type="text" maxlength="120" autocomplete="off">
@@ -2333,7 +2335,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v108';
+const BUILD = 'field-v109';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14352,7 +14354,7 @@ let smAccess = {}, smWeekEvents = [];
 function smEvRow(ev, sub, onClick, timeOnly) {
   const b = document.createElement(onClick ? 'button' : 'div'); b.className = 'sm-ev';
   if (onClick) { b.type = 'button'; b.onclick = onClick; }
-  b.innerHTML = (ev.image_url ? '<span class="sm-ev-th"><img alt="" loading="lazy" src="' + tmEsc(ev.image_url) + '"></span>' : '<span class="sm-ev-th none">' + TM_NO_PIC + '</span>')
+  b.innerHTML = (ev.image_url ? '<span class="sm-ev-th"><img alt="" loading="lazy" src="' + tmEsc(ev.image_url) + '" onerror="this.parentNode.classList.add(\'none\');this.parentNode.innerHTML=TM_NO_PIC"></span>' : '<span class="sm-ev-th none">' + TM_NO_PIC + '</span>')
     + '<span class="sm-ev-t"><small>' + tmEsc(timeOnly ? tmClock(Date.parse(ev.start_time)) : tmWhen(ev.start_time, tmDay(Date.now()))) + '</small><b>' + tmEsc(ev.name) + '</b>' + (sub ? '<em>' + tmEsc(sub) + '</em>' : '') + '</span>';
   const im = b.querySelector('img'); if (im) im.onerror = () => im.remove();
   return b;
@@ -14678,6 +14680,8 @@ const saOn = (k) => !!(smAccess && smAccess[k]);
 async function saAccess() { if (!smAccess || !Object.keys(smAccess).length) { const { data } = await db.from('staff_access').select('*').eq('staff_id', tmMe.id).maybeSingle(); smAccess = data || {}; } }
 function saRow(html, onClick) { const b = document.createElement(onClick ? 'button' : 'div'); b.className = 'sa-row'; if (onClick) { b.type = 'button'; b.onclick = onClick; } b.innerHTML = html; return b; }
 const saChev = '<span class="chev">›</span>';
+/** OD-web-SA-1: an image that doesn't load becomes the no-photo tile (no frame). */
+function saNoPhoto(img) { const box = img.parentNode; img.remove(); box.classList.add('none'); box.insertAdjacentHTML('afterbegin', saNoPic); }
 const saNoPic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>';
 async function saRenderMe() {
   $('sa-av').textContent = (tmMe.name || '?').trim().charAt(0).toUpperCase();
@@ -14718,7 +14722,7 @@ async function saDraw(k) {
     if (!list.length) return saEmpty(box, 'Nothing to finish here right now.');
     for (const r of list) {
       const piece = saPiece(r), area = tmEsc(wtArea(r.address));
-      const th = r.cover_image_url ? '<span class="sa-th"><img alt="" loading="lazy" src="' + tmEsc(r.cover_image_url) + '"></span>' : '<span class="sa-th">' + saNoPic + '</span>';
+      const th = r.cover_image_url ? '<span class="sa-th"><img alt="" loading="lazy" src="' + tmEsc(r.cover_image_url) + '" onerror="saNoPhoto(this)"></span>' : '<span class="sa-th">' + saNoPic + '</span>';
       const lab = r.sent ? '<span class="sa-l grey">Sent for review</span>' : '<span class="sa-l ink">' + tmEsc(SA_MISSING[piece] || 'Check it') + '</span>';
       box.appendChild(saRow(th + '<span class="sa-t"><b>' + tmEsc(r.name) + '</b><small>' + area + '</small>' + lab + '</span>' + saChev, r.sent ? null : () => saOpenFix(r, piece)));
     }
@@ -14731,8 +14735,8 @@ async function saDraw(k) {
       const sec = document.createElement('div'); sec.className = 'sa-ev';
       sec.innerHTML = '<b>' + tmEsc(name) + '</b><small>' + (g.r.event_start ? tmEsc(tmDayShort(tmDay(Date.parse(g.r.event_start)))) : '') + '</small><div class="sa-grid">'
         + g.items.map((r) => { const [t, c] = saReview(r.review), u = r.storage_path && urls[r.storage_path];
-          return u ? '<div class="sa-ph"><img alt="" loading="lazy" src="' + tmEsc(u) + '"><span class="sa-l ' + c + '">' + t + '</span></div>'
-            : '<div class="sa-ph drive">' + tmEsc(r.kind === 'drive' ? 'Drive link' : r.kind === 'video' ? 'Video' : (r.name || 'File')) + '<span class="sa-l ' + c + '">' + t + '</span></div>'; }).join('') + '</div>';
+          return u ? '<div class="sa-ph"><img alt="" loading="lazy" src="' + tmEsc(u) + '" onerror="saNoPhoto(this)"><span class="sa-l ' + c + '">' + t + '</span></div>'
+            : '<div class="sa-ph none">' + saNoPic + '<span class="sa-l ' + c + '">' + t + '</span></div>'; }).join('') + '</div>';
       box.appendChild(sec);
     }
   } else if (k === 'claims') {

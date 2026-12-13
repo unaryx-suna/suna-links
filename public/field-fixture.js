@@ -22,7 +22,8 @@
   try { localStorage.setItem('sb-voogrbonwmvfwtgzzrxc-auth-token', JSON.stringify(SESSION)); } catch (e) { /* private mode */ }
 
   // A small grey picture, so covers draw without a request.
-  var PIC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="#3a3f44"/><text x="50%" y="52%" fill="#9aa" font-family="sans-serif" font-size="28" text-anchor="middle">fixture</text></svg>');
+  // A small stand-in photo (sky, hill, a building) so covers draw without a request; light, so it never reads as a missing photo.
+  var PIC = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="#BFD7EA"/><path d="M0,300 C160,230 360,280 640,220 L640,420 L0,420Z" fill="#8DB38B"/><rect x="250" y="190" width="150" height="130" fill="#E8D9C0"/><rect x="290" y="250" width="34" height="70" fill="#7A6A55"/></svg>');
   var KL = { lat: 3.1478, lng: 101.6953 };
   var id = function (n) { return 'f1f1f1f1-0000-4000-8000-' + String(n).padStart(12, '0'); };
   var CITY = { id: id(900), name: 'Kuala Lumpur', country_code: 'MY', latitude: KL.lat, longitude: KL.lng };
