@@ -568,6 +568,14 @@
   @media (max-width: 899px) { .wt-detail .wt-rep-foot { position: sticky; bottom: 0; background: #141615; z-index: 2; } }
   .wt-dtop { display: grid; gap: 14px; }
   @media (min-width: 900px) { .wt-dtop { grid-template-columns: 200px minmax(0, 1fr); } .wt-pic { aspect-ratio: 1; max-height: none; } }
+  /* W412-5 'Poster shows children' (panel-shows-children.png, Brian 15:24) */
+  .sc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 700; font-size: 14.5px; }
+  .sc-row.ed-full { grid-column: 1 / -1; }
+  .sc-sw { position: relative; flex: none; width: 46px; height: 26px; border-radius: 13px; border: 0; padding: 0; background: rgba(255,255,255,.18); cursor: pointer; }
+  .sc-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .sc-sw[aria-checked="true"] { background: #2F6B3A; } .sc-sw[aria-checked="true"]::after { transform: translateX(20px); }
+  .sc-kept { position: absolute; left: 10px; bottom: 10px; padding: 4px 9px; border-radius: 7px; background: #ECECEA; color: #545867; font-size: 12px; font-weight: 800; }
+  .wt-pic, .ed-drop { position: relative; }
   .wt-pic { aspect-ratio: 16 / 9; max-height: 220px; border-radius: 14px; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--muted); overflow: hidden; }
   .wt-pic img { width: 100%; height: 100%; object-fit: cover; }
   .wt-dtop h2 { margin: 4px 0 8px; font: 800 24px/1.15 Urbanist, system-ui, sans-serif; }
@@ -1054,6 +1062,7 @@
   .ls-x { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; min-height: 32px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 18px; }
   .ls-chip { width: auto; min-height: 40px; padding: 0 16px; border-radius: 999px; background: rgba(255,255,255,.08); color: #fff; border: 0; font-weight: 700; font-size: 14px; }
   .ls-chip[aria-pressed="true"] { background: #fff; color: #140F2E; }
+  @media (prefers-color-scheme: dark) { html.staff .ls-chip[aria-pressed="true"] { background: #24452A; color: #fff; } }   /* OD-web-SL-5: staff at night, forest like the other staff chips; by day stays purple */
   .ls-none { text-align: center; padding: 48px 16px; } .ls-none b { display: block; font-size: 17px; } .ls-none small { display: block; color: var(--muted); margin: 6px 0 16px; }
   .ls-none button { width: auto; padding: 0 20px; min-height: 44px; border-radius: 999px; }
   .tk-more { width: 100%; background: none; border: 0; color: var(--muted); text-align: left; padding: 12px 0 0; min-height: 0; font-weight: 700; font-size: 13.5px; }
@@ -2335,7 +2344,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v109';
+const BUILD = 'field-v110';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -10234,7 +10243,7 @@ const ED_CUR = { MY: ['MYR', 'RM'], SG: ['SGD', 'S$'], AU: ['AUD', 'A$'] };
 const ED_KINDS = ['Music', 'Art', 'Festival', 'Market', 'Culture', 'Theatre', 'Sport', 'Nightlife', 'Food', 'Pop-up', 'Comedy', 'Craft', 'Other'];
 const ED_DESC_MAX = 300;
 const ED_ENTRY = [['walk_in', 'Walk in'], ['free_rsvp', 'Free, RSVP'], ['paid', 'Paid'], ['', 'Not sure']];   // W-410; the same list as TM_ENTRY (each block is tested on its own)
-const ED_COLS = 'id,name,description,category,latitude,longitude,image_url,storage_path,image_credit,start_time,end_time,status,daily_start_time,daily_end_time,recurrence_type,price_type,price_amount,price_currency,venue,organizer_name,source_url,hours_text,day_hours,entry_type';   // W-410: entry_type
+const ED_COLS = 'id,name,description,category,latitude,longitude,image_url,shows_children,storage_path,image_credit,start_time,end_time,status,daily_start_time,daily_end_time,recurrence_type,price_type,price_amount,price_currency,venue,organizer_name,source_url,hours_text,day_hours,entry_type';   // W-410: entry_type
 const CSV_COLS = ['title', 'kind', 'city', 'area', 'start', 'end', 'hours', 'venue', 'address', 'price', 'link', 'organiser', 'description', 'photo URL', 'credit', 'source link'];
 const edCities = () => (typeof EV_CITIES !== 'undefined' ? EV_CITIES : []);
 const edCity = (slug) => edCities().find((c) => c.slug === slug) || null;
@@ -10349,7 +10358,7 @@ function edRow(ed, publish, o = {}) {
   return row;
 }
 /** A new row: the form plus who gathered it. */
-function edInsertRow(ed, publish, o) { return Object.assign(edRow(ed, publish, o), { gathered_by: 'ops' }); }
+function edInsertRow(ed, publish, o) { return Object.assign(edRow(ed, publish, o), { gathered_by: 'ops', shows_children: !!ed.shows }); }
 /** An edit: only the columns the person changed, plus status when Publish / Save as draft changes it. */
 function edPatch(origEd, origStatus, ed, publish, o) {
   const a = edRow(origEd, publish, o), b = edRow(ed, publish, o), p = {};
@@ -10371,7 +10380,7 @@ function edCityOf(row) {
 /** A world_events row as the form. */
 function edFromRow(row) {
   const ed = edBlank(edCityOf(row)), c = edCity(ed.city), tz = c ? c.tz : 'Asia/Kuala_Lumpur';
-  ed.id = row.id; ed.status = row.status || null; ed.title = row.name || ''; ed.kind = row.category || 'Other';
+  ed.id = row.id; ed.shows = !!row.shows_children; ed.status = row.status || null; ed.title = row.name || ''; ed.kind = row.category || 'Other';
   const a = row.start_time ? wtLocal(row.start_time, tz) : { day: '', hm: '' }, b = row.end_time ? wtLocal(row.end_time, tz) : { day: '', hm: '' };
   ed.start = a.day; let endDay = b.day || a.day;
   if (b.hm === '00:00' && endDay > a.day) endDay = new Date(Date.parse(endDay + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
@@ -10628,6 +10637,7 @@ function edRender() {
     + '<label class="ed-full ed-desc"><span>Description</span><textarea id="ed-desc" placeholder="One or two sentences, in our own words.">' + v(ed.description) + '</textarea><small class="ed-count" id="ed-count"></small></label>'
     + '<p class="og-sec ed-full">Photo</p>'
     + '<label class="ed-drop wt-drop" id="ed-drop"><span id="ed-drop-in"></span><input type="file" accept="image/*" id="ed-photo" hidden></label>'
+    + scRowHTML(ed.shows, ' ed-full')   // W412-5
     + '<div class="ed-pcol"><label><span>Photo credit</span><input id="ed-credit" value="' + v(ed.credit) + '" placeholder="e.g. klpac" autocomplete="off"></label>'
     + '<label><span>Source link</span><input id="ed-source" value="' + v(ed.source) + '" placeholder="Where the photo is from" inputmode="url" autocomplete="off"></label></div>'
     + '<p class="ed-full ed-note" id="ed-credit-note">A credited photo needs its source link too.</p>'
@@ -10635,6 +10645,10 @@ function edRender() {
     + '<p class="wt-saved ed-full" id="ed-msg" role="status"></p>'
     + '</div></div><aside class="ed-side"><p class="og-sec">How it looks in the app</p><div class="ed-card" id="ed-card"></div></aside></div>';
   edAreas(); edHours(); edPin(); edDrop(); edLive();
+  const sw = document.querySelector('#pane-events [data-sc]');
+  if (sw) sw.onclick = (ev) => { ev.preventDefault(); const on = sw.getAttribute('aria-checked') !== 'true';
+    const apply = (v) => { ed.shows = v; if (edOrig) edOrig.shows = v; sw.setAttribute('aria-checked', String(v)); scKept($('ed-drop'), v && !!$('ed-drop-in').querySelector('img')); };
+    if (ed.id) scSave(ed.id, on, apply); else apply(on); };   // a new event saves it with Publish
 }
 /** The area list: Suna's own areas under the chosen city (cities.parent_city_id). */
 function edAreas() {
@@ -10660,8 +10674,10 @@ function edPin(note) {
   out.innerHTML = line ? '<p class="ed-note">' + escapeHtml(line) + '</p>' : '';
 }
 function edDrop() {
-  const src = edPhotoUrl || (/^https?:/.test(ed.image_url || '') ? ed.image_url : '');
+  const src = edPhotoUrl || (/^(https?:|data:image\/)/.test(ed.image_url || '') ? ed.image_url : '');
   $('ed-drop-in').innerHTML = src ? '<img src="' + escapeHtml(src) + '" alt="">' : 'Drop a photo, or choose one';
+  scKept($('ed-drop'), !!(src && ed.shows));
+  const row = document.querySelector('#pane-events .sc-row'); if (row) row.hidden = !src;   // W412-5: under the chosen photo, so only with one
 }
 /** The counter, the credit line and the card: everything that follows what is typed. */
 function edLive() {
@@ -11879,7 +11895,7 @@ async function loadWait(render) {
       Promise.resolve().then(() => db.rpc('panel_waiting_reads')).then((r) => { if (!r.error) reads = r.data || []; }).catch(() => { /* not deployed yet */ }),
     ];
     const [ev, live, rp, fl, fb] = await Promise.all([
-      db.from('world_events').select('id,name,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
+      db.from('world_events').select('id,name,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
         .eq('status', 'pending').gte('end_time', nowIso).order('created_at', { ascending: true }).limit(200),
       db.from('world_events').select('id,name,image_url,start_time,venue,status').in('status', ['pending', 'approved']).gte('end_time', nowIso).limit(1500),
       db.from('reports').select('id,created_at,landmark_id,issue_type,landmark_name,status,user_id')
@@ -12015,7 +12031,8 @@ function wtDetail() {
   // Dex 7 Dec 23:4x (1): every listing can be turned down with its reason, complete or not (no credit or pin needed).
   else actions = '<p>Nothing goes live without your Approve.</p>' + (e ? '<button type="button" class="wt-btn" data-wt-do="down" data-wt="' + escapeHtml(it.key) + '">Turn down</button>' : '') + (e && planKeys.length ? '<button type="button" class="wt-btn" data-wt-fixme>Fix it myself</button>' : '<button type="button" class="wt-btn" data-wt-go="' + (it.kind === 'fix' ? 'events' : 'review') + '">Fix it myself</button>') + '<button type="button" class="wt-btn w" disabled title="Send to AI needs the panel-ai server piece">Send to AI</button><p class="wt-soon">Send to AI turns on soon. Fix it yourself for now.</p>';
   box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
-    + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + '<input type="file" accept="image/*" id="wt-photo" hidden></label>' : '') + '<div><p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p><h2>' + escapeHtml(it.title) + '</h2>' + miss + '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p></div></div>'
+    + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + (e.shows_children ? '<span class="sc-kept">Kept off the website</span>' : '') + '<input type="file" accept="image/*" id="wt-photo" hidden></label>' : '') + '<div><p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p><h2>' + escapeHtml(it.title) + '</h2>' + miss + '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p></div></div>'
+    + (e && it.thumb ? scRowHTML(e.shows_children) : '')   // W412-5: under the poster, above the details
     + (it.same ? '<p class="wt-dup">Possible duplicate of <b>' + escapeHtml(it.same.name) + '</b>' + (it.same.status === 'approved' ? ' (live)' : ' (in review)') + '. <a href="https://app.unaryx.com/e/' + escapeHtml(it.same.id) + '" target="_blank" rel="noopener">Open that one ↗</a> <a href="https://app.unaryx.com/e/' + escapeHtml(it.e.id) + '" target="_blank" rel="noopener">Open this one ↗</a></p>' : '') + (e && plan ? plan + '<details class="wt-fixme" id="wt-fixme"><summary>Fix it myself</summary>' + wtEditHTML(it) + '</details>' : (e ? wtEditHTML(it) : '') + plan) + '<div id="wt-why-box" hidden><textarea class="wt-why" id="wt-why" placeholder="Why it isn\'t listed (the organiser sees this)"></textarea><div class="wt-btns" style="margin-top:8px"><button type="button" class="wt-btn" data-wt-cancel>Cancel</button><button type="button" class="wt-btn w" data-wt-do="down-go" data-wt="' + escapeHtml(it.key) + '">Turn down</button></div></div>'
     + '<div class="wt-foot">' + actions + '</div>';
   box.hidden = false;
@@ -12263,6 +12280,25 @@ async function wtReportDetail(it, box, list, i) {
   draw(it.pl ? wtArea(it.pl.address) : '', wtPinMap(f) + wtRows([['Why', wtFlagWhy(f)], ['Raised', wtDay(f.created_at)]]) + '<button type="button" class="wt-rep-link" data-wt-go="review">Fix it myself</button>');
 }
 function wtFlush() { if (wtPending) wtCommit(wtPending); }
+/* ── W412-5 'Poster shows children' (claude/design/panel-shows-children-1312/panel-shows-children.png, Brian 13 Dec 15:24): one row
+   under the poster in the listing pane and the Event photos editor. On: forest switch, 'Kept off the website' on the poster, saves at
+   once (world_events.shows_children) with Undo. The website then never uses that poster in its own rows. ── */
+function scRowHTML(on, extra = '') { return '<div class="sc-row' + extra + '"><span>Poster shows children</span><button type="button" class="sc-sw" role="switch" aria-checked="' + (!!on) + '" aria-label="Poster shows children" data-sc></button></div>'; }
+function scKept(box, on) { if (!box) return; let k = box.querySelector('.sc-kept'); if (on && !k) { k = document.createElement('span'); k.className = 'sc-kept'; k.textContent = 'Kept off the website'; box.appendChild(k); } if (!on && k) k.remove(); }
+let scToast = null;
+/** Save the flag now; the toast's Undo puts it back. `apply(on)` redraws the switch and the label. */
+async function scSave(eventId, on, apply) {
+  apply(on);
+  const { error } = await db.from('world_events').update({ shows_children: on }).eq('id', eventId);
+  if (error) { apply(!on); return false; }
+  if (scToast) scToast.remove();
+  const t = document.createElement('div'); t.className = 'wt-toast'; t.setAttribute('role', 'status');
+  t.append(document.createTextNode(on ? 'Poster kept off the website' : 'Poster back on the website'));
+  const u = document.createElement('button'); u.type = 'button'; u.textContent = 'Undo'; t.appendChild(u); document.body.appendChild(t); scToast = t;
+  const timer = setTimeout(() => { t.remove(); if (scToast === t) scToast = null; }, WT_UNDO_MS);
+  u.onclick = async () => { clearTimeout(timer); t.remove(); scToast = null; apply(!on); const r = await db.from('world_events').update({ shows_children: !on }).eq('id', eventId); if (r.error) apply(on); };
+  return true;
+}
 function wtBadge() { const n = wtItems.filter((x) => x.part === 'need' && !x.test).length; $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0); renderSide(); }
 /* W315-LOGIC-END */
 function alertOnce(msg) { const n = $('wt-note'); n.hidden = false; n.textContent = msg; }
@@ -12276,6 +12312,9 @@ $('pane-wait').addEventListener('click', (ev) => {
   const go = ev.target.closest('[data-wt-go]'); if (go) { switchTab(go.dataset.wtGo); return; }
   if (ev.target.closest('[data-wt-back]')) { wtSel = null; wtDetail(); return; }
   if (ev.target.closest('[data-wt-cancel]')) { $('wt-why-box').hidden = true; return; }
+  const sc = ev.target.closest('[data-sc]');
+  if (sc) { ev.preventDefault(); const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.e) return; const e = it.e;
+    scSave(e.id, sc.getAttribute('aria-checked') !== 'true', (on) => { e.shows_children = on; sc.setAttribute('aria-checked', String(on)); scKept($('wt-detail').querySelector('.wt-pic'), on); }); return; }
   const d = ev.target.closest('[data-wt-do]');
   if (d) {
     ev.stopPropagation();
