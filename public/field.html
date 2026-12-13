@@ -826,7 +826,6 @@
   .xp-ph, .xp-sf { margin: 0; padding: 8px; } .xp-ph img, .xp-sf img, .xp-noimg { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; background: #2A2C2B; }
   .xp-ph figcaption { padding: 8px 2px 2px; font-size: 13px; } .xp-pn { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .xp-ph q { display: block; color: var(--muted); margin-top: 6px; }
-  .xp-selfies { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 180px)); gap: 12px; margin-top: 12px; }
   .xp-sf figcaption { font-size: 12.5px; padding: 2px 2px 8px; }
   .xp-side .card { margin-bottom: 12px; } .xp-side h3 { margin: 0 0 10px; font-size: 16px; } .xp-side label { display: block; font-size: 13px; font-weight: 700; margin: 10px 0 6px; }
   .xp-sc { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
@@ -1589,7 +1588,7 @@
       <div class="xp-ehead"><span id="xp-e-av"></span><h1 id="xp-e-h"></h1><span class="xp-labels" id="xp-e-l"></span></div>
       <p class="sub" id="xp-e-sub"></p>
       <div class="xp-egrid">
-        <div><div class="xp-photos" id="xp-e-photos"></div><div class="xp-selfies" id="xp-e-selfies"></div></div>
+        <div><div class="xp-photos" id="xp-e-photos"></div></div>
         <div class="xp-side">
           <div class="card" id="xp-score"><h3>Your score</h3>
             <label>Photos</label><div class="xp-sc" id="xp-s-photos"></div>
@@ -2347,7 +2346,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v112';
+const BUILD = 'field-v113';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13403,7 +13402,7 @@ async function renderSide() {
 /* ════ EXPLORE-1 Panel (Dex 11 Dec; frames claude/design/trip-drop-1112/explore-malaysia-panel.png, Brian approved 12 Dec 11:38) ═══
    Admin only (every table and RPC checks is_admin). Rounds = the leaderboard and the winner's payout (5c); Entries = the table
    with flags (5a); Judging = the entries you haven't scored; Payouts = the leaderboard at the winner card. Tap an entry to
-   score it (5b): stop photos (signed links, private bucket), captions, the 2 selfies, Photos 0-10, Captions 0-10, a note.
+   score it (5b): stop photos (signed links, private bucket), captions, Photos 0-10, Captions 0-10, a note.
    Totals are explore_leaderboard_admin's (photos 40, captions 40, stops 20, as published). Mark paid = explore_mark_paid,
    after which the round's winners page goes live on unaryx.com. */
 /* EXPLORE-LOGIC-START */
@@ -13478,7 +13477,7 @@ async function xpLoad() {
   if (ids.length) {
     const [sc, ck] = await Promise.all([
       db.from('explore_scores').select('entry_id,judge_id,photos,captions,note').in('entry_id', ids),
-      db.from('explore_checkins').select('entry_id,n,checked_at,metres,poor_gps,photo_path,photo_ok,selfie_path,caption').in('entry_id', ids),
+      db.from('explore_checkins').select('entry_id,n,checked_at,metres,poor_gps,photo_path,photo_ok,caption')   // Brian 13 Dec: no selfies in Explore.in('entry_id', ids),
     ]);
     for (const s of sc.data || []) (xpScoresBy[s.entry_id] = xpScoresBy[s.entry_id] || []).push(s);
     for (const c of ck.data || []) (xpChecks[c.entry_id] = xpChecks[c.entry_id] || []).push(c);
@@ -13598,7 +13597,7 @@ async function xpRenderEntry() {
   db.from('profiles').select('created_at').eq('id', e.user_id).maybeSingle().then(({ data }) => {
     if (data && data.created_at && xpSel && xpSel.id === e.id) $('xp-e-sub').textContent += ' Account ' + Math.max(1, Math.round((Date.now() - Date.parse(data.created_at)) / 86400000)) + ' days old.';
   }, () => {});
-  const paths = checks.flatMap((c) => [c.photo_path, c.selfie_path]).filter(Boolean);
+  const paths = checks.map((c) => c.photo_path).filter(Boolean);
   let url = {};
   if (paths.length) {
     const { data } = await db.storage.from(XP_BUCKET).createSignedUrls(paths, 3600).then((r) => r, () => ({ data: null }));
@@ -13607,7 +13606,7 @@ async function xpRenderEntry() {
   const img = (p, alt) => (p && url[p] ? '<img src="' + tmEsc(url[p]) + '" alt="' + tmEsc(alt) + '" loading="lazy">' : '<div class="xp-noimg"></div>');
   $('xp-e-photos').innerHTML = checks.filter((c) => c.photo_path).map((c) => '<figure class="card xp-ph">' + img(c.photo_path, xpStopName(c.n)) + '<figcaption><span class="xp-pn"><b>' + tmEsc(xpStopName(c.n)) + '</b>'
     + (c.poor_gps ? xpLbl('Poor GPS', 'r') : xpLbl('At the stop', 'g')) + '</span>' + (c.caption ? '<q>' + tmEsc(c.caption) + '</q>' : '') + '</figcaption></figure>').join('') || '<p class="sub">No photos yet.</p>';
-  $('xp-e-selfies').innerHTML = checks.filter((c) => c.selfie_path).map((c) => '<figure class="card xp-sf"><figcaption><b>Selfie, ' + tmEsc(xpStopName(c.n)) + '</b></figcaption>' + img(c.selfie_path, 'Selfie') + '</figure>').join('');
+  // Brian 13 Dec ('I don't want selfies!'): no selfie strip; judges score the stop photos and captions.
   const mine = (xpScoresBy[e.id] || []).find((s) => s.judge_id === me) || {};
   xpSeg('xp-s-photos', mine.photos); xpSeg('xp-s-captions', mine.captions);
   $('xp-s-note').value = mine.note || ''; $('xp-s-msg').textContent = '';

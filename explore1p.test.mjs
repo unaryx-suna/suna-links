@@ -112,7 +112,7 @@ else {
       assert.ok(txt.includes('@sofia.trails'));
       assert.deepEqual(errs, []); await ctx.close();
     });
-    await t(`${w}: 5b scoring: photos with captions and At the stop, two selfies, 0-10 scores, other judges; Save calls explore_score`, async () => {
+    await t(`${w}: 5b scoring: photos with captions and At the stop, no selfies (Brian 13 Dec), 0-10 scores, other judges; Save calls explore_score`, async () => {
       const { ctx, p, errs, storage } = await open('', w);
       await go(p, 'xentries');
       await p.locator('#xp-table tr', { hasText: '@nadia.wanders' }).click(); await p.waitForTimeout(600);
@@ -120,7 +120,7 @@ else {
       assert.match(await p.locator('#xp-e-l').textContent(), /7 of 7 stops/);
       assert.equal(await p.locator('#xp-e-photos figure').count(), 7);
       assert.match(await p.locator('#xp-e-photos').textContent(), /At the stop.*Kaya buns still warm/s);
-      assert.equal(await p.locator('#xp-e-selfies figure').count(), 2);
+      assert.equal(await p.locator('#xp-e-selfies, .xp-sf').count(), 0, 'no selfie strip'); assert.doesNotMatch(await p.locator('#xp-entry').innerText().catch(() => ''), /selfie/i);
       assert.equal(await p.locator('#xp-s-photos button').count(), 11);
       assert.match(await p.locator('#xp-others').textContent(), /Brian.*Photos 9, Captions 10/s);
       assert.ok(storage.some((u) => /explore-entries/.test(u)), 'photos are signed links from the private bucket');

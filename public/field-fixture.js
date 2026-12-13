@@ -133,7 +133,7 @@
     T.explore_entries.push({ id: eid, quest_id: XQ, user_id: id(3200 + i), social_platform: 'instagram', social_handle: x[0], submitted_at: sent, status: x[4], flags: x[3],
       status_reason: x[4] === 'winner' ? 'Video call done 15 Feb. Travel proof: toll receipt 14 Feb. Penny approved 16 Feb.' : x[4] === 'disqualified' ? 'Staff can’t enter.' : null, paid_at: null, receipt_ref: null });
     for (var n = 1; n <= x[1]; n++) T.explore_checkins.push({ entry_id: eid, n: n, checked_at: iso(NOW - (x[2] || 1) * H - n * H), metres: 40 + n * 9, poor_gps: x[3].indexOf('poor_gps') >= 0 && n === 2,
-      photo_path: eid + '/' + n + '.jpg', photo_ok: true, selfie_path: (n === 4 || n === 6) ? eid + '/s' + n + '.jpg' : null, caption: XCAP[n - 1] });
+      photo_path: eid + '/' + n + '.jpg', photo_ok: true, caption: XCAP[n - 1] });
     if (x[5]) {
       T.explore_scores.push({ entry_id: eid, judge_id: BRIAN, photos: Math.round(x[5][0]), captions: Math.round(x[5][1]) + (i === 3 ? 1 : 0), note: null });
       if (i === 3) T.explore_scores.push({ entry_id: eid, judge_id: KALLI, photos: 9, captions: 9, note: null });
