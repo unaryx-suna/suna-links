@@ -608,6 +608,7 @@
   .wt-map { width: 100%; height: 180px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); } .wt-pinst { margin: 0; color: var(--muted); font-size: 13.5px; }
   .wt-xy > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--muted); font-size: 14px; } .wt-xy input { min-height: 44px; }
   .wt-edit label { display: grid; gap: 4px; } .wt-edit label > span:first-child { color: var(--muted); font-size: 13px; }
+  .wt-edit textarea { min-height: 150px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: #fff; font: 15px/1.5 inherit; width: 100%; box-sizing: border-box; resize: vertical; grid-column: 1 / -1; }   /* W-417 hours */
   .wt-edit input, .wt-edit select { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: #fff; font: 15px inherit; width: 100%; box-sizing: border-box; }
   .wt-price { display: flex; gap: 8px; } .wt-price select { flex: 0 0 110px; }
   .wt-dup { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(255,122,107,.12); color: #fff; font-size: 14.5px; } .wt-dup a { color: #B3A6FF; margin-left: 8px; display: inline-flex; min-height: 44px; align-items: center; }
@@ -2346,7 +2347,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v111';
+const BUILD = 'field-v112';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -11902,7 +11903,7 @@ async function loadWait(render) {
       db.from('world_events').select('id,name,image_url,start_time,venue,status').in('status', ['pending', 'approved']).gte('end_time', nowIso).limit(1500),
       db.from('reports').select('id,created_at,landmark_id,issue_type,landmark_name,status,user_id')
         .or('status.is.null,status.not.in.(ignored,resolved_deleted,resolved_updated)').order('created_at', { ascending: true }).limit(100),
-      db.from('flagged_places').select('id,place_id,flag_reasons,suspected_problem,status,created_at,original_latitude,original_longitude,suggested_latitude,suggested_longitude')
+      db.from('flagged_places').select('id,place_id,source_table,flag_reasons,suspected_problem,status,created_at,original_latitude,original_longitude,suggested_latitude,suggested_longitude')
         .in('status', ['pending', 'needs_review']).order('created_at', { ascending: true }).limit(100),
       db.from('feedback').select('id,created_at,kind,body,status').is('handled_at', null).order('created_at', { ascending: true }).limit(100),
     ]);
@@ -11943,7 +11944,8 @@ async function loadWait(render) {
     }
     for (const x of wtServerItems(reads)) items.push(x);
     for (const r of rp.data || []) { const who = /^user:/i.test(r.landmark_name || ''); items.push({ key: 'rp:' + r.id, part: 'ai', kind: 'place', label: who ? 'Reported user' : 'Reported place', title: who ? 'A user' : (r.landmark_name || 'A place'), sub: wtWord(r.issue_type || 'Something is wrong'), at: r.created_at, r, test: testers.has(r.user_id) }); }   // W-413 (1), (5)
-    for (const f of fl.data || []) { const pl = flPlaces.get(f.place_id); items.push({ key: 'fl:' + f.id, part: 'ai', kind: 'flag', label: 'Place check', title: (pl && pl.name) || f.suspected_problem || 'Place to check', sub: wtFlagWhy(f), at: f.created_at, f, pl }); }
+    // W-417 (4): a check whose place is gone (no landmark: a saved place deleted months ago) never shows. (3): titled by its place, never the raw suspected_problem.
+    for (const f of fl.data || []) { const pl = flPlaces.get(f.place_id); if (!pl) continue; items.push({ key: 'fl:' + f.id, part: 'ai', kind: 'flag', label: 'Place check', title: pl.name || wtFlagLines(f, '')[0], sub: wtFlagWhy(f, pl.name), at: f.created_at, f, pl }); }
     for (const f of fb.data || []) items.push({ key: 'fb:' + f.id, part: 'ai', kind: 'feedback', label: 'Feedback to sort', title: String(f.body || '').slice(0, 80) || 'Feedback', sub: wtWord(f.kind), at: f.created_at, fb: f });
     items.sort((a, b) => Date.parse(a.at || 0) - Date.parse(b.at || 0));
     // A decision still in its Undo window stays off the list, whichever read lands first.
@@ -12111,7 +12113,9 @@ function wtRecheck(it) {
 }
 let wtTyping = null;
 async function wtMovePin(btn) {
-  const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.e || it.e.latitude == null) return;
+  const it = wtItems.find((x) => x.key === wtSel); if (!it) return;
+  const tgt = it.e || it.place; if (!tgt || tgt.latitude == null) return;   // W-417: a place check's place as well as a listing
+  const save = (patch) => (it.e ? wtSave(it, patch) : wtPlaceSave(it, patch));
   const box = btn.closest('.wt-pinbox'); const note = $('wt-saved');
   btn.disabled = true; btn.textContent = 'Opening the map…';
   try {
@@ -12119,14 +12123,14 @@ async function wtMovePin(btn) {
     if (typeof mapkit.Map !== 'function') throw new Error('map library');
     const host = document.createElement('div'); host.className = 'wt-livemap';
     const old = box.querySelector('.wt-map'); if (old) old.replaceWith(host); else box.insertBefore(host, box.querySelector('.wt-pinst'));
-    const at = new mapkit.Coordinate(Number(it.e.latitude), Number(it.e.longitude));
+    const at = new mapkit.Coordinate(Number(tgt.latitude), Number(tgt.longitude));
     const map = new mapkit.Map(host, { center: at, colorScheme: mapkit.Map.ColorSchemes.Dark, showsPointsOfInterest: false, isRotationEnabled: false });
     map.region = new mapkit.CoordinateRegion(at, new mapkit.CoordinateSpan(0.006, 0.006));
-    const pinA = new mapkit.MarkerAnnotation(at, { color: '#FFFFFF', glyphColor: '#140F2E', draggable: true, title: it.e.venue || '' });
+    const pinA = new mapkit.MarkerAnnotation(at, { color: '#FFFFFF', glyphColor: '#140F2E', draggable: true, title: (it.e ? it.e.venue : tgt.name) || '' });
     map.addAnnotation(pinA);
     pinA.addEventListener('drag-end', async () => {
       const c = pinA.coordinate, patch = { latitude: Number(c.latitude.toFixed(6)), longitude: Number(c.longitude.toFixed(6)) };
-      if (await wtSave(it, patch)) { const xy = $('wt-pinxy'); if (xy) xy.value = patch.latitude.toFixed(5) + ', ' + patch.longitude.toFixed(5); if (note) note.textContent = 'Pin moved and saved.'; }
+      if (await save(patch)) { const xy = $('wt-pinxy') || $('wt-pl-pinxy'); if (xy) xy.value = patch.latitude.toFixed(5) + ', ' + patch.longitude.toFixed(5); if (note) note.textContent = 'Pin moved and saved.'; }
     });
     btn.textContent = 'Drag the pin, it saves where you drop it';
   } catch (err) {
@@ -12144,6 +12148,7 @@ function wtWhenPatch(it) {
   return end ? { start_time: start, end_time: end } : { start_time: start };
 }
 function wtField(ev) {
+  if (/^wt-pl-/.test(ev.target.id || '')) { wtPlaceField(ev); return; }   // W-417
   const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.e) return;
   const id = ev.target.id;
   if (id === 'wt-pt') { $('wt-pa').hidden = ev.target.value !== 'paid'; wtSave(it, { price_type: ev.target.value || null, price_amount: ev.target.value === 'paid' ? (Number($('wt-pa').value) || null) : null }); return; }
@@ -12219,11 +12224,30 @@ async function wtDecideReport(it, what) {
   if (it.kind === 'place') return db.from('reports').update({ status: decision }).eq('id', id).select('id');
   return db.from('flagged_places').update({ status: decision, reviewed_at: new Date().toISOString(), reviewed_by: session && session.user ? session.user.id : null }).eq('id', id).in('status', ['pending', 'needs_review']).select('id');
 }
-/** A place check's reason in plain words: 'Pin 1.4 km from the address' when both points are known. Pure. */
-function wtFlagWhy(f) {
-  const km = wtKm(f.original_latitude, f.original_longitude, f.suggested_latitude, f.suggested_longitude);
+/* W-417 (3): one plain line per flag_reasons value (never the raw suspected_problem), and (2) the reason in words for 'Why'. */
+const WT_FLAG = {
+  unresolved_location: [(n) => (n ? 'Check where ' + n + ' is' : 'Check where this place is'), "Couldn't find this place on the map"],
+  geocode_mismatch: [() => 'Pin may be in the wrong place', 'The pin and the address disagree'],
+  area_needs_boundary: [() => 'Needs an area outline', 'This area has no outline yet'],
+  bad_name: [() => 'Name may be wrong', "The name doesn't look like a place"],
+  city_mismatch: [() => 'May be in the wrong city', 'The pin is outside its city'],
+  near_duplicate: [() => 'May be a duplicate', 'Another place nearby has the same name'],
+  travel_hub_is_not_an_area: [() => 'A travel hub, not an area', 'A station or airport listed as an area'],
+};
+function wtFlagLines(f, name) { const rs = (f.flag_reasons || []).filter(Boolean); return rs.length ? rs.map((r) => (WT_FLAG[r] ? WT_FLAG[r][0](name) : wtWord(String(r).replace(/_/g, ' ')))) : ['Something to check']; }
+/** Distance between the pin and the suggested point, or null when unknown or under 50 m (the same point: nothing to show). Pure. */
+function wtFlagKm(f) { const km = wtKm(f.original_latitude, f.original_longitude, f.suggested_latitude, f.suggested_longitude); return km !== null && km >= 0.05 ? km : null; }
+/** A place check's reason in plain words: 'Pin 1.4 km from the address' when the two points are really apart, else its reason lines. Pure. */
+function wtFlagWhy(f, name) {
+  const km = wtFlagKm(f);
   if (km !== null) return 'Pin ' + (km < 1 ? Math.round(km * 1000) + ' m' : km.toFixed(1) + ' km') + ' from the address';
-  return wtWord(f.suspected_problem || (f.flag_reasons || []).join(', ') || 'Something to check');
+  return wtFlagLines(f, name).join(', ');
+}
+/** 'Why' in the pane: the distance when real, else what each reason means. Pure. */
+function wtFlagReason(f) {
+  const km = wtFlagKm(f); if (km !== null) return wtFlagWhy(f);
+  const rs = (f.flag_reasons || []).filter(Boolean);
+  return rs.length ? rs.map((r) => (WT_FLAG[r] ? WT_FLAG[r][1] : wtWord(String(r).replace(/_/g, ' ')))).join('. ') : 'Something to check';
 }
 function wtKm(a, b, c, d) {
   if ([a, b, c, d].some((v) => v == null || !Number.isFinite(Number(v)))) return null;
@@ -12240,11 +12264,47 @@ function wtArea(addr) {
 function wtRows(rows) { return '<dl class="wt-rep-dl">' + rows.filter((r) => r && r[1]).map(([k, v]) => '<div><dt>' + escapeHtml(k) + '</dt><dd>' + escapeHtml(v) + '</dd></div>').join('') + '</dl>'; }
 function wtWhenLong(iso) { try { return new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kuala_Lumpur' }).replace(',', '').replace(/\s?(am|pm)$/i, (m) => ' ' + m.trim().toUpperCase()); } catch (e) { return ''; } }
 function wtPinMap(f) {
-  if (wtKm(f.original_latitude, f.original_longitude, f.suggested_latitude, f.suggested_longitude) === null) return '';
+  if (wtFlagKm(f) === null) return '';   // W-417 (2): no map for the same point
   return '<div class="wt-rep-map"><svg viewBox="0 0 600 240" aria-label="Where the pin is and where the address is"><rect width="600" height="240" fill="#26282A"/>'
     + '<path d="M120,0 L180,240 M380,0 L330,240 M0,90 L600,40 M0,200 L600,150" stroke="#3A3D40" stroke-width="16" fill="none"/>'
     + '<path d="M180,90 L430,150" stroke="#fff" stroke-width="3" stroke-dasharray="6 6"/><circle cx="180" cy="90" r="11" fill="#fff"/><circle cx="430" cy="150" r="11" fill="none" stroke="#fff" stroke-width="4"/></svg>'
     + '<span class="l">Pin</span><span class="r">Address</span></div>';
+}
+/* W-417 (1): 'Fix it myself' on a place check or a reported place opens the place's fields in the same pane, the event pattern
+   (OD-web-W315-16 details.wt-fixme; OD-web-W315-5 map, Move the pin, paste a link). Each field saves to that landmark as it changes. */
+function wtPlaceEditHTML(l, withHours) {
+  const v = (x) => escapeHtml(x == null ? '' : String(x));
+  const pin = l.latitude != null && l.longitude != null ? Number(l.latitude).toFixed(5) + ', ' + Number(l.longitude).toFixed(5) : '';
+  const map = pin ? '<img class="wt-map" alt="The pin on a map" src="/api/map?lat=' + Number(l.latitude).toFixed(5) + '&lng=' + Number(l.longitude).toFixed(5) + '&w=560&h=180" onerror="this.hidden=true">' : '';
+  const wd = l.operating_hours && Array.isArray(l.operating_hours.weekdayDescriptions) ? l.operating_hours.weekdayDescriptions : [];
+  return '<details class="wt-fixme" id="wt-fixme"><summary>Fix it myself</summary><div class="wt-edit">'
+    + '<label><span>Name</span><input id="wt-pl-name" value="' + v(l.name) + '" autocomplete="off"></label>'
+    + '<label><span>Address</span><input id="wt-pl-addr" value="' + v(l.address) + '" placeholder="Street, area, postcode" autocomplete="off"></label>'
+    + '<div class="wt-pinbox"><span class="wt-pinl">Pin</span>' + map + '<p class="wt-pinst">' + (pin ? 'Pin set. <button type="button" class="wt-mv" data-wt-movepin>Move the pin</button>' : 'No pin yet.') + '</p>'
+    + '<input id="wt-pl-pin" value="" placeholder="Paste a Google Maps link" aria-label="Paste a Google Maps link">'
+    + '<details class="wt-xy"><summary>Enter coordinates</summary><input id="wt-pl-pinxy" value="' + v(pin) + '" placeholder="lat, lng" aria-label="Coordinates"></details></div>'
+    + (withHours ? '<label><span>Hours, one day a line</span><textarea id="wt-pl-hours" rows="7" placeholder="Monday: 9 AM to 6 PM">' + v(wd.join('\n')) + '</textarea></label>' : '')
+    + '<p class="wt-saved" id="wt-saved" role="status"></p></div></details>';
+}
+async function wtPlaceSave(it, patch) {
+  const note = $('wt-saved'), l = it.place; if (!l) return false; if (note) note.textContent = 'Saving…';
+  const { data, error } = await db.from('landmarks').update(patch).eq('id', l.id).select('id');
+  if (error || !data || !data.length) { if (note) note.textContent = 'Not saved: ' + (error ? error.message : 'try again'); return false; }
+  Object.assign(l, patch); if (patch.name) { it.title = patch.name; const h = document.querySelector('#wt-detail .wt-rep-h'); if (h) h.textContent = patch.name; }
+  if (note) note.textContent = 'Saved';
+  return true;
+}
+function wtPlaceField(ev) {
+  const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.place) return false;
+  const id = ev.target.id, val = ev.target.value;
+  const map = { 'wt-pl-name': () => (val.trim() ? { name: val.trim() } : null), 'wt-pl-addr': () => ({ address: val.trim() || null }),
+    'wt-pl-pin': () => { const p = wtPinFrom(val); if (!p) { $('wt-saved').textContent = val.trim() ? "That isn't a pin: paste a Google Maps link or lat, lng" : ''; return null; } return p; },
+    'wt-pl-pinxy': () => { const p = wtPinFrom(val); if (!p) { $('wt-saved').textContent = val.trim() ? "That isn't a pin: lat, lng" : ''; return null; } return p; },
+    'wt-pl-hours': () => ({ operating_hours: Object.assign({}, it.place.operating_hours || {}, { weekdayDescriptions: val.split('\n').map((x) => x.trim()).filter(Boolean) }) }) };
+  if (!map[id]) return false;
+  clearTimeout(wtTyping);
+  wtTyping = setTimeout(() => { const patch = map[id](); if (patch) wtPlaceSave(it, patch); }, ev.type === 'change' ? 0 : 700);
+  return true;
 }
 async function wtReportDetail(it, box, list, i) {
   const key = it.key, head = (sub) => '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
@@ -12268,18 +12328,22 @@ async function wtReportDetail(it, box, list, i) {
     const r = it.r, user = /^user:/i.test(r.landmark_name || '');
     draw('', wtRows([['Reason', wtWord(r.issue_type || 'Something is wrong')], ['Reported', wtWhenLong(r.created_at)]]));
     const [lq, uq] = await Promise.all([
-      r.landmark_id ? db.from('landmarks').select('name,address,operating_hours').eq('id', r.landmark_id).maybeSingle().then((x) => x, () => ({ data: null })) : Promise.resolve({ data: null }),
+      r.landmark_id ? db.from('landmarks').select('id,name,address,latitude,longitude,operating_hours').eq('id', r.landmark_id).maybeSingle().then((x) => x, () => ({ data: null })) : Promise.resolve({ data: null }),
       r.user_id ? db.from('profiles').select('username').eq('id', r.user_id).maybeSingle().then((x) => x, () => ({ data: null })) : Promise.resolve({ data: null }),
     ]);
     const l = lq.data, u = uq.data, wd = l && l.operating_hours && l.operating_hours.weekdayDescriptions;
+    it.place = l || null;
     const today = Array.isArray(wd) ? wd[(new Date(Date.now() + 8 * 3600000).getUTCDay() + 6) % 7] : null;
     const hours = /hour|open|clos/i.test(r.issue_type || '') && today ? String(today).replace(/^[A-Za-z]+:\s*/, '').replace(/ | /g, ' ').replace(/\s*[–-]\s*/, ' to ') : null;
     draw(l ? wtArea(l.address) : '', wtRows([['Reason', wtWord(r.issue_type || 'Something is wrong')], hours ? ['Hours on Suna', hours] : null, ['Reported by', u && u.username ? '@' + u.username : 'Someone'], ['Reported', wtWhenLong(r.created_at)]])
-      + (user ? '' : '<button type="button" class="wt-rep-link" data-wt-go="review">Fix it myself</button>'));
+      + (user || !l ? '' : '<button type="button" class="wt-rep-link" data-wt-fixme>Fix it myself</button>' + wtPlaceEditHTML(l, /hour|open|clos/i.test(r.issue_type || ''))));   // W-417 (1)
     return;
   }
-  const f = it.f;
-  draw(it.pl ? wtArea(it.pl.address) : '', wtPinMap(f) + wtRows([['Why', wtFlagWhy(f)], ['Raised', wtDay(f.created_at)]]) + '<button type="button" class="wt-rep-link" data-wt-go="review">Fix it myself</button>');
+  const f = it.f, body = () => wtPinMap(f) + wtRows([['Why', wtFlagReason(f)], ['Raised', wtDay(f.created_at)]]);
+  draw(it.pl ? wtArea(it.pl.address) : '', body());
+  const lq = await db.from('landmarks').select('id,name,address,latitude,longitude,operating_hours').eq('id', f.place_id).maybeSingle().then((x) => x, () => ({ data: null }));
+  it.place = lq.data || null;
+  if (it.place) draw(wtArea(it.place.address), body() + '<button type="button" class="wt-rep-link" data-wt-fixme>Fix it myself</button>' + wtPlaceEditHTML(it.place, false));   // W-417 (1)
 }
 /** The toast's words in a span, so a long one ends in '…' on one line on a phone (W412-6). */
 function wtToastText(s) { const e = document.createElement('span'); e.className = 'wt-tt'; e.textContent = s; return e; }

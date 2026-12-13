@@ -206,6 +206,10 @@
       event(21, { status: 'pending', name: 'Uncredited fixture show', image_url: PIC, image_credit: null, gathered_by: 'ops', price_type: 'paid' }));
     T.flagged_places.push({ id: id(4201), place_id: id(2), status: 'pending', flag_reasons: ['pin_mismatch'], suspected_problem: 'pin_mismatch', created_at: iso(NOW - 26 * H),
       original_latitude: 3.1500, original_longitude: 101.7000, suggested_latitude: 3.1500, suggested_longitude: 101.7126 });
+    // W-417: a check at the same point (no map, the reason in words), raw suspected_problem text, and a gone saved place (never shows).
+    T.flagged_places.push({ id: id(4202), place_id: id(3), source_table: 'landmarks', status: 'pending', flag_reasons: ['unresolved_location'], suspected_problem: 'Couldn\'t resolve "Fixture place 3" \u2014 verify name / address / location by hand', created_at: iso(NOW - 25 * H),
+      original_latitude: 3.1500, original_longitude: 101.7000, suggested_latitude: 3.1500, suggested_longitude: 101.7000 },
+      { id: id(4203), place_id: id(4999), source_table: 'user_places', status: 'pending', flag_reasons: ['unresolved_location'], suspected_problem: 'Couldn\'t resolve "Mus\u00e9e de la Photographie" \u2014 verify', created_at: iso(NOW - 24 * H) });
     T.community_posts = [{ id: id(4301), photo_url: PIC, caption: 'Best satay on the street after 10 PM. Go hungry.', username: 'lina.eats' }];
     RPC.panel_post_reporters = [{ username: 'harith.k', reason: 'spam', at: iso(NOW - 4 * H) }];
     RPC.panel_decide_report = 1;
