@@ -156,6 +156,9 @@
     staff_link_stats: AS_STAFF ? [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }]
       : [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }, { staff_id: MEI, opens: 0, by_source: {}, by_device: {}, iphone_installs: 0, android_installs: 0, signups: 0 }],
     staff_notice_seen: null,
+    // W-415 (2): the frame's board (the staff fixture is Mei Ling's view)
+    staff_link_leaderboard: [['Aina', 42, 118], ['Hafiz', 35, 96], ['Mei Ling', 28, 71, true], ['Daniel', 17, 40], ['Priya', 6, 6], ['Farah', 0, 0]].map(function (r, i) {
+      return { rank: i + 1, first_name: r[0], me: !!r[3], opens_week: r[1], opens_all: r[2], signups_week: 0, signups_all: 0, installs_week: 0, installs_all: 0 }; }),
     explore_entry_scores: [{ judge_id: id(3090), judge: 'Brian', photos: 9, captions: 10, note: null }, { judge_id: id(3091), judge: 'Kalliope', photos: 9, captions: 9, note: null }],
     explore_score: null, explore_set_status: null, explore_mark_paid: { ok: true },
     panel_hidden_place: T.landmarks[3],

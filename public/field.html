@@ -923,6 +923,34 @@
   @media (max-width: 899px) { .lk-row { grid-template-columns: 1fr; gap: 8px; } }
   .lk-who b { display: block; font-size: 16px; font-weight: 800; } .lk-who small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
   .lk-nums { display: flex; gap: 18px; } .lk-nums span b { display: block; font-size: 22px; font-weight: 800; line-height: 1.1; } .lk-nums span small { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+
+  /* W-415 (2) Who's leading (staff-leaderboard.png) */
+  .lb { margin: 18px 0 22px; } .lb h2 { margin: 0; font-size: 20px; font-weight: 700; }
+  .lb-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .lb-chips { display: inline-flex; gap: 6px; } .lb-staff .lb-chips { margin: 10px 0 12px; }
+  .lb-chips .chip { height: 30px; padding: 0 12px; font-size: 12.5px; border-radius: 999px; }
+  .lb-chips .chip[aria-pressed="true"] { background: #24452A; color: #fff; border-color: transparent; }
+  .lb-card { padding: 4px 0; overflow: hidden; }
+  .lb-t { width: 100%; border-collapse: collapse; font-size: 14px; } .lb-t th { text-align: right; color: var(--muted); font-size: 11.5px; font-weight: 800; padding: 12px 16px 8px; }
+  .lb-t th:nth-child(2) { text-align: left; } .lb-t td { padding: 11px 16px; border-top: 1px solid var(--line); text-align: right; font-weight: 700; white-space: nowrap; }
+  .lb-t td:nth-child(2) { text-align: left; width: 34%; } .lb-t td.lb-n { width: 44px; text-align: left; } .lb-t tr.lead td { background: rgba(90,68,200,.14); }
+  .lb-t .lb-wk { font-size: 16px; font-weight: 800; } .lb-t .lb-none { color: var(--muted); font-weight: 600; text-align: left; }
+  .lb-t a, .lb-cp { color: var(--muted); background: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+  .lb-r { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; }
+  .lb-r + .lb-r { border-top: 1px solid var(--line); } .lb-r.me { background: rgba(255,255,255,.06); border-radius: 12px; }
+  .lb-r b { font-size: 15px; font-weight: 800; } .lb-r small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .lb-r .big { font-size: 22px; font-weight: 800; } .lb-r .none { color: var(--muted); font-size: 12.5px; font-weight: 600; }
+  .lb-rank { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.08); font-size: 12px; font-weight: 800; }
+  .lb-rank.one { background: #5A44C8; color: #fff; }
+  .lb-tag { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 800; vertical-align: 2px; }
+  .lb-tag.lead { background: #5A44C8; color: #fff; } .lb-tag.you { background: #BFE0B4; color: #140F2E; }
+  .lb-foot { color: var(--muted); font-size: 12.5px; margin: 8px 0 0; }
+  .lb-mine { padding: 14px 16px; margin-bottom: 14px; } .lb-mine .lb-url { margin: 4px 0 10px; font-weight: 700; overflow-wrap: anywhere; }
+  .lb-mine img { display: block; width: 180px; height: 180px; margin: 0 auto 12px; border-radius: 12px; background: #fff; }
+  .lb-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .lb-btns button { min-height: 42px; border-radius: 999px; font-size: 14px; font-weight: 800; }
+  .lb-dark { background: #fff; color: #140F2E; border: 0; } .lb-light { background: #242625; color: #fff; border: 1px solid var(--line); }
+  #lb-a-rows .lb-list { display: none; }
+  @media (max-width: 699px) { #lb-a-rows .lb-t { display: none; } #lb-a-rows .lb-list { display: block; } }
   .lk-none { color: var(--muted); font-size: 14px; } .lk-src { color: var(--muted); font-size: 13.5px; }
   .lk-add { min-height: 38px; width: auto; padding: 0 12px; font-size: 13px; border-radius: 10px; white-space: nowrap; }
   .lk-foot { color: var(--muted); font-size: 13px; margin-top: 10px; }
@@ -1016,6 +1044,32 @@
   .sm-a2hs { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 12px 0 4px; font-size: 14px; color: #fff; }
   .sm-a2hs p { margin: 0; flex: 1; } .sm-a2hs button { background: none; border: 0; color: var(--muted); font-weight: 700; padding: 0 4px; min-height: 32px; }
   #sa-kind { margin-bottom: 4px; }
+
+  /* W-415 (Brian 13 Dec 11:13): the WHOLE staff Panel follows the device setting. Light roles from staff-leaderboard.png;
+     dark stays as it is; admin views never change (scoped to html.staff, set only when the staff app opens). */
+  @media (prefers-color-scheme: light) {
+    html.staff { color-scheme: light; --ink: #F5F5F3; --card: #FFFFFF; --line: #E4E4E0; --text: #140F2E; --muted: #545867; --dim: #545867; --btn-ink: #FFFFFF; --sel: #5A44C8; --warn: #9A5B00; }
+    html.staff, html.staff body { background: #F5F5F3; color: #140F2E; }
+    html.staff .card { background: #fff; border-color: #E4E4E0; }
+    html.staff .primary { background: #140F2E; color: #fff; }
+    html.staff .ghost, html.staff .lb-light, html.staff .sm-new-lead, html.staff .tm-pill { background: #fff; color: #140F2E; border: 1px solid #E4E4E0; }
+    html.staff .chip { background: #fff; color: #140F2E; border-color: #E4E4E0; }
+    html.staff .chip[aria-pressed="true"], html.staff .lb-chips .chip[aria-pressed="true"] { background: #5A44C8; color: #fff; border-color: transparent; }
+    html.staff .seg { background: #fff; border-color: #E4E4E0; } html.staff .seg > * { color: #545867; }
+    html.staff .seg > [aria-pressed="true"], html.staff .seg > .on, html.staff .seg > .chip[aria-pressed="true"] { background: #5A44C8; color: #fff; }
+    html.staff input, html.staff select, html.staff textarea { background: #fff; color: #140F2E; border-color: #E4E4E0; }
+    html.staff .sm-tabs { background: #fff; border-top: 1px solid #E4E4E0; } html.staff .sm-tabs button { color: #545867; } html.staff .sm-tabs button[aria-selected="true"] { color: #140F2E; }
+    html.staff .sm-ev { background: #fff; border-color: #E4E4E0; color: #140F2E; } html.staff .sm-ev-t small { color: #5A44C8; }
+    html.staff .sm-ev-th.none { background: #ECECEA; } html.staff .sm-ev-th.none svg { color: rgba(20,15,46,.4); }
+    html.staff .sm-stay { background: #EFEBFF; border-color: #5A44C8; } html.staff .sm-stay p { color: #3B3363; } html.staff .sm-stay .fine { color: #545867; }
+    html.staff .sm-stay .row3 button { background: #fff; color: #140F2E; border-color: #5A44C8; }
+    html.staff .tk-card { background: #fff; color: #140F2E; border-color: #E4E4E0; }
+    html.staff .st-add { background: #fff; color: #140F2E; border-color: #C9C9C4; }
+    html.staff .sheet > div, html.staff .sheet > form { background: #fff; border-top-color: #E4E4E0; color: #140F2E; }
+    html.staff a, html.staff .sm-notice a { color: #5A44C8; }
+    html.staff .lb-dark { background: #140F2E; color: #fff; } html.staff .lb-rank { background: #EFEEEA; color: #140F2E; } html.staff .lb-rank.one { background: #5A44C8; color: #fff; }
+    html.staff .lb-r.me { background: #fff; box-shadow: 0 0 0 1px #E4E4E0; } html.staff .lb-mine img { box-shadow: 0 0 0 1px #E4E4E0; }
+  }
 </style>
 </head>
 <body>
@@ -1457,6 +1511,11 @@
   <div class="wrap" id="pane-links" hidden>
     <div class="tm-head"><div><h1>Links</h1><p class="sub">Each person’s own link. Who opened it, from where, and what came of it.</p></div>
       <div class="r"><div class="seg" id="lk-period"><button type="button" data-p="week">This week</button><button type="button" data-p="month">This month</button></div></div></div>
+    <div class="lb" id="lb-admin">
+      <div class="lb-head"><h2>Who’s leading</h2><span class="lb-chips" id="lb-a-chips"><button type="button" class="chip" data-p="week">This week</button><button type="button" class="chip" data-p="all">All time</button></span></div>
+      <div class="card lb-card" id="lb-a-rows"></div>
+      <p class="lb-foot">Scans count each time a host’s link or QR is opened. Sign-ups and installs show once entered.</p>
+    </div>
     <div id="lk-list"></div>
     <p class="err" id="lk-note" hidden></p>
     <p class="lk-foot">Opens are counted as they happen. iPhone installs come as weekly totals per link from the App Store, and Android installs from Google Play. Sign-ups count people who open the app from their link or scan their code. Ops adds the week’s numbers.</p>
@@ -2118,6 +2177,14 @@
   <section id="sm-me" hidden>
     <div class="sm-top"><h1>Me</h1></div>
     <p class="sm-date" id="sm-me-name"></p>
+    <div class="lb lb-staff" id="lb-staff" hidden>
+      <h2>Who’s leading</h2>
+      <span class="lb-chips" id="lb-s-chips"><button type="button" class="chip" data-p="week">This week</button><button type="button" class="chip" data-p="all">All time</button></span>
+      <div class="card lb-mine" id="lb-mine" hidden><p class="sm-k">Your link</p><p class="lb-url" id="lb-url"></p>
+        <img id="lb-qr" alt="Your link’s QR code" width="180" height="180" hidden>
+        <div class="lb-btns"><button type="button" class="lb-dark" id="lb-showqr">Show my QR</button><button type="button" class="lb-light" id="lb-copy">Copy link</button></div></div>
+      <div class="card lb-card" id="lb-s-rows"></div>
+    </div>
     <div class="card sm-link" id="sm-link" hidden><img id="sm-qr" alt="Your link’s QR code" width="112" height="112"><div><b>Your link</b><small id="sm-link-url"></small><div class="r2"><button class="ghost" type="button" id="sm-copy">Copy</button><button class="ghost" type="button" id="sm-share">Share</button></div></div></div>
     <div id="sm-link-nums" hidden></div>
     <p class="sub" id="sm-link-hint" hidden>Share it or show the code. What it brings in shows here.</p>
@@ -2200,7 +2267,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v106';
+const BUILD = 'field-v107';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14411,7 +14478,7 @@ function renderLinks() {
 for (const b of document.querySelectorAll('#lk-period button')) b.onclick = async () => { lkPeriod = b.dataset.p; await lkLoad().catch(() => {}); renderLinks(); };
 async function tmShowLinks() {
   pnSkel('lk-list');
-  try { if (!tmStaff.length) await tmLoadTeam(); await lkLoad(); renderLinks(); }
+  try { if (!tmStaff.length) await tmLoadTeam(); await lkLoad(); renderLinks(); await lbLoadAdmin(); renderLbAdmin(); }   // W-415 (2)
   catch (e) { listFail($('lk-note'), 'the links', () => tmShowLinks()); }
 }
 function lkOpenAdd(p) {
@@ -14431,8 +14498,78 @@ $('lw-form').onsubmit = async (e) => {
   $('link-week-sheet').hidden = true; await lkLoad().catch(() => {}); renderLinks();
 };
 /* Me: her link and QR, and what it brought in. */
+
+/* ── W-415 (2) Who's leading (claude/design/staff-leaderboard-1312/staff-leaderboard.png, Brian 13 Dec 10:47) ── */
+/* LB-LOGIC-START */
+/** Rows {name, week, all, signups, installs, first, me, ct} ranked for a period ('week' | 'all'): highest first, a tie to the
+ *  earlier first scan (then the name), hosts with no scans at all last. Adds rank, leading, none (no scans ever). Pure. */
+function lbRank(rows, period) {
+  const v = (r) => Number(period === 'all' ? r.all : r.week) || 0;
+  const firstMs = (r) => (r.first ? Date.parse(r.first) : Infinity);
+  const out = rows.map((r) => Object.assign({}, r, { n: v(r), none: !(Number(r.all) > 0) }))
+    .sort((a, b) => (a.none - b.none) || (b.n - a.n) || (firstMs(a) - firstMs(b)) || String(a.name).localeCompare(String(b.name)));
+  out.forEach((r, i) => { r.rank = i + 1; r.leading = i === 0 && r.n > 0; });
+  return out;
+}
+const lbNum = (n) => (Number(n) > 0 ? String(n) : '');   // never a 0: an empty cell
+/* LB-LOGIC-END */
+let lbPeriodA = 'week', lbPeriodS = 'week', lbAdminRows = [], lbStaffRows = [];
+function lbChips(id, period) { for (const b of document.querySelectorAll('#' + id + ' .chip')) b.setAttribute('aria-pressed', String(b.dataset.p === period)); }
+async function lbLoadAdmin() {
+  const today = tmDay(Date.now());
+  const [wk, all] = await Promise.all([
+    db.rpc('staff_link_stats', { p_from: tmMonday(today), p_to: today }),
+    db.rpc('staff_link_stats', { p_from: '2026-01-01', p_to: today }),
+  ]);
+  if (wk.error || all.error) throw (wk.error || all.error);
+  const W = new Map((wk.data || []).map((r) => [r.staff_id, r])), A = new Map((all.data || []).map((r) => [r.staff_id, r]));
+  lbAdminRows = tmStaff.filter((p) => p.active !== false && !p.removed_at).map((p) => {
+    const a = A.get(p.id) || {}, w = W.get(p.id) || {};
+    return { name: String(p.name || '').trim().split(/\s+/)[0], week: w.opens || 0, all: a.opens || 0, signups: a.signups || 0, installs: (a.iphone_installs || 0) + (a.android_installs || 0), ct: p.link_ct, first: null };
+  });
+}
+function renderLbAdmin() {
+  lbChips('lb-a-chips', lbPeriodA);
+  const box = $('lb-a-rows'), rows = lbRank(lbAdminRows, lbPeriodA);
+  if (!rows.length) { box.innerHTML = '<p class="sub" style="padding:14px 16px">Add people on Team first.</p>'; return; }
+  const copy = (r) => (r.ct ? '<button type="button" class="lb-cp" data-ct="' + tmEsc(r.ct) + '">Copy link</button>' : '');
+  const rank = (r) => '<span class="lb-rank' + (r.leading ? ' one' : '') + '">' + r.rank + '</span>';
+  const name = (r) => '<b>' + tmEsc(r.name) + '</b>' + (r.leading ? '<span class="lb-tag lead">Leading</span>' : '');
+  box.innerHTML = '<table class="lb-t"><thead><tr><th></th><th>Host</th><th>This week</th><th>All time</th><th>Sign-ups</th><th>Installs</th><th></th></tr></thead><tbody>'
+    + rows.map((r) => '<tr' + (r.leading ? ' class="lead"' : '') + '><td class="lb-n">' + rank(r) + '</td><td>' + name(r) + '</td>'
+      + (r.none ? '<td class="lb-none" colspan="2">No scans yet</td>' : '<td class="lb-wk">' + lbNum(r.week) + '</td><td>' + lbNum(r.all) + '</td>')
+      + '<td>' + lbNum(r.signups) + '</td><td>' + lbNum(r.installs) + '</td><td>' + copy(r) + '</td></tr>').join('') + '</tbody></table>'
+    + '<div class="lb-list">' + rows.map((r) => {
+      const sub = r.none ? 'No scans yet' : [lbNum(r.all) && r.all + ' all time', lbNum(r.signups) && r.signups + ' sign-ups'].filter(Boolean).join(', ');
+      return '<div class="lb-r">' + rank(r) + '<span>' + name(r) + '<small>' + tmEsc(sub) + '</small></span><span class="big">' + lbNum(lbPeriodA === 'all' ? r.all : r.week) + '</span></div>';
+    }).join('') + '</div>';
+  for (const b of box.querySelectorAll('[data-ct]')) b.onclick = async () => { try { await navigator.clipboard.writeText('https://' + tmLinkUrl(b.dataset.ct)); b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy link'; }, 1500); } catch (e) { /* no clipboard */ } };
+}
+for (const b of document.querySelectorAll('#lb-a-chips .chip')) b.onclick = () => { lbPeriodA = b.dataset.p; renderLbAdmin(); };
+async function lbLoadStaff() {
+  const { data, error } = await db.rpc('staff_link_leaderboard');
+  if (error) throw error;
+  // Staff see names and scan counts only (never sign-ups or installs), as the frame says.
+  lbStaffRows = (data || []).map((r) => ({ name: r.first_name, week: r.opens_week, all: r.opens_all, me: !!r.me, first: r.first_scan_at || null }));
+}
+function renderLbStaff() {
+  lbChips('lb-s-chips', lbPeriodS);
+  const box = $('lb-s-rows'), rows = lbRank(lbStaffRows, lbPeriodS);
+  box.innerHTML = rows.map((r) => '<div class="lb-r' + (r.me ? ' me' : '') + '"><span class="lb-rank' + (r.leading ? ' one' : '') + '">' + r.rank + '</span><span><b>' + tmEsc(r.name) + '</b>'
+    + (r.leading ? '<span class="lb-tag lead">Leading</span>' : '') + (r.me ? '<span class="lb-tag you">You</span>' : '') + '</span>'
+    + (r.none ? '<span class="none">No scans yet</span>' : '<span class="big">' + lbNum(r.n) + '</span>') + '</div>').join('');
+}
+for (const b of document.querySelectorAll('#lb-s-chips .chip')) b.onclick = () => { lbPeriodS = b.dataset.p; renderLbStaff(); };
+$('lb-showqr').onclick = () => { const q = $('lb-qr'); q.hidden = !q.hidden; $('lb-showqr').textContent = q.hidden ? 'Show my QR' : 'Hide my QR'; };
+$('lb-copy').onclick = async () => { try { await navigator.clipboard.writeText('https://' + tmLinkUrl(tmMe.link_ct)); $('lb-copy').textContent = 'Copied'; setTimeout(() => { $('lb-copy').textContent = 'Copy link'; }, 1500); } catch (e) { /* no clipboard */ } };
 async function smRenderLink() {
-  const ct = tmMe.link_ct, card = $('sm-link'); card.hidden = !ct; if (!ct) return;
+  // W-415 (2): the frame's 'Who's leading' (own link + Show my QR + Copy link, then the board) replaces the old link card.
+  const ct = tmMe.link_ct; $('sm-link').hidden = true; $('sm-link-nums').hidden = true; $('sm-link-hint').hidden = true;
+  $('lb-staff').hidden = false; $('lb-mine').hidden = !ct;
+  if (ct) { $('lb-url').textContent = tmLinkUrl(ct); $('lb-qr').src = 'https://unaryx.com/api/qr?get=' + encodeURIComponent(ct); }
+  try { await lbLoadStaff(); renderLbStaff(); } catch (e) { $('lb-s-rows').innerHTML = '<p class="sub" style="padding:12px 14px">Couldn’t load. Pull to refresh.</p>'; }
+  return;
+  const card = $('sm-link'); card.hidden = !ct; if (!ct) return;
   $('sm-qr').src = 'https://unaryx.com/api/qr?get=' + encodeURIComponent(ct);
   $('sm-link-url').textContent = tmLinkUrl(ct);
   const [a, b] = lkRange('month');
@@ -14684,6 +14821,7 @@ $('sm-signout').onclick = () => signOut();
 async function showStaffApp(me) {
   tmMe = me;
   $('login').hidden = true; $('app').hidden = true; $('staff-app').hidden = false;
+  document.documentElement.classList.add('staff');   // W-415: the staff Panel's light theme (device setting) hangs off this
   document.documentElement.classList.add('staff-mode');
   const standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   let dismissed = false; try { dismissed = localStorage.getItem('staff-a2hs-dismissed') === '1'; } catch (e) { /* private mode */ }

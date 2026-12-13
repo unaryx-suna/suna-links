@@ -169,8 +169,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v106';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v106'/);
+  assert.match(html, /const BUILD = 'field-v107';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v107'/);
 });
 
 let chromium = null;
@@ -192,7 +192,8 @@ else {
   const SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   // The clock is pinned to Thursday 10 Dec in KL (frame 6's day): 09:45 before the shift, 12:00 mid-shift, 15:45 near the end.
   const open = async (q, w, geo, hhmm = '12:00') => {
-    const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
+    const ctx = await browser.newContext({ colorScheme: 'dark', viewport: { width: w, height: w < 600 ? 844 : 900 },   // W-415: the staff Panel follows the device; these checks are the dark frames
+      ...(geo ? { geolocation: geo, permissions: ['geolocation'] } : {}) });
     // unaryx.com/api/qr (the site's part 4) drawn here, so the shots show the code: the qrcode package when it's around.
     await ctx.route('https://unaryx.com/api/qr*', async (r) => {
       const ct = new URL(r.request().url()).searchParams.get('get') || '';
@@ -434,9 +435,10 @@ else {
       await ctx.close();
       const s = await open('&as=staff', w, null, '09:45');
       await s.p.click('#sm-tabs [data-sm="me"]'); await s.p.waitForTimeout(400);
-      assert.equal(await s.p.getAttribute('#sm-qr', 'src'), 'https://unaryx.com/api/qr?get=staff-aina');
-      assert.equal(await s.p.textContent('#sm-link-url'), 'unaryx.com/get?ct=staff-aina');
-      assert.match(await s.p.textContent('#sm-link-nums'), /142opens23installs9sign-ups/);
+      // W-415 (2): Me's link card became 'Who's leading' (own link, Show my QR, Copy link, then the board).
+      assert.equal(await s.p.getAttribute('#lb-qr', 'src'), 'https://unaryx.com/api/qr?get=staff-aina');
+      assert.equal(await s.p.textContent('#lb-url'), 'unaryx.com/get?ct=staff-aina');
+      assert.ok(await s.p.isVisible('#lb-s-rows'));
       await shot(s.p, `${w}-staff-me-link`);
       assert.deepEqual(errs.concat(s.errs), []); await s.ctx.close();
     });
