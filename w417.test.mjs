@@ -28,7 +28,7 @@ else {
   for (const w of [390, 1440]) {
     await t(`${w}: (4) a gone place never shows; (3) no raw suspected_problem anywhere in the queue`, async () => {
       const { ctx, p, errs } = await open(w); const txt = await p.locator('#pane-wait').innerText();
-      assert.doesNotMatch(txt, /Musée de la Photographie/, 'gone place'); assert.doesNotMatch(txt, /verify name|Couldn't resolve/, 'raw suspected_problem');
+      assert.doesNotMatch(txt, /Musée de la Photographie/, 'gone place'); assert.doesNotMatch(txt, /Merged fixture place/, 'merged place'); assert.doesNotMatch(txt, /verify name|Couldn't resolve/, 'raw suspected_problem');
       assert.match(txt, /Fixture place 3[\s\S]*Check where Fixture place 3 is/);
       assert.deepEqual(errs, []); await ctx.close();
     });

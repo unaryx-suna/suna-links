@@ -2346,7 +2346,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v113';
+const BUILD = 'field-v114';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -11913,7 +11913,7 @@ async function loadWait(render) {
     // W-413 (2) (panel-dismiss-keep.png): a place check is titled by its place, its reason underneath.
     const flIds = [...new Set((fl.data || []).map((f) => f.place_id).filter(Boolean))];
     const flPlaces = new Map();
-    if (flIds.length) { const lq = await db.from('landmarks').select('id,name,address').in('id', flIds); for (const l of ((lq && lq.data) || [])) flPlaces.set(l.id, l); }
+    if (flIds.length) { const lq = await db.from('landmarks').select('id,name,address,merged_into').in('id', flIds); for (const l of ((lq && lq.data) || [])) flPlaces.set(l.id, l); }
     if (rpUsers.length) { const tq = await db.from('profiles').select('id').in('id', rpUsers).eq('is_tester', true); testers = new Set(((tq && tq.data) || []).map((x) => x.id)); }
     // Dex 7 Dec 23:4x (2): the queue drew nothing until claims, orders and panel_waiting_reads had also come
     // back, one after another (about 3 s warm, 7 s with cold functions). They now start with the reads above
@@ -11943,8 +11943,9 @@ async function loadWait(render) {
     }
     for (const x of wtServerItems(reads)) items.push(x);
     for (const r of rp.data || []) { const who = /^user:/i.test(r.landmark_name || ''); items.push({ key: 'rp:' + r.id, part: 'ai', kind: 'place', label: who ? 'Reported user' : 'Reported place', title: who ? 'A user' : (r.landmark_name || 'A place'), sub: wtWord(r.issue_type || 'Something is wrong'), at: r.created_at, r, test: testers.has(r.user_id) }); }   // W-413 (1), (5)
+    // Dex 20:3x: nor one whose place was merged (merged_into set); the place it points to is the one that counts.
     // W-417 (4): a check whose place is gone (no landmark: a saved place deleted months ago) never shows. (3): titled by its place, never the raw suspected_problem.
-    for (const f of fl.data || []) { const pl = flPlaces.get(f.place_id); if (!pl) continue; items.push({ key: 'fl:' + f.id, part: 'ai', kind: 'flag', label: 'Place check', title: pl.name || wtFlagLines(f, '')[0], sub: wtFlagWhy(f, pl.name), at: f.created_at, f, pl }); }
+    for (const f of fl.data || []) { const pl = flPlaces.get(f.place_id); if (!pl || pl.merged_into) continue; items.push({ key: 'fl:' + f.id, part: 'ai', kind: 'flag', label: 'Place check', title: pl.name || wtFlagLines(f, '')[0], sub: wtFlagWhy(f, pl.name), at: f.created_at, f, pl }); }
     for (const f of fb.data || []) items.push({ key: 'fb:' + f.id, part: 'ai', kind: 'feedback', label: 'Feedback to sort', title: String(f.body || '').slice(0, 80) || 'Feedback', sub: wtWord(f.kind), at: f.created_at, fb: f });
     items.sort((a, b) => Date.parse(a.at || 0) - Date.parse(b.at || 0));
     // A decision still in its Undo window stays off the list, whichever read lands first.
