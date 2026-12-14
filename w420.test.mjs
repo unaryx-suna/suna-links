@@ -82,10 +82,12 @@ if (chromium) {
     await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).click(); await p.waitForTimeout(500);
     const btn = p.locator('#tp-clock-btn'); const label = await btn.textContent();
     assert.match(label, /^Clock (in|out) for Aina$/);
-    await p.fill('#tp-clock-note', 'Location blocked on her Mac'); await btn.click(); await p.waitForTimeout(400);
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-clock-empty-${w}.png` });
+    await p.fill('#tp-clock-note', 'Location blocked on their laptop'); await btn.click(); await p.waitForTimeout(400);
     const call = (await p.evaluate(() => window.__rpc)).find((x) => x[0] === 'staff_clock_admin');
-    assert.ok(call, 'called'); assert.equal(call[1].p_note, 'Location blocked on her Mac'); assert.equal(call[1].p_kind, /in for/.test(label) ? 'in' : 'out');
-    assert.match(await p.locator('#tp-clock-msg').textContent(), /^Clocked (in|out)\.$/);
+    assert.ok(call, 'called'); assert.equal(call[1].p_note, 'Location blocked on their laptop'); assert.equal(call[1].p_kind, /in for/.test(label) ? 'in' : 'out');
+    assert.match(await p.locator('#tp-clock-msg').textContent(), /^Clocked (in|out) at \d{1,2}(:\d\d)? (AM|PM) by you$/);
+    assert.equal(await p.locator('#tp-clock-note').getAttribute('placeholder'), 'Note (optional)');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-clock-${w}.png` });
     assert.deepEqual(errs, []); await ctx.close();
   });

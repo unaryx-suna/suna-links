@@ -2075,7 +2075,7 @@
   <div role="dialog" aria-labelledby="tp-name">
     <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
     <!-- W-420: an admin can clock a person in or out, so nobody is ever stuck (source admin, no location read) -->
-    <div class="tp-clock" id="tp-clock"><p class="sub" id="tp-clock-line"></p><input id="tp-clock-note" maxlength="300" placeholder="Note (optional), e.g. location blocked on their laptop" aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
+    <div class="tp-clock" id="tp-clock"><p class="sub" id="tp-clock-line"></p><input id="tp-clock-note" maxlength="300" placeholder="Note (optional)" aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
     <p class="home-h" id="tp-can" style="margin-top:8px"></p>
     <div id="tp-access"></div>
     <p class="tm-fine">Tasks, shifts and hours are always on.</p>
@@ -2160,7 +2160,7 @@
   <div class="card sm-a2hs" id="sm-a2hs" hidden><p id="sm-a2hs-t"></p><button type="button" id="sm-a2hs-x" aria-label="Dismiss">✕</button></div>
   <section id="sm-today">
     <div class="sm-top"><h1 id="sm-hi"></h1><span class="tm-pill" id="sm-hours" hidden></span></div>
-    <p class="sm-date" id="sm-date"></p>
+    <p class="sm-date" id="sm-date" hidden></p>
     <div class="card sm-card" id="sm-shift"></div>
     <div class="card sm-stay" id="sm-stay" hidden>
       <b id="sm-stay-h"></b><p id="sm-stay-sub"></p>
@@ -2371,7 +2371,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v118';
+const BUILD = 'field-v119';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14046,7 +14046,7 @@ function tpClockDraw(p) {
     if (error) { msg.textContent = /PGRST202|Could not find the function/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Not switched on yet: needs Dex’s database update (W-420).' : 'Didn’t go through. Try again.'; btn.disabled = false; return; }
     if (!data || !data.ok) { msg.textContent = data && data.reason === 'already_in' ? first + ' is already clocked in.' : data && data.reason === 'not_in' ? first + ' isn’t clocked in.' : 'Didn’t go through. Try again.'; btn.disabled = false; return; }
     tmEvents.push({ staff_id: p.id, kind: inNow ? 'out' : 'in', at: new Date().toISOString() });
-    msg.textContent = inNow ? 'Clocked out.' : 'Clocked in.';
+    msg.textContent = (inNow ? 'Clocked out at ' : 'Clocked in at ') + tmClock(Date.now()) + ' by you';   // OD-web-W420-1
     if (typeof renderTeam === 'function') renderTeam();
     setTimeout(() => tpClockDraw(p), 1200);
   };
@@ -15132,9 +15132,9 @@ function smRenderToday() {
       $('sm-stay-fine').textContent = 'Brian approves it. If he hasn’t by ' + tmClock(Date.parse(sh.ends_at)) + ', you’re clocked out then and the extra time is kept for him to add.';
     }
   } else if (st === 'done') {
-    card.innerHTML = '<p class="sm-k">Your shift today</p><p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p><p class="sm-line">' + (last && last.shift_id === sh.id ? 'Clocked out ' + tmEsc(tmClock(Date.parse(last.at))) + '.' : 'Shift over.') + '</p>';
+    card.innerHTML = '<p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p><p class="sm-line">' + (last && last.shift_id === sh.id ? 'Clocked out ' + tmEsc(tmClock(Date.parse(last.at))) + '.' : 'Shift over.') + '</p>';
   } else {
-    card.innerHTML = '<p class="sm-k">Your shift today</p><p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p>' + smAt()
+    card.innerHTML = '<p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p>' + smAt()
       + '<p class="sm-msg" id="sm-msg" role="status" hidden></p>'
       + '<button class="primary sm-btn" type="button" id="sm-in"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Clock in</button>'
       + (tmCanClockIn(sh, now) ? '' : '<p class="sm-line">Opens at ' + tmEsc(tmClock(Date.parse(sh.starts_at) - 30 * 60000)) + '.</p>')
