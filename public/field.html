@@ -883,7 +883,7 @@
   .sh-req > div:first-child { flex: 1; min-width: 0; } .sh-req b { display: block; font-size: 14.5px; font-weight: 700; } .sh-req small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
   .sh-req-b { display: flex; gap: 8px; flex: none; } .sh-req-b button { min-height: 40px; width: auto; padding: 0 16px; font-size: 14px; border-radius: 12px; }
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  input[type=time], input[type=date] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
+  input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
     #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore { max-width: none; }
     #team-person-sheet { align-items: stretch; justify-content: flex-end; }
@@ -1027,6 +1027,8 @@
   .sd-msg { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
   .tp-docs { margin: 14px 0 6px; } .tp-doc { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .tp-doc .r { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; } .tp-doc small { color: var(--muted); grid-column: 1 / -1; }
+  /* W-422 */ .st-newbtn { width: auto; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 14px; } #st-chips { display: flex; gap: 8px; margin: 6px 0 12px; }
+  .tk-from { color: var(--muted); font-weight: 700; }
   .sm-mylink { margin-top: 12px; }
   .sm-link .r2 { display: flex; gap: 8px; margin-top: 10px; } .sm-link .r2 button { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; width: auto; }
   #sm-link-nums { margin: 10px 0 4px; } #sm-link-nums .lk-nums { justify-content: space-between; } #sm-link-nums .lk-nums span { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
@@ -2208,7 +2210,8 @@
     <p class="sub" id="sm-ev-none" hidden>No events for you this week.</p>
   </section>
   <section id="sm-tasks" hidden>
-    <div class="sm-top"><h1>Tasks</h1></div>
+    <div class="sm-top"><h1>Tasks</h1><button type="button" class="ghost st-newbtn" id="st-new">+ New task</button></div>
+    <span class="lb-chips" id="st-chips"><button type="button" class="chip" data-g="mine">Mine</button><button type="button" class="chip" data-g="given">Given by me</button></span>
     <div id="sm-task-list"></div>
   </section>
   <section id="sm-task" hidden>
@@ -2314,6 +2317,22 @@
   </div></div>
   <nav class="sm-tabs" id="sm-tabs" aria-label="Staff"><button type="button" data-sm="today" aria-selected="true">Today</button><button type="button" data-sm="events" aria-selected="false">Events</button><button type="button" data-sm="tasks" aria-selected="false">Tasks</button><button type="button" data-sm="me" aria-selected="false">Me</button></nav>
 </div>
+<!-- W-422 (Brian 14 Dec): staff add a task for themselves or a teammate (staff_task_create); the creator can edit or delete it -->
+<div class="sheet" id="st-new-sheet" hidden>
+  <form id="st-new-form" role="dialog" aria-labelledby="st-new-h">
+    <h1 id="st-new-h" style="margin-top:0">New task</h1>
+    <label for="sn-title">What</label><input id="sn-title" type="text" maxlength="200" autocomplete="off" required>
+    <label for="sn-for">For</label><select id="sn-for"></select>
+    <label for="sn-due">Due</label><input id="sn-due" type="date">
+    <label for="sn-remind">Remind me</label><input id="sn-remind" type="datetime-local">
+    <label for="sn-note">Note</label><textarea id="sn-note" maxlength="2000" placeholder="Anything to know"></textarea>
+    <label class="tk-drop" for="sn-files" id="sn-files-l">+ Add files</label><input id="sn-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="sn-files-line" style="margin:6px 0 0"></p>
+    <p class="err" id="sn-err" hidden></p>
+    <button class="primary" type="submit" id="sn-send" style="margin-top:16px;width:100%">Add task</button>
+    <button class="danger" type="button" id="sn-delete" style="margin-top:10px;width:100%" hidden>Delete task</button>
+    <button class="linkish" type="button" id="sn-close" style="margin-top:10px">Cancel</button>
+  </form>
+</div>
 <div class="sheet" id="sm-notice" hidden>
   <div role="dialog" aria-labelledby="sm-notice-h" class="sm-notice">
     <!-- Themis's notice (row dex-themis-staff-location-notice-0912, reply 84), PDPA s7(3): English, then Bahasa Malaysia. Word for word. -->
@@ -2383,7 +2402,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v120';
+const BUILD = 'field-v121';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14243,7 +14262,7 @@ function tkCard(t, onOpen) {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'tk-card';
   b.innerHTML = '<b>' + tmEsc(t.title) + '</b><span class="tk-meta">' + (p && !tmMe ? '<span class="tm-av sm">' + tmEsc(p.name.slice(0, 1).toUpperCase()) + '</span>' : '')
     + (lab.text ? (lab.cls ? '<span class="tag bad">' + tmEsc(lab.text) + '</span>' : '<span>' + tmEsc(lab.text) + '</span>') : '')
-    + (n ? '<span class="tk-n">' + n + (n === 1 ? ' file' : ' files') + '</span>' : '') + '</span>';
+    + (n ? '<span class="tk-n">' + n + (n === 1 ? ' file' : ' files') + '</span>' : '') + stFromFor(t) + '</span>';
   b.onclick = () => onOpen(t.id);
   return b;
 }
@@ -14502,15 +14521,75 @@ async function tmShowPhotos() {
 }
 
 /* Staff: Tasks tab and the task page (frame 10). */
+/* ── W-422 (Brian 14 Dec: 'enable each employee the ability to add and assign task for themselves or each other') ──
+   '+ New task' (What, For: Me first then each teammate, Due, Remind me, Note, files) through staff_task_create; Mine / Given by
+   me; cards say 'From <name>' when a teammate made it and 'For <name>' on ones she gave. The creator edits or deletes hers. */
+let stMates = [], stGiven = [], stTab = 'mine', stEditId = null, stNewFiles = [];
+/* ST-LOGIC-START */
+/** 'From Kevena' on a task a teammate made for me; 'For Kevena' on one I gave; nothing on my own or an admin's. Pure. */
+function stLabel(t, meId, mates) {
+  const name = (id) => { const m = (mates || []).find((x) => x.id === id); return m ? String(m.name).split(' ')[0] : null; };
+  if (t.assignee === meId && t.created_by && t.created_by !== meId) { const n = name(t.created_by); return n ? 'From ' + n : ''; }
+  if (t.created_by === meId && t.assignee !== meId) { const n = name(t.assignee); return n ? 'For ' + n : ''; }
+  return '';
+}
+/** The For list: Me first, then each teammate by name. Pure. */
+function stForList(meId, mates) { return [{ id: meId, name: 'Me' }].concat((mates || []).filter((m) => m.id !== meId).map((m) => ({ id: m.id, name: m.name }))); }
+/* ST-LOGIC-END */
+function stFromFor(t) { if (!tmMe) return ''; const l = stLabel(t, tmMe.id, stMates); return l ? '<span class="tk-from">' + tmEsc(l) + '</span>' : ''; }
+async function stLoadMine() {
+  const [m, g] = await Promise.all([
+    db.rpc('staff_teammates').then((r) => r, () => ({ data: [] })),
+    db.from('staff_tasks').select('*').eq('created_by', tmMe.id).neq('assignee', tmMe.id).order('created_at', { ascending: false }).limit(100).then((r) => r, () => ({ data: [] })),
+  ]);
+  stMates = m.data || []; stGiven = g.data || [];
+}
 function smRenderTasks() {
   const box = $('sm-task-list'); box.replaceChildren();
-  if (!tkTasks.length) { box.innerHTML = '<p class="sub">No tasks yet.</p>'; return; }
+  for (const b of document.querySelectorAll('#st-chips .chip')) b.setAttribute('aria-pressed', String(b.dataset.g === stTab));
+  const list = stTab === 'given' ? stGiven : tkTasks;
+  if (!list.length) { box.innerHTML = '<p class="sub">' + (stTab === 'given' ? 'Tasks you give a teammate show here.' : 'No tasks yet.') + '</p>'; return; }
   for (const [st, name] of [['doing', 'Doing'], ['todo', 'To do'], ['done', 'Done']]) {
-    const rows = tkTasks.filter((t) => t.status === st); if (!rows.length) continue;
+    const rows = list.filter((t) => t.status === st); if (!rows.length) continue;
     const h = document.createElement('p'); h.className = 'home-h'; h.textContent = name; box.appendChild(h);
-    for (const t of rows.slice(0, st === 'done' ? 10 : 50)) box.appendChild(tkCard(t, smOpenTask));
+    for (const t of rows.slice(0, st === 'done' ? 10 : 50)) box.appendChild(tkCard(t, stTab === 'given' ? stOpenSheet : smOpenTask));
   }
 }
+for (const b of document.querySelectorAll('#st-chips .chip')) b.onclick = () => { stTab = b.dataset.g; smRenderTasks(); };
+/** The sheet: new (no id) or editing one she gave (id). */
+function stOpenSheet(id) {
+  const t = id ? stGiven.find((x) => x.id === id) : null; stEditId = t ? t.id : null;
+  const sel = $('sn-for'); sel.replaceChildren();
+  for (const m of stForList(tmMe.id, stMates)) { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; sel.appendChild(o); }
+  $('st-new-h').textContent = t ? 'Edit task' : 'New task'; $('sn-send').textContent = t ? 'Save' : 'Add task'; $('sn-delete').hidden = !t;
+  $('sn-title').value = t ? t.title : ''; sel.value = t ? t.assignee : tmMe.id; $('sn-due').value = t && t.due_on ? t.due_on : ''; $('sn-note').value = t && t.note ? t.note : '';
+  $('sn-remind').value = t && t.remind_at ? new Date(Date.parse(t.remind_at) + 8 * 3600000).toISOString().slice(0, 16) : '';
+  $('sn-files-l').hidden = !!t; stNewFiles = []; $('sn-files-line').textContent = ''; $('sn-err').hidden = true;
+  $('st-new-sheet').hidden = false; $('sn-title').focus();
+}
+$('st-new').onclick = async () => { if (!stMates.length) await stLoadMine().catch(() => {}); stOpenSheet(null); };
+$('sn-close').onclick = () => { $('st-new-sheet').hidden = true; };
+$('sn-files').onchange = (e) => { stNewFiles = [...(e.target.files || [])]; $('sn-files-line').textContent = stNewFiles.length ? plural(stNewFiles.length, 'file') + ' to attach' : ''; };
+$('st-new-form').onsubmit = async (e) => {
+  e.preventDefault();
+  const err = $('sn-err'), btn = $('sn-send'); err.hidden = true; btn.disabled = true;
+  // Remind me is Malaysia time (the team's), sent as a moment.
+  const rv = $('sn-remind').value, remind = rv ? new Date(Date.parse(rv + ':00+08:00')).toISOString() : null;
+  const args = { p_title: $('sn-title').value.trim(), p_assignee: $('sn-for').value, p_due_on: $('sn-due').value || null, p_note: $('sn-note').value.trim() || null, p_remind_at: remind };
+  const { data, error } = stEditId ? await db.rpc('staff_task_update', { p_id: stEditId, ...args }) : await db.rpc('staff_task_create', args);
+  if (error || !data || !data.ok) { btn.disabled = false; err.hidden = false; err.textContent = data && data.reason === 'title' ? 'Give it a short name.' : data && data.reason === 'assignee' ? 'That person isn’t on the team any more.' : 'Didn’t save. Try again.'; return; }
+  for (const f of stEditId ? [] : stNewFiles) { try { await tkUpload(data.id, f, true, (pct) => { btn.textContent = 'Attaching ' + pct + '%'; }); } catch (x) { err.hidden = false; err.textContent = 'The task is saved; a file didn’t attach (' + f.name + ').'; } }
+  btn.disabled = false; btn.textContent = stEditId ? 'Save' : 'Add task';
+  if (err.hidden) $('st-new-sheet').hidden = true;
+  if (!stEditId && args.p_assignee !== tmMe.id) stTab = 'given';
+  await Promise.all([tmLoadTasks(true).catch(() => {}), stLoadMine().catch(() => {})]); smRenderTasks();
+};
+$('sn-delete').onclick = async () => {
+  if (!stEditId) return;
+  const { data, error } = await db.rpc('staff_task_delete', { p_id: stEditId });
+  if (error || !data || !data.ok) { $('sn-err').hidden = false; $('sn-err').textContent = 'Didn’t delete. Try again.'; return; }
+  $('st-new-sheet').hidden = true; await stLoadMine().catch(() => {}); smRenderTasks();
+};
 function smTodayTasks() {
   const box = $('sm-today-tasks'); box.replaceChildren();
   const today = tmDay(Date.now()), evToday = new Set(smMine().filter((x) => tmDay(Date.parse(x.ev.start_time)) === today).map((x) => x.t.id));
@@ -15132,6 +15211,7 @@ async function smLoad() {
   smShifts = sh.data || []; smEvents = (ev.data || []).map((e) => ({ ...e, staff_id: tmMe.id })); smReqs = rq.data || [];
   smWeekMin = ((hr.data || [])[0] || {}).worked_min || 0;
   await tmLoadTasks(true).catch(() => {});   // part 2
+  await stLoadMine().catch(() => {});   // W-422: teammates and the tasks she gave
   await tmLoadOffice().catch(() => {});   // W-407: 'At <office>' under the shift
   await smLoadEvents().catch(() => {});      // part 3
   await ldLoad(true).catch(() => {});        // part 5

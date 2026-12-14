@@ -108,7 +108,9 @@
     { id: id(1903), title: 'Write 3 story captions for Twinkle Pinkle', assignee: AINA, status: 'doing', due_on: addDay(TODAY, 3), note: null, event_id: null, created_at: iso(NOW - 2 * D) },
     { id: id(1904), title: 'Check hours for 12 places in Sentul', assignee: MEI, status: 'doing', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 2 * D) },
     { id: id(1905), title: 'Shoot the WORQ venue for the invite', assignee: AINA, status: 'done', due_on: addDay(TODAY, -2), note: null, event_id: null, done_at: iso(NOW - 2 * D), created_at: iso(NOW - 3 * D) }];
-  if (AS_STAFF) T.staff_tasks = T.staff_tasks.filter(function (x) { return x.assignee === AINA; });
+  T.staff_tasks.push({ id: id(1906), title: 'Send Mei the venue photos', assignee: AINA, created_by: MEI, status: 'todo', due_on: addDay(TODAY, 2), note: null, event_id: null, created_at: iso(NOW - H) },
+    { id: id(1907), title: 'Book the WORQ meeting room', assignee: MEI, created_by: AINA, status: 'todo', due_on: addDay(TODAY, 1), note: 'Thursday 3 PM', event_id: null, created_at: iso(NOW - 2 * H) });   // W-422
+  if (AS_STAFF) T.staff_tasks = T.staff_tasks.filter(function (x) { return x.assignee === AINA || x.created_by === AINA; });
   // W-409: Aina has said 'I'm here' at the Pavilion task (&here=0: not yet).
   T.staff_checkins = /[?&]here=(0|far)/.test(Q) ? [] : [{ task_id: id(1901), near: true }];
   T.staff_task_files = [];
@@ -153,6 +155,7 @@
     panel_hidden_places: [T.landmarks[3]],
     staff_hours: AS_STAFF ? [{ staff_id: AINA, worked_min: 372, extra_min: 0 }] : [{ staff_id: AINA, worked_min: 1040, extra_min: 0 }, { staff_id: MEI, worked_min: 860, extra_min: 0 }],
     staff_clock_admin: { ok: true, kind: 'in' },   // W-420
+    staff_teammates: [{ id: AINA, name: 'Aina' }, { id: MEI, name: 'Mei' }], staff_task_create: { ok: true, id: id(1990) }, staff_task_update: { ok: true }, staff_task_delete: { ok: true },   // W-422
     is_docs_viewer: !AS_STAFF, staff_doc_save: { ok: true }, staff_doc_check: { ok: true },   // W-424
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
     staff_office: AS_STAFF ? { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150 }
