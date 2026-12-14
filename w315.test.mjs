@@ -12,7 +12,10 @@ console.log('w315');
 const now = Date.parse('2026-11-26T00:00:00Z');
 t('what a listing lacks: photo, price, credit, pin, a shared photo; a complete one lacks nothing', () => {
   assert.deepEqual(L.wtMissing({ image_url: null, price_type: null, latitude: null, longitude: null }, null).map((m) => m[0]), ['photo', 'price', 'pin']);
-  assert.deepEqual(L.wtMissing({ image_url: 'x', image_credit: null, price_type: 'free', latitude: 1, longitude: 2 }, 'Huat! Vibes').map((m) => m[1]), ['No photo credit', 'Same photo as Huat! Vibes']);
+  assert.deepEqual(L.wtMissing({ image_url: 'x', image_credit: null, price_type: 'free', latitude: 1, longitude: 2 }, 'Huat! Vibes').map((m) => m[1]), ['Same photo as Huat! Vibes']);
+  // W-418: no credit is not missing; a listing with a photo, price and pin and no credit is ready to approve.
+  assert.deepEqual(L.wtMissing({ image_url: 'x', image_credit: null, price_type: 'free', latitude: 1, longitude: 2 }, null), []);
+  assert.deepEqual(L.wtMissing({ image_url: 'x', image_credit: 'klpac', price_type: 'free', latitude: 1, longitude: 2 }, null), []);
   assert.deepEqual(L.wtMissing({ image_url: 'x', image_credit: 'Me', price_type: 'paid', latitude: 1, longitude: 2 }, null), []);
 });
 t('ages: minutes, hours, days', () => {

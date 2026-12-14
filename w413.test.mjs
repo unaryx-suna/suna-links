@@ -9,9 +9,9 @@ const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 6).join('\n       ')); } };
 console.log('w413');
-await t('source: parked checks are never asked for; the credit rule skips Ticketmaster', () => {
+await t('source: parked checks are never asked for; no listing is held for a credit (W-418)', () => {
   assert.match(html, /db\.from\('flagged_places'\)[^\n]*\n\s*\.in\('status', \['pending', 'needs_review'\]\)/);
-  assert.match(html, /!e\.image_credit && e\.gathered_by !== 'ticketmaster'/);
+  assert.doesNotMatch(html, /'No photo credit'/, 'W-418: no credit check at all (Ticketmaster included)');
 });
 let chromium = null;
 try { ({ chromium } = await import('playwright')); } catch {
@@ -38,7 +38,7 @@ else {
     const badge = Number(await p.locator('#wait-count').textContent());
     assert.equal(badge, await p.locator('#wt-need .wt-row[data-wt]').count(), 'the badge counts only the shown Needs you rows');
     assert.ok(!(need + ai).includes('Parked fixture check'), 'parked checks never show');
-    assert.match(ai, /Uncredited fixture show[\s\S]*No photo credit/);
+    assert.ok(!(need + ai).includes('No photo credit'), 'W-418: a blank credit never holds a listing back');
     const tm = await p.locator('.wt-row', { hasText: 'Ticketmaster fixture show' }).textContent();
     assert.ok(!tm.includes('No photo credit'), 'Ticketmaster: no credit asked');
     assert.match(ai, /Reported user\s*A user/);

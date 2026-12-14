@@ -1879,7 +1879,7 @@
         <input id="cr-commons" type="text" inputmode="url" autocomplete="off" autocapitalize="off"
                placeholder="commons.wikimedia.org/wiki/File:… or upload.wikimedia.org/…">
         <p class="note" id="cr-commons-note" style="margin:4px 0 10px" hidden></p>
-        <label for="cr-author">Credit (who took it)</label>
+        <label for="cr-author">Photo credit (optional)</label>
         <input id="cr-author" type="text" autocomplete="off" placeholder="The photographer or the account">
         <label for="cr-licence" style="margin-top:10px">Licence</label>
         <select id="cr-licence" style="width:100%">
@@ -2352,7 +2352,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v115';
+const BUILD = 'field-v116';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -10646,7 +10646,7 @@ function edRender() {
     + '<p class="og-sec ed-full">Photo</p>'
     + '<label class="ed-drop wt-drop" id="ed-drop"><span id="ed-drop-in"></span><input type="file" accept="image/*" id="ed-photo" hidden></label>'
     + scRowHTML(ed.shows, ' ed-full')   // W412-5
-    + '<div class="ed-pcol"><label><span>Photo credit</span><input id="ed-credit" value="' + v(ed.credit) + '" placeholder="e.g. klpac" autocomplete="off"></label>'
+    + '<div class="ed-pcol"><label><span>Photo credit (optional)</span><input id="ed-credit" value="' + v(ed.credit) + '" placeholder="e.g. klpac" autocomplete="off"></label>'
     + '<label><span>Source link</span><input id="ed-source" value="' + v(ed.source) + '" placeholder="Where the photo is from" inputmode="url" autocomplete="off"></label></div>'
     + '<p class="ed-full ed-note" id="ed-credit-note">A credited photo needs its source link too.</p>'
     + '<div class="ed-acts"><button class="primary" type="button" id="ed-pub">Publish</button><button class="ghost" type="button" id="ed-draft">Save as draft</button></div>'
@@ -11871,7 +11871,7 @@ function wtMissing(e, dupOf) {
   const m = [];
   if (!e.image_url) m.push(['photo', 'No photo']);
   if (!e.price_type) m.push(['price', 'No price']);
-  if (e.image_url && !e.image_credit && e.gathered_by !== 'ticketmaster') m.push(['credit', 'No photo credit']);   // W-413 (3): Ticketmaster's own image
+  // W-418 (Brian 14 Dec: 'It's not required'): a photo with no credit is complete; the credit is optional everywhere.
   if (e.latitude == null || e.longitude == null) m.push(['pin', 'No pin']);
   if (dupOf) m.push(['dup', 'Same photo as ' + dupOf]);
   return m;
@@ -11879,7 +11879,6 @@ function wtMissing(e, dupOf) {
 const WT_PLAN = {
   photo: ['Photo', "Find one on the organiser's own page or Instagram, with the credit"],
   price: ['Price', "Find it on the organiser's page, or mark it Free"],
-  credit: ['Credit', 'Find who took the photo, from where it was posted'],
   pin: ['Pin', 'Find the venue, then its map pin'],
   dup: ['Photo', 'Find a different photo for this listing, with the credit'],
   place: ['Place', "Check the hours, photo or closing on the place's own site"],
@@ -12085,7 +12084,7 @@ function wtEditHTML(it) {
     + '<label><span>Price</span><span class="wt-price"><select id="wt-pt"><option value=""' + (!e.price_type ? ' selected' : '') + '>Not set</option><option value="free"' + (e.price_type === 'free' ? ' selected' : '') + '>Free</option><option value="paid"' + (e.price_type === 'paid' ? ' selected' : '') + '>Paid</option></select>'
     + '<input id="wt-pa" inputmode="decimal" placeholder="From (amount)" value="' + v(e.price_amount) + '"' + (e.price_type === 'paid' ? '' : ' hidden') + '></span></label>'
     + '<label><span>Entry</span><select id="wt-et">' + TM_ENTRY.map(([k, l]) => '<option value="' + k + '"' + ((e.entry_type || '') === k ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>'
-    + '<label><span>Photo credit</span><input id="wt-cr" value="' + v(e.image_credit) + '" placeholder="Who took it"></label>'
+    + '<label><span>Photo credit (optional)</span><input id="wt-cr" value="' + v(e.image_credit) + '" placeholder="Who took it"></label>'
     + '<label><span>Kind</span><input id="wt-cat" value="' + v(e.category) + '" placeholder="Festival, Market, Music…"></label>'
     + '<label><span>Venue</span><input id="wt-ven" value="' + v(e.venue) + '" placeholder="Venue and street"></label>'
     + pinF
