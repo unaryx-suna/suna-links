@@ -62,7 +62,7 @@ await t('request lines as frame 2 writes them', () => {
 });
 await t('hours rows (frame 11): Shift 10-4, in 9:58-4:00, inside the shift only', () => {
   const ev = [{ shift_id: 's1', kind: 'in', at: at('2026-12-10', '09:58') }, { shift_id: 's1', kind: 'out', at: at('2026-12-10', '16:00') }];
-  assert.deepEqual(L.tmHoursRows([SH], ev), [{ day: '2026-12-10', text: 'Shift 10-4, in 9:58-4:00', min: 360, open: false }]);
+  assert.deepEqual(L.tmHoursRows([SH], ev), [{ day: '2026-12-10', text: 'Shift 10-4, in 9:58-4:00', min: 360, open: false, changed: false }]);   // W-426: 'changed' marks a day Brian edited
   assert.equal(L.tmHoursRows([SH], [ev[0]])[0].open, true);
   assert.deepEqual(L.tmHoursRows([SH], []), []);
 });
@@ -169,8 +169,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v128';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v128'/);
+  assert.match(html, /const BUILD = 'field-v129';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v129'/);
 });
 
 let chromium = null;
