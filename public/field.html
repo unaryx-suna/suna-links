@@ -1030,15 +1030,17 @@
   .sd-tag.grey { background: rgba(255,255,255,.12); color: inherit; }
   .sd-only { margin: 8px 0 16px; color: var(--muted); font-size: 13px; }
   /* W-425: My details (staff) and the Details card (Brian) */
-  .md-r { display: grid; grid-template-columns: 116px 1fr auto; align-items: center; gap: 4px 10px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
-  .md-r:first-child { border-top: 0; } .md-r .k { color: var(--muted); font-weight: 700; } .md-r .v { min-width: 0; overflow-wrap: anywhere; } .md-r .v.none { color: var(--muted); }
-  .md-r .v a { color: inherit; text-decoration: underline; text-underline-offset: 2px; } .md-r .v small { display: block; color: var(--muted); font-size: 12.5px; }
+  .md-r { display: grid; grid-template-columns: 100px 1fr auto; align-items: center; gap: 4px 10px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .md-r:first-child { border-top: 0; } .md-r .k { color: var(--muted); font-weight: 700; } .md-r .v { min-width: 0; overflow-wrap: normal; word-break: normal; }   /* OD-web-W425-1: breaks only at spaces, '@' or '.' */ .md-r .v.none { color: var(--muted); }
+  .md-r .v a { color: #C9BFFF; text-decoration: none; font-weight: 700; }   /* OD-web-W425-2 */
+  .md-r .sd-act { display: flex; gap: 6px; } .md-r .v small { display: block; color: var(--muted); font-size: 12.5px; }
   .md-r button { width: auto; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
   .md-foot { display: flex; gap: 8px; padding: 10px 0 12px; } .md-foot button { flex: 1; min-height: 44px; }
   .md-form { display: grid; gap: 10px; } .md-form label { font-size: 13px; font-weight: 700; color: var(--muted); } .md-form input, .md-form select { width: 100%; }
   .md-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .md-form h3 { margin: 10px 0 0; font-size: 15px; }
   :is(.md-form, #ex-sheet) :is(input, select, textarea) { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; }
   :is(.md-form, #ex-sheet) textarea { resize: vertical; }
+  :is(.md-form, #ex-sheet) :is(input, select, textarea):focus { outline: 2px solid #C9BFFF; outline-offset: 0; border-color: transparent; }   /* OD-web-W425-4 */
   .ex-fields { display: grid; gap: 10px; } .ex-fields label { font-size: 13px; font-weight: 700; color: var(--muted); } .ex-raw { max-height: 140px; overflow: auto; white-space: pre-wrap; font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
   .sd-sheet { display: grid; gap: 10px; } .sd-opt { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%; box-sizing: border-box; }
   .sd-msg { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
@@ -2374,11 +2376,11 @@
     <div class="card sm-link" id="sm-link" hidden><img id="sm-qr" alt="Your link’s QR code" width="112" height="112"><div><b>Your link</b><small id="sm-link-url"></small><div class="r2"><button class="ghost" type="button" id="sm-copy">Copy</button><button class="ghost" type="button" id="sm-share">Share</button></div></div></div>
     <div id="sm-link-nums" hidden></div>
     <p class="sub" id="sm-link-hint" hidden>Share it or show the code. What it brings in shows here.</p>
-    <p class="home-h" id="sm-leads-h" hidden>Leads</p>
+    <p class="sa-h" id="sm-leads-h" hidden>Leads</p>
     <div id="sm-leads"></div>
     <button class="sm-new-lead" type="button" id="sm-lead-new" hidden>+ New business lead</button>
     <p class="sm-msg" id="sm-lead-msg" role="status" hidden></p>
-    <p class="home-h">Hours</p>
+    <p class="sa-h">Hours</p>
     <div id="sm-me-hours"></div>
     <button class="ghost" type="button" id="sm-signout" style="width:100%;min-height:48px;margin-top:28px">Sign out</button>
   </section>
@@ -2523,7 +2525,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v127';
+const BUILD = 'field-v128';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -15735,11 +15737,15 @@ function mdCardRows(c) {
     ['Full name', d.full_name || f.ic_name || '', 'text'], ['Sign-in email', st.email || '', 'mail'], ['Personal email', d.personal_email || '', 'mail'],
     ['Phone', d.phone || '', 'tel'], ['Home address', mdAddress(d) || f.ic_address || '', 'text'], ['Race', mdRace(d), 'text'],
     ['Citizen or PR', CH[ch.ic] || '', 'text'], ['Emergency contact', ec, 'text'], ['Emergency phone', d.ec_phone || '', 'tel'],
-    ['IC number', f.ic_number || '', 'text'], ['Bank', f.bank_name || '', 'text'], ['Account holder', f.bank_holder || '', 'text'], ['Account number', f.bank_account || '', 'text'],
+    ['IC number', f.ic_number || '', 'secret'], ['Bank', f.bank_name || '', 'text'], ['Account holder', f.bank_holder || '', 'text'], ['Account number', f.bank_account || '', 'secret'],
     ['EPF', f.epf_no || (ch.epf === 'none' ? 'No number yet' : ''), 'text'], ['SOCSO', f.socso_no || (ch.socso === 'none' ? 'No number yet' : ''), 'text'], ['TIN', f.tin_no || (ch.tin === 'none' ? 'No number yet' : ''), 'text'],
     ['LINDUNG 24 Jam', CH[ch.lindung] || '', 'text'],
     ['Start date', st.start ? new Date(st.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' }) : '', 'text']];
 }
+/** Text for a value cell that can break only at spaces, '@' or '.' (escaped). Pure. */
+function mdBreaks(v) { return tmEsc(v).replace(/@/g, '@<wbr>').replace(/\.(?=\S)/g, '.<wbr>'); }
+/** '•••• 5678' for an IC or account number. Pure. */
+function mdMask(v) { const d = String(v || '').replace(/\s/g, ''); return d.length > 4 ? '•••• ' + d.slice(-4) : d; }
 /** Copy all, plain text for payroll: 'Label: value', blanks as 'Not given'. Pure. */
 function mdCopyAll(name, rows) { return [name].concat(rows.map(([k, v]) => k + ': ' + (v || 'Not given'))).join('\n'); }
 /* MD-LOGIC-END */
@@ -15810,13 +15816,18 @@ async function tpDetailsDraw(p) {
   $('tp-det-list').innerHTML = rows.map(([k, v, kind]) => {
     let val = '<span class="v none">Not given</span>';
     if (v) {
-      if (kind === 'mail') val = '<span class="v"><a href="mailto:' + tmEsc(v) + '">' + tmEsc(v) + '</a></span>';
+      if (kind === 'mail') val = '<span class="v"><a href="mailto:' + tmEsc(v) + '">' + mdBreaks(v) + '</a></span>';
+      else if (kind === 'secret') val = '<span class="v" data-secret="' + tmEsc(v) + '">' + tmEsc(mdMask(v)) + '</span>';
       else if (kind === 'tel' && mdIntl(v)) val = '<span class="v"><a href="tel:+' + mdIntl(v) + '">' + tmEsc(v) + '</a><small><a href="https://wa.me/' + mdIntl(v) + '" target="_blank" rel="noopener">WhatsApp</a></small></span>';
-      else val = '<span class="v">' + tmEsc(v) + '</span>';
+      else val = '<span class="v">' + mdBreaks(v) + '</span>';
     }
-    return '<div class="md-r"><span class="k">' + tmEsc(k) + '</span>' + val + (v ? '<button type="button" class="ghost" data-copy="' + tmEsc(v) + '">Copy</button>' : '<span></span>') + '</div>'; }).join('');
+    const acts = v ? '<span class="sd-act">' + (kind === 'secret' ? '<button type="button" class="ghost" data-show>Show</button>' : '') + '<button type="button" class="ghost" data-copy="' + tmEsc(v) + '">Copy</button></span>' : '<span></span>';
+    return '<div class="md-r"><span class="k">' + tmEsc(k) + '</span>' + val + acts + '</div>'; }).join('');
   $('tp-det-all').onclick = () => mdCopy(mdCopyAll(p.name, rows), $('tp-det-all'));
-  $('tp-det-list').onclick = (ev) => { const b = ev.target.closest('[data-copy]'); if (b) mdCopy(b.dataset.copy, b); };
+  $('tp-det-list').onclick = (ev) => {
+    const sh = ev.target.closest('[data-show]');
+    if (sh) { const v = sh.closest('.md-r').querySelector('[data-secret]'), open = sh.textContent === 'Show'; v.textContent = open ? v.dataset.secret : mdMask(v.dataset.secret); sh.textContent = open ? 'Hide' : 'Show'; return; }   // OD-web-W425-3
+    const b = ev.target.closest('[data-copy]'); if (b) mdCopy(b.dataset.copy, b); };
   box.hidden = false;
 }
 function mdCopy(text, btn) {
@@ -15847,7 +15858,7 @@ async function exImageFrom(path) {
 }
 async function exOpen(p, item, path) {
   exJob = { p, item, path };
-  $('ex-sub').textContent = p.name.split(' ')[0] + ', ' + ({ ic: 'IC', bank: 'Bank proof', epf: 'EPF', socso: 'SOCSO', tin: 'TIN' }[item] || item);
+  $('ex-sub').textContent = p.name.split(' ')[0] + '’s ' + ({ ic: 'IC', bank: 'bank proof', epf: 'EPF', socso: 'SOCSO', tin: 'TIN' }[item] || item);   // OD-web-W425-5
   $('ex-fields').replaceChildren(); $('ex-save').hidden = true; $('ex-raw-box').hidden = true; $('ex-state').textContent = 'Getting ready…'; $('ex-sheet').hidden = false;
   if (/\.(heic|heif)$/i.test(path)) { $('ex-state').textContent = 'This photo type can’t be read in the browser. View it and type the fields, or ask for a JPG.'; exFill({}); return; }
   try {
@@ -15856,7 +15867,7 @@ async function exOpen(p, item, path) {
     if (!exJob || exJob.path !== path) return;
     const text = (data && data.text) || '';
     $('ex-raw').textContent = text; $('ex-raw-box').hidden = !text.trim();
-    $('ex-state').textContent = text.trim() ? 'Check each field, then Save.' : 'No text found. Type the fields from the photo.';
+    $('ex-state').textContent = text.trim() ? '' : 'No text found. Type the fields from the photo.';
     exFill(exParse(item, text));
   } catch (e) { $('ex-state').textContent = 'Couldn’t read it. Type the fields from the photo.'; exFill({}); }
 }

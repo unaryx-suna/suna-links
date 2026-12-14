@@ -12,8 +12,8 @@ const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } cat
 console.log('w425');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
-const MD = cut('const MD_RACES', '/* MD-LOGIC-END */').replace('/* MD-LOGIC-START */', '');
-const L = new Function(MD + cut('/* EX-LOGIC-START */', '/* EX-LOGIC-END */') + '\nreturn { mdAddress, mdRace, mdIntl, mdCardRows, mdCopyAll, exParse };')();
+const MD = "const tmEsc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');" + cut('const MD_RACES', '/* MD-LOGIC-END */').replace('/* MD-LOGIC-START */', '');
+const L = new Function(MD + cut('/* EX-LOGIC-START */', '/* EX-LOGIC-END */') + '\nreturn { mdAddress, mdRace, mdIntl, mdCardRows, mdCopyAll, exParse, mdMask, mdBreaks };')();
 await t('logic: address, race, phone links, the card rows (typed first, then extracted), Copy all, and reading IC / bank text', () => {
   assert.equal(L.mdAddress({ addr_line1: '12 Jalan Contoh 3', postcode: '59100', city: 'Kuala Lumpur', state: 'Kuala Lumpur' }), '12 Jalan Contoh 3, 59100 Kuala Lumpur, Kuala Lumpur');
   assert.equal(L.mdRace({ race: 'other', race_other: 'Kadazan' }), 'Kadazan'); assert.equal(L.mdRace({ race: 'bumi_sabah' }), 'Bumiputera Sabah');
@@ -23,6 +23,7 @@ await t('logic: address, race, phone links, the card rows (typed first, then ext
   assert.equal(get('Full name'), 'AINA BINTI RAHMAN', 'extracted name when she typed none'); assert.equal(get('Citizen or PR'), 'PR'); assert.equal(get('LINDUNG 24 Jam'), 'Opt out');
   assert.equal(get('EPF'), 'No number yet'); assert.equal(get('Start date'), '14 Dec 2026'); assert.equal(get('Race'), '');
   assert.equal(rows.length, 18);
+  assert.equal(L.mdMask('990101-14-5678'), '•••• 5678'); assert.equal(L.mdMask('512345678901'), '•••• 8901'); assert.equal(L.mdBreaks('aina.r@example.com'), 'aina.<wbr>r@<wbr>example.<wbr>com');
   const all = L.mdCopyAll('Aina', rows); assert.match(all, /^Aina\nFull name: AINA BINTI RAHMAN\nSign-in email: a@x\.com\n/); assert.match(all, /Race: Not given/);
   const ic = L.exParse('ic', 'KAD PENGENALAN\nMALAYSIA\n990101-14-5678\nAINA\nBINTI RAHMAN\n12 JALAN CONTOH 3\nTAMAN CONTOH\n59100 KUALA LUMPUR\nWARGANEGARA\nPEREMPUAN');
   assert.equal(ic.ic_number, '990101-14-5678'); assert.equal(ic.ic_name, 'AINA BINTI RAHMAN'); assert.equal(ic.ic_address, '12 JALAN CONTOH 3, TAMAN CONTOH, 59100 KUALA LUMPUR');
@@ -83,7 +84,12 @@ else {
     await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
     await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).click(); await p.waitForTimeout(900);
     const card = await p.locator('#tp-det-list').innerText();
-    assert.match(card, /Full name\s*AINA BINTI RAHMAN\s*Copy\s*Sign-in email\s*aina@example\.com\s*Copy[\s\S]*Race\s*Malay[\s\S]*Citizen or PR\s*Citizen[\s\S]*IC number\s*990101-14-5678[\s\S]*Account number\s*512345678901[\s\S]*EPF\s*Not given[\s\S]*LINDUNG 24 Jam\s*Not given/);
+    assert.match(card, /Full name\s*AINA BINTI RAHMAN\s*Copy\s*Sign-in email\s*aina@example\.com\s*Copy[\s\S]*Race\s*Malay[\s\S]*Citizen or PR\s*Citizen[\s\S]*IC number\s*•••• 5678\s*Show\s*Copy[\s\S]*Account number\s*•••• 8901\s*Show\s*Copy[\s\S]*EPF\s*Not given[\s\S]*LINDUNG 24 Jam\s*Not given/);
+    assert.doesNotMatch(card, /990101-14-5678|512345678901/, 'OD-web-W425-3: masked until Show');
+    const ln = await p.locator('#tp-det-list a').first().evaluate((a) => { const c = getComputedStyle(a); return [c.color, c.textDecorationLine]; }); assert.deepEqual(ln, ['rgb(201, 191, 255)', 'none'], 'OD-web-W425-2');
+    const ic = p.locator('.md-r', { hasText: 'IC number' }); await ic.locator('[data-show]').click(); assert.match(await ic.innerText(), /990101-14-5678\s*Hide/);
+    await ic.locator('[data-show]').click(); assert.match(await ic.innerText(), /•••• 5678/);
+    const em = await p.locator('.md-r', { hasText: 'Personal email' }).locator('.v').evaluate((v) => v.getClientRects().length && v.innerHTML); assert.match(em, /@<wbr>/);
     assert.equal(await p.locator('#tp-det-list a[href="tel:+60123456789"]').count(), 1); assert.equal(await p.locator('#tp-det-list a[href="https://wa.me/60123456789"]').count(), 1);
     assert.equal(await p.locator('#tp-det-list a[href="mailto:aina.r@example.com"]').count(), 1);
     const top = await p.locator('#tp-details').boundingBox(), docs = await p.locator('#tp-docs').boundingBox(); assert.ok(top.y < docs.y, 'Details at the top');
@@ -93,7 +99,9 @@ else {
     // Extract text with a stand-in reader, to check the fields and Save
     await p.evaluate(() => { exImageFrom = async () => 'img'; exWorker = { recognize: async () => ({ data: { text: '990101-14-5678\nAINA\nBINTI RAHMAN\n12 JALAN CONTOH 3\n59100 KUALA LUMPUR\nWARGANEGARA' } }) }; });
     await p.locator('[data-tp-ex="ic"]').click(); await p.waitForTimeout(400);
-    assert.equal(await p.locator('#ex-ic_name').inputValue(), 'AINA BINTI RAHMAN'); assert.equal(await p.locator('#ex-ic_number').inputValue(), '990101-14-5678');
+    assert.equal(await p.locator('#ex-ic_name').inputValue(), 'AINA BINTI RAHMAN');
+    assert.equal(await p.locator('#ex-sub').textContent(), 'Aina’s IC'); assert.equal(await p.locator('#ex-state').textContent(), '');
+    await p.locator('#ex-ic_number').focus(); assert.equal(await p.locator('#ex-ic_number').evaluate((e) => getComputedStyle(e).outlineColor), 'rgb(201, 191, 255)', 'OD-web-W425-4'); assert.equal(await p.locator('#ex-ic_number').inputValue(), '990101-14-5678');
     await p.locator('#ex-ic_name').fill('AINA BINTI RAHMAN ALI');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/extract-text-1440.png` });
     await p.locator('#ex-save').click(); await p.waitForTimeout(400);
