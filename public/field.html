@@ -1028,11 +1028,27 @@
   .sd-sheet { display: grid; gap: 10px; } .sd-opt { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%; box-sizing: border-box; }
   .sd-msg { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
   @media (prefers-color-scheme: dark) { html.staff .sd-r .sd-act button[aria-pressed="true"] { background: #2F6B3A; } html.staff .sd-tag { background: #2F6B3A; color: #fff; } html.staff .sd-r .sd-undo { color: #C9BFFF; } }
-  @media (prefers-color-scheme: light) { html.staff .sd-tag.grey { background: #ECECEA; color: #545867; } }
+  @media (prefers-color-scheme: light) { html.staff .sd-tag.grey { background: #ECECEA; color: #545867; } html.staff .sc-sw[aria-checked="true"] { background: #5A44C8; } html.staff .sc-sw { background: #D9D9D6; } }   /* W-423 frame: the day switch is purple by day */
   .tp-docs { margin: 14px 0 6px; } .tp-doc { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .tp-doc .r { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; } .tp-doc small { color: var(--muted); grid-column: 1 / -1; }
   /* W-422 */ .st-newbtn { width: auto; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 14px; } #st-chips { display: flex; gap: 8px; margin: 6px 0 12px; }
   .tk-from { color: var(--muted); font-weight: 700; }
+  /* W-423 availability (staff-availability-v3.png) */
+  .av-card { padding: 0 14px; margin-bottom: 12px; } .av-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border-top: 1px solid var(--line); font-size: 14.5px; }
+  .av-r:first-child { border-top: 0; } .av-r b { font-weight: 800; } .av-day { width: 100%; display: flex; align-items: center; min-height: 48px; padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+  .av-sheet .tm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; } .av-sheet .tm-head .linkish { width: auto; margin: 6px 0 0; }
+  .av-day .d { display: inline-block; width: 46px; font-weight: 800; } .av-day .st { flex: 1; } .av-day .st.off { color: var(--muted); } .av-day::after { content: '›'; color: var(--muted); }
+  .av-r .k { color: var(--muted); } .av-ev small { display: block; color: var(--muted); font-size: 12.5px; } .av-ev .r { display: flex; align-items: center; gap: 8px; flex: none; font-size: 12.5px; }
+  .av-ev .r button { width: auto; min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; }
+  .av-need::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #E5484D; margin-right: 5px; } .av-need { font-weight: 700; }
+  .av-sheet { display: grid; gap: 12px; } .av-sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .av-sw small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .av-slots { display: grid; gap: 8px; } .av-slots button { width: 100%; min-height: 46px; border-radius: 12px; text-align: left; padding: 0 14px; font-weight: 700; }
+  .av-slots button[aria-pressed="true"] { border: 2px solid #5A44C8; }
+  .sh-hours { margin: 4px 0 12px; font-size: 14px; } .sh-hours .k { color: var(--muted); } .sh-hours .linkish { width: auto; color: #C9BFFF; font-weight: 700; }
+  .sh-ev { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: #1A1C1B; color: #fff; font-size: 12px; font-weight: 800; text-align: left; padding: 6px 8px; cursor: pointer; display: block; width: 100%; margin-bottom: 4px; }
+  .sh-ev small { display: block; color: var(--muted); font-weight: 600; margin-top: 2px; } .sh-evcol { display: flex; flex-direction: column; }
+  .sh-cell.wk { background: #fff; color: #140F2E; font-size: 12.5px; } .sh-cell.na { background: transparent; color: var(--muted); font-size: 12px; border-style: dashed; }
+  .te-need { color: var(--muted); font-size: 13px; margin: 0; } .te-need::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #E5484D; margin-right: 6px; }
   .sm-mylink { margin-top: 12px; }
   .sm-link .r2 { display: flex; gap: 8px; margin-top: 10px; } .sm-link .r2 button { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; width: auto; }
   #sm-link-nums { margin: 10px 0 4px; } #sm-link-nums .lk-nums { justify-content: space-between; } #sm-link-nums .lk-nums span { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
@@ -1649,6 +1665,7 @@
   <div class="wrap" id="pane-shifts" hidden>
     <div class="tm-head"><div><h1>Shifts</h1><p class="sub"><span id="sh-sub"></span><span class="sh-nav"><button type="button" id="sh-prev" aria-label="Week before">‹</button><button type="button" id="sh-next" aria-label="Week after">›</button></span></p></div>
       <div class="r"><button class="ghost" type="button" id="sh-copy">Copy last week</button><button class="primary" type="button" id="sh-publish">Publish week</button></div></div>
+    <p class="sh-hours"><span class="k">Team hours</span> <b id="sh-hours"></b> <button type="button" class="linkish" id="sh-hours-edit">Edit</button></p>
     <div class="card sh-wrap" id="sh-grid"></div>
     <div class="card sh-req-box" id="sh-req-box" hidden><b>Requests</b><div id="sh-reqs"></div></div>
     <p class="sub" id="sh-note" hidden></p>
@@ -2123,6 +2140,32 @@
   </form>
 </div>
 
+<!-- W-423: the join sheet (staff pick their hour; an admin adds someone, p_staff) -->
+<div class="sheet" id="av-join-sheet" hidden>
+  <div role="dialog" aria-labelledby="av-join-h" class="av-sheet">
+    <div class="tm-head"><div><h1 id="av-join-h" style="margin-top:0"></h1><p class="sub" id="av-join-sub">Pick one hour</p></div><button class="linkish" type="button" id="av-join-x">Close</button></div>
+    <div class="av-slots" id="av-join-slots"></div>
+    <button class="primary" type="button" id="av-join-go">Join</button>
+    <button class="linkish" type="button" id="av-join-leave" hidden>Leave this event</button>
+    <p class="sd-msg" id="av-join-msg" role="status" hidden></p>
+  </div>
+</div>
+<div class="sheet" id="te-sheet" hidden>
+  <div role="dialog" aria-labelledby="te-h" class="av-sheet">
+    <div class="tm-head"><div><h1 id="te-h" style="margin-top:0"></h1><p class="sub" id="te-sub"></p></div><button class="linkish" type="button" id="te-x">Close</button></div>
+    <p class="home-h">Going</p><div class="card av-card" id="te-going"></div>
+    <p class="te-need" id="te-need" hidden></p>
+  </div>
+</div>
+<div class="sheet" id="th-sheet" hidden>
+  <div role="dialog" aria-labelledby="th-h" class="av-sheet">
+    <div class="tm-head"><h1 id="th-h" style="margin-top:0">Team hours</h1><button class="linkish" type="button" id="th-x">Close</button></div>
+    <span class="lb-chips" id="th-days"></span>
+    <div class="sc-times"><div><label for="th-from">From</label><select id="th-from"></select></div><div><label for="th-to">To</label><select id="th-to"></select></div></div>
+    <button class="primary" type="button" id="th-save" style="margin-top:14px">Save</button>
+    <p class="sd-msg" id="th-msg" role="status" hidden></p>
+  </div>
+</div>
 <div class="sheet" id="new-task-sheet" hidden>
   <form id="nt-form" role="dialog" aria-labelledby="nt-h">
     <h1 id="nt-h" style="margin-top:0">New task</h1>
@@ -2258,6 +2301,12 @@
     <div class="card sa-who"><span class="sa-av" id="sa-av"></span><span><b id="sm-me-name"></b><small>Host</small></span></div>
     <!-- W-419 (Brian 14 Dec): your own link and its QR at the top of Me, then the onboarding guide (read-only, no personal details asked) -->
     <div class="card sm-link sm-mylink" id="sm-mylink" hidden><img id="sm-myqr" alt="Your link’s QR code" width="112" height="112"><div><b>Your link</b><small id="sm-mylink-url"></small><div class="r2"><button class="ghost" type="button" id="sm-mycopy">Copy link</button><button class="ghost" type="button" id="sm-mysave">Save QR</button></div></div></div>
+    <!-- W-423 to staff-availability-v3.png (Brian 17:11): Team hours, Working / Not available per workday, one note; Events this week with Join -->
+    <p class="sa-h">My availability</p>
+    <div class="card av-card"><div class="av-r"><b>Team hours</b><span id="av-hours"></span></div></div>
+    <div class="card av-card" id="av-days"></div>
+    <p class="sa-h" id="av-ev-h" hidden>Events this week</p>
+    <div class="card av-card" id="av-events" hidden></div>
     <p class="sa-h">Getting started</p>
     <!-- W-424 to staff-documents.png (Brian 17:11): one list of the documents, then the guide -->
     <div class="card sd-list" id="sd-list"></div>
@@ -2350,6 +2399,22 @@
     <button type="button" class="linkish" id="sd-sheet-x" style="margin-top:10px">Cancel</button>
   </div>
 </div>
+<div class="sheet" id="av-day-sheet" hidden>
+  <div role="dialog" aria-labelledby="av-day-h" class="av-sheet">
+    <div class="tm-head"><h1 id="av-day-h" style="margin-top:0"></h1><button class="linkish" type="button" id="av-day-x">Close</button></div>
+    <div class="av-sw"><span><b id="av-day-line"></b><small>At the office</small></span><button type="button" class="sc-sw" role="switch" aria-checked="true" aria-label="Working" id="av-day-sw"></button></div>
+    <button class="primary" type="button" id="av-day-save">Save</button>
+    <p class="sd-msg" id="av-day-msg" role="status" hidden></p>
+  </div>
+</div>
+<div class="sheet" id="av-note-sheet" hidden>
+  <div role="dialog" aria-labelledby="av-note-h" class="av-sheet">
+    <div class="tm-head"><h1 id="av-note-h" style="margin-top:0">Note</h1><button class="linkish" type="button" id="av-note-x">Close</button></div>
+    <textarea id="av-note-t" maxlength="300" placeholder="Anything Brian should know, e.g. exam on Thursday"></textarea>
+    <button class="primary" type="button" id="av-note-save">Save</button>
+    <p class="sd-msg" id="av-note-msg" role="status" hidden></p>
+  </div>
+</div>
 <div class="sheet" id="sm-notice" hidden>
   <div role="dialog" aria-labelledby="sm-notice-h" class="sm-notice">
     <!-- Themis's notice (row dex-themis-staff-location-notice-0912, reply 84), PDPA s7(3): English, then Bahasa Malaysia. Word for word. -->
@@ -2419,7 +2484,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v122';
+const BUILD = 'field-v123';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12022,6 +12087,7 @@ async function loadWait(render) {
       loadClaims(false).catch(() => { /* claims: their own note */ }),
       loadOrders(false).catch(() => { /* orders: their own note */ }),
       Promise.resolve().then(() => db.rpc('panel_waiting_reads')).then((r) => { if (!r.error) reads = r.data || []; }).catch(() => { /* not deployed yet */ }),
+      wtLoadTeam().catch(() => { /* W-423: before its SQL, nothing */ }),
     ];
     const [ev, live, rp, fl, fb] = await Promise.all([
       db.from('world_events').select('id,name,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
@@ -12069,6 +12135,7 @@ async function loadWait(render) {
       items.push({ key: 'or:' + o.session_id, part: 'need', kind: 'order', label: 'Order, waiting on us', title: o.business || 'Order', sub: (o.ready_by ? 'Ready by ' + wtDay(o.ready_by) : '') + (o.step ? (o.ready_by ? ', ' : '') + (o.ready_by ? String(o.step).replace(/_/g, ' ') : wtWord(o.step)) : ''), at: o.step_at || o.created_at, o });
     }
     for (const x of wtServerItems(reads)) items.push(x);
+    for (const x of wtTeamItems) items.push(x);   // W-423
     for (const r of rp.data || []) { const who = /^user:/i.test(r.landmark_name || ''); items.push({ key: 'rp:' + r.id, part: 'ai', kind: 'place', label: who ? 'Reported user' : 'Reported place', title: who ? 'A user' : (r.landmark_name || 'A place'), sub: wtWord(r.issue_type || 'Something is wrong'), at: r.created_at, r, test: testers.has(r.user_id) }); }   // W-413 (1), (5)
     // Dex 20:3x: nor one whose place was merged (merged_into set); the place it points to is the one that counts.
     // W-417 (4): a check whose place is gone (no landmark: a saved place deleted months ago) never shows. (3): titled by its place, never the raw suspected_problem.
@@ -12137,6 +12204,23 @@ function renderWait(keepDetail) {
   if (keepDetail && wtSel && $('wt-detail').contains(document.activeElement)) { for (const r of document.querySelectorAll('#pane-wait .wt-row[data-wt]')) r.classList.toggle('on', r.dataset.wt === wtSel); return; }
   wtDetail();
 }
+/* W-423: a team event under 2 people this week, and a 'Not available' workday, each one line in Needs you. */
+let wtTeamItems = [];
+async function wtLoadTeam() {
+  const now = Date.now();
+  const [st, ev, av, nt] = await Promise.all([avLoadHours().then(() => db.from('staff').select('id,name').eq('active', true)),
+    db.rpc('staff_team_events', { p_from: new Date(now).toISOString(), p_to: new Date(now + 7 * 86400000).toISOString() }),
+    db.from('staff_availability').select('staff_id,weekday,available,updated_at').eq('available', false),
+    db.from('staff_availability_note').select('staff_id,note')]);
+  const people = st.data || [], notes = nt.data || [], out = [];
+  for (const e of ev.data || []) { const need = avNeeds(e.going); if (need) out.push({ key: 'te:' + e.id, part: 'need', kind: 'teamev', label: 'Event', title: e.name + ' needs ' + need + ' more', sub: avWhen(e), at: new Date(now - 120000).toISOString() }); }
+  for (const r of av.data || []) {
+    const p = people.find((x) => x.id === r.staff_id); if (!p || !avHours.days.includes(Number(r.weekday))) continue;
+    const n = notes.find((x) => x.staff_id === r.staff_id);
+    out.push({ key: 'av:' + r.staff_id + ':' + r.weekday, part: 'need', kind: 'avail', label: 'Availability', title: p.name.split(' ')[0] + ' is not available ' + AV_DAY_LONG[r.weekday], sub: (n && n.note) || '', at: r.updated_at });
+  }
+  wtTeamItems = out;
+}
 function wtDetail() {
   const box = $('wt-detail'), it = wtItems.find((x) => x.key === wtSel);
   $('wt-cols').classList.toggle('open', Boolean(it) && !DK.matches);
@@ -12144,6 +12228,12 @@ function wtDetail() {
   if (!it) { box.hidden = true; box.replaceChildren(); return; }
   const list = wtItems.filter((x) => x.part === it.part && (wtFilter === 'all' || wtGroup(x) === wtFilter)), i = list.indexOf(it);
   if (it.kind === 'post' || it.kind === 'place' || it.kind === 'flag') { wtReportDetail(it, box, list, i); return; }   // W-413 (2)
+  if (it.kind === 'teamev' || it.kind === 'avail') {   // W-423: the line, and Shifts to act on it
+    box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+      + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(it.title) + '</h2>' + (it.sub ? '<p class="wt-rep-sub">' + escapeHtml(it.sub) + '</p>' : '')
+      + '<div class="wt-foot wt-rep-foot"><button type="button" class="wt-btn w" data-wt-go="shifts">Open Shifts</button></div>';
+    box.hidden = false; return;
+  }
   const e = it.e;
   const pic = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="">' : 'No photo yet';
   const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span' + (m[0] === 'dup' ? ' class="dup"' : '') + '>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';   // OD-web-W412-7: 'Same photo as' is the grey label
@@ -14171,9 +14261,51 @@ $('ta-form').onsubmit = async (e) => {
   finally { btn.disabled = false; }
 };
 
+/* W-423 (admin): Team hours with Edit; an Events row (the team's events, 'Needs N more' under 2); the event panel with who's
+   going and Add for the others; a day without a shift shows Working / Not available from the person's availability. */
+let teWeek = null, teEvents = [], teJoins = [], avAll = [], avNotes = [];
+async function teLoadWeek(force) {
+  if (!force && teWeek === tmWeekMon) return false;
+  teWeek = tmWeekMon; const from = new Date(tmWeekMon + 'T00:00:00+08:00').toISOString(), to = new Date(Date.parse(from) + 7 * 86400000).toISOString();
+  const [, ev, a, n] = await Promise.all([avLoadHours(),
+    db.rpc('staff_team_events', { p_from: from, p_to: to }).then((r) => r, () => ({ data: [] })),
+    db.from('staff_availability').select('staff_id,weekday,available').then((r) => r, () => ({ data: [] })),
+    db.from('staff_availability_note').select('staff_id,note').then((r) => r, () => ({ data: [] }))]);
+  teEvents = ev.data || []; avAll = a.data || []; avNotes = n.data || [];
+  const ids = teEvents.map((e) => e.id);
+  const j = ids.length ? await db.from('staff_event_joins').select('event_id,staff_id,starts_at').in('event_id', ids).then((r) => r, () => ({ data: [] })) : { data: [] };
+  teJoins = j.data || []; return true;
+}
+const avOff = (staffId, weekday) => avAll.some((r) => r.staff_id === staffId && Number(r.weekday) === weekday && r.available === false);
+function teOpen(id) {
+  const e = teEvents.find((x) => x.id === id); if (!e) return;
+  $('te-h').textContent = e.name; $('te-sub').textContent = avWhen(e);
+  const going = teJoins.filter((j) => j.event_id === id);
+  $('te-going').innerHTML = tmStaff.map((p) => { const j = going.find((x) => x.staff_id === p.id);
+    return '<div class="av-r"><b>' + tmEsc(p.name.split(' ')[0]) + '</b>' + (j ? '<span>' + tmEsc(tmClock(Date.parse(j.starts_at)) + ' to ' + tmClock(Date.parse(j.starts_at) + 3600000)) + '</span>' : '<button type="button" class="ghost" data-te-add="' + tmEsc(p.id) + '" style="width:auto;min-height:34px;padding:0 14px;border-radius:999px">Add</button>') + '</div>'; }).join('');
+  const need = avNeeds(going.length); $('te-need').hidden = !need; $('te-need').textContent = 'Needs ' + need + ' more. Events need 2 people, one hour each.';
+  $('te-going').onclick = (ev) => { const b = ev.target.closest('[data-te-add]'); if (!b) return; const p = tmStaff.find((x) => x.id === b.dataset.teAdd); if (p) { $('te-sheet').hidden = true; avOpenJoin(e, p, null); } };
+  $('te-sheet').hidden = false;
+}
+$('te-x').onclick = () => { $('te-sheet').hidden = true; };
+$('sh-hours-edit').onclick = () => {
+  $('th-days').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((d) => '<button type="button" class="chip" data-d="' + d + '" aria-pressed="' + avHours.days.includes(d) + '">' + AV_DAY[d] + '</button>').join('');
+  const opts = (sel) => Array.from({ length: 18 }, (_, i) => i + 6).map((h) => { const v = String(h).padStart(2, '0') + ':00'; return '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + avClock(v) + '</option>'; }).join('');
+  $('th-from').innerHTML = opts(avHours.start); $('th-to').innerHTML = opts(avHours.end); $('th-msg').hidden = true; $('th-sheet').hidden = false;
+};
+$('th-days').onclick = (ev) => { const b = ev.target.closest('[data-d]'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); };
+$('th-x').onclick = () => { $('th-sheet').hidden = true; };
+$('th-save').onclick = async () => {
+  const days = [...document.querySelectorAll('#th-days [aria-pressed="true"]')].map((b) => Number(b.dataset.d));
+  const { data, error } = await db.rpc('set_team_hours', { p_days: days, p_start: $('th-from').value, p_end: $('th-to').value });
+  if (error || !data || !data.ok) { $('th-msg').hidden = false; $('th-msg').textContent = data && data.reason === 'times' ? 'The end comes before the start.' : data && data.reason === 'days' ? 'Pick at least one day.' : 'Didn’t save. Try again.'; return; }
+  avHours = { days: days.sort((a, b) => a - b), start: $('th-from').value, end: $('th-to').value }; $('th-sheet').hidden = true; renderShifts();
+};
 function renderShifts() {
   const now = Date.now(), today = tmDay(now);
   if (!tmWeekMon) tmWeekMon = tmMonday(tmAddDays(today, 4));   // from Friday on, next week is the one to plan
+  if (teWeek !== tmWeekMon) teLoadWeek(false).then((changed) => { if (changed) renderShifts(); }).catch(() => {});
+  $('sh-hours').textContent = avDaysLabel(avHours.days) + ' ' + avHoursLine();
   const days = tmWeek(tmWeekMon);
   const inWeek = tmShifts.filter((s) => s.day >= days[0] && s.day <= days[6]);
   const drafts = inWeek.filter((s) => !s.published).length;
@@ -14183,6 +14315,20 @@ function renderShifts() {
   const head = document.createElement('div'); head.className = 'sh-row sh-head';
   head.innerHTML = '<span></span>' + days.map((d) => '<span' + (d === today ? ' class="today"' : '') + '>' + tmEsc(tmColHead(d)) + '</span>').join('');
   g.appendChild(head);
+  if (teEvents.length) {   // W-423: the Events row
+    const er = document.createElement('div'); er.className = 'sh-row'; const nm = document.createElement('b'); nm.textContent = 'Events'; er.appendChild(nm);
+    for (const d of days) {
+      const col = document.createElement('div'); col.className = 'sh-evcol';
+      for (const e of teEvents.filter((x) => tmDay(Date.parse(x.start_time)) === d)) {
+        const n = teJoins.filter((j) => j.event_id === e.id).length, need = avNeeds(n);
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'sh-ev';
+        b.innerHTML = tmEsc(e.name) + '<small>' + (need ? '<span class="av-need">Needs ' + need + ' more</span>' : n + ' going') + '</small>';
+        b.onclick = () => teOpen(e.id); col.appendChild(b);
+      }
+      er.appendChild(col);
+    }
+    g.appendChild(er);
+  }
   if (!tmStaff.length) { const p = document.createElement('p'); p.className = 'sub'; p.textContent = 'Add people on Team first.'; g.appendChild(p); }
   for (const p of tmStaff) {
     const row = document.createElement('div'); row.className = 'sh-row';
@@ -14191,8 +14337,9 @@ function renderShifts() {
       const s = tmPersonShift(p.id, d);
       const ask = tmReqs.find((r) => r.staff_id === p.id && r.for_day === d && r.kind !== 'stay');
       const c = document.createElement('button'); c.type = 'button';
-      c.className = 'sh-cell' + (s ? '' : ' off') + (s && !s.published ? ' draft' : '') + (ask ? ' ask' : '');
-      c.innerHTML = (s ? tmEsc(tmShort(s.starts_at, s.ends_at)) : 'Off') + (ask ? '<small>Asks ' + tmEsc(ask.kind === 'off' ? 'off' : ask.kind === 'day' ? tmColHead(ask.new_day) : tmShort(ask.new_starts_at, ask.new_ends_at)) + '</small>' : '');
+      const wd = avWeekday(d), teamDay = avHours.days.includes(wd), na = !s && teamDay && avOff(p.id, wd);   // W-423
+      c.className = 'sh-cell' + (s ? '' : na ? ' na' : teamDay ? ' wk' : ' off') + (s && !s.published ? ' draft' : '') + (ask ? ' ask' : '');
+      c.innerHTML = (s ? tmEsc(tmShort(s.starts_at, s.ends_at)) : na ? 'Not available' : teamDay ? 'Working' : 'Off') + (ask ? '<small>Asks ' + tmEsc(ask.kind === 'off' ? 'off' : ask.kind === 'day' ? tmColHead(ask.new_day) : tmShort(ask.new_starts_at, ask.new_ends_at)) + '</small>' : '');
       c.setAttribute('aria-label', p.name + ', ' + tmDayLong(d) + ': ' + (s ? tmRange(s.starts_at, s.ends_at) + (s.published ? '' : ', not published') : 'off'));
       c.onclick = () => tmOpenCell(p, d, s);
       row.appendChild(c);
@@ -15515,8 +15662,104 @@ $('sd-list').onclick = (ev) => {
   const item = b.dataset.sdChoice, r = sdRows[item] || {}, v = b.dataset.v;
   sdSave(item, r.choice === v ? null : v, r.files || []);
 };
+/* ── W-423 staff availability (claude/design/staff-availability-1412/staff-availability-v3.png, Brian 17:11) ──
+   One Team hours for everyone at the office (app_config team_hours, Brian sets it on Shifts). Each workday: Working / Not
+   available, one switch; one optional note. Events this week: the team's events (approved, with a staff task or a join);
+   Join picks one hour inside the event. Every event needs 2 people; staff see how many are going, never who. */
+const AV_DAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], AV_DAY_LONG = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+/* AV-LOGIC-START */
+/** '10:00' → '10 AM', '18:30' → '6:30 PM'. Pure. */
+function avClock(hm) { const [h, m] = String(hm || '0:0').split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' AM' : ' PM'); }
+/** 'Mon to Fri' for a run of days, else 'Mon, Wed, Fri'. Pure. */
+function avDaysLabel(days) {
+  const d = [...new Set(days || [])].sort((a, b) => a - b); if (!d.length) return '';
+  const run = d.every((x, i) => i === 0 || x === d[i - 1] + 1);
+  return run && d.length > 2 ? AV_DAY[d[0]] + ' to ' + AV_DAY[d[d.length - 1]] : d.map((x) => AV_DAY[x]).join(', ');
+}
+/** The hours someone can pick: each full hour from the event's start while an hour still fits before its end (3 h when it
+ *  has no end), at most 12. Pure. */
+function avSlots(start, end) {
+  const a = Date.parse(start), b = end ? Date.parse(end) : a + 3 * 3600000, out = [];
+  for (let t = a; t + 3600000 <= b && out.length < 12; t += 3600000) out.push(new Date(t).toISOString());
+  return out;
+}
+/** How many more people an event needs (2 each). Pure. */
+function avNeeds(going) { return Math.max(0, 2 - (Number(going) || 0)); }
+/** ISO weekday (Mon = 1 .. Sun = 7) of a YYYY-MM-DD day. Pure. */
+function avWeekday(day) { const g = new Date(day + 'T00:00:00Z').getUTCDay(); return g === 0 ? 7 : g; }
+/* AV-LOGIC-END */
+let avHours = { days: [1, 2, 3, 4, 5], start: '10:00', end: '18:00' }, avMine = {}, avNoteText = '', avEvents = [], avDaySel = null, avJoin = null;
+const avHoursLine = () => avClock(avHours.start) + ' to ' + avClock(avHours.end);
+const avWhen = (e) => tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmClock(Date.parse(e.start_time)) + ' to ' + tmClock(e.end_time ? Date.parse(e.end_time) : Date.parse(e.start_time) + 3 * 3600000);
+async function avLoadHours() { const { data } = await db.from('app_config').select('value').eq('key', 'team_hours').maybeSingle().then((r) => r, () => ({ data: null })); if (data && data.value && Array.isArray(data.value.days)) avHours = data.value; }
+async function avLoad() {
+  const now = Date.now();
+  const [, a, n, e] = await Promise.all([avLoadHours(),
+    db.from('staff_availability').select('weekday,available').eq('staff_id', tmMe.id).then((r) => r, () => ({ data: [] })),
+    db.from('staff_availability_note').select('note').eq('staff_id', tmMe.id).maybeSingle().then((r) => r, () => ({ data: null })),
+    db.rpc('staff_team_events', { p_from: new Date(now - 3 * 3600000).toISOString(), p_to: new Date(now + 7 * 86400000).toISOString() }).then((r) => r, () => ({ data: [] }))]);
+  avMine = {}; for (const r of a.data || []) avMine[r.weekday] = r.available;
+  avNoteText = (n.data && n.data.note) || ''; avEvents = e.data || [];
+}
+function avRender() {
+  $('av-hours').textContent = avHoursLine();
+  $('av-days').innerHTML = avHours.days.map((d) => { const on = avMine[d] !== false;
+    return '<div class="av-r"><button type="button" class="av-day" data-av-day="' + d + '"><span class="d">' + AV_DAY[d] + '</span><span class="st' + (on ? '' : ' off') + '">' + (on ? 'Working' : 'Not available') + '</span></button></div>'; }).join('')
+    + '<div class="av-r"><button type="button" class="av-day" id="av-note-open"><span class="d k">Note</span><span class="st">' + tmEsc(avNoteText || 'Add a note') + '</span></button></div>';
+  $('av-ev-h').hidden = $('av-events').hidden = !avEvents.length;
+  $('av-events').innerHTML = avEvents.map((e) => {
+    const need = avNeeds(e.going), mine = e.my_start;
+    const right = mine ? 'You ' + tmClock(Date.parse(mine)) + ' to ' + tmClock(Date.parse(mine) + 3600000) : (need ? '<span class="av-need">Needs ' + need + ' more</span>' : '') + '<button type="button" class="primary" data-av-join="' + tmEsc(e.id) + '">Join</button>';
+    return '<div class="av-r av-ev"><span><b>' + tmEsc(e.name) + '</b><small>' + tmEsc(avWhen(e)) + '</small></span><span class="r"' + (mine ? ' data-av-join="' + tmEsc(e.id) + '" role="button" tabindex="0"' : '') + '>' + right + '</span></div>'; }).join('');
+}
+$('av-days').onclick = (ev) => {
+  if (ev.target.closest('#av-note-open')) { $('av-note-t').value = avNoteText; $('av-note-msg').hidden = true; $('av-note-sheet').hidden = false; return; }
+  const b = ev.target.closest('[data-av-day]'); if (!b) return;
+  avDaySel = Number(b.dataset.avDay); const on = avMine[avDaySel] !== false;
+  $('av-day-h').textContent = AV_DAY_LONG[avDaySel]; $('av-day-line').textContent = 'Working ' + avHoursLine();
+  $('av-day-sw').setAttribute('aria-checked', String(on)); $('av-day-msg').hidden = true; $('av-day-sheet').hidden = false;
+};
+$('av-day-sw').onclick = () => { const sw = $('av-day-sw'); sw.setAttribute('aria-checked', String(sw.getAttribute('aria-checked') !== 'true')); };
+$('av-day-x').onclick = () => { $('av-day-sheet').hidden = true; };
+$('av-day-save').onclick = async () => {
+  const on = $('av-day-sw').getAttribute('aria-checked') === 'true';
+  const { data, error } = await db.rpc('staff_set_day', { p_weekday: avDaySel, p_available: on });
+  if (error || !data || !data.ok) { $('av-day-msg').hidden = false; $('av-day-msg').textContent = 'Didn’t save. Try again.'; return; }
+  avMine[avDaySel] = on; $('av-day-sheet').hidden = true; avRender();
+};
+$('av-note-x').onclick = () => { $('av-note-sheet').hidden = true; };
+$('av-note-save').onclick = async () => {
+  const t = $('av-note-t').value.trim();
+  const { data, error } = await db.rpc('staff_set_note', { p_note: t || null });
+  if (error || !data || !data.ok) { $('av-note-msg').hidden = false; $('av-note-msg').textContent = 'Didn’t save. Try again.'; return; }
+  avNoteText = t; $('av-note-sheet').hidden = true; avRender();
+};
+$('av-events').onclick = (ev) => { const b = ev.target.closest('[data-av-join]'); if (!b) return; const e = avEvents.find((x) => x.id === b.dataset.avJoin); if (e) avOpenJoin(e, null, e.my_start); };
+/** The join sheet: pick one hour. For an admin adding someone, `who` is { id, name }. */
+function avOpenJoin(e, who, current) {
+  avJoin = { e, who, pick: current || null };
+  $('av-join-h').textContent = e.name; $('av-join-sub').textContent = who ? 'Pick one hour for ' + who.name.split(' ')[0] : 'Pick one hour';
+  $('av-join-slots').innerHTML = avSlots(e.start_time, e.end_time).map((t) => '<button type="button" class="ghost" data-slot="' + t + '" aria-pressed="' + String(!!current && Date.parse(current) === Date.parse(t)) + '">' + tmClock(Date.parse(t)) + ' to ' + tmClock(Date.parse(t) + 3600000) + '</button>').join('');
+  $('av-join-go').textContent = who ? 'Add' : current ? 'Change hour' : 'Join'; $('av-join-leave').hidden = !(current && !who);
+  $('av-join-msg').hidden = true; $('av-join-sheet').hidden = false;
+}
+$('av-join-slots').onclick = (ev) => { const b = ev.target.closest('[data-slot]'); if (!b || !avJoin) return; avJoin.pick = b.dataset.slot; for (const x of $('av-join-slots').children) x.setAttribute('aria-pressed', String(x === b)); };
+$('av-join-x').onclick = () => { $('av-join-sheet').hidden = true; };
+$('av-join-go').onclick = async () => {
+  const msg = $('av-join-msg'); if (!avJoin || !avJoin.pick) { msg.hidden = false; msg.textContent = 'Pick an hour.'; return; }
+  const { data, error } = await db.rpc('staff_event_join', { p_event: avJoin.e.id, p_start: avJoin.pick, p_staff: avJoin.who ? avJoin.who.id : null });
+  if (error || !data || !data.ok) { msg.hidden = false; msg.textContent = data && data.reason === 'hour' ? 'That hour isn’t inside the event.' : 'Didn’t save. Try again.'; return; }
+  $('av-join-sheet').hidden = true;
+  if (avJoin.who) { await teLoadWeek(true); teOpen(avJoin.e.id); renderShifts(); } else { await avLoad(); avRender(); }
+};
+$('av-join-leave').onclick = async () => {
+  if (!avJoin) return; const { error } = await db.rpc('staff_event_leave', { p_event: avJoin.e.id });
+  if (error) { $('av-join-msg').hidden = false; $('av-join-msg').textContent = 'Didn’t save. Try again.'; return; }
+  $('av-join-sheet').hidden = true; await avLoad(); avRender();
+};
 function smRenderMe() {
   $('sm-me-name').textContent = tmMe.name;
+  if (!smRenderMe.av) { smRenderMe.av = true; avRender(); avLoad().then(avRender).catch(() => {}); }
   if (!smRenderMe.docs) { smRenderMe.docs = true; sdRender(); sdLoad().then(sdRender).catch(() => {}); }
   smRenderMyLink(); if (!smRenderMe.guided) { smRenderMe.guided = true; smRenderGuide(); }
   const box = $('sm-me-hours'); box.replaceChildren();
