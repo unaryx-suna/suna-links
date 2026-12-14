@@ -889,6 +889,8 @@
     #team-person-sheet { align-items: stretch; justify-content: flex-end; }
     #team-person-sheet > div { width: 400px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
+    #ex-sheet, #md-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425: side panels at 1440 */
+    #ex-sheet > div, #md-sheet > form { width: 440px; max-height: none; height: 100%; overflow: auto; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; align-content: start; }
     #te-sheet > div { width: 360px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; align-content: start; }
     #team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet { align-items: center; justify-content: center; }
     #admin-task-sheet { align-items: stretch; justify-content: flex-end; }
@@ -1027,6 +1029,17 @@
   .sd-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 7px; font-size: 12px; font-weight: 800; background: #BFE0B4; color: #140F2E; }
   .sd-tag.grey { background: rgba(255,255,255,.12); color: inherit; }
   .sd-only { margin: 8px 0 16px; color: var(--muted); font-size: 13px; }
+  /* W-425: My details (staff) and the Details card (Brian) */
+  .md-r { display: grid; grid-template-columns: 116px 1fr auto; align-items: center; gap: 4px 10px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .md-r:first-child { border-top: 0; } .md-r .k { color: var(--muted); font-weight: 700; } .md-r .v { min-width: 0; overflow-wrap: anywhere; } .md-r .v.none { color: var(--muted); }
+  .md-r .v a { color: inherit; text-decoration: underline; text-underline-offset: 2px; } .md-r .v small { display: block; color: var(--muted); font-size: 12.5px; }
+  .md-r button { width: auto; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .md-foot { display: flex; gap: 8px; padding: 10px 0 12px; } .md-foot button { flex: 1; min-height: 44px; }
+  .md-form { display: grid; gap: 10px; } .md-form label { font-size: 13px; font-weight: 700; color: var(--muted); } .md-form input, .md-form select { width: 100%; }
+  .md-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .md-form h3 { margin: 10px 0 0; font-size: 15px; }
+  :is(.md-form, #ex-sheet) :is(input, select, textarea) { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; }
+  :is(.md-form, #ex-sheet) textarea { resize: vertical; }
+  .ex-fields { display: grid; gap: 10px; } .ex-fields label { font-size: 13px; font-weight: 700; color: var(--muted); } .ex-raw { max-height: 140px; overflow: auto; white-space: pre-wrap; font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
   .sd-sheet { display: grid; gap: 10px; } .sd-opt { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%; box-sizing: border-box; }
   .sd-msg { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
   @media (prefers-color-scheme: dark) { html.staff .sd-r .sd-act button[aria-pressed="true"] { background: #2F6B3A; } html.staff .sd-tag { background: #2F6B3A; color: #fff; } html.staff .sd-r .sd-undo { color: #C9BFFF; } }
@@ -2112,6 +2125,8 @@
 <div class="sheet" id="team-person-sheet" hidden>
   <div role="dialog" aria-labelledby="tp-name">
     <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
+    <!-- W-425 (Dex 23:2x): Brian's Details card, everything she has given (typed + what he saved from Extract text) -->
+    <div id="tp-details" hidden><h2 class="sec-h" style="margin-top:4px">Details</h2><div class="card sd-list" id="tp-det-list"></div><div class="md-foot"><button class="ghost" type="button" id="tp-det-all">Copy all</button></div></div>
     <!-- W-420: an admin can clock a person in or out, so nobody is ever stuck (source admin, no location read) -->
     <div class="tp-clock" id="tp-clock"><p class="sub" id="tp-clock-line"></p><input id="tp-clock-note" maxlength="300" placeholder="Note (optional)" aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
     <div class="tp-docs" id="tp-docs" hidden><h2 class="sec-h">Documents</h2><div class="card sd-list" id="tp-docs-list"></div><div class="card sd-list" id="tp-old" hidden></div><p class="sd-only">Files open for you only, for 60 seconds.</p><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
@@ -2120,6 +2135,36 @@
     <p class="tm-fine">Tasks, shifts and hours are always on.</p>
     <button class="danger" type="button" id="tp-remove">Remove access</button>
     <p class="sub" id="tp-note" hidden></p>
+  </div>
+</div>
+<div class="sheet" id="md-sheet" hidden>
+  <form role="dialog" aria-labelledby="md-h" class="av-sheet md-form" id="md-form">
+    <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h1 id="md-h" style="margin-top:0">My details</h1><button class="linkish" type="button" id="md-x">Close</button></div>
+    <label for="md-full_name">Full name as on IC</label><input id="md-full_name" maxlength="120" autocomplete="name">
+    <label for="md-phone">Phone</label><input id="md-phone" maxlength="30" inputmode="tel" autocomplete="tel">
+    <label for="md-personal_email">Personal email</label><input id="md-personal_email" maxlength="200" type="email" autocomplete="email">
+    <h3>Home address</h3>
+    <input id="md-addr_line1" maxlength="200" placeholder="Line 1" aria-label="Address line 1" autocomplete="address-line1">
+    <input id="md-addr_line2" maxlength="200" placeholder="Line 2" aria-label="Address line 2" autocomplete="address-line2">
+    <div class="two"><input id="md-postcode" maxlength="10" placeholder="Postcode" aria-label="Postcode" inputmode="numeric" autocomplete="postal-code"><input id="md-city" maxlength="80" placeholder="City" aria-label="City" autocomplete="address-level2"></div>
+    <select id="md-state" aria-label="State"><option value="">State</option></select>
+    <label for="md-race">Race</label><select id="md-race"><option value="">Choose</option></select>
+    <input id="md-race_other" maxlength="60" placeholder="Type your race" aria-label="Race" hidden>
+    <h3>Emergency contact</h3>
+    <input id="md-ec_name" maxlength="120" placeholder="Name" aria-label="Emergency contact name">
+    <div class="two"><input id="md-ec_relationship" maxlength="60" placeholder="Relationship" aria-label="Relationship"><input id="md-ec_phone" maxlength="30" placeholder="Phone" aria-label="Emergency contact phone" inputmode="tel"></div>
+    <button class="primary" type="submit" id="md-save">Save</button>
+    <p class="sd-msg" id="md-msg" role="status" hidden></p>
+  </form>
+</div>
+<div class="sheet" id="ex-sheet" hidden>
+  <div role="dialog" aria-labelledby="ex-h" class="av-sheet">
+    <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="ex-h" style="margin-top:0">Extract text</h1><p class="sub" id="ex-sub"></p></div><button class="linkish" type="button" id="ex-x">Close</button></div>
+    <p class="sub" id="ex-state" role="status"></p>
+    <div class="ex-fields" id="ex-fields"></div>
+    <details id="ex-raw-box" hidden><summary class="sub">All the text it read</summary><div class="ex-raw" id="ex-raw"></div></details>
+    <button class="primary" type="button" id="ex-save" hidden>Save</button>
+    <p class="sd-only" style="margin:0">Read in this browser only. Nothing is sent anywhere.</p>
   </div>
 </div>
 <div class="sheet" id="team-add-sheet" hidden>
@@ -2316,8 +2361,12 @@
     <p class="sa-h">Getting started</p>
     <!-- W-424 to staff-documents.png (Brian 17:11): one list of the documents, then the guide -->
     <div class="card sd-list" id="sd-list"></div>
-    <p class="sd-only">Only Brian can open your uploads.</p>
-    <div class="card sm-guide" id="sm-guide"><div class="sg-intro"><p>For Kevena, Liyana and Frankie, starting Monday 14 December 2026. This page tells you what Brian needs from you. Upload each document with the Upload button on its item. Only Brian can open what you upload.</p></div><details class="sg-sec"><summary>Keep your details out of chats</summary><ul><li>Please don't send your IC, bank details, or EPF, SOCSO or tax numbers on WhatsApp, by email or in any group chat.</li><li>Give them only by uploading them here, or in person to Brian.</li></ul></details><details class="sg-sec"><summary>1. Your IC</summary><ul><li>Upload a photo of the front and the back of your IC.</li><li>Choose whether you are a Malaysian citizen or a permanent resident.</li><li>Only Brian can open your IC photos.</li></ul></details><details class="sg-sec"><summary>2. Your details</summary><p>Upload the documents below. Brian records your other details with you on Day 1. Only Brian can see them:</p><ul><li>Full name, as on your IC</li><li>Phone number and personal email</li><li>Home address</li><li>Emergency contact: name, relationship to you and phone number</li><li>Bank: a statement header or a banking-app screenshot showing the bank name, account holder name and account number (upload)</li><li>EPF number, if you have one (upload a photo or screenshot)</li><li>SOCSO (PERKESO) number, if you have one (upload a photo or screenshot)</li><li>Income tax number (TIN), if you have one (upload a photo or screenshot)</li><li>Confirmation of your start date and your usual hours</li></ul><p>If you don't have an EPF, SOCSO or tax number yet, tap 'I don't have one yet'.</p></details><details class="sg-sec"><summary>3. SOCSO LINDUNG 24 Jam: do you want to opt out?</summary><p>Choose Opt out or Stay in on this item.</p><ul><li>What it is: a SOCSO (PERKESO) scheme that covers you for accidents that happen outside work.</li><li>What it costs: 0.75% of your monthly pay, on pay up to RM6,000 a month. It is taken from your pay, and you pay all of it. PERKESO's published rate rises to 1.00% from 1 June 2028 and to 1.25% from 1 June 2031.</li><li>Your choice: for Malaysian citizens and permanent residents it is voluntary. If you don't opt out, you are enrolled and the deduction is made.</li><li>Changing your mind: PERKESO says that if you opt out, you can join later.</li><li>If you have another job: PERKESO says you choose one employer to contribute through.</li><li>When to decide: please tell Brian before your first pay is worked out, so the right deduction is made from the start.</li></ul><p>Source: PERKESO's LINDUNG 24 Jam pages and FAQ on perkeso.gov.my.</p></details><details class="sg-sec"><summary>4. Day 1</summary><ul><li>Monday 14 December 2026, WORQ Bangsar, from 1pm.</li><li>Bring your IC, phone and laptop.</li><li>Frankie, you will also sign your employment agreement and licence, as set out in the Day 1 programme.</li></ul></details><details class="sg-sec"><summary>Your privacy</summary><p>Only Brian can open your uploads and see your details. They are stored privately and used for payroll, EPF, SOCSO and tax, and to reach your emergency contact if needed. You can replace an upload until Brian marks it checked. Questions about how your details are kept can go to dpo@unaryx.com.</p></details></div>
+    <p class="sd-only">Only you and Brian can open your uploads.</p>
+    <div class="card sm-guide" id="sm-guide"><div class="sg-intro"><p>For Kevena, Liyana and Frankie, starting Monday 14 December 2026. This page tells you what Brian needs from you. Upload each document with the Upload button on its item. Only Brian can open what you upload.</p></div><details class="sg-sec"><summary>Keep your details out of chats</summary><ul><li>Please don't send your IC, bank details, or EPF, SOCSO or tax numbers on WhatsApp, by email or in any group chat.</li><li>Give them only by uploading them here, or in person to Brian.</li></ul></details><details class="sg-sec"><summary>1. Your IC</summary><ul><li>Upload a photo of the front and the back of your IC.</li><li>Choose whether you are a Malaysian citizen or a permanent resident.</li><li>Only Brian can open your IC photos.</li></ul></details><details class="sg-sec"><summary>2. Your details</summary><p>Type these in My details on the Me tab. They are optional, and only you and Brian can see them:</p><ul><li>Full name, as on your IC</li><li>Phone number and personal email</li><li>Home address</li><li>Race</li><li>Emergency contact: name, relationship to you and phone number</li></ul><p>Upload the documents below. Only you and Brian can open them:</p><ul><li>Bank: a statement header or a banking-app screenshot showing the bank name, account holder name and account number (upload)</li><li>EPF number, if you have one (upload a photo or screenshot)</li><li>SOCSO (PERKESO) number, if you have one (upload a photo or screenshot)</li><li>Income tax number (TIN), if you have one (upload a photo or screenshot)</li><li>Confirmation of your start date and your usual hours</li></ul><p>If you don't have an EPF, SOCSO or tax number yet, tap 'I don't have one yet'.</p></details><details class="sg-sec"><summary>3. SOCSO LINDUNG 24 Jam: do you want to opt out?</summary><p>Choose Opt out or Stay in on this item.</p><ul><li>What it is: a SOCSO (PERKESO) scheme that covers you for accidents that happen outside work.</li><li>What it costs: 0.75% of your monthly pay, on pay up to RM6,000 a month. It is taken from your pay, and you pay all of it. PERKESO's published rate rises to 1.00% from 1 June 2028 and to 1.25% from 1 June 2031.</li><li>Your choice: for Malaysian citizens and permanent residents it is voluntary. If you don't opt out, you are enrolled and the deduction is made.</li><li>Changing your mind: PERKESO says that if you opt out, you can join later.</li><li>If you have another job: PERKESO says you choose one employer to contribute through.</li><li>When to decide: please tell Brian before your first pay is worked out, so the right deduction is made from the start.</li></ul><p>Source: PERKESO's LINDUNG 24 Jam pages and FAQ on perkeso.gov.my.</p></details><details class="sg-sec"><summary>4. Day 1</summary><ul><li>Monday 14 December 2026, WORQ Bangsar, from 1pm.</li><li>Bring your IC, phone and laptop.</li><li>Frankie, you will also sign your employment agreement and licence, as set out in the Day 1 programme.</li></ul></details><details class="sg-sec"><summary>Your privacy</summary><p>Only Brian can open your uploads and see your details. They are stored privately and used for payroll, EPF, SOCSO and tax, and to reach your emergency contact if needed. You can replace an upload until Brian marks it checked. Questions about how your details are kept can go to dpo@unaryx.com.</p></details></div>
+    <!-- W-425 (Dex 22:5x / 23:0x): My details, optional, only she and Brian can see them -->
+    <p class="sa-h">My details</p>
+    <div class="card sd-list" id="md-list"></div>
+    <p class="sd-only">Optional. Only you and Brian can see these.</p>
     <p class="sa-h" id="sa-work-h" hidden>Your work</p>
     <div class="card sa-list" id="sa-work" hidden></div>
     <p class="sa-h">More</p>
@@ -2474,7 +2523,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v126';
+const BUILD = 'field-v127';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14146,7 +14195,7 @@ async function tmOpenPerson(id) {
   const list = $('tp-access'); list.innerHTML = '<p class="sub">Loading…</p>';
   $('tp-note').hidden = true;
   tpClockDraw(p);
-  tpDocsDraw(p);
+  tpDocsDraw(p); tpDetailsDraw(p);
   $('team-person-sheet').hidden = false;
   const { data, error } = await db.from('staff_access').select('*').eq('staff_id', id).maybeSingle();
   if (error) { listFail($('tp-note'), 'their access', () => tmOpenPerson(id)); list.replaceChildren(); return; }
@@ -14208,7 +14257,7 @@ async function tpDocsDraw(p) {
     if (kind === 'choice') act = r.choice ? tag(TP_CHOICE[r.choice] || r.choice, true) : tag('Not chosen', true);   // OD-web-W424-3
     else if (kind === 'none' && r.choice === 'none') act = tag('No number yet', true);
     else if (!fl) act = tag('Not sent', true);
-    else act = '<button type="button" class="ghost" data-tp-view="' + tmEsc(fl.f.path) + '">View</button>' + (r.checked_at ? tag('Checked') : '<button type="button" class="primary" data-tp-check="' + item + '">Mark checked</button>');
+    else act = '<button type="button" class="ghost" data-tp-view="' + tmEsc(fl.f.path) + '">View</button>' + (EX_FIELDS[item] ? '<button type="button" class="ghost" data-tp-ex="' + item + '" data-path="' + tmEsc(fl.f.path) + '">Extract text</button>' : '') + (r.checked_at ? tag('Checked') : '<button type="button" class="primary" data-tp-check="' + item + '">Mark checked</button>');
     return '<div class="sd-r"><span><b>' + tmEsc(label) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><span class="sd-act">' + act + '</span></div>';
   }).join('');
   box.hidden = false;
@@ -14218,6 +14267,7 @@ async function tpDocsDraw(p) {
   $('tp-old').innerHTML = old.length ? '<div class="sd-r"><span><b>Old versions (' + old.length + ')</b><small>Files replaced by newer ones</small></span><span class="sd-act"><button type="button" class="ghost" data-tp-olddel>Delete</button></span></div>' : '';
   box.onclick = async (ev) => {
     const v = ev.target.closest('[data-tp-view]'), c = ev.target.closest('[data-tp-check]'), od = ev.target.closest('[data-tp-olddel]'), msg = $('tp-docs-msg');
+    const ex = ev.target.closest('[data-tp-ex]'); if (ex) { exOpen(p, ex.dataset.tpEx, ex.dataset.path); return; }   // W-425
     if (od) {
       if (od.dataset.sure !== '1') { od.dataset.sure = '1'; od.className = 'primary'; od.textContent = 'Delete for good'; return; }
       od.disabled = true;
@@ -15617,6 +15667,7 @@ function sdRowHTML([item, side, label, kind, choices], i) {
   else if (done) act = '<span class="sd-tag">Checked</span>';
   else if (kind === 'none' && r.choice === 'none') { sub = 'No number yet'; act = '<button type="button" class="sd-undo" data-sd-undo="' + item + '">Undo</button>'; }
   else act = '<button type="button" class="ghost" data-sd-open="' + i + '">' + (fl ? 'Replace' : 'Upload') + '</button>';
+  if (fl && kind !== 'choice') act = '<button type="button" class="ghost" data-sd-view="' + tmEsc(fl.f.path) + '">View</button>' + act;   // W-425: her own file, 60 s
   return '<div class="sd-r" data-sd="' + item + (side ? '-' + side : '') + '"><span><b>' + tmEsc(label) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><span class="sd-act">' + act + '</span></div>';
 }
 function sdRender() {
@@ -15650,11 +15701,178 @@ for (const id of ['sd-cam', 'sd-file']) $(id).onchange = (e) => { const f = e.ta
 $('sd-none').onclick = async () => { if (sdPick && (await sdSave(sdPick[0], 'none', []))) $('sd-sheet').hidden = true; };
 $('sd-sheet-x').onclick = () => { $('sd-sheet').hidden = true; };
 $('sd-list').onclick = (ev) => {
+  const vw = ev.target.closest('[data-sd-view]'); if (vw) { sdViewFile(vw.dataset.sdView, null); return; }
   const o = ev.target.closest('[data-sd-open]'); if (o) { sdOpen(Number(o.dataset.sdOpen)); return; }
   const u = ev.target.closest('[data-sd-undo]'); if (u) { sdSave(u.dataset.sdUndo, null, []); return; }
   const b = ev.target.closest('[data-sd-choice]'); if (!b) return;
   const item = b.dataset.sdChoice, r = sdRows[item] || {}, v = b.dataset.v;
   sdSave(item, r.choice === v ? null : v, r.files || []);
+};
+/** Opens one file in staff-docs for 60 seconds (hers, or anyone's for Brian); the tab opens on the tap. */
+async function sdViewFile(path, msgEl) {
+  const w = window.open('', '_blank');
+  const { data: s, error } = await db.storage.from('staff-docs').createSignedUrl(path, 60);
+  if (error || !s || !s.signedUrl) { if (w) w.close(); if (msgEl) { msgEl.hidden = false; msgEl.textContent = 'Couldn’t open it. Try again.'; } return; }
+  if (w) w.location = s.signedUrl; else location.href = s.signedUrl;
+}
+/* ── W-425 My details (Dex 22:5x, 23:0x): optional, no badges or reminders; staff_details, only she and Brian read it ── */
+const MD_RACES = [['malay', 'Malay'], ['chinese', 'Chinese'], ['indian', 'Indian'], ['bumi_sabah', 'Bumiputera Sabah'], ['bumi_sarawak', 'Bumiputera Sarawak'], ['other', 'Other']];
+const MD_STATES = ['Johor', 'Kedah', 'Kelantan', 'Kuala Lumpur', 'Labuan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Penang', 'Perak', 'Perlis', 'Putrajaya', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu'];
+const MD_KEYS = ['full_name', 'phone', 'personal_email', 'addr_line1', 'addr_line2', 'postcode', 'city', 'state', 'race', 'race_other', 'ec_name', 'ec_relationship', 'ec_phone'];
+/* MD-LOGIC-START */
+/** One address line from the parts, or ''. Pure. */
+function mdAddress(d) { if (!d) return ''; const pc = [d.postcode, d.city].filter(Boolean).join(' '); return [d.addr_line1, d.addr_line2, pc, d.state].filter((x) => x && String(x).trim()).join(', '); }
+/** 'Malay', or what she typed for Other. Pure. */
+function mdRace(d) { if (!d || !d.race) return ''; if (d.race === 'other') return d.race_other || 'Other'; const r = MD_RACES.find((x) => x[0] === d.race); return r ? r[1] : ''; }
+/** A Malaysian phone for a link: digits with 60 in front ('012-345 6789' → '60123456789'). Pure. */
+function mdIntl(phone) { let d = String(phone || '').replace(/\D/g, ''); if (!d) return ''; if (d.startsWith('0')) d = '6' + d; else if (!d.startsWith('60')) d = '60' + d; return d; }
+/** The Details card rows: [label, value, kind]; typed values first, then what Brian saved from Extract text. Pure. */
+function mdCardRows(c) {
+  const d = (c && c.details) || {}, f = (c && c.payroll) || {}, st = (c && c.staff) || {}, ch = (c && c.choices) || {};
+  const CH = { citizen: 'Citizen', pr: 'PR', opt_out: 'Opt out', stay_in: 'Stay in', none: 'No number yet' };
+  const ec = [d.ec_name, d.ec_relationship].filter(Boolean).join(', ');
+  return [
+    ['Full name', d.full_name || f.ic_name || '', 'text'], ['Sign-in email', st.email || '', 'mail'], ['Personal email', d.personal_email || '', 'mail'],
+    ['Phone', d.phone || '', 'tel'], ['Home address', mdAddress(d) || f.ic_address || '', 'text'], ['Race', mdRace(d), 'text'],
+    ['Citizen or PR', CH[ch.ic] || '', 'text'], ['Emergency contact', ec, 'text'], ['Emergency phone', d.ec_phone || '', 'tel'],
+    ['IC number', f.ic_number || '', 'text'], ['Bank', f.bank_name || '', 'text'], ['Account holder', f.bank_holder || '', 'text'], ['Account number', f.bank_account || '', 'text'],
+    ['EPF', f.epf_no || (ch.epf === 'none' ? 'No number yet' : ''), 'text'], ['SOCSO', f.socso_no || (ch.socso === 'none' ? 'No number yet' : ''), 'text'], ['TIN', f.tin_no || (ch.tin === 'none' ? 'No number yet' : ''), 'text'],
+    ['LINDUNG 24 Jam', CH[ch.lindung] || '', 'text'],
+    ['Start date', st.start ? new Date(st.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' }) : '', 'text']];
+}
+/** Copy all, plain text for payroll: 'Label: value', blanks as 'Not given'. Pure. */
+function mdCopyAll(name, rows) { return [name].concat(rows.map(([k, v]) => k + ': ' + (v || 'Not given'))).join('\n'); }
+/* MD-LOGIC-END */
+/* EX-LOGIC-START */
+/** From the text read off an image, the fields for that item (Brian checks and edits them). Pure. */
+function exParse(item, text) {
+  const t = String(text || ''), lines = t.split(/\n/).map((x) => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+  const out = {};
+  if (item === 'ic') {
+    const m = t.match(/\b(\d{6})\s?-?\s?(\d{2})\s?-?\s?(\d{4})\b/); if (m) out.ic_number = m[1] + '-' + m[2] + '-' + m[3];
+    const at = m ? lines.findIndex((l) => l.replace(/\D/g, '').includes(m[1] + m[2] + m[3])) : -1;
+    const skip = /^(WARGANEGARA|ISLAM|LELAKI|PEREMPUAN|KAD PENGENALAN|MALAYSIA|IDENTITY CARD|MYKAD|PR|PENDUDUK TETAP)\b/i;
+    const rest = lines.slice(at + 1).filter((l) => !skip.test(l) && /[A-Z]/.test(l));
+    const nameIdx = rest.findIndex((l) => /^[A-Z@'.\/ -]{3,}$/.test(l) && !/\d/.test(l));
+    if (nameIdx >= 0) {
+      let name = rest[nameIdx]; const nx = rest[nameIdx + 1];
+      if (nx && /^(BIN|BINTI|A\/L|A\/P|@)\b/.test(nx) && !/\d/.test(nx)) name += ' ' + nx;
+      out.ic_name = name;
+      const addr = rest.slice(nameIdx + (name === rest[nameIdx] ? 1 : 2)).filter((l) => !skip.test(l)).slice(0, 5);
+      if (addr.length) out.ic_address = addr.join(', ');
+    }
+  } else if (item === 'bank') {
+    const BANKS = ['Maybank', 'CIMB', 'Public Bank', 'RHB', 'Hong Leong', 'AmBank', 'Bank Islam', 'BSN', 'Bank Rakyat', 'UOB', 'OCBC', 'HSBC', 'Standard Chartered', 'Alliance', 'Affin', 'Agrobank', 'Bank Muamalat', 'GXBank', 'AEON Bank', 'Boost Bank'];
+    const b = BANKS.find((x) => new RegExp('\\b' + x.replace(/ /g, '\\s*') + '(?![a-z])', 'i').test(t)); if (b) out.bank_name = b;
+    const nums = (t.match(/\b\d[\d -]{6,22}\d\b/g) || []).map((x) => x.replace(/\D/g, '')).filter((x) => x.length >= 8 && x.length <= 17);
+    if (nums.length) out.bank_account = nums.sort((a, c) => c.length - a.length)[0];
+    const hl = lines.findIndex((l) => /(account holder|account name|nama|name)\b/i.test(l));
+    const cand = hl >= 0 ? (lines[hl].replace(/^.*?(account holder|account name|nama|name)\s*:?\s*/i, '') || lines[hl + 1] || '') : '';
+    if (/^[A-Za-z@'.\/ -]{3,}$/.test(cand)) out.bank_holder = cand.toUpperCase();
+  } else if (item === 'epf') { const m = t.match(/\b(\d{7,9})\b/); if (m) out.epf_no = m[1]; }
+  else if (item === 'socso') { const m = t.match(/\b(\d{6}-?\d{2}-?\d{4}|[A-Z]\d{8,11}|\d{9,12})\b/); if (m) out.socso_no = m[1]; }
+  else if (item === 'tin') { const m = t.match(/\b((?:IG|SG|OG|D|C)\s?\d{8,11})\b/i); if (m) out.tin_no = m[1].replace(/\s/g, '').toUpperCase(); }
+  return out;
+}
+/* EX-LOGIC-END */
+const EX_FIELDS = { ic: [['ic_name', 'Name'], ['ic_number', 'IC number'], ['ic_address', 'Address']], bank: [['bank_name', 'Bank'], ['bank_holder', 'Account holder'], ['bank_account', 'Account number']], epf: [['epf_no', 'EPF number']], socso: [['socso_no', 'SOCSO number']], tin: [['tin_no', 'TIN']] };
+let mdRow = null;
+async function mdLoad() { const { data } = await db.from('staff_details').select(MD_KEYS.join(',')).eq('staff_id', tmMe.id).maybeSingle().then((r) => r, () => ({ data: null })); mdRow = data || null; }
+function mdRender() {
+  const d = mdRow || {}, nv = (v) => v ? '<span class="v">' + tmEsc(v) + '</span>' : '<span class="v none">Not given</span>';
+  const ec = [d.ec_name, d.ec_relationship, d.ec_phone].filter(Boolean).join(', ');
+  $('md-list').innerHTML = [['Full name', d.full_name], ['Phone', d.phone], ['Personal email', d.personal_email], ['Home address', mdAddress(d)], ['Race', mdRace(d)], ['Emergency contact', ec]]
+    .map(([k, v]) => '<div class="md-r" style="grid-template-columns:116px 1fr"><span class="k">' + k + '</span>' + nv(v) + '</div>').join('')
+    + '<div class="md-foot"><button type="button" class="ghost" id="md-edit">Edit</button></div>';
+}
+$('md-list').onclick = (ev) => { if (!ev.target.closest('#md-edit')) return;
+  const d = mdRow || {};
+  if ($('md-state').options.length < 2) { for (const st of MD_STATES) $('md-state').add(new Option(st, st)); for (const [v, t] of MD_RACES) $('md-race').add(new Option(t, v)); }
+  for (const k of MD_KEYS) { const el = $('md-' + k); if (el) el.value = d[k] || ''; }
+  $('md-race_other').hidden = $('md-race').value !== 'other'; $('md-msg').hidden = true; $('md-sheet').hidden = false; };
+$('md-race').onchange = () => { $('md-race_other').hidden = $('md-race').value !== 'other'; };
+$('md-x').onclick = () => { $('md-sheet').hidden = true; };
+$('md-form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const row = { staff_id: tmMe.id, updated_at: new Date().toISOString() };
+  for (const k of MD_KEYS) { const v = ($('md-' + k).value || '').trim(); row[k] = v || null; }
+  if (row.race !== 'other') row.race_other = null;
+  const { error } = await db.from('staff_details').upsert(row, { onConflict: 'staff_id' });
+  if (error) { $('md-msg').hidden = false; $('md-msg').textContent = 'Didn’t save. Try again.'; return; }
+  mdRow = row; $('md-sheet').hidden = true; mdRender();
+};
+/** Brian's Details card on Team > person (docs viewer only). */
+async function tpDetailsDraw(p) {
+  const box = $('tp-details'); box.hidden = true;
+  if (!(await tpIsViewer())) return;
+  const { data } = await db.rpc('staff_details_card', { p_staff: p.id }).then((r) => r, () => ({ data: null }));
+  const rows = mdCardRows(data || {});
+  $('tp-det-list').innerHTML = rows.map(([k, v, kind]) => {
+    let val = '<span class="v none">Not given</span>';
+    if (v) {
+      if (kind === 'mail') val = '<span class="v"><a href="mailto:' + tmEsc(v) + '">' + tmEsc(v) + '</a></span>';
+      else if (kind === 'tel' && mdIntl(v)) val = '<span class="v"><a href="tel:+' + mdIntl(v) + '">' + tmEsc(v) + '</a><small><a href="https://wa.me/' + mdIntl(v) + '" target="_blank" rel="noopener">WhatsApp</a></small></span>';
+      else val = '<span class="v">' + tmEsc(v) + '</span>';
+    }
+    return '<div class="md-r"><span class="k">' + tmEsc(k) + '</span>' + val + (v ? '<button type="button" class="ghost" data-copy="' + tmEsc(v) + '">Copy</button>' : '<span></span>') + '</div>'; }).join('');
+  $('tp-det-all').onclick = () => mdCopy(mdCopyAll(p.name, rows), $('tp-det-all'));
+  $('tp-det-list').onclick = (ev) => { const b = ev.target.closest('[data-copy]'); if (b) mdCopy(b.dataset.copy, b); };
+  box.hidden = false;
+}
+function mdCopy(text, btn) {
+  const done = () => { const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = t; }, 1200); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, () => {}); else done();
+}
+/* Extract text: OCR in Brian's browser only (tesseract.js + eng/msa and pdf.js, all served from /vendor on this site).
+   The image comes from its 60 s signed link; the text never leaves the browser until he saves the fields he checked. */
+let exWorker = null, exJob = null;
+function exScript(src) { return new Promise((ok, no) => { if (document.querySelector('script[src="' + src + '"]')) return ok(); const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = no; document.head.appendChild(el); }); }
+async function exGetWorker() {
+  if (exWorker) return exWorker;
+  await exScript('/vendor/ocr/tesseract.min.js');
+  exWorker = await Tesseract.createWorker(['eng', 'msa'], 1, { workerPath: '/vendor/ocr/worker.min.js', corePath: '/vendor/ocr/', langPath: '/vendor/ocr/lang', gzip: true, workerBlobURL: false, logger: (m) => { if (m && m.status === 'recognizing text' && $('ex-state')) $('ex-state').textContent = 'Reading… ' + Math.round((m.progress || 0) * 100) + '%'; } });
+  return exWorker;
+}
+async function exImageFrom(path) {
+  const { data: s, error } = await db.storage.from('staff-docs').createSignedUrl(path, 60);
+  if (error || !s || !s.signedUrl) throw new Error('sign');
+  const blob = await (await fetch(s.signedUrl)).blob();
+  if (/\.pdf$/i.test(path) || blob.type === 'application/pdf') {
+    const pdfjs = await import('/vendor/pdf/pdf.min.mjs'); pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdf/pdf.worker.min.mjs';
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise; const page = await doc.getPage(1);
+    const vp = page.getViewport({ scale: 2 }); const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; return c;
+  }
+  return blob;
+}
+async function exOpen(p, item, path) {
+  exJob = { p, item, path };
+  $('ex-sub').textContent = p.name.split(' ')[0] + ', ' + ({ ic: 'IC', bank: 'Bank proof', epf: 'EPF', socso: 'SOCSO', tin: 'TIN' }[item] || item);
+  $('ex-fields').replaceChildren(); $('ex-save').hidden = true; $('ex-raw-box').hidden = true; $('ex-state').textContent = 'Getting ready…'; $('ex-sheet').hidden = false;
+  if (/\.(heic|heif)$/i.test(path)) { $('ex-state').textContent = 'This photo type can’t be read in the browser. View it and type the fields, or ask for a JPG.'; exFill({}); return; }
+  try {
+    const img = await exImageFrom(path); const w = await exGetWorker();
+    const { data } = await w.recognize(img);
+    if (!exJob || exJob.path !== path) return;
+    const text = (data && data.text) || '';
+    $('ex-raw').textContent = text; $('ex-raw-box').hidden = !text.trim();
+    $('ex-state').textContent = text.trim() ? 'Check each field, then Save.' : 'No text found. Type the fields from the photo.';
+    exFill(exParse(item, text));
+  } catch (e) { $('ex-state').textContent = 'Couldn’t read it. Type the fields from the photo.'; exFill({}); }
+}
+function exFill(vals) {
+  const fs = EX_FIELDS[exJob.item] || [];
+  $('ex-fields').innerHTML = fs.map(([k, l]) => '<label for="ex-' + k + '">' + l + '</label>' + (k === 'ic_address' ? '<textarea id="ex-' + k + '" maxlength="300" rows="3"></textarea>' : '<input id="ex-' + k + '" maxlength="300">')).join('');
+  for (const [k] of fs) $('ex-' + k).value = vals[k] || '';
+  $('ex-save').hidden = !fs.length;
+}
+$('ex-x').onclick = () => { $('ex-sheet').hidden = true; exJob = null; };
+$('ex-save').onclick = async () => {
+  if (!exJob) return; const fields = {};
+  for (const [k] of EX_FIELDS[exJob.item] || []) fields[k] = $('ex-' + k).value.trim();
+  const { data, error } = await db.rpc('staff_payroll_save', { p_staff: exJob.p.id, p_fields: fields });
+  if (error || !data || !data.ok) { $('ex-state').textContent = 'Didn’t save. Try again.'; return; }
+  const p = exJob.p; $('ex-sheet').hidden = true; exJob = null; tpDetailsDraw(p);
 };
 /* ── W-423 staff availability (claude/design/staff-availability-1412/staff-availability-v3.png, Brian 17:11) ──
    One Team hours for everyone at the office (app_config team_hours, Brian sets it on Shifts). Each workday: Working / Not
@@ -15780,6 +15998,7 @@ function smRenderMe() {
   $('sm-me-name').textContent = tmMe.name;
   if (!smRenderMe.av) { smRenderMe.av = true; avRender(); avLoad().then(avRender).catch(() => {}); }
   if (!smRenderMe.docs) { smRenderMe.docs = true; sdRender(); sdLoad().then(sdRender).catch(() => {}); }
+  if (!smRenderMe.md) { smRenderMe.md = true; mdRender(); mdLoad().then(mdRender).catch(() => {}); }   // W-425
   smRenderMyLink(); if (!smRenderMe.guided) { smRenderMe.guided = true; smRenderGuide(); }
   const box = $('sm-me-hours'); box.replaceChildren();
   const rows = tmHoursRows(smShifts, smEvents);

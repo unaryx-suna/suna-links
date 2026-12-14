@@ -81,6 +81,7 @@
   // W-416: ?areas=on turns all four areas on (staff-areas.png frame 1); the default keeps the old switches (only Finish on).
   var AREAS_ON = /[?&]areas=on/.test(Q);
   T.app_config = [{ key: 'team_hours', value: { days: [1, 2, 3, 4, 5], start: '10:00', end: '18:00' } }];   // W-423
+  T.staff_details = AS_STAFF ? [{ staff_id: AINA, full_name: 'AINA BINTI RAHMAN', phone: '012-345 6789', personal_email: null, addr_line1: null, addr_line2: null, postcode: null, city: null, state: null, race: null, race_other: null, ec_name: null, ec_relationship: null, ec_phone: null }] : [];   // W-425
   T.staff_docs = [{ staff_id: AINA, item: 'ic', choice: 'citizen', files: [{ path: AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg', name: 'ic-front.jpg', side: 'front', at: iso(NOW - H) }], sent_at: iso(NOW - H), checked_at: null }];   // W-424
   T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: AREAS_ON, claims: AREAS_ON, orders: AREAS_ON }];
   T.shifts = [];
@@ -166,6 +167,8 @@
     team_propose_office: { ok: true, id: id(1803) }, team_propose_event: { ok: true, id: id(1804) }, team_agree: { ok: true }, team_proposal_decide: { ok: true },
     staff_teammates: [{ id: AINA, name: 'Aina' }, { id: MEI, name: 'Mei' }], staff_task_create: { ok: true, id: id(1990) }, staff_task_update: { ok: true }, staff_task_delete: { ok: true },   // W-422
     is_docs_viewer: !AS_STAFF, staff_doc_save: { ok: true }, staff_doc_check: { ok: true },   // W-424
+    staff_payroll_save: { ok: true },   // W-425
+    staff_details_card: { staff: { name: 'Aina Rahman', email: 'aina@example.com', start: iso(NOW - 3 * D) }, details: { full_name: 'AINA BINTI RAHMAN', phone: '012-345 6789', personal_email: 'aina.r@example.com', addr_line1: '12 Jalan Contoh 3', addr_line2: null, postcode: '59100', city: 'Kuala Lumpur', state: 'Kuala Lumpur', race: 'malay', race_other: null, ec_name: 'Rahman Ali', ec_relationship: 'Father', ec_phone: '013-222 3333' }, payroll: { ic_number: '990101-14-5678', bank_name: 'Maybank', bank_holder: 'AINA BINTI RAHMAN', bank_account: '512345678901' }, choices: { ic: 'citizen' } },
     staff_doc_old: AS_STAFF ? [] : [{ name: AINA + '/ic/old-1.jpg', item: 'ic', size: 200000, created_at: iso(NOW - 3 * D) }, { name: AINA + '/bank/old-2.jpg', item: 'bank', size: 120000, created_at: iso(NOW - 2 * D) }],   // Dex 20:4x
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
     staff_office: AS_STAFF ? { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150 }

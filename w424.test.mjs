@@ -23,13 +23,13 @@ await t('logic: status words, allowed types only, IC keeps a front and a back', 
   assert.deepEqual(L.sdFilesAfter('agreement', [{ side: 'agreement', path: 'a' }], { side: 'licence', path: 'l' }).map((x) => x.path), ['a', 'l'], 'agreement and licence sit side by side');
   assert.equal(L.sdFileLine([{ side: 'front', name: 'ic-front.jpg', at: '2026-12-14T05:00:00Z' }], 'front').line, 'ic-front.jpg, sent 14 Dec');
 });
-await t('Getting started is GUIDE.md v2 word for word; no fields for typed personal details; only file and choice controls', () => {
+await t('Getting started is GUIDE.md (v3) word for word; no fields for typed personal details; only file and choice controls', () => {
   const g = readFileSync('/Users/brianwong/Developer/TravelMug/claude/design/staff-onboarding-1412/GUIDE.md', 'utf8');
   const box = cut('<div class="card sm-guide" id="sm-guide">', '<p class="sa-h" id="sa-work-h"');
   const text = box.replace(/<[^>]+>/g, '\n').replace(/&amp;/g, '&').replace(/\n+/g, '\n');
   for (const line of g.split('\n').filter((l) => l.trim() && !l.startsWith('# '))) assert.ok(text.includes(line.replace(/^## |^- /, '').trim()), 'missing: ' + line.slice(0, 60));
   assert.doesNotMatch(box, /<input|<textarea|<select/);
-  const code = cut('/* ── W-424', 'function smRenderMe() {');
+  const code = cut('/* ── W-424', '/** Opens one file in staff-docs');
   assert.doesNotMatch(code, /type="(text|number|tel|email)"|<textarea/, 'no typed fields');
   assert.doesNotMatch(code, /posthog|capture\(|console\.|admin_inbox|functions\.invoke|getPublicUrl/i, 'nothing to analytics, logs, AI or a public URL');
   assert.match(cut('async function tpDocsDraw', "$('tp-close').onclick"), /createSignedUrl\(v\.dataset\.tpView, 60\)/, 'View is a 60 s link');
@@ -57,7 +57,7 @@ else {
     assert.match(list, /IC, front[\s\S]*ic-front\.jpg, sent \d{1,2} \w{3}[\s\S]*Replace[\s\S]*IC, back[\s\S]*Upload[\s\S]*Citizen or PR[\s\S]*Bank proof[\s\S]*EPF number[\s\S]*SOCSO number[\s\S]*Tax number \(TIN\)[\s\S]*LINDUNG 24 Jam[\s\S]*Opt out[\s\S]*Stay in/);
     assert.equal(await p.locator('#sd-list [data-sd-choice="ic"][data-v="citizen"]').getAttribute('aria-pressed'), 'true');
     assert.doesNotMatch(list, /Signed agreement|Licence/, 'only for staff with the agreement');
-    assert.equal(await p.locator('#sm-me .sd-only').textContent(), 'Only Brian can open your uploads.');
+    assert.equal(await p.locator('#sm-me .sd-only').first().textContent(), 'Only you and Brian can open your uploads.');   // W-425: she can View her own
     assert.equal(await p.locator('#sm-me a[href*="staff-docs"], #sm-me img[src*="staff-docs"]').count(), 0, 'staff never get a link to a file');
     if (SHOTS) { await p.locator('#sd-list').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/me-docs-${scheme}-390.png` }); }
     // Bank proof > Upload opens the sheet: Take a photo, Choose a file (no 'I don't have one yet' for the bank)
