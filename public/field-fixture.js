@@ -80,6 +80,7 @@
     { id: MEI, name: 'Mei', email: 'mei@example.test', active: true, link_ct: 'staff-mei', created_at: iso(NOW - 2 * D), seen_notice_at: iso(NOW - D) }];
   // W-416: ?areas=on turns all four areas on (staff-areas.png frame 1); the default keeps the old switches (only Finish on).
   var AREAS_ON = /[?&]areas=on/.test(Q);
+  T.staff_docs = [{ staff_id: AINA, item: 'ic', choice: 'citizen', files: [{ path: AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg', name: 'ic-front.jpg', side: 'front', at: iso(NOW - H) }], sent_at: iso(NOW - H), checked_at: null }];   // W-424
   T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: AREAS_ON, claims: AREAS_ON, orders: AREAS_ON }];
   T.shifts = [];
   for (var i = -7; i < 14; i++) {
@@ -152,6 +153,7 @@
     panel_hidden_places: [T.landmarks[3]],
     staff_hours: AS_STAFF ? [{ staff_id: AINA, worked_min: 372, extra_min: 0 }] : [{ staff_id: AINA, worked_min: 1040, extra_min: 0 }, { staff_id: MEI, worked_min: 860, extra_min: 0 }],
     staff_clock_admin: { ok: true, kind: 'in' },   // W-420
+    is_docs_viewer: !AS_STAFF, staff_doc_save: { ok: true }, staff_doc_check: { ok: true },   // W-424
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
     staff_office: AS_STAFF ? { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150 }
       : { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150, lat: 3.1277608, lng: 101.6784637 },
