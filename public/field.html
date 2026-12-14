@@ -613,6 +613,7 @@
   .wt-price { display: flex; gap: 8px; } .wt-price select { flex: 0 0 110px; }
   .wt-dup { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(255,122,107,.12); color: #fff; font-size: 14.5px; } .wt-dup a { color: #B3A6FF; margin-left: 8px; display: inline-flex; min-height: 44px; align-items: center; }
   .wt-tx small.grey { color: var(--muted); }   /* OD-web-W417-2: Place check / Reported … labels in grey */
+  .reconnect { margin: 30vh auto 0; max-width: 300px; padding: 0 16px; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.5; }   /* W-419 */
   .wt-saved { margin: 0; min-height: 18px; color: var(--muted); font-size: 13px; }
   /* OD-web-W417-1: 'Enter coordinates' is a field like Name and Address; every field's focus is the lilac ring, never the blue system one; 'Saved' sits briefly beside the field */
   .wt-xy > summary { padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: var(--muted); }
@@ -1005,6 +1006,12 @@
   .sm-link { display: grid; grid-template-columns: 112px 1fr; gap: 14px; padding: 14px; align-items: center; }
   .sm-link img { width: 112px; height: 112px; border-radius: 10px; background: #fff; display: block; }
   .sm-link b { display: block; font-size: 16px; font-weight: 800; } .sm-link small { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; margin-top: 2px; }
+  /* W-419 Getting started: the guide word for word, one section per row; open on the first read, folded after */
+  .sm-guide { padding: 4px 16px 6px; } .sm-guide .sg-intro p { margin: 12px 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .sm-guide details { border-top: 1px solid var(--line); } .sm-guide summary { color: var(--text, #fff); min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 800; font-size: 15px; list-style: none; }
+  .sm-guide summary::-webkit-details-marker { display: none; } .sm-guide summary::after { content: '+'; margin-left: auto; color: var(--muted); font-weight: 700; } .sm-guide details[open] summary::after { content: '–'; }
+  .sm-guide ul { margin: 0 0 12px; padding-left: 18px; } .sm-guide li, .sm-guide details p { font-size: 14px; line-height: 1.5; margin: 0 0 6px; }
+  .sm-mylink { margin-top: 12px; }
   .sm-link .r2 { display: flex; gap: 8px; margin-top: 10px; } .sm-link .r2 button { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; width: auto; }
   #sm-link-nums { margin: 10px 0 4px; } #sm-link-nums .lk-nums { justify-content: space-between; } #sm-link-nums .lk-nums span { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
 
@@ -1123,6 +1130,7 @@
 <body>
 
 <!-- ─────────────────────────── sign in ─────────────────────────── -->
+<p id="reconnect" class="reconnect" role="status" hidden>No connection. You’re still signed in; this opens as soon as it’s back.</p>
 <div id="login" class="wrap">
   <h1>Suna Panel</h1>
   <p class="sub">Sign in with your work email.</p>
@@ -2222,6 +2230,10 @@
   <section id="sm-me" hidden>
     <div class="sm-top"><h1>Me</h1></div>
     <div class="card sa-who"><span class="sa-av" id="sa-av"></span><span><b id="sm-me-name"></b><small>Host</small></span></div>
+    <!-- W-419 (Brian 14 Dec): your own link and its QR at the top of Me, then the onboarding guide (read-only, no personal details asked) -->
+    <div class="card sm-link sm-mylink" id="sm-mylink" hidden><img id="sm-myqr" alt="Your link’s QR code" width="112" height="112"><div><b>Your link</b><small id="sm-mylink-url"></small><div class="r2"><button class="ghost" type="button" id="sm-mycopy">Copy link</button><button class="ghost" type="button" id="sm-mysave">Save QR</button></div></div></div>
+    <p class="sa-h">Getting started</p>
+    <div class="card sm-guide" id="sm-guide"><div class="sg-intro"><p>For Kevena, Liyana and Frankie, starting Monday 14 December 2026. Please don't type any of your details into this document. It only tells you what Brian needs from you and where each item goes. Only Brian can see your details.</p></div><details class="sg-sec"><summary>Keep your details out of chats</summary><ul><li>Please don't send your IC, bank details, or EPF, SOCSO or tax numbers on WhatsApp, by email or in any group chat.</li><li>Give them only in the ways described below.</li></ul></details><details class="sg-sec"><summary>1. Your IC</summary><ul><li>Bring your IC on Day 1.</li><li>Brian takes a copy himself and saves it in a private folder that only he can open.</li><li>Check your IC and tell Brian whether you are a Malaysian citizen or a permanent resident. He records your answer in the private info sheet.</li></ul></details><details class="sg-sec"><summary>2. Your details for the private info sheet</summary><p>Brian keeps one private info sheet that only he can open. These details go there and nowhere else:</p><ul><li>Full name, as on your IC</li><li>Phone number and personal email</li><li>Home address</li><li>Emergency contact: name, relationship to you and phone number</li><li>Bank: bank name, account holder name and account number</li><li>EPF number, if you have one</li><li>SOCSO (PERKESO) number, if you have one</li><li>Income tax number (TIN), if you have one</li><li>Confirmation of your start date and your usual hours</li></ul><p>Brian will show you how to add these on Day 1. If you don't have an EPF, SOCSO or tax number yet, just tell him.</p></details><details class="sg-sec"><summary>3. SOCSO LINDUNG 24 Jam: do you want to opt out?</summary><p>Brian will ask you this question and record your answer in the private info sheet.</p><ul><li>What it is: a SOCSO (PERKESO) scheme that covers you for accidents that happen outside work.</li><li>What it costs: 0.75% of your monthly pay, on pay up to RM6,000 a month. It is taken from your pay, and you pay all of it. PERKESO's published rate rises to 1.00% from 1 June 2028 and to 1.25% from 1 June 2031.</li><li>Your choice: for Malaysian citizens and permanent residents it is voluntary. If you don't opt out, you are enrolled and the deduction is made.</li><li>Changing your mind: PERKESO says that if you opt out, you can join later.</li><li>If you have another job: PERKESO says you choose one employer to contribute through.</li><li>When to decide: please tell Brian before your first pay is worked out, so the right deduction is made from the start.</li></ul><p>Source: PERKESO's LINDUNG 24 Jam pages and FAQ on perkeso.gov.my.</p></details><details class="sg-sec"><summary>4. Day 1</summary><ul><li>Monday 14 December 2026, WORQ Bangsar, from 1pm.</li><li>Bring your IC, phone and laptop.</li><li>Frankie, you will also sign your employment agreement and licence, as set out in the Day 1 programme.</li></ul></details><details class="sg-sec"><summary>Your privacy</summary><p>Only Brian can see your IC copy and your details. They are used for payroll, EPF, SOCSO and tax, and to reach your emergency contact if needed. Questions about how your details are kept can go to dpo@unaryx.com.</p></details></div>
     <p class="sa-h" id="sa-work-h" hidden>Your work</p>
     <div class="card sa-list" id="sa-work" hidden></div>
     <p class="sa-h">More</p>
@@ -2352,7 +2364,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v116';
+const BUILD = 'field-v117';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -2374,6 +2386,17 @@ function newerStoredSession(raw, usedToken) {
   let s; try { s = JSON.parse(raw || 'null'); } catch { return null; }
   if (s && s.currentSession) s = s.currentSession;
   return s && s.access_token && s.refresh_token && s.refresh_token !== usedToken ? s : null;
+}
+/* W-419: staying signed in (Brian 14 Dec: 'they shouldn't need to keep logging in'). A session lasts until the person signs out
+   or an admin removes access: a dropped connection never signs anyone out, only the server refusing the refresh token does. */
+/** The refresh token kept on this phone, or null. Pure. */
+function storedRefresh(raw) { let s; try { s = JSON.parse(raw || 'null'); } catch { return null; } if (s && s.currentSession) s = s.currentSession; return s && s.refresh_token ? s.refresh_token : null; }
+/** True only when the server says the session is really gone; a dropped connection or a server hiccup is not. Pure. */
+function refreshIsFinal(err) {
+  if (!err) return false;
+  const st = Number(err.status || 0), m = String(err.message || '') + ' ' + String(err.code || '');
+  if (err.name === 'AuthRetryableFetchError' || err.name === 'TypeError' || !st || st >= 500 || st === 429) return false;
+  return st === 400 || st === 401 || st === 403 || /refresh_token_not_found|invalid refresh token|session_not_found|user_not_found/i.test(m);
 }
 // W-371 logic end
 let refreshUsedToken = null;      // the refresh token the server called already used
@@ -2404,7 +2427,8 @@ const authStorage = {
   },
 };
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY,
-  { auth: { storage: authStorage, storageKey: AUTH_KEY }, global: { fetch: authFetch } });
+  // W-419: stated, not left to defaults: the session is kept on the phone (localStorage) and refreshed in the background.
+  { auth: { storage: authStorage, storageKey: AUTH_KEY, persistSession: true, autoRefreshToken: true }, global: { fetch: authFetch } });
 /** W-371: once, after an 'Already Used' refusal: the newer stored session, else signed out with the reason. */
 async function recoverNewerSession() {
   const used = refreshUsedToken;
@@ -6060,10 +6084,12 @@ window.addEventListener('pageshow', (e) => { if (e.persisted) resumeSession(); }
 /** Ask for a new token, and say whether there is one afterwards. */
 async function ensureSession() {
   if (await sessionIsLive()) return true;
+  lastRefreshFinal = false;
   try {
-    const { data } = await db.auth.refreshSession();
+    const { data, error } = await db.auth.refreshSession();
     if (data && data.session) { session = data.session; return true; }
-  } catch { /* fall through — it is genuinely gone */ }
+    lastRefreshFinal = refreshIsFinal(error);   // W-419: offline is not gone
+  } catch (e) { lastRefreshFinal = refreshIsFinal(e); }
   // W-371: refused as already used: the newer stored session, once.
   if (refreshUsedToken && await recoverNewerSession()) return true;
   return false;
@@ -6135,8 +6161,11 @@ $('signedout-bar') && ($('signedout-bar').onclick = async () => {
     showSignedOut(false);
     await clearSignedOutMarks();
     drainQueue();
+  } else if (!navigator.onLine || !lastRefreshFinal) {
+    // W-419: no connection (or a server hiccup) is not a sign-out: keep the session and try again when it's back.
+    $('signedout-bar').textContent = 'No connection. Trying again when it’s back.';
   } else {
-    // The refresh token is gone too. Back to the front door.
+    // The server refused the refresh token: it is gone. Back to the front door.
     await db.auth.signOut().catch(() => {});
     location.reload();
   }
@@ -11537,11 +11566,40 @@ function showLoginReason() {
   try { sessionStorage.removeItem('panel-signed-out-elsewhere'); } catch { /* private mode */ }
 }
 
+/** W-419: no live session at launch but a refresh token on this phone (weak signal, or the token went stale while the app
+ *  was closed): keep trying, on reconnect and when the app comes back to the front, instead of showing the sign-in screen.
+ *  Only a refusal from the server ends it. */
+let lastRefreshFinal = false;
+async function reviveSession() {
+  for (let i = 0; ; i++) {
+    const rt = storedRefresh(authStorage.getItem(AUTH_KEY)); if (!rt) return null;
+    try {
+      const { data, error } = await db.auth.refreshSession({ refresh_token: rt });
+      if (data && data.session) { $('reconnect').hidden = true; return data.session; }
+      if (refreshIsFinal(error)) { lastRefreshFinal = true; $('reconnect').hidden = true; return null; }
+    } catch (e) { if (refreshIsFinal(e)) { lastRefreshFinal = true; $('reconnect').hidden = true; return null; } }
+    $('login').hidden = true; $('reconnect').hidden = false;
+    await new Promise((ok) => {
+      const done = () => { window.removeEventListener('online', done); document.removeEventListener('visibilitychange', vis); clearTimeout(t); ok(); };
+      const vis = () => { if (document.visibilityState === 'visible') done(); };
+      const t = setTimeout(done, Math.min(30000, 1000 * 2 ** Math.min(i, 5)));
+      window.addEventListener('online', done); document.addEventListener('visibilitychange', vis);
+    });
+  }
+}
+
 async function boot() {
   idb = await openIDB();
 
-  const { data: { session: s } } = await db.auth.getSession();
-  if (s) await showApp(s);
+  // W-419: a session saved on this phone means never flashing the sign-in screen while it's being refreshed (supabase-js retries
+  // a dropped connection for a while before answering); after a moment, say there's no connection instead.
+  const saved = !!storedRefresh(authStorage.getItem(AUTH_KEY)), slow = saved ? setTimeout(() => { $('reconnect').hidden = false; }, 1500) : null;
+  if (saved) $('login').hidden = true;
+  let { data: { session: s } } = await db.auth.getSession().catch(() => ({ data: { session: null } }));
+  clearTimeout(slow);
+  if (!s && storedRefresh(authStorage.getItem(AUTH_KEY))) s = await reviveSession();   // W-419
+  $('reconnect').hidden = true;
+  if (s) await showApp(s); else $('login').hidden = false;
   db.auth.onAuthStateChange(async (_ev, next) => {
     if (next && !session) await showApp(next);
     // W-371: signed out by an 'Already Used' refresh: try the newer stored session once (outside this callback, which
@@ -11634,7 +11692,16 @@ async function boot() {
 async function showApp(s) {
   session = s;
   // W-402: a staff member (not an admin) gets only the staff app: nothing of the Panel loads, GPS isn't watched.
-  const { data: me } = await db.from('staff').select('id,name,active,seen_notice_at,link_ct').eq('id', s.user.id).maybeSingle().then((r) => r, () => ({ data: null }));
+  // W-419: a read that failed for want of a connection is retried, never taken as 'not staff' (that opened the admin Panel).
+  let me = null;
+  for (let i = 0; ; i++) {
+    const r = await db.from('staff').select('id,name,active,seen_notice_at,link_ct').eq('id', s.user.id).maybeSingle().then((x) => x, (e) => ({ data: null, error: e || { message: 'network' } }));
+    if (!r.error || r.data) { me = r.data; break; }
+    if (i >= 2 && navigator.onLine) break;
+    $('login').hidden = true; $('reconnect').hidden = false;
+    await new Promise((ok) => setTimeout(ok, Math.min(15000, 1500 * 2 ** i)));
+  }
+  $('reconnect').hidden = true;
   if (me && me.active) {
     const { data: pr } = await db.from('profiles').select('is_admin').eq('id', s.user.id).maybeSingle().then((r) => r, () => ({ data: null }));
     if (!(pr && pr.is_admin)) { await showStaffApp(me); return; }
@@ -15125,8 +15192,36 @@ $('sa-form').onsubmit = async (e) => {
   $('sa-note').hidden = true; $('sa-why').value = '';
   await smLoad().catch(() => {}); smTab = 'today'; smRender();
 };
+/** W-419: your link and QR at the top of Me; the guide open on the first read, folded after (per phone). */
+function smRenderMyLink() {
+  const ct = tmMe && tmMe.link_ct; $('sm-mylink').hidden = !ct; if (!ct) return;
+  $('sm-myqr').src = 'https://unaryx.com/api/qr?get=' + encodeURIComponent(ct);
+  $('sm-mylink-url').textContent = tmLinkUrl(ct);
+}
+function smRenderGuide() {
+  let read = false; try { read = localStorage.getItem('staff-guide-read') === '1'; } catch (e) { /* private mode */ }
+  for (const d of document.querySelectorAll('#sm-guide details')) d.open = !read;
+  try { localStorage.setItem('staff-guide-read', '1'); } catch (e) { /* private mode */ }
+}
+$('sm-mycopy').onclick = async () => { try { await navigator.clipboard.writeText('https://' + tmLinkUrl(tmMe.link_ct)); $('sm-mycopy').textContent = 'Copied'; setTimeout(() => { $('sm-mycopy').textContent = 'Copy link'; }, 1500); } catch (e) { /* no clipboard */ } };
+/** Save QR: the code as a PNG, shared to Photos on a phone (or downloaded on a computer). */
+$('sm-mysave').onclick = async () => {
+  const ct = tmMe && tmMe.link_ct; if (!ct) return;
+  const btn = $('sm-mysave'); btn.disabled = true;
+  try {
+    const svg = await (await fetch('https://unaryx.com/api/qr?get=' + encodeURIComponent(ct))).text();
+    const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 1024; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 1024, 1024); x.drawImage(img, 64, 64, 896, 896);
+    const blob = await new Promise((ok) => c.toBlob(ok, 'image/png')); const name = 'suna-' + ct + '.png';
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] }).catch(() => {});
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    btn.textContent = 'Saved'; setTimeout(() => { btn.textContent = 'Save QR'; }, 1500);
+  } catch (e) { btn.textContent = 'Try again'; } finally { btn.disabled = false; }
+};
 function smRenderMe() {
   $('sm-me-name').textContent = tmMe.name;
+  smRenderMyLink(); if (!smRenderMe.guided) { smRenderMe.guided = true; smRenderGuide(); }
   const box = $('sm-me-hours'); box.replaceChildren();
   const rows = tmHoursRows(smShifts, smEvents);
   if (!rows.length) { box.innerHTML = '<p class="sub">Your hours show here after your first shift.</p>'; return; }

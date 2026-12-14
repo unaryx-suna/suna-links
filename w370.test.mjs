@@ -293,7 +293,7 @@ await t("W-371 an 'Already Used' refresh is recognised (message or code), and no
   assert.equal(ctx.isAlreadyUsed(400, { error_description: 'Invalid Refresh Token: Already Used' }), true);
   assert.equal(ctx.isAlreadyUsed(400, { msg: 'Invalid Refresh Token: Refresh Token Not Found' }), false);
   assert.equal(ctx.isAlreadyUsed(500, { msg: 'Already Used' }), false);
-  assert.match(H, /createClient\(SUPABASE_URL, SUPABASE_ANON_KEY,\s*\{ auth: \{ storage: authStorage, storageKey: AUTH_KEY \}, global: \{ fetch: authFetch \} \}\)/);
+  assert.match(H, /createClient\(SUPABASE_URL, SUPABASE_ANON_KEY,[\s\S]{0,200}?\{ auth: \{ storage: authStorage, storageKey: AUTH_KEY(, persistSession: true, autoRefreshToken: true)? \}, global: \{ fetch: authFetch \} \}\)/);
 });
 await t('W-371 before signing out it reads the newer session from storage once, and uses it', async () => {
   const ctx = w371();
@@ -323,9 +323,9 @@ await t("W-371 no newer session: signed out with 'You were signed out because th
   assert.match(H, /bar\.textContent = signedOutElsewhere \? SIGNED_OUT_ELSEWHERE : SIGNED_OUT_MESSAGE;/);
   assert.match(H, /if \(refreshUsedToken && await recoverNewerSession\(\)\) return true;/);
 });
-await t('field-v116 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
-  assert.match(H, /const BUILD = 'field-v116';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v116'/);
+await t('field-v117 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
+  assert.match(H, /const BUILD = 'field-v117';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v117'/);
 });
 
 if (bad) { console.log(`\n${bad} failed`); process.exit(1); }

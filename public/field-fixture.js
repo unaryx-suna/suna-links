@@ -19,7 +19,12 @@
   var b64 = function (o) { return btoa(JSON.stringify(o)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_'); };
   var TOKEN = b64({ alg: 'none', typ: 'JWT' }) + '.' + b64({ sub: ADMIN.id, role: 'authenticated', exp: Math.floor(NOW / 1000) + 30 * 86400, email: ADMIN.email }) + '.fixture';
   var SESSION = { access_token: TOKEN, refresh_token: 'fixture-refresh', token_type: 'bearer', expires_in: 30 * 86400, expires_at: Math.floor(NOW / 1000) + 30 * 86400, user: ADMIN };
-  try { localStorage.setItem('sb-voogrbonwmvfwtgzzrxc-auth-token', JSON.stringify(SESSION)); } catch (e) { /* private mode */ }
+  // W-419: ?stale=1 opens with a session idle for 8 days (its access token long expired, the refresh token still good);
+  // ?authfail=N makes the first N refreshes fail as a dropped connection; ?authgone=1 makes the server refuse the refresh token.
+  var AQ = location.search, AFAIL = Number((/[?&]authfail=(\d+)/.exec(AQ) || [])[1] || 0), AGONE = /[?&]authgone=1/.test(AQ);
+  var STORED = /[?&]stale=1/.test(AQ) ? Object.assign({}, SESSION, { access_token: b64({ alg: 'none', typ: 'JWT' }) + '.' + b64({ sub: ADMIN.id, role: 'authenticated', exp: Math.floor(NOW / 1000) - 8 * 86400, email: ADMIN.email }) + '.fixture', expires_at: Math.floor(NOW / 1000) - 8 * 86400 }) : SESSION;
+  window.__authTries = 0;
+  try { localStorage.setItem('sb-voogrbonwmvfwtgzzrxc-auth-token', JSON.stringify(STORED)); } catch (e) { /* private mode */ }
 
   // A small grey picture, so covers draw without a request.
   // A small stand-in photo (sky, hill, a building) so covers draw without a request; light, so it never reads as a missing photo.
@@ -285,7 +290,12 @@
       log(raw, 'FN'); return json({ ok: true, items: [], rows: [], orders: [] });
     }
     if (/^\/auth\/v1\/user/.test(p)) return json(ADMIN);
-    if (/^\/auth\/v1\/token/.test(p)) return json(SESSION);
+    if (/^\/auth\/v1\/token/.test(p)) {
+      window.__authTries++;
+      if (window.__authTries <= AFAIL) return Promise.reject(new TypeError('Load failed'));
+      if (AGONE) return new Response(JSON.stringify({ code: 'refresh_token_not_found', error_code: 'refresh_token_not_found', msg: 'Invalid Refresh Token: Refresh Token Not Found' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
+      return json(SESSION);
+    }
     if (/^\/auth\/v1\/logout/.test(p)) return new Response(null, { status: 204 });
     if (p === '/storage/v1/object/sign/explore-entries') { var xb = null; try { xb = JSON.parse(init && init.body); } catch (e) { xb = {}; } return json(((xb && xb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/explore-entries/' + x + '?token=fixture', error: null }; })); }
     if (p === '/storage/v1/object/sign/staff-uploads') { var sb = null; try { sb = JSON.parse(init && init.body); } catch (e) { sb = {}; } return json(((sb && sb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/staff-uploads/' + x + '?token=fixture', error: null }; })); }   // W-402
