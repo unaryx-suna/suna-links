@@ -81,8 +81,6 @@
   // W-416: ?areas=on turns all four areas on (staff-areas.png frame 1); the default keeps the old switches (only Finish on).
   var AREAS_ON = /[?&]areas=on/.test(Q);
   T.app_config = [{ key: 'team_hours', value: { days: [1, 2, 3, 4, 5], start: '10:00', end: '18:00' } }];   // W-423
-  T.staff_availability = [{ staff_id: AINA, weekday: 4, available: false, updated_at: iso(NOW - H) }];
-  T.staff_availability_note = [{ staff_id: AINA, note: 'Exam on Thursday' }];
   T.staff_docs = [{ staff_id: AINA, item: 'ic', choice: 'citizen', files: [{ path: AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg', name: 'ic-front.jpg', side: 'front', at: iso(NOW - H) }], sent_at: iso(NOW - H), checked_at: null }];   // W-424
   T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: AREAS_ON, claims: AREAS_ON, orders: AREAS_ON }];
   T.shifts = [];
@@ -114,7 +112,7 @@
   T.staff_tasks.push({ id: id(1906), title: 'Send Mei the venue photos', assignee: AINA, created_by: MEI, status: 'todo', due_on: addDay(TODAY, 2), note: null, event_id: null, created_at: iso(NOW - H) },
     { id: id(1907), title: 'Book the WORQ meeting room', assignee: MEI, created_by: AINA, status: 'todo', due_on: addDay(TODAY, 1), note: 'Thursday 3 PM', event_id: null, created_at: iso(NOW - 2 * H) });   // W-422
   if (AS_STAFF) T.staff_tasks = T.staff_tasks.filter(function (x) { return x.assignee === AINA || x.created_by === AINA; });
-  T.staff_event_joins = [{ event_id: id(1702), staff_id: AINA, starts_at: at(addDay(TODAY, 2), '10:00') }, { event_id: id(1702), staff_id: MEI, starts_at: at(addDay(TODAY, 2), '11:00') }, { event_id: EV1.id, staff_id: MEI, starts_at: EV1.start_time }];
+  T.staff_event_joins = [{ event_id: id(1702), staff_id: AINA }, { event_id: id(1702), staff_id: MEI }, { event_id: EV1.id, staff_id: MEI }];
   // W-409: Aina has said 'I'm here' at the Pavilion task (&here=0: not yet).
   T.staff_checkins = /[?&]here=(0|far)/.test(Q) ? [] : [{ task_id: id(1901), near: true }];
   T.staff_task_files = [];
@@ -161,7 +159,11 @@
     staff_clock_admin: { ok: true, kind: 'in' },   // W-420
     staff_team_events: [{ id: EV1.id, name: EV1.name, venue: EV1.venue, start_time: EV1.start_time, end_time: EV1.end_time, going: 1, my_start: null },
       { id: id(1702), name: 'Zero waste market', venue: 'APW Bangsar', start_time: at(addDay(TODAY, 2), '09:00'), end_time: at(addDay(TODAY, 2), '13:00'), going: 2, my_start: AS_STAFF ? at(addDay(TODAY, 2), '10:00') : null }],
-    staff_set_day: { ok: true }, staff_set_note: { ok: true }, staff_event_join: { ok: true }, staff_event_leave: { ok: true }, set_team_hours: { ok: true },   // W-423
+    staff_event_join: { ok: true }, staff_event_leave: { ok: true },   // W-423
+    team_proposals_view: [   // W-423 rules: Mei proposed Mon, Wed, Fri; Aina hasn't agreed (staff) / all agreed, waiting (admin); Aina + Mei agreed the market time
+      { id: id(1801), kind: 'office', event_id: null, event_name: null, days: [1, 3, 5], start_time: '10:00:00', end_time: '18:00:00', starts_at: null, ends_at: null, status: AS_STAFF ? 'agreeing' : 'waiting', proposed_by_name: 'Mei', agreed: AS_STAFF ? ['Mei'] : ['Mei', 'Aina'], people: 2, i_agreed: !AS_STAFF, i_in: AS_STAFF, created_at: iso(NOW - 2 * H), decided_at: null },
+      { id: id(1802), kind: 'event', event_id: id(1702), event_name: 'Zero waste market', days: null, start_time: null, end_time: null, starts_at: at(addDay(TODAY, 2), '10:00'), ends_at: at(addDay(TODAY, 2), '13:00'), status: 'waiting', proposed_by_name: 'Aina', agreed: ['Aina', 'Mei'], people: 2, i_agreed: true, i_in: AS_STAFF, created_at: iso(NOW - H), decided_at: null }],
+    team_propose_office: { ok: true, id: id(1803) }, team_propose_event: { ok: true, id: id(1804) }, team_agree: { ok: true }, team_proposal_decide: { ok: true },
     staff_teammates: [{ id: AINA, name: 'Aina' }, { id: MEI, name: 'Mei' }], staff_task_create: { ok: true, id: id(1990) }, staff_task_update: { ok: true }, staff_task_delete: { ok: true },   // W-422
     is_docs_viewer: !AS_STAFF, staff_doc_save: { ok: true }, staff_doc_check: { ok: true },   // W-424
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
