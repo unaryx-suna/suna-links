@@ -614,6 +614,11 @@
   .wt-dup { margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; background: rgba(255,122,107,.12); color: #fff; font-size: 14.5px; } .wt-dup a { color: #B3A6FF; margin-left: 8px; display: inline-flex; min-height: 44px; align-items: center; }
   .wt-tx small.grey { color: var(--muted); }   /* OD-web-W417-2: Place check / Reported … labels in grey */
   .reconnect { margin: 30vh auto 0; max-width: 300px; padding: 0 16px; text-align: center; color: var(--muted); font-size: 15px; line-height: 1.5; }   /* W-419 */
+  /* W-420: the location help under Clock in */
+  .sm-msg.sm-loc { text-align: left; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card, rgba(255,255,255,.04)); }
+  .sm-msg.sm-loc b { display: block; font-size: 15px; margin-bottom: 6px; } .sm-msg.sm-loc ol { margin: 0 0 10px; padding-left: 18px; } .sm-msg.sm-loc li { margin: 0 0 6px; font-size: 14px; line-height: 1.45; }
+  .sm-msg.sm-loc button { width: 100%; min-height: 44px; } .sm-loc-fine { display: block; margin-top: 8px; color: var(--muted); font-size: 12.5px; }
+  .tp-clock { display: grid; gap: 8px; margin: 10px 0 4px; } .tp-clock input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: inherit; font: inherit; } .tp-clock button { min-height: 44px; }
   .wt-saved { margin: 0; min-height: 18px; color: var(--muted); font-size: 13px; }
   /* OD-web-W417-1: 'Enter coordinates' is a field like Name and Address; every field's focus is the lilac ring, never the blue system one; 'Saved' sits briefly beside the field */
   .wt-xy > summary { padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: var(--muted); }
@@ -2069,6 +2074,8 @@
 <div class="sheet" id="team-person-sheet" hidden>
   <div role="dialog" aria-labelledby="tp-name">
     <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
+    <!-- W-420: an admin can clock a person in or out, so nobody is ever stuck (source admin, no location read) -->
+    <div class="tp-clock" id="tp-clock"><p class="sub" id="tp-clock-line"></p><input id="tp-clock-note" maxlength="300" placeholder="Note (optional), e.g. location blocked on their laptop" aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
     <p class="home-h" id="tp-can" style="margin-top:8px"></p>
     <div id="tp-access"></div>
     <p class="tm-fine">Tasks, shifts and hours are always on.</p>
@@ -2364,7 +2371,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v117';
+const BUILD = 'field-v118';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14005,6 +14012,7 @@ async function tmOpenPerson(id) {
   $('tp-can').textContent = 'What ' + p.name.split(' ')[0] + ' can see';
   const list = $('tp-access'); list.innerHTML = '<p class="sub">Loading…</p>';
   $('tp-note').hidden = true;
+  tpClockDraw(p);
   $('team-person-sheet').hidden = false;
   const { data, error } = await db.from('staff_access').select('*').eq('staff_id', id).maybeSingle();
   if (error) { listFail($('tp-note'), 'their access', () => tmOpenPerson(id)); list.replaceChildren(); return; }
@@ -14024,6 +14032,24 @@ async function tmOpenPerson(id) {
     };
     list.appendChild(b);
   }
+}
+/** W-420: 'Clock in for Liyana' / 'Clock out for Liyana', with an optional note; recorded as source admin, at_office null. */
+function tpClockDraw(p) {
+  const last = tmLast(tmEvents, p.id), inNow = last && last.kind === 'in', first = String(p.name || '').split(' ')[0];
+  $('tp-clock-line').textContent = inNow ? first + ' is clocked in.' : first + ' isn’t clocked in.';
+  const btn = $('tp-clock-btn'); btn.textContent = (inNow ? 'Clock out for ' : 'Clock in for ') + first; btn.disabled = false;
+  $('tp-clock-msg').hidden = true; $('tp-clock-note').value = '';
+  btn.onclick = async () => {
+    btn.disabled = true;
+    const { data, error } = await db.rpc('staff_clock_admin', { p_staff: p.id, p_kind: inNow ? 'out' : 'in', p_note: $('tp-clock-note').value.trim() || null });
+    const msg = $('tp-clock-msg'); msg.hidden = false;
+    if (error) { msg.textContent = /PGRST202|Could not find the function/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Not switched on yet: needs Dex’s database update (W-420).' : 'Didn’t go through. Try again.'; btn.disabled = false; return; }
+    if (!data || !data.ok) { msg.textContent = data && data.reason === 'already_in' ? first + ' is already clocked in.' : data && data.reason === 'not_in' ? first + ' isn’t clocked in.' : 'Didn’t go through. Try again.'; btn.disabled = false; return; }
+    tmEvents.push({ staff_id: p.id, kind: inNow ? 'out' : 'in', at: new Date().toISOString() });
+    msg.textContent = inNow ? 'Clocked out.' : 'Clocked in.';
+    if (typeof renderTeam === 'function') renderTeam();
+    setTimeout(() => tpClockDraw(p), 1200);
+  };
 }
 $('tp-close').onclick = () => { $('team-person-sheet').hidden = true; };
 $('tp-remove').onclick = async () => {
@@ -15124,14 +15150,47 @@ function smRenderToday() {
 }
 /** W-407: 'At WORQ Bangsar' under the shift (the office as it is now). */
 function smAt() { return tmOffice && tmOffice.name ? '<p class="sm-at">At ' + tmEsc(tmOffice.name) + '</p>' : ''; }
-function smSay(text) { const m = $('sm-msg'); if (m) { m.hidden = !text; m.textContent = text || ''; } }
+function smSay(text) { const m = $('sm-msg'); if (m) { m.hidden = !text; m.classList.remove('sm-loc'); m.textContent = text || ''; } }
 /** The one moment the location is read: this tap. Never watched. */
 function smWhere() {
+  // W-420: high accuracy only on a phone (a computer has no GPS and Chrome on a Mac can stall on it); 15 s, then say so.
+  const phone = /iPhone|iPad|Android/i.test(navigator.userAgent || '') || (navigator.maxTouchPoints || 0) > 1;
   return new Promise((ok) => {
-    if (!navigator.geolocation) return ok({ err: 'none' });
+    if (!navigator.geolocation) return ok({ err: 'unavailable' });
     navigator.geolocation.getCurrentPosition((p) => ok({ lat: p.coords.latitude, lng: p.coords.longitude }),
-      (e) => ok({ err: e && e.code === 1 ? 'denied' : 'fail' }), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      (e) => ok({ err: e && e.code === 1 ? 'denied' : e && e.code === 3 ? 'timeout' : 'unavailable' }), { enableHighAccuracy: phone, timeout: 15000, maximumAge: 0 });
   });
+}
+/* W-420-LOGIC-START: what to say when the location can't be read, for this device and browser. Pure. */
+function smDevice(ua, touch) {
+  ua = String(ua || '');
+  const os = /iPhone|iPod/.test(ua) || (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch > 1)) ? 'ios' : /Android/.test(ua) ? 'android' : /Macintosh|Mac OS X/.test(ua) ? 'mac' : /Windows/.test(ua) ? 'windows' : 'other';
+  const browser = /Edg\//.test(ua) ? 'Microsoft Edge' : /Firefox\//.test(ua) ? 'Firefox' : /Chrome\//.test(ua) && !/Edg\//.test(ua) ? 'Google Chrome' : /Safari\//.test(ua) ? 'Safari' : 'your browser';
+  return { os, browser };
+}
+function smLocHelp(err, dev) {
+  const b = dev.browser, site = 'Then reload this page and tap Clock in again.';
+  const steps = {
+    mac: ['On your Mac: System Settings > Privacy & Security > Location Services. Turn it on, and turn on ' + b + '.',
+      b === 'Safari' ? 'In Safari: Safari > Settings for app.unaryx.com > Location > Allow.' : 'In ' + b + ': click the icon at the left of the address bar > Location > Allow.', site],
+    windows: ['On Windows: Settings > Privacy & security > Location. Turn on Location services and Let apps access your location.',
+      'In ' + b + ': click the icon at the left of the address bar > Location > Allow.', site],
+    ios: ['On your iPhone: Settings > Privacy & Security > Location Services. Turn it on.',
+      'Then Safari Websites (in the same list) > While Using the App.', site],
+    android: ['Swipe down from the top and turn on Location.', 'In ' + b + ': tap the icon at the left of the address bar > Permissions > Location > Allow.', site],
+    other: ['Turn on location for this device, then allow location for app.unaryx.com in the browser.', site],
+  }[dev.os];
+  if (err === 'denied') return { title: 'Location is off for this browser', steps, retry: true };
+  // A Mac or Windows computer with Location Services off often reports 'unavailable', not 'denied': give the same steps.
+  return { title: 'Couldn’t find your location', steps: dev.os === 'mac' || dev.os === 'windows' ? ['Check Location is on:'].concat(steps.slice(0, 2)) : ['Move near a window, or turn Wi-Fi on.'], retry: true };
+}
+/* W-420-LOGIC-END */
+function smSayLoc(err, kind) {
+  const h = smLocHelp(err, smDevice(navigator.userAgent, navigator.maxTouchPoints || 0)), m = $('sm-msg'); if (!m) return;
+  m.hidden = false; m.classList.add('sm-loc');
+  m.innerHTML = '<b>' + tmEsc(h.title) + '</b>' + (h.steps.length ? '<ol>' + h.steps.map((x) => '<li>' + tmEsc(x) + '</li>').join('') + '</ol>' : '')
+    + '<button class="ghost" type="button" id="sm-loc-retry">Try again</button><span class="sm-loc-fine">Your location is only read when you tap. Still stuck? Ask Brian to clock you in.</span>';
+  $('sm-loc-retry').onclick = () => smClock(kind);
 }
 async function smClock(kind) {
   if (!tmNoticeSeen(tmMe.seen_notice_at)) { $('sm-notice').hidden = false; $('sm-notice-ok').onclick = async () => { $('sm-notice').hidden = true; tmMe.seen_notice_at = new Date().toISOString(); db.rpc('staff_notice_seen').then(() => {}, () => {}); smClock(kind); }; return; }
@@ -15140,7 +15199,7 @@ async function smClock(kind) {
   const at = await smWhere();
   if (at.err) {
     if (btn) { btn.disabled = false; btn.textContent = kind === 'in' ? 'Clock in' : 'Clock out'; }
-    smSay(at.err === 'denied' ? 'Allow location for this page in your phone’s settings, then try again. It’s only read when you tap.' : 'Couldn’t read your location. Try again.');
+    smSayLoc(at.err, kind);   // W-420: what happened and what to do on this device; never silent
     return;
   }
   const { data, error } = await db.rpc('staff_clock', { p_kind: kind, p_lat: at.lat, p_lng: at.lng });
