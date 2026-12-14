@@ -97,6 +97,17 @@ else {
     assert.deepEqual(sign.slice(1), ['staff-docs', sign[2], 60]); assert.match(sign[2], /\/ic\//);
     await p.locator('[data-tp-check="ic"]').click(); await p.waitForTimeout(400);
     const chk = (await p.evaluate(() => window.__calls)).find((c) => c[1] === 'staff_doc_check'); assert.equal(chk[2].p_item, 'ic'); assert.equal(chk[2].p_checked, true);
+    // Dex 20:4x: Old versions (n) with Delete, two taps; removes exactly the replaced files
+    await p.waitForTimeout(400);
+    assert.match(await p.locator('#tp-old').innerText(), /Old versions \(2\)\s*Files replaced by newer ones\s*Delete/);
+    await p.evaluate(() => { const sf = db.storage.from.bind(db.storage); db.storage.from = (b) => { const o = sf(b); o.remove = async (names) => { window.__calls.push(['remove', b, names]); return { data: [], error: null }; }; return o; }; });
+    await p.locator('[data-tp-olddel]').click();
+    assert.equal(await p.locator('[data-tp-olddel]').textContent(), 'Delete for good');
+    assert.equal((await p.evaluate(() => window.__calls)).filter((c) => c[0] === 'remove').length, 0, 'the first tap only asks');
+    if (SHOTS) await p.locator('#tp-docs').screenshot({ path: `${SHOTS}/team-docs-old-versions-1440.png` });
+    await p.locator('[data-tp-olddel]').click(); await p.waitForTimeout(300);
+    const rm = (await p.evaluate(() => window.__calls)).find((c) => c[0] === 'remove');
+    assert.equal(rm[1], 'staff-docs'); assert.equal(rm[2].length, 2); assert.ok(rm[2].every((n) => /\/(ic|bank)\/old-\d\.jpg$/.test(n)));
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();

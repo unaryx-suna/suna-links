@@ -166,6 +166,7 @@
     team_propose_office: { ok: true, id: id(1803) }, team_propose_event: { ok: true, id: id(1804) }, team_agree: { ok: true }, team_proposal_decide: { ok: true },
     staff_teammates: [{ id: AINA, name: 'Aina' }, { id: MEI, name: 'Mei' }], staff_task_create: { ok: true, id: id(1990) }, staff_task_update: { ok: true }, staff_task_delete: { ok: true },   // W-422
     is_docs_viewer: !AS_STAFF, staff_doc_save: { ok: true }, staff_doc_check: { ok: true },   // W-424
+    staff_doc_old: AS_STAFF ? [] : [{ name: AINA + '/ic/old-1.jpg', item: 'ic', size: 200000, created_at: iso(NOW - 3 * D) }, { name: AINA + '/bank/old-2.jpg', item: 'bank', size: 120000, created_at: iso(NOW - 2 * D) }],   // Dex 20:4x
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
     staff_office: AS_STAFF ? { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150 }
       : { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150, lat: 3.1277608, lng: 101.6784637 },

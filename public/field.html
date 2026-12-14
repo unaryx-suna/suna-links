@@ -2111,7 +2111,7 @@
     <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
     <!-- W-420: an admin can clock a person in or out, so nobody is ever stuck (source admin, no location read) -->
     <div class="tp-clock" id="tp-clock"><p class="sub" id="tp-clock-line"></p><input id="tp-clock-note" maxlength="300" placeholder="Note (optional)" aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
-    <div class="tp-docs" id="tp-docs" hidden><p class="home-h">Documents</p><div class="card sd-list" id="tp-docs-list"></div><p class="sd-only">Files open for you only, for 60 seconds.</p><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
+    <div class="tp-docs" id="tp-docs" hidden><p class="home-h">Documents</p><div class="card sd-list" id="tp-docs-list"></div><div class="card sd-list" id="tp-old" hidden></div><p class="sd-only">Files open for you only, for 60 seconds.</p><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
     <p class="home-h" id="tp-can" style="margin-top:8px"></p>
     <div id="tp-access"></div>
     <p class="tm-fine">Tasks, shifts and hours are always on.</p>
@@ -2470,7 +2470,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v124';
+const BUILD = 'field-v125';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14207,8 +14207,19 @@ async function tpDocsDraw(p) {
     return '<div class="sd-r"><span><b>' + tmEsc(label) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><span class="sd-act">' + act + '</span></div>';
   }).join('');
   box.hidden = false;
+  // Dex 20:4x (W-424 gap): files a newer upload replaced stay in the bucket; only Brian sees how many and deletes them
+  const old = await db.rpc('staff_doc_old', { p_staff: p.id }).then((r) => r.data || [], () => []);
+  $('tp-old').hidden = !old.length;
+  $('tp-old').innerHTML = old.length ? '<div class="sd-r"><span><b>Old versions (' + old.length + ')</b><small>Files replaced by newer ones</small></span><span class="sd-act"><button type="button" class="ghost" data-tp-olddel>Delete</button></span></div>' : '';
   box.onclick = async (ev) => {
-    const v = ev.target.closest('[data-tp-view]'), c = ev.target.closest('[data-tp-check]'), msg = $('tp-docs-msg');
+    const v = ev.target.closest('[data-tp-view]'), c = ev.target.closest('[data-tp-check]'), od = ev.target.closest('[data-tp-olddel]'), msg = $('tp-docs-msg');
+    if (od) {
+      if (od.dataset.sure !== '1') { od.dataset.sure = '1'; od.className = 'primary'; od.textContent = 'Delete for good'; return; }
+      od.disabled = true;
+      const { error } = await db.storage.from('staff-docs').remove(old.map((x) => x.name));
+      if (error) { od.disabled = false; msg.hidden = false; msg.textContent = 'Didn’t delete. Try again.'; return; }
+      tpDocsDraw(p); return;
+    }
     if (v) {
       const w = window.open('', '_blank');   // opened on the tap, so the browser allows it; filled with the 60 s link
       const { data: s, error } = await db.storage.from('staff-docs').createSignedUrl(v.dataset.tpView, 60);
