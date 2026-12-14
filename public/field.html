@@ -1016,15 +1016,19 @@
   .sm-guide details { border-top: 1px solid var(--line); } .sm-guide summary { color: var(--text, #fff); min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 800; font-size: 15px; list-style: none; }
   .sm-guide summary::-webkit-details-marker { display: none; } .sm-guide summary::after { content: '+'; margin-left: auto; color: var(--muted); font-weight: 700; } .sm-guide details[open] summary::after { content: '–'; }
   .sm-guide ul { margin: 0 0 12px; padding-left: 18px; } .sm-guide li, .sm-guide details p { font-size: 14px; line-height: 1.5; margin: 0 0 6px; }
-  /* W-424: a document item inside its guide section: status, its files by name, Upload, choices */
-  .sd-item { margin: 10px 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
-  .sd-item .sd-h { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 14.5px; }
-  .sd-st { font-weight: 700; font-size: 12.5px; color: var(--muted); white-space: nowrap; } .sd-st.sent { color: var(--text, #fff); } .sd-st.ok { color: #2F8F4A; }
-  .sd-files { margin: 6px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); } .sd-files li { margin: 2px 0; overflow-wrap: anywhere; }
-  .sd-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-  .sd-row label.ghost, .sd-row button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-  .sd-row button[aria-pressed="true"] { background: #5A44C8; color: #fff; border-color: transparent; }
-  .sd-msg { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+  /* W-424 to staff-documents.png: one list, a row per document; the upload sheet */
+  .sd-list { padding: 0 14px; } .sd-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .sd-r:first-child { border-top: 0; } .sd-r b { display: block; font-size: 14.5px; font-weight: 800; } .sd-r small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; overflow-wrap: anywhere; }
+  .sd-r .sd-act { display: flex; gap: 6px; flex: none; } .sd-r .sd-act button { width: auto; min-height: 36px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; }
+  .sd-r .sd-act button[aria-pressed="true"] { background: #5A44C8; color: #fff; border-color: transparent; }
+  .sd-r .sd-undo { background: none; border: 0; color: #5A44C8; font-weight: 800; padding: 0 4px; min-height: 36px; cursor: pointer; }
+  .sd-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: 7px; font-size: 12px; font-weight: 800; background: #BFE0B4; color: #140F2E; }
+  .sd-tag.grey { background: rgba(255,255,255,.12); color: inherit; }
+  .sd-only { margin: 8px 0 16px; color: var(--muted); font-size: 13px; }
+  .sd-sheet { display: grid; gap: 10px; } .sd-opt { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%; box-sizing: border-box; }
+  .sd-msg { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+  @media (prefers-color-scheme: dark) { html.staff .sd-r .sd-act button[aria-pressed="true"] { background: #2F6B3A; } html.staff .sd-tag { background: #2F6B3A; color: #fff; } html.staff .sd-r .sd-undo { color: #C9BFFF; } }
+  @media (prefers-color-scheme: light) { html.staff .sd-tag.grey { background: #ECECEA; color: #545867; } }
   .tp-docs { margin: 14px 0 6px; } .tp-doc { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .tp-doc .r { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; } .tp-doc small { color: var(--muted); grid-column: 1 / -1; }
   /* W-422 */ .st-newbtn { width: auto; min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 14px; } #st-chips { display: flex; gap: 8px; margin: 6px 0 12px; }
@@ -2089,7 +2093,7 @@
     <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
     <!-- W-420: an admin can clock a person in or out, so nobody is ever stuck (source admin, no location read) -->
     <div class="tp-clock" id="tp-clock"><p class="sub" id="tp-clock-line"></p><input id="tp-clock-note" maxlength="300" placeholder="Note (optional)" aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
-    <div class="tp-docs" id="tp-docs" hidden><p class="home-h">Documents</p><div id="tp-docs-list"></div><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
+    <div class="tp-docs" id="tp-docs" hidden><p class="home-h">Documents</p><div class="card sd-list" id="tp-docs-list"></div><p class="sd-only">Files open for you only, for 60 seconds.</p><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
     <p class="home-h" id="tp-can" style="margin-top:8px"></p>
     <div id="tp-access"></div>
     <p class="tm-fine">Tasks, shifts and hours are always on.</p>
@@ -2255,7 +2259,10 @@
     <!-- W-419 (Brian 14 Dec): your own link and its QR at the top of Me, then the onboarding guide (read-only, no personal details asked) -->
     <div class="card sm-link sm-mylink" id="sm-mylink" hidden><img id="sm-myqr" alt="Your link’s QR code" width="112" height="112"><div><b>Your link</b><small id="sm-mylink-url"></small><div class="r2"><button class="ghost" type="button" id="sm-mycopy">Copy link</button><button class="ghost" type="button" id="sm-mysave">Save QR</button></div></div></div>
     <p class="sa-h">Getting started</p>
-    <div class="card sm-guide" id="sm-guide"><div class="sg-intro"><p>For Kevena, Liyana and Frankie, starting Monday 14 December 2026. This page tells you what Brian needs from you. Upload each document with the Upload button on its item. Only Brian can open what you upload.</p></div><details class="sg-sec"><summary>Keep your details out of chats</summary><ul><li>Please don't send your IC, bank details, or EPF, SOCSO or tax numbers on WhatsApp, by email or in any group chat.</li><li>Give them only by uploading them here, or in person to Brian.</li></ul></details><details class="sg-sec"><summary>1. Your IC</summary><ul><li>Upload a photo of the front and the back of your IC.</li><li>Choose whether you are a Malaysian citizen or a permanent resident.</li><li>Only Brian can open your IC photos.</li></ul><div class="sd-slot" data-sec="1"></div></details><details class="sg-sec"><summary>2. Your details</summary><p>Upload the documents below. Brian records your other details with you on Day 1. Only Brian can see them:</p><ul><li>Full name, as on your IC</li><li>Phone number and personal email</li><li>Home address</li><li>Emergency contact: name, relationship to you and phone number</li><li>Bank: a statement header or a banking-app screenshot showing the bank name, account holder name and account number (upload)</li><li>EPF number, if you have one (upload a photo or screenshot)</li><li>SOCSO (PERKESO) number, if you have one (upload a photo or screenshot)</li><li>Income tax number (TIN), if you have one (upload a photo or screenshot)</li><li>Confirmation of your start date and your usual hours</li></ul><p>If you don't have an EPF, SOCSO or tax number yet, tap 'I don't have one yet'.</p><div class="sd-slot" data-sec="2"></div></details><details class="sg-sec"><summary>3. SOCSO LINDUNG 24 Jam: do you want to opt out?</summary><p>Choose Opt out or Stay in on this item.</p><ul><li>What it is: a SOCSO (PERKESO) scheme that covers you for accidents that happen outside work.</li><li>What it costs: 0.75% of your monthly pay, on pay up to RM6,000 a month. It is taken from your pay, and you pay all of it. PERKESO's published rate rises to 1.00% from 1 June 2028 and to 1.25% from 1 June 2031.</li><li>Your choice: for Malaysian citizens and permanent residents it is voluntary. If you don't opt out, you are enrolled and the deduction is made.</li><li>Changing your mind: PERKESO says that if you opt out, you can join later.</li><li>If you have another job: PERKESO says you choose one employer to contribute through.</li><li>When to decide: please tell Brian before your first pay is worked out, so the right deduction is made from the start.</li></ul><p>Source: PERKESO's LINDUNG 24 Jam pages and FAQ on perkeso.gov.my.</p><div class="sd-slot" data-sec="3"></div></details><details class="sg-sec"><summary>4. Day 1</summary><ul><li>Monday 14 December 2026, WORQ Bangsar, from 1pm.</li><li>Bring your IC, phone and laptop.</li><li>Frankie, you will also sign your employment agreement and licence, as set out in the Day 1 programme.</li></ul><div class="sd-slot" data-sec="4"></div></details><details class="sg-sec"><summary>Your privacy</summary><p>Only Brian can open your uploads and see your details. They are stored privately and used for payroll, EPF, SOCSO and tax, and to reach your emergency contact if needed. You can replace an upload until Brian marks it checked. Questions about how your details are kept can go to dpo@unaryx.com.</p></details></div>
+    <!-- W-424 to staff-documents.png (Brian 17:11): one list of the documents, then the guide -->
+    <div class="card sd-list" id="sd-list"></div>
+    <p class="sd-only">Only Brian can open your uploads.</p>
+    <div class="card sm-guide" id="sm-guide"><div class="sg-intro"><p>For Kevena, Liyana and Frankie, starting Monday 14 December 2026. This page tells you what Brian needs from you. Upload each document with the Upload button on its item. Only Brian can open what you upload.</p></div><details class="sg-sec"><summary>Keep your details out of chats</summary><ul><li>Please don't send your IC, bank details, or EPF, SOCSO or tax numbers on WhatsApp, by email or in any group chat.</li><li>Give them only by uploading them here, or in person to Brian.</li></ul></details><details class="sg-sec"><summary>1. Your IC</summary><ul><li>Upload a photo of the front and the back of your IC.</li><li>Choose whether you are a Malaysian citizen or a permanent resident.</li><li>Only Brian can open your IC photos.</li></ul></details><details class="sg-sec"><summary>2. Your details</summary><p>Upload the documents below. Brian records your other details with you on Day 1. Only Brian can see them:</p><ul><li>Full name, as on your IC</li><li>Phone number and personal email</li><li>Home address</li><li>Emergency contact: name, relationship to you and phone number</li><li>Bank: a statement header or a banking-app screenshot showing the bank name, account holder name and account number (upload)</li><li>EPF number, if you have one (upload a photo or screenshot)</li><li>SOCSO (PERKESO) number, if you have one (upload a photo or screenshot)</li><li>Income tax number (TIN), if you have one (upload a photo or screenshot)</li><li>Confirmation of your start date and your usual hours</li></ul><p>If you don't have an EPF, SOCSO or tax number yet, tap 'I don't have one yet'.</p></details><details class="sg-sec"><summary>3. SOCSO LINDUNG 24 Jam: do you want to opt out?</summary><p>Choose Opt out or Stay in on this item.</p><ul><li>What it is: a SOCSO (PERKESO) scheme that covers you for accidents that happen outside work.</li><li>What it costs: 0.75% of your monthly pay, on pay up to RM6,000 a month. It is taken from your pay, and you pay all of it. PERKESO's published rate rises to 1.00% from 1 June 2028 and to 1.25% from 1 June 2031.</li><li>Your choice: for Malaysian citizens and permanent residents it is voluntary. If you don't opt out, you are enrolled and the deduction is made.</li><li>Changing your mind: PERKESO says that if you opt out, you can join later.</li><li>If you have another job: PERKESO says you choose one employer to contribute through.</li><li>When to decide: please tell Brian before your first pay is worked out, so the right deduction is made from the start.</li></ul><p>Source: PERKESO's LINDUNG 24 Jam pages and FAQ on perkeso.gov.my.</p></details><details class="sg-sec"><summary>4. Day 1</summary><ul><li>Monday 14 December 2026, WORQ Bangsar, from 1pm.</li><li>Bring your IC, phone and laptop.</li><li>Frankie, you will also sign your employment agreement and licence, as set out in the Day 1 programme.</li></ul></details><details class="sg-sec"><summary>Your privacy</summary><p>Only Brian can open your uploads and see your details. They are stored privately and used for payroll, EPF, SOCSO and tax, and to reach your emergency contact if needed. You can replace an upload until Brian marks it checked. Questions about how your details are kept can go to dpo@unaryx.com.</p></details></div>
     <p class="sa-h" id="sa-work-h" hidden>Your work</p>
     <div class="card sa-list" id="sa-work" hidden></div>
     <p class="sa-h">More</p>
@@ -2333,6 +2340,16 @@
     <button class="linkish" type="button" id="sn-close" style="margin-top:10px">Cancel</button>
   </form>
 </div>
+<div class="sheet" id="sd-sheet" hidden>
+  <div role="dialog" aria-labelledby="sd-sheet-h" class="sd-sheet">
+    <h1 id="sd-sheet-h" style="margin-top:0"></h1>
+    <label class="primary sd-opt"><span>Take a photo</span><input type="file" accept="image/*" capture="environment" hidden id="sd-cam"></label>
+    <label class="ghost sd-opt"><span>Choose a file</span><input type="file" accept="image/jpeg,image/png,image/heic,image/heif,application/pdf,.heic,.heif" hidden id="sd-file"></label>
+    <button type="button" class="ghost sd-opt" id="sd-none" hidden>I don’t have one yet</button>
+    <p class="sd-msg" id="sd-sheet-msg" role="status" hidden></p>
+    <button type="button" class="linkish" id="sd-sheet-x" style="margin-top:10px">Cancel</button>
+  </div>
+</div>
 <div class="sheet" id="sm-notice" hidden>
   <div role="dialog" aria-labelledby="sm-notice-h" class="sm-notice">
     <!-- Themis's notice (row dex-themis-staff-location-notice-0912, reply 84), PDPA s7(3): English, then Bahasa Malaysia. Word for word. -->
@@ -2402,7 +2419,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v121';
+const BUILD = 'field-v122';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14027,7 +14044,7 @@ function renderTeam() {
     const sh = tmPersonShift(p.id, today), last = tmLast(tmEvents, p.id), line = tmStatusLine(sh, last, now);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'card tm-person';
     b.innerHTML = '<span class="tm-av">' + tmEsc((p.name || '?').slice(0, 1).toUpperCase()) + '</span><span class="tm-pt"><b>' + tmEsc(p.name) + '</b><small>'
-      + (line.dot ? '<i class="tm-dot" aria-hidden="true"></i>' : '') + tmEsc(line.text) + '</small></span>'
+      + (line.dot ? '<i class="tm-dot" aria-hidden="true"></i>' : '') + tmEsc(line.text) + (tmDocWait[p.id] ? ', ' + tmDocWait[p.id] + ' to check' : '') + '</small></span>'
       + (tmHours[p.id] ? '<span class="tm-wk">' + tmEsc(tmDur(tmHours[p.id])) + ' this week</span>' : '');
     b.onclick = () => tmOpenPerson(p.id);
     box.appendChild(b);
@@ -14083,34 +14100,44 @@ function tpClockDraw(p) {
     setTimeout(() => tpClockDraw(p), 1200);
   };
 }
-/** W-424: Brian's account only (the database returns nothing to anyone else): each item, View (a 60 s link) and Mark checked. */
-const TP_DOC_LABEL = { ic: 'IC', bank: 'Bank proof', epf: 'EPF', socso: 'SOCSO', tin: 'TIN', lindung: 'LINDUNG 24 Jam', agreement: 'Agreement and licence' };
-const TP_CHOICE = { citizen: 'Citizen', pr: 'Permanent resident', opt_out: 'Opted out', stay_in: 'Stays in', none: 'Doesn’t have one yet' };
+/** W-424 (staff-documents.png): Brian's account only (the database returns nothing to anyone else). A row per document: View
+ *  (a 60 s link) and Mark checked, or its tag (Checked, Not sent, the choice, No number yet). */
+const TP_CHOICE = { citizen: 'Citizen', pr: 'PR', opt_out: 'Opt out', stay_in: 'Stay in' };
+let tpViewer = null, tmDocWait = {};
+async function tpIsViewer() { if (tpViewer === null) tpViewer = await db.rpc('is_docs_viewer').then((r) => r.data === true, () => false); return tpViewer; }
+/** For the Team list: how many documents wait for Brian per person. */
+async function tmLoadDocWait() {
+  tmDocWait = {}; if (!(await tpIsViewer())) return;
+  const { data } = await db.from('staff_docs').select('staff_id,files,sent_at,checked_at').then((r) => r, () => ({ data: [] }));
+  for (const r of (data || []).filter((x) => x.sent_at && !x.checked_at)) tmDocWait[r.staff_id] = (tmDocWait[r.staff_id] || 0) + Math.max(1, (r.files || []).length);
+}
 async function tpDocsDraw(p) {
   const box = $('tp-docs'); box.hidden = true;
-  const ok = await db.rpc('is_docs_viewer').then((r) => r.data === true, () => false); if (!ok) return;
+  if (!(await tpIsViewer())) return;
   const { data } = await db.from('staff_docs').select('item,choice,files,sent_at,checked_at').eq('staff_id', p.id).then((r) => r, () => ({ data: [] }));
   const rows = {}; for (const r of data || []) rows[r.item] = r;
-  const items = ['ic', 'bank', 'epf', 'socso', 'tin', 'lindung'].concat(p.docs_agreement ? ['agreement'] : []);
-  $('tp-docs-list').innerHTML = items.map((k) => {
-    const r = rows[k] || {}, [, st] = sdStatus(r), files = r.files || [];
-    return '<div class="tp-doc"><span><b>' + tmEsc(TP_DOC_LABEL[k]) + '</b>' + (r.choice ? ', ' + tmEsc(TP_CHOICE[r.choice] || r.choice) : '') + '</span><span class="r">'
-      + files.map((f, i) => '<button type="button" class="ghost" data-tp-view="' + i + '" data-k="' + k + '">View' + (f.side ? ' ' + f.side : files.length > 1 ? ' ' + (i + 1) : '') + '</button>').join('')
-      + (r.sent_at ? '<button type="button" class="ghost" data-tp-check="' + k + '" data-on="' + (!r.checked_at) + '">' + (r.checked_at ? 'Unmark' : 'Mark checked') + '</button>' : '') + '</span><small>' + tmEsc(st) + '</small></div>';
+  const tag = (t, grey) => '<span class="sd-tag' + (grey ? ' grey' : '') + '">' + tmEsc(t) + '</span>';
+  $('tp-docs-list').innerHTML = SD_ROWS.filter((row) => row[0] !== 'agreement' || p.docs_agreement).map(([item, side, label, kind]) => {
+    const r = rows[item] || {}, fl = kind === 'choice' ? null : sdFileLine(r.files, side);
+    let sub = fl ? fl.line.replace(', sent ', ', ') : '', act;
+    if (kind === 'choice') act = r.choice ? tag(TP_CHOICE[r.choice] || r.choice, true) : tag('Not sent', true);
+    else if (kind === 'none' && r.choice === 'none') act = tag('No number yet', true);
+    else if (!fl) act = tag('Not sent', true);
+    else act = '<button type="button" class="ghost" data-tp-view="' + tmEsc(fl.f.path) + '">View</button>' + (r.checked_at ? tag('Checked') : '<button type="button" class="primary" data-tp-check="' + item + '">Mark checked</button>');
+    return '<div class="sd-r"><span><b>' + tmEsc(label) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><span class="sd-act">' + act + '</span></div>';
   }).join('');
   box.hidden = false;
   box.onclick = async (ev) => {
     const v = ev.target.closest('[data-tp-view]'), c = ev.target.closest('[data-tp-check]'), msg = $('tp-docs-msg');
     if (v) {
-      const f = ((rows[v.dataset.k] || {}).files || [])[Number(v.dataset.tpView)]; if (!f) return;
       const w = window.open('', '_blank');   // opened on the tap, so the browser allows it; filled with the 60 s link
-      const { data: s, error } = await db.storage.from('staff-docs').createSignedUrl(f.path, 60);
+      const { data: s, error } = await db.storage.from('staff-docs').createSignedUrl(v.dataset.tpView, 60);
       if (error || !s || !s.signedUrl) { if (w) w.close(); msg.hidden = false; msg.textContent = 'Couldn’t open it. Try again.'; return; }
       if (w) w.location = s.signedUrl; else location.href = s.signedUrl;
     } else if (c) {
-      const { error } = await db.rpc('staff_doc_check', { p_staff: p.id, p_item: c.dataset.tpCheck, p_checked: c.dataset.on === 'true' });
+      const { error } = await db.rpc('staff_doc_check', { p_staff: p.id, p_item: c.dataset.tpCheck, p_checked: true });
       if (error) { msg.hidden = false; msg.textContent = 'Didn’t save. Try again.'; return; }
-      tpDocsDraw(p);
+      tpDocsDraw(p); tmLoadDocWait().then(() => renderTeam()).catch(() => {});
     }
   };
 }
@@ -14233,7 +14260,8 @@ $('sc-off').onclick = async () => {
 async function tmShowAdmin(which) {
   if (!tmStaff.length && !tmShifts.length) pnSkel(which === 'team' ? 'tm-people' : 'sh-grid');
   else (which === 'team' ? renderTeam : renderShifts)();
-  try { await tmLoadTeam(); (which === 'team' ? renderTeam : renderShifts)(); if (which === 'team') { await tmLoadTasks(false); renderBoard(); } }
+  try { await Promise.all([tmLoadTeam(), which === 'team' ? tmLoadDocWait().catch(() => {}) : null]); (which === 'team' ? renderTeam : renderShifts)();   // W-424: 'N to check'
+    if (which === 'team') { await tmLoadTasks(false); renderBoard(); } }
   catch (e) { listFail($(which === 'team' ? 'tm-note' : 'sh-note'), which === 'team' ? 'the team' : 'shifts', () => tmShowAdmin(which)); }
 }
 
@@ -15406,10 +15434,14 @@ $('sm-mysave').onclick = async () => {
    ID and bank documents. Private bucket 'staff-docs', path <staff_id>/<item>/<uuid>.<ext>; staff see their own file names and
    dates only (no link to open them); only Brian's account opens files (Team > person, 60 s links). Nothing about these files
    goes to analytics, logs or AI: this code calls only storage upload and the two functions. */
-const SD_ITEMS = { 1: [['ic', 'Your IC']], 2: [['bank', 'Bank proof'], ['epf', 'EPF number'], ['socso', 'SOCSO (PERKESO) number'], ['tin', 'Income tax number (TIN)']], 3: [['lindung', 'LINDUNG 24 Jam']], 4: [['agreement', 'Employment agreement and licence']] };
 const SD_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf' };
 const SD_MAX = 10 * 1024 * 1024;
-let sdRows = {};
+// The frame's rows: [item, side, label, kind, choices]. Frankie's agreement and licence are two sides of one item.
+const SD_ROWS = [['ic', 'front', 'IC, front', 'file'], ['ic', 'back', 'IC, back', 'file'], ['ic', null, 'Citizen or PR', 'choice', [['citizen', 'Citizen'], ['pr', 'PR']]],
+  ['bank', null, 'Bank proof', 'file'], ['epf', null, 'EPF number', 'none'], ['socso', null, 'SOCSO number', 'none'], ['tin', null, 'Tax number (TIN)', 'none'],
+  ['lindung', null, 'LINDUNG 24 Jam', 'choice', [['opt_out', 'Opt out'], ['stay_in', 'Stay in']]],
+  ['agreement', 'agreement', 'Signed agreement', 'file'], ['agreement', 'licence', 'Licence', 'file']];
+let sdRows = {}, sdPick = null;
 /* SD-LOGIC-START */
 /** Not sent / Sent 14 Dec / Checked. Pure. */
 function sdStatus(row) {
@@ -15422,62 +15454,67 @@ function sdExt(type, name) {
   if (SD_TYPES[type]) return SD_TYPES[type];
   const m = /\.(jpe?g|png|heic|heif|pdf)$/i.exec(String(name || '')); return m ? m[1].toLowerCase().replace('jpeg', 'jpg') : null;
 }
-/** The item's file list after adding one (IC keeps a front and a back; the rest keep one). Pure. */
+/** The item's file list after adding one: a side replaces the same side (IC front / back, agreement / licence); otherwise one file. Pure. */
 function sdFilesAfter(item, files, f) {
-  const keep = (files || []).filter((x) => item === 'ic' ? x.side !== f.side : false);
+  const keep = (files || []).filter((x) => f.side ? x.side !== f.side : false);
   return keep.concat([f]).slice(-4);
+}
+/** A row's file (by side) and its line: 'ic-front.jpg, sent 14 Dec'. Pure. */
+function sdFileLine(files, side) {
+  const f = (files || []).find((x) => (side ? x.side === side : true)); if (!f) return null;
+  return { f, line: (f.name || 'file') + (f.at ? ', sent ' + new Date(f.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' }) : '') };
 }
 /* SD-LOGIC-END */
 async function sdLoad() {
   const { data } = await db.from('staff_docs').select('item,choice,files,sent_at,checked_at').eq('staff_id', tmMe.id).then((r) => r, () => ({ data: [] }));
   sdRows = {}; for (const r of data || []) sdRows[r.item] = r;
 }
-function sdItemHTML(item, label) {
-  const r = sdRows[item] || {}, [cls, st] = sdStatus(r), locked = !!r.checked_at, ch = r.choice || '';
-  const files = (r.files || []).map((f) => '<li>' + tmEsc((f.side ? (f.side === 'front' ? 'Front: ' : 'Back: ') : '') + (f.name || 'file')) + '</li>').join('');
-  const up = (side, text) => '<label class="ghost"' + (locked ? ' aria-disabled="true"' : '') + '>' + text + '<input type="file" accept="image/jpeg,image/png,image/heic,image/heif,application/pdf,.heic,.heif" hidden data-sd-up="' + item + '"' + (side ? ' data-side="' + side + '"' : '') + (locked ? ' disabled' : '') + '></label>';
-  const pick = (v, t) => '<button type="button" class="ghost" data-sd-choice="' + item + '" data-v="' + v + '" aria-pressed="' + (ch === v) + '"' + (locked ? ' disabled' : '') + '>' + t + '</button>';
-  let row = '';
-  if (item === 'ic') row = up('front', 'Upload front') + up('back', 'Upload back') + pick('citizen', 'Citizen') + pick('pr', 'Permanent resident');
-  else if (item === 'lindung') row = pick('opt_out', 'Opt out') + pick('stay_in', 'Stay in');
-  else if (item === 'bank' || item === 'agreement') row = up('', (r.files || []).length ? 'Replace' : 'Upload');
-  else row = up('', (r.files || []).length ? 'Replace' : 'Upload') + pick('none', 'I don’t have one yet');
-  return '<div class="sd-item" data-sd="' + item + '"><div class="sd-h"><span>' + tmEsc(label) + '</span><span class="sd-st ' + cls + '">' + st + '</span></div>'
-    + (files ? '<ul class="sd-files">' + files + '</ul>' : '') + '<div class="sd-row">' + row + '</div><p class="sd-msg" role="status" hidden></p></div>';
+function sdRowHTML([item, side, label, kind, choices], i) {
+  const r = sdRows[item] || {}, done = !!r.checked_at, fl = kind === 'choice' ? null : sdFileLine(r.files, side);
+  let sub = fl ? fl.line : '', act = '';
+  if (kind === 'choice') act = choices.map(([v, t]) => '<button type="button" class="ghost" data-sd-choice="' + item + '" data-v="' + v + '" aria-pressed="' + (r.choice === v) + '"' + (done ? ' disabled' : '') + '>' + t + '</button>').join('');
+  else if (done) act = '<span class="sd-tag">Checked</span>';
+  else if (kind === 'none' && r.choice === 'none') { sub = 'No number yet'; act = '<button type="button" class="sd-undo" data-sd-undo="' + item + '">Undo</button>'; }
+  else act = '<button type="button" class="ghost" data-sd-open="' + i + '">' + (fl ? 'Replace' : 'Upload') + '</button>';
+  return '<div class="sd-r" data-sd="' + item + (side ? '-' + side : '') + '"><span><b>' + tmEsc(label) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><span class="sd-act">' + act + '</span></div>';
 }
 function sdRender() {
-  for (const slot of document.querySelectorAll('#sm-guide .sd-slot')) {
-    const items = (SD_ITEMS[slot.dataset.sec] || []).filter(([k]) => k !== 'agreement' || (tmMe && tmMe.docs_agreement));
-    slot.innerHTML = items.map(([k, l]) => sdItemHTML(k, l)).join('');
-  }
+  const box = $('sd-list'); if (!box) return;
+  box.innerHTML = SD_ROWS.map((row, i) => (row[0] !== 'agreement' || (tmMe && tmMe.docs_agreement)) ? sdRowHTML(row, i) : '').join('');
 }
-function sdSay(item, text) { const m = document.querySelector('.sd-item[data-sd="' + item + '"] .sd-msg'); if (m) { m.hidden = !text; m.textContent = text || ''; } }
+function sdSay(text) { const m = $('sd-sheet-msg'); if (m) { m.hidden = !text; m.textContent = text || ''; } }
 async function sdSave(item, choice, files) {
   const { data, error } = await db.rpc('staff_doc_save', { p_item: item, p_choice: choice, p_files: files });
-  if (error || !data || !data.ok) { sdSay(item, data && data.reason === 'checked' ? 'Brian has checked this already.' : 'Didn’t save. Try again.'); return false; }
+  if (error || !data || !data.ok) { sdSay(data && data.reason === 'checked' ? 'Brian has checked this already.' : 'Didn’t save. Try again.'); return false; }
   await sdLoad(); sdRender(); return true;
 }
-async function sdUpload(input) {
-  const item = input.dataset.sdUp, side = input.dataset.side || null, file = input.files && input.files[0]; input.value = '';
-  if (!file) return;
-  const ext = sdExt(file.type, file.name);
-  if (!ext) { sdSay(item, 'Use a photo (JPG, PNG or HEIC) or a PDF.'); return; }
-  if (file.size > SD_MAX) { sdSay(item, 'That file is over 10 MB. Try a smaller photo or a screenshot.'); return; }
-  sdSay(item, 'Uploading…');
+function sdOpen(i) {
+  sdPick = SD_ROWS[i]; const [, , label, kind] = sdPick;
+  $('sd-sheet-h').textContent = label; $('sd-none').hidden = kind !== 'none'; sdSay(''); $('sd-sheet').hidden = false;
+}
+async function sdUpload(file) {
+  if (!file || !sdPick) return;
+  const [item, side] = sdPick, ext = sdExt(file.type, file.name);
+  if (!ext) { sdSay('Use a photo (JPG, PNG or HEIC) or a PDF.'); return; }
+  if (file.size > SD_MAX) { sdSay('That file is over 10 MB. Try a smaller photo or a screenshot.'); return; }
+  sdSay('Uploading…');
   const path = tmMe.id + '/' + item + '/' + crypto.randomUUID() + '.' + ext;
   const { error } = await db.storage.from('staff-docs').upload(path, file, { contentType: SD_TYPES[file.type] ? file.type : ext === 'pdf' ? 'application/pdf' : 'image/' + (ext === 'jpg' ? 'jpeg' : ext), upsert: false });
-  if (error) { sdSay(item, 'Didn’t upload. Try again.'); return; }
+  if (error) { sdSay('Didn’t upload. Try again.'); return; }
   const r = sdRows[item] || {};
-  const f = { path, name: String(file.name || 'file').slice(0, 120), size: file.size, at: new Date().toISOString() }; if (side) f.side = side;
-  const choice = item === 'ic' ? (r.choice || null) : null;   // a new file replaces 'I don't have one yet'
-  if (await sdSave(item, choice, sdFilesAfter(item, r.files, f))) sdSay(item, '');
+  const f = { path, name: String(file.name || 'photo.' + ext).slice(0, 120), size: file.size, at: new Date().toISOString() }; if (side) f.side = side;
+  if (await sdSave(item, item === 'ic' ? (r.choice || null) : null, sdFilesAfter(item, r.files, f))) $('sd-sheet').hidden = true;
 }
-document.addEventListener('change', (ev) => { if (ev.target.matches && ev.target.matches('input[data-sd-up]')) sdUpload(ev.target); });
-document.addEventListener('click', (ev) => {
-  const b = ev.target.closest && ev.target.closest('[data-sd-choice]'); if (!b) return;
-  const item = b.dataset.sdChoice, r = sdRows[item] || {}, v = b.dataset.v, on = r.choice !== v;
-  sdSave(item, on ? v : null, v === 'none' && on ? [] : (r.files || []));   // 'I don't have one yet' clears the file list
-});
+for (const id of ['sd-cam', 'sd-file']) $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; sdUpload(f); };
+$('sd-none').onclick = async () => { if (sdPick && (await sdSave(sdPick[0], 'none', []))) $('sd-sheet').hidden = true; };
+$('sd-sheet-x').onclick = () => { $('sd-sheet').hidden = true; };
+$('sd-list').onclick = (ev) => {
+  const o = ev.target.closest('[data-sd-open]'); if (o) { sdOpen(Number(o.dataset.sdOpen)); return; }
+  const u = ev.target.closest('[data-sd-undo]'); if (u) { sdSave(u.dataset.sdUndo, null, []); return; }
+  const b = ev.target.closest('[data-sd-choice]'); if (!b) return;
+  const item = b.dataset.sdChoice, r = sdRows[item] || {}, v = b.dataset.v;
+  sdSave(item, r.choice === v ? null : v, r.files || []);
+};
 function smRenderMe() {
   $('sm-me-name').textContent = tmMe.name;
   if (!smRenderMe.docs) { smRenderMe.docs = true; sdRender(); sdLoad().then(sdRender).catch(() => {}); }

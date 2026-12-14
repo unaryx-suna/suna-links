@@ -11,7 +11,7 @@ const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } cat
 console.log('w424');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function('const SD_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf" };' + cut('/* SD-LOGIC-START */', '/* SD-LOGIC-END */') + '\nreturn { sdStatus, sdExt, sdFilesAfter };')();
+const L = new Function('const SD_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf" };' + cut('/* SD-LOGIC-START */', '/* SD-LOGIC-END */') + '\nreturn { sdStatus, sdExt, sdFilesAfter, sdFileLine };')();
 await t('logic: status words, allowed types only, IC keeps a front and a back', () => {
   assert.deepEqual(L.sdStatus(null), ['', 'Not sent']);
   assert.deepEqual(L.sdStatus({ sent_at: '2026-12-14T06:00:00Z' }), ['sent', 'Sent 14 Dec']);
@@ -20,6 +20,8 @@ await t('logic: status words, allowed types only, IC keeps a front and a back', 
   const a = L.sdFilesAfter('ic', [], { side: 'front', path: 'f1' }), b = L.sdFilesAfter('ic', a, { side: 'back', path: 'b1' }), c = L.sdFilesAfter('ic', b, { side: 'front', path: 'f2' });
   assert.deepEqual(c.map((x) => x.path).sort(), ['b1', 'f2']);
   assert.deepEqual(L.sdFilesAfter('bank', [{ path: 'old' }], { path: 'new' }).map((x) => x.path), ['new']);
+  assert.deepEqual(L.sdFilesAfter('agreement', [{ side: 'agreement', path: 'a' }], { side: 'licence', path: 'l' }).map((x) => x.path), ['a', 'l'], 'agreement and licence sit side by side');
+  assert.equal(L.sdFileLine([{ side: 'front', name: 'ic-front.jpg', at: '2026-12-14T05:00:00Z' }], 'front').line, 'ic-front.jpg, sent 14 Dec');
 });
 await t('Getting started is GUIDE.md v2 word for word; no fields for typed personal details; only file and choice controls', () => {
   const g = readFileSync('/Users/brianwong/Developer/TravelMug/claude/design/staff-onboarding-1412/GUIDE.md', 'utf8');
@@ -30,7 +32,7 @@ await t('Getting started is GUIDE.md v2 word for word; no fields for typed perso
   const code = cut('/* ── W-424', 'function smRenderMe() {');
   assert.doesNotMatch(code, /type="(text|number|tel|email)"|<textarea/, 'no typed fields');
   assert.doesNotMatch(code, /posthog|capture\(|console\.|admin_inbox|functions\.invoke|getPublicUrl/i, 'nothing to analytics, logs, AI or a public URL');
-  assert.match(cut('async function tpDocsDraw', "$('tp-close').onclick"), /createSignedUrl\(f\.path, 60\)/, 'View is a 60 s link');
+  assert.match(cut('async function tpDocsDraw', "$('tp-close').onclick"), /createSignedUrl\(v\.dataset\.tpView, 60\)/, 'View is a 60 s link');
 });
 let chromium = null;
 try { ({ chromium } = await import('playwright')); } catch {
@@ -51,23 +53,31 @@ else {
     await p.evaluate(() => { window.__calls = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__calls.push(['rpc', n, a]); return r(n, a); };
       const sf = db.storage.from.bind(db.storage); db.storage.from = (b) => { const o = sf(b); const up = o.upload.bind(o); o.upload = (path, file, opt) => { window.__calls.push(['upload', b, path, opt && opt.contentType]); return up(path, file, opt); }; return o; }; });
     await p.locator('#sm-tabs button[data-sm="me"]').click(); await p.waitForTimeout(700);
-    const ic = p.locator('.sd-item[data-sd="ic"]');
-    assert.match(await ic.innerText(), /Your IC[\s\S]*Sent \d{1,2} \w{3}[\s\S]*Front: ic-front\.jpg/);
-    assert.equal(await ic.locator('button[data-v="citizen"]').getAttribute('aria-pressed'), 'true');
-    assert.equal(await p.locator('.sd-item[data-sd="bank"] .sd-st').textContent(), 'Not sent');
-    for (const k of ['epf', 'socso', 'tin']) assert.match(await p.locator(`.sd-item[data-sd="${k}"]`).innerText(), /I don’t have one yet/);
-    assert.match(await p.locator('.sd-item[data-sd="lindung"]').innerText(), /Opt out[\s\S]*Stay in/);
-    assert.equal(await p.locator('.sd-item[data-sd="agreement"]').count(), 0, 'only for staff with the agreement');
-    assert.equal(await p.locator('#sm-guide a[href*="staff-docs"], #sm-guide img[src*="staff-docs"]').count(), 0, 'staff never get a link to a file');
-    if (SHOTS) { await p.locator('.sd-item[data-sd="ic"]').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/me-docs-ic-${scheme}-390.png` }); await p.locator('.sd-item[data-sd="tin"]').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/me-docs-details-${scheme}-390.png` }); }
-    await p.locator('.sd-item[data-sd="bank"] input[type=file]').setInputFiles({ name: 'statement.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') });
+    const list = await p.locator('#sd-list').innerText();
+    assert.match(list, /IC, front[\s\S]*ic-front\.jpg, sent \d{1,2} \w{3}[\s\S]*Replace[\s\S]*IC, back[\s\S]*Upload[\s\S]*Citizen or PR[\s\S]*Bank proof[\s\S]*EPF number[\s\S]*SOCSO number[\s\S]*Tax number \(TIN\)[\s\S]*LINDUNG 24 Jam[\s\S]*Opt out[\s\S]*Stay in/);
+    assert.equal(await p.locator('#sd-list [data-sd-choice="ic"][data-v="citizen"]').getAttribute('aria-pressed'), 'true');
+    assert.doesNotMatch(list, /Signed agreement|Licence/, 'only for staff with the agreement');
+    assert.equal(await p.locator('#sm-me .sd-only').textContent(), 'Only Brian can open your uploads.');
+    assert.equal(await p.locator('#sm-me a[href*="staff-docs"], #sm-me img[src*="staff-docs"]').count(), 0, 'staff never get a link to a file');
+    if (SHOTS) { await p.locator('#sd-list').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/me-docs-${scheme}-390.png` }); }
+    // Bank proof > Upload opens the sheet: Take a photo, Choose a file (no 'I don't have one yet' for the bank)
+    await p.locator('.sd-r[data-sd="bank"] [data-sd-open]').click(); await p.waitForTimeout(200);
+    assert.equal(await p.locator('#sd-sheet').isVisible(), true); assert.equal(await p.locator('#sd-sheet-h').textContent(), 'Bank proof');
+    assert.equal(await p.locator('#sd-none').isVisible(), false);
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/upload-sheet-${scheme}-390.png` });
+    await p.locator('#sd-file').setInputFiles({ name: 'statement.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') });
     await p.waitForTimeout(800);
     const calls = await p.evaluate(() => window.__calls);
     const up = calls.find((c) => c[0] === 'upload'); assert.ok(up, 'uploaded'); assert.equal(up[1], 'staff-docs'); assert.match(up[2], /^[0-9a-f-]{36}\/bank\/[0-9a-f-]{36}\.pdf$/); assert.equal(up[3], 'application/pdf');
     const save = calls.find((c) => c[0] === 'rpc' && c[1] === 'staff_doc_save'); assert.equal(save[2].p_item, 'bank'); assert.equal(save[2].p_files[0].name, 'statement.pdf');
-    await p.locator('.sd-item[data-sd="tin"] input[type=file]').setInputFiles({ name: 'virus.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('x') });
+    // TIN > I don't have one yet; a wrong file type says so
+    await p.locator('.sd-r[data-sd="tin"] [data-sd-open]').click(); await p.waitForTimeout(200);
+    assert.equal(await p.locator('#sd-none').isVisible(), true);
+    await p.locator('#sd-file').setInputFiles({ name: 'virus.exe', mimeType: 'application/x-msdownload', buffer: Buffer.from('x') });
     await p.waitForTimeout(300);
-    assert.match(await p.locator('.sd-item[data-sd="tin"] .sd-msg').textContent(), /Use a photo \(JPG, PNG or HEIC\) or a PDF\./);
+    assert.equal(await p.locator('#sd-sheet-msg').textContent(), 'Use a photo (JPG, PNG or HEIC) or a PDF.');
+    await p.locator('#sd-none').click(); await p.waitForTimeout(400);
+    assert.ok((await p.evaluate(() => window.__calls)).some((c) => c[1] === 'staff_doc_save' && c[2].p_item === 'tin' && c[2].p_choice === 'none'));
     assert.deepEqual(errs, []); await ctx.close();
   });
   await t('1440 Brian: Team > Aina > Documents with View (a 60 s link) and Mark checked', async () => {
@@ -79,7 +89,8 @@ else {
     await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
     await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).click(); await p.waitForTimeout(800);
     assert.equal(await p.locator('#tp-docs').isVisible(), true);
-    assert.match(await p.locator('#tp-docs').innerText(), /IC, Citizen[\s\S]*View front[\s\S]*Mark checked[\s\S]*Bank proof/);
+    assert.match(await p.locator('#tp-docs').innerText(), /IC, front[\s\S]*ic-front\.jpg, \d{1,2} \w{3}[\s\S]*View[\s\S]*Mark checked[\s\S]*IC, back[\s\S]*Not sent[\s\S]*Citizen or PR[\s\S]*Citizen[\s\S]*Files open for you only, for 60 seconds\./);
+    assert.match(await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).innerText(), /1 to check/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-docs-1440.png` });
     await p.locator('[data-tp-view]').first().click(); await p.waitForTimeout(400);
     const sign = (await p.evaluate(() => window.__calls)).find((c) => c[0] === 'sign');
