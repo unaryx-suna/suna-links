@@ -75,7 +75,7 @@ if (chromium) {
     if (SHOTS) { await p.locator('#sm-msg').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/iphone-denied-390.png` }); }
     assert.deepEqual(errs, []); await ctx.close();
   });
-  for (const w of [390, 1440]) await t(`${w}: admin Team > a person > 'Clock in for Aina' with a note calls staff_clock_admin`, async () => {
+  for (const w of [390, 1440]) await t(`${w}: admin Team > a person > 'Clock in for Aina' calls staff_clock_admin (no note box on the W-426b page)`, async () => {
     const { ctx, p, errs } = await open('', w);
     await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; });
     await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
@@ -83,11 +83,10 @@ if (chromium) {
     const btn = p.locator('#tp-clock-btn'); const label = await btn.textContent();
     assert.match(label, /^Clock (in|out) for Aina$/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-clock-empty-${w}.png` });
-    await p.fill('#tp-clock-note', 'Location blocked on their laptop'); await btn.click(); await p.waitForTimeout(400);
+    assert.equal(await p.locator('#tp-clock-note').isVisible(), false, 'staff-hours-profile.png has no note box'); await btn.click(); await p.waitForTimeout(400);
     const call = (await p.evaluate(() => window.__rpc)).find((x) => x[0] === 'staff_clock_admin');
-    assert.ok(call, 'called'); assert.equal(call[1].p_note, 'Location blocked on their laptop'); assert.equal(call[1].p_kind, /in for/.test(label) ? 'in' : 'out');
+    assert.ok(call, 'called'); assert.equal(call[1].p_note, null); assert.equal(call[1].p_kind, /in for/.test(label) ? 'in' : 'out');
     assert.match(await p.locator('#tp-clock-msg').textContent(), /^Clocked (in|out) at \d{1,2}(:\d\d)? (AM|PM) by you$/);
-    assert.equal(await p.locator('#tp-clock-note').getAttribute('placeholder'), 'Note (optional)');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-clock-${w}.png` });
     assert.deepEqual(errs, []); await ctx.close();
   });

@@ -82,22 +82,24 @@ else {
     const hosts = new Set(); p.on('request', (r) => { const u = new URL(r.url()); if (/\/vendor\//.test(u.pathname)) hosts.add(u.host); });
     await p.goto(base); await p.waitForTimeout(1200); await spy(p);
     await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
+    await p.evaluate(() => { tpAutoRead = async () => {}; });
     await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).click(); await p.waitForTimeout(900);
+    await p.locator('[data-tp-tab="details"]').click(); await p.waitForTimeout(400);   // W-426b: one page, tabs
     const card = await p.locator('#tp-det-list').innerText();
-    assert.match(card, /Full name\s*AINA BINTI RAHMAN\s*Copy\s*Sign-in email\s*aina@example\.com\s*Copy[\s\S]*Race\s*Malay[\s\S]*Citizen or PR\s*Citizen[\s\S]*IC number\s*•••• 5678\s*Show\s*Copy[\s\S]*Account number\s*•••• 8901\s*Show\s*Copy[\s\S]*EPF\s*Not given[\s\S]*LINDUNG 24 Jam\s*Not given/);
+    assert.match(card, /Full name\s*AINA BINTI RAHMAN\s*Read from IC\s*Edit\s*Looks right\s*Sign-in email\s*aina@example\.com\s*Copy[\s\S]*Race\s*Malay[\s\S]*Citizen or PR\s*Citizen[\s\S]*IC number\s*•••• 5678\s*Read from IC\s*Edit\s*Looks right[\s\S]*Account number\s*•••• 8901\s*Show\s*Copy[\s\S]*EPF\s*Not given[\s\S]*LINDUNG 24 Jam\s*Not given/);
     assert.doesNotMatch(card, /990101-14-5678|512345678901/, 'OD-web-W425-3: masked until Show');
     const ln = await p.locator('#tp-det-list a').first().evaluate((a) => { const c = getComputedStyle(a); return [c.color, c.textDecorationLine]; }); assert.deepEqual(ln, ['rgb(201, 191, 255)', 'none'], 'OD-web-W425-2');
-    const ic = p.locator('.md-r', { hasText: 'IC number' }); await ic.locator('[data-show]').click(); assert.match(await ic.innerText(), /990101-14-5678\s*Hide/);
-    await ic.locator('[data-show]').click(); assert.match(await ic.innerText(), /•••• 5678/);
+    const ic = p.locator('.md-r', { hasText: 'Account number' }); await ic.locator('[data-show]').click(); assert.match(await ic.innerText(), /512345678901\s*Hide/);
+    await ic.locator('[data-show]').click(); assert.match(await ic.innerText(), /•••• 8901/);
     const em = await p.locator('.md-r', { hasText: 'Personal email' }).locator('.v').evaluate((v) => v.getClientRects().length && v.innerHTML); assert.match(em, /@<wbr>/);
     assert.equal(await p.locator('#tp-det-list a[href="tel:+60123456789"]').count(), 1); assert.equal(await p.locator('#tp-det-list a[href="https://wa.me/60123456789"]').count(), 1);
     assert.equal(await p.locator('#tp-det-list a[href="mailto:aina.r@example.com"]').count(), 1);
-    const top = await p.locator('#tp-details').boundingBox(), docs = await p.locator('#tp-docs').boundingBox(); assert.ok(top.y < docs.y, 'Details at the top');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-details-card-1440.png` });
     await p.locator('#tp-det-all').click(); await p.waitForTimeout(200);
     const clip = await p.evaluate(() => navigator.clipboard.readText()); assert.match(clip, /^Aina\nFull name: AINA BINTI RAHMAN\n[\s\S]*EPF: Not given/);
     // Extract text with a stand-in reader, to check the fields and Save
     await p.evaluate(() => { exImageFrom = async () => 'img'; exWorker = { recognize: async () => ({ data: { text: '990101-14-5678\nAINA\nBINTI RAHMAN\n12 JALAN CONTOH 3\n59100 KUALA LUMPUR\nWARGANEGARA' } }) }; });
+    await p.locator('[data-tp-tab="docs"]').click(); await p.waitForTimeout(200);
     await p.locator('[data-tp-ex="ic"]').click(); await p.waitForTimeout(400);
     assert.equal(await p.locator('#ex-ic_name').inputValue(), 'AINA BINTI RAHMAN');
     assert.equal(await p.locator('#ex-sub').textContent(), 'Aina’s IC'); assert.equal(await p.locator('#ex-state').textContent(), '');

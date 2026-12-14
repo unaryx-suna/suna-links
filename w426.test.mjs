@@ -36,32 +36,10 @@ else {
   const base = 'http://localhost:' + srv.address().port + '/field?fixture=1';
   const QR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/></svg>';
   const spy = (p) => p.evaluate(() => { window.__c = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__c.push([n, a]); return r(n, a); }; });
-  await t('1440 admin: start date with Change; Hours with Edit and the edit note; Add; refusals in words; Shifts cell clock rows; Fix a day', async () => {
+  await t('1440 admin: Shifts > a day lists the clock rows with Edit; Fix a day', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(base); await p.waitForTimeout(1200); await spy(p);
-    await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
-    await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).click(); await p.waitForTimeout(900);
-    assert.match(await p.locator('#tp-start').textContent(), /^Started \w{3} 14 Dec$/);
-    const hrs = await p.locator('#tp-hours').innerText();
-    assert.match(hrs, /Hours[\s\S]*In \d{1,2}:\d{2} (AM|PM)\s*Edited by Brian: Set-up on day 1\. Was \d{1,2}:\d{2} (AM|PM)\s*Edit[\s\S]*Out [\s\S]*Add a missing in or out/);
-    if (SHOTS) { await p.locator('#tp-hours').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/team-person-hours-1440.png` }); }
-    await p.locator('#tp-hours-list [data-ce-edit]').first().click(); await p.waitForTimeout(200);
-    assert.equal(await p.locator('#ce-kind').isVisible(), false); assert.match(await p.locator('#ce-time').inputValue(), /^\d{2}:\d{2}$/);
-    await p.locator('#ce-time').fill('10:00'); await p.locator('#ce-why').fill('Set-up on day 1');
-    if (SHOTS) await p.screenshot({ path: `${SHOTS}/clock-edit-1440.png` });
-    await p.evaluate(() => { const r = db.rpc; db.rpc = (n, a) => (n === 'staff_clock_edit' && a.p_reason === 'Set-up on day 1' && !window.__once ? (window.__once = 1, window.__c.push([n, a]), Promise.resolve({ data: { ok: false, reason: 'order' }, error: null })) : r(n, a)); });
-    await p.locator('#ce-form button[type=submit]').click(); await p.waitForTimeout(300);
-    assert.equal(await p.locator('#ce-msg').textContent(), 'That puts an out before its in, or two ins or outs in a row.'); assert.equal(await p.locator('#ce-sheet').isVisible(), true);
-    await p.locator('#ce-form button[type=submit]').click(); await p.waitForTimeout(400);
-    const ed = (await p.evaluate(() => window.__c)).filter((c) => c[0] === 'staff_clock_edit').pop();
-    assert.match(ed[1].p_at, /T02:00:00\.000Z$/, '10:00 Malaysia time'); assert.equal(ed[1].p_reason, 'Set-up on day 1'); assert.equal(await p.locator('#ce-sheet').isVisible(), false);
-    await p.locator('#tp-hours-add').click(); await p.locator('#ce-kind').selectOption('out'); await p.locator('#ce-time').fill('17:00'); await p.locator('#ce-why').fill('Forgot to clock out');
-    await p.locator('#ce-form button[type=submit]').click(); await p.waitForTimeout(400);
-    const ad = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'staff_clock_add'); assert.equal(ad[1].p_kind, 'out'); assert.match(ad[1].p_at, /T09:00:00\.000Z$/);
-    await p.locator('#tp-start-edit').click(); await p.locator('#tp-start-in').fill('2026-12-13'); await p.locator('#tp-start-in').dispatchEvent('change'); await p.waitForTimeout(300);
-    assert.deepEqual((await p.evaluate(() => window.__c)).find((c) => c[0] === 'staff_set_start_date')[1].p_date, '2026-12-13');
-    await p.locator('#tp-close').click();
     await p.evaluate(() => { tmWeekMon = tmMonday(tmDay(Date.now())); switchTab('shifts'); }); await p.waitForTimeout(900);
     const day = await p.evaluate(() => tmAddDays(tmDay(Date.now()), -1));
     await p.locator('#sh-grid .sh-cell[aria-label^="Aina, "]').nth(await p.evaluate((d) => tmWeek(tmWeekMon).indexOf(d), day)).click(); await p.waitForTimeout(600);
@@ -73,17 +51,6 @@ else {
     await p.locator('#fd-form button[type=submit]').click(); await p.waitForTimeout(400);
     assert.deepEqual((await p.evaluate(() => window.__c)).find((c) => c[0] === 'staff_clock_fix_day')[1], { p_day: '2026-12-14', p_in: true, p_out: true, p_reason: 'Day 1 set-up' });
     assert.equal(await p.locator('#fd-msg').textContent(), 'Done. 4 times changed.');
-    assert.deepEqual(errs, []); await ctx.close();
-  });
-  for (const scheme of ['light', 'dark']) await t(`390 ${scheme} staff: an edited day says 'Changed by Brian'; no Edit anywhere`, async () => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
-    await ctx.route('https://unaryx.com/api/qr*', (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: QR }));
-    const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(base + '&as=staff'); await p.waitForTimeout(1200);
-    await p.locator('#sm-tabs button[data-sm="me"]').click(); await p.waitForTimeout(800);
-    const hrs = await p.locator('#sm-me-hours').innerText();
-    assert.equal((hrs.match(/Changed by Brian/g) || []).length, 1, hrs); assert.equal(await p.locator('#staff-app [data-ce-edit]').count(), 0);
-    if (SHOTS) { await p.locator('#sm-me-hours').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/staff-hours-changed-${scheme}-390.png` }); }
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();

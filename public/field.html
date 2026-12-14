@@ -886,8 +886,7 @@
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
     #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore { max-width: none; }
-    #team-person-sheet { align-items: stretch; justify-content: flex-end; }
-    #team-person-sheet > div { width: 400px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
+    #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
     #ex-sheet > div, #md-sheet > form, #ce-sheet > form, #fd-sheet > form { width: 440px; max-height: none; height: 100%; overflow: auto; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; align-content: start; }
@@ -1044,6 +1043,58 @@
   .ex-fields { display: grid; gap: 10px; }
   /* W-426: clock rows with Edit, start date */
   .sm-hr .sm-chg { display: block; color: var(--muted); font-size: 12px; }
+  /* W-426b / W-427: Team > person as one page; Hours tables and cards; Details rows */
+  #team-person-sheet, #sm-hours-page { align-items: stretch; justify-content: stretch; background: var(--bg, #111312); }
+  #team-person-sheet > .tp-page, #sm-hours-page > .tp-page { width: 100%; max-width: 1020px; margin: 0 auto; max-height: none; height: 100%; overflow: auto; border: 0; border-radius: 0; background: transparent; padding: 24px 36px 48px; }
+  .tp-back { width: auto; padding: 0; margin: 0 0 12px; color: var(--muted); font-weight: 700; text-decoration: none; font-size: 14px; }
+  .tp-top { display: flex; align-items: center; gap: 14px; } .tp-who { flex: 1; min-width: 0; } .tp-who h1 { margin: 0; } .tp-who .sub { margin: 2px 0 0; }
+  .tp-av { width: 52px; height: 52px; border-radius: 26px; background: #5A44C8; color: #fff; font-size: 22px; }
+  #team-person-sheet .tp-clock { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; } #team-person-sheet .tp-clock button { width: auto; min-height: 40px; padding: 0 16px; border-radius: 999px; }
+  .tp-pill { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; background: var(--card); border: 1px solid var(--line); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+  .tp-pill.in { background: #2F6B3A; border-color: #2F6B3A; color: #fff; }
+  .tp-tabs { display: flex; gap: 8px; margin: 20px 0 18px; } .tp-tabs button { width: auto; min-height: 38px; padding: 0 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text); font-weight: 700; font-size: 14px; }
+  .tp-tabs button[aria-selected="true"] { background: #2F6B3A; border-color: #2F6B3A; color: #fff; }
+  .hr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .hr-tile { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; } .hr-tile b { display: block; font-size: 20px; font-weight: 800; } .hr-tile small { color: var(--muted); font-size: 12.5px; }
+  .hr-wk { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; } .hr-nav { display: inline-flex; gap: 4px; } .hr-nav button { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 15px; background: none; border: 0; color: var(--muted); font-size: 18px; }
+  .hr-add { width: auto; margin-left: auto; padding: 0; color: #C9BFFF; font-weight: 700; text-decoration: none; font-size: 14px; }
+  .hr-table { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+  .hr-row { display: grid; grid-template-columns: 104px 112px minmax(150px, 1.2fr) minmax(130px, 1fr) 84px 60px minmax(210px, 1.5fr); gap: 10px; align-items: start; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 14px; }
+  .hr-row:first-child { border-top: 0; } .hr-row.hr-head { color: var(--muted); font-size: 12.5px; font-weight: 700; padding-top: 10px; padding-bottom: 10px; }
+  .hr-row .dim { color: var(--muted); } .hr-row b { font-weight: 800; } .hr-row small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .hr-ed { background: none; border: 0; padding: 0 0 0 6px; width: auto; min-height: 0; color: #C9BFFF; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .hr-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px; font-size: 12px; font-weight: 800; background: var(--line); color: var(--text); margin: 4px 4px 0 0; }
+  .hr-chip.red { background: rgba(229,72,77,.18); color: #FF8A8E; } .hr-chip.ok { background: #2F6B3A; color: #fff; }
+  .hr-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: nowrap; } .hr-acts button { width: auto; min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .hr-red { color: #FF6B6F; font-weight: 700; }
+  .hr-pop { position: fixed; z-index: 60; width: 240px; display: grid; gap: 8px; background: #1E201F; border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+  .hr-pop[hidden] { display: none; } .hr-pop-head { display: flex; justify-content: space-between; align-items: center; } .hr-pop-head .linkish { width: auto; padding: 0; margin: 0; font-size: 13px; }
+  .hr-pop label { font-size: 12.5px; font-weight: 700; color: var(--muted); } .hr-pop input { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-weight: 600; }
+  .hr-pop input:focus { outline: 2px solid #C9BFFF; outline-offset: 0; border-color: transparent; }
+  .md-r .rd { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px; background: rgba(201,191,255,.16); color: #C9BFFF; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .md-r .ed-in { width: 100%; background: var(--bg, #111312); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; font-weight: 600; }
+  .md-r .ed-in:focus { outline: 2px solid #C9BFFF; outline-offset: 0; border-color: transparent; }
+  #tp-sec-details .md-r { grid-template-columns: 150px 1fr auto; }
+  /* phone: a card per day */
+  @media (max-width: 760px) {
+    #team-person-sheet > .tp-page, #sm-hours-page > .tp-page { padding: 16px 16px 40px; }
+    .tp-top { flex-wrap: wrap; } #team-person-sheet .tp-clock { width: 100%; }
+    .hr-tiles { grid-template-columns: 1fr 1fr; } .hr-tiles .hr-tile:nth-child(n+3) { display: none; }
+    .hr-head { display: none !important; }
+    .hr-row { grid-template-columns: 1fr auto; gap: 4px 10px; }
+    .hr-row > [data-l] { display: contents; }
+    .hr-row > [data-l]::before { content: attr(data-l); color: var(--muted); }
+    .hr-row > .hr-d { grid-column: 1; } .hr-row > .hr-s { grid-column: 2; text-align: right; color: var(--muted); font-size: 12.5px; }
+    .hr-row > .hr-f { grid-column: 1 / -1; }
+    .hr-add { margin-left: 0; }
+  }
+  .hr-cards .hr-head { display: none; } .hr-cards .hr-row { grid-template-columns: 1fr auto; gap: 4px 10px; } .hr-cards .hr-row > [data-l] { display: contents; } .hr-cards .hr-row > [data-l]::before { content: attr(data-l); color: var(--muted); }
+  .hr-cards .hr-row > .hr-d { grid-column: 1; } .hr-cards .hr-row > .hr-s { grid-column: 2; text-align: right; color: var(--muted); font-size: 12.5px; } .hr-cards .hr-row > .hr-f { grid-column: 1 / -1; }
+  .hr-cards .hr-row > [data-l] > .hv { text-align: right; font-weight: 700; }
+  @media (prefers-color-scheme: light) {
+    html.staff #sm-hours-page { background: #F4F4F1; } html.staff .hr-table, html.staff .hr-tile { background: #fff; border-color: #E4E4E0; }
+    html.staff .hr-chip { background: #ECECEA; color: #545867; } html.staff .hr-chip.red { background: #FFE3E3; color: #C2272D; } html.staff .hr-red { color: #C2272D; }
+  }
   .ce-day { font-weight: 800; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
   .ce-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .ce-r small { display: block; color: var(--muted); font-size: 12.5px; } .ce-r button { width: auto; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; flex: none; }
@@ -2135,20 +2186,50 @@
 
 <!-- ════ W-402 sheets: a person's access (frame 5), Add a person, one shift ════ -->
 <div class="sheet" id="team-person-sheet" hidden>
-  <div role="dialog" aria-labelledby="tp-name">
-    <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p><p class="sub tp-start"><span id="tp-start"></span><button class="linkish" type="button" id="tp-start-edit">Change</button><input type="date" id="tp-start-in" hidden aria-label="Start date"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
-    <!-- W-425 (Dex 23:2x): Brian's Details card, everything she has given (typed + what he saved from Extract text) -->
-    <div id="tp-details" hidden><h2 class="sec-h" style="margin-top:4px">Details</h2><div class="card sd-list" id="tp-det-list"></div><div class="md-foot"><button class="ghost" type="button" id="tp-det-all">Copy all</button></div></div>
-    <!-- W-426: Hours, each clock-in / out with Edit (admins), and Add a missing one -->
-    <div id="tp-hours"><h2 class="sec-h">Hours</h2><div class="card sd-list" id="tp-hours-list"></div><div class="md-foot"><button class="ghost" type="button" id="tp-hours-add">Add a missing in or out</button></div></div>
-    <!-- W-420: an admin can clock a person in or out, so nobody is ever stuck (source admin, no location read) -->
-    <div class="tp-clock" id="tp-clock"><p class="sub" id="tp-clock-line"></p><input id="tp-clock-note" maxlength="300" placeholder="Note (optional)" aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
-    <div class="tp-docs" id="tp-docs" hidden><h2 class="sec-h">Documents</h2><div class="card sd-list" id="tp-docs-list"></div><div class="card sd-list" id="tp-old" hidden></div><p class="sd-only">Files open for you only, for 60 seconds.</p><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
-    <h2 class="sec-h" id="tp-can" style="margin-top:8px"></h2>
-    <div id="tp-access"></div>
-    <p class="tm-fine">Tasks, shifts and hours are always on.</p>
-    <button class="danger" type="button" id="tp-remove">Remove access</button>
-    <p class="sub" id="tp-note" hidden></p>
+  <!-- W-426b / W-427 to staff-hours-profile.png (Brian 00:48): one page, Hours / Details / Documents -->
+  <div role="dialog" aria-labelledby="tp-name" class="tp-page">
+    <button class="linkish tp-back" type="button" id="tp-close">‹ Team</button>
+    <div class="tp-top">
+      <span class="tm-av tp-av" id="tp-av" aria-hidden="true"></span>
+      <div class="tp-who"><h1 id="tp-name"></h1><p class="sub" id="tp-sub"></p></div>
+      <div class="tp-clock" id="tp-clock"><span class="tp-pill" id="tp-clock-line"></span><input id="tp-clock-note" maxlength="300" hidden aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
+    </div>
+    <div class="tp-tabs" role="tablist"><button type="button" role="tab" data-tp-tab="hours" aria-selected="true">Hours</button><button type="button" role="tab" data-tp-tab="details" aria-selected="false">Details</button><button type="button" role="tab" data-tp-tab="docs" aria-selected="false">Documents</button></div>
+    <section id="tp-sec-hours">
+      <div class="hr-tiles" id="tp-tot"></div>
+      <div class="hr-wk"><h2 class="sec-h" style="margin:0"><span id="tp-wk-label"></span></h2><span class="hr-nav"><button type="button" id="tp-wk-prev" aria-label="Week before">‹</button><button type="button" id="tp-wk-next" aria-label="Week after">›</button></span><button class="linkish hr-add" type="button" id="tp-hours-add">Add a missing in or out</button></div>
+      <div class="hr-table" id="tp-hours-list"></div>
+      <p class="sd-only">Paid is the shift time plus approved extra.</p>
+    </section>
+    <section id="tp-sec-details" hidden>
+      <div id="tp-details" hidden><p class="sub" id="tp-auto" hidden></p><div class="card sd-list" id="tp-det-list"></div><div class="md-foot"><button class="ghost" type="button" id="tp-det-all">Copy all</button></div></div>
+      <h2 class="sec-h" id="tp-can" style="margin-top:8px"></h2>
+      <div id="tp-access"></div>
+      <p class="tm-fine">Tasks, shifts and hours are always on.</p>
+      <button class="danger" type="button" id="tp-remove">Remove access</button>
+      <p class="sub" id="tp-note" hidden></p>
+    </section>
+    <section id="tp-sec-docs" hidden>
+      <div class="tp-docs" id="tp-docs" hidden><div class="card sd-list" id="tp-docs-list"></div><div class="card sd-list" id="tp-old" hidden></div><p class="sd-only">Files open for you only, for 60 seconds.</p><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
+      <p class="sub" id="tp-docs-none">Only Brian’s account sees documents.</p>
+    </section>
+  </div>
+</div>
+<div class="hr-pop" id="hr-pop" hidden role="dialog" aria-labelledby="hr-pop-h">
+  <div class="hr-pop-head"><b id="hr-pop-h"></b><button class="linkish" type="button" id="hr-pop-x">Close</button></div>
+  <label for="hr-pop-t" id="hr-pop-l">In</label><input type="time" id="hr-pop-t">
+  <label for="hr-pop-why">Why</label><input id="hr-pop-why" maxlength="200" placeholder="Why (optional)">
+  <button class="primary" type="button" id="hr-pop-save">Save</button>
+  <p class="sd-msg" id="hr-pop-msg" role="status" hidden></p>
+</div>
+<div class="sheet" id="sm-hours-page" hidden>
+  <div role="dialog" aria-labelledby="smh-h" class="tp-page sm-hours-page">
+    <button class="linkish tp-back" type="button" id="smh-back">‹ Me</button>
+    <h1 id="smh-h">Hours</h1>
+    <div class="hr-tiles" id="smh-tot"></div>
+    <div class="hr-wk"><h2 class="sec-h" style="margin:0"><span id="smh-wk-label"></span></h2><span class="hr-nav"><button type="button" id="smh-prev" aria-label="Week before">‹</button><button type="button" id="smh-next" aria-label="Week after">›</button></span></div>
+    <div class="hr-table hr-cards" id="smh-list"></div>
+    <p class="sd-only">Wrong time? Ask Brian to fix it.</p>
   </div>
 </div>
 <div class="sheet" id="md-sheet" hidden>
@@ -2559,7 +2640,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v129';
+const BUILD = 'field-v130';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12294,6 +12375,9 @@ async function wtLoadTeam() {
       : { key: 'tp:' + p.id, part: 'need', kind: 'teamprop', label: 'Event', title: p.agreed.join(' + ') + ': ' + p.event_name + ' ' + avWin(p), sub: 'Approve makes their shifts for this time.', p, at: p.created_at });
   }
   for (const e of ev.data || []) { const need = avNeeds(e.going); if (need) out.push({ key: 'te:' + e.id, part: 'need', kind: 'teamev', label: 'Event', title: e.name + ' needs ' + need + ' more', sub: avWhen(e), at: new Date(now - 120000).toISOString() }); }
+  const xw = await db.rpc('staff_extra_waiting').then((r) => r, () => ({ data: [] }));   // W-426b: extra time for Brian's Approve
+  for (const x of xw.data || []) out.push({ key: 'ex:' + x.staff_id + ':' + x.day, part: 'need', kind: 'extra', label: 'Extra time', staff: x.staff_id, day: x.day,
+    title: String(x.name || '').split(' ')[0] + ': ' + x.waiting_min + ' min over (' + tmClock(Date.parse(x.extra_from)) + ' to ' + tmClock(Date.parse(x.extra_to)) + '), ' + tmDayShort(x.day).replace(/^\w+ /, ''), sub: 'Paid only if you approve.', at: new Date(Date.parse(x.extra_to)).toISOString() });
   wtTeamItems = out;
 }
 function wtDetail() {
@@ -12303,10 +12387,10 @@ function wtDetail() {
   if (!it) { box.hidden = true; box.replaceChildren(); return; }
   const list = wtItems.filter((x) => x.part === it.part && (wtFilter === 'all' || wtGroup(x) === wtFilter)), i = list.indexOf(it);
   if (it.kind === 'post' || it.kind === 'place' || it.kind === 'flag') { wtReportDetail(it, box, list, i); return; }   // W-413 (2)
-  if (it.kind === 'teamev' || it.kind === 'teamprop') {   // W-423: the line; Approve / Not approved for a proposal, else Shifts
+  if (it.kind === 'teamev' || it.kind === 'teamprop' || it.kind === 'extra') {   // W-423: the line; Approve / Not approved for a proposal, else Shifts
     box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
       + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(it.title) + '</h2>' + (it.sub ? '<p class="wt-rep-sub">' + escapeHtml(it.sub) + '</p>' : '')
-      + '<div class="wt-foot wt-rep-foot">' + (it.kind === 'teamprop' ? '<button type="button" class="wt-btn" data-wt-tp="no">Not approved</button><button type="button" class="wt-btn w" data-wt-tp="yes">Approve</button>' : '<button type="button" class="wt-btn w" data-wt-go="shifts">Open Shifts</button>') + '</div>';
+      + '<div class="wt-foot wt-rep-foot">' + (it.kind === 'teamprop' || it.kind === 'extra' ? '<button type="button" class="wt-btn" data-wt-tp="no">Not approved</button><button type="button" class="wt-btn w" data-wt-tp="yes">Approve</button>' : '<button type="button" class="wt-btn w" data-wt-go="shifts">Open Shifts</button>') + '</div>';
     box.hidden = false; return;
   }
   const e = it.e;
@@ -12674,8 +12758,8 @@ $('pane-wait').addEventListener('click', (ev) => {
   const fx = ev.target.closest('[data-wt-fixme]'); if (fx) { const d = $('wt-fixme'); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); const f = d.querySelector('input,textarea,select'); if (f) f.focus({ preventScroll: true }); } return; }   // W-314 OD-web-W315-3: opens the fields in place
   const go = ev.target.closest('[data-wt-go]'); if (go) { switchTab(go.dataset.wtGo); return; }
   const tp = ev.target.closest('[data-wt-tp]');
-  if (tp) { const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.p || tp.disabled) return; tp.disabled = true;   // W-423: Brian decides
-    db.rpc('team_proposal_decide', { p_id: it.p.id, p_approve: tp.dataset.wtTp === 'yes' }).then(({ data, error }) => {
+  if (tp) { const it = wtItems.find((x) => x.key === wtSel); if (!it || !(it.p || it.kind === 'extra') || tp.disabled) return; tp.disabled = true;   // W-423 / W-426b: Brian decides
+    (it.kind === 'extra' ? db.rpc('staff_extra_decide', { p_staff: it.staff, p_day: it.day, p_approve: tp.dataset.wtTp === 'yes' }) : db.rpc('team_proposal_decide', { p_id: it.p.id, p_approve: tp.dataset.wtTp === 'yes' })).then(({ data, error }) => {
       if (error || !data || !data.ok) { tp.disabled = false; return; }
       wtTeamItems = wtTeamItems.filter((x) => x.key !== it.key); wtItems = wtItems.filter((x) => x.key !== it.key); wtSel = null; teWeek = null; renderWait(); }); return; }
   if (ev.target.closest('[data-wt-back]')) { wtSel = null; wtDetail(); return; }
@@ -14230,7 +14314,7 @@ async function tmOpenPerson(id) {
   $('tp-can').textContent = 'What ' + p.name.split(' ')[0] + ' can see';
   const list = $('tp-access'); list.innerHTML = '<p class="sub">Loading…</p>';
   $('tp-note').hidden = true;
-  tpClockDraw(p); ceStartDraw(p); ceLoadPerson(p);   // W-426
+  tpClockDraw(p); tpPageOpen(p);   // W-426b
   tpDocsDraw(p); tpDetailsDraw(p);
   $('team-person-sheet').hidden = false;
   const { data, error } = await db.from('staff_access').select('*').eq('staff_id', id).maybeSingle();
@@ -14255,7 +14339,7 @@ async function tmOpenPerson(id) {
 /** W-420: 'Clock in for Liyana' / 'Clock out for Liyana', with an optional note; recorded as source admin, at_office null. */
 function tpClockDraw(p) {
   const last = tmLast(tmEvents, p.id), inNow = last && last.kind === 'in', first = String(p.name || '').split(' ')[0];
-  $('tp-clock-line').textContent = inNow ? first + ' is clocked in.' : first + ' isn’t clocked in.';
+  $('tp-clock-line').textContent = inNow ? 'In since ' + tmClock(Date.parse(last.at)) : 'Not in'; $('tp-clock-line').classList.toggle('in', Boolean(inNow));   // W-426b pill
   const btn = $('tp-clock-btn'); btn.textContent = (inNow ? 'Clock out for ' : 'Clock in for ') + first; btn.disabled = false;
   $('tp-clock-msg').hidden = true; $('tp-clock-note').value = '';
   btn.onclick = async () => {
@@ -14293,7 +14377,7 @@ async function tpDocsDraw(p) {
     if (kind === 'choice') act = r.choice ? tag(TP_CHOICE[r.choice] || r.choice, true) : tag('Not chosen', true);   // OD-web-W424-3
     else if (kind === 'none' && r.choice === 'none') act = tag('No number yet', true);
     else if (!fl) act = tag('Not sent', true);
-    else act = '<button type="button" class="ghost" data-tp-view="' + tmEsc(fl.f.path) + '">View</button>' + (EX_FIELDS[item] ? '<button type="button" class="ghost" data-tp-ex="' + item + '" data-path="' + tmEsc(fl.f.path) + '">Extract text</button>' : '') + (r.checked_at ? tag('Checked') : '<button type="button" class="primary" data-tp-check="' + item + '">Mark checked</button>');
+    else act = '<button type="button" class="ghost" data-tp-view="' + tmEsc(fl.f.path) + '">View</button>' + (EX_FIELDS[item] ? '<button type="button" class="ghost" data-tp-ex="' + item + '" data-path="' + tmEsc(fl.f.path) + '">Read again</button>' : '') + (r.checked_at ? tag('Checked') : '<button type="button" class="primary" data-tp-check="' + item + '">Mark checked</button>');
     return '<div class="sd-r"><span><b>' + tmEsc(label) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><span class="sd-act">' + act + '</span></div>';
   }).join('');
   box.hidden = false;
@@ -15767,16 +15851,26 @@ function mdIntl(phone) { let d = String(phone || '').replace(/\D/g, ''); if (!d)
 function mdCardRows(c) {
   const d = (c && c.details) || {}, f = (c && c.payroll) || {}, st = (c && c.staff) || {}, ch = (c && c.choices) || {};
   const CH = { citizen: 'Citizen', pr: 'PR', opt_out: 'Opt out', stay_in: 'Stay in', none: 'No number yet' };
-  const ec = [d.ec_name, d.ec_relationship].filter(Boolean).join(', ');
+  const un = new Set(f.unconfirmed || []), ec = [d.ec_name, d.ec_relationship].filter(Boolean).join(', ');
+  const flag = (k, ok) => (un.has(k) && ok ? k : null), addr = mdAddress(d);
+  const P = (label, k, kind) => [label, f[k] || (ch[k.replace('_no', '')] === 'none' ? 'No number yet' : ''), kind || 'text', { t: 'p', k, raw: f[k] || '' }, flag(k, Boolean(f[k]))];
   return [
-    ['Full name', d.full_name || f.ic_name || '', 'text'], ['Sign-in email', st.email || '', 'mail'], ['Personal email', d.personal_email || '', 'mail'],
-    ['Phone', d.phone || '', 'tel'], ['Home address', mdAddress(d) || f.ic_address || '', 'text'], ['Race', mdRace(d), 'text'],
-    ['Citizen or PR', CH[ch.ic] || '', 'text'], ['Emergency contact', ec, 'text'], ['Emergency phone', d.ec_phone || '', 'tel'],
-    ['IC number', f.ic_number || '', 'secret'], ['Bank', f.bank_name || '', 'text'], ['Account holder', f.bank_holder || '', 'text'], ['Account number', f.bank_account || '', 'secret'],
-    ['EPF', f.epf_no || (ch.epf === 'none' ? 'No number yet' : ''), 'text'], ['SOCSO', f.socso_no || (ch.socso === 'none' ? 'No number yet' : ''), 'text'], ['TIN', f.tin_no || (ch.tin === 'none' ? 'No number yet' : ''), 'text'],
-    ['LINDUNG 24 Jam', CH[ch.lindung] || '', 'text'],
-    ['Start date', st.start ? new Date(st.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' }) : '', 'text']];
+    ['Full name', d.full_name || f.ic_name || '', 'text', { t: 'd', k: 'full_name', raw: d.full_name || f.ic_name || '' }, flag('ic_name', !d.full_name || d.full_name === f.ic_name)],
+    ['Sign-in email', st.email || '', 'mail', null, null],
+    ['Personal email', d.personal_email || '', 'mail', { t: 'd', k: 'personal_email', raw: d.personal_email || '' }, null],
+    ['Phone', d.phone || '', 'tel', { t: 'd', k: 'phone', raw: d.phone || '' }, null],
+    ['Home address', addr || f.ic_address || '', 'text', { t: 'addr', raw: addr || f.ic_address || '' }, flag('ic_address', !addr || d.addr_line1 === f.ic_address)],
+    ['Race', mdRace(d), 'text', { t: 'race', raw: d.race || '', other: d.race_other || '' }, null],
+    ['Citizen or PR', CH[ch.ic] || '', 'text', { t: 'c', k: 'citizen_pr', raw: ch.ic || '', o: [['citizen', 'Citizen'], ['pr', 'PR']] }, null],
+    ['Emergency contact', ec, 'text', { t: 'ec', raw: d.ec_name || '', rel: d.ec_relationship || '' }, null],
+    ['Emergency phone', d.ec_phone || '', 'tel', { t: 'd', k: 'ec_phone', raw: d.ec_phone || '' }, null],
+    P('IC number', 'ic_number', 'secret'), P('Bank', 'bank_name'), P('Account holder', 'bank_holder'), P('Account number', 'bank_account', 'secret'),
+    P('EPF', 'epf_no'), P('SOCSO', 'socso_no'), P('TIN', 'tin_no'),
+    ['LINDUNG 24 Jam', CH[ch.lindung] || '', 'text', { t: 'c', k: 'lindung', raw: ch.lindung || '', o: [['opt_out', 'Opt out'], ['stay_in', 'Stay in']] }, null],
+    ['Start date', st.start ? new Date(st.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' }) : '', 'text', { t: 's', raw: st.start_date || '' }, null]];
 }
+/** Where an unconfirmed value was read from. Pure. */
+function mdReadFrom(k) { return /^ic_/.test(k) ? 'Read from IC' : /^bank_/.test(k) ? 'Read from bank proof' : 'Read from upload'; }
 /** Text for a value cell that can break only at spaces, '@' or '.' (escaped). Pure. */
 function mdBreaks(v) { return tmEsc(v).replace(/@/g, '@<wbr>').replace(/\.(?=\S)/g, '.<wbr>'); }
 /** '•••• 5678' for an IC or account number. Pure. */
@@ -15843,12 +15937,15 @@ $('md-form').onsubmit = async (ev) => {
   mdRow = row; $('md-sheet').hidden = true; mdRender();
 };
 /** Brian's Details card on Team > person (docs viewer only). */
+let tpCard = null, tpAutoDone = new Set();
 async function tpDetailsDraw(p) {
-  const box = $('tp-details'); box.hidden = true;
-  if (!(await tpIsViewer())) return;
+  const box = $('tp-details');
+  if (!(await tpIsViewer())) { box.hidden = true; return; }
   const { data } = await db.rpc('staff_details_card', { p_staff: p.id }).then((r) => r, () => ({ data: null }));
-  const rows = mdCardRows(data || {});
-  $('tp-det-list').innerHTML = rows.map(([k, v, kind]) => {
+  if (tpPerson && tpPerson.id !== p.id) return;
+  tpCard = data || {};
+  const rows = mdCardRows(tpCard);
+  $('tp-det-list').innerHTML = rows.map(([k, v, kind, ed, fl], i) => {
     let val = '<span class="v none">Not given</span>';
     if (v) {
       if (kind === 'mail') val = '<span class="v"><a href="mailto:' + tmEsc(v) + '">' + mdBreaks(v) + '</a></span>';
@@ -15856,14 +15953,69 @@ async function tpDetailsDraw(p) {
       else if (kind === 'tel' && mdIntl(v)) val = '<span class="v"><a href="tel:+' + mdIntl(v) + '">' + tmEsc(v) + '</a><small><a href="https://wa.me/' + mdIntl(v) + '" target="_blank" rel="noopener">WhatsApp</a></small></span>';
       else val = '<span class="v">' + mdBreaks(v) + '</span>';
     }
-    const acts = v ? '<span class="sd-act">' + (kind === 'secret' ? '<button type="button" class="ghost" data-show>Show</button>' : '') + '<button type="button" class="ghost" data-copy="' + tmEsc(v) + '">Copy</button></span>' : '<span></span>';
-    return '<div class="md-r"><span class="k">' + tmEsc(k) + '</span>' + val + acts + '</div>'; }).join('');
+    const b = (attr, t, cls) => '<button type="button" class="' + (cls || 'ghost') + '" ' + attr + '>' + t + '</button>';
+    const acts = fl ? '<span class="sd-act"><span class="rd">' + tmEsc(mdReadFrom(fl)) + '</span>' + b('data-ed="' + i + '"', 'Edit') + b('data-ok="' + fl + '"', 'Looks right', 'primary') + '</span>'
+      : '<span class="sd-act">' + (v && kind === 'secret' ? b('data-show', 'Show') : '') + (v ? b('data-copy="' + tmEsc(v) + '"', 'Copy') : '') + (ed ? b('data-ed="' + i + '"', 'Edit') : '') + '</span>';
+    return '<div class="md-r" data-i="' + i + '"><span class="k">' + tmEsc(k) + '</span>' + val + acts + '</div>'; }).join('');
   $('tp-det-all').onclick = () => mdCopy(mdCopyAll(p.name, rows), $('tp-det-all'));
-  $('tp-det-list').onclick = (ev) => {
-    const sh = ev.target.closest('[data-show]');
-    if (sh) { const v = sh.closest('.md-r').querySelector('[data-secret]'), open = sh.textContent === 'Show'; v.textContent = open ? v.dataset.secret : mdMask(v.dataset.secret); sh.textContent = open ? 'Hide' : 'Show'; return; }   // OD-web-W425-3
-    const b = ev.target.closest('[data-copy]'); if (b) mdCopy(b.dataset.copy, b); };
+  $('tp-det-list').onclick = (ev) => tpDetailsClick(ev, p, rows);
   box.hidden = false;
+  tpAutoRead(p, tpCard);
+}
+async function tpDetailsClick(ev, p, rows) {
+  const sh = ev.target.closest('[data-show]');
+  if (sh) { const v = sh.closest('.md-r').querySelector('[data-secret]'), open = sh.textContent === 'Show'; v.textContent = open ? v.dataset.secret : mdMask(v.dataset.secret); sh.textContent = open ? 'Hide' : 'Show'; return; }
+  const cp = ev.target.closest('[data-copy]'); if (cp) { mdCopy(cp.dataset.copy, cp); return; }
+  const ok = ev.target.closest('[data-ok]');
+  if (ok) { ok.disabled = true; await db.rpc('staff_payroll_confirm', { p_staff: p.id, p_keys: [ok.dataset.ok] }).then((r) => r, () => null); tpDetailsDraw(p); return; }
+  if (ev.target.closest('[data-ed-x]')) { tpDetailsDraw(p); return; }
+  const sv = ev.target.closest('[data-ed-save]'); if (sv) { tpDetailsSave(p, rows[Number(sv.dataset.edSave)], sv.closest('.md-r')); return; }
+  const ed = ev.target.closest('[data-ed]'); if (!ed) return;
+  const row = rows[Number(ed.dataset.ed)], e = row[3], el = ed.closest('.md-r'), i = ed.dataset.ed;
+  const opt = (list, cur) => '<option value="">Not given</option>' + list.map(([v, t]) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + tmEsc(t) + '</option>').join('');
+  let inp;
+  if (e.t === 'c') inp = '<select class="ed-in" data-f="v">' + opt(e.o, e.raw) + '</select>';
+  else if (e.t === 'race') inp = '<select class="ed-in" data-f="v">' + opt(MD_RACES, e.raw) + '</select><input class="ed-in" data-f="o" maxlength="60" placeholder="Type the race" value="' + tmEsc(e.other) + '" style="margin-top:6px">';
+  else if (e.t === 'ec') inp = '<input class="ed-in" data-f="v" maxlength="120" placeholder="Name" value="' + tmEsc(e.raw) + '"><input class="ed-in" data-f="r" maxlength="60" placeholder="Relationship" value="' + tmEsc(e.rel) + '" style="margin-top:6px">';
+  else if (e.t === 's') inp = '<input class="ed-in" data-f="v" type="date" value="' + tmEsc(e.raw) + '">';
+  else inp = '<input class="ed-in" data-f="v" maxlength="200" value="' + tmEsc(e.raw) + '">';
+  el.innerHTML = '<span class="k">' + tmEsc(row[0]) + '</span><span class="v">' + inp + '</span><span class="sd-act"><button type="button" class="ghost" data-ed-x>Cancel</button><button type="button" class="primary" data-ed-save="' + i + '">Save</button></span>';
+  const f = el.querySelector('.ed-in'); if (f) f.focus();
+}
+async function tpDetailsSave(p, row, el) {
+  const e = row[3], g = (n) => { const x = el.querySelector('[data-f="' + n + '"]'); return x ? x.value.trim() : ''; };
+  let r;
+  if (e.t === 'p') r = await db.rpc('staff_payroll_save', { p_staff: p.id, p_fields: { [e.k]: g('v') } });
+  else if (e.t === 's') { r = await db.rpc('staff_set_start_date', { p_staff: p.id, p_date: g('v') || null }); if (r && r.data && r.data.ok) { p.start_date = g('v') || null; const sx = tmStaff.find((x) => x.id === p.id); if (sx) sx.start_date = p.start_date; } }
+  else if (e.t === 'addr') r = await db.rpc('staff_details_admin_save', { p_staff: p.id, p_fields: { addr_line1: g('v'), addr_line2: '', postcode: '', city: '', state: '' } });
+  else if (e.t === 'race') r = await db.rpc('staff_details_admin_save', { p_staff: p.id, p_fields: { race: g('v'), race_other: g('v') === 'other' ? g('o') : '' } });
+  else if (e.t === 'ec') r = await db.rpc('staff_details_admin_save', { p_staff: p.id, p_fields: { ec_name: g('v'), ec_relationship: g('r') } });
+  else r = await db.rpc('staff_details_admin_save', { p_staff: p.id, p_fields: { [e.k]: g('v') } });
+  if (!r || r.error || !r.data || !r.data.ok) { const k = el.querySelector('.k'); if (k) k.textContent = 'Didn’t save. Try again.'; return; }
+  tpDetailsDraw(p);
+}
+/* W-427 (2): when Brian opens a person, his browser reads each IC / bank / EPF / SOCSO / TIN image not read yet, fills only
+   empty fields and marks them 'Read from …' until Looks right or Edit. Nothing leaves the browser except the fields saved. */
+async function tpAutoRead(p, card) {
+  if (tpAutoDone.has(p.id)) return; tpAutoDone.add(p.id);
+  const read = new Set(((card && card.payroll) || {}).read_paths || []);
+  const { data } = await db.from('staff_docs').select('item,files').eq('staff_id', p.id).then((r) => r, () => ({ data: [] }));
+  const todo = [];
+  for (const r of data || []) if (EX_FIELDS[r.item]) for (const f of r.files || []) if (f.path && !read.has(f.path) && /\.(jpe?g|png|pdf)$/i.test(f.path)) todo.push([r.item, f.path]);
+  if (!todo.length) return;
+  const st = $('tp-auto'); st.hidden = false; st.textContent = 'Reading ' + todo.length + (todo.length === 1 ? ' upload' : ' uploads') + ' in this browser…';
+  let filled = 0;
+  for (const [item, path] of todo) {
+    if (!tpPerson || tpPerson.id !== p.id) return;
+    try {
+      const img = await exImageFrom(path), w = await exGetWorker(), res = await w.recognize(img);
+      const { data: sv } = await db.rpc('staff_payroll_save', { p_staff: p.id, p_fields: exParse(item, (res && res.data && res.data.text) || ''), p_auto: true, p_path: path });
+      filled += ((sv && sv.filled) || []).length;
+    } catch (e) { /* that file can't be read here; Read again on Documents */ }
+  }
+  if (!tpPerson || tpPerson.id !== p.id) return;
+  st.textContent = filled ? 'Read from uploads. Check the marked rows.' : 'Nothing new read from the uploads.';
+  tpDetailsDraw(p);
 }
 function mdCopy(text, btn) {
   const done = () => { const t = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = t; }, 1200); };
@@ -15916,9 +16068,9 @@ $('ex-x').onclick = () => { $('ex-sheet').hidden = true; exJob = null; };
 $('ex-save').onclick = async () => {
   if (!exJob) return; const fields = {};
   for (const [k] of EX_FIELDS[exJob.item] || []) fields[k] = $('ex-' + k).value.trim();
-  const { data, error } = await db.rpc('staff_payroll_save', { p_staff: exJob.p.id, p_fields: fields });
+  const { data, error } = await db.rpc('staff_payroll_save', { p_staff: exJob.p.id, p_fields: fields, p_path: exJob.path });
   if (error || !data || !data.ok) { $('ex-state').textContent = 'Didn’t save. Try again.'; return; }
-  const p = exJob.p; $('ex-sheet').hidden = true; exJob = null; tpDetailsDraw(p);
+  const p = exJob.p; $('ex-sheet').hidden = true; exJob = null; tpDetailsDraw(p);   // a manual save confirms those fields
 };
 /* ── W-426 start date + clock edits (Dex 15 Dec 00:0x, Brian). Admins change a clock time or add a missing in / out with a
    reason; the row keeps its first time. Totals read the edited time. Staff see 'Changed by Brian'. ── */
@@ -15939,24 +16091,6 @@ function ceRowHTML(e) {
   const sub = e.edited_by ? 'Edited by Brian: ' + (e.edit_reason || '') + (e.original_at ? '. Was ' + tmHm(Date.parse(e.original_at)) + ' ' + (tmKL(Date.parse(e.original_at)).h < 12 ? 'AM' : 'PM') : '') : '';
   return '<div class="ce-r"><span><b>' + (e.kind === 'in' ? 'In' : 'Out') + ' ' + tmEsc(t) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><button type="button" class="ghost" data-ce-edit="' + tmEsc(e.id) + '">Edit</button></div>';
 }
-async function ceLoadPerson(p) {
-  cePerson = p;
-  const { data } = await db.from('clock_events').select('id,staff_id,kind,at,original_at,edited_by,edit_reason,source').eq('staff_id', p.id).gte('at', new Date(Date.now() - 21 * 86400000).toISOString()).then((r) => r, () => ({ data: [] }));
-  ceRows = data || [];
-  const days = ceByDay(ceRows);
-  $('tp-hours-list').innerHTML = days.length ? days.map(([d, ev]) => '<p class="ce-day">' + tmEsc(tmDayShort(d)) + '</p>' + ev.map(ceRowHTML).join('')).join('') : '<p class="sub" style="padding:12px 0">No clock-ins in the last 3 weeks.</p>';
-}
-function ceStartDraw(p) {
-  const d = p.start_date; $('tp-start').textContent = d ? 'Started ' + tmDayShort(d) : 'No start date';
-  $('tp-start-in').hidden = true; $('tp-start-edit').hidden = false; $('tp-start-in').value = d || '';
-}
-$('tp-start-edit').onclick = () => { $('tp-start-in').hidden = false; $('tp-start-edit').hidden = true; $('tp-start-in').focus(); };
-$('tp-start-in').onchange = async () => {
-  const p = cePerson, v = $('tp-start-in').value || null; if (!p) return;
-  const { data, error } = await db.rpc('staff_set_start_date', { p_staff: p.id, p_date: v });
-  if (!error && data && data.ok) { p.start_date = v; const s = tmStaff.find((x) => x.id === p.id); if (s) s.start_date = v; }
-  ceStartDraw(p); tpDetailsDraw(p);
-};
 async function ceCellDraw(p, day) {
   ceCellCtx = { p, day };
   const { data } = await db.from('clock_events').select('id,staff_id,kind,at,original_at,edited_by,edit_reason,source').eq('staff_id', p.id)
@@ -15971,8 +16105,7 @@ function ceOpen(p, e, day) {
   const ms = e ? Date.parse(e.at) : null; $('ce-day').value = e ? tmDay(ms) : (day || tmDay(Date.now())); $('ce-time').value = e ? tmHHMM(ms) : '';
   $('ce-why').value = ''; $('ce-msg').hidden = true; $('ce-sheet').hidden = false;
 }
-$('tp-hours-list').onclick = (ev) => { const b = ev.target.closest('[data-ce-edit]'); if (b && cePerson) ceOpen(cePerson, ceRows.find((x) => x.id === b.dataset.ceEdit), null); };
-$('tp-hours-add').onclick = () => { if (cePerson) ceOpen(cePerson, null, null); };
+$('tp-hours-add').onclick = () => { if (cePerson) ceOpen(cePerson, null, tpWeek); };
 $('sc-clock-list').onclick = (ev) => { const b = ev.target.closest('[data-ce-edit]'); if (b && ceCellCtx) ceOpen(ceCellCtx.p, ceRows.find((x) => x.id === b.dataset.ceEdit), ceCellCtx.day); };
 $('sc-clock-add').onclick = () => { if (ceCellCtx) ceOpen(ceCellCtx.p, null, ceCellCtx.day); };
 $('ce-x').onclick = () => { $('ce-sheet').hidden = true; };
@@ -15983,7 +16116,7 @@ $('ce-form').onsubmit = async (ev) => {
     : await db.rpc('staff_clock_add', { p_staff: ceEdit.p.id, p_kind: $('ce-kind').value, p_at: at, p_reason: why });
   if (error || !data || !data.ok) { $('ce-msg').hidden = false; $('ce-msg').textContent = ceWhy(data && data.reason); return; }
   $('ce-sheet').hidden = true;
-  if (!$('team-person-sheet').hidden && cePerson) ceLoadPerson(cePerson);
+  if (!$('team-person-sheet').hidden && cePerson) tpHoursDraw(cePerson);
   if (!$('shift-cell-sheet').hidden && ceCellCtx) ceCellDraw(ceCellCtx.p, ceCellCtx.day);
   tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {});   // hours follow the edit
 };
@@ -15997,6 +16130,118 @@ $('fd-form').onsubmit = async (ev) => {
   msg.hidden = false; msg.textContent = data.changed ? 'Done. ' + data.changed + (data.changed === 1 ? ' time changed.' : ' times changed.') : 'Nobody had a shift that day.';
   tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {});   // hours follow the edit
 };
+/* ── W-426b / W-427 (staff-hours-profile.png, Brian 00:48): Team > person is one page with Hours, Details, Documents. ── */
+/* HR-LOGIC-START */
+/** '6 h 17 min', '6 h', '40 min'. Pure. */
+/** '4:00 PM': clock times always with minutes. Pure. */
+function hrClock(ms) { const d = new Date(ms + 8 * 3600000), h = d.getUTCHours(); return (h % 12 || 12) + ':' + String(d.getUTCMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); }
+function hrDur(min) { if (min == null) return ''; min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; }
+/** The red / grey labels for one day: late, extra (and its state), no clock-out. For Brian or for her (staff words). Pure. */
+function hrFlags(r, today, staff) {
+  const out = [];
+  if (r.late_min > 0) out.push(['red', r.late_min + ' min late']);
+  if (r.extra_min > 0) {
+    if (r.waiting_min > 0) { out.push([staff ? '' : 'red', r.waiting_min + ' min extra']); if (staff) out.push(['', 'Waiting for Brian']); }
+    if (r.not_approved_min > 0) out.push(['red', r.not_approved_min + ' min extra, not approved']);
+    if (r.approved_min > 0) out.push(['ok', r.approved_min + ' min extra, approved']);
+  }
+  const ended = r.day < today || (r.shift_end && Date.parse(r.shift_end) < Date.now());
+  if (r.in_at && r.open && ended && r.day < today) out.push(['red', staff ? 'Not clocked out' : 'No clock-out']);
+  if (staff && r.in_by_admin) out.push(['', 'In changed by Brian']);
+  if (staff && r.out_by_admin) out.push(['', 'Out changed by Brian']);
+  return out;
+}
+/* HR-LOGIC-END */
+let tpWeek = null, tpRows = [], tpPerson = null, tpTab = 'hours', hrPop = null, smhWeek = null;
+function tpTabShow(tab) {
+  tpTab = tab;
+  for (const b of document.querySelectorAll('[data-tp-tab]')) b.setAttribute('aria-selected', String(b.dataset.tpTab === tab));
+  $('tp-sec-hours').hidden = tab !== 'hours'; $('tp-sec-details').hidden = tab !== 'details'; $('tp-sec-docs').hidden = tab !== 'docs';
+}
+for (const b of document.querySelectorAll('[data-tp-tab]')) b.onclick = () => tpTabShow(b.dataset.tpTab);
+function tpPageOpen(p) {
+  tpPerson = p; cePerson = p; tpWeek = tmMonday(tmDay(Date.now()));
+  $('tp-av').textContent = (p.name || '?').slice(0, 1).toUpperCase();
+  const since = p.start_date || tmDay(Date.parse(p.created_at)); $('tp-sub').textContent = 'Host since ' + tmDayShort(since).replace(/^\w+ /, '');
+  tpTabShow('hours'); hrPopClose(); tpHoursDraw(p);
+  tpIsViewer().then((v) => { $('tp-docs-none').hidden = v; });
+}
+$('tp-wk-prev').onclick = () => { tpWeek = tmAddDays(tpWeek, -7); if (tpPerson) tpHoursDraw(tpPerson); };
+$('tp-wk-next').onclick = () => { tpWeek = tmAddDays(tpWeek, 7); if (tpPerson) tpHoursDraw(tpPerson); };
+function hrTiles(t, staff) {
+  if (!t) return '';
+  const tiles = [[hrDur(t.week_min), staff ? 'This week' : 'Worked this week'], [hrDur(t.month_min), 'This month']];
+  if (!staff) { tiles.push([hrDur(t.since_min), 'Since ' + tmDayShort(t.since).replace(/^\w+ /, '')]); if (t.late_month > 0) tiles.push([String(t.late_month), 'Late this month']); }
+  return tiles.map(([v, l]) => '<div class="hr-tile"><b>' + tmEsc(v) + '</b><small>' + tmEsc(l) + '</small></div>').join('');
+}
+function hrRowHTML(r, today, staff) {
+  const t = (iso) => iso ? hrClock(Date.parse(iso)) : '';
+  const shift = r.shift_start ? tmClock(Date.parse(r.shift_start)) + ' to ' + tmClock(Date.parse(r.shift_end)) : 'No shift';
+  const was = (orig, by) => (!staff && by) ? '<small>' + (orig ? 'Edited by you, was ' + tmEsc(t(orig)) : 'Added by you') + '</small>' : '';
+  const ed = (kind, id) => staff ? '' : '<button type="button" class="hr-ed" data-hr-ed="' + kind + '" data-id="' + tmEsc(id || '') + '" data-day="' + r.day + '">' + (id ? 'Edit' : 'Add ' + kind) + '</button>';
+  const inCell = r.in_at ? '<b>' + tmEsc(t(r.in_at)) + '</b>' + ed('in', r.in_id) + was(r.in_orig, r.in_by_admin) : (r.day <= today && r.shift_start && Date.parse(r.shift_start) < Date.now() ? '<span class="dim">Not clocked in</span>' + ed('in', null) : '<span class="dim">—</span>');
+  let outCell;
+  if (r.out_at && !r.open) outCell = '<b>' + tmEsc(t(r.out_at)) + '</b>' + ed('out', r.out_id) + was(r.out_orig, r.out_by_admin);
+  else if (r.in_at && r.day < today) outCell = (staff ? '<span class="hr-red">Not clocked out</span>' : '<span class="dim">—</span>' + ed('out', null));
+  else if (r.in_at) outCell = '<span class="dim">In now</span>'; else outCell = '<span class="dim">—</span>';
+  const flags = hrFlags(r, today, staff).filter((f) => !(staff && f[1] === 'Not clocked out'));
+  const acts = !staff && r.waiting_min > 0 ? '<div class="hr-acts"><button type="button" class="ghost" data-hr-x="no" data-day="' + r.day + '">Not approved</button><button type="button" class="primary" data-hr-x="yes" data-day="' + r.day + '">Approve</button></div>' : '';
+  const v = (x) => '<span class="hv">' + x + '</span>';
+  return '<div class="hr-row" data-day="' + r.day + '"><span class="hr-d"><b>' + tmEsc(tmDayShort(r.day)) + '</b></span><span class="hr-s dim">' + (staff ? 'Shift ' : '') + tmEsc(shift) + '</span>'
+    + '<span data-l="In">' + v(inCell) + '</span><span data-l="Out">' + v(outCell) + '</span><span data-l="Worked">' + v(r.in_at ? tmEsc(hrDur(r.worked_min)) + (r.open && r.day === today ? ' so far' : '') : '<span class="dim">—</span>') + '</span>'
+    + (staff ? '' : '<span data-l="Paid">' + v(r.paid_min != null ? tmEsc(hrDur(r.paid_min)) : '<span class="dim">—</span>') + '</span>')
+    + '<span class="hr-f">' + flags.map(([c, l]) => '<span class="hr-chip ' + c + '">' + tmEsc(l) + '</span>').join('') + acts + '</span></div>';
+}
+async function tpHoursDraw(p) {
+  const today = tmDay(Date.now()), sun = tmAddDays(tpWeek, 6);
+  $('tp-wk-label').textContent = 'Week of ' + tmDayShort(tpWeek).replace(/^\w+ /, '');
+  const [tt, dh] = await Promise.all([db.rpc('staff_hours_totals', { p_staff: p.id }).then((r) => r, () => ({ data: null })), db.rpc('staff_day_hours', { p_staff: p.id, p_from: tpWeek, p_to: sun }).then((r) => r, () => ({ data: [] }))]);
+  if (tpPerson !== p) return;
+  $('tp-tot').innerHTML = hrTiles(tt.data, false);
+  tpRows = dh.data || [];
+  $('tp-hours-list').innerHTML = tpRows.length ? '<div class="hr-row hr-head"><span>Day</span><span>Shift</span><span>In</span><span>Out</span><span>Worked</span><span>Paid</span><span></span></div>' + tpRows.map((r) => hrRowHTML(r, today, false)).join('')
+    : '<p class="sub" style="padding:14px 16px;margin:0">No shifts or clock-ins this week.</p>';
+}
+$('tp-hours-list').onclick = async (ev) => {
+  const e = ev.target.closest('[data-hr-ed]');
+  if (e) { hrPopOpen(e, tpPerson, e.dataset.hrEd, e.dataset.id || null, e.dataset.day); return; }
+  const x = ev.target.closest('[data-hr-x]');
+  if (x && tpPerson) { x.disabled = true; const { data } = await db.rpc('staff_extra_decide', { p_staff: tpPerson.id, p_day: x.dataset.day, p_approve: x.dataset.hrX === 'yes' }).then((r) => r, () => ({ data: null }));
+    if (!data || !data.ok) { x.disabled = false; return; } tpHoursDraw(tpPerson); wtTeamItems = wtTeamItems.filter((i) => !(i.kind === 'extra' && i.staff === tpPerson.id && i.day === x.dataset.day)); }
+};
+function hrPopOpen(anchor, p, kind, id, day) {
+  const r = tpRows.find((x) => x.day === day) || {};
+  hrPop = { p, kind, id, day };
+  $('hr-pop-h').textContent = tmDayShort(day); $('hr-pop-l').textContent = kind === 'in' ? 'In' : 'Out';
+  const cur = kind === 'in' ? r.in_at : r.out_at; $('hr-pop-t').value = id && cur ? tmHHMM(Date.parse(cur)) : (kind === 'out' && r.shift_end ? tmHHMM(Date.parse(r.shift_end)) : (r.shift_start ? tmHHMM(Date.parse(r.shift_start)) : ''));
+  $('hr-pop-why').value = ''; $('hr-pop-msg').hidden = true;
+  const pop = $('hr-pop'); pop.hidden = false;
+  if (window.innerWidth < 760) { pop.style.left = '16px'; pop.style.right = '16px'; pop.style.width = 'auto'; pop.style.top = 'auto'; pop.style.bottom = '16px'; }
+  else { const b = anchor.getBoundingClientRect(); pop.style.right = 'auto'; pop.style.bottom = 'auto'; pop.style.width = '240px'; pop.style.left = Math.min(b.left - 20, window.innerWidth - 260) + 'px'; pop.style.top = Math.min(b.bottom + 8, window.innerHeight - 260) + 'px'; }
+  $('hr-pop-t').focus();
+}
+function hrPopClose() { $('hr-pop').hidden = true; hrPop = null; }
+$('hr-pop-x').onclick = hrPopClose;
+$('hr-pop-save').onclick = async () => {
+  if (!hrPop || !$('hr-pop-t').value) return;
+  const at = ceIso(hrPop.day, $('hr-pop-t').value), why = $('hr-pop-why').value.trim() || null;
+  const { data, error } = hrPop.id ? await db.rpc('staff_clock_edit', { p_event: hrPop.id, p_at: at, p_reason: why }) : await db.rpc('staff_clock_add', { p_staff: hrPop.p.id, p_kind: hrPop.kind, p_at: at, p_reason: why });
+  if (error || !data || !data.ok) { $('hr-pop-msg').hidden = false; $('hr-pop-msg').textContent = ceWhy(data && data.reason); return; }
+  const p = hrPop.p; hrPopClose(); tpHoursDraw(p); tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {});
+};
+/* Staff Me > Hours: read-only, her own days */
+async function smhDraw() {
+  const today = tmDay(Date.now()), sun = tmAddDays(smhWeek, 6);
+  $('smh-wk-label').textContent = 'Week of ' + tmDayShort(smhWeek).replace(/^\w+ /, '');
+  const [tt, dh] = await Promise.all([db.rpc('staff_hours_totals', { p_staff: tmMe.id }).then((r) => r, () => ({ data: null })), db.rpc('staff_day_hours', { p_staff: tmMe.id, p_from: smhWeek, p_to: sun }).then((r) => r, () => ({ data: [] }))]);
+  $('smh-tot').innerHTML = hrTiles(tt.data, true);
+  const rows = dh.data || [];
+  $('smh-list').innerHTML = rows.length ? rows.map((r) => hrRowHTML(r, today, true)).join('') : '<p class="sub" style="padding:14px 16px;margin:0">No shifts this week.</p>';
+}
+function smhOpen() { smhWeek = tmMonday(tmDay(Date.now())); $('sm-hours-page').hidden = false; smhDraw(); }
+$('smh-back').onclick = () => { $('sm-hours-page').hidden = true; };
+$('smh-prev').onclick = () => { smhWeek = tmAddDays(smhWeek, -7); smhDraw(); };
+$('smh-next').onclick = () => { smhWeek = tmAddDays(smhWeek, 7); smhDraw(); };
 /* ── W-423 staff availability (claude/design/staff-availability-1412/staff-availability-v3.png, Brian 17:11) ──
    One Team hours for everyone at the office (app_config team_hours, Brian sets it on Shifts). Each workday: Working / Not
    available, one switch; one optional note. Events this week: the team's events (approved, with a staff task or a join);
@@ -16124,6 +16369,10 @@ function smRenderMe() {
   if (!smRenderMe.md) { smRenderMe.md = true; mdRender(); mdLoad().then(mdRender).catch(() => {}); }   // W-425
   smRenderMyLink(); if (!smRenderMe.guided) { smRenderMe.guided = true; smRenderGuide(); }
   const box = $('sm-me-hours'); box.replaceChildren();
+  // W-426b: one row that opens Hours (staff-hours-profile.png)
+  box.innerHTML = '<div class="card sa-list"><button type="button" class="sa-row" id="sm-hours-open"><span><b>This week</b><small>' + tmEsc(hrDur(smWeekMin)) + ' worked</small></span><span aria-hidden="true">›</span></button></div>';
+  $('sm-hours-open').onclick = smhOpen;
+  if (box) return;
   const rows = tmHoursRows(smShifts, smEvents);
   if (!rows.length) { box.innerHTML = '<p class="sub">Your hours show here after your first shift.</p>'; return; }
   for (const r of rows) {
