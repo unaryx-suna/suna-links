@@ -90,7 +90,9 @@ else {
     await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).click(); await p.waitForTimeout(800);
     assert.equal(await p.locator('#tp-docs').isVisible(), true);
     assert.match(await p.locator('#tp-docs').innerText(), /IC, front[\s\S]*ic-front\.jpg, \d{1,2} \w{3}[\s\S]*View[\s\S]*Mark checked[\s\S]*IC, back[\s\S]*Not sent[\s\S]*Citizen or PR[\s\S]*Citizen[\s\S]*Files open for you only, for 60 seconds\./);
-    assert.match(await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).innerText(), /1 to check/);
+    assert.match(await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).innerText(), /\n1 to check/, 'OD-web-W424-2: its own line');
+    assert.match(await p.locator('#tp-docs').innerText(), /LINDUNG 24 Jam\s*(Not chosen|Opt out|Stay in)/, 'OD-web-W424-3');
+    assert.equal(await p.locator('#tp-docs h2.sec-h').textContent(), 'Documents'); assert.equal(await p.locator('#team-person-sheet .home-h').count(), 0, 'OD-web-W424-4: no caps labels');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-docs-1440.png` });
     await p.locator('[data-tp-view]').first().click(); await p.waitForTimeout(400);
     const sign = (await p.evaluate(() => window.__calls)).find((c) => c[0] === 'sign');

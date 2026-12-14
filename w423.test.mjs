@@ -24,6 +24,8 @@ await t('logic: clock words, day ranges, one-hour slots inside the event, 2 peop
   assert.equal(L.avStep({ status: 'waiting' }), 'Waiting for Brian'); assert.equal(L.avStep({ status: 'approved' }), 'Approved'); assert.equal(L.avStep({ status: 'not_approved' }), 'Not approved');
   assert.equal(L.avTimes('2026-12-19T11:00:00Z', '2026-12-19T14:00:00Z').length, 4); assert.equal(L.avTimes('2026-12-19T11:00:00Z', null).length, 4);
 });
+const QR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/><rect x="5" y="5" width="2" height="2"/></svg>';
+const qrDrawn = (p) => p.waitForFunction(() => { const i = document.getElementById('sm-myqr'); return !i || Boolean(i.closest('[hidden]')) || (i.complete && i.naturalWidth > 0); }, null, { timeout: 8000 });
 let chromium = null;
 try { ({ chromium } = await import('playwright')); } catch {
   for (const p of [process.env.PLAYWRIGHT_PATH]) { try { if (p) { ({ chromium } = createRequire(p + '/')('playwright')); break; } } catch { /* next */ } }
@@ -38,18 +40,23 @@ else {
   const spy = (p) => p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; });
   for (const scheme of ['light', 'dark']) await t(`390 ${scheme}: Office days (propose, Agree), Events this week (Join, agree a time, Propose a time)`, async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
+    await ctx.route('https://unaryx.com/api/qr*', (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: QR }));
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(base + '&as=staff'); await p.waitForTimeout(1200); await spy(p);
     await p.locator('#sm-tabs button[data-sm="me"]').click(); await p.waitForTimeout(800);
+    await qrDrawn(p);   // OD-web-W423-1: the QR tile draws before any shot
     const off = await p.locator('#av-office').innerText();
-    assert.match(off, /Team hours\s*Mon to Fri, 10 AM to 6 PM[\s\S]*Mei proposes\s*Mon, Wed, Fri, 10 AM to 6 PM\s*Proposed, 1 of 2 agreed[\s\S]*Agree\s*Propose a change/);
+    assert.match(off, /Team hours\s*Mon to Fri 10 AM to 6 PM[\s\S]*Mei proposes\s*Mon, Wed, Fri 10 AM to 6 PM\s*1 of 2 agreed[\s\S]*Agree\s*Change/); assert.doesNotMatch(off, /, \d+ of|Fri, 10/);
     assert.equal(await p.locator('#av-days').count(), 0, 'no per-day Working / Not available');
     assert.match(await p.locator('#av-events').innerText(), /Christmas Lights at Pavilion[\s\S]*Needs 1 more\s*Join[\s\S]*Zero waste market[\s\S]*10 AM to 1 PM\s*Waiting for Brian/);
-    if (SHOTS) { await p.locator('#av-office').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/me-office-days-${scheme}-390.png` }); }
+    if (SHOTS) { await p.locator('#av-office').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/me-office-days-${scheme}-390.png` });
+      await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(200); await p.screenshot({ path: `${SHOTS}/me-end-${scheme}-390.png` }); await p.evaluate(() => window.scrollTo(0, 0)); }
+    assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('sm-tabs')).backgroundColor.replace(/\s/g, '')), scheme === 'dark' ? 'rgb(22,23,22)' : 'rgb(255,255,255)', 'OD-web-W423-2: solid tab bar');
+    assert.ok((await p.locator('#av-propose').boundingBox()).height <= 50, 'OD-web-W423-3: one line, 48 px');
     await p.locator('#av-agree').click(); await p.waitForTimeout(300);
     assert.ok((await p.evaluate(() => window.__rpc)).find((x) => x[0] === 'team_agree' && x[1].p_id));
     await p.locator('#av-propose').click(); await p.waitForTimeout(200);
-    assert.equal(await p.locator('#tq-h').textContent(), 'Office days'); assert.equal(await p.locator('#tq-days [aria-pressed="true"]').count(), 3);
+    assert.equal(await p.locator('#tq-h').textContent(), 'Office days'); assert.equal(await p.locator('#tq-sub').isVisible(), false); assert.equal(await p.locator('#tq-note').textContent(), 'Everyone agrees. Then Brian approves.'); assert.equal(await p.locator('#tq-days [aria-pressed="true"]').count(), 3);
     await p.locator('#tq-days [data-d="2"]').click();
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/propose-days-${scheme}-390.png` });
     await p.locator('#tq-go').click(); await p.waitForTimeout(300);
@@ -81,6 +88,7 @@ else {
     assert.match(grid, /Events[\s\S]*Christmas Lights at Pavilion[\s\S]*Needs 1 more/); assert.doesNotMatch(grid, /Working|Not available/);
     await p.locator('.sh-ev', { hasText: 'Zero waste' }).click(); await p.waitForTimeout(300);
     assert.match(await p.locator('#te-going').innerText(), /Aina\s*Joined[\s\S]*Mei\s*Joined[\s\S]*10 AM to 1 PM\s*Agreed: Aina, Mei\s*Waiting for Brian/);
+    const box = await p.locator('#te-sheet > div').boundingBox(); assert.ok(box.width <= 362 && box.x > 1000, 'OD-web-W423-6: right-side panel, 360'); assert.equal(await p.locator('#te-sheet .sec-h').textContent(), 'Going');
     await p.locator('#te-x').click(); await p.locator('.sh-ev', { hasText: 'Christmas Lights' }).click(); await p.waitForTimeout(300);
     assert.equal(await p.locator('#te-need').textContent(), 'Needs 1 more. Events need at least 2 people.');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-event-1440.png` });
@@ -90,7 +98,7 @@ else {
     await p.locator('#te-x').click();
     await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1200);
     const need = await p.locator('#pane-wait').innerText();
-    assert.match(need, /Team proposes Mon, Wed, Fri, 10 AM to 6 PM/); assert.match(need, /Aina \+ Mei: Zero waste market 10 AM to 1 PM/); assert.match(need, /Christmas Lights at Pavilion needs 1 more/);
+    assert.match(need, /Team proposes Mon, Wed, Fri 10 AM to 6 PM/); assert.doesNotMatch(need, /\b\d{3,} days\b/, 'OD-web-W423-7'); assert.match(need, /Aina \+ Mei: Zero waste market 10 AM to 1 PM/); assert.match(need, /Christmas Lights at Pavilion needs 1 more/);
     await p.locator('.wt-row', { hasText: 'Team proposes' }).first().click(); await p.waitForTimeout(300);
     assert.match(await p.locator('#wt-detail').innerText(), /All 2 agreed\. Approve makes everyone’s shifts from next week\.[\s\S]*Not approved\s*Approve/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/waiting-office-days-1440.png` });

@@ -888,6 +888,8 @@
     #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore { max-width: none; }
     #team-person-sheet { align-items: stretch; justify-content: flex-end; }
     #team-person-sheet > div { width: 400px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
+    #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
+    #te-sheet > div { width: 360px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; align-content: start; }
     #team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet { align-items: center; justify-content: center; }
     #admin-task-sheet { align-items: stretch; justify-content: flex-end; }
     #admin-task-sheet > div { width: 440px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
@@ -1044,7 +1046,8 @@
   .av-sheet { display: grid; gap: 12px; } .av-sw { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .av-sw small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
   .av-slots { display: grid; gap: 8px; } .av-slots button { width: 100%; min-height: 46px; border-radius: 12px; text-align: left; padding: 0 14px; font-weight: 700; }
   .av-slots button[aria-pressed="true"] { border: 2px solid #5A44C8; }
-  .av-st { font-size: 12.5px; color: var(--muted); } .av-st.ok { color: #3FB950; } .av-st.no { color: #E5484D; } .av-acts { display: flex; gap: 8px; padding: 10px 0; } .av-acts button { flex: 1; min-height: 40px; }
+  .av-st { font-size: 12.5px; color: var(--muted); } .av-st.ok { color: #3FB950; } .av-st.no { color: #E5484D; } .av-acts { display: flex; gap: 8px; padding: 10px 0; } .av-acts button { flex: 1; min-height: 48px; white-space: nowrap; }   /* OD-web-W423-3 */
+  .sec-h { font-weight: 800; font-size: 16px; margin: 22px 0 10px; color: var(--text, #fff); text-transform: none; letter-spacing: 0; }   /* OD-web-W423-6 / W424-4: plain section headings */
   .sh-hours { margin: 4px 0 12px; font-size: 14px; } .sh-hours .k { color: var(--muted); } .sh-hours .linkish { width: auto; color: #C9BFFF; font-weight: 700; }
   .sh-ev { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: #1A1C1B; color: #fff; font-size: 12px; font-weight: 800; text-align: left; padding: 6px 8px; cursor: pointer; display: block; width: 100%; margin-bottom: 4px; }
   .sh-ev small { display: block; color: var(--muted); font-weight: 600; margin-top: 2px; } .sh-evcol { display: flex; flex-direction: column; }
@@ -1086,7 +1089,7 @@
   .sm-stay .row3 button { min-height: 44px; border-radius: 12px; background: #1A1C1B; color: #fff; border: 1px solid #5A44C8; font-size: 14px; }
   .sm-stay .fine { color: #D4CCF5; font-size: 13px; margin-top: 10px; }
   .sm-pend { color: var(--muted); font-size: 14px; margin: 0 0 12px; }
-  .sm-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: flex; justify-content: center; gap: 0; background: rgba(17,19,18,.97); border-top: 1px solid var(--line); padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); }
+  .sm-tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: flex; justify-content: center; gap: 0; background: #161716; border-top: 1px solid var(--line); padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); }   /* OD-web-W423-2: solid */
   .sm-tabs button { flex: 1; max-width: 160px; min-height: 48px; background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 14px; }
   .sm-tabs button[aria-selected="true"] { color: #fff; }
   .sm-back { background: none; border: 0; color: var(--muted); font-weight: 700; font-size: 15px; padding: 14px 0 0; }
@@ -2111,8 +2114,8 @@
     <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
     <!-- W-420: an admin can clock a person in or out, so nobody is ever stuck (source admin, no location read) -->
     <div class="tp-clock" id="tp-clock"><p class="sub" id="tp-clock-line"></p><input id="tp-clock-note" maxlength="300" placeholder="Note (optional)" aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
-    <div class="tp-docs" id="tp-docs" hidden><p class="home-h">Documents</p><div class="card sd-list" id="tp-docs-list"></div><div class="card sd-list" id="tp-old" hidden></div><p class="sd-only">Files open for you only, for 60 seconds.</p><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
-    <p class="home-h" id="tp-can" style="margin-top:8px"></p>
+    <div class="tp-docs" id="tp-docs" hidden><h2 class="sec-h">Documents</h2><div class="card sd-list" id="tp-docs-list"></div><div class="card sd-list" id="tp-old" hidden></div><p class="sd-only">Files open for you only, for 60 seconds.</p><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
+    <h2 class="sec-h" id="tp-can" style="margin-top:8px"></h2>
     <div id="tp-access"></div>
     <p class="tm-fine">Tasks, shifts and hours are always on.</p>
     <button class="danger" type="button" id="tp-remove">Remove access</button>
@@ -2155,7 +2158,7 @@
 <div class="sheet" id="te-sheet" hidden>
   <div role="dialog" aria-labelledby="te-h" class="av-sheet">
     <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="te-h" style="margin-top:0"></h1><p class="sub" id="te-sub"></p></div><button class="linkish" type="button" id="te-x">Close</button></div>
-    <p class="home-h">Going</p><div class="card av-card" id="te-going"></div>
+    <h2 class="sec-h">Going</h2><div class="card av-card" id="te-going"></div>
     <p class="te-need" id="te-need" hidden></p>
   </div>
 </div>
@@ -2164,7 +2167,8 @@
     <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="tq-h" style="margin-top:0"></h1><p class="sub" id="tq-sub"></p></div><button class="linkish" type="button" id="tq-x">Close</button></div>
     <span class="lb-chips" id="tq-days"></span>
     <div class="sc-times"><div><label for="tq-from">From</label><select id="tq-from"></select></div><div><label for="tq-to">To</label><select id="tq-to"></select></div></div>
-    <button class="primary" type="button" id="tq-go" style="margin-top:14px">Propose</button>
+    <p class="sub" id="tq-note" style="margin:14px 0 0">Everyone agrees. Then Brian approves.</p>
+    <button class="primary" type="button" id="tq-go" style="margin-top:10px">Propose</button>
     <p class="sd-msg" id="tq-msg" role="status" hidden></p>
   </div>
 </div>
@@ -2470,7 +2474,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v125';
+const BUILD = 'field-v126';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -11993,6 +11997,7 @@ function wtAge(at, now) {
   if (!(ms >= 0)) return '';
   if (ms < 3600000) return Math.max(1, Math.round(ms / 60000)) + ' min';
   if (ms < WT_DAY) return Math.round(ms / 3600000) + ' h';
+  if (ms > 365 * WT_DAY) return new Date(Date.parse(at)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });   // OD-web-W423-7
   return plural(Math.floor(ms / WT_DAY), 'day');
 }
 /** OD-web-W315-17: 'Sat 30 Jan 2027' for a 'YYYY-MM-DD'. */
@@ -14124,7 +14129,7 @@ function renderTeam() {
     const sh = tmPersonShift(p.id, today), last = tmLast(tmEvents, p.id), line = tmStatusLine(sh, last, now);
     const b = document.createElement('button'); b.type = 'button'; b.className = 'card tm-person';
     b.innerHTML = '<span class="tm-av">' + tmEsc((p.name || '?').slice(0, 1).toUpperCase()) + '</span><span class="tm-pt"><b>' + tmEsc(p.name) + '</b><small>'
-      + (line.dot ? '<i class="tm-dot" aria-hidden="true"></i>' : '') + tmEsc(line.text) + (tmDocWait[p.id] ? ', ' + tmDocWait[p.id] + ' to check' : '') + '</small></span>'
+      + (line.dot ? '<i class="tm-dot" aria-hidden="true"></i>' : '') + tmEsc(line.text) + '</small>' + (tmDocWait[p.id] ? '<small class="tm-chk">' + tmDocWait[p.id] + ' to check</small>' : '') + '</span>'
       + (tmHours[p.id] ? '<span class="tm-wk">' + tmEsc(tmDur(tmHours[p.id])) + ' this week</span>' : '');
     b.onclick = () => tmOpenPerson(p.id);
     box.appendChild(b);
@@ -14200,7 +14205,7 @@ async function tpDocsDraw(p) {
   $('tp-docs-list').innerHTML = SD_ROWS.filter((row) => row[0] !== 'agreement' || p.docs_agreement).map(([item, side, label, kind]) => {
     const r = rows[item] || {}, fl = kind === 'choice' ? null : sdFileLine(r.files, side);
     let sub = fl ? fl.line.replace(', sent ', ', ') : '', act;
-    if (kind === 'choice') act = r.choice ? tag(TP_CHOICE[r.choice] || r.choice, true) : tag('Not sent', true);
+    if (kind === 'choice') act = r.choice ? tag(TP_CHOICE[r.choice] || r.choice, true) : tag('Not chosen', true);   // OD-web-W424-3
     else if (kind === 'none' && r.choice === 'none') act = tag('No number yet', true);
     else if (!fl) act = tag('Not sent', true);
     else act = '<button type="button" class="ghost" data-tp-view="' + tmEsc(fl.f.path) + '">View</button>' + (r.checked_at ? tag('Checked') : '<button type="button" class="primary" data-tp-check="' + item + '">Mark checked</button>');
@@ -15693,8 +15698,8 @@ let avHours = { days: [1, 2, 3, 4, 5], start: '10:00', end: '18:00' }, avEvents 
 const avHoursLine = () => avClock(avHours.start) + ' to ' + avClock(avHours.end);
 const avWhen = (e) => tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmClock(Date.parse(e.start_time)) + ' to ' + tmClock(e.end_time ? Date.parse(e.end_time) : Date.parse(e.start_time) + 3 * 3600000);
 const avWin = (p) => tmClock(Date.parse(p.starts_at)) + ' to ' + tmClock(Date.parse(p.ends_at));
-const avOfficeLine = (p) => avDaysLabel(p.days) + ', ' + avClock(String(p.start_time).slice(0, 5)) + ' to ' + avClock(String(p.end_time).slice(0, 5));
-const avStepHtml = (p) => { const w = avStep(p); return '<span class="av-st' + (w === 'Approved' ? ' ok' : w === 'Not approved' ? ' no' : '') + '">' + w + (p.status === 'agreeing' ? ', ' + p.agreed.length + ' of ' + p.people + ' agreed' : '') + '</span>'; };
+const avOfficeLine = (p) => avDaysLabel(p.days) + ' ' + avClock(String(p.start_time).slice(0, 5)) + ' to ' + avClock(String(p.end_time).slice(0, 5));
+const avStepHtml = (p) => { const w = avStep(p); return '<span class="av-st' + (w === 'Approved' ? ' ok' : w === 'Not approved' ? ' no' : '') + '">' + (p.status === 'agreeing' ? p.agreed.length + ' of ' + p.people + ' agreed' : w) + '</span>'; };
 async function avLoadHours() { const { data } = await db.from('app_config').select('value').eq('key', 'team_hours').maybeSingle().then((r) => r, () => ({ data: null })); if (data && data.value && Array.isArray(data.value.days)) avHours = data.value; }
 async function avLoad() {
   const now = Date.now();
@@ -15708,10 +15713,10 @@ const avOfficeProp = () => avProps.find((p) => p.kind === 'office');
 const avEventProp = (id) => avProps.find((p) => p.kind === 'event' && p.event_id === id);
 function avRender() {
   const op = avOfficeProp();
-  $('av-office').innerHTML = '<div class="av-r"><b>Team hours</b><span>' + tmEsc(avDaysLabel(avHours.days) + ', ' + avHoursLine()) + '</span></div>'
+  $('av-office').innerHTML = '<div class="av-r"><b>Team hours</b><span>' + tmEsc(avDaysLabel(avHours.days) + ' ' + avHoursLine()) + '</span></div>'
     + (op ? '<div class="av-r av-ev"><span><b>' + tmEsc(op.proposed_by_name) + ' proposes</b><small>' + tmEsc(avOfficeLine(op)) + '</small></span>' + avStepHtml(op) + '</div>' : '')
     + '<div class="av-acts">' + (op && op.status === 'agreeing' && op.i_in && !op.i_agreed ? '<button type="button" class="primary" id="av-agree" data-p="' + tmEsc(op.id) + '">Agree</button>' : '')
-    + '<button type="button" class="ghost" id="av-propose">' + (op && (op.status === 'agreeing' || op.status === 'waiting') ? 'Propose a change' : 'Propose days') + '</button></div>';
+    + '<button type="button" class="ghost" id="av-propose">' + (op && (op.status === 'agreeing' || op.status === 'waiting') ? 'Change' : 'Propose days') + '</button></div>';
   $('av-ev-h').hidden = $('av-events').hidden = !avEvents.length;
   $('av-events').innerHTML = avEvents.map((e) => {
     const need = avNeeds(e.going), mine = avJoined.has(e.id), p = avEventProp(e.id);
@@ -15727,7 +15732,7 @@ $('av-office').onclick = async (ev) => {
 /** The propose sheet: days + from-to for the office (e = null), or a from-to inside the event. */
 function tpOpen(e) {
   tpFor = e; const op = avOfficeProp();
-  $('tq-h').textContent = e ? e.name : 'Office days'; $('tq-sub').textContent = e ? avWhen(e) : 'Everyone agrees, then Brian approves';
+  $('tq-h').textContent = e ? e.name : 'Office days'; $('tq-sub').textContent = e ? avWhen(e) : ''; $('tq-sub').hidden = !e; $('tq-note').hidden = Boolean(e);
   $('tq-days').hidden = Boolean(e);
   const base = op && !e ? { days: op.days, start: String(op.start_time).slice(0, 5), end: String(op.end_time).slice(0, 5) } : avHours;
   $('tq-days').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((d) => '<button type="button" class="chip" data-d="' + d + '" aria-pressed="' + base.days.map(Number).includes(d) + '">' + AV_DAY[d] + '</button>').join('');
@@ -15755,7 +15760,7 @@ function avOpenEvent(e) {
     + '<div class="av-r"><span class="av-st">' + (need ? 'At least 2 people, then Brian approves the time' : 'Agree one time, then Brian approves it') + '</span></div>';
   const canAgree = mine && p && p.status === 'agreeing' && !p.i_agreed;
   $('av-join-go').hidden = mine && !canAgree; $('av-join-go').textContent = mine ? 'Agree' : 'Join'; $('av-join-go').dataset.p = canAgree ? p.id : '';
-  $('av-join-prop').hidden = !mine; $('av-join-prop').textContent = p && (p.status === 'agreeing' || p.status === 'waiting') ? 'Propose a change' : 'Propose a time';
+  $('av-join-prop').hidden = !mine; $('av-join-prop').textContent = p && (p.status === 'agreeing' || p.status === 'waiting') ? 'Change' : 'Propose a time';
   $('av-join-leave').hidden = !mine; $('av-join-msg').hidden = true; $('av-join-sheet').hidden = false;
 }
 $('av-join-x').onclick = () => { $('av-join-sheet').hidden = true; };
