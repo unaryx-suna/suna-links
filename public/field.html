@@ -889,8 +889,8 @@
     #team-person-sheet { align-items: stretch; justify-content: flex-end; }
     #team-person-sheet > div { width: 400px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
-    #ex-sheet, #md-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425: side panels at 1440 */
-    #ex-sheet > div, #md-sheet > form { width: 440px; max-height: none; height: 100%; overflow: auto; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; align-content: start; }
+    #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
+    #ex-sheet > div, #md-sheet > form, #ce-sheet > form, #fd-sheet > form { width: 440px; max-height: none; height: 100%; overflow: auto; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; align-content: start; }
     #te-sheet > div { width: 360px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; align-content: start; }
     #team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet { align-items: center; justify-content: center; }
     #admin-task-sheet { align-items: stretch; justify-content: flex-end; }
@@ -1041,7 +1041,17 @@
   :is(.md-form, #ex-sheet) :is(input, select, textarea) { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; }
   :is(.md-form, #ex-sheet) textarea { resize: vertical; }
   :is(.md-form, #ex-sheet) :is(input, select, textarea):focus { outline: 2px solid #C9BFFF; outline-offset: 0; border-color: transparent; }   /* OD-web-W425-4 */
-  .ex-fields { display: grid; gap: 10px; } .ex-fields label { font-size: 13px; font-weight: 700; color: var(--muted); } .ex-raw { max-height: 140px; overflow: auto; white-space: pre-wrap; font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .ex-fields { display: grid; gap: 10px; }
+  /* W-426: clock rows with Edit, start date */
+  .sm-hr .sm-chg { display: block; color: var(--muted); font-size: 12px; }
+  .ce-day { font-weight: 800; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+  .ce-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .ce-r small { display: block; color: var(--muted); font-size: 12.5px; } .ce-r button { width: auto; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; flex: none; }
+  .tp-start { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; } .tp-start .linkish { width: auto; color: #C9BFFF; font-weight: 700; text-decoration: none; padding: 0; }
+  :is(#ce-sheet, #fd-sheet) :is(input, select) { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; }
+  :is(#ce-sheet, #fd-sheet) :is(input, select):focus { outline: 2px solid #C9BFFF; outline-offset: 0; border-color: transparent; }
+  #fd-sheet .fd-ck { display: flex; align-items: center; gap: 10px; font-weight: 700; } #fd-sheet .fd-ck input { width: 20px; height: 20px; padding: 0; accent-color: #C9BFFF; }
+  #tp-docs .sd-r { flex-wrap: wrap; } #tp-docs .sd-r > span:first-child { flex: 1 1 150px; min-width: 150px; } #tp-docs .sd-act { flex-wrap: wrap; justify-content: flex-end; }   /* three buttons fit the 400 px panel */ .ex-fields label { font-size: 13px; font-weight: 700; color: var(--muted); } .ex-raw { max-height: 140px; overflow: auto; white-space: pre-wrap; font-size: 12px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
   .sd-sheet { display: grid; gap: 10px; } .sd-opt { display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; width: 100%; box-sizing: border-box; }
   .sd-msg { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
   @media (prefers-color-scheme: dark) { html.staff .sd-r .sd-act button[aria-pressed="true"] { background: #2F6B3A; } html.staff .sd-tag { background: #2F6B3A; color: #fff; } html.staff .sd-r .sd-undo { color: #C9BFFF; } }
@@ -1683,7 +1693,7 @@
   </div>
   <div class="wrap" id="pane-shifts" hidden>
     <div class="tm-head"><div><h1>Shifts</h1><p class="sub"><span id="sh-sub"></span><span class="sh-nav"><button type="button" id="sh-prev" aria-label="Week before">‹</button><button type="button" id="sh-next" aria-label="Week after">›</button></span></p></div>
-      <div class="r"><button class="ghost" type="button" id="sh-copy">Copy last week</button><button class="primary" type="button" id="sh-publish">Publish week</button></div></div>
+      <div class="r"><button class="ghost" type="button" id="sh-fix">Fix a day</button><button class="ghost" type="button" id="sh-copy">Copy last week</button><button class="primary" type="button" id="sh-publish">Publish week</button></div></div>
     <p class="sh-hours"><span class="k">Team hours</span> <b id="sh-hours"></b></p>
     <div class="card sh-wrap" id="sh-grid"></div>
     <div class="card sh-req-box" id="sh-req-box" hidden><b>Requests</b><div id="sh-reqs"></div></div>
@@ -2126,9 +2136,11 @@
 <!-- ════ W-402 sheets: a person's access (frame 5), Add a person, one shift ════ -->
 <div class="sheet" id="team-person-sheet" hidden>
   <div role="dialog" aria-labelledby="tp-name">
-    <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
+    <div class="tm-head"><div><h1 id="tp-name" style="margin-top:0"></h1><p class="sub" id="tp-sub"></p><p class="sub tp-start"><span id="tp-start"></span><button class="linkish" type="button" id="tp-start-edit">Change</button><input type="date" id="tp-start-in" hidden aria-label="Start date"></p></div><button class="linkish" type="button" id="tp-close">Close</button></div>
     <!-- W-425 (Dex 23:2x): Brian's Details card, everything she has given (typed + what he saved from Extract text) -->
     <div id="tp-details" hidden><h2 class="sec-h" style="margin-top:4px">Details</h2><div class="card sd-list" id="tp-det-list"></div><div class="md-foot"><button class="ghost" type="button" id="tp-det-all">Copy all</button></div></div>
+    <!-- W-426: Hours, each clock-in / out with Edit (admins), and Add a missing one -->
+    <div id="tp-hours"><h2 class="sec-h">Hours</h2><div class="card sd-list" id="tp-hours-list"></div><div class="md-foot"><button class="ghost" type="button" id="tp-hours-add">Add a missing in or out</button></div></div>
     <!-- W-420: an admin can clock a person in or out, so nobody is ever stuck (source admin, no location read) -->
     <div class="tp-clock" id="tp-clock"><p class="sub" id="tp-clock-line"></p><input id="tp-clock-note" maxlength="300" placeholder="Note (optional)" aria-label="Note"><button class="ghost" type="button" id="tp-clock-btn"></button><p class="sub" id="tp-clock-msg" role="status" hidden></p></div>
     <div class="tp-docs" id="tp-docs" hidden><h2 class="sec-h">Documents</h2><div class="card sd-list" id="tp-docs-list"></div><div class="card sd-list" id="tp-old" hidden></div><p class="sd-only">Files open for you only, for 60 seconds.</p><p class="sub" id="tp-docs-msg" role="status" hidden></p></div>
@@ -2169,6 +2181,27 @@
     <p class="sd-only" style="margin:0">Read in this browser only. Nothing is sent anywhere.</p>
   </div>
 </div>
+<div class="sheet" id="ce-sheet" hidden>
+  <form role="dialog" aria-labelledby="ce-h" class="av-sheet" id="ce-form">
+    <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="ce-h" style="margin-top:0"></h1><p class="sub" id="ce-sub"></p></div><button class="linkish" type="button" id="ce-x">Close</button></div>
+    <select id="ce-kind" aria-label="In or out"><option value="in">Clock-in</option><option value="out">Clock-out</option></select>
+    <div class="sc-times"><div><label for="ce-day">Date</label><input type="date" id="ce-day" required></div><div><label for="ce-time">Time</label><input type="time" id="ce-time" required></div></div>
+    <label for="ce-why">Reason</label><input id="ce-why" maxlength="200" placeholder="e.g. Set-up on day 1" required>
+    <button class="primary" type="submit">Save</button>
+    <p class="sd-msg" id="ce-msg" role="status" hidden></p>
+  </form>
+</div>
+<div class="sheet" id="fd-sheet" hidden>
+  <form role="dialog" aria-labelledby="fd-h" class="av-sheet" id="fd-form">
+    <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="fd-h" style="margin-top:0">Fix a day</h1><p class="sub">Everyone with a shift that day</p></div><button class="linkish" type="button" id="fd-x">Close</button></div>
+    <label for="fd-day">Date</label><input type="date" id="fd-day" required>
+    <label class="fd-ck"><input type="checkbox" id="fd-in" checked> In at their shift start</label>
+    <label class="fd-ck"><input type="checkbox" id="fd-out"> Out at their shift end</label>
+    <label for="fd-why">Reason</label><input id="fd-why" maxlength="200" placeholder="e.g. Set-up on day 1" required>
+    <button class="primary" type="submit">Save</button>
+    <p class="sd-msg" id="fd-msg" role="status" hidden></p>
+  </form>
+</div>
 <div class="sheet" id="team-add-sheet" hidden>
   <form id="ta-form" role="dialog" aria-labelledby="ta-h">
     <h1 id="ta-h" style="margin-top:0">Add a person</h1>
@@ -2186,6 +2219,7 @@
     <div class="sc-times"><div><label for="sc-from">From</label><input id="sc-from" type="time" step="900" required></div><div><label for="sc-to">To</label><input id="sc-to" type="time" step="900" required></div></div>
     <p class="err" id="sc-note" hidden></p>
     <button class="primary" type="submit" style="margin-top:16px;width:100%">Save</button>
+    <div id="sc-clock"><h2 class="sec-h">Clock</h2><div class="card sd-list" id="sc-clock-list"></div><div class="md-foot"><button class="ghost" type="button" id="sc-clock-add">Add a missing in or out</button></div></div>
     <button class="txt-danger" type="button" id="sc-off">Make it a day off</button>
     <button class="linkish" type="button" id="sc-close" style="margin-top:10px">Cancel</button>
   </form>
@@ -2364,7 +2398,7 @@
     <!-- W-424 to staff-documents.png (Brian 17:11): one list of the documents, then the guide -->
     <div class="card sd-list" id="sd-list"></div>
     <p class="sd-only">Only you and Brian can open your uploads.</p>
-    <div class="card sm-guide" id="sm-guide"><div class="sg-intro"><p>For Kevena, Liyana and Frankie, starting Monday 14 December 2026. This page tells you what Brian needs from you. Upload each document with the Upload button on its item. Only Brian can open what you upload.</p></div><details class="sg-sec"><summary>Keep your details out of chats</summary><ul><li>Please don't send your IC, bank details, or EPF, SOCSO or tax numbers on WhatsApp, by email or in any group chat.</li><li>Give them only by uploading them here, or in person to Brian.</li></ul></details><details class="sg-sec"><summary>1. Your IC</summary><ul><li>Upload a photo of the front and the back of your IC.</li><li>Choose whether you are a Malaysian citizen or a permanent resident.</li><li>Only Brian can open your IC photos.</li></ul></details><details class="sg-sec"><summary>2. Your details</summary><p>Type these in My details on the Me tab. They are optional, and only you and Brian can see them:</p><ul><li>Full name, as on your IC</li><li>Phone number and personal email</li><li>Home address</li><li>Race</li><li>Emergency contact: name, relationship to you and phone number</li></ul><p>Upload the documents below. Only you and Brian can open them:</p><ul><li>Bank: a statement header or a banking-app screenshot showing the bank name, account holder name and account number (upload)</li><li>EPF number, if you have one (upload a photo or screenshot)</li><li>SOCSO (PERKESO) number, if you have one (upload a photo or screenshot)</li><li>Income tax number (TIN), if you have one (upload a photo or screenshot)</li><li>Confirmation of your start date and your usual hours</li></ul><p>If you don't have an EPF, SOCSO or tax number yet, tap 'I don't have one yet'.</p></details><details class="sg-sec"><summary>3. SOCSO LINDUNG 24 Jam: do you want to opt out?</summary><p>Choose Opt out or Stay in on this item.</p><ul><li>What it is: a SOCSO (PERKESO) scheme that covers you for accidents that happen outside work.</li><li>What it costs: 0.75% of your monthly pay, on pay up to RM6,000 a month. It is taken from your pay, and you pay all of it. PERKESO's published rate rises to 1.00% from 1 June 2028 and to 1.25% from 1 June 2031.</li><li>Your choice: for Malaysian citizens and permanent residents it is voluntary. If you don't opt out, you are enrolled and the deduction is made.</li><li>Changing your mind: PERKESO says that if you opt out, you can join later.</li><li>If you have another job: PERKESO says you choose one employer to contribute through.</li><li>When to decide: please tell Brian before your first pay is worked out, so the right deduction is made from the start.</li></ul><p>Source: PERKESO's LINDUNG 24 Jam pages and FAQ on perkeso.gov.my.</p></details><details class="sg-sec"><summary>4. Day 1</summary><ul><li>Monday 14 December 2026, WORQ Bangsar, from 1pm.</li><li>Bring your IC, phone and laptop.</li><li>Frankie, you will also sign your employment agreement and licence, as set out in the Day 1 programme.</li></ul></details><details class="sg-sec"><summary>Your privacy</summary><p>Only Brian can open your uploads and see your details. They are stored privately and used for payroll, EPF, SOCSO and tax, and to reach your emergency contact if needed. You can replace an upload until Brian marks it checked. Questions about how your details are kept can go to dpo@unaryx.com.</p></details></div>
+    <div class="card sm-guide" id="sm-guide"><div class="sg-intro"><p>For Kevena, Liyana and Frankie, starting Monday 14 December 2026. This page tells you what Brian needs from you. Upload each document with the Upload button on its item. Only you and Brian can open what you upload.</p></div><details class="sg-sec"><summary>Keep your details out of chats</summary><ul><li>Please don't send your IC, bank details, or EPF, SOCSO or tax numbers on WhatsApp, by email or in any group chat.</li><li>Give them only by uploading them here, or in person to Brian.</li></ul></details><details class="sg-sec"><summary>1. Your IC</summary><ul><li>Upload a photo of the front and the back of your IC.</li><li>Choose whether you are a Malaysian citizen or a permanent resident.</li><li>Only you and Brian can open your IC photos.</li></ul></details><details class="sg-sec"><summary>2. Your details</summary><p>Type these in My details on the Me tab. They are optional, and only you and Brian can see them:</p><ul><li>Full name, as on your IC</li><li>Phone number and personal email</li><li>Home address</li><li>Race</li><li>Emergency contact: name, relationship to you and phone number</li></ul><p>Upload the documents below. Only you and Brian can open them:</p><ul><li>Bank: a statement header or a banking-app screenshot showing the bank name, account holder name and account number (upload)</li><li>EPF number, if you have one (upload a photo or screenshot)</li><li>SOCSO (PERKESO) number, if you have one (upload a photo or screenshot)</li><li>Income tax number (TIN), if you have one (upload a photo or screenshot)</li><li>Confirmation of your start date and your usual hours</li></ul><p>If you don't have an EPF, SOCSO or tax number yet, tap 'I don't have one yet'.</p></details><details class="sg-sec"><summary>3. SOCSO LINDUNG 24 Jam: do you want to opt out?</summary><p>Choose Opt out or Stay in on this item.</p><ul><li>What it is: a SOCSO (PERKESO) scheme that covers you for accidents that happen outside work.</li><li>What it costs: 0.75% of your monthly pay, on pay up to RM6,000 a month. It is taken from your pay, and you pay all of it. PERKESO's published rate rises to 1.00% from 1 June 2028 and to 1.25% from 1 June 2031.</li><li>Your choice: for Malaysian citizens and permanent residents it is voluntary. If you don't opt out, you are enrolled and the deduction is made.</li><li>Changing your mind: PERKESO says that if you opt out, you can join later.</li><li>If you have another job: PERKESO says you choose one employer to contribute through.</li><li>When to decide: please tell Brian before your first pay is worked out, so the right deduction is made from the start.</li></ul><p>Source: PERKESO's LINDUNG 24 Jam pages and FAQ on perkeso.gov.my.</p></details><details class="sg-sec"><summary>4. Day 1</summary><ul><li>Monday 14 December 2026, WORQ Bangsar, from 1pm.</li><li>Bring your IC, phone and laptop.</li><li>Frankie, you will also sign your employment agreement and licence, as set out in the Day 1 programme.</li></ul></details><details class="sg-sec"><summary>Your privacy</summary><p>Only you and Brian can open your uploads and see your details. They are stored privately and used for payroll, EPF, SOCSO and tax, and to reach your emergency contact if needed. You can replace an upload until Brian marks it checked. Questions about how your details are kept can go to dpo@unaryx.com.</p></details></div>
     <!-- W-425 (Dex 22:5x / 23:0x): My details, optional, only she and Brian can see them -->
     <p class="sa-h">My details</p>
     <div class="card sd-list" id="md-list"></div>
@@ -2525,7 +2559,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v128';
+const BUILD = 'field-v129';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13997,7 +14031,7 @@ function tmHoursRows(shifts, events) {
       const a = Math.max(Date.parse(i.at), Date.parse(sh.starts_at)), b = Math.min(Date.parse(o.at), Date.parse(sh.ends_at));
       min += Math.max(0, (b - a) / 60000);
     }
-    rows.push({ day: sh.day, text: 'Shift ' + tmShort(sh.starts_at, sh.ends_at) + ', in ' + tmHm(Date.parse(first)) + (lastOut ? '-' + tmHm(Date.parse(lastOut)) : ''), min, open: !lastOut });
+    rows.push({ day: sh.day, text: 'Shift ' + tmShort(sh.starts_at, sh.ends_at) + ', in ' + tmHm(Date.parse(first)) + (lastOut ? '-' + tmHm(Date.parse(lastOut)) : ''), min, open: !lastOut, changed: ev.some((e) => e.edited_by) });   // W-426
   }
   return rows.sort((a, b) => (a.day < b.day ? 1 : -1));
 }
@@ -14149,7 +14183,7 @@ let tmMe = null;   // the signed-in person's staff row, in staff mode
 async function tmLoadTeam() {
   const now = Date.now(), today = tmDay(now), mon = tmMonday(today);
   const [st, sh, ev, rq, hr] = await Promise.all([
-    db.from('staff').select('id,name,email,active,link_ct,created_at,docs_agreement').eq('active', true).order('created_at'),
+    db.from('staff').select('id,name,email,active,link_ct,created_at,docs_agreement,start_date').eq('active', true).order('created_at'),
     db.from('shifts').select('*').gte('day', tmAddDays(mon, -7)).lte('day', tmAddDays(mon, 27)),
     db.from('clock_events').select('staff_id,shift_id,kind,at').gte('at', new Date(now - 2 * 86400000).toISOString()),
     db.from('shift_requests').select('*').eq('status', 'pending').order('created_at'),
@@ -14196,7 +14230,7 @@ async function tmOpenPerson(id) {
   $('tp-can').textContent = 'What ' + p.name.split(' ')[0] + ' can see';
   const list = $('tp-access'); list.innerHTML = '<p class="sub">Loading…</p>';
   $('tp-note').hidden = true;
-  tpClockDraw(p);
+  tpClockDraw(p); ceStartDraw(p); ceLoadPerson(p);   // W-426
   tpDocsDraw(p); tpDetailsDraw(p);
   $('team-person-sheet').hidden = false;
   const { data, error } = await db.from('staff_access').select('*').eq('staff_id', id).maybeSingle();
@@ -14433,6 +14467,7 @@ function tmOpenCell(p, day, s) {
   $('sc-from').value = s ? tmHHMM(Date.parse(s.starts_at)) : '10:00';
   $('sc-to').value = s ? tmHHMM(Date.parse(s.ends_at)) : '16:00';
   $('sc-off').hidden = !s; $('sc-note').hidden = true;
+  ceCellDraw(p, day);   // W-426
   $('shift-cell-sheet').hidden = false;
 }
 $('sc-close').onclick = () => { $('shift-cell-sheet').hidden = true; };
@@ -15425,7 +15460,7 @@ async function smLoad() {
   const now = Date.now(), today = tmDay(now), mon = tmMonday(today);
   const [sh, ev, rq, hr] = await Promise.all([
     db.from('shifts').select('*').eq('staff_id', tmMe.id).gte('day', tmAddDays(today, -14)).lte('day', tmAddDays(today, 21)).order('day'),
-    db.from('clock_events').select('shift_id,kind,at').eq('staff_id', tmMe.id).gte('at', new Date(now - 15 * 86400000).toISOString()),
+    db.from('clock_events').select('shift_id,kind,at,edited_by').eq('staff_id', tmMe.id).gte('at', new Date(now - 15 * 86400000).toISOString()),
     db.from('shift_requests').select('*').eq('staff_id', tmMe.id).gte('for_day', tmAddDays(today, -1)).order('created_at', { ascending: false }),
     db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
   ]);
@@ -15885,6 +15920,83 @@ $('ex-save').onclick = async () => {
   if (error || !data || !data.ok) { $('ex-state').textContent = 'Didn’t save. Try again.'; return; }
   const p = exJob.p; $('ex-sheet').hidden = true; exJob = null; tpDetailsDraw(p);
 };
+/* ── W-426 start date + clock edits (Dex 15 Dec 00:0x, Brian). Admins change a clock time or add a missing in / out with a
+   reason; the row keeps its first time. Totals read the edited time. Staff see 'Changed by Brian'. ── */
+/* CE-LOGIC-START */
+/** '2026-12-14' + '13:05' in Malaysia time → ISO. Pure. */
+function ceIso(day, hhmm) { return new Date(day + 'T' + hhmm + ':00+08:00').toISOString(); }
+/** Clock rows grouped by Malaysia day, newest day first, each day in time order. Pure. */
+function ceByDay(events) {
+  const g = {}; for (const e of events || []) { const d = tmDay(Date.parse(e.at)); (g[d] = g[d] || []).push(e); }
+  return Object.keys(g).sort().reverse().map((d) => [d, g[d].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))]);
+}
+/** The words for a refused edit. Pure. */
+function ceWhy(reason) { return { order: 'That puts an out before its in, or two ins or outs in a row.', future: 'That time hasn’t happened yet.', why: 'Add a short reason.', missing: 'That row is gone. Close and open again.' }[reason] || 'Didn’t save. Try again.'; }
+/* CE-LOGIC-END */
+let cePerson = null, ceRows = [], ceEdit = null, ceCellCtx = null;
+function ceRowHTML(e) {
+  const t = tmHm(Date.parse(e.at)) + ' ' + (tmKL(Date.parse(e.at)).h < 12 ? 'AM' : 'PM');
+  const sub = e.edited_by ? 'Edited by Brian: ' + (e.edit_reason || '') + (e.original_at ? '. Was ' + tmHm(Date.parse(e.original_at)) + ' ' + (tmKL(Date.parse(e.original_at)).h < 12 ? 'AM' : 'PM') : '') : '';
+  return '<div class="ce-r"><span><b>' + (e.kind === 'in' ? 'In' : 'Out') + ' ' + tmEsc(t) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><button type="button" class="ghost" data-ce-edit="' + tmEsc(e.id) + '">Edit</button></div>';
+}
+async function ceLoadPerson(p) {
+  cePerson = p;
+  const { data } = await db.from('clock_events').select('id,staff_id,kind,at,original_at,edited_by,edit_reason,source').eq('staff_id', p.id).gte('at', new Date(Date.now() - 21 * 86400000).toISOString()).then((r) => r, () => ({ data: [] }));
+  ceRows = data || [];
+  const days = ceByDay(ceRows);
+  $('tp-hours-list').innerHTML = days.length ? days.map(([d, ev]) => '<p class="ce-day">' + tmEsc(tmDayShort(d)) + '</p>' + ev.map(ceRowHTML).join('')).join('') : '<p class="sub" style="padding:12px 0">No clock-ins in the last 3 weeks.</p>';
+}
+function ceStartDraw(p) {
+  const d = p.start_date; $('tp-start').textContent = d ? 'Started ' + tmDayShort(d) : 'No start date';
+  $('tp-start-in').hidden = true; $('tp-start-edit').hidden = false; $('tp-start-in').value = d || '';
+}
+$('tp-start-edit').onclick = () => { $('tp-start-in').hidden = false; $('tp-start-edit').hidden = true; $('tp-start-in').focus(); };
+$('tp-start-in').onchange = async () => {
+  const p = cePerson, v = $('tp-start-in').value || null; if (!p) return;
+  const { data, error } = await db.rpc('staff_set_start_date', { p_staff: p.id, p_date: v });
+  if (!error && data && data.ok) { p.start_date = v; const s = tmStaff.find((x) => x.id === p.id); if (s) s.start_date = v; }
+  ceStartDraw(p); tpDetailsDraw(p);
+};
+async function ceCellDraw(p, day) {
+  ceCellCtx = { p, day };
+  const { data } = await db.from('clock_events').select('id,staff_id,kind,at,original_at,edited_by,edit_reason,source').eq('staff_id', p.id)
+    .gte('at', ceIso(day, '00:00')).lt('at', ceIso(tmAddDays(day, 1), '00:00')).then((r) => r, () => ({ data: [] }));
+  const ev = (data || []).sort((a, b) => Date.parse(a.at) - Date.parse(b.at)); ceRows = ev.concat(ceRows.filter((x) => !ev.some((y) => y.id === x.id)));
+  $('sc-clock-list').innerHTML = ev.length ? ev.map(ceRowHTML).join('') : '<p class="sub" style="padding:12px 0">No clock-in this day.</p>';
+}
+function ceOpen(p, e, day) {
+  ceEdit = { p, e };
+  $('ce-h').textContent = e ? (e.kind === 'in' ? 'Clock-in' : 'Clock-out') : 'Add a missing in or out'; $('ce-sub').textContent = p.name.split(' ')[0] + ', Malaysia time';
+  $('ce-kind').hidden = Boolean(e); $('ce-kind').value = 'in';
+  const ms = e ? Date.parse(e.at) : null; $('ce-day').value = e ? tmDay(ms) : (day || tmDay(Date.now())); $('ce-time').value = e ? tmHHMM(ms) : '';
+  $('ce-why').value = ''; $('ce-msg').hidden = true; $('ce-sheet').hidden = false;
+}
+$('tp-hours-list').onclick = (ev) => { const b = ev.target.closest('[data-ce-edit]'); if (b && cePerson) ceOpen(cePerson, ceRows.find((x) => x.id === b.dataset.ceEdit), null); };
+$('tp-hours-add').onclick = () => { if (cePerson) ceOpen(cePerson, null, null); };
+$('sc-clock-list').onclick = (ev) => { const b = ev.target.closest('[data-ce-edit]'); if (b && ceCellCtx) ceOpen(ceCellCtx.p, ceRows.find((x) => x.id === b.dataset.ceEdit), ceCellCtx.day); };
+$('sc-clock-add').onclick = () => { if (ceCellCtx) ceOpen(ceCellCtx.p, null, ceCellCtx.day); };
+$('ce-x').onclick = () => { $('ce-sheet').hidden = true; };
+$('ce-form').onsubmit = async (ev) => {
+  ev.preventDefault(); if (!ceEdit) return;
+  const at = ceIso($('ce-day').value, $('ce-time').value), why = $('ce-why').value.trim();
+  const { data, error } = ceEdit.e ? await db.rpc('staff_clock_edit', { p_event: ceEdit.e.id, p_at: at, p_reason: why })
+    : await db.rpc('staff_clock_add', { p_staff: ceEdit.p.id, p_kind: $('ce-kind').value, p_at: at, p_reason: why });
+  if (error || !data || !data.ok) { $('ce-msg').hidden = false; $('ce-msg').textContent = ceWhy(data && data.reason); return; }
+  $('ce-sheet').hidden = true;
+  if (!$('team-person-sheet').hidden && cePerson) ceLoadPerson(cePerson);
+  if (!$('shift-cell-sheet').hidden && ceCellCtx) ceCellDraw(ceCellCtx.p, ceCellCtx.day);
+  tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {});   // hours follow the edit
+};
+$('sh-fix').onclick = () => { $('fd-day').value = tmDay(Date.now()); $('fd-in').checked = true; $('fd-out').checked = false; $('fd-why').value = ''; $('fd-msg').hidden = true; $('fd-sheet').hidden = false; };
+$('fd-x').onclick = () => { $('fd-sheet').hidden = true; };
+$('fd-form').onsubmit = async (ev) => {
+  ev.preventDefault(); const msg = $('fd-msg');
+  if (!$('fd-in').checked && !$('fd-out').checked) { msg.hidden = false; msg.textContent = 'Pick in, out or both.'; return; }
+  const { data, error } = await db.rpc('staff_clock_fix_day', { p_day: $('fd-day').value, p_in: $('fd-in').checked, p_out: $('fd-out').checked, p_reason: $('fd-why').value.trim() });
+  if (error || !data || !data.ok) { msg.hidden = false; msg.textContent = ceWhy(data && data.reason); return; }
+  msg.hidden = false; msg.textContent = data.changed ? 'Done. ' + data.changed + (data.changed === 1 ? ' time changed.' : ' times changed.') : 'Nobody had a shift that day.';
+  tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {});   // hours follow the edit
+};
 /* ── W-423 staff availability (claude/design/staff-availability-1412/staff-availability-v3.png, Brian 17:11) ──
    One Team hours for everyone at the office (app_config team_hours, Brian sets it on Shifts). Each workday: Working / Not
    available, one switch; one optional note. Events this week: the team's events (approved, with a staff task or a join);
@@ -16016,7 +16128,7 @@ function smRenderMe() {
   if (!rows.length) { box.innerHTML = '<p class="sub">Your hours show here after your first shift.</p>'; return; }
   for (const r of rows) {
     const el = document.createElement('div'); el.className = 'sm-hr';
-    el.innerHTML = '<b>' + tmEsc(tmDayShort(r.day)) + '</b><span>' + tmEsc(r.text) + '</span><em>' + (r.open ? 'In now' : tmEsc(tmDur(r.min))) + '</em>';
+    el.innerHTML = '<b>' + tmEsc(tmDayShort(r.day)) + '</b><span>' + tmEsc(r.text) + (r.changed ? '<small class="sm-chg">Changed by Brian</small>' : '') + '</span><em>' + (r.open ? 'In now' : tmEsc(tmDur(r.min))) + '</em>';
     box.appendChild(el);
   }
 }

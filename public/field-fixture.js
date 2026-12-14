@@ -76,7 +76,7 @@
   var addDay = function (day, n) { return KLday(Date.parse(day + 'T12:00:00+08:00') + n * D); };
   var wd = new Date(Date.parse(TODAY + 'T12:00:00+08:00') + 8 * H).getUTCDay(), MON = addDay(TODAY, -((wd + 6) % 7));
   var aToday = { s: at(TODAY, '10:00'), e: at(TODAY, '16:00') };   // the tests pin the clock (before 09:45, in 12:00, ending 15:45)
-  T.staff = [{ id: AINA, name: 'Aina', email: 'aina@example.test', active: true, link_ct: 'staff-aina', created_at: iso(NOW - 3 * D), seen_notice_at: /[?&]notice=1/.test(Q) ? null : '2026-12-31T00:00:00Z' },
+  T.staff = [{ id: AINA, name: 'Aina', email: 'aina@example.test', active: true, start_date: '2026-12-14', link_ct: 'staff-aina', created_at: iso(NOW - 3 * D), seen_notice_at: /[?&]notice=1/.test(Q) ? null : '2026-12-31T00:00:00Z' },
     { id: MEI, name: 'Mei', email: 'mei@example.test', active: true, link_ct: 'staff-mei', created_at: iso(NOW - 2 * D), seen_notice_at: iso(NOW - D) }];
   // W-416: ?areas=on turns all four areas on (staff-areas.png frame 1); the default keeps the old switches (only Finish on).
   var AREAS_ON = /[?&]areas=on/.test(Q);
@@ -97,6 +97,8 @@
     if (ps) T.clock_events.push({ staff_id: AINA, shift_id: ps.id, kind: 'in', at: iso(Date.parse(ps.starts_at) - 2 * 60000) }, { staff_id: AINA, shift_id: ps.id, kind: 'out', at: ps.ends_at }); }
   if (ST === 'in' || ST === 'ending' || ST === 'done') T.clock_events.push({ staff_id: AINA, shift_id: aShift.id, kind: 'in', at: at(TODAY, '09:58') });
   if (ST === 'done') T.clock_events.push({ staff_id: AINA, shift_id: aShift.id, kind: 'out', at: aShift.ends_at });
+  T.clock_events.forEach(function (e, i) { e.id = id(2100 + i); });   // W-426: ids; the first row edited by Brian
+  if (T.clock_events[0]) Object.assign(T.clock_events[0], { original_at: iso(Date.parse(T.clock_events[0].at) + 25 * 60000), edited_by: ADMIN.id, edited_at: iso(NOW - H), edit_reason: 'Set-up on day 1' });
   var thu = addDay(MON, 10);
   T.shift_requests = [{ id: id(1800), staff_id: AINA, shift_id: null, kind: 'time', for_day: thu, new_starts_at: at(thu, '12:00'), new_ends_at: at(thu, '18:00'), reason: 'Dentist in the morning', status: 'pending', created_at: iso(NOW - H) },
     { id: id(1801), staff_id: MEI, shift_id: null, kind: 'stay', for_day: TODAY, stay_minutes: 60, reason: 'The event runs late', status: 'pending', created_at: iso(NOW - 30 * 60000) }];
@@ -168,6 +170,7 @@
     staff_teammates: [{ id: AINA, name: 'Aina' }, { id: MEI, name: 'Mei' }], staff_task_create: { ok: true, id: id(1990) }, staff_task_update: { ok: true }, staff_task_delete: { ok: true },   // W-422
     is_docs_viewer: !AS_STAFF, staff_doc_save: { ok: true }, staff_doc_check: { ok: true },   // W-424
     staff_payroll_save: { ok: true },   // W-425
+    staff_clock_edit: { ok: true }, staff_clock_add: { ok: true, id: id(2199) }, staff_clock_fix_day: { ok: true, changed: 4 }, staff_set_start_date: { ok: true },   // W-426
     staff_details_card: { staff: { name: 'Aina Rahman', email: 'aina@example.com', start: iso(NOW - 3 * D) }, details: { full_name: 'AINA BINTI RAHMAN', phone: '012-345 6789', personal_email: 'aina.r@example.com', addr_line1: '12 Jalan Contoh 3', addr_line2: null, postcode: '59100', city: 'Kuala Lumpur', state: 'Kuala Lumpur', race: 'malay', race_other: null, ec_name: 'Rahman Ali', ec_relationship: 'Father', ec_phone: '013-222 3333' }, payroll: { ic_number: '990101-14-5678', bank_name: 'Maybank', bank_holder: 'AINA BINTI RAHMAN', bank_account: '512345678901' }, choices: { ic: 'citizen' } },
     staff_doc_old: AS_STAFF ? [] : [{ name: AINA + '/ic/old-1.jpg', item: 'ic', size: 200000, created_at: iso(NOW - 3 * D) }, { name: AINA + '/bank/old-2.jpg', item: 'bank', size: 120000, created_at: iso(NOW - 2 * D) }],   // Dex 20:4x
     staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
