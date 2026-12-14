@@ -64,8 +64,8 @@ else {
     assert.match(await p.locator('#tp-wk-label').textContent(), /^Week of \d{1,2} \w{3}$/);
     const list = await p.locator('#tp-hours-list').innerText();
     assert.match(list, /Day\s*Shift\s*In\s*Out\s*Worked\s*Paid/);
-    assert.match(list, /10 AM to 4 PM\s*10:23 AM\s*Edit\s*Edited by you, was 10:06 AM\s*4:40 PM\s*Edit\s*6 h 17 min\s*6 h\s*23 min late\s*40 min extra\s*Not approved\s*Approve/);
-    assert.match(await p.locator('#tp-sec-hours').innerText(), /Paid is the shift time plus approved extra\./);
+    assert.match(list, /10 AM to 4 PM\s*10:23 AM\s*Edit\s*Edited by you, was 10:06 AM\s*4:40 PM\s*Edit\s*6 h 17 min\s*5 h 37 min\s*23 min late\s*40 min extra\s*Not approved\s*Approve/);
+    assert.match(await p.locator('#tp-sec-hours').innerText(), /Paid is the time worked in the shift plus approved extra\./);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/person-hours-1440.png` });
     await p.locator('[data-hr-ed="in"]').first().click(); await p.waitForTimeout(200);
     assert.equal(await p.locator('#hr-pop').isVisible(), true); assert.equal(await p.locator('#hr-pop-t').inputValue(), '10:23'); assert.equal(await p.locator('#hr-pop-why').getAttribute('placeholder'), 'Why (optional)');
@@ -98,7 +98,7 @@ else {
   await t('390 Brian: a card per day with Edit and the extra buttons; Needs you has the extra time with Approve', async () => {
     const { ctx, p, errs } = await open(390);
     const c1 = await p.locator('#tp-hours-list .hr-row').nth(1).innerText();
-    assert.match(c1, /10:23 AM\s*Edit[\s\S]*4:40 PM\s*Edit[\s\S]*6 h 17 min[\s\S]*6 h[\s\S]*23 min late[\s\S]*40 min extra[\s\S]*Not approved\s*Approve/);   // the In / Out / Worked / Paid labels are CSS (::before)
+    assert.match(c1, /10:23 AM\s*Edit[\s\S]*4:40 PM\s*Edit[\s\S]*6 h 17 min[\s\S]*5 h 37 min[\s\S]*23 min late[\s\S]*40 min extra[\s\S]*Not approved\s*Approve/);   // the In / Out / Worked / Paid labels are CSS (::before)
     assert.equal(await p.locator('#tp-hours-list .hr-row').nth(1).locator('[data-l]').first().evaluate((e) => getComputedStyle(e, '::before').content), '"In"');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/person-hours-390.png` });
     await p.locator('#tp-close').click(); await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1400);
