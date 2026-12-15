@@ -1135,6 +1135,7 @@
   .er-red { color: #FF6B6F !important; } .er-coming { font-size: 12px; color: var(--muted); margin-top: 6px; }
   @media (max-width: 900px) { .er-cols.side { grid-template-columns: 1fr; } .er-side { border-left: 0; padding: 16px 0 0; border-top: 1px solid var(--line); } .er-tbl .hide-s { display: none; } }
   .er-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .evp-acts { display: flex; gap: 8px; flex: none; } .evp-acts button { width: auto; white-space: nowrap; padding: 0 16px; }   /* W436-2 */
   #er-main .sd-r .sd-act { align-items: center; } #er-main .sd-r .sd-act .sv { min-width: 70px; text-align: right; }   /* OD-web-W429-4 */ .er-sw b { display: block; font-size: 16px; } .er-sw small { color: var(--muted); } .er-sw button { width: auto; min-height: 40px; padding: 0 16px; border-radius: 999px; }
   .er-add { margin: 8px 0 4px; } .er-add summary { cursor: pointer; width: auto; display: inline-block; color: #C9BFFF; font-weight: 700; text-decoration: none; }
   .er-form { display: grid; gap: 8px; margin-top: 10px; max-width: 520px; } .er-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -7497,6 +7498,7 @@ function switchTab(which) {
   if (which === 'credits') loadCredits();
   if (which === 'queue') loadQueueList();
   if (which === 'country') renderCountryTab();
+  clearTimeout(evpDraw.t);   // W436-2: leaving the page drops the confirm
   if (which === 'events') { loadEventList(); evpDraw(); }   // W-436
   if (which === 'creators') loadCreators();
   // W-314 W-Q8-5 / OD-web-Q8-4: a tab shows its last list at once (or grey rows the first time) and refreshes in place.
@@ -16468,19 +16470,24 @@ async function evpDraw() {
   const { data, error } = await db.from('app_config').select('value').eq('key', 'event_social_push').maybeSingle().then((r) => r, () => ({ error: true }));
   if (error) { card.hidden = true; return; }
   const on = data && data.value === true;
-  card.hidden = false; msg.hidden = true;
-  card.innerHTML = '<span><b>' + (on ? 'Event notifications are on' : 'Event notifications are off') + '</b><small>'
-    + (on ? 'People get them as they happen: a friend is going, a friend recommends it, and the ask to add a moment after an event.'
-          : 'A friend is going, a friend recommends it, and the ask to add a moment after an event. Nothing sends until you turn them on.')
-    + '</small></span><button class="ghost" type="button" id="evp-go" style="width:auto;flex:none;white-space:nowrap;padding:0 16px">' + (on ? 'Turn off' : 'Turn on') + '</button>';
-  $('evp-go').onclick = async (ev) => {
-    const b = ev.currentTarget;
-    if (!on && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.className = 'primary'; b.textContent = 'Turn on for everyone'; return; }
-    b.disabled = true;
-    const r = await db.rpc('event_social_set_push', { p_on: !on }).then((x) => x, () => ({ error: true }));
-    if (r.error) { b.disabled = false; msg.hidden = false; msg.textContent = 'Didn’t save. Try again.'; return; }
-    evpDraw();
+  card.hidden = false; msg.hidden = true; clearTimeout(evpDraw.t);
+  const idle = () => {   // W436-1: one line when off, title only when on
+    card.innerHTML = '<span><b>' + (on ? 'Event notifications are on' : 'Event notifications are off') + '</b>' + (on ? '' : '<small>Nothing sends until you turn them on.</small>')
+      + '</span><span class="evp-acts"><button class="ghost" type="button" id="evp-go">' + (on ? 'Turn off' : 'Turn on') + '</button></span>';
+    $('evp-go').onclick = () => sure();
   };
+  const sure = () => {   // W436-2 / W436-3: both ways ask once, with Cancel; it goes back by itself after 5 s or when the page changes
+    card.querySelector('.evp-acts').innerHTML = '<button class="ghost" type="button" id="evp-no">Cancel</button><button class="primary" type="button" id="evp-yes">' + (on ? 'Turn off for everyone' : 'Turn on for everyone') + '</button>';
+    $('evp-no').onclick = () => { clearTimeout(evpDraw.t); idle(); };
+    $('evp-yes').onclick = async (ev) => {
+      clearTimeout(evpDraw.t); ev.currentTarget.disabled = true;
+      const r = await db.rpc('event_social_set_push', { p_on: !on }).then((x) => x, () => ({ error: true }));
+      if (r.error) { idle(); msg.hidden = false; msg.textContent = 'Didn’t save. Try again.'; return; }
+      evpDraw();
+    };
+    evpDraw.t = setTimeout(() => { if (card.isConnected && $('evp-no')) idle(); }, 5000);
+  };
+  idle();
 }
 async function erOverview() {
   const { data: o, error } = await db.rpc('earn_overview'); if (error) throw error; erCounts(o);

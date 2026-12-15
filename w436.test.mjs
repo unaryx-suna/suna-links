@@ -29,12 +29,14 @@ else {
   await t('W-436: Events has the event notifications switch: off by default, Turn on asks once more, then event_social_set_push(true)', async () => {
     await go('events'); await p.waitForTimeout(600);
     const c = await p.locator('#evp-card').innerText();
-    assert.match(c, /Event notifications are off\s*A friend is going, a friend recommends it, and the ask to add a moment after an event\. Nothing sends until you turn them on\.\s*Turn on/);
+    assert.match(c, /^Event notifications are off\s*Nothing sends until you turn them on\.\s*Turn on$/);
     if (SHOTS) await p.locator('#pane-events').screenshot({ path: `${SHOTS}/events-switch-off-1440.png` });
     await p.locator('#evp-go').click(); await p.waitForTimeout(200);
-    assert.equal(await p.locator('#evp-go').innerText(), 'Turn on for everyone'); assert.equal((await calls('event_social_set_push')).length, 0, 'no call on the first tap');
+    assert.equal(await p.locator('#evp-yes').innerText(), 'Turn on for everyone'); assert.equal(await p.locator('#evp-no').innerText(), 'Cancel'); assert.equal((await calls('event_social_set_push')).length, 0, 'no call on the first tap');
     if (SHOTS) await p.locator('#evp-card').screenshot({ path: `${SHOTS}/events-switch-confirm-1440.png` });
-    await p.locator('#evp-go').click(); await p.waitForTimeout(400);
+    await p.locator('#evp-no').click(); await p.waitForTimeout(150); assert.equal(await p.locator('#evp-go').innerText(), 'Turn on', 'W436-2 Cancel');
+    await p.locator('#evp-go').click(); await p.waitForTimeout(5300); assert.equal(await p.locator('#evp-go').innerText(), 'Turn on', 'W436-2 back by itself after 5 s');
+    await p.locator('#evp-go').click(); await p.waitForTimeout(150); await p.locator('#evp-yes').click(); await p.waitForTimeout(400);
     assert.deepEqual((await calls('event_social_set_push'))[0], { p_on: true });
   });
   await t('W-436: no "coming" notes left on New campaign or Ban', () => { assert.doesNotMatch(html, /The push to members nearby: coming|The email and the push: coming/); });
