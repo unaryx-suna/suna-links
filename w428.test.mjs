@@ -59,27 +59,12 @@ else {
     await p.locator('[data-er="no"]').click(); assert.equal(await p.locator('#er-msg').textContent(), 'Pick why it isn’t approved.');
     assert.equal((await p.evaluate(() => window.__c)).filter((c) => c[0] === 'earn_review_member').length, 0);
     await p.locator('[data-why="Photo blurry"]').click(); await p.locator('[data-er="no"]').click(); await p.waitForTimeout(400);
-    const rv = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'earn_review_member')[1]; assert.match(rv.p_user, /2301$/); assert.equal(rv.p_approve, false); assert.equal(rv.p_reason, 'Photo blurry');
+    const rv = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'earn_review_member')[1]; assert.match(rv.p_user, /2301$/); assert.equal(rv.p_approve, false); assert.equal(rv.p_reason, 'The photo of your IC is blurry. Take a new one in good light and send it again.', 'W-429: the message they get is the reason');
     await p.locator('.wt-row', { hasText: 'logged first' }).click(); await p.waitForTimeout(700);
     assert.equal(await p.locator('#er-media img').count(), 3); assert.equal(await p.locator('#er-media video').count(), 1);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/waiting-place-1440.png` });
     await p.locator('[data-er="yes"]').click(); await p.waitForTimeout(400);
     const rp = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'earn_review_place')[1]; assert.match(rp.p_submission, /2302$/); assert.equal(rp.p_approve, true); assert.equal(rp.p_reason, null);
-    assert.deepEqual(errs, []); await ctx.close();
-  });
-  await t('1440: sidebar Earn RM1 after Shifts; the page shows the switch (off, needs terms + budget), cash outs, venues, What\'s happening', async () => {
-    const { ctx, p, errs } = await open(1440);
-    const side = await p.locator('#dk-side').innerText(); assert.match(side, /Shifts[\s\S]*Earn RM1[\s\S]*Photos from events/);
-    await p.evaluate(() => switchTab('earn')); await p.waitForTimeout(900);
-    const pg = await p.locator('#pane-earn').innerText();
-    assert.match(pg, /Earn RM1 is off\s*Needs the terms \(Themis\) and the monthly budget \(Penny\) before it can go on\.\s*Turn on/);
-    assert.match(pg, /Cash outs to pay\s*Farah Aziz, RM12\s*To Maybank 8901, asked 5 h ago\s*Failed\s*Mark paid/);
-    assert.match(pg, /Venues\s*Kopi Kaki Collective\s*Bangsar, QR kopikaki2026\s*Hide/); assert.match(pg, /What’s happening\s*Now: Earn RM1 at 3 venues near you/);
-    if (SHOTS) await p.screenshot({ path: `${SHOTS}/earn-page-1440.png`, fullPage: true });
-    await p.locator('[data-cash="paid"]').click(); await p.locator('#er-cash input').fill('DuitNow 123'); await p.locator('[data-cash="paid"]').click(); await p.waitForTimeout(400);
-    const mp = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'earn_mark_paid')[1]; assert.match(mp.p_cashout, /2305$/); assert.equal(mp.p_paid, true); assert.equal(mp.p_reference, 'DuitNow 123');
-    await p.locator('.er-add summary').first().click(); await p.locator('#er-v-name').fill('Tong Shin Hawker'); await p.locator('#er-v-lat').fill('3.14'); await p.locator('#er-v-lng').fill('101.7'); await p.locator('#er-v-code').fill('BAD');
-    await p.locator('#er-v-save').click(); assert.match(await p.locator('#er-v-msg').textContent(), /8 to 24 small letters or digits/);
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();
