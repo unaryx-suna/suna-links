@@ -50,15 +50,16 @@ else {
     const m = await p.locator('#er-main').innerText();
     assert.match(m, /Earn RM1\s*Add a venue\s*Earn RM1 is on\s*People who have joined can scan and earn\.\s*Pause for everyone/);
     assert.match(m, /\w+ budget\s*Change\s*RM46\.30 of RM300/); assert.match(m, /6\s*Venues open\s*41\s*Members\s*3\s*IC checks waiting\s*RM24\s*To pay out/);
-    assert.match(m, /Ending soon\s*Venue\s*Ends\s*First\s*Scans\s*Kopi Kaki Collective[\s\S]*Aina\s*2/);
+    assert.match(m, /Ending soon\s*Venue\s*Ends\s*First\s*Scans\s*Kopi Kaki Collective[\s\S]*@aina\.k\s*2/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/overview-1440.png` });
     await p.locator('[data-er-sw="pause"]').click(); await p.waitForTimeout(300); assert.deepEqual((await calls('earn_set_paused'))[0], { p_paused: true });
   });
   await t('Campaigns: list; New campaign side panel with venues, notify, the together line; Schedule saves then schedules', async () => {
     await go('ecamp');
-    assert.match(await p.locator('#er-main').innerText(), /Campaigns\s*New campaign[\s\S]*Bangsar Friday drop\s*Scheduled/);
+    const cm = await p.locator('#er-main').innerText(); assert.match(cm, /Campaigns\s*New campaign[\s\S]*Bangsar Friday drop\s*Scheduled[\s\S]*None yet/); assert.doesNotMatch(cm, /\t0\n|\s0$/, 'OD-web-W429-2: never Venues 0');
     await p.locator('[data-er-newc]').click(); await p.waitForTimeout(300);
     await p.locator('#ec-name').fill('Weekend markets'); await p.locator('#ec-start').fill('2026-12-19T18:00'); await p.locator('#ec-end').fill('2026-12-19T22:00');
+    assert.equal(await p.locator('#ec-start').evaluate((i) => i.parentNode.querySelector('.er-date-t').textContent), 'Sat 19 Dec 6:00 PM', 'OD-web-W429-1: a styled date');
     for (const c of await p.locator('[data-ec-v]').all()) await c.check();
     assert.match(await p.locator('#ec-line').textContent(), /^All 3 venues open together at 6 PM and close together at 10 PM\.$/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/campaign-new-1440.png` });
@@ -76,23 +77,24 @@ else {
     await p.locator('[data-er-x]').click();
     await p.locator('tr[data-er-venue]').first().click(); await p.waitForTimeout(600);
     const v = await p.locator('#er-main').innerText();
-    assert.match(v, /‹ Venues\s*Kopi Kaki Collective[\s\S]*Open\s*Edit\s*Pause\s*End now/); assert.match(v, /QR code for this venue[\s\S]*Download to print\s*Make a new code/); assert.match(v, /Scans[\s\S]*Aina\s*[\s\S]*Logged first\s*RM1\s*Waiting for you[\s\S]*Jun\s*[\s\S]*Scanned\s*RM0\.10\s*Next scan/);
+    assert.match(v, /‹ Venues\s*Kopi Kaki Collective[\s\S]*Open\s*Edit\s*Pause\s*End now/); assert.match(v, /QR code for this venue[\s\S]*Download to print\s*Make a new code/); assert.match(v, /Scans[\s\S]*@aina\.k\s*[\s\S]*Logged first\s*RM1\s*Waiting for you[\s\S]*@jun\.wei\s*[\s\S]*Scanned\s*RM0\.10\s*Next scan/); assert.match(await p.locator('.er-qr img.code').getAttribute('src'), /^https:\/\/unaryx\.com\/api\/qr\?rm1=kopikaki2026$/); assert.match(v, /It opens app\.unaryx\.com\/rm1\/kopikaki2026 in Suna\./);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/venue-page-1440.png` });
     await p.locator('[data-vp="code"]').click(); assert.equal((await calls('earn_venue_new_code')).length, 0, 'first tap asks');
     await p.locator('[data-vp="code"]').click(); await p.waitForTimeout(300); assert.equal((await calls('earn_venue_new_code')).length, 1);
   });
   await t('Members: chips and table; a member\'s side panel; IC to check with the message preview; Ban with the money choice', async () => {
     await go('emembers');
-    assert.match(await p.locator('#er-main').innerText(), /Members\s*All\s*IC to check\s*Joined\s*Not approved\s*Banned[\s\S]*AINA BINTI RAHMAN\s*Joined[\s\S]*NADIA BINTI ISMAIL\s*IC to check/);
+    assert.match(await p.locator('#er-main').innerText(), /Members\s*All\s*IC to check\s*Joined\s*Not approved\s*Banned[\s\S]*@aina\.k\s*Joined[\s\S]*@nadia\.wanders\s*IC to check/);
     await p.locator('tr[data-er-m]').nth(2).click(); await p.waitForTimeout(600);
     const sp = await p.locator('#er-side').innerText();
-    assert.match(sp, /Sam Lim[\s\S]*Joined[\s\S]*Name\s*SAM LIM\s*IC\s*•••••••• 0001\s*Show\s*Born\s*1 Feb 1996 \(age 30\)\s*Paid to\s*CIMB •••• 4410\s*Show/);
+    assert.doesNotMatch(await p.locator('#er-main').innerText(), /AINA BINTI RAHMAN|SAM LIM/, 'OD-web-W429-3: the IC name only in the side panel');
+    assert.match(sp, /@sam\.lim[\s\S]*Joined[\s\S]*Name\s*SAM LIM\s*IC\s*•••••••• 0001\s*Show\s*Born\s*1 Feb 1996 \(age 30\)\s*Paid to\s*CIMB •••• 4410\s*Show/);
     assert.match(sp, /Earnings\s*Earned\s*RM11\.60\s*Waiting to check\s*RM1\s*Paid out\s*Nothing yet[\s\S]*Last scans[\s\S]*Edit details\s*Ban/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/member-open-1440.png` });
     await p.locator('[data-em="ban"]').click(); await p.waitForTimeout(200);
     await p.locator('#er-side [data-why="More than one account"]').click(); await p.locator('#eb-note').fill('Same phone as kk.88');
     assert.equal(await p.locator('#eb-msg-t').textContent(), 'Reason: more than one account. RM10.60 that was already checked will be paid to you. Questions? Reply to the email we sent.');
-    assert.match(await p.locator('#er-side').innerText(), /Ban Sam[\s\S]*They can’t scan or earn again[\s\S]*Pay what was already checked \(RM10\.60\)\s*Pay nothing[\s\S]*The email and the push: coming/);
+    assert.match(await p.locator('#er-side').innerText(), /Ban @sam\.lim[\s\S]*They can’t scan or earn again[\s\S]*Pay what was already checked \(RM10\.60\)\s*Pay nothing[\s\S]*The email and the push: coming/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/member-ban-1440.png` });
     await p.locator('#eb-go').click(); await p.waitForTimeout(400);
     const b = (await calls('earn_ban_member'))[0]; assert.equal(b.p_reason, 'More than one account'); assert.equal(b.p_note, 'Same phone as kk.88'); assert.equal(b.p_pay_checked, true);
@@ -102,9 +104,9 @@ else {
   await t('Cash outs: totals, chips, Mark paid with reference and date; Mark failed needs why; Download list', async () => {
     await go('ecash');
     const m = await p.locator('#er-main').innerText();
-    assert.match(m, /Cash outs\s*Download list\s*RM24\s*To pay, 2 people\s*RM\d+(\.\d\d)?\s*Paid this month\s*To pay\s*Paid\s*Failed[\s\S]*Jun Wei\s*RM12\.40[\s\S]*Mark failed\s*Mark paid/);
+    assert.match(m, /Cash outs\s*Download list\s*RM24\s*To pay, 2 people\s*RM\d+(\.\d\d)?\s*Paid this month\s*To pay\s*Paid\s*Failed[\s\S]*@jun\.wei\s*RM12\.40[\s\S]*Mark failed\s*Mark paid/);
     await p.locator('[data-ec-mark="paid"]').first().click(); await p.waitForTimeout(200);
-    assert.match(await p.locator('#er-side').innerText(), /Mark paid[\s\S]*RM12\.40\s*to Jun, Touch ’n Go •••• 6789\s*Reference from your bank or app\s*Paid on[\s\S]*They get a push and the wallet says Paid\./);
+    assert.match(await p.locator('#er-side').innerText(), /Mark paid[\s\S]*RM12\.40\s*to @jun\.wei, Touch ’n Go •••• 6789\s*Reference from your bank or app\s*Paid on[\s\S]*They get a push and the wallet says Paid\./);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/cashout-paid-1440.png` });
     await p.locator('#em-ref').fill('TNG-998'); await p.locator('#em-go').click(); await p.waitForTimeout(300);
     const mc = (await calls('earn_mark_cashout'))[0]; assert.equal(mc.p_paid, true); assert.equal(mc.p_reference, 'TNG-998'); assert.match(mc.p_paid_at, /T12:00:00\+08:00$/);

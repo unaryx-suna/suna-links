@@ -72,6 +72,7 @@
   var KLday = function (ms) { var d = new Date(ms + 8 * H); return d.toISOString().slice(0, 10); };
   var TODAY = KLday(NOW), AINA = AS_STAFF ? ADMIN.id : id(1500), MEI = id(1501);
   if (AS_STAFF) T.profiles[0].is_admin = false;
+  T.profiles.push({ id: id(2311), username: 'aina.k' }, { id: id(2301), username: 'nadia.wanders' }, { id: id(2307), username: 'sam.lim' }, { id: id(2313), username: 'jun.wei' });   // W-429 OD-web-W429-3: members by @username
   var at = function (day, hh) { return new Date(Date.parse(day + 'T' + hh + ':00+08:00')).toISOString(); };
   var addDay = function (day, n) { return KLday(Date.parse(day + 'T12:00:00+08:00') + n * D); };
   var wd = new Date(Date.parse(TODAY + 'T12:00:00+08:00') + 8 * H).getUTCDay(), MON = addDay(TODAY, -((wd + 6) % 7));
@@ -189,7 +190,7 @@
     earn_place_queue: AS_STAFF ? [] : [{ submission_id: id(2302), user_id: id(2303), member_name: 'Farah Aziz', venue_id: id(2304), venue_name: 'Kopi Kaki Collective', media_paths: [id(2303) + '/a.jpg', id(2303) + '/b.jpg', id(2303) + '/c.jpg', id(2303) + '/d.mp4'], place_ref: 'place-123', note: 'Corner table by the window', submitted_at: iso(NOW - 3 * H) }],
     earn_member_ic: { ic_number: '010312-14-4412', dob: '2001-03-12', bank_account: null, tng_phone: '0123456789', account_name: null },
     earn_review_member: { status: 'approved' }, earn_review_place: { ok: true }, earn_mark_paid: { ok: true },
-    earn_cashout_queue: [{ cashout_id: id(2305), user_id: id(2303), member_name: 'Jun Wei', amount_sen: 1240, paid_to: 'Touch ’n Go •••• 6789', created_at: iso(NOW - 3 * H) }, { cashout_id: id(2306), user_id: id(2307), member_name: 'Sam Lim', amount_sen: 1160, paid_to: 'CIMB •••• 4410', created_at: iso(NOW - D) }],
+    earn_cashout_queue: [{ cashout_id: id(2305), user_id: id(2313), member_name: 'Jun Wei', amount_sen: 1240, paid_to: 'Touch ’n Go •••• 6789', created_at: iso(NOW - 3 * H) }, { cashout_id: id(2306), user_id: id(2307), member_name: 'Sam Lim', amount_sen: 1160, paid_to: 'CIMB •••• 4410', created_at: iso(NOW - D) }],
     earn_overview: { enabled: true, paused: false, terms_version: '1.0', monthly_budget_sen: 30000, budget_used_sen: 4630, ic_to_check: 3, places_to_check: 1, cashouts_to_pay: 2, cashouts_to_pay_sen: 2400, members: 41, venues_open: 6, scans_today: 9,
       ending_soon: [{ kind: 'venue', id: id(2304), name: 'Kopi Kaki Collective', ends_at: at(TODAY, '18:00') }, { kind: 'venue', id: id(2308), name: 'Tong Shin Hawker', ends_at: at(addDay(TODAY, 1), '22:00') }] },   // W-429
     earn_set_paused: { ok: true }, earn_campaign_schedule: { ok: true }, earn_venue_new_code: 'newcode2026x', earn_ban_member: { ok: true }, earn_unban_member: { ok: true }, earn_mark_cashout: { ok: true }, earn_update_settings: { ok: true }, earn_admin_edit_member: { ok: true },
