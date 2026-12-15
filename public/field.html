@@ -872,7 +872,7 @@
   .sh-row { display: grid; grid-template-columns: 96px repeat(7, minmax(64px, 1fr)); gap: 6px; align-items: stretch; min-width: 560px; margin-bottom: 6px; }
   .sh-row > b { align-self: center; font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
   .sh-wk { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.3; } .sh-wk span { display: block; white-space: nowrap; }   /* W-430 */
-  .sh-wk.short { color: var(--danger); } .sh-wk.done { color: var(--ok); }
+  .sh-wk.short { color: var(--muted); } .sh-wk.short span + span { color: var(--danger); } .sh-wk.done { color: var(--ok); }   /* OD W430-1: under target the hours are secondary, only 'short by' is red */
   .sh-head span { color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 0 4px 2px; } .sh-head span.today { color: #fff; }
   .sh-cell { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: #1F2120; color: #fff; font-weight: 800; font-size: 14px; text-align: left; padding: 6px 8px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
   .sh-cell.off { color: var(--dim); font-weight: 600; background: none; }
@@ -2704,7 +2704,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v137';
+const BUILD = 'field-v138';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';

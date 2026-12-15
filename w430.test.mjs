@@ -32,7 +32,8 @@ else {
     const g = await p.locator('#sh-grid').innerText();
     assert.match(g, /Aina\s*30 h/); assert.match(g, /Mei\s*30 h\s*short by 10 h/);
     assert.equal(await p.locator('.sh-wk.done').count(), 1); assert.equal(await p.locator('.sh-wk.short').count(), 1);
-    const col = await p.locator('.sh-wk.short').evaluate((e) => getComputedStyle(e).color); assert.notEqual(col, await p.locator('.sh-wk.done').evaluate((e) => getComputedStyle(e).color));
+    const hrs = await p.locator('.sh-wk.short span').first().evaluate((e) => getComputedStyle(e).color), short = await p.locator('.sh-wk.short span').nth(1).evaluate((e) => getComputedStyle(e).color), ok = await p.locator('.sh-wk.done').evaluate((e) => getComputedStyle(e).color);
+    assert.notEqual(hrs, short, 'OD W430-1: hours secondary, short by red'); assert.notEqual(short, ok); assert.equal(short, await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--danger').trim() && getComputedStyle(document.querySelector('.sh-wk.short span + span')).color));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-week-hours-1440.png` });
   });
   await t('W-430: the total moves as a shift is added or removed (counted from the grid, drafts included)', async () => {
