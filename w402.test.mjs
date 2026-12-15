@@ -169,8 +169,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v135';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v135'/);
+  assert.match(html, /const BUILD = 'field-v136';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v136'/);
 });
 
 let chromium = null;
@@ -247,7 +247,7 @@ else {
       const { ctx, p, errs } = await open('', w);
       await p.evaluate(() => { switchTab('shifts'); }); await p.waitForTimeout(400);
       await p.evaluate(() => { tmWeekMon = tmMonday(tmDay(Date.now())); renderShifts(); });
-      const rows = await p.$$eval('#sh-grid .sh-row:not(.sh-head) > b', (b) => b.map((x) => x.textContent));
+      const rows = await p.$$eval('#sh-grid .sh-row:not(.sh-head) > b', (b) => b.map((x) => x.firstChild.textContent));   // W-430 adds the week's hours under the name
       assert.deepEqual(rows.filter((r) => r !== 'Events'), ['Aina', 'Mei']);   // W-423 adds the Events row when the week has team events
       assert.equal(await p.$$eval('#sh-grid .sh-cell', (c) => c.length), 14);
       const reqs = await p.$$eval('#sh-reqs .sh-req b', (b) => b.map((x) => x.textContent));

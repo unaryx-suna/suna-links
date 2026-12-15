@@ -179,6 +179,7 @@
     is_docs_viewer: !AS_STAFF, staff_doc_save: { ok: true }, staff_doc_check: { ok: true },   // W-424
     staff_payroll_save: { ok: true },   // W-425
     staff_clock_edit: { ok: true }, staff_clock_add: { ok: true, id: id(2199) }, staff_clock_fix_day: { ok: true, changed: 4 }, staff_set_start_date: { ok: true },   // W-426
+    shift_week_totals: [{ staff_id: AINA, target_min: 1200 }, { staff_id: MEI, target_min: 2400 }],   // W-430; Mei's 40 h target only so the fixture shows a short row
     staff_hours_totals: { week_min: 739, month_min: 1930, since_min: 1930, since: '2026-12-14', late_month: 1, open: false },   // W-426b
     staff_day_hours: (function () { var m = KLday(Date.parse(TODAY + 'T12:00:00+08:00') - ((new Date(TODAY + 'T12:00:00+08:00').getUTCDay() + 6) % 7) * D);
       return [{ day: m, shift_start: at(m, '10:00'), shift_end: at(m, '16:00'), in_id: id(2101), in_at: at(m, '10:23'), in_orig: at(m, '10:06'), in_by_admin: true, out_id: id(2102), out_at: at(m, '16:40'), out_orig: null, out_by_admin: false, open: false, worked_min: 377, late_min: 23, extra_min: 40, extra_from: at(m, '16:00'), extra_to: at(m, '16:40'), covered_min: 0, waiting_min: 40, approved_min: 0, not_approved_min: 0, paid_min: 337 },   // Dex 02:0x: only the time inside the shift (10:23 to 4:00)
