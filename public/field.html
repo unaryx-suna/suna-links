@@ -1644,6 +1644,7 @@
       <h1>Event photos</h1>
       <p class="sub">Upcoming events without our photo first.</p>
       <div class="ed-btns"><button class="ghost" type="button" id="ev-add">Add an event</button><button class="ghost" type="button" id="ev-csv">Import from a CSV</button></div>
+      <div class="er-card er-sw" id="evp-card" hidden style="margin-top:14px"></div><p class="err" id="evp-msg" hidden></p>
 
       <input id="ev-search" type="search" placeholder="Search by name" autocomplete="off">
       <div class="chips seg" style="margin-top:8px">
@@ -2704,7 +2705,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v138';
+const BUILD = 'field-v139';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -7496,7 +7497,7 @@ function switchTab(which) {
   if (which === 'credits') loadCredits();
   if (which === 'queue') loadQueueList();
   if (which === 'country') renderCountryTab();
-  if (which === 'events') loadEventList();
+  if (which === 'events') { loadEventList(); evpDraw(); }   // W-436
   if (which === 'creators') loadCreators();
   // W-314 W-Q8-5 / OD-web-Q8-4: a tab shows its last list at once (or grey rows the first time) and refreshes in place.
   if (which === 'claims') { if (clRows.length) renderClaims(); else pnSkel('cl-list'); loadClaims(true); }
@@ -16458,6 +16459,29 @@ function erRender() { const f = { earn: erOverview, ecamp: erCampaigns, evenues:
 $('pane-earn').addEventListener('click', (ev) => { if (ev.target.closest('[data-er-x]')) { erSel = null; erSide(null); for (const r of document.querySelectorAll('#er-main tr.on')) r.classList.remove('on'); } });
 async function erCounts(o) { const set = (id, n) => { const b = $(id); if (b) { b.textContent = String(n); b.classList.toggle('zero', !n); } }; set('emembers-count', o.ic_to_check || 0); set('ecash-count', o.cashouts_to_pay || 0); }
 /* Overview */
+/* W-436 (Dex 16 Dec 00:2x; Brian 'they must wait for me to activate in the Suna Panel'): the switch for event
+   notifications (a friend is going, a friend recommends it, the ask to add a moment after an event). Off by default;
+   Turn on asks once more; event_social_set_push (admins) and the read-back from app_config.event_social_push.
+   Turning on never sends what queued while it was off (the server's rule). */
+async function evpDraw() {
+  const card = $('evp-card'), msg = $('evp-msg');
+  const { data, error } = await db.from('app_config').select('value').eq('key', 'event_social_push').maybeSingle().then((r) => r, () => ({ error: true }));
+  if (error) { card.hidden = true; return; }
+  const on = data && data.value === true;
+  card.hidden = false; msg.hidden = true;
+  card.innerHTML = '<span><b>' + (on ? 'Event notifications are on' : 'Event notifications are off') + '</b><small>'
+    + (on ? 'People get them as they happen: a friend is going, a friend recommends it, and the ask to add a moment after an event.'
+          : 'A friend is going, a friend recommends it, and the ask to add a moment after an event. Nothing sends until you turn them on.')
+    + '</small></span><button class="ghost" type="button" id="evp-go" style="width:auto;flex:none;white-space:nowrap;padding:0 16px">' + (on ? 'Turn off' : 'Turn on') + '</button>';
+  $('evp-go').onclick = async (ev) => {
+    const b = ev.currentTarget;
+    if (!on && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.className = 'primary'; b.textContent = 'Turn on for everyone'; return; }
+    b.disabled = true;
+    const r = await db.rpc('event_social_set_push', { p_on: !on }).then((x) => x, () => ({ error: true }));
+    if (r.error) { b.disabled = false; msg.hidden = false; msg.textContent = 'Didn’t save. Try again.'; return; }
+    evpDraw();
+  };
+}
 async function erOverview() {
   const { data: o, error } = await db.rpc('earn_overview'); if (error) throw error; erCounts(o);
   const pct = o.monthly_budget_sen ? Math.min(100, Math.round(100 * o.budget_used_sen / o.monthly_budget_sen)) : 0;
@@ -16504,7 +16528,7 @@ function erCampaignForm(c, venues) {
     + '<label>Venues (<span id="ec-n">' + mine.size + '</span>)</label><div>' + (free.length ? free.map((v) => '<label class="chk"><input type="checkbox" data-ec-v="' + escapeHtml(v.id) + '"' + (mine.has(v.id) ? ' checked' : '') + '> ' + escapeHtml(v.name) + '</label>').join('') : '<p class="hint">Add venues first.</p>') + '</div>'
     + '<div class="sw"><span>Tell members nearby when it starts</span><button type="button" class="sc-sw" role="switch" id="ec-notify" aria-checked="' + (c ? String(!!c.notify_nearby) : 'true') + '" aria-label="Tell members nearby"></button></div>'
     + '<div class="acts"><button class="ghost" type="button" data-ec-save="draft">Save as draft</button><button class="primary" type="button" data-ec-save="schedule">Schedule</button></div>'
-    + '<p class="hint" id="ec-line"></p><p class="er-coming">The push to members nearby: coming.</p><p class="err" id="ec-msg" hidden></p></div>');
+    + '<p class="hint" id="ec-line"></p><p class="err" id="ec-msg" hidden></p></div>');
   const line = () => { const n = sd.querySelectorAll('[data-ec-v]:checked').length, a = $('ec-start').value, b = $('ec-end').value; $('ec-n').textContent = String(n);
     $('ec-line').textContent = n && a && b ? 'All ' + n + ' venues open together at ' + tmClock(Date.parse(a + ':00+08:00')) + ' and close together at ' + tmClock(Date.parse(b + ':00+08:00')) + '.' : ''; };
   line(); sd.oninput = line; sd.onchange = line;
@@ -16668,7 +16692,7 @@ function erBan(m, checkedSen) {
     + '<label for="eb-note">Note, for you only</label><input id="eb-note" maxlength="300">'
     + '<label>Their money (' + erRM(checkedSen) + ' checked)</label><label class="chk"><input type="radio" name="eb-pay" value="1" checked> Pay what was already checked (' + erRM(checkedSen) + ')</label><label class="chk"><input type="radio" name="eb-pay" value="0"> Pay nothing</label>'
     + '<div class="er-msgbox"><small>They get this</small><b>You’ve been removed from Earn RM1</b><span id="eb-msg-t">Pick why.</span></div>'
-    + '<button class="danger" type="button" id="eb-go" style="width:auto;padding:0 18px">Ban</button><p class="er-coming">The email and the push: coming. They see the reason in the app now.</p><p class="err" id="eb-msg" hidden></p></div>');
+    + '<button class="danger" type="button" id="eb-go" style="width:auto;padding:0 18px">Ban</button><p class="err" id="eb-msg" hidden></p></div>');
   let why = null; const pay = () => sd.querySelector('[name="eb-pay"]:checked').value === '1';
   const upd = () => { $('eb-msg-t').textContent = why ? erBanMessage(why, pay(), checkedSen) : 'Pick why.'; };
   sd.onchange = upd;

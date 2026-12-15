@@ -1,7 +1,7 @@
 // W-429 the Earn RM1 Panel to earn-rm1-panel.png + earn-rm1-panel-bans-campaigns.png (Brian approved 15 Dec 12:22) on Dex's
 // server v2 (claude/EARN-RM1-SERVER.md 'v2'). Sidebar group Earn RM1: Overview, Campaigns, Venues (+ a venue page), Members
 // (side panel, IC not approved with the message they get, Ban with the money choice, Edit details), Cash outs (Mark paid /
-// Mark failed side panel, Download list), Settings. The ban email and the campaign push are 'coming' (Dex's next slice).
+// Mark failed side panel, Download list), Settings. The ban email and the campaign push went live behind the Earn switch (W-436), so no 'coming' notes.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -94,7 +94,7 @@ else {
     await p.locator('[data-em="ban"]').click(); await p.waitForTimeout(200);
     await p.locator('#er-side [data-why="More than one account"]').click(); await p.locator('#eb-note').fill('Same phone as kk.88');
     assert.equal(await p.locator('#eb-msg-t').textContent(), 'Reason: more than one account. RM10.60 that was already checked will be paid to you. Questions? Reply to the email we sent.');
-    assert.match(await p.locator('#er-side').innerText(), /Ban @sam\.lim[\s\S]*They can’t scan or earn again[\s\S]*Pay what was already checked \(RM10\.60\)\s*Pay nothing[\s\S]*The email and the push: coming/);
+    assert.match(await p.locator('#er-side').innerText(), /Ban @sam\.lim[\s\S]*They can’t scan or earn again[\s\S]*Pay what was already checked \(RM10\.60\)\s*Pay nothing/); assert.doesNotMatch(await p.locator('#er-side').innerText(), /coming/, 'W-436: the ban email and push are real now');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/member-ban-1440.png` });
     await p.locator('#eb-go').click(); await p.waitForTimeout(400);
     const b = (await calls('earn_ban_member'))[0]; assert.equal(b.p_reason, 'More than one account'); assert.equal(b.p_note, 'Same phone as kk.88'); assert.equal(b.p_pay_checked, true);

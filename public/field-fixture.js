@@ -81,7 +81,7 @@
     { id: MEI, name: 'Mei', email: 'mei@example.test', active: true, link_ct: 'staff-mei', created_at: iso(NOW - 2 * D), seen_notice_at: iso(NOW - D) }];
   // W-416: ?areas=on turns all four areas on (staff-areas.png frame 1); the default keeps the old switches (only Finish on).
   var AREAS_ON = /[?&]areas=on/.test(Q);
-  T.app_config = [{ key: 'team_hours', value: { days: [1, 2, 3, 4, 5], start: '10:00', end: '18:00' } }, { key: 'earn_rm1', value: { enabled: false, terms_version: null, monthly_budget_sen: null } }];   // W-423; W-428
+  T.app_config = [{ key: 'team_hours', value: { days: [1, 2, 3, 4, 5], start: '10:00', end: '18:00' } }, { key: 'earn_rm1', value: { enabled: false, terms_version: null, monthly_budget_sen: null } }, { key: 'event_social_push', value: false }];   // W-436   // W-423; W-428
   T.earn_venues = [{ id: id(2304), name: 'Kopi Kaki Collective', area: 'Bangsar', code: 'kopikaki2026', active: true, opens_at: null, closes_at: iso(NOW + 6 * H), first_sen: 100, bonus_sen: 10, max_scans: null, notify_nearby: true, campaign_id: null, landmark_id: id(2320), lat: 3.13, lng: 101.67, created_at: iso(NOW - D) },
     { id: id(2308), name: 'Tong Shin Hawker', area: 'Bukit Bintang', code: 'tongshin2026', active: true, opens_at: null, closes_at: at(addDay(TODAY, 1), '22:00'), first_sen: null, bonus_sen: null, max_scans: 20, notify_nearby: false, campaign_id: null, landmark_id: id(2321), lat: 3.14, lng: 101.71, created_at: iso(NOW - 2 * D) },
     { id: id(2309), name: 'Merchant’s Lane', area: 'Petaling Street', code: 'merchants2026', active: true, opens_at: at(addDay(TODAY, 3), '09:00'), closes_at: null, first_sen: 200, bonus_sen: 20, max_scans: null, notify_nearby: true, campaign_id: null, landmark_id: id(2322), lat: 3.14, lng: 101.69, created_at: iso(NOW - 3 * D) }];   // W-429
@@ -180,6 +180,7 @@
     is_docs_viewer: !AS_STAFF, staff_doc_save: { ok: true }, staff_doc_check: { ok: true },   // W-424
     staff_payroll_save: { ok: true },   // W-425
     staff_clock_edit: { ok: true }, staff_clock_add: { ok: true, id: id(2199) }, staff_clock_fix_day: { ok: true, changed: 4 }, staff_set_start_date: { ok: true },   // W-426
+    event_social_set_push: true,   // W-436
     shift_week_totals: [{ staff_id: AINA, target_min: 1200 }, { staff_id: MEI, target_min: 2400 }],   // W-430; Mei's 40 h target only so the fixture shows a short row
     staff_hours_totals: { week_min: 739, month_min: 1930, since_min: 1930, since: '2026-12-14', late_month: 1, open: false },   // W-426b
     staff_day_hours: (function () { var m = KLday(Date.parse(TODAY + 'T12:00:00+08:00') - ((new Date(TODAY + 'T12:00:00+08:00').getUTCDay() + 6) % 7) * D);
