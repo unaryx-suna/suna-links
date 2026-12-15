@@ -24,7 +24,7 @@ t('ages: minutes, hours, days', () => {
   assert.equal(L.wtAge('2026-11-23T00:00:00Z', now), '3 days');
 });
 t('a ready listing row: Turn down and Approve; Approve disabled without a pin; red age past 24 h', () => {
-  const it = { key: 'ev:1', part: 'need', kind: 'ready', label: 'Listing, ready', title: 'Huat! Vibes', sub: 'Wed 13 Jan, Central Market', at: '2026-11-24T00:00:00Z', thumb: null, e: { latitude: null } };
+  const it = { key: 'ev:1', part: 'need', kind: 'ready', label: 'Listing', title: 'Huat! Vibes', sub: 'Wed 13 Jan, Central Market', at: '2026-11-24T00:00:00Z', thumb: null, e: { latitude: null } };
   const h = L.wtRowHTML(it, now);
   assert.match(h, /data-wt-do="down"[^>]*>Turn down<\/button><button type="button" class="wt-btn w" data-wt-do="approve" data-wt="ev:1" disabled title="No pin yet">Approve<\/button>/);
   assert.match(h, /<span class="wt-age red">2 days<\/span>/);
@@ -68,7 +68,7 @@ t('the chips: All, Listings, Edits, Claims, Reported, Orders, Feedback; every ro
   assert.equal(L.wtGroup({ kind: 'post', test: true }), 'test');
   assert.deepEqual(['ready', 'fix', 'claim', 'place', 'flag', 'order', 'feedback'].map((k) => L.wtGroup({ kind: k })), ['listings', 'listings', 'claims', 'reported', 'reported', 'orders', 'feedback']);
   assert.match(html, /const WT_OUR_MOVE = \['paid', 'details_in', 'changes', 'approved'\];/);
-  assert.match(html, /kind: 'order', label: 'Order, waiting on us'/);
+  assert.match(html, /kind: 'order', label: 'Order'/);
 });
 t('fix in place: a pin from lat, lng or a Google Maps link; junk is no pin', () => {
   assert.deepEqual(L.wtPinFrom('3.15123, 101.71234'), { latitude: 3.15123, longitude: 101.71234 });
@@ -96,7 +96,7 @@ t('W-314 W-Q8-5 / OD-web-Q8-4: each tab shows its last list at once (grey rows t
 });
 t('DX-3: a pending listing with the same name as another upcoming one on the same day or at the same venue says Possible duplicate, with both links', () => {
   assert.match(html, /const twinOf = \(e\) => \(live\.data \|\| \[\]\)\.find\(\(r\) => r\.id !== e\.id && norm\(r\.name\) === norm\(e\.name\) && \(day\(r\.start_time\) === day\(e\.start_time\) \|\| \(norm\(r\.venue\) && norm\(r\.venue\) === norm\(e\.venue\)\)\)\)/);
-  assert.match(html, /label: same \? 'Listing, possible duplicate' : 'Listing, ready'/);
+  assert.match(html, /label: same \? 'Possible duplicate' : 'Listing'/);   // PQA-6: one short label
   assert.match(html, /Open that one ↗<\/a> <a href="https:\/\/app\.unaryx\.com\/e\/' \+ escapeHtml\(it\.e\.id\)/);
 });
 t('W315-9: rows read as words: 6 pm, Ready by 7 Dec, codes capitalised', () => {

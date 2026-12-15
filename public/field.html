@@ -537,7 +537,7 @@
   .wt-th { flex: none; width: 52px; height: 52px; border-radius: 12px; background: rgba(255,255,255,.08); display: grid; place-items: center; overflow: hidden; color: var(--muted); font: 700 14px/1.1 Urbanist, system-ui, sans-serif; text-align: center; }
   .wt-th img { width: 100%; height: 100%; object-fit: cover; }
   .wt-tx { flex: 1; min-width: 0; }
-  .wt-tx small { display: block; font: 800 11.5px/1.3 Urbanist, system-ui, sans-serif; letter-spacing: .8px; text-transform: uppercase; color: #B3A6FF; }
+  .wt-tx small { display: block; font: 800 12.5px/1.3 Urbanist, system-ui, sans-serif; color: #B3A6FF; }   /* PQA-6: one short label, sentence case */
   .wt-tx small.red { color: #FF7A6B; }
   .wt-tx b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wt-tx span { display: block; color: var(--muted); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -638,6 +638,8 @@
   @media (max-width: 899px) { .wt-cols.open .wt-list { display: none; } .wt-row .wt-btns { display: none; } .wt-chips:has(~ .wt-cols.open) { display: none; } }
   @media (min-width: 900px) { .wt-nofm .wt-back { display: none; } }
   .pn-skel { height: 64px; margin: 8px 0; border-radius: 14px; background: rgba(255,255,255,.08); }
+  .sm-sk-h { display: block; width: 140px; height: 30px; margin: 0; border-radius: 10px; } .sm-sk-c { height: 92px; margin: 0; }   /* PQA-9: the staff app's shape while it loads */
+  @media (prefers-color-scheme: light) { html.staff .pn-skel { background: rgba(20,15,46,.07); } }
   @media (prefers-reduced-motion: no-preference) { .pn-skel { animation: pn-skel 1.4s ease-in-out infinite; } }
   /* Dex 7 Dec 23:4x (2): the queue's loading rows have its rows' shape (thumb, label, title, line), not grey slabs. */
   .wt-sk { cursor: default; } .wt-sk .wt-tx i { display: block; height: 10px; border-radius: 5px; background: rgba(255,255,255,.08); margin: 6px 0; }
@@ -933,7 +935,11 @@
   .st-add { display: block; width: 100%; min-height: 88px; border: 1.5px dashed #3A3D3C; border-radius: 14px; background: #161817; color: #fff; font-weight: 800; font-size: 15px; margin: 16px 0 10px; }
   .st-add small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; margin-top: 4px; }
   .st-drive { display: flex; gap: 8px; } .st-drive input { flex: 1; } .st-drive button { width: auto; padding: 0 14px; min-height: 48px; border-radius: 12px; }
-  .st-move { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; } .st-move button { min-height: 48px; }
+  .st-move { display: flex; gap: 8px; margin-top: 14px; } .st-move button { flex: 1; min-height: 48px; }   /* PQA-12: Mark done keeps the full width */
+  .sm-msg.quiet { color: var(--muted); font-weight: 600; } #sm-task { position: relative; }
+  .st-more { position: absolute; right: 0; top: 0; width: 44px; min-height: 44px; padding: 0; font-size: 20px; line-height: 1; }
+  .st-more-row { display: flex; gap: 8px; margin: 8px 0 4px; } .st-more-row button { flex: 1; min-height: 44px; }
+  @media (min-width: 601px) { #st-new-sheet { align-items: center; } #st-new-sheet > form { max-width: 480px; margin: 0 auto; border-radius: 22px; border: 1px solid var(--line); } }   /* PQA-10 */
   .st-fine { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
   #at-move { margin-top: 14px; }
 
@@ -1123,7 +1129,7 @@
   .er-f .two:has(.er-date) { grid-template-columns: 1fr; }   /* stacked so 'Sat 19 Dec 10:00 PM' stays on one line */
   .er-date { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 13px; min-height: 46px; font-weight: 600; color: var(--text); }
   .er-date svg { color: var(--muted); flex: none; } .er-date:focus-within { outline: 2px solid #C9BFFF; border-color: transparent; }
-  .er-f .er-date .er-date-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; font-size: 16px; }
+  .er-date .er-date-in, .er-f .er-date .er-date-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; font-size: 16px; }
   #eb-go { width: auto !important; min-height: 38px; padding: 0 22px; justify-self: start; } .er-cols > div { min-width: 0; }
   .er-picks { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; } .er-picks button { display: block; width: 100%; text-align: left; background: var(--card); border: 0; border-top: 1px solid var(--line); padding: 9px 12px; color: var(--text); font: inherit; font-size: 13.5px; min-height: 0; border-radius: 0; }
   .er-picks button:first-child { border-top: 0; } .er-picks small { display: block; color: var(--muted); font-size: 12px; }
@@ -1133,8 +1139,37 @@
   .er-head { display: flex; align-items: center; gap: 12px; } .er-head .ph { width: 56px; height: 56px; border-radius: 12px; background: var(--card); object-fit: cover; } .er-head h1 { margin: 0; } .er-head .sp { flex: 1; } .er-head button { width: auto; min-height: 36px; padding: 0 14px; border-radius: 999px; }
   .er-kv2 { display: grid; grid-template-columns: 110px 1fr; gap: 9px 10px; font-size: 13.5px; } .er-kv2 .k { color: var(--muted); } .er-kv2 .lk { background: none; border: 0; padding: 0 0 0 6px; width: auto; min-height: 0; color: #C9BFFF; font-weight: 700; font-size: 13px; cursor: pointer; }
   .er-red { color: #FF6B6F !important; } .er-coming { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  /* PQA-3 (Ops - Design 15 Dec 23:1x): on phones every tap target is at least 44 x 44. */
+  @media (max-width: 600px) {
+    #btn-menu { min-width: 44px; min-height: 44px; }
+    #back-home, button.primary, button.ghost, .seg button, .xp-tabs button, [role=tab] { min-height: 44px; }
+    #back-home { display: inline-flex; align-items: center; }
+    #cap-pin, #cap-gmaps, .er-sw button[data-er-sw] { min-height: 44px; height: auto; }
+    .xp-b, #xp-e-short, #xp-e-dq, .lb-chips .chip, #lk-period button, #install-dismiss, .er-card .linkish[data-er-go] { min-height: 44px; min-width: 44px; }
+    .er-card .linkish[data-er-go], #install-dismiss { display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; }
+  }
+  /* PQA-1 / PQA-2 (Ops - Design 15 Dec 23:1x): under 600 px every Earn RM1 table is stacked rows. Line 1: the name (bold) with
+     the amount or status on the right; line 2: the rest on one line each (dates never wrap); actions as a full-width row,
+     secondary left, primary right. No sideways scroll. */
+  @media (max-width: 600px) {
+    .er-tbl, .er-tbl tbody { display: block; width: 100%; }
+    .er-tbl tr:has(> th) { display: none; }
+    .er-tbl tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 14px; border-top: 1px solid var(--line); }
+    .er-tbl tr:first-child, .er-tbl tr:has(> th) + tr { border-top: 0; }
+    .er-tbl td { display: block; padding: 0; border: 0; }
+    .er-tbl td:nth-child(1) { flex: 1 0 calc(100% - 152px); min-width: 0; overflow-wrap: anywhere; }
+    .er-tbl td:nth-child(2) { flex: 0 0 auto; max-width: 140px; margin-left: auto; text-align: right; white-space: nowrap; }
+    .er-tbl td:nth-child(n+3) { flex: 0 0 auto; white-space: nowrap; font-size: 13px; color: var(--muted); }
+    .er-tbl td:nth-child(n+3) b { color: var(--text); }
+    .er-tbl td:nth-child(n+3)[data-l]:not(:has(button))::before { content: attr(data-l) ' '; }
+    .er-tbl td:nth-child(n):has(button) { flex: 1 0 100%; display: flex; gap: 8px; justify-content: space-between; margin-top: 6px; white-space: normal; }
+    .er-tbl td:empty { display: none; }
+    .er-tbl td:nth-child(n):has(button) button { flex: 1; width: 100%; min-height: 44px; }
+    .er-tbl .hide-s { display: none; }
+  }
   @media (max-width: 900px) { .er-cols.side { grid-template-columns: 1fr; } .er-side { border-left: 0; padding: 16px 0 0; border-top: 1px solid var(--line); } .er-tbl .hide-s { display: none; } }
   .er-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #captcha { margin-top: 12px; } #captcha:empty, #captcha:not(:has(iframe)) { margin-top: 0; }   /* PQA-8: no reserved gap when the check shows nothing */
   .evp-acts { display: flex; gap: 8px; flex: none; } .evp-acts button { width: auto; white-space: nowrap; padding: 0 16px; }   /* W436-2 */
   #er-main .sd-r .sd-act { align-items: center; } #er-main .sd-r .sd-act .sv { min-width: 70px; text-align: right; }   /* OD-web-W429-4 */ .er-sw b { display: block; font-size: 16px; } .er-sw small { color: var(--muted); } .er-sw button { width: auto; min-height: 40px; padding: 0 16px; border-radius: 999px; }
   .er-add { margin: 8px 0 4px; } .er-add summary { cursor: pointer; width: auto; display: inline-block; color: #C9BFFF; font-weight: 700; text-decoration: none; }
@@ -1309,7 +1344,7 @@
   <div id="login-email-step">
     <label for="email">Email</label>
     <input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off">
-    <div id="captcha" style="margin-top:12px;min-height:65px"></div>
+    <div id="captcha"></div>
     <p class="err" id="login-error"></p>
     <button class="primary" id="btn-otp" style="margin-top:14px">Email me a code</button>
     <button class="ghost" id="btn-google" style="width:100%;margin-top:10px">Continue with Google</button>
@@ -2454,9 +2489,9 @@
 <div id="staff-app" hidden>
   <div class="card sm-a2hs" id="sm-a2hs" hidden><p id="sm-a2hs-t"></p><button type="button" id="sm-a2hs-x" aria-label="Dismiss">✕</button></div>
   <section id="sm-today">
-    <div class="sm-top"><h1 id="sm-hi"></h1><span class="tm-pill" id="sm-hours" hidden></span></div>
+    <div class="sm-top"><h1 id="sm-hi"><span class="pn-skel sm-sk-h" aria-label="Loading"></span></h1><span class="tm-pill" id="sm-hours" hidden></span></div>
     <p class="sm-date" id="sm-date" hidden></p>
-    <div class="card sm-card" id="sm-shift"></div>
+    <div class="card sm-card" id="sm-shift"><div class="pn-skel sm-sk-c"></div></div>
     <div class="card sm-stay" id="sm-stay" hidden>
       <b id="sm-stay-h"></b><p id="sm-stay-sub"></p>
       <div class="row3" id="sm-stay-btns"><button type="button" data-min="30">30 min</button><button type="button" data-min="60">1 hour</button><button type="button" data-min="120">2 hours</button></div>
@@ -2496,7 +2531,7 @@
     <div id="sm-task-list"></div>
   </section>
   <section id="sm-task" hidden>
-    <button class="sm-back" type="button" id="st-back">‹ Tasks</button>
+    <button class="sm-back" type="button" id="st-back">‹ Tasks</button><button class="ghost st-more" type="button" id="st-more" aria-label="More" hidden>…</button><div class="st-more-row" id="st-more-row" hidden><button class="ghost" type="button" id="st-edit">Edit</button><button class="ghost" type="button" id="st-del">Delete</button></div>
     <p class="sm-k" id="st-when" style="margin-top:10px;text-align:left"></p>
     <h1 id="st-title" style="margin-top:4px"></h1>
     <p class="sub" id="st-note" style="white-space:pre-wrap"></p>
@@ -2513,7 +2548,7 @@
     <p class="sm-msg" id="st-msg" role="status" hidden></p>
     <p class="home-h" id="st-sent-h" hidden></p><div class="st-grid" id="st-sent"></div>
     <p class="st-fine">No faces of children. Ask before you film someone up close.</p>
-    <div class="st-move"><button class="ghost" type="button" id="st-start">Start</button><button class="primary" type="button" id="st-done">Mark done</button></div>
+    <div class="st-move"><button class="ghost" type="button" id="st-start">Start</button><button class="primary" type="button" id="st-done">Mark done</button><button class="ghost" type="button" id="st-reopen" hidden>Reopen</button></div>
   </section>
   <section id="sm-lead" hidden>
     <button class="sm-back" type="button" id="sl-back">‹ Me</button>
@@ -2617,8 +2652,8 @@
     <h1 id="st-new-h" style="margin-top:0">New task</h1>
     <label for="sn-title">What</label><input id="sn-title" type="text" maxlength="200" autocomplete="off" required>
     <label for="sn-for">For</label><select id="sn-for"></select>
-    <label for="sn-due">Due</label><input id="sn-due" type="date">
-    <label for="sn-remind">Remind me</label><input id="sn-remind" type="datetime-local">
+    <label for="sn-due">Due</label><div class="er-date"><span class="er-date-t" data-empty="No due date">No due date</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="er-date-in" id="sn-due" type="date" aria-label="Due"></div>
+    <label for="sn-remind">Remind me</label><div class="er-date"><span class="er-date-t" data-empty="No reminder">No reminder</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="er-date-in" id="sn-remind" type="datetime-local" aria-label="Remind me"></div>
     <label for="sn-note">Note</label><textarea id="sn-note" maxlength="2000" placeholder="Anything to know"></textarea>
     <label class="tk-drop" for="sn-files" id="sn-files-l">+ Add files</label><input id="sn-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="sn-files-line" style="margin:6px 0 0"></p>
     <p class="err" id="sn-err" hidden></p>
@@ -2706,7 +2741,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v139';
+const BUILD = 'field-v140';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -11700,7 +11735,7 @@ async function loadCategories() {
 function renderCategories() {
   const box = $('f-categories');
   box.innerHTML = '';
-  categories.forEach((name) => {
+  categories.filter((n) => String(n || '').trim()).forEach((name) => {   // PQA-3: never an empty chip
     const b = document.createElement('button');
     b.className = 'chip'; b.textContent = name;
     b.setAttribute('aria-pressed', String(cap.category === name));
@@ -12139,7 +12174,7 @@ function orCard(o, today) {
       + '<button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button>'
       + (o.step !== 'refunded' ? '<button type="button" class="danger" data-or="refund" data-id="' + id + '">Refund</button>' : '')
       + '</div><div id="or-form-' + id + '"></div>'
-      + '<div class="cl-form"><label>Note (never shown to the buyer)</label><textarea class="or-note" id="or-n-' + id + '" maxlength="2000">' + clEsc(o.staff_note || '') + '</textarea>'
+      + '<div class="cl-form"><label for="or-n-' + id + '">Note (never shown to the buyer)</label><textarea class="or-note" id="or-n-' + id + '" maxlength="2000">' + clEsc(o.staff_note || '') + '</textarea>'
       + '<div class="cl-actions"><button type="button" class="ghost" data-or-go="note" data-id="' + id + '">Save note</button></div></div></div>';
 }
 // W-308 DEX-142 H/I (Brian 12:28): the list by ready-by, late first; a chip for where it is; one order's steps and
@@ -12186,7 +12221,7 @@ function orDetail(o) {
     + (['delivered', 'closed', 'refunded'].includes(o.step) ? '' : '<div id="or-ask-' + id + '"><button type="button" class="primary od-ask" data-or-ask="' + id + '">Ask for details again</button></div>')
     + '<div class="cl-row" style="margin-top:14px"><span class="k">Paid</span><span>' + cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (o.guarantee ? ', guarantee' : '') + '</span></div>'
     + '<div class="cl-actions"><button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button>' + (o.step !== 'refunded' ? '<button type="button" class="danger" data-or="refund" data-id="' + id + '">Refund</button>' : '') + '</div>'
-    + '<div class="cl-form"><label>Note (never shown to the buyer)</label><textarea class="or-note" id="or-n-' + id + '" maxlength="2000">' + clEsc(o.staff_note || '') + '</textarea>'
+    + '<div class="cl-form"><label for="or-n-' + id + '">Note (never shown to the buyer)</label><textarea class="or-note" id="or-n-' + id + '" maxlength="2000">' + clEsc(o.staff_note || '') + '</textarea>'
     + '<div class="cl-actions"><button type="button" class="ghost" data-or-go="note" data-id="' + id + '">Save note</button></div></div>';
 }
 /** DEX-142 I2: what's missing (Logo and Event details ticked first) and where it goes. */
@@ -12355,14 +12390,14 @@ async function loadWait(render) {
       const dupUrl = twins.length ? e.image_url : null;
       const same = twinOf(e);
       const where = [wtWhen(e), e.venue].filter(Boolean).join(', ');
-      if (!miss.length) items.push({ key: 'ev:' + e.id, part: 'need', kind: 'ready', label: same ? 'Listing, possible duplicate' : 'Listing, ready', title: e.name, sub: same ? 'Possible duplicate of ' + same.name + (same.status === 'approved' ? ' (live)' : ' (in review)') : where, at: e.created_at, thumb: e.image_url, e, same });
-      else items.push({ key: 'ev:' + e.id, part: 'ai', kind: 'fix', label: 'Listing, missing info', title: e.name, sub: miss.map((m) => m[1]).join(', ').replace(/^./, (c) => c.toUpperCase()), at: e.created_at, thumb: e.image_url, e, miss, dupUrl, same });
+      if (!miss.length) items.push({ key: 'ev:' + e.id, part: 'need', kind: 'ready', label: same ? 'Possible duplicate' : 'Listing', title: e.name, sub: same ? 'Possible duplicate of ' + same.name + (same.status === 'approved' ? ' (live)' : ' (in review)') : where, at: e.created_at, thumb: e.image_url, e, same });
+      else items.push({ key: 'ev:' + e.id, part: 'ai', kind: 'fix', label: 'Missing info', title: e.name, sub: miss.map((m) => m[1]).join(', ').replace(/^./, (c) => c.toUpperCase()), at: e.created_at, thumb: e.image_url, e, miss, dupUrl, same });
     }
     for (const c of (typeof clRows !== 'undefined' ? clRows : [])) {
       items.push({ key: 'cl:' + c.id, part: 'need', kind: 'claim', label: 'Claim', title: (c.event && c.event.name) || 'Claim', sub: c.domain_match ? 'Email matches the website' : (c.role ? 'Says they are the ' + String(c.role) : 'Organiser claim'), at: c.created_at, c });
     }
     for (const o of (typeof orRows !== 'undefined' ? orRows : []).filter((x) => WT_OUR_MOVE.includes(x.step))) {
-      items.push({ key: 'or:' + o.session_id, part: 'need', kind: 'order', label: 'Order, waiting on us', title: o.business || 'Order', sub: (o.ready_by ? 'Ready by ' + wtDay(o.ready_by) : '') + (o.step ? (o.ready_by ? ', ' : '') + (o.ready_by ? String(o.step).replace(/_/g, ' ') : wtWord(o.step)) : ''), at: o.step_at || o.created_at, o });
+      items.push({ key: 'or:' + o.session_id, part: 'need', kind: 'order', label: 'Order', title: o.business || 'Order', sub: o.ready_by ? 'Ready by ' + wtDay(o.ready_by) : (o.step ? wtWord(o.step) : ''),   /* PQA-5 */ at: o.step_at || o.created_at, o });
     }
     for (const x of wtServerItems(reads)) items.push(x);
     for (const x of wtTeamItems) items.push(x);   // W-423
@@ -12401,7 +12436,7 @@ function wtServerItems(rows) {
   const out = [];
   for (const x of rows || []) {
     if (x.kind === 'edit') out.push({ key: 'ed:' + x.id, part: 'need', kind: 'edit', label: 'Organiser edit', title: x.title || 'An event', sub: x.detail ? 'Changed ' + x.detail : 'Changed their event', at: x.at, x });
-    else if (x.kind === 'post') out.push({ key: 'po:' + x.id, part: 'need', kind: 'post', label: x.reports > 1 ? 'Reported post, ' + x.reports + ' reports' : 'Reported post', title: x.title || 'A post', sub: wtWord(x.detail || 'No reason given'), at: x.at, x , test: x.test === true });   // W-413 (1): every reporter a tester
+    else if (x.kind === 'post') out.push({ key: 'po:' + x.id, part: 'need', kind: 'post', label: 'Reported post', title: x.title || 'A post', sub: (x.reports > 1 ? x.reports + ' reports. ' : '') + wtWord(x.detail || 'No reason given'), at: x.at, x , test: x.test === true });   // W-413 (1): every reporter a tester
   }
   return out;
 }
@@ -12424,7 +12459,7 @@ function renderWait(keepDetail) {
   $('wt-n-need').textContent = String(need.length); $('wt-n-ai').textContent = String(ai.length);
   // Reported posts and people, and organiser edits, need a server read (STATUS 25 Nov): shown, never counted.
   // W-314 OD-web-W315-4: no build note posing as a task; one grey line until the server read lands.
-  const gap = '<p class="sub" style="margin:0;padding:10px 14px">Reported posts and organiser edits show here soon.</p>';
+  const gap = '';   // PQA-5: no 'show here soon' placeholder
   $('wt-need').innerHTML = (need.length ? need.map((x) => wtRowHTML(x, now)).join('') : '<div class="wt-row" style="cursor:default"><span class="wt-tx"><b>Nothing needs you</b><span>New listings and claims land here.</span></span></div>') + (['all', 'edits', 'reported'].includes(wtFilter) ? gap : '');
   $('wt-ai').innerHTML = ai.length ? ai.map((x) => wtRowHTML(x, now)).join('') : '<div class="wt-row" style="cursor:default"><span class="wt-tx"><b>Nothing to fix</b></span></div>';
   if (wtSel && !wtItems.some((x) => x.key === wtSel)) wtSel = null;
@@ -12450,9 +12485,9 @@ async function wtLoadTeam() {
   for (const e of ev.data || []) { const need = avNeeds(e.going); if (need) out.push({ key: 'te:' + e.id, part: 'need', kind: 'teamev', label: 'Event', title: e.name + ' needs ' + need + ' more', sub: avWhen(e), at: new Date(now - 120000).toISOString() }); }
   // W-428 Earn RM1: people joining (IC check) and first-logged places, for Brian's Approve / Not approved
   const [eic, epl] = await Promise.all([db.rpc('earn_ic_queue').then((r) => r, () => ({ data: [] })), db.rpc('earn_place_queue').then((r) => r, () => ({ data: [] }))]);
-  for (const m of eic.data || []) out.push({ key: 'eic:' + m.user_id, part: 'need', kind: 'earn_ic', label: 'Earn RM1, IC', m, title: erFirst(m.full_name) + ' wants to join', sub: 'Sent ' + wtAge(m.submitted_at, Date.now()) + ' ago, ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' h left', at: m.submitted_at });
+  for (const m of eic.data || []) out.push({ key: 'eic:' + m.user_id, part: 'need', kind: 'earn_ic', label: 'Earn RM1 IC', m, title: erFirst(m.full_name) + ' wants to join', sub: 'Sent ' + wtAge(m.submitted_at, Date.now()) + ' ago, ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' h left', at: m.submitted_at });
   for (const x of epl.data || []) { const n = (x.media_paths || []).length, v = (x.media_paths || []).filter((q) => /\.(mp4|mov)$/i.test(q)).length;
-    out.push({ key: 'epl:' + x.submission_id, part: 'need', kind: 'earn_place', label: 'Earn RM1, place', x, title: x.venue_name + ', logged first', sub: erCount(n - v, 'photo') + (v ? ', ' + erCount(v, 'video') : ''), at: x.submitted_at }); }
+    out.push({ key: 'epl:' + x.submission_id, part: 'need', kind: 'earn_place', label: 'Earn RM1 place', x, title: x.venue_name + ', logged first', sub: erCount(n - v, 'photo') + (v ? ', ' + erCount(v, 'video') : ''), at: x.submitted_at }); }
   { const b = $('earn-count'); if (b) { const k = (eic.data || []).length + (epl.data || []).length; b.textContent = String(k); b.classList.toggle('zero', !k); } }
   const xw = await db.rpc('staff_extra_waiting').then((r) => r, () => ({ data: [] }));   // W-426b: extra time for Brian's Approve
   for (const x of xw.data || []) out.push({ key: 'ex:' + x.staff_id + ':' + x.day, part: 'need', kind: 'extra', label: 'Extra time', staff: x.staff_id, day: x.day,
@@ -12561,8 +12596,8 @@ async function wtSave(it, patch) {
 function wtRecheck(it) {
   const miss = wtMissing(it.e, null).concat((it.miss || []).filter((m) => m[0] === 'dup' && it.e.image_url === it.dupUrl));
   const was = it.part;
-  if (!miss.length) { it.part = 'need'; it.kind = 'ready'; it.label = 'Listing, ready'; it.miss = null; it.sub = [wtWhen(it.e), it.e.venue].filter(Boolean).join(', '); }
-  else { it.part = 'ai'; it.kind = 'fix'; it.label = 'Listing, missing info'; it.miss = miss; it.sub = miss.map((m) => m[1]).join(', ').replace(/^./, (c) => c.toUpperCase()); }
+  if (!miss.length) { it.part = 'need'; it.kind = 'ready'; it.label = 'Listing'; it.miss = null; it.sub = [wtWhen(it.e), it.e.venue].filter(Boolean).join(', '); }
+  else { it.part = 'ai'; it.kind = 'fix'; it.label = 'Missing info'; it.miss = miss; it.sub = miss.map((m) => m[1]).join(', ').replace(/^./, (c) => c.toUpperCase()); }
   it.thumb = it.e.image_url || it.thumb;
   if (was !== it.part) renderWait(); else { const r = document.querySelector('#pane-wait .wt-row[data-wt="' + CSS.escape(it.key) + '"]'); if (r) r.outerHTML = wtRowHTML(it, Date.now()); }
   const n = wtItems.filter((x) => x.part === 'need' && !x.test).length; $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
@@ -14857,7 +14892,7 @@ async function tkOpenAdmin(id) {
    updated_at at 16:55 UTC 12 Dec, then done at 17:24); a refused move snapped back without a word. Now: the current state
    does nothing, a move says where it went, a refused one says so. */
 const TK_WORDS = { todo: 'To do', doing: 'Doing', done: 'Done' };
-function tkMoveMsg(el, ok, st) { el.hidden = false; el.textContent = ok ? 'Moved to ' + TK_WORDS[st] + '.' : 'Didn’t move. Try again.'; }
+function tkMoveMsg(el, ok, st) { el.hidden = false; el.classList.toggle('quiet', !!ok); el.textContent = ok ? 'Moved to ' + TK_WORDS[st] + '.' : 'Didn’t move. Try again.'; }   // PQA-12: a quiet line when it worked
 for (const b of document.querySelectorAll('#at-move button')) b.onclick = async () => {
   const t = tkTasks.find((x) => x.id === tkOpenId); if (!t || t.status === b.dataset.st) return;
   const { data, error } = await db.rpc('staff_task_move', { p_id: tkOpenId, p_status: b.dataset.st });
@@ -15002,12 +15037,13 @@ function smRenderTasks() {
 for (const b of document.querySelectorAll('#st-chips .chip')) b.onclick = () => { stTab = b.dataset.g; smRenderTasks(); };
 /** The sheet: new (no id) or editing one she gave (id). */
 function stOpenSheet(id) {
-  const t = id ? stGiven.find((x) => x.id === id) : null; stEditId = t ? t.id : null;
+  const t = id ? (stGiven.find((x) => x.id === id) || tkTasks.find((x) => x.id === id && x.created_by === tmMe.id)) : null; stEditId = t ? t.id : null;   // PQA-11: her own tasks too
   const sel = $('sn-for'); sel.replaceChildren();
   for (const m of stForList(tmMe.id, stMates)) { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; sel.appendChild(o); }
   $('st-new-h').textContent = t ? 'Edit task' : 'New task'; $('sn-send').textContent = t ? 'Save' : 'Add task'; $('sn-delete').hidden = !t;
   $('sn-title').value = t ? t.title : ''; sel.value = t ? t.assignee : tmMe.id; $('sn-due').value = t && t.due_on ? t.due_on : ''; $('sn-note').value = t && t.note ? t.note : '';
   $('sn-remind').value = t && t.remind_at ? new Date(Date.parse(t.remind_at) + 8 * 3600000).toISOString().slice(0, 16) : '';
+  for (const id of ['sn-due', 'sn-remind']) { const i = $(id), tx = i.parentNode.querySelector('.er-date-t'); tx.textContent = erDateText(i.value, tx.dataset.empty); }   // PQA-10
   $('sn-files-l').hidden = !!t; stNewFiles = []; $('sn-files-line').textContent = ''; $('sn-err').hidden = true;
   $('st-new-sheet').hidden = false; $('sn-title').focus();
 }
@@ -15053,7 +15089,8 @@ async function smRenderTask() {
   $('st-title').textContent = ev ? ev.name : t.title;
   $('st-note').textContent = ev ? t.title + (t.note ? '. ' + t.note : '') : t.note || '';
   $('st-note').hidden = !$('st-note').textContent;
-  $('st-start').hidden = t.status !== 'todo'; $('st-done').hidden = t.status === 'done';
+  $('st-start').hidden = t.status !== 'todo'; $('st-done').hidden = t.status === 'done'; $('st-reopen').hidden = t.status !== 'done';   // PQA-11
+  const own = t.created_by === tmMe.id; $('st-more').hidden = !own; $('st-more-row').hidden = true;
   // W-409: an event task's uploads open after 'I'm here' near the event (once per task).
   const locked = !!t.event_id && !(await smUnlocked(t.id));
   $('st-here').hidden = !locked; $('st-add').hidden = locked; $('st-drive-form').hidden = locked;
@@ -15068,6 +15105,15 @@ async function smRenderTask() {
   for (const f of mine) g.appendChild(tkTile(f, urls));
 }
 $('st-back').onclick = () => { smTab = smFrom || 'tasks'; smRender(); };
+/* PQA-11: a task she made herself has Edit and Delete under '...'. Delete asks once. */
+$('st-more').onclick = () => { $('st-more-row').hidden = !$('st-more-row').hidden; const d = $('st-del'); d.dataset.sure = ''; d.textContent = 'Delete'; };
+$('st-edit').onclick = async () => { if (!stMates.length) await stLoadMine().catch(() => {}); stOpenSheet(tkOpenId); };
+$('st-del').onclick = async (ev) => {
+  const d = ev.currentTarget; if (d.dataset.sure !== '1') { d.dataset.sure = '1'; d.textContent = 'Delete for good'; return; }
+  d.disabled = true; const { data, error } = await db.rpc('staff_task_delete', { p_id: tkOpenId }); d.disabled = false;
+  if (error || !data || !data.ok) { tkMoveMsg($('st-msg'), false, 'todo'); $('st-msg').textContent = 'Didn’t delete. Try again.'; return; }
+  await tmLoadTasks(true).catch(() => {}); smTab = smFrom || 'tasks'; smRender();
+};
 /* W-409: has she tapped 'I'm here' near this task's event? Before the W-409 SQL is in, the table isn't there: open, as today. */
 let smHere = null;
 async function smUnlocked(taskId) {
@@ -15116,8 +15162,8 @@ $('st-drive-form').onsubmit = async (e) => {
   if (!error) $('st-drive').value = '';
   await tmLoadTasks(true).catch(() => {}); smRenderTask();
 };
-for (const id of ['st-start', 'st-done']) $(id).onclick = async () => {
-  const st = id === 'st-start' ? 'doing' : 'done';
+for (const id of ['st-start', 'st-done', 'st-reopen']) $(id).onclick = async () => {
+  const st = id === 'st-start' ? 'doing' : id === 'st-reopen' ? 'todo' : 'done';
   const { data, error } = await db.rpc('staff_task_move', { p_id: tkOpenId, p_status: st });
   const ok = !error && data && data.ok;   // W-415 (1): a refused move says so instead of doing nothing
   if (ok) { await tmLoadTasks(true).catch(() => {}); smRenderTask(); }
@@ -15660,7 +15706,7 @@ async function smLoad() {
   await smLoadEvents().catch(() => {});      // part 3
   await ldLoad(true).catch(() => {});        // part 5
 }
-function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin); }
+function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin) + ' this week'; }   // PQA-7: the pill says what it counts (this week's worked time)
 function smRender() {
   for (const t of ['today', 'ask', 'events', 'tasks', 'task', 'me', 'lead', 'leading', 'finish', 'photos', 'claims', 'orders']) $('sm-' + t).hidden = t !== smTab;
   const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? smFrom : ['lead', 'leading', 'finish', 'photos', 'claims', 'orders'].includes(smTab) ? 'me' : smTab;   // W-416: the areas live under Me
@@ -16489,6 +16535,9 @@ async function evpDraw() {
   };
   idle();
 }
+/* PQA-1: each Earn table cell knows its column name, so a stacked row can say 'Scans 2' instead of a bare '2'. */
+new MutationObserver(() => { for (const t of document.querySelectorAll('#er-main .er-tbl, #er-side .er-tbl')) { const hs = [...t.querySelectorAll('tr:first-child th')].map((h) => h.textContent.trim());
+  for (const tr of t.querySelectorAll('tr')) [...tr.children].forEach((td, i) => { if (td.tagName === 'TD' && hs[i] && !td.dataset.l) td.dataset.l = hs[i]; }); } }).observe(document.body, { childList: true, subtree: true });
 async function erOverview() {
   const { data: o, error } = await db.rpc('earn_overview'); if (error) throw error; erCounts(o);
   const pct = o.monthly_budget_sen ? Math.min(100, Math.round(100 * o.budget_used_sen / o.monthly_budget_sen)) : 0;

@@ -115,7 +115,7 @@
   var EV1 = event(9, { start_time: at(TODAY, '19:00'), end_time: at(TODAY, '22:00'), name: 'Christmas Lights at Pavilion', venue: 'Pavilion KL', gallery: [] });
   T.world_events.push(EV1);
   T.staff_tasks = [
-    { id: id(1900), title: 'Photograph 5 cafes on Jalan Petaling', assignee: AINA, status: 'todo', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 5 * H) },
+    { id: id(1900), title: 'Photograph 5 cafes on Jalan Petaling', assignee: AINA, status: 'todo', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 5 * H), created_by: AINA },   // PQA-11: one she made herself
     { id: id(1901), title: 'Shot list: the tree, the crowd, 3 stalls, one reel', assignee: AINA, status: 'todo', due_on: TODAY, note: 'Ask for Farah at the info desk.', event_id: EV1.id, remind_at: at(TODAY, '17:00'), reminder_sent_at: null, created_at: iso(NOW - 4 * H) },
     { id: id(1902), title: 'Call 3 venues about the business night', assignee: MEI, status: 'todo', due_on: TODAY, note: null, event_id: null, created_at: iso(NOW - 3 * H) },
     { id: id(1903), title: 'Write 3 story captions for Twinkle Pinkle', assignee: AINA, status: 'doing', due_on: addDay(TODAY, 3), note: null, event_id: null, created_at: iso(NOW - 2 * D) },
@@ -216,7 +216,7 @@
     staff_event_radius_set: { ok: true, radius_m: 300 },
     staff_im_here: /[?&]here=far/.test(Q) ? { ok: false, reason: 'not_at_event', distance_m: 1240, radius_m: 300 } : { ok: true, distance_m: 120, radius_m: 300 },
     staff_decide_request: { ok: true },
-    staff_task_move: { ok: true },
+    staff_task_move: { ok: true }, staff_task_delete: { ok: true },   // PQA-11
     staff_lead_photos: true,
     staff_link_stats: AS_STAFF ? [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }]
       : [{ staff_id: AINA, opens: 142, by_source: { instagram: 87, qr: 40, whatsapp: 15 }, by_device: { ios: 91, android: 51 }, iphone_installs: 15, android_installs: 8, signups: 9 }, { staff_id: MEI, opens: 0, by_source: {}, by_device: {}, iphone_installs: 0, android_installs: 0, signups: 0 }],

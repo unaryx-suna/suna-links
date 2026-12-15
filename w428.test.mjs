@@ -47,7 +47,7 @@ else {
     const { ctx, p, errs } = await open(1440);
     await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1400);
     const pane = await p.locator('#pane-wait').innerText(); assert.doesNotMatch(pane, /Invalid Date/, 'a row with no date shows no age');
-    assert.match(pane, /Earn RM1, IC\s*Nadia wants to join\s*Sent 2 h ago, 10 h left/i); assert.match(pane, /Earn RM1, place\s*Kopi Kaki Collective, logged first\s*3 photos, 1 video/i);
+    assert.match(pane, /Earn RM1 IC\s*Nadia wants to join\s*Sent 2 h ago, 10 h left/i); assert.match(pane, /Earn RM1 place\s*Kopi Kaki Collective, logged first\s*3 photos, 1 video/i);
     await p.locator('.wt-row', { hasText: 'Nadia wants to join' }).click(); await p.waitForTimeout(700);
     const d = await p.locator('#wt-detail').innerText();
     assert.match(d, /Nadia wants to join Earn RM1\s*Check the IC matches\. 10 hours left\./);

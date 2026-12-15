@@ -169,8 +169,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v139';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v139'/);
+  assert.match(html, /const BUILD = 'field-v140';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v140'/);
 });
 
 let chromium = null;
@@ -269,7 +269,7 @@ else {
       const { ctx, p, errs } = await open('&as=staff&notice=1', w, { latitude: 3.12780, longitude: 101.67850 }, '09:45');
       assert.equal(await p.isVisible('#app'), false); assert.equal(await p.isVisible('#staff-app'), true);
       assert.equal(await p.textContent('#sm-hi'), 'Hi Aina');
-      assert.equal(await p.textContent('#sm-hours'), '6 h 12 min');
+      assert.equal(await p.textContent('#sm-hours'), '6 h 12 min this week')   // PQA-7;
       assert.match(await p.textContent('#sm-shift'), /^10 AM to 4 PM/); assert.doesNotMatch(await p.textContent('#sm-shift'), /Your shift today/i, 'Ops - Design 14:2x: no eyebrow'); assert.equal(await p.isVisible('#sm-date'), false, 'no date line');
       assert.equal(await p.textContent('#sm-shift .sm-at'), 'At WORQ Bangsar', 'W-407: the office under the shift');
       await shot(p, `${w}-staff-today`);

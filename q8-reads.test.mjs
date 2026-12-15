@@ -25,7 +25,7 @@ t('the edit says what changed; it sits under the Edits chip', () => {
   assert.equal(it[0].label, 'Organiser edit'); assert.equal(it[0].sub, 'Changed description, start_time, photos'); assert.equal(ctx.wtGroup(it[0]), 'edits');
 });
 t('a post reported 3 times says so; posts sit under Reported', () => {
-  assert.equal(it[1].label, 'Reported post, 3 reports'); assert.equal(it[2].label, 'Reported post'); assert.equal(ctx.wtGroup(it[1]), 'reported');
+  assert.equal(it[1].label, 'Reported post'); assert.match(it[1].sub, /^3 reports\. /);   // PQA-6: the count moves to the line under assert.equal(it[2].label, 'Reported post'); assert.equal(ctx.wtGroup(it[1]), 'reported');
 });
 t('loadWait calls panel_waiting_reads and still loads when it is missing (try, no throw)', () => {
   // Dex 7 Dec 23:4x (2): started with the other reads, caught, and the queue redraws when it lands.
