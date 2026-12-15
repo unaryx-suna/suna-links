@@ -1059,7 +1059,7 @@
   .hr-wk { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; } .hr-nav { display: inline-flex; gap: 4px; } .hr-nav button { width: 30px; height: 30px; min-height: 0; padding: 0; border-radius: 15px; background: none; border: 0; color: var(--muted); font-size: 18px; }
   .hr-add { width: auto; margin-left: auto; padding: 0; color: #C9BFFF; font-weight: 700; text-decoration: none; font-size: 14px; }
   .hr-table { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
-  .hr-row { display: grid; grid-template-columns: 104px 112px minmax(150px, 1.2fr) minmax(130px, 1fr) 84px 60px minmax(210px, 1.5fr); gap: 10px; align-items: start; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 14px; }
+  .hr-row { display: grid; grid-template-columns: 104px 112px minmax(150px, 1.2fr) minmax(130px, 1fr) 84px 92px minmax(210px, 1.5fr);   /* OD-web-W426b-1: Paid on one line */ gap: 10px; align-items: start; padding: 14px 16px; border-top: 1px solid var(--line); font-size: 14px; }
   .hr-row:first-child { border-top: 0; } .hr-row.hr-head { color: var(--muted); font-size: 12.5px; font-weight: 700; padding-top: 10px; padding-bottom: 10px; }
   .hr-row .dim { color: var(--muted); } .hr-row b { font-weight: 800; } .hr-row small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
   .hr-ed { background: none; border: 0; padding: 0 0 0 6px; width: auto; min-height: 0; color: #C9BFFF; font-weight: 700; font-size: 13px; cursor: pointer; }
@@ -1095,6 +1095,19 @@
     html.staff #sm-hours-page { background: #F4F4F1; } html.staff .hr-table, html.staff .hr-tile { background: #fff; border-color: #E4E4E0; }
     html.staff .hr-chip { background: #ECECEA; color: #545867; } html.staff .hr-chip.red { background: #FFE3E3; color: #C2272D; } html.staff .hr-red { color: #C2272D; }
   }
+  /* W-428 Earn RM1 */
+  .er-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .er-sw b { display: block; font-size: 16px; } .er-sw small { color: var(--muted); } .er-sw button { width: auto; min-height: 40px; padding: 0 16px; border-radius: 999px; }
+  .er-add { margin: 8px 0 4px; } .er-add summary { cursor: pointer; width: auto; display: inline-block; color: #C9BFFF; font-weight: 700; text-decoration: none; }
+  .er-form { display: grid; gap: 8px; margin-top: 10px; max-width: 520px; } .er-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .er-form :is(input, select) { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; font: inherit; font-weight: 600; }
+  .er-ic { display: grid; grid-template-columns: minmax(200px, 1fr) 1.2fr; gap: 16px; margin: 12px 0; } .er-photo { min-height: 190px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; overflow: hidden; }
+  .er-photo img { width: 100%; height: 100%; object-fit: contain; } .er-kv { display: grid; grid-template-columns: 110px 1fr; gap: 12px 10px; font-size: 14px; align-content: start; } .er-kv .k { color: var(--muted); } .er-kv b { font-weight: 800; }
+  .er-kv .lk { background: none; border: 0; padding: 0 0 0 6px; width: auto; min-height: 0; color: #C9BFFF; font-weight: 700; font-size: 13px; cursor: pointer; }
+  .er-why { margin: 6px 0 4px; color: var(--muted); font-size: 13px; } .er-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .er-chips button { width: auto; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text); font-weight: 700; font-size: 13px; } .er-chips button[aria-pressed="true"] { border-color: #C9BFFF; color: #C9BFFF; }
+  .er-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .er-acts button { min-height: 46px; }
+  .er-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; } .er-media img, .er-media video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--card); }
+  @media (max-width: 760px) { .er-ic { grid-template-columns: 1fr; } }
   .ce-day { font-weight: 800; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
   .ce-r { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
   .ce-r small { display: block; color: var(--muted); font-size: 12.5px; } .ce-r button { width: auto; min-height: 34px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 700; flex: none; }
@@ -1735,6 +1748,24 @@
     </div>
     <p class="err" id="xp-note" hidden></p>
   </div>
+  <!-- W-428 Earn RM1 (Brian approved 10:21; Dex's server, switch off). Not drawn: a plain page of the switch, cash outs,
+       venues and What's happening, for Ops - Design to review -->
+  <div class="wrap" id="pane-earn" hidden>
+    <h1>Earn RM1</h1>
+    <p class="sub">People joining and places logged show in Waiting on you.</p>
+    <div class="card er-sw"><span><b id="er-sw-h"></b><small id="er-sw-sub"></small></span><button class="ghost" type="button" id="er-sw-btn"></button></div>
+    <p class="err" id="er-sw-msg" hidden></p>
+    <h2 class="sec-h">Cash outs to pay</h2><div class="card sd-list" id="er-cash"></div>
+    <h2 class="sec-h">Venues</h2><div class="card sd-list" id="er-venues"></div>
+    <details class="er-add"><summary class="linkish">Add a venue</summary>
+      <div class="er-form" id="er-v-form"><input id="er-v-name" maxlength="80" placeholder="Name" aria-label="Venue name"><input id="er-v-area" maxlength="60" placeholder="Area" aria-label="Area">
+      <div class="two"><input id="er-v-lat" inputmode="decimal" placeholder="Latitude" aria-label="Latitude"><input id="er-v-lng" inputmode="decimal" placeholder="Longitude" aria-label="Longitude"></div>
+      <input id="er-v-code" maxlength="24" placeholder="QR code (8 to 24 small letters or digits)" aria-label="QR code"><button class="primary" type="button" id="er-v-save">Add venue</button><p class="err" id="er-v-msg" hidden></p></div></details>
+    <h2 class="sec-h">What’s happening</h2><div class="card sd-list" id="er-wh"></div>
+    <details class="er-add"><summary class="linkish">Add a line</summary>
+      <div class="er-form"><select id="er-w-kind" aria-label="Kind"><option value="now">Now</option><option value="coming">Coming</option><option value="new">New</option></select><input id="er-w-title" maxlength="80" placeholder="Title" aria-label="Title"><input id="er-w-line" maxlength="160" placeholder="One line" aria-label="Line">
+      <div class="two"><input id="er-w-start" type="date" aria-label="Starts"><input id="er-w-end" type="date" aria-label="Ends"></div><button class="primary" type="button" id="er-w-save">Add</button><p class="err" id="er-w-msg" hidden></p></div></details>
+  </div>
   <div class="wrap" id="pane-leads" hidden>
     <h1>Leads</h1>
     <p class="sub">Businesses the team met. Check them, then follow up.</p>
@@ -2108,6 +2139,7 @@
     <button class="opt" id="menu-xjudging" hidden>Explore judging <span class="badge zero" id="x-judging-count">0</span><small>Entries left for you to score</small></button>
     <button class="opt" id="menu-xpayouts" hidden>Explore payouts<small>The winner’s checks and receipt</small></button>
     <button class="opt" id="menu-links" hidden>Links<small>Each person’s own link and what came of it</small></button>
+    <button class="opt" id="menu-earn" hidden>Earn RM1 <span class="badge zero" id="earn-count">0</span><small>People joining, places logged, cash outs</small></button>
     <button class="opt" id="menu-leads" hidden>Leads <span class="badge zero" id="leads-count">0</span><small>Businesses the team met</small></button>
     <button class="opt" id="menu-finish">Finish these<small>Places missing a photo, hours or a description</small></button>
     <button class="opt" id="menu-credits" hidden>Needs a credit <span class="badge" id="credits-count" hidden></span><small>Covers, photos and videos with no credit</small></button>
@@ -2217,7 +2249,7 @@
 </div>
 <div class="hr-pop" id="hr-pop" hidden role="dialog" aria-labelledby="hr-pop-h">
   <div class="hr-pop-head"><b id="hr-pop-h"></b><button class="linkish" type="button" id="hr-pop-x">Close</button></div>
-  <label for="hr-pop-t" id="hr-pop-l">In</label><input type="time" id="hr-pop-t">
+  <label for="hr-pop-t" id="hr-pop-l">In</label><input id="hr-pop-t" inputmode="text" autocomplete="off" placeholder="10:23 AM" maxlength="8">
   <label for="hr-pop-why">Why</label><input id="hr-pop-why" maxlength="200" placeholder="Why (optional)">
   <button class="primary" type="button" id="hr-pop-save">Save</button>
   <p class="sd-msg" id="hr-pop-msg" role="status" hidden></p>
@@ -2640,7 +2672,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v131';
+const BUILD = 'field-v133';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -7370,7 +7402,7 @@ function openMenu() {
   $('menu-photos').hidden = !(profile && profile.is_admin);
   $('menu-links').hidden = !(profile && profile.is_admin);
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !(profile && profile.is_admin);   // EXPLORE-1
-  $('menu-leads').hidden = !(profile && profile.is_admin);
+  $('menu-leads').hidden = !(profile && profile.is_admin); $('menu-earn').hidden = !(profile && profile.is_admin);
   idbAll('queue').then((items) => {
     const failed = items.filter((i) => i.state === 'failed').length;
     $('menu-queue-sub').textContent = !items.length ? 'Nothing waiting'
@@ -7407,6 +7439,7 @@ $('menu-photos').onclick = () => { closeMenu(); switchTab('photos'); };
 $('menu-links').onclick = () => { closeMenu(); switchTab('links'); };
 for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).onclick = () => { closeMenu(); switchTab(t); };   // EXPLORE-1
 $('menu-leads').onclick = () => { closeMenu(); switchTab('leads'); };
+$('menu-earn').onclick = () => { closeMenu(); switchTab('earn'); };
 $('menu-signout').onclick = () => { closeMenu(); signOut(); };
 
 /** W-314 OD-web-Q8-4: three grey rows while a list loads for the first time. */
@@ -7414,7 +7447,7 @@ function wtSkel(id) { const el = $(id); if (el && !el.children.length) el.innerH
 function pnSkel(id) { const el = $(id); if (el && !el.children.length) el.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; }
 function switchTab(which) {
   // Only `capture` still has a button in the bar; the rest are menu entries.
-  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback', 'team', 'shifts', 'photos', 'links', 'leads', 'explore']) {
+  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback', 'team', 'shifts', 'photos', 'links', 'leads', 'earn', 'explore']) {
     $('pane-' + t).hidden = t !== (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which) ? 'explore' : which);   // EXPLORE-1: four entries, one pane
   }
   $('tab-capture').setAttribute('aria-selected', String(which === 'home'));
@@ -7447,6 +7480,7 @@ function switchTab(which) {
   if (which === 'photos') tmShowPhotos();
   if (which === 'links') tmShowLinks();
   if (which === 'leads') tmShowLeads();
+  if (which === 'earn') erShow();   // W-428
   if (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which)) xpShow(which);   // EXPLORE-1
   // The quiet line hides itself on the Queue tab and comes back off it.
   refreshQueueBadge();
@@ -7458,7 +7492,7 @@ function switchTab(which) {
 const HOME_GROUPS = [
   ['Waiting on you', [['wait', 'Waiting on you', 'Only what needs your call']]],   // W-315: first
   ['Explore Malaysia', [['xrounds', 'Rounds', 'The leaderboard and the payout'], ['xentries', 'Entries', 'Every entry sent, with its flags'], ['xjudging', 'Judging', 'Entries left for you to score'], ['xpayouts', 'Payouts', 'The winner’s checks and receipt']]],   // EXPLORE-1
-  ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['photos', 'Photos from events', 'What the team shot, to review'], ['leads', 'Leads', 'Businesses the team met'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
+  ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['earn', 'Earn RM1', 'People joining, places logged, cash outs'], ['photos', 'Photos from events', 'What the team shot, to review'], ['leads', 'Leads', 'Businesses the team met'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
   ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
               ['addplace', 'Add from Google Maps link', 'A tipped place, straight from Google Maps'], ['queue', 'Upload queue', 'Places still uploading from this phone']]],
   ['Events and organisers', [['events', 'Event photos', 'Upcoming events without our photo'], ['claims', 'Claims', 'Organisers waiting for an answer'], ['orgs', 'Organisers and partners', 'Every organiser, their plan and live events'], ['feedback', 'Feedback', 'What people sent from the app'],
@@ -7468,11 +7502,11 @@ const HOME_GROUPS = [
 ];
 const SIDE_GROUPS = [
   ['Explore Malaysia', [['xrounds', 'Rounds'], ['xentries', 'Entries'], ['xjudging', 'Judging'], ['xpayouts', 'Payouts']]],   // EXPLORE-1 (frame 5: first)
-  ['Team', [['team', 'Team'], ['shifts', 'Shifts'], ['photos', 'Photos from events'], ['leads', 'Leads'], ['links', 'Links']]],   // W-402
+  ['Team', [['team', 'Team'], ['shifts', 'Shifts'], ['earn', 'Earn RM1'], ['photos', 'Photos from events'], ['leads', 'Leads'], ['links', 'Links']]],   // W-402; W-428 Earn RM1 after Shifts (frame)
   ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets'], ['feedback', 'Feedback']]],
   ['Tools', [['capture', 'Add a place'], ['addplace', 'Google Maps link'], ['queue', 'Upload queue'], ['door', 'Door']]],
 ];
-const HOME_COUNT = { xentries: 'x-entries-count', xjudging: 'x-judging-count', shifts: 'shifts-count', photos: 'photos-count', leads: 'leads-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
+const HOME_COUNT = { xentries: 'x-entries-count', xjudging: 'x-judging-count', shifts: 'shifts-count', photos: 'photos-count', leads: 'leads-count', earn: 'earn-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
 /** W-288: the feature row is a toggle (the purple switch shows aria-pressed), no star glyph. */
 function featuredHTML() {
   return '<span>Feature on its Welcome to screen<small>Fills the Top Places block. Added after the place uploads.</small></span><i class="tog" aria-hidden="true"></i>';
@@ -11812,7 +11846,7 @@ async function loadProfile() {
   $('menu-photos').hidden = !profile.is_admin;
   $('menu-links').hidden = !profile.is_admin;
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !profile.is_admin;   // EXPLORE-1
-  $('menu-leads').hidden = !profile.is_admin;
+  $('menu-leads').hidden = !profile.is_admin; $('menu-earn').hidden = !profile.is_admin;
   if (profile.is_admin) ldLoad(false).catch(() => {});   // W-402: the Leads badge
   if (profile.is_admin) tmLoadTeam().catch(() => {});   // W-402: the Shifts requests badge
   if (profile.is_admin) tmLoadTasks(false).catch(() => {});   // W-402: the Photos from events badge
@@ -12159,11 +12193,13 @@ const WT_OUR_MOVE = ['paid', 'details_in', 'changes', 'approved'];
 const WT_DAY = 86400000;
 const WT_UNDO_MS = 6000;
 function wtAge(at, now) {
-  const ms = now - Date.parse(at || 0);
+  const t0 = Date.parse(at);
+  if (!at || isNaN(t0)) return '';   // no date, no age (never 'Invalid Date')
+  const ms = now - t0;
   if (!(ms >= 0)) return '';
   if (ms < 3600000) return Math.max(1, Math.round(ms / 60000)) + ' min';
   if (ms < WT_DAY) return Math.round(ms / 3600000) + ' h';
-  if (ms > 365 * WT_DAY) return new Date(Date.parse(at)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });   // OD-web-W423-7
+  if (ms > 365 * WT_DAY) return new Date(t0).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' });   // OD-web-W423-7
   return plural(Math.floor(ms / WT_DAY), 'day');
 }
 /** OD-web-W315-17: 'Sat 30 Jan 2027' for a 'YYYY-MM-DD'. */
@@ -12375,6 +12411,12 @@ async function wtLoadTeam() {
       : { key: 'tp:' + p.id, part: 'need', kind: 'teamprop', label: 'Event', title: p.agreed.join(' + ') + ': ' + p.event_name + ' ' + avWin(p), sub: 'Approve makes their shifts for this time.', p, at: p.created_at });
   }
   for (const e of ev.data || []) { const need = avNeeds(e.going); if (need) out.push({ key: 'te:' + e.id, part: 'need', kind: 'teamev', label: 'Event', title: e.name + ' needs ' + need + ' more', sub: avWhen(e), at: new Date(now - 120000).toISOString() }); }
+  // W-428 Earn RM1: people joining (IC check) and first-logged places, for Brian's Approve / Not approved
+  const [eic, epl] = await Promise.all([db.rpc('earn_ic_queue').then((r) => r, () => ({ data: [] })), db.rpc('earn_place_queue').then((r) => r, () => ({ data: [] }))]);
+  for (const m of eic.data || []) out.push({ key: 'eic:' + m.user_id, part: 'need', kind: 'earn_ic', label: 'Earn RM1, IC', m, title: erFirst(m.full_name) + ' wants to join', sub: 'Sent ' + wtAge(m.submitted_at, Date.now()) + ' ago, ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' h left', at: m.submitted_at });
+  for (const x of epl.data || []) { const n = (x.media_paths || []).length, v = (x.media_paths || []).filter((q) => /\.(mp4|mov)$/i.test(q)).length;
+    out.push({ key: 'epl:' + x.submission_id, part: 'need', kind: 'earn_place', label: 'Earn RM1, place', x, title: x.venue_name + ', logged first', sub: erCount(n - v, 'photo') + (v ? ', ' + erCount(v, 'video') : ''), at: x.submitted_at }); }
+  { const b = $('earn-count'); if (b) { const k = (eic.data || []).length + (epl.data || []).length; b.textContent = String(k); b.classList.toggle('zero', !k); } }
   const xw = await db.rpc('staff_extra_waiting').then((r) => r, () => ({ data: [] }));   // W-426b: extra time for Brian's Approve
   for (const x of xw.data || []) out.push({ key: 'ex:' + x.staff_id + ':' + x.day, part: 'need', kind: 'extra', label: 'Extra time', staff: x.staff_id, day: x.day,
     title: String(x.name || '').split(' ')[0] + ': ' + x.waiting_min + ' min over (' + tmClock(Date.parse(x.extra_from)) + ' to ' + tmClock(Date.parse(x.extra_to)) + '), ' + tmDayShort(x.day).replace(/^\w+ /, ''), sub: 'Paid only if you approve.', at: new Date(Date.parse(x.extra_to)).toISOString() });
@@ -12387,6 +12429,7 @@ function wtDetail() {
   if (!it) { box.hidden = true; box.replaceChildren(); return; }
   const list = wtItems.filter((x) => x.part === it.part && (wtFilter === 'all' || wtGroup(x) === wtFilter)), i = list.indexOf(it);
   if (it.kind === 'post' || it.kind === 'place' || it.kind === 'flag') { wtReportDetail(it, box, list, i); return; }   // W-413 (2)
+  if (it.kind === 'earn_ic' || it.kind === 'earn_place') { erDetail(it, box, list, i); return; }   // W-428
   if (it.kind === 'teamev' || it.kind === 'teamprop' || it.kind === 'extra') {   // W-423: the line; Approve / Not approved for a proposal, else Shifts
     box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
       + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(it.title) + '</h2>' + (it.sub ? '<p class="wt-rep-sub">' + escapeHtml(it.sub) + '</p>' : '')
@@ -16133,6 +16176,8 @@ $('fd-form').onsubmit = async (ev) => {
 /* ── W-426b / W-427 (staff-hours-profile.png, Brian 00:48): Team > person is one page with Hours, Details, Documents. ── */
 /* HR-LOGIC-START */
 /** '6 h 17 min', '6 h', '40 min'. Pure. */
+/** '10:23 AM' / '10:23am' / '14:05' → '10:23' / '14:05' (24 h), or '' when it isn't a time. Pure. */
+function hrParse(t) { const m = String(t || '').trim().match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?\s*m?\.?$/i); if (!m) return ''; let h = Number(m[1]); const mi = Number(m[2] || 0); if (mi > 59) return ''; if (m[3]) { if (h < 1 || h > 12) return ''; h = (h % 12) + (/p/i.test(m[3]) ? 12 : 0); } else if (h > 23) return ''; return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'); }
 /** '4:00 PM': clock times always with minutes. Pure. */
 function hrClock(ms) { const d = new Date(ms + 8 * 3600000), h = d.getUTCHours(); return (h % 12 || 12) + ':' + String(d.getUTCMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); }
 function hrDur(min) { if (min == null) return ''; min = Math.max(0, Math.round(min)); const h = Math.floor(min / 60), m = min % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; }
@@ -16213,7 +16258,7 @@ function hrPopOpen(anchor, p, kind, id, day) {
   const r = tpRows.find((x) => x.day === day) || {};
   hrPop = { p, kind, id, day };
   $('hr-pop-h').textContent = tmDayShort(day); $('hr-pop-l').textContent = kind === 'in' ? 'In' : 'Out';
-  const cur = kind === 'in' ? r.in_at : r.out_at; $('hr-pop-t').value = id && cur ? tmHHMM(Date.parse(cur)) : (kind === 'out' && r.shift_end ? tmHHMM(Date.parse(r.shift_end)) : (r.shift_start ? tmHHMM(Date.parse(r.shift_start)) : ''));
+  const cur = kind === 'in' ? r.in_at : r.out_at, at = id && cur ? cur : (kind === 'out' && r.shift_end ? r.shift_end : r.shift_start); $('hr-pop-t').value = at ? hrClock(Date.parse(at)) : '';   // OD-web-W426b-2: '10:23 AM'
   $('hr-pop-why').value = ''; $('hr-pop-msg').hidden = true;
   const pop = $('hr-pop'); pop.hidden = false;
   if (window.innerWidth < 760) { pop.style.left = '16px'; pop.style.right = '16px'; pop.style.width = 'auto'; pop.style.top = 'auto'; pop.style.bottom = '16px'; }
@@ -16223,8 +16268,9 @@ function hrPopOpen(anchor, p, kind, id, day) {
 function hrPopClose() { $('hr-pop').hidden = true; hrPop = null; }
 $('hr-pop-x').onclick = hrPopClose;
 $('hr-pop-save').onclick = async () => {
-  if (!hrPop || !$('hr-pop-t').value) return;
-  const at = ceIso(hrPop.day, $('hr-pop-t').value), why = $('hr-pop-why').value.trim() || null;
+  const hm = hrParse($('hr-pop-t').value);
+  if (!hrPop || !hm) { $('hr-pop-msg').hidden = false; $('hr-pop-msg').textContent = 'Type a time like 10:23 AM.'; return; }
+  const at = ceIso(hrPop.day, hm), why = $('hr-pop-why').value.trim() || null;
   const { data, error } = hrPop.id ? await db.rpc('staff_clock_edit', { p_event: hrPop.id, p_at: at, p_reason: why }) : await db.rpc('staff_clock_add', { p_staff: hrPop.p.id, p_kind: hrPop.kind, p_at: at, p_reason: why });
   if (error || !data || !data.ok) { $('hr-pop-msg').hidden = false; $('hr-pop-msg').textContent = ceWhy(data && data.reason); return; }
   const p = hrPop.p; hrPopClose(); tpHoursDraw(p); tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {});
@@ -16242,6 +16288,105 @@ function smhOpen() { smhWeek = tmMonday(tmDay(Date.now())); $('sm-hours-page').h
 $('smh-back').onclick = () => { $('sm-hours-page').hidden = true; };
 $('smh-prev').onclick = () => { smhWeek = tmAddDays(smhWeek, -7); smhDraw(); };
 $('smh-next').onclick = () => { smhWeek = tmAddDays(smhWeek, 7); smhDraw(); };
+/* ── W-428 Earn RM1 (claude/design/earn-rm1-1512/earn-rm1-joining-v3.png, Panel part; Dex's contract claude/EARN-RM1-SERVER.md) ── */
+/* ER-LOGIC-START */
+/** 'NADIA BINTI ISMAIL' → 'Nadia'. Pure. */
+function erFirst(n) { const w = String(n || '').trim().split(/\s+/)[0] || ''; return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase(); }
+/** '3 photos', '1 video'. Pure. */
+function erCount(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+/** 'RM12', 'RM7.10' from sen. Pure. */
+function erRM(sen) { const v = (Number(sen) || 0) / 100; return 'RM' + (Number.isInteger(v) ? String(v) : v.toFixed(2)); }
+/** '12 Mar 2001 (age 25)'. Pure. */
+function erDob(dob, age) { if (!dob) return age != null ? 'Age ' + age : ''; const d = new Date(dob + 'T00:00:00Z'); return d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear() + (age != null ? ' (age ' + age + ')' : ''); }
+/** The words for a server error message. Pure. */
+function erErr(m) { const s = String(m || ''); return /reason_needed/.test(s) ? 'Pick why it isn’t approved.' : /terms_or_budget_missing/.test(s) ? 'It needs the terms (Themis) and the monthly budget (Penny) first.' : /not_allowed/.test(s) ? 'Only Brian’s account can do that.' : 'Didn’t go through. Try again.'; }
+/* ER-LOGIC-END */
+const ER_IC_WHY = ['Photo blurry', 'Name doesn’t match', 'Under 18', 'Other'], ER_PLACE_WHY = ['Photos unclear', 'Wrong place', 'Other'];
+async function erSigned(bucket, path) { const { data } = await db.storage.from(bucket).createSignedUrl(path, 60).then((r) => r, () => ({ data: null })); return data && data.signedUrl; }
+function erDetail(it, box, list, i) {
+  const head = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>';
+  const why = (arr) => '<p class="er-why">If not approved, why</p><div class="er-chips" id="er-why">' + arr.map((w) => '<button type="button" data-why="' + escapeHtml(w) + '" aria-pressed="false">' + escapeHtml(w) + '</button>').join('') + '</div>';
+  const acts = '<div class="er-acts"><button type="button" class="ghost" data-er="no">Not approved</button><button type="button" class="primary" data-er="yes">Approve</button></div><p class="err" id="er-msg" hidden></p>';
+  if (it.kind === 'earn_ic') {
+    const m = it.m, first = erFirst(m.full_name);
+    box.innerHTML = head + '<h2 class="wt-rep-h">' + escapeHtml(first) + ' wants to join Earn RM1</h2><p class="wt-rep-sub">Check the IC matches. ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' hours left.</p>'
+      + '<div class="er-ic"><div class="er-photo" id="er-photo">IC photo (opens for you only)</div><div class="er-kv"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
+      + '<span class="k">IC number</span><span><b id="er-icn">' + escapeHtml(m.ic_masked || '') + '</b><button type="button" class="lk" id="er-show">Show</button></span>'
+      + '<span class="k">Date of birth</span><b id="er-dob">' + escapeHtml(erDob(null, m.age)) + '</b><span class="k">Paid to</span><b>' + escapeHtml(m.paid_to || '') + '</b></div></div>' + why(ER_IC_WHY) + acts;
+    box.hidden = false;
+    tpIsViewer().then(async (v) => {
+      if (!v) { $('er-photo').textContent = 'Only Brian’s account can open the IC.'; $('er-show').hidden = true; return; }
+      const [url, ic] = await Promise.all([m.ic_photo_path ? erSigned('earn-ic', m.ic_photo_path) : null, db.rpc('earn_member_ic', { p_user: m.user_id }).then((r) => r.data, () => null)]);
+      if (wtSel !== it.key) return;
+      if (url) { const img = document.createElement('img'); img.alt = 'IC front'; img.onerror = () => { $('er-photo').textContent = 'Couldn’t open the photo. Try again.'; }; img.src = url; $('er-photo').replaceChildren(img); }
+      if (ic && ic.dob) $('er-dob').textContent = erDob(ic.dob, m.age);
+      $('er-show').onclick = () => { const open = $('er-show').textContent === 'Show'; $('er-icn').textContent = open && ic ? ic.ic_number : m.ic_masked; $('er-show').textContent = open ? 'Hide' : 'Show'; };
+    });
+  } else {
+    const x = it.x;
+    box.innerHTML = head + '<h2 class="wt-rep-h">' + escapeHtml(x.venue_name) + ', logged first</h2><p class="wt-rep-sub">By ' + escapeHtml(erFirst(x.member_name)) + '. Approve and the RM1 is hers; not approved opens the venue again.</p>'
+      + '<div class="er-media" id="er-media">' + (x.media_paths || []).map(() => '<div class="er-photo" style="min-height:0;aspect-ratio:1"></div>').join('') + '</div>'
+      + (x.note ? '<p class="wt-rep-sub">“' + escapeHtml(x.note) + '”</p>' : '') + why(ER_PLACE_WHY) + acts;
+    box.hidden = false;
+    Promise.all((x.media_paths || []).map((q) => erSigned('earn-media', q))).then((urls) => {
+      if (wtSel !== it.key) return;
+      $('er-media').innerHTML = urls.map((u, k) => !u ? '<div class="er-photo">Can’t open</div>' : /\.(mp4|mov)$/i.test(x.media_paths[k]) ? '<video src="' + escapeHtml(u) + '" controls preload="metadata"></video>' : '<img src="' + escapeHtml(u) + '" alt="">').join('');
+    });
+  }
+  let pick = null;
+  box.onclick = async (ev) => {
+    const w = ev.target.closest('[data-why]'); if (w) { pick = w.dataset.why; for (const b of box.querySelectorAll('[data-why]')) b.setAttribute('aria-pressed', String(b === w)); return; }
+    const d = ev.target.closest('[data-er]'); if (!d || d.disabled) return;
+    const yes = d.dataset.er === 'yes', msg = $('er-msg');
+    if (!yes && !pick) { msg.hidden = false; msg.textContent = erErr('reason_needed'); return; }
+    d.disabled = true;
+    const { error } = it.kind === 'earn_ic' ? await db.rpc('earn_review_member', { p_user: it.m.user_id, p_approve: yes, p_reason: yes ? null : pick })
+      : await db.rpc('earn_review_place', { p_submission: it.x.submission_id, p_approve: yes, p_reason: yes ? null : pick });
+    if (error) { d.disabled = false; msg.hidden = false; msg.textContent = erErr(error.message); return; }
+    wtTeamItems = wtTeamItems.filter((q) => q.key !== it.key); wtItems = wtItems.filter((q) => q.key !== it.key); wtSel = null; renderWait();
+  };
+}
+/* The Earn RM1 page (not drawn): the switch, cash outs to pay, venues, What's happening. */
+async function erShow() {
+  const [cfg, cash, ven, wh] = await Promise.all([
+    db.from('app_config').select('value').eq('key', 'earn_rm1').maybeSingle().then((r) => (r.data && r.data.value) || {}, () => ({})),
+    db.rpc('earn_cashout_queue').then((r) => r.data || [], () => []),
+    db.from('earn_venues').select('id,name,area,code,active').order('created_at', { ascending: false }).then((r) => r.data || [], () => []),
+    db.from('whats_happening').select('id,kind,title,line,starts_at,ends_at,active').order('created_at', { ascending: false }).then((r) => r.data || [], () => [])]);
+  const on = cfg.enabled === true;
+  $('er-sw-h').textContent = on ? 'Earn RM1 is on' : 'Earn RM1 is off';
+  $('er-sw-sub').textContent = on ? 'People can join and scan venues.' : (cfg.terms_version && cfg.monthly_budget_sen ? 'Ready to turn on.' : 'Needs the terms (Themis) and the monthly budget (Penny) before it can go on.');
+  $('er-sw-btn').textContent = on ? 'Turn off' : 'Turn on'; $('er-sw-msg').hidden = true;
+  $('er-sw-btn').onclick = async () => { const { error } = await db.rpc('earn_set_switch', { p_enabled: !on }); if (error) { $('er-sw-msg').hidden = false; $('er-sw-msg').textContent = erErr(error.message); return; } erShow(); };
+  $('er-cash').innerHTML = cash.length ? cash.map((c) => '<div class="sd-r"><span><b>' + escapeHtml(c.member_name || '') + ', ' + erRM(c.amount_sen) + '</b><small>To ' + escapeHtml(c.paid_to || '') + ', asked ' + escapeHtml(wtAge(c.created_at, Date.now())) + ' ago</small></span><span class="sd-act"><button type="button" class="ghost" data-cash="fail" data-id="' + escapeHtml(c.cashout_id) + '">Failed</button><button type="button" class="primary" data-cash="paid" data-id="' + escapeHtml(c.cashout_id) + '">Mark paid</button></span></div>').join('')
+    : '<p class="sub" style="padding:12px 0;margin:0">Nothing to pay.</p>';
+  $('er-cash').onclick = async (ev) => { const b = ev.target.closest('[data-cash]'); if (!b) return;
+    if (b.dataset.cash === 'paid' && !b.dataset.ref) { const row = b.closest('.sd-r'); const inp = document.createElement('input'); inp.placeholder = 'Reference (optional)'; inp.className = 'ed-in'; inp.style.cssText = 'margin-top:6px;width:100%;background:var(--bg,#111312);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit'; row.firstChild.appendChild(inp); b.dataset.ref = '1'; b.textContent = 'Paid'; inp.focus(); return; }
+    b.disabled = true; const ref = b.closest('.sd-r').querySelector('input');
+    const { error } = await db.rpc('earn_mark_paid', { p_cashout: b.dataset.id, p_paid: b.dataset.cash === 'paid', p_reference: ref ? ref.value.trim() || null : null });
+    if (error) { b.disabled = false; return; } erShow(); };
+  $('er-venues').innerHTML = ven.length ? ven.map((v) => '<div class="sd-r"><span><b>' + escapeHtml(v.name) + '</b><small>' + escapeHtml([v.area, 'QR ' + v.code].filter(Boolean).join(', ')) + '</small></span><span class="sd-act"><button type="button" class="ghost" data-ven="' + escapeHtml(v.id) + '" data-on="' + (v.active ? '1' : '') + '">' + (v.active ? 'Hide' : 'Show on the map') + '</button></span></div>').join('')
+    : '<p class="sub" style="padding:12px 0;margin:0">No venues yet.</p>';
+  $('er-venues').onclick = async (ev) => { const b = ev.target.closest('[data-ven]'); if (!b) return; b.disabled = true; await db.from('earn_venues').update({ active: !b.dataset.on }).eq('id', b.dataset.ven).then((r) => r, () => null); erShow(); };
+  const kw = { now: 'Now', coming: 'Coming', new: 'New' };
+  $('er-wh').innerHTML = wh.length ? wh.map((w) => '<div class="sd-r"><span><b>' + escapeHtml(kw[w.kind] + ': ' + w.title) + '</b>' + (w.line ? '<small>' + escapeHtml(w.line) + '</small>' : '') + '</span><span class="sd-act"><button type="button" class="ghost" data-wh="' + escapeHtml(w.id) + '" data-on="' + (w.active ? '1' : '') + '">' + (w.active ? 'Hide' : 'Show') + '</button></span></div>').join('')
+    : '<p class="sub" style="padding:12px 0;margin:0">Nothing yet.</p>';
+  $('er-wh').onclick = async (ev) => { const b = ev.target.closest('[data-wh]'); if (!b) return; b.disabled = true; await db.from('whats_happening').update({ active: !b.dataset.on }).eq('id', b.dataset.wh).then((r) => r, () => null); erShow(); };
+}
+$('er-v-save').onclick = async () => {
+  const g = (id) => $(id).value.trim(), msg = $('er-v-msg'), lat = Number(g('er-v-lat')), lng = Number(g('er-v-lng')), code = g('er-v-code').toLowerCase();
+  if (!g('er-v-name') || !isFinite(lat) || !isFinite(lng) || !g('er-v-lat') || !/^[a-z0-9]{8,24}$/.test(code)) { msg.hidden = false; msg.textContent = 'Add a name, the location and a QR code of 8 to 24 small letters or digits.'; return; }
+  const { error } = await db.from('earn_venues').insert({ name: g('er-v-name'), area: g('er-v-area') || null, lat, lng, code, active: true });
+  if (error) { msg.hidden = false; msg.textContent = /duplicate|unique/i.test(error.message) ? 'That QR code is taken.' : 'Didn’t save. Try again.'; return; }
+  for (const id of ['er-v-name', 'er-v-area', 'er-v-lat', 'er-v-lng', 'er-v-code']) $(id).value = ''; msg.hidden = true; erShow();
+};
+$('er-w-save').onclick = async () => {
+  const g = (id) => $(id).value.trim(), msg = $('er-w-msg');
+  if (!g('er-w-title')) { msg.hidden = false; msg.textContent = 'Add a title.'; return; }
+  const { error } = await db.from('whats_happening').insert({ kind: $('er-w-kind').value, title: g('er-w-title'), line: g('er-w-line') || null, starts_at: g('er-w-start') ? g('er-w-start') + 'T00:00:00+08:00' : null, ends_at: g('er-w-end') ? g('er-w-end') + 'T23:59:00+08:00' : null, active: true });
+  if (error) { msg.hidden = false; msg.textContent = 'Didn’t save. Try again.'; return; }
+  for (const id of ['er-w-title', 'er-w-line', 'er-w-start', 'er-w-end']) $(id).value = ''; msg.hidden = true; erShow();
+};
 /* ── W-423 staff availability (claude/design/staff-availability-1412/staff-availability-v3.png, Brian 17:11) ──
    One Team hours for everyone at the office (app_config team_hours, Brian sets it on Shifts). Each workday: Working / Not
    available, one switch; one optional note. Events this week: the team's events (approved, with a staff task or a join);

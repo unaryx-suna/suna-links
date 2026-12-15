@@ -15,8 +15,9 @@ const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } cat
 console.log('w426b');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
-const L = new Function(cut('/* HR-LOGIC-START */', '/* HR-LOGIC-END */') + '\nconst tmEsc = (x) => String(x);' + cut('const MD_RACES', '/* MD-LOGIC-END */').replace('/* MD-LOGIC-START */', '') + '\nreturn { hrDur, hrClock, hrFlags, mdCardRows, mdReadFrom };')();
+const L = new Function(cut('/* HR-LOGIC-START */', '/* HR-LOGIC-END */') + '\nconst tmEsc = (x) => String(x);' + cut('const MD_RACES', '/* MD-LOGIC-END */').replace('/* MD-LOGIC-START */', '') + '\nreturn { hrDur, hrClock, hrFlags, mdCardRows, mdReadFrom, hrParse };')();
 await t('logic: durations, clock times, the day labels for Brian and for her, Read from IC rows', () => {
+  assert.equal(L.hrParse('10:23 AM'), '10:23'); assert.equal(L.hrParse('4:05pm'), '16:05'); assert.equal(L.hrParse('12:00 AM'), '00:00'); assert.equal(L.hrParse('14:05'), '14:05'); assert.equal(L.hrParse('25:00'), ''); assert.equal(L.hrParse('soon'), '');
   assert.equal(L.hrDur(377), '6 h 17 min'); assert.equal(L.hrDur(360), '6 h'); assert.equal(L.hrDur(40), '40 min'); assert.equal(L.hrClock(Date.parse('2026-12-14T08:00:00Z')), '4:00 PM');
   const r = { day: '2026-12-14', late_min: 23, extra_min: 40, waiting_min: 40, approved_min: 0, not_approved_min: 0, in_at: 'x', open: false, in_by_admin: true };
   assert.deepEqual(L.hrFlags(r, '2026-12-15', false).map((f) => f[1]), ['23 min late', '40 min extra']);
@@ -66,11 +67,12 @@ else {
     assert.match(list, /Day\s*Shift\s*In\s*Out\s*Worked\s*Paid/);
     assert.match(list, /10 AM to 4 PM\s*10:23 AM\s*Edit\s*Edited by you, was 10:06 AM\s*4:40 PM\s*Edit\s*6 h 17 min\s*5 h 37 min\s*23 min late\s*40 min extra\s*Not approved\s*Approve/);
     assert.match(await p.locator('#tp-sec-hours').innerText(), /Paid is the time worked in the shift plus approved extra\./);
+    const paid = await p.locator('#tp-hours-list .hr-row').nth(1).locator('[data-l="Paid"]').evaluate((e) => e.getBoundingClientRect().height); assert.ok(paid < 30, 'OD-web-W426b-1: Paid on one line');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/person-hours-1440.png` });
     await p.locator('[data-hr-ed="in"]').first().click(); await p.waitForTimeout(200);
-    assert.equal(await p.locator('#hr-pop').isVisible(), true); assert.equal(await p.locator('#hr-pop-t').inputValue(), '10:23'); assert.equal(await p.locator('#hr-pop-why').getAttribute('placeholder'), 'Why (optional)');
+    assert.equal(await p.locator('#hr-pop').isVisible(), true); assert.equal(await p.locator('#hr-pop-t').inputValue(), '10:23 AM', 'OD-web-W426b-2'); assert.equal(await p.locator('#hr-pop-why').getAttribute('placeholder'), 'Why (optional)');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/person-hours-edit-1440.png` });
-    await p.locator('#hr-pop-t').fill('10:06'); await p.locator('#hr-pop-save').click(); await p.waitForTimeout(400);
+    await p.locator('#hr-pop-t').fill('10:06 AM'); await p.locator('#hr-pop-save').click(); await p.waitForTimeout(400);
     const ed = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'staff_clock_edit'); assert.match(ed[1].p_at, /T02:06:00\.000Z$/); assert.equal(ed[1].p_reason, null, 'Why is optional');
     await p.locator('[data-hr-x="yes"]').first().click(); await p.waitForTimeout(400);
     const dx = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'staff_extra_decide'); assert.equal(dx[1].p_approve, true);
