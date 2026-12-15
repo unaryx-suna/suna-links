@@ -2702,7 +2702,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v135';
+const BUILD = 'field-v137';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14438,7 +14438,9 @@ async function tpIsViewer() { if (tpViewer === null) tpViewer = await db.rpc('is
 async function tmLoadDocWait() {
   tmDocWait = {}; if (!(await tpIsViewer())) return;
   const { data } = await db.from('staff_docs').select('staff_id,files,sent_at,checked_at').then((r) => r, () => ({ data: [] }));
-  for (const r of (data || []).filter((x) => x.sent_at && !x.checked_at)) tmDocWait[r.staff_id] = (tmDocWait[r.staff_id] || 0) + Math.max(1, (r.files || []).length);
+  // Dex 15:5x (Kevena's LINDUNG): count only what the person's Documents card shows with a Mark checked
+  const shown = new Set(SD_ROWS.map((x) => x[0])), agrees = Object.fromEntries(tmStaff.map((x) => [x.id, !!x.docs_agreement]));
+  for (const r of (data || []).filter((x) => x.sent_at && !x.checked_at && shown.has(x.item) && (x.item !== 'agreement' || agrees[x.staff_id]))) tmDocWait[r.staff_id] = (tmDocWait[r.staff_id] || 0) + Math.max(1, (r.files || []).length);
 }
 async function tpDocsDraw(p) {
   const box = $('tp-docs'); box.hidden = true;
@@ -14449,7 +14451,11 @@ async function tpDocsDraw(p) {
   $('tp-docs-list').innerHTML = SD_ROWS.filter((row) => row[0] !== 'agreement' || p.docs_agreement).map(([item, side, label, kind]) => {
     const r = rows[item] || {}, fl = kind === 'choice' ? null : sdFileLine(r.files, side);
     let sub = fl ? fl.line.replace(', sent ', ', ') : '', act;
-    if (kind === 'choice') act = r.choice ? tag(TP_CHOICE[r.choice] || r.choice, true) : tag('Not chosen', true);   // OD-web-W424-3
+    // Dex 15:5x: an item that is only a choice (LINDUNG, or 'No number yet') gets its own Mark checked, so its count can clear
+    const onlyChoice = !SD_ROWS.some((x) => x[0] === item && x[3] === 'file') && r.sent_at && !(r.files || []).length && (kind === 'choice' ? r.choice : r.choice === 'none');
+    const chk = () => r.checked_at ? tag('Checked') : '<button type="button" class="primary" data-tp-check="' + item + '">Mark checked</button>';
+    if (onlyChoice) { sub = sdStatus(r)[1].replace('Checked', 'Sent ' + new Date(r.sent_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' })); act = tag(kind === 'choice' ? (TP_CHOICE[r.choice] || r.choice) : 'No number yet', true) + chk(); }
+    else if (kind === 'choice') act = r.choice ? tag(TP_CHOICE[r.choice] || r.choice, true) : tag('Not chosen', true);   // OD-web-W424-3
     else if (kind === 'none' && r.choice === 'none') act = tag('No number yet', true);
     else if (!fl) act = tag('Not sent', true);
     else act = '<button type="button" class="ghost" data-tp-view="' + tmEsc(fl.f.path) + '">View</button>' + (EX_FIELDS[item] ? '<button type="button" class="ghost" data-tp-ex="' + item + '" data-path="' + tmEsc(fl.f.path) + '">Read again</button>' : '') + (r.checked_at ? tag('Checked') : '<button type="button" class="primary" data-tp-check="' + item + '">Mark checked</button>');

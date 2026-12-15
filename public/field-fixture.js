@@ -90,7 +90,8 @@
   T.landmarks = (T.landmarks || []).concat([{ id: id(2350), name: 'Kopi Kaki Collective', latitude: 3.13, longitude: 101.67, address: 'Jalan Telawi, Bangsar' }, { id: id(2351), name: 'Ho Kow Hainam', latitude: 3.14, longitude: 101.7, address: 'Jalan Balai Polis' }]);
   T.whats_happening = [{ id: id(2306), kind: 'now', title: 'Earn RM1 at 3 venues near you', line: 'Be first to scan and log the place.', starts_at: null, ends_at: null, active: true, created_at: iso(NOW - D) }];
   T.staff_details = AS_STAFF ? [{ staff_id: AINA, full_name: 'AINA BINTI RAHMAN', phone: '012-345 6789', personal_email: null, addr_line1: null, addr_line2: null, postcode: null, city: null, state: null, race: null, race_other: null, ec_name: null, ec_relationship: null, ec_phone: null }] : [];   // W-425
-  T.staff_docs = [{ staff_id: AINA, item: 'ic', choice: 'citizen', files: [{ path: AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg', name: 'ic-front.jpg', side: 'front', at: iso(NOW - H) }], sent_at: iso(NOW - H), checked_at: null }];   // W-424
+  T.staff_docs = [{ staff_id: AINA, item: 'ic', choice: 'citizen', files: [{ path: AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg', name: 'ic-front.jpg', side: 'front', at: iso(NOW - H) }], sent_at: iso(NOW - H), checked_at: null },
+    { staff_id: MEI, item: 'lindung', choice: 'opt_out', files: [], sent_at: iso(NOW - D), checked_at: null }];   // W-424; Dex 15:5x a choice-only item (Kevena's LINDUNG)
   T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: AREAS_ON, claims: AREAS_ON, orders: AREAS_ON }];
   T.shifts = [];
   for (var i = -7; i < 14; i++) {
@@ -334,6 +335,8 @@
     var p = url.pathname;
     var m;
     if ((m = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(p))) {
+      if (m[1] === 'staff_doc_check') { var cb = {}; try { cb = JSON.parse(init && init.body) || {}; } catch (e) { cb = {}; }   // Dex 15:5x: Mark checked sticks, so the count clears
+        T.staff_docs.forEach(function (r) { if (r.staff_id === cb.p_staff && r.item === cb.p_item) r.checked_at = cb.p_checked ? new Date().toISOString() : null; }); }
       if (m[1] in RPC) return json(RPC[m[1]]);
       log(raw, 'RPC'); return json(null);
     }
