@@ -181,6 +181,11 @@
     staff_payroll_save: { ok: true },   // W-425
     staff_clock_edit: { ok: true }, staff_clock_add: { ok: true, id: id(2199) }, staff_clock_fix_day: { ok: true, changed: 4 }, staff_set_start_date: { ok: true },   // W-426
     event_social_set_push: true,   // W-436
+    staff_leaderboard: [   // W-438
+      { staff_id: MEI, name: 'Mei', link_ct: 'staff-mei', place: 1, signups: 14, opens: 62, opens_qr: 41, opens_link: 21, android: 5, iphone: 6, by_day: { [MON]: 3, [addDay(MON, 1)]: 5, [addDay(MON, 2)]: 9, [addDay(MON, 3)]: 2 }, week_start: MON, iphone_week: addDay(MON, -7) },
+      { staff_id: AINA, name: 'Aina', link_ct: 'staff-aina', place: 2, signups: 5, opens: 37, opens_qr: 12, opens_link: 25, android: 1, iphone: 0, by_day: { [MON]: 7 }, week_start: MON, iphone_week: addDay(MON, -7) },
+      { staff_id: id(4002), name: 'Nadia Rahman', link_ct: 'staff-nadia', place: null, signups: 0, opens: 0, opens_qr: 0, opens_link: 0, android: 0, iphone: 0, by_day: {}, week_start: MON, iphone_week: addDay(MON, -7) }],
+    staff_leaderboard_me: [{ place: 2, signups: 9, opens: 48, android: 3, link_ct: 'staff-aina', next_name: 'Mei', next_gap: 5 }],
     shift_week_totals: [{ staff_id: AINA, target_min: 1200 }, { staff_id: MEI, target_min: 2400 }],   // W-430; Mei's 40 h target only so the fixture shows a short row
     staff_hours_totals: { week_min: 739, month_min: 1930, since_min: 1930, since: '2026-12-14', late_month: 1, open: false },   // W-426b
     staff_day_hours: (function () { var m = KLday(Date.parse(TODAY + 'T12:00:00+08:00') - ((new Date(TODAY + 'T12:00:00+08:00').getUTCDay() + 6) % 7) * D);
