@@ -901,6 +901,7 @@
   .pl-at { margin: 8px 0 0; color: var(--muted); } .pl-at input { margin-top: 8px; } .pl-sth { margin: 16px 0 8px; font-size: 14px; color: var(--muted); }
   .pl-save { display: flex; gap: 10px; margin-top: 18px; } .pl-save button { flex: 1; margin: 0 !important; }
   .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
+  html.pna:not(.pnl) .tag.bad { background: rgba(229,72,77,.20); color: #FF8A8E; }   /* W-446 PF-13: the due label in dark */
   /* W-446 Team > Links (PF-10) */
   .pn-tab { min-width: 44px; justify-content: center; }   /* a short tab name ('Links') still a 44 px target */
   .lw-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; } .lw-h { margin: 0; font-size: 20px; } .lw-why { margin: 4px 0 14px; }
@@ -3120,7 +3121,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v159';
+const BUILD = 'field-v160';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12869,7 +12870,7 @@ function wtRowHTML(it, now) {
 }
 function renderWait(keepDetail) {
   const now = Date.now();
-  const counts = {}; for (const [k] of WT_GROUPS) counts[k] = k === 'all' ? wtItems.filter((x) => !x.test).length : wtItems.filter((x) => wtGroup(x) === k).length;
+  const counts = {}; for (const [k] of WT_GROUPS) counts[k] = k === 'all' ? wtItems.filter((x) => !x.test && x.part === 'need').length : wtItems.filter((x) => wtGroup(x) === k && (k === 'test' || x.part === 'need')).length;   // W-446 PF-3: chips count what the tab counts (needs you)
   if (wtFilter === 'test' && !counts.test) wtFilter = 'all';
   $('wt-chips').innerHTML = WT_GROUPS.filter(([k]) => (k !== 'test' || counts.test) && (k !== 'evasks' || counts.evasks)) /* W-443: Event asks only when there are some */.map(([k, l]) => '<button type="button" data-wtf="' + k + '" aria-pressed="' + (wtFilter === k) + '">' + l + '<em>' + counts[k] + '</em></button>').join('');
   const shown = wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === wtFilter));   // W-413 (1): tests only under TEST
