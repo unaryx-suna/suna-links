@@ -889,6 +889,35 @@
   .sh-key i.k-place { background: rgba(201,191,255,.35); } .sh-key i.k-event { background: rgba(156,203,152,.45); }
   html.pnl .sh-key i { background: #fff; } html.pnl .sh-key i.k-place { background: #EEEBFF; } html.pnl .sh-key i.k-event { background: #BFE0B4; }
   #shift-cell-sheet .sc-line { margin: 8px 0 0; }
+  /* W-443: an event ask in Waiting on you */
+  .ea-pic { margin: 8px 0 12px; border-radius: 14px; overflow: hidden; } .ea-pic img { display: block; width: 100%; height: 180px; object-fit: cover; }
+  .ea-labs { display: flex; gap: 8px; margin: 0 0 8px; } .ea-lab { padding: 3px 10px; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--text); font-weight: 700; font-size: 14px; }
+  .ea-lab.k { background: rgba(201,191,255,.2); } html.pnl .ea-lab { background: #ECECEA; color: #545867; } html.pnl .ea-lab.k { background: #ECE8FF; color: #5A44C8; }
+  .ea-why { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.06); font-size: 16px; } html.pnl .ea-why { background: #F2F1EC; }
+  .ea-going { margin: 8px 0; font-weight: 700; font-size: 16px; } .ea-k { margin: 14px 0 8px; color: var(--muted); font-weight: 700; font-size: 14px; }
+  .ea-moves { margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(229,72,77,.16); color: #FFB4B6; font-weight: 700; font-size: 15px; } html.pnl .ea-moves { background: #FDE8E8; color: #B42328; }
+  .ea-note { width: 100%; margin-top: 12px; }
+  .sm-ask-ev { width: 100%; margin: 16px 0 4px; }
+  .ea-sheet { align-items: flex-end; } .ea-box { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; margin: 0 auto; padding: 22px 20px 28px; border-radius: 24px 24px 0 0; background: var(--card); animation: ea-up .3s cubic-bezier(.2,.8,.2,1); }
+  @keyframes ea-up { from { transform: translateY(40px); opacity: .4; } }
+  .ea-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .ea-list { margin-top: 10px; } .ea-opt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-align: left; cursor: pointer; }
+  .ea-opt img, .ea-opt .ea-ph { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; flex: none; background: rgba(255,255,255,.08); }
+  .ea-opt span { flex: 1; } .ea-opt b { display: block; font-size: 16px; } .ea-opt small { color: var(--muted); font-size: 14px; }
+  .ea-opt i { width: 22px; height: 22px; border-radius: 11px; border: 2px solid var(--line); flex: none; } .ea-opt[aria-checked="true"] i { border: 6px solid #C9BFFF; }
+  html.staff .ea-opt[aria-checked="true"] i { border-color: #5A44C8; }
+  .ea-add { margin-top: 10px; } .ea-card { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 14px; margin-bottom: 6px; }
+  .ea-card img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; } .ea-card b { display: block; } .ea-card small { color: var(--muted); }
+  .ea-inside { margin: 8px 0 0; } #ea-send.sent { background: #BFE0B4; color: #140F2E; }
+  .ea-ask { margin-top: 10px; } .ea-ask-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; } .ea-ask-top b { font-size: 16px; }
+  .ea-st { padding: 3px 10px; border-radius: 8px; font-weight: 800; font-size: 13px; white-space: nowrap; background: rgba(255,255,255,.12); color: var(--text); } .ea-st.ok { background: #BFE0B4; color: #140F2E; }
+  html.staff .ea-st { background: #ECECEA; color: #545867; } html.staff .ea-st.ok { background: #BFE0B4; color: #140F2E; }
+  .ea-ask p { margin: 4px 0 0; color: var(--muted); font-size: 14px; } .ea-ask .ea-ok { color: var(--text); font-weight: 700; }
+  .ea-ask .ea-note-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.06); color: var(--text); } html.staff .ea-ask .ea-note-box { background: #F2F1EC; }
+  .ea-ask .linkish { margin-top: 6px; }
+  .ea-ask.tick .ea-st.ok { animation: ea-tick .5s; } @keyframes ea-tick { 50% { transform: scale(1.15); } }
+  @media (prefers-reduced-motion: reduce) { .ea-box, .ea-ask.tick .ea-st.ok { animation: none; } }
+  .wt-btn.ea-done { background: #BFE0B4 !important; color: #140F2E !important; transition: background .3s; }
   .og-sw { width: 52px; height: 30px; min-height: 30px; border-radius: 15px; border: 0; padding: 0; background: #4A4D4B; position: relative; cursor: pointer; }
   .og-sw i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 12px; background: #fff; transition: left .25s cubic-bezier(.3,1.4,.5,1); }
   .og-sw[aria-checked="true"] { background: #2E5B3B; } .og-sw[aria-checked="true"] i { left: 25px; }
@@ -2686,6 +2715,33 @@
     <button class="ghost" type="button" id="te-results" style="margin-top:16px;width:100%">Team results</button>
   </div>
 </div>
+<!-- W-443: staff ask to attend or host an event -->
+<div class="sheet ea-sheet" id="ea-sheet" hidden>
+  <div role="dialog" aria-labelledby="ea-h" class="ea-box">
+    <div class="tm-head ea-top"><h1 id="ea-h" style="margin:0">Ask to go or host</h1><button class="linkish" type="button" id="ea-close">Close</button></div>
+    <div class="seg" id="ea-kind" role="group" aria-label="Attend or host"><button type="button" data-k="attend" aria-pressed="true">Attend</button><button type="button" data-k="host" aria-pressed="false">Host</button></div>
+    <div id="ea-pick">
+      <div class="ls-q" style="max-width:none;margin-top:14px"><input id="ea-q" type="search" placeholder="Search Suna events" aria-label="Search Suna events" autocomplete="off"></div>
+      <div class="ea-list" id="ea-list" role="radiogroup" aria-label="Suna events"></div>
+      <button class="linkish ea-add" type="button" id="ea-notsuna">Not on Suna? Add it</button>
+      <button class="primary" type="button" id="ea-next" disabled style="width:100%;margin-top:12px">Next</button>
+    </div>
+    <form id="ea-form" hidden novalidate>
+      <div id="ea-evcard"></div>
+      <div id="ea-new">
+        <label for="ea-name">Name</label><input id="ea-name" type="text" maxlength="140" autocomplete="off">
+        <label for="ea-place">Place</label><input id="ea-place" type="text" maxlength="140" autocomplete="off">
+        <div id="ea-link-wrap"><label for="ea-link">Link (optional)</label><input id="ea-link" type="url" inputmode="url" maxlength="300" autocomplete="off"></div>
+        <label for="ea-day">Day</label><input id="ea-day" type="date">
+      </div>
+      <div class="sc-times"><div><label for="ea-from">From</label><input id="ea-from" type="time" step="900"></div><div><label for="ea-to">To</label><input id="ea-to" type="time" step="900"></div></div>
+      <p class="sub ea-inside" id="ea-inside" hidden></p>
+      <label for="ea-why">Why this one? (optional)</label><input id="ea-why" type="text" maxlength="500" autocomplete="off" placeholder="Why this one?">
+      <p class="err" id="ea-err-s" role="alert" hidden></p>
+      <button class="primary" type="submit" id="ea-send" style="width:100%;margin-top:16px">Send</button>
+    </form>
+  </div>
+</div>
 <!-- W-442 (4): an event's team results, /panel/events/<event>/team -->
 <div class="sheet" id="er-sheet" hidden>
   <div role="dialog" aria-labelledby="er-h" class="er-page">
@@ -2794,6 +2850,8 @@
   </section>
   <section id="sm-events" hidden>
     <div class="sm-top"><h1>Events</h1></div>
+    <button class="primary sm-ask-ev" type="button" id="sm-ask-ev">Ask to go or host</button>
+    <p class="home-h" id="sm-asks-h" hidden>Your asks</p><div id="sm-asks"></div>
     <div class="ls-bar" id="sm-ev-bar" style="margin-top:16px"></div>
     <p class="home-h" id="sm-ev-mine-h" hidden>Yours</p><div id="sm-ev-mine"></div>
     <div id="sm-ev-week"></div><p class="home-h" id="sm-ev-week-h" hidden>Happening this week</p>
@@ -3016,7 +3074,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v152';
+const BUILD = 'field-v153';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12558,8 +12616,8 @@ function tmEntryLabel(v) { return v === 'walk_in' ? 'Walk in' : v === 'free_rsvp
    written (approving sends the submitter "Your event is live", which can't be taken back). */
 let wtItems = [], wtSel = null, wtPending = null, wtBusy = false, wtFilter = 'all';
 // The chips (6-one-queue.png): every row belongs to one group.
-const WT_GROUPS = [['all', 'All'], ['listings', 'Listings'], ['edits', 'Edits'], ['claims', 'Claims'], ['reported', 'Reported'], ['orders', 'Orders'], ['feedback', 'Feedback'], ['test', 'TEST']];   // W-413 (1): TEST last, only when there are some
-const wtGroup = (it) => (it.test ? 'test' : it.kind === 'ready' || it.kind === 'fix' ? 'listings' : it.kind === 'claim' ? 'claims' : it.kind === 'edit' ? 'edits' : it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? 'reported' : it.kind === 'order' ? 'orders' : it.kind === 'feedback' ? 'feedback' : 'other');
+const WT_GROUPS = [['all', 'All'], ['evasks', 'Event asks'], ['listings', 'Listings'], ['edits', 'Edits'], ['claims', 'Claims'], ['reported', 'Reported'], ['orders', 'Orders'], ['feedback', 'Feedback'], ['test', 'TEST']];   // W-413 (1): TEST last, only when there are some
+const wtGroup = (it) => (it.test ? 'test' : it.kind === 'evask' ? 'evasks' : it.kind === 'ready' || it.kind === 'fix' ? 'listings' : it.kind === 'claim' ? 'claims' : it.kind === 'edit' ? 'edits' : it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? 'reported' : it.kind === 'order' ? 'orders' : it.kind === 'feedback' ? 'feedback' : 'other');
 const WT_OUR_MOVE = ['paid', 'details_in', 'changes', 'approved'];
 const WT_DAY = 86400000;
 const WT_UNDO_MS = 6000;
@@ -12752,7 +12810,7 @@ function renderWait(keepDetail) {
   const now = Date.now();
   const counts = {}; for (const [k] of WT_GROUPS) counts[k] = k === 'all' ? wtItems.filter((x) => !x.test).length : wtItems.filter((x) => wtGroup(x) === k).length;
   if (wtFilter === 'test' && !counts.test) wtFilter = 'all';
-  $('wt-chips').innerHTML = WT_GROUPS.filter(([k]) => k !== 'test' || counts.test).map(([k, l]) => '<button type="button" data-wtf="' + k + '" aria-pressed="' + (wtFilter === k) + '">' + l + '<em>' + counts[k] + '</em></button>').join('');
+  $('wt-chips').innerHTML = WT_GROUPS.filter(([k]) => (k !== 'test' || counts.test) && (k !== 'evasks' || counts.evasks)) /* W-443: Event asks only when there are some */.map(([k, l]) => '<button type="button" data-wtf="' + k + '" aria-pressed="' + (wtFilter === k) + '">' + l + '<em>' + counts[k] + '</em></button>').join('');
   const shown = wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === wtFilter));   // W-413 (1): tests only under TEST
   const need = shown.filter((x) => x.part === 'need'), ai = shown.filter((x) => x.part === 'ai');
   $('wt-n-need').textContent = String(need.length); $('wt-n-ai').textContent = String(ai.length);
@@ -12791,7 +12849,60 @@ async function wtLoadTeam() {
   const xw = await db.rpc('staff_extra_waiting').then((r) => r, () => ({ data: [] }));   // W-426b: extra time for Brian's Approve
   for (const x of xw.data || []) out.push({ key: 'ex:' + x.staff_id + ':' + x.day, part: 'need', kind: 'extra', label: 'Extra time', staff: x.staff_id, day: x.day,
     title: String(x.name || '').split(' ')[0] + ' worked ' + tmClock(Date.parse(x.extra_from)) + ' to ' + tmClock(Date.parse(x.extra_to)) + ' on ' + tmDayShort(x.day).replace(/^\w+ /, '')   /* OD W437-4 */, sub: 'Paid only if you approve.', at: new Date(Date.parse(x.extra_to)).toISOString() });
+  // W-443: staff asks to attend or host an event (panel_event_requests), for Brian's Approve / Not now
+  const ea = await db.rpc('panel_event_requests', { p_status: 'waiting' }).then((r) => r, () => ({ data: [] }));
+  for (const r of ea.data || []) out.push({ key: 'ea:' + r.id, part: 'need', kind: 'evask', label: 'Event ask', r, thumb: r.on_suna ? r.event_image : null,
+    title: eaWho(r) + ' wants to ' + (r.kind === 'host' ? 'host ' : 'attend ') + r.title, sub: eaWhenWhere(r), at: r.created_at });
   wtTeamItems = out;
+}
+/* ── W-443 (Ops - Design 16:0x, Brian approved 16:07; claude/design/staff-event-ask-1612/): event asks in Waiting on you ── */
+const eaWho = (r) => String(r.staff_name || 'Someone').split(' ')[0];
+function eaWhenWhere(r) { const d = tmDay(Date.parse(r.starts_at)); return tmDayShort(d) + ', ' + tmRange(r.starts_at, r.ends_at) + (r.place_text ? '. ' + String(r.place_text).split(',')[0] : '') + (r.on_suna ? '' : '. Not on Suna.'); }
+let eaCounts = ['follows', 'downloads'];
+async function eaDetail(it, box, list, i) {
+  const r = it.r, who = eaWho(r), day = tmDay(Date.parse(r.starts_at)), attendOnSuna = r.kind === 'attend' && r.on_suna;
+  eaCounts = ['follows', 'downloads'];
+  box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+    + (r.on_suna && r.event_image ? '<div class="ea-pic"><img src="' + escapeHtml(r.event_image) + '" alt="" onerror="this.parentNode.remove()"></div>' : '')
+    + '<p class="ea-labs"><span class="ea-lab k">' + (r.kind === 'host' ? 'Host' : 'Attend') + '</span><span class="ea-lab">' + (r.on_suna ? 'On Suna' : 'Not on Suna yet') + '</span></p>'
+    + '<h2 class="wt-rep-h">' + escapeHtml(r.title) + '</h2>'
+    + '<p class="wt-rep-sub">' + escapeHtml(who + ', ' + tmDayShort(day) + ', ' + tmRange(r.starts_at, r.ends_at) + '.' + (r.place_text ? ' ' + r.place_text + '.' : '')) + '</p>'
+    + (r.link ? '<p class="wt-rep-sub"><a href="' + escapeHtml(/^https?:/.test(r.link) ? r.link : 'https://' + r.link) + '" target="_blank" rel="noopener">' + escapeHtml(r.link) + '</a></p>' : '')
+    + (r.why ? '<p class="ea-why">' + escapeHtml(r.why) + '</p>' : '')
+    + '<p class="ea-going" id="ea-going" hidden></p>'
+    + (attendOnSuna ? '<p class="ea-k">What they count</p><div class="sc-count" id="ea-count">' + Object.keys(TM_COUNT).map((k) => '<button type="button" data-c="' + k + '" aria-pressed="' + eaCounts.includes(k) + '">' + TM_COUNT[k] + '</button>').join('') + '</div>' : '')
+    + '<p class="ea-moves" id="ea-moves" hidden></p>'
+    + (r.kind === 'host' ? '<p class="wt-rep-sub">After you approve, make it in Events &gt; Suna events. Their shift moves to it then.</p>' : '')
+    + '<div class="wt-foot wt-rep-foot"><button type="button" class="wt-btn" data-ea="no">Not now</button><button type="button" class="wt-btn w" data-ea="yes">Approve</button></div>'
+    + '<input type="text" class="ea-note" id="ea-note" maxlength="300" placeholder="Note for ' + escapeHtml(who) + ' (optional)" aria-label="Note for ' + escapeHtml(who) + ' (optional)">'
+    + '<p class="err" id="ea-err" hidden></p>';
+  box.hidden = false;
+  const cb = $('ea-count'); if (cb) cb.onclick = (ev) => { const b = ev.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
+    eaCounts = eaCounts.includes(c) ? eaCounts.filter((x) => x !== c) : eaCounts.concat(c); b.setAttribute('aria-pressed', String(eaCounts.includes(c))); };
+  // Who else is going, and whether approving moves their shift that day (one shift a day; attend on a Suna event only).
+  const [jn, sh] = await Promise.all([
+    r.event_id ? db.from('staff_event_joins').select('staff_id,starts_at,ends_at').eq('event_id', r.event_id).neq('staff_id', r.staff_id).then((x) => x.data || [], () => []) : Promise.resolve([]),
+    attendOnSuna ? db.from('shifts').select('id,place_kind').eq('staff_id', r.staff_id).eq('day', day).then((x) => x.data || [], () => []) : Promise.resolve([]),
+  ]);
+  if (wtSel !== it.key) return;
+  if (jn.length) {
+    const ppl = await db.from('staff').select('id,name').in('id', jn.map((j) => j.staff_id)).then((x) => x.data || [], () => []);
+    if (wtSel !== it.key) return;
+    const names = jn.map((j) => { const p = ppl.find((x) => x.id === j.staff_id); return (p ? p.name.split(' ')[0] : 'Someone') + (j.starts_at && j.ends_at ? ' is going ' + tmRange(j.starts_at, j.ends_at) : ' is going'); });
+    $('ea-going').hidden = false; $('ea-going').textContent = names.join('. ') + '.';
+  }
+  if (sh.length) { $('ea-moves').hidden = false; $('ea-moves').textContent = 'Moves ' + who + '’s ' + (sh[0].place_kind === 'office' || !sh[0].place_kind ? 'office ' : '') + 'shift on ' + tmDayShort(day); }
+}
+async function eaDecide(it, yes, btn) {
+  const err = $('ea-err'); err.hidden = true;
+  for (const b of document.querySelectorAll('#wt-detail [data-ea]')) b.disabled = true;
+  const { data, error } = await db.rpc('panel_event_request_decide', { p_id: it.r.id, p_approve: yes, p_note: ($('ea-note').value || '').trim() || null, p_count_kinds: it.r.kind === 'attend' && it.r.on_suna ? eaCounts : [] });
+  if (error || !data || !data.ok) {
+    for (const b of document.querySelectorAll('#wt-detail [data-ea]')) b.disabled = false;
+    err.hidden = false; err.textContent = data && data.reason === 'already_decided' ? 'Already decided.' : 'Didn’t save. Try again.'; return;
+  }
+  btn.classList.add('ea-done'); btn.textContent = yes ? 'Approved' : 'Sent';
+  setTimeout(() => { wtTeamItems = wtTeamItems.filter((x) => x.key !== it.key); wtItems = wtItems.filter((x) => x.key !== it.key); wtSel = null; teWeek = null; renderWait(); }, 700);
 }
 function wtDetail() {
   const box = $('wt-detail'), it = wtItems.find((x) => x.key === wtSel);
@@ -12801,6 +12912,7 @@ function wtDetail() {
   const list = wtItems.filter((x) => x.part === it.part && (wtFilter === 'all' || wtGroup(x) === wtFilter)), i = list.indexOf(it);
   if (it.kind === 'post' || it.kind === 'place' || it.kind === 'flag') { wtReportDetail(it, box, list, i); return; }   // W-413 (2)
   if (it.kind === 'earn_ic' || it.kind === 'earn_place') { erDetail(it, box, list, i); return; }   // W-428
+  if (it.kind === 'evask') { eaDetail(it, box, list, i); return; }   // W-443
   if (it.kind === 'teamev' || it.kind === 'teamprop' || it.kind === 'extra') {   // W-423: the line; Approve / Not approved for a proposal, else Shifts
     box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
       + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(it.title) + '</h2>' + (it.sub ? '<p class="wt-rep-sub">' + escapeHtml(it.sub) + '</p>' : '')
@@ -13176,6 +13288,8 @@ $('pane-wait').addEventListener('click', (ev) => {
     (it.kind === 'extra' ? db.rpc('staff_extra_decide', { p_staff: it.staff, p_day: it.day, p_approve: tp.dataset.wtTp === 'yes' }) : db.rpc('team_proposal_decide', { p_id: it.p.id, p_approve: tp.dataset.wtTp === 'yes' })).then(({ data, error }) => {
       if (error || !data || !data.ok) { tp.disabled = false; return; }
       wtTeamItems = wtTeamItems.filter((x) => x.key !== it.key); wtItems = wtItems.filter((x) => x.key !== it.key); wtSel = null; teWeek = null; renderWait(); }); return; }
+  const eab = ev.target.closest('[data-ea]');
+  if (eab) { const it = wtItems.find((x) => x.key === wtSel); if (it && it.kind === 'evask' && !eab.disabled) eaDecide(it, eab.dataset.ea === 'yes', eab); return; }   // W-443
   if (ev.target.closest('[data-wt-back]')) { wtSel = null; wtDetail(); return; }
   if (ev.target.closest('[data-wt-cancel]')) { $('wt-why-box').hidden = true; return; }
   const sc = ev.target.closest('[data-sc]');
@@ -15629,6 +15743,7 @@ function smMine() {
     .filter((x) => x.ev && x.ev.start_time && Date.parse(x.ev.start_time) > now - 3 * 3600000).sort((a, b) => Date.parse(a.ev.start_time) - Date.parse(b.ev.start_time));
 }
 function smRenderEvents() {
+  smRenderAsks();   // W-443
   // W-407: search (name, venue, area), This week / Today / Mine, grouped by day; Yours first.
   const f = lsBar('sm-ev-bar', { placeholder: 'Search name, venue or area', chips: [['week', 'This week'], ['today', 'Today'], ['mine', 'Mine']], def: 'week', onChange: smRenderEvents });
   const today = tmDay(Date.now());
@@ -15659,6 +15774,108 @@ async function smLoadEvents() {
     .order('start_time').limit(30);
   smWeekEvents = (data || []).filter((e) => e.start_time);
 }
+/* ── W-443 (staff): 'Ask to go or host' and 'Your asks' on Events ── */
+let smAsks = [], eaState = { kind: 'attend', ev: null, newEv: false, found: [] };
+async function smLoadAsks() { smAsks = await db.rpc('staff_event_requests_mine').then((r) => (r.error ? [] : r.data || []), () => []); }
+const EA_REASON = { times: 'Check the times: the end comes after the start, on the same day, and not in the past.', event: 'That event isn’t on Suna any more.',
+  title: 'Give the event a name.', already_asked: 'You’ve already asked for this one.', kind: 'Pick Attend or Host.' };
+function smRenderAsks() {
+  const box = $('sm-asks'); box.replaceChildren();
+  const list = smAsks.filter((a) => a.status !== 'withdrawn');
+  $('sm-asks-h').hidden = !list.length;
+  const seen = (() => { try { return JSON.parse(localStorage.getItem('suna.asks.seen') || '[]'); } catch (e) { return []; } })();
+  for (const a of list) {
+    const c = document.createElement('div'); c.className = 'card ea-ask';
+    const lab = a.status === 'approved' ? '<span class="ea-st ok">Approved</span>' : a.status === 'not_now' ? '<span class="ea-st">Not now</span>' : '<span class="ea-st">Waiting for Brian</span>';
+    const d = tmDay(Date.parse(a.starts_at));
+    c.innerHTML = '<div class="ea-ask-top"><b>' + tmEsc(a.title) + '</b>' + lab + '</div><p>' + (a.kind === 'host' ? 'Host' : 'Attend') + ': ' + tmEsc(tmDayShort(d) + ', ' + tmRange(a.starts_at, a.ends_at)) + '</p>'
+      + (a.status === 'approved' && a.kind === 'attend' && a.event_id ? '<p class="ea-ok">Added to your shifts</p>' : '')
+      + (a.status === 'not_now' && a.decision_note ? '<p class="ea-note-box">Brian: ' + tmEsc(a.decision_note) + '</p>' : '')
+      + (a.status === 'waiting' ? '<button class="linkish" type="button" data-withdraw="' + tmEsc(a.id) + '">Withdraw</button>' : '');
+    if (a.status === 'approved' && !seen.includes(a.id)) { c.classList.add('tick'); seen.push(a.id); }   // the approved card ticks green once
+    box.appendChild(c);
+  }
+  try { localStorage.setItem('suna.asks.seen', JSON.stringify(seen.slice(-50))); } catch (e) {}
+}
+$('sm-asks').onclick = async (ev) => {
+  const b = ev.target.closest('[data-withdraw]'); if (!b) return; b.disabled = true;
+  const { data, error } = await db.rpc('staff_event_request_withdraw', { p_id: b.dataset.withdraw });
+  if (error || !data || !data.ok) { b.disabled = false; b.textContent = 'Didn’t go. Try again.'; return; }
+  await smLoadAsks(); smRenderAsks();
+};
+function eaShow(view) { $('ea-pick').hidden = view !== 'pick'; $('ea-form').hidden = view !== 'form'; }
+function eaOpen() {
+  eaState = { kind: 'attend', ev: null, newEv: false, found: [] };
+  for (const id of ['ea-q', 'ea-name', 'ea-place', 'ea-link', 'ea-why', 'ea-from', 'ea-to']) $(id).value = '';
+  $('ea-day').value = tmAddDays(tmDay(Date.now()), 1); $('ea-err-s').hidden = true; $('ea-send').classList.remove('sent'); $('ea-send').textContent = 'Send'; $('ea-send').disabled = false;
+  eaKind('attend'); $('ea-sheet').hidden = false; eaSearch('');
+}
+function eaKind(k) {
+  eaState.kind = k; for (const b of document.querySelectorAll('#ea-kind button')) b.setAttribute('aria-pressed', String(b.dataset.k === k));
+  if (k === 'host') { eaState.ev = null; eaState.newEv = true; eaForm(); } else { eaState.newEv = false; eaShow('pick'); eaList(); }
+}
+let eaTyping = null, eaSeq = 0;
+async function eaSearch(q) {
+  const my = ++eaSeq; const { data } = await db.rpc('staff_event_search', { p_q: q || null, p_limit: 20 }).then((r) => r, () => ({ data: [] }));
+  if (my !== eaSeq) return; eaState.found = data || []; eaList();
+}
+function eaList() {
+  const box = $('ea-list'); box.replaceChildren();
+  if (!eaState.found.length) { box.innerHTML = '<p class="sub">No Suna events by that name in the next 60 days.</p>'; }
+  for (const e of eaState.found) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'ea-opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(!!eaState.ev && eaState.ev.id === e.id));
+    b.innerHTML = (e.image_url ? '<img alt="" loading="lazy" src="' + tmEsc(e.image_url) + '">' : '<span class="ea-ph"></span>') + '<span><b>' + tmEsc(e.name) + '</b><small>' + tmEsc(tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time)) + '</small></span><i aria-hidden="true"></i>';
+    const im = b.querySelector('img'); if (im) im.onerror = () => { im.replaceWith(Object.assign(document.createElement('span'), { className: 'ea-ph' })); };
+    b.onclick = () => { eaState.ev = e; eaList(); };
+    box.appendChild(b);
+  }
+  $('ea-next').disabled = !eaState.ev;
+}
+async function eaForm() {
+  eaShow('form'); const e = eaState.ev, newEv = eaState.newEv;
+  $('ea-new').hidden = !newEv; $('ea-link-wrap').hidden = eaState.kind === 'host';
+  $('ea-evcard').innerHTML = e ? '<div class="ea-card">' + (e.image_url ? '<img alt="" src="' + tmEsc(e.image_url) + '" onerror="this.remove()">' : '') + '<span><b>' + tmEsc(e.name) + '</b><small>' + tmEsc(tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time)) + '</small></span></div>' : '';
+  $('ea-h').textContent = eaState.kind === 'host' ? 'Ask to go or host' : newEv ? 'Add an event' : 'Attend';
+  $('ea-inside').hidden = !e; $('ea-err-s').hidden = true;
+  if (e) {
+    $('ea-from').value = tmHHMM(Date.parse(e.start_time)); $('ea-to').value = tmHHMM(Date.parse(e.end_time || e.start_time));
+    let line = 'Inside ' + tmRange(e.start_time, e.end_time || e.start_time) + '.';
+    const tev = await db.rpc('staff_team_events', { p_from: new Date(Date.parse(e.start_time) - 60000).toISOString(), p_to: new Date(Date.parse(e.start_time) + 60000).toISOString() }).then((r) => r.data || [], () => []);
+    const g = (tev.find((x) => x.id === e.id) || {}).going || 0;
+    if (g) line += ' ' + (g === 1 ? '1 from the team is going.' : g + ' from the team are going.');
+    $('ea-inside').textContent = line;
+  }
+}
+$('sm-ask-ev').onclick = eaOpen;
+$('ea-close').onclick = () => { $('ea-sheet').hidden = true; };
+for (const b of document.querySelectorAll('#ea-kind button')) b.onclick = () => eaKind(b.dataset.k);
+$('ea-q').oninput = () => { clearTimeout(eaTyping); const q = $('ea-q').value.trim(); eaTyping = setTimeout(() => eaSearch(q), 300); };
+$('ea-next').onclick = () => { if (eaState.ev) eaForm(); };
+$('ea-notsuna').onclick = () => { eaState.ev = null; eaState.newEv = true; eaForm(); };
+$('ea-form').oninput = () => { $('ea-err-s').hidden = true; };   // an error goes once something changes
+$('ea-form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const say = (m) => { const er = $('ea-err-s'); er.hidden = false; er.textContent = m; };
+  $('ea-err-s').hidden = true;
+  const e = eaState.ev, day = e ? tmDay(Date.parse(e.start_time)) : $('ea-day').value;
+  const from = $('ea-from').value, to = $('ea-to').value;
+  if (!e && !$('ea-name').value.trim()) { say('Give the event a name.'); $('ea-name').focus(); return; }
+  if (!day || !from || !to) { say('Pick the day and the times.'); return; }
+  const t = tmShiftTimes(day, from, to);
+  if (e) {   // inside the event's own time (the server checks the rest)
+    const es = Date.parse(e.start_time), ee = Date.parse(e.end_time || e.start_time);
+    if (Date.parse(t.starts_at) < es || Date.parse(t.ends_at) > ee) { say('Pick a time inside ' + tmRange(e.start_time, e.end_time || e.start_time) + '.'); return; }
+  }
+  const btn = $('ea-send'); btn.disabled = true;
+  const body = { kind: eaState.kind, starts_at: t.starts_at, ends_at: t.ends_at, why: $('ea-why').value.trim() || null };
+  if (e) body.event_id = e.id; else { body.title = $('ea-name').value.trim(); body.place_text = $('ea-place').value.trim() || null; body.link = eaState.kind === 'attend' ? ($('ea-link').value.trim() || null) : null; }
+  const { data, error } = await db.rpc('staff_event_request_create', { p: body });
+  if (error || !data || !data.ok) { btn.disabled = false; say(error ? 'Didn’t send. Try again.' : EA_REASON[data.reason] || 'Didn’t send. Try again.'); return; }
+  btn.classList.add('sent'); btn.textContent = '✓ Sent';
+  await smLoadAsks(); smRenderAsks();
+  setTimeout(() => { $('ea-sheet').hidden = true; }, 700);
+};
+
 function smTodayEvent() {
   const today = tmDay(Date.now()), mine = smMine().filter((x) => tmDay(Date.parse(x.ev.start_time)) === today);
   const box = $('sm-today-ev'); box.replaceChildren(); $('sm-today-ev-h').hidden = !mine.length;
@@ -16218,6 +16435,7 @@ async function smLoad() {
   smToday = await db.rpc('staff_shift_today').then((r) => (r.error || !r.data ? null : r.data.shift), () => null);
   smCountsFlush();
   await smLoadEvents().catch(() => {});      // part 3
+  await smLoadAsks().catch(() => {});        // W-443
   await ldLoad(true).catch(() => {});        // part 5
 }
 function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin) + ' this week'; }   // PQA-7: the pill says what it counts (this week's worked time)
