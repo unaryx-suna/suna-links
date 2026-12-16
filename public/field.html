@@ -889,6 +889,18 @@
   .sh-key i.k-place { background: rgba(201,191,255,.35); } .sh-key i.k-event { background: rgba(156,203,152,.45); }
   html.pnl .sh-key i { background: #fff; } html.pnl .sh-key i.k-place { background: #EEEBFF; } html.pnl .sh-key i.k-event { background: #BFE0B4; }
   #shift-cell-sheet .sc-line { margin: 8px 0 0; }
+  /* W-446 Leads: Clear popover, Undo toast, the folded 'No contact yet' row, Add details */
+  #pl-main { position: relative; }
+  .pl-pop { position: absolute; z-index: 30; width: 280px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+  .pl-pop b { display: block; margin-bottom: 10px; font-size: 16px; } .pl-pop .primary { width: 100%; margin-top: 12px; }
+  .pl-clr { width: auto !important; min-height: 34px !important; padding: 0 14px !important; }
+  .pl-fold td { color: var(--muted); } .pl-fold b { color: var(--text); } .pl-fold-r { float: right; }
+  .pl-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 60; display: flex; gap: 14px; align-items: center; padding: 12px 18px; border-radius: 14px; background: #fff; color: #140F2E; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .pl-toast .linkish { color: #5A44C8; }
+  .pl-sec { font-size: 16px !important; } .pl-add label { display: block; margin: 14px 0 6px; } .pl-add input { width: 100%; }
+  .pl-at { margin: 8px 0 0; color: var(--muted); } .pl-at input { margin-top: 8px; } .pl-sth { margin: 16px 0 8px; font-size: 14px; color: var(--muted); }
+  .pl-save { display: flex; gap: 10px; margin-top: 18px; } .pl-save button { flex: 1; margin: 0 !important; }
+  .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
   /* W-443: an event ask in Waiting on you */
   .ea-pic { margin: 8px 0 12px; border-radius: 14px; overflow: hidden; } .ea-pic img { display: block; width: 100%; height: 180px; object-fit: cover; }
   .ea-labs { display: flex; gap: 8px; margin: 0 0 8px; } .ea-lab { padding: 3px 10px; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--text); font-weight: 700; font-size: 14px; }
@@ -3097,7 +3109,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v155';
+const BUILD = 'field-v156';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -17460,76 +17472,169 @@ async function lbMeCard() {
   $('lb-me-qr').onclick = () => { const l = $('sm-mylink'); l.hidden = false; l.scrollIntoView({ behavior: 'smooth', block: 'center' }); l.classList.add('lb-flash'); setTimeout(() => l.classList.remove('lb-flash'), 1200); };
 }
 /* ── W-440 (Brian approved 16 Dec 13:00; claude/design/leads-broadcast-1612/leads-and-broadcast.png frames 1-3): Leads.
-   One read, panel_leads_with_status(null, include_tests); tabs by kind filter it here; status chips write panel_lead_set_status.
+   W-446: one read, panel_leads_v2(null, true) (cleared ones for the Cleared tab, tests never); every write is panel_lead_update.
    Email = mailto, phone = WhatsApp (wa.me + digits), Copy all, Export CSV of the tab. Admin only (both calls check is_admin). */
-const PL_KINDS = [['all', 'All'], ['organiser', 'Organisers'], ['business_chat', 'Businesses'], ['event_submission', 'Event submitters'], ['event_claim', 'Claims'], ['contact_form', 'Contact form'], ['staff_lead', 'Staff leads'], ['partner', 'Partners']];
+const PL_KINDS = [['all', 'All'], ['organiser', 'Organisers'], ['business_chat', 'Businesses'], ['event_submission', 'Event submitters'], ['event_claim', 'Claims'], ['contact_form', 'Contact form'], ['staff_lead', 'Staff leads'], ['partner', 'Partners'], ['cleared', 'Cleared']];
 const PL_LABEL = { organiser: ['Organiser', ''], business_chat: ['Business', 'open'], event_submission: ['Event submitter', ''], event_claim: ['Claim', 'wait'], contact_form: ['Contact form', ''], staff_lead: ['Staff lead', ''], partner: ['Partner', 'open'] };
 const PL_STATUS = [['new', 'New', 'wait'], ['following_up', 'Following up', ''], ['live', 'Live', 'open'], ['not_now', 'Not now', '']];
-let plRows = [], plKind = 'all', plQ = '', plTests = false, plSel = null, plLoaded = false;
-const plNew = () => plRows.filter((r) => !r.is_test && (r.lead_status || 'new') === 'new').length;
+/* W-446 (Brian approved 16:35, claude/design/panel-tidy-1612/panel-tidy-dark.png; OD-web-PF-6): Leads read panel_leads_v2 (tests and
+   cleared leads out unless asked) and write panel_lead_update. Clear with a reason + Undo, a Cleared tab with Bring back, Add details
+   (phone, contact name, how and when contacted, note), organisers with a contact first and the rest folded, submitters by state. */
+const PL_WHY = [['test', 'Test'], ['not_a_lead', 'Not a lead'], ['duplicate', 'Duplicate'], ['done', 'Done']];
+const PL_VIA = [['whatsapp', 'WhatsApp'], ['email', 'Email'], ['call', 'Call'], ['in_person', 'In person']];
+const PL_STATE = { live: ['Live', 'open'], ended: ['Ended', ''], 'turned down': ['Turned down', 'bad'] };
+let plRows = [], plKind = 'all', plQ = '', plSel = null, plLoaded = false, plFold = true, plClearFor = null, plUndo = null;
+const plLive = () => plRows.filter((r) => !r.hidden_at && !r.is_test);
+const plNew = () => plLive().filter((r) => (r.lead_status || 'new') === 'new').length;
 const plKey = (r) => r.kind + '-' + r.id;
 const plWa = (ph) => { const d = String(ph || '').replace(/\D/g, ''); return d.length >= 8 ? 'https://wa.me/' + d : null; };
 const plLbl = (k) => { const l = PL_LABEL[k] || [k, '']; return '<span class="er-st ' + l[1] + '">' + escapeHtml(l[0]) + '</span>'; };
 const plSt = (st) => { const l = PL_STATUS.find((x) => x[0] === (st || 'new')) || PL_STATUS[0]; return '<span class="er-st ' + l[2] + '">' + l[1] + '</span>'; };
+const plStateLbl = (r) => { const l = PL_STATE[String(r.state || '').toLowerCase()]; return l ? '<span class="er-st ' + l[1] + '">' + l[0] + '</span>' : '<span class="er-st">In review</span>'; };
+const plEvents = (r) => { const m = /(\d+) events?/.exec(r.what || ''); return m ? Number(m[1]) : null; };
+const plEventName = (r) => String(r.what || '').split(/\s\u00b7\s/)[0];
+/** Their own words: chats, forms, staff notes and claim messages; never our summary lines (organiser plan, event name). */
+const plSaid = (r) => { const d = r.details || {}; if (r.kind === 'organiser' || r.kind === 'partner') return ''; if (r.kind === 'event_submission') return ''; return String(d.chat || d.message || d.note || r.what || '').replace(/^\s*\u00b7\s*|\s*\u00b7\s*$/g, '').trim(); };
 function plWhen(t) { if (!t) return ''; const d = tmDay(Date.parse(t)), today = tmDay(Date.now()); return d === today ? 'Today ' + hrClock(Date.parse(t)) : d === tmAddDays(today, -1) ? 'Yesterday' : tmDayShort(d).replace(/^\w+ /, ''); }
 function plShown() {
   const q = plQ.trim().toLowerCase();
-  return plRows.filter((r) => (plKind === 'all' || r.kind === plKind) && (!q || [r.name, r.org, r.email, r.city].some((v) => String(v || '').toLowerCase().includes(q))))
-    .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  const base = plKind === 'cleared' ? plRows.filter((r) => r.hidden_at) : plLive().filter((r) => plKind === 'all' || r.kind === plKind);
+  return base.filter((r) => !q || [r.name, r.org, r.email, r.city].some((v) => String(v || '').toLowerCase().includes(q)))
+    .sort((a, b) => plKind === 'cleared' ? String(b.hidden_at).localeCompare(String(a.hidden_at)) : String(b.created_at || '').localeCompare(String(a.created_at || '')));
 }
 async function plLoad() {
-  const { data, error } = await db.rpc('panel_leads_with_status', { p_kind: null, p_include_tests: plTests }).then((r) => r, () => ({ error: true }));
+  // One read with the cleared ones too (the Cleared tab); tests stay out of every tab.
+  const { data, error } = await db.rpc('panel_leads_v2', { p_kind: null, p_show_hidden: true }).then((r) => r, () => ({ error: true }));
   if (error) return false; plRows = data || []; plLoaded = true; if (typeof pnSide === 'function') { pnSide(); if (pnTab) pnHead(pnTab); } return true;
+}
+async function plPatch(r, patch) {
+  const { data, error } = await db.rpc('panel_lead_update', { p_kind: r.kind, p_lead_id: r.id, p_patch: patch }).then((x) => x, () => ({ error: true }));
+  if (error || !data || data.error) return false;
+  for (const k of ['note', 'phone', 'contact_name', 'contacted_via', 'contacted_at', 'hidden_at', 'hidden_reason']) if (k in data) r[k] = data[k];
+  if (data.status) r.lead_status = data.status;
+  if (data.phone) r.phone = data.phone; if (data.contact_name) r.name = data.contact_name;
+  return true;
+}
+function plRowHTML(r) {
+  const wa = plWa(r.phone), top = r.org || r.name || 'No name', sub = r.org && r.name ? r.name : '', on = plSel === plKey(r) ? ' on' : '';
+  const who = '<td><b>' + escapeHtml(top) + '</b>' + (sub ? '<small class="pl-sub">' + escapeHtml(sub) + '</small>' : '') + '</td>';
+  const contact = '<td class="pl-contact">' + (r.email ? '<a href="mailto:' + escapeHtml(String(r.email).split(',')[0].trim()) + '"><span class="pl-full">' + escapeHtml(String(r.email).split(',')[0].trim()) + '</span><span class="pl-short">Email</span></a>' : '<span class="dim">No email</span>')
+    + (wa ? '<a href="' + wa + '" target="_blank" rel="noopener"><span class="pl-full">' + escapeHtml(r.phone) + '</span><span class="pl-short">WhatsApp</span></a>' : '') + '</td>';
+  const clear = '<td class="pl-clr-c"><button type="button" class="ghost pl-clr" data-pl-clear="' + escapeHtml(plKey(r)) + '">Clear</button></td>';
+  if (plKind === 'cleared') return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td>' + plLbl(r.kind) + '</td><td>' + escapeHtml((PL_WHY.find((x) => x[0] === r.hidden_reason) || [0, 'Cleared'])[1]) + '</td><td class="hide-s">' + escapeHtml(plWhen(r.hidden_at)) + '</td><td><button type="button" class="ghost pl-clr" data-pl-back="' + escapeHtml(plKey(r)) + '">Bring back</button></td></tr>';
+  if (plKind === 'organiser') return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + contact + '<td class="hide-s">' + escapeHtml(r.city || '') + '</td><td class="hide-s">' + (plEvents(r) != null ? plEvents(r) : '') + '</td><td>' + plSt(r.lead_status) + '</td>' + clear + '</tr>';
+  if (plKind === 'event_submission') return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td class="hide-s pl-what">' + escapeHtml(plEventName(r)) + '</td>' + contact + '<td>' + plStateLbl(r) + '</td>' + clear + '</tr>';
+  return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td>' + plLbl(r.kind) + '</td>' + contact + '<td class="hide-s">' + escapeHtml(r.city || '') + '</td><td>' + (r.kind === 'event_submission' ? plStateLbl(r) : plSt(r.lead_status)) + '</td>' + clear + '</tr>';
+}
+function plHead() {
+  if (plKind === 'cleared') return '<tr><th>Who</th><th>Kind</th><th>Why</th><th class="hide-s">Cleared</th><th></th></tr>';
+  if (plKind === 'organiser') return '<tr><th>Who</th><th>Contact</th><th class="hide-s">City</th><th class="hide-s">Events</th><th>Status</th><th></th></tr>';
+  if (plKind === 'event_submission') return '<tr><th>Who</th><th class="hide-s">Event</th><th>Contact</th><th>State</th><th></th></tr>';
+  return '<tr><th>Who</th><th>Kind</th><th>Contact</th><th class="hide-s">City</th><th>Status</th><th></th></tr>';   // W-446 frame: no 'What they asked' / 'When' here
 }
 async function plRender() {
   const main = $('pl-main');
   const m = location.pathname.match(/^\/panel\/leads\/([a-z_]+-.+)$/); if (m && !plSel) plSel = decodeURIComponent(m[1]);   // a lead's own address
   if (!plLoaded) { main.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; if (!(await plLoad())) { main.innerHTML = '<p class="err">Couldn’t load the leads. Try again.</p>'; return; } }
-  const counts = {}; for (const r of plRows) counts[r.kind] = (counts[r.kind] || 0) + 1;
-  const rows = plShown();
+  const live = plLive(), counts = {}; for (const r of live) counts[r.kind] = (counts[r.kind] || 0) + 1;
+  let rows = plShown(), folded = [];
+  if (plKind === 'organiser') { folded = rows.filter((r) => !r.contactable); rows = rows.filter((r) => r.contactable); }   // with a contact first, the rest folded
   main.innerHTML = '<div class="er-top"><h1>Leads</h1><button class="ghost" type="button" data-pl-csv>Export CSV</button></div>'
-    + '<div class="pl-kinds">' + PL_KINDS.map(([k, l]) => { const n = k === 'all' ? plRows.length : counts[k] || 0; return '<button type="button" class="pn-tab' + (plKind === k ? ' on' : '') + '" data-pl-k="' + k + '">' + l + (n ? '<span class="pn-n">' + n + '</span>' : '') + '</button>'; }).join('') + '</div>'
-    + '<div class="pl-bar"><input id="pl-q" type="search" placeholder="Search name, business, email or city" value="' + escapeHtml(plQ) + '" autocomplete="off"><label class="pl-tests"><span>Hide tests</span><input type="checkbox" id="pl-tests"' + (plTests ? '' : ' checked') + '></label></div>'
-    + (rows.length ? '<table class="er-tbl pl-tbl"><tr><th>Who</th><th>Kind</th><th>Contact</th><th class="hide-s">City</th><th class="hide-s">What they asked</th><th>Status</th><th class="hide-s">When</th></tr>'
-      + rows.map((r) => { const wa = plWa(r.phone), top = r.org || r.name || 'No name', sub = r.org && r.name ? r.name : '';
-        return '<tr class="go' + (plSel === plKey(r) ? ' on' : '') + '" data-pl-row="' + escapeHtml(plKey(r)) + '"><td><b>' + escapeHtml(top) + '</b>' + (sub ? '<small class="pl-sub">' + escapeHtml(sub) + '</small>' : '') + '</td><td>' + plLbl(r.kind) + '</td>'
-          + '<td class="pl-contact">' + (r.email ? '<a href="mailto:' + escapeHtml(r.email) + '"><span class="pl-full">' + escapeHtml(r.email) + '</span><span class="pl-short">Email</span></a>' : '<span class="dim">No email</span>') + (wa ? '<a href="' + wa + '" target="_blank" rel="noopener"><span class="pl-full">' + escapeHtml(r.phone) + '</span><span class="pl-short">WhatsApp</span></a>' : '') + '</td>'
-          + '<td class="hide-s">' + escapeHtml(r.city || '') + '</td><td class="hide-s pl-what">' + escapeHtml(r.what || '') + '</td><td>' + plSt(r.lead_status) + '</td><td class="hide-s">' + escapeHtml(plWhen(r.created_at)) + '</td></tr>'; }).join('') + '</table>'
-      : '<p class="sub">' + (plQ ? 'Nobody matches that.' : 'No leads here yet.') + '</p>');
+    + '<div class="pl-kinds">' + PL_KINDS.map(([k, l]) => { const n = k === 'all' ? live.length : k === 'cleared' ? 0 : counts[k] || 0; return '<button type="button" class="pn-tab' + (plKind === k ? ' on' : '') + '" data-pl-k="' + k + '">' + l + (n ? '<span class="pn-n">' + n + '</span>' : '') + '</button>'; }).join('') + '</div>'
+    + '<div class="pl-bar"><input id="pl-q" type="search" placeholder="Search name, business, email or city" value="' + escapeHtml(plQ) + '" autocomplete="off"></div>'
+    + (rows.length || folded.length ? '<table class="er-tbl pl-tbl pl-' + plKind.replace('_', '-') + '">' + plHead() + rows.map(plRowHTML).join('')
+        + (folded.length ? (plFold ? '<tr class="pl-fold"><td colspan="6"><b>No contact yet</b> ' + folded.length + '<span class="pl-fold-r">Names from event listings. <button type="button" class="linkish" data-pl-fold>Show</button></span></td></tr>'
+          : folded.map(plRowHTML).join('') + '<tr class="pl-fold"><td colspan="6"><button type="button" class="linkish" data-pl-fold>Fold the ' + folded.length + ' with no contact</button></td></tr>') : '') + '</table>'
+      : '<p class="sub">' + (plQ ? 'Nobody matches that.' : plKind === 'cleared' ? 'Nothing cleared.' : 'No leads here yet.') + '</p>')
+    + '<div class="pl-pop" id="pl-pop" hidden></div>';
   $('pl-q').oninput = (ev) => { plQ = ev.target.value; const pos = ev.target.selectionStart; plRender(); const q = $('pl-q'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) { /* search input */ } };
-  $('pl-tests').onchange = async (ev) => { plTests = !ev.target.checked; plLoaded = false; plRender(); };
-  main.onclick = (ev) => {
+  main.onclick = async (ev) => {
     if (ev.target.closest('a')) return;
-    const k = ev.target.closest('[data-pl-k]'); if (k) { plKind = k.dataset.plK; plRender(); return; }
-    if (ev.target.closest('[data-pl-csv]')) { plCsv(rows); return; }
+    const k = ev.target.closest('[data-pl-k]'); if (k) { plKind = k.dataset.plK; plSel = null; erSide(null, 'pl'); plRender(); return; }
+    if (ev.target.closest('[data-pl-csv]')) { plCsv(plShown()); return; }
+    if (ev.target.closest('[data-pl-fold]')) { plFold = !plFold; plRender(); return; }
+    const cl = ev.target.closest('[data-pl-clear]'); if (cl) { ev.stopPropagation(); plClearPop(cl); return; }
+    const bk = ev.target.closest('[data-pl-back]'); if (bk) { const r = plRows.find((x) => plKey(x) === bk.dataset.plBack); bk.disabled = true; if (r && await plPatch(r, { hidden: false })) plRender(); else bk.disabled = false; return; }
+    if (ev.target.closest('#pl-pop')) return;
     const row = ev.target.closest('[data-pl-row]'); if (row) { plSel = row.dataset.plRow; plPanel(); for (const tr of main.querySelectorAll('tr.on')) tr.classList.remove('on'); row.classList.add('on'); }
   };
   if (plSel) plPanel();
 }
+/** 'Clear <name>?' with why (Test, Not a lead, Duplicate, Done); it leaves the list with Undo for 6 s. */
+function plClearPop(btn, fromPanel) {
+  const r = plRows.find((x) => plKey(x) === btn.dataset.plClear); if (!r) return;
+  const pop = $('pl-pop') || (() => { const d = document.createElement('div'); d.className = 'pl-pop'; d.id = 'pl-pop'; document.body.appendChild(d); return d; })();
+  plClearFor = { r, why: r.kind === 'event_submission' || r.kind === 'event_claim' ? 'done' : 'not_a_lead' };
+  const draw = () => { pop.innerHTML = '<b>Clear ' + escapeHtml(r.org || r.name || 'this lead') + '?</b><div class="er-chips2">' + PL_WHY.map(([k, l]) => '<button type="button" class="chip" data-pl-why="' + k + '" aria-pressed="' + (plClearFor.why === k) + '">' + l + '</button>').join('') + '</div><button type="button" class="primary" data-pl-go>Clear</button>'; };
+  draw();
+  const rc = btn.getBoundingClientRect(), host = pop.offsetParent ? pop.offsetParent.getBoundingClientRect() : { top: 0, right: innerWidth };
+  pop.style.top = (rc.bottom - host.top + 6 + (pop.offsetParent ? pop.offsetParent.scrollTop : scrollY)) + 'px'; pop.style.right = Math.max(8, host.right - rc.right) + 'px';
+  pop.hidden = false;
+  pop.onclick = async (ev) => {
+    ev.stopPropagation();
+    const w = ev.target.closest('[data-pl-why]'); if (w) { plClearFor.why = w.dataset.plWhy; draw(); return; }
+    if (!ev.target.closest('[data-pl-go]')) return;
+    const g = ev.target.closest('[data-pl-go]'); g.disabled = true;
+    if (!(await plPatch(r, { hidden: true, hidden_reason: plClearFor.why }))) { g.disabled = false; g.textContent = 'Didn’t save. Try again.'; return; }
+    pop.hidden = true; if (plSel === plKey(r)) { plSel = null; erSide(null, 'pl'); }
+    plRender(); plToast('Cleared ' + (r.org || r.name || 'the lead'), async () => { if (await plPatch(r, { hidden: false })) plRender(); });
+  };
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!pop.contains(e.target)) { pop.hidden = true; document.removeEventListener('click', off); } }), 0);
+}
+function plToast(text, undo) {
+  let t = $('pl-toast'); if (!t) { t = document.createElement('div'); t.id = 'pl-toast'; t.className = 'pl-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.innerHTML = '<span>' + escapeHtml(text) + '</span><button type="button" class="linkish">Undo</button>'; t.hidden = false;
+  clearTimeout(plUndo); plUndo = setTimeout(() => { t.hidden = true; }, 6000);
+  t.querySelector('button').onclick = () => { clearTimeout(plUndo); t.hidden = true; undo(); };
+}
 function plCsv(rows) {
-  const cols = ['kind', 'name', 'org', 'role', 'email', 'phone', 'city', 'country', 'website', 'instagram', 'what', 'lead_status', 'created_at'];
+  const cols = ['kind', 'name', 'org', 'role', 'email', 'phone', 'city', 'country', 'website', 'instagram', 'what', 'state', 'lead_status', 'contacted_via', 'contacted_at', 'note', 'created_at'];
   const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
   const csv = cols.join(',') + '\n' + rows.map((r) => cols.map((c) => q(c === 'lead_status' ? (r[c] || 'new') : r[c])).join(',')).join('\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'suna-leads-' + (plKind === 'all' ? 'all' : plKind) + '-' + tmDay(Date.now()) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
+let plVia = null, plAt = null;
 function plPanel() {
   const r = plRows.find((x) => plKey(x) === plSel); if (!r) { erSide(null, 'pl'); return; }
   if (location.pathname.startsWith('/panel/leads')) { const to = '/panel/leads/' + encodeURIComponent(plSel); if (location.pathname !== to) history.pushState({ pn: 'plead' }, '', to + location.search); }
   const wa = plWa(r.phone), d = r.details || {};
-  const fields = [['Name', r.name], ['Role', r.role], ['Email', r.email], ['Phone', r.phone], ['City', [r.city, r.country].filter(Boolean).join(', ')], ['Website', r.website], ['Social media', r.instagram], ['Came from', r.source], ['When', plWhen(r.created_at)]].filter(([, v]) => v);
-  const said = d.chat || d.message || d.note || r.what || '';   // their own words first
-  const sd = erSide(erSideHead(r.org || r.name || 'No name') + '<div class="pl-tags">' + plLbl(r.kind) + plSt(r.lead_status) + '</div>'
-    + '<div class="pl-acts">' + (r.email ? '<a class="primary pl-btn" href="mailto:' + escapeHtml(r.email) + '">Email</a>' : '') + (wa ? '<a class="ghost pl-btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '<button class="ghost pl-btn" type="button" data-pl-copy>Copy all</button></div>'
-    + '<div class="lb-kv">' + fields.map(([k, v]) => '<span>' + k + '</span><b>' + escapeHtml(v) + '</b>').join('') + '</div>'
-    + (said ? '<h3 class="sec-h" style="font-size:15px">What they said</h3><div class="er-card pl-said">' + escapeHtml(said) + '</div>' : '')
-    + '<h3 class="sec-h" style="font-size:15px">Status</h3><div class="er-chips2">' + PL_STATUS.map(([k, l]) => '<button type="button" class="chip" data-pl-st="' + k + '" aria-pressed="' + ((r.lead_status || 'new') === k) + '">' + l + '</button>').join('') + '</div><p class="err" id="pl-msg" hidden></p>', 'pl');
+  plVia = r.contacted_via || null; plAt = r.contacted_at || null;
+  const fields = [['Name', r.name], ['Role', r.role], ['Email', r.email], ['City', [r.city, r.country].filter(Boolean).join(', ')], ['Website', r.website], ['Social media', r.instagram], ['Came from', r.source], ['When', plWhen(r.created_at)]].filter(([, v]) => v);
+  const said = plSaid(r);   // their own words only
+  if (r.kind === 'event_submission' && plEventName(r)) fields.unshift(['Event', plEventName(r)]);
+  const sd = erSide(erSideHead(r.org || r.name || 'No name') + '<div class="pl-tags">' + plLbl(r.kind) + (r.kind === 'event_submission' ? plStateLbl(r) : plSt(r.lead_status)) + '</div>'
+    + '<div class="pl-acts">' + (r.email ? '<a class="primary pl-btn" href="mailto:' + escapeHtml(String(r.email).split(',')[0].trim()) + '">Email</a>' : '') + (wa ? '<a class="ghost pl-btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '<button class="ghost pl-btn" type="button" data-pl-copy>Copy all</button></div>'
+    + '<h3 class="sec-h pl-sec">Details</h3><div class="lb-kv">' + fields.map(([k, v]) => '<span>' + k + '</span><b>' + escapeHtml(v) + '</b>').join('') + '</div>'
+    + (said ? '<h3 class="sec-h pl-sec">What they said</h3><div class="er-card pl-said">' + escapeHtml(said) + '</div>' : '')
+    + '<h3 class="sec-h pl-sec">Add details</h3><div class="pl-add">'
+    + '<label for="pl-phone">Phone</label><input id="pl-phone" type="tel" maxlength="40" value="' + escapeHtml(r.phone || '') + '" autocomplete="off">'
+    + '<label for="pl-cname">Contact name</label><input id="pl-cname" type="text" maxlength="80" value="' + escapeHtml(r.contact_name || '') + '" autocomplete="off">'
+    + '<label>Contacted</label><div class="er-chips2" id="pl-via">' + PL_VIA.map(([k, l]) => '<button type="button" class="chip" data-pl-via="' + k + '" aria-pressed="' + (plVia === k) + '">' + l + '</button>').join('') + '</div>'
+    + '<p class="pl-at" id="pl-at"' + (plVia ? '' : ' hidden') + '><span id="pl-at-t">' + escapeHtml(plAt ? plWhen(plAt) : 'Now') + '</span> <button type="button" class="linkish" data-pl-at>Change</button><input type="datetime-local" id="pl-at-in" hidden></p>'
+    + '<label for="pl-note">Note</label><input id="pl-note" type="text" maxlength="500" value="' + escapeHtml(r.note || '') + '" autocomplete="off">'
+    + '<h4 class="pl-sth">Status</h4><div class="er-chips2" id="pl-st">' + PL_STATUS.map(([k, l]) => '<button type="button" class="chip" data-pl-st="' + k + '" aria-pressed="' + ((r.lead_status || 'new') === k) + '">' + l + '</button>').join('') + '</div>'
+    + '<div class="pl-save"><button type="button" class="primary" data-pl-save>Save</button>' + (r.hidden_at ? '<button type="button" class="ghost" data-pl-back="' + escapeHtml(plKey(r)) + '">Bring back</button>' : '<button type="button" class="ghost" data-pl-clear="' + escapeHtml(plKey(r)) + '">Clear</button>') + '</div>'
+    + '<p class="err" id="pl-msg" hidden></p></div>', 'pl');
+  let stPick = r.lead_status || 'new';
   sd.onclick = async (ev) => {
     if (ev.target.closest('[data-er-x]')) { plSel = null; erSide(null, 'pl'); if (location.pathname.startsWith('/panel/leads/')) history.pushState({ pn: 'plead' }, '', '/panel/leads' + location.search); for (const tr of document.querySelectorAll('#pl-main tr.on')) tr.classList.remove('on'); return; }
-    if (ev.target.closest('[data-pl-copy]')) { lbCopy(ev.target.closest('[data-pl-copy]'), [r.org || r.name].concat(fields.map(([k, v]) => k + ': ' + v)).concat(said ? ['What they said: ' + said] : []).join('\n')); return; }
-    const st = ev.target.closest('[data-pl-st]'); if (!st) return;
-    const { error } = await db.rpc('panel_lead_set_status', { p_kind: r.kind, p_lead_id: r.id, p_status: st.dataset.plSt, p_note: null }).then((x) => x, () => ({ error: true }));
-    if (error) { $('pl-msg').hidden = false; $('pl-msg').textContent = 'Didn’t save. Try again.'; return; }
-    r.lead_status = st.dataset.plSt; r.lead_status_at = new Date().toISOString(); plRender(); if (typeof pnSide === 'function') pnSide();
+    if (ev.target.closest('[data-pl-copy]')) { lbCopy(ev.target.closest('[data-pl-copy]'), [r.org || r.name].concat(fields.map(([k, v]) => k + ': ' + v)).concat(r.phone ? ['Phone: ' + r.phone] : []).concat(said ? ['What they said: ' + said] : []).join('\n')); return; }
+    const v = ev.target.closest('[data-pl-via]');
+    if (v) { plVia = plVia === v.dataset.plVia ? null : v.dataset.plVia; if (plVia && !plAt) plAt = 'now';
+      for (const b of sd.querySelectorAll('[data-pl-via]')) b.setAttribute('aria-pressed', String(b.dataset.plVia === plVia));
+      $('pl-at').hidden = !plVia; if (plVia && stPick === 'new') { stPick = 'following_up'; for (const b of sd.querySelectorAll('[data-pl-st]')) b.setAttribute('aria-pressed', String(b.dataset.plSt === stPick)); }   // contacted moves New to Following up
+      return; }
+    if (ev.target.closest('[data-pl-at]')) { const i = $('pl-at-in'); i.hidden = false; i.focus(); i.onchange = () => { plAt = i.value ? new Date(i.value).toISOString() : 'now'; $('pl-at-t').textContent = plAt === 'now' ? 'Now' : plWhen(plAt); }; return; }
+    const st = ev.target.closest('[data-pl-st]'); if (st) { stPick = st.dataset.plSt; for (const b of sd.querySelectorAll('[data-pl-st]')) b.setAttribute('aria-pressed', String(b.dataset.plSt === stPick)); return; }
+    const cl = ev.target.closest('[data-pl-clear]'); if (cl) { ev.stopPropagation(); plClearPop(cl, true); return; }
+    const bk = ev.target.closest('[data-pl-back]'); if (bk) { bk.disabled = true; if (await plPatch(r, { hidden: false })) { plRender(); plPanel(); } else bk.disabled = false; return; }
+    const sv = ev.target.closest('[data-pl-save]'); if (!sv) return;
+    sv.disabled = true; $('pl-msg').hidden = true;
+    const patch = { phone: $('pl-phone').value.trim(), contact_name: $('pl-cname').value.trim(), note: $('pl-note').value.trim(), contacted_via: plVia || '', status: stPick };
+    if (plVia && plAt) patch.contacted_at = plAt;
+    const ok = await plPatch(r, patch); sv.disabled = false;
+    if (!ok) { $('pl-msg').hidden = false; $('pl-msg').textContent = 'Didn’t save. Try again.'; return; }
+    sv.textContent = 'Saved'; setTimeout(() => { sv.textContent = 'Save'; }, 1500); plRender(); if (typeof pnSide === 'function') pnSide();
   };
 }
 /* ── W-439b (Brian approved 16 Dec 10:47; claude/design/panel-pages-1612/team-quick-task.png): Team > People opens on one line:
