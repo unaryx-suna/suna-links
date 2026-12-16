@@ -44,7 +44,7 @@ else {
   await t('sidebar: the Earn RM1 group above Team with counts on Members and Cash outs', async () => {
     await go('earn');
     const side = await p.locator('#dk-side').innerText();
-    assert.match(side, /EARN RM1\s*Overview\s*Campaigns\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings\s*TEAM/i);
+    assert.match(side, /Earn RM1\s*5\s*Explore Malaysia/); assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Campaigns\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);   // W-439a: Earn RM1 is one page, its six entries are tabs
   });
   await t('Overview: on with Pause for everyone, the budget, four counts, ending soon', async () => {
     const m = await p.locator('#er-main').innerText();

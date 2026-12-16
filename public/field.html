@@ -1146,7 +1146,7 @@
     #back-home, button.primary, button.ghost, .seg button, .xp-tabs button, [role=tab] { min-height: 44px; }
     #back-home { display: inline-flex; align-items: center; }
     #cap-pin, #cap-gmaps, .er-sw button[data-er-sw] { min-height: 44px; height: auto; }
-    .xp-b, #xp-e-short, #xp-e-dq, .lb-chips .chip, #lk-period button, #install-dismiss, .er-card .linkish[data-er-go] { min-height: 44px; min-width: 44px; }
+    #pane-lboard .chip, .xp-b, #xp-e-short, #xp-e-dq, .lb-chips .chip, #lk-period button, #install-dismiss, .er-card .linkish[data-er-go] { min-height: 44px; min-width: 44px; }
     .er-card .linkish[data-er-go], #install-dismiss { display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; }
   }
   /* PQA-1 / PQA-2 (Ops - Design 15 Dec 23:1x): under 600 px every Earn RM1 table is stacked rows. Line 1: the name (bold) with
@@ -1193,6 +1193,22 @@
   .lb-me-h { display: flex; justify-content: space-between; align-items: center; } .lb-me-n { display: flex; gap: 22px; margin-top: 10px; } .lb-me-n b { display: block; font-size: 22px; } .lb-me-n small { color: var(--muted); font-size: 12.5px; }
   .sm-mylink.lb-flash { outline: 2px solid #B8E6C0; outline-offset: 2px; }
   .lb-me .r2 { display: flex; gap: 8px; } .lb-me .r2 button { width: auto; padding: 0 16px; }
+  /* W-439a Panel pages */
+  .pn-head[hidden], .pn-sheet[hidden] { display: none; }
+  #app > #pn-head { max-width: none; padding-bottom: 0; }
+  .pn-head h1 { font-size: 30px; margin: 0 0 12px; }
+  .pn-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 4px; } .pn-tabs::-webkit-scrollbar { display: none; }
+  .pn-tab { width: auto; min-height: 44px; padding: 0 0 10px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-weight: 700; font-size: 15px; white-space: nowrap; display: inline-flex; align-items: flex-end; gap: 6px; }
+  .pn-tab.on { color: #fff; border-bottom-color: #fff; } .pn-n { color: var(--muted); font-weight: 700; } .pn-n.home { color: #B3A6FF; }
+  #app.pn .pn-dup { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #app.pn .er-top > :not(h1):first-of-type { margin-left: auto; }
+  .dk-side .n.grey { background: #2A2C2B; color: var(--muted); }
+  #app.pn #back-home, #app.pn #tab-capture { display: none; } .pn-title { display: none; } #app.pn .pn-title { display: block; flex: 1; text-align: center; font-weight: 800; font-size: 16px; }
+  #app.pn #btn-menu { font-size: 0; width: auto; padding: 0 14px; border-radius: 999px; min-height: 44px; } #app.pn #btn-menu::after { content: 'Menu'; font-size: 14px; font-weight: 700; }
+  .pn-sheet { width: 100%; background: #1A1C1B; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; align-self: flex-end; }
+  .pn-sheet-h { display: block; font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+  .pn-row { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 0 4px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: #fff; font-weight: 700; font-size: 16px; text-decoration: none; text-align: left; } .pn-row span { color: var(--muted); }
+  @media (max-width: 899px) { #app.pn > #pn-head h1 { display: none; } #app.pn > #pn-head { padding-top: 6px; } }
   .evp-acts { display: flex; gap: 8px; flex: none; } .evp-acts button { width: auto; white-space: nowrap; padding: 0 16px; }   /* W436-2 */
   #er-main .sd-r .sd-act { align-items: center; } #er-main .sd-r .sd-act .sv { min-width: 70px; text-align: right; }   /* OD-web-W429-4 */ .er-sw b { display: block; font-size: 16px; } .er-sw small { color: var(--muted); } .er-sw button { width: auto; min-height: 40px; padding: 0 16px; border-radius: 999px; }
   .er-add { margin: 8px 0 4px; } .er-add summary { cursor: pointer; width: auto; display: inline-block; color: #C9BFFF; font-weight: 700; text-decoration: none; }
@@ -1394,6 +1410,7 @@
     <button class="tab back-home" id="back-home" type="button" hidden>‹ Panel</button>
     <button class="tab" id="tab-capture" aria-selected="true"
             style="font-weight:700;font-size:15px">Suna Panel</button>
+    <span class="pn-title" id="pn-title" aria-hidden="true"></span>
     <div class="row">
       <!-- §3 — the badge IS the way in. No Queue tab: the count was already
            here and a tab that duplicates it costs a slot on a 390px phone. -->
@@ -1401,6 +1418,9 @@
       <button class="burger" id="btn-menu" aria-label="Menu" aria-expanded="false">☰</button>
     </div>
   </div>
+  <!-- W-439a (Brian approved 16 Dec 10:45; claude/design/panel-pages-1612/panel-pages.png): an admin page's one heading and its tabs -->
+  <header class="wrap pn-head" id="pn-head" hidden><h1 id="pn-h1"></h1><nav class="pn-tabs" id="pn-tabs" aria-label="Tabs"></nav></header>
+  <div class="sheet" id="pn-sheet" hidden><div class="pn-sheet" role="dialog" aria-label="Suna Panel"><b class="pn-sheet-h">Suna Panel</b><div id="pn-sheet-list"></div></div></div>
 
   <!-- §1 — the stamp lives in the menu now, so a DISAGREEMENT has to announce
        itself out here or it announces itself nowhere. One tap forces the update
@@ -2768,7 +2788,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v143';
+const BUILD = 'field-v144';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12113,15 +12133,24 @@ async function showApp(s) {
     await new Promise((ok) => setTimeout(ok, Math.min(15000, 1500 * 2 ** i)));
   }
   $('reconnect').hidden = true;
+  window.__pnStaff = !!(me && me.active);   // W-439a: an admin who is also on the team gets 'Open the staff app'
   if (me && me.active) {
     const { data: pr } = await db.from('profiles').select('is_admin').eq('id', s.user.id).maybeSingle().then((r) => r, () => ({ data: null }));
-    if (!(pr && pr.is_admin)) { await showStaffApp(me); return; }
+    if (!(pr && pr.is_admin) || /[?&]staff=1/.test(location.search)) {
+      if (location.pathname.startsWith('/panel')) history.replaceState(null, '', '/field');   // staff keep /field; every Panel read is admin-only on the server
+      await showStaffApp(me); return;
+    }
+  }
+  if (location.pathname.startsWith('/panel')) {   // not an admin: the Panel's pages aren't theirs (the server refuses their data anyway)
+    const { data: pa } = await db.from('profiles').select('is_admin').eq('id', s.user.id).maybeSingle().then((r) => r, () => ({ data: null }));
+    if (!(pa && pa.is_admin)) { history.replaceState(null, '', '/field'); }
   }
   $('login').hidden = true;
   $('app').hidden = false;
   await Promise.all([loadProfile(), loadCategories(), loadCities()]);
   // W-288 P0: the first screen is the home list (once per page load: signing back in mid-walk keeps
   // whatever pane was open, so a form in progress stays in front).
+  if (typeof pnForward === 'function') pnForward();   // W-439a
   if (!window.__homeShown) { window.__homeShown = true; switchTab('home'); }
   renderCategories();
   renderHours();
@@ -17284,6 +17313,115 @@ function dkAfter(which) {
   const ro = renderOrders; renderOrders = function () { ro(); dkOrders(); if (dkTab === 'home') renderDkHome(); };
   const rh = renderHome; renderHome = async function () { await rh(); renderSide(); if (dkTab === 'home') renderDkHome(); };
   DK.addEventListener('change', () => { if (!$('app').hidden) dkAfter(dkTab); });
+}
+
+/* ════ W-439a PANEL PAGES (Brian approved 16 Dec 10:45; claude/design/panel-pages-1612/panel-pages.png; rules on board row
+   opsdesign-panel-pages-1612). The admin Panel lives at app.unaryx.com/panel: 8 pages (Business joins when PEN-005 is built),
+   each with tabs, every tab its own address (reload keeps the view, Back works). The existing panes move in unchanged; this
+   only draws the sidebar, the page heading + tabs and the phone menu, and keeps the address in step. Staff keep /field. */
+const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
+  ['home', 'Home', '', [['wait', 'Waiting on you', 'waiting'], ['inbox', 'Inbox', 'inbox'], ['feedback', 'Feedback', 'feedback']]],
+  ['places', 'Places', 'places', [['review', 'Review', 'review'], ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
+  ['events', 'Events', 'events', [['events', 'Event photos', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
+  ['money', 'Money', 'money', [['orders', 'Orders', 'orders'], ['payments', 'Payments', 'payments'], ['door', 'Door', 'door']]],
+  ['earn', 'Earn RM1', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings']]],
+  ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
+  ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos']]],
+];
+const PN_TITLES = new Set(['waiting on you', 'inbox', 'feedback', 'review places', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
+let pnPop = false, pnTab = null;
+const pnOn = () => !!(profile && profile.is_admin);
+const pnTabs = (p) => p[3].filter(([t]) => t === 'capture' || ($('menu-' + t) && !$('menu-' + t).hidden));
+function pnPage(which) { for (const p of PN_PAGES) { const t = p[3].find((x) => x[0] === which); if (t) return [p, t]; } return [null, null]; }
+function pnPath(which) { const [p, t] = pnPage(which); if (!p) return null; const first = pnTabs(p)[0]; return '/panel' + (p[2] ? '/' + p[2] : '') + (first && first[0] === which ? '' : '/' + t[2]); }
+function pnFromPath(path) {
+  const parts = String(path).replace(/^\/panel\/?/, '').split('/').filter(Boolean);
+  const p = PN_PAGES.find((x) => x[2] === (parts[0] || '')) || PN_PAGES[0], tabs = pnTabs(p).length ? pnTabs(p) : p[3];
+  const t = parts[1] ? p[3].find((x) => x[2] === parts[1]) : null; return (t || tabs[0])[0];
+}
+/** Old /field links (the emails' #claims, #payments, #door, #event=…) to the new address. */
+function pnFromHash(h) { return { '#claims': 'claims', '#payments': 'payments', '#door': 'door' }[h] || (/^#event=/.test(h) ? 'events' : null); }
+const pnCount = (t) => (HOME_COUNT[t] && $(HOME_COUNT[t]) ? Number($(HOME_COUNT[t]).textContent) || 0 : t === 'queue' ? Number(($('queue-badge') || {}).textContent) || 0 : 0);
+const pnPageCount = (p) => pnTabs(p).reduce((a, [t]) => a + pnCount(t), 0);
+function pnHead(which) {
+  const head = $('pn-head'), [p] = pnPage(which); $('app').classList.toggle('pn', pnOn());
+  if (!pnOn() || !p) { head.hidden = true; return; }
+  head.hidden = false; $('pn-h1').textContent = p[1]; document.title = p[1] + ' · Suna Panel';
+  const tabs = $('pn-tabs'); tabs.replaceChildren();
+  const shown = pnTabs(p);
+  if (shown.length > 1) for (const [t, name] of shown) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (t === which || (t === 'lboard' && which === 'links') ? ' on' : ''); b.dataset.pn = t; b.textContent = name;
+    const n = pnCount(t); if (n > 0) { const c = document.createElement('span'); c.className = 'pn-n' + (p[0] === 'home' ? ' home' : ''); c.textContent = String(n); b.appendChild(c); }
+    if (t === which) b.setAttribute('aria-current', 'page');
+    b.onclick = () => switchTab(t); tabs.appendChild(b);
+  }
+  const tl = $('pn-title'); if (tl) tl.textContent = p[1];
+  pnDemote();
+}
+/** One h1 per page: a pane's own title says the same as the tab, so it stays for screen readers as a level-2 heading and is hidden on screen. */
+function pnDemote() {
+  if (!pnOn()) return;
+  for (const h of document.querySelectorAll('#app [id^="pane-"] h1')) {
+    h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2');
+    h.classList.toggle('pn-dup', PN_TITLES.has(h.textContent.trim().toLowerCase().replace(/\s*\d+$/, '')));
+  }
+}
+new MutationObserver(() => { if (pnOn() && !$('app').hidden) pnDemote(); }).observe(document.getElementById('app'), { childList: true, subtree: true });
+function pnSide() {   // the desktop sidebar: 8 items, no headings; Home's count purple (needs you), the rest grey
+  const side = $('dk-side'); if (!side || !pnOn()) return false;
+  side.replaceChildren(); side.append(dkEl('div', 'brand', 'Suna Panel'), dkEl('div', 'city', ''));
+  const [cur] = pnPage(pnTab || 'wait');
+  for (const p of PN_PAGES) {
+    if (!pnTabs(p).length) continue;
+    const b = dkEl('button', 'dk-nav' + (cur && cur[0] === p[0] ? ' on' : ''), p[1]); b.type = 'button'; b.dataset.pnPage = p[0];
+    const n = p[0] === 'home' ? pnCount('wait') : pnPageCount(p); if (n > 0) b.appendChild(dkEl('span', 'n' + (p[0] === 'home' ? '' : ' grey'), String(n)));
+    b.onclick = () => switchTab(pnTabs(p)[0][0]); side.appendChild(b);
+  }
+  const foot = dkEl('div', 'dk-foot');
+  if (window.__pnStaff) { const st = dkEl('a', 'dk-nav', 'Open the staff app'); st.href = '/field?staff=1'; foot.appendChild(st); }
+  const more = dkEl('button', 'dk-nav', 'Account and build'); more.type = 'button'; more.onclick = () => openMenu(); foot.appendChild(more);
+  side.appendChild(foot); return true;
+}
+function pnSheet() {   // phone: Menu opens a sheet with the 8 items
+  const list = $('pn-sheet-list'); list.replaceChildren();
+  for (const p of PN_PAGES) {
+    if (!pnTabs(p).length) continue;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-row'; b.textContent = p[1];
+    const n = p[0] === 'home' ? pnCount('wait') : pnPageCount(p); if (n > 0) { const c = document.createElement('span'); c.textContent = String(n); b.appendChild(c); }
+    b.onclick = () => { $('pn-sheet').hidden = true; switchTab(pnTabs(p)[0][0]); }; list.appendChild(b);
+  }
+  if (window.__pnStaff) { const a = document.createElement('a'); a.className = 'pn-row'; a.href = '/field?staff=1'; a.textContent = 'Open the staff app'; list.appendChild(a); }
+  const m = document.createElement('button'); m.type = 'button'; m.className = 'pn-row'; m.textContent = 'Account and build'; m.onclick = () => { $('pn-sheet').hidden = true; openMenu(); }; list.appendChild(m);
+  $('pn-sheet').hidden = false;
+}
+$('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet').hidden = true; };
+{
+  const sw = switchTab;
+  switchTab = function (which) {
+    if (pnOn()) {
+      if (which === 'home') which = location.pathname.startsWith('/panel') ? pnFromPath(location.pathname) : (pnFromHash(location.hash) || 'wait');
+      if (which === 'links') which = 'lboard';   // Links folds into the Leaderboard
+    }
+    sw(which); if (!pnOn()) return;
+    pnTab = which;
+    if (which === 'lboard') { $('pane-links').hidden = false; tmShowLinks(); }   // the week's numbers under the leaderboard
+    pnHead(which); pnSide();
+    if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
+  };
+  const rs = renderSide; renderSide = async function () { if (pnSide()) return; return rs(); };
+  // Counts arrive after the page draws: when a *-count badge changes, the sidebar and the tabs redraw (once a frame).
+  let pnQ = false;
+  new MutationObserver((ms) => {
+    if (!pnOn() || pnQ || !ms.some((m) => { const el = m.target.nodeType === 3 ? m.target.parentElement : m.target; return el && el.id && /-count$|^queue-badge$/.test(el.id); })) return;
+    pnQ = true; requestAnimationFrame(() => { pnQ = false; pnSide(); if (pnTab) pnHead(pnTab); });
+  }).observe(document.body, { subtree: true, childList: true, characterData: true });
+  window.addEventListener('popstate', () => { if (!pnOn() || !location.pathname.startsWith('/panel')) return; pnPop = true; try { switchTab(pnFromPath(location.pathname)); } finally { pnPop = false; } });
+  // An admin on an old /field address moves to the new one (not in the local test copy, which only serves /field).
+  window.pnForward = function () {
+    if (!pnOn() || !location.pathname.startsWith('/field') || /[?&](fixture|staff)=1/.test(location.search)) return;
+    const t = pnFromHash(location.hash) || 'wait'; history.replaceState(null, '', pnPath(t) + location.search + (/^#event=/.test(location.hash) ? location.hash : ''));
+  };
+  $('btn-menu').addEventListener('click', (ev) => { if (pnOn() && !DK.matches) { ev.stopImmediatePropagation(); pnSheet(); } }, true);
 }
 
 
