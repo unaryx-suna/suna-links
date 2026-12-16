@@ -1279,6 +1279,20 @@
   html.pnl .od-org { background: #fff; color: #140F2E; border: 1px solid #E4E4E0; } html.pnl .od-org .ln { border-top-color: #E4E4E0; } html.pnl .od-org .ln .k { letter-spacing: 0; font-size: 13px; font-weight: 700; color: #545867; opacity: 1; } html.pnl .od-org .cp { color: #5A44C8; }
   html.pnl .od-h { letter-spacing: 0; font-size: 14px; color: #140F2E; } html.pnl .od-ord small { letter-spacing: 0; font-size: 12px; color: #545867; }
   html.pnl .dk-tbl th, html.pnl .rp-table th, html.pnl .xp-t th, html.pnl .wt-h, html.pnl .home-h, html.pnl .og-sec, html.pnl .dk-side h4, html.pnl .sm-k { text-transform: none; letter-spacing: 0; }
+
+  /* W441-5..8, W440-5 (Ops - Design 16:1x) */
+  #app.pn #pane-wait .wt-sub, #app.pn #pane-wait .wt-hl { display: none; } #app.pn #pane-wait .wt-h .r { margin-left: 0; }
+  html.pnl .wt-th:not(:has(img)) { background: #EFEBFF; color: #4A37B0; border-radius: 50%; width: 40px; height: 40px; align-self: center; }
+  #app.pn #er-main > .er-top:has([data-er-addv]) { display: none; }   /* the title and Add a venue are in the page heading */
+  @media (max-width: 600px) {
+    #pane-plead .pl-tbl thead, #pane-plead .pl-tbl tr:has(> th) { display: none !important; }
+    #pane-plead .pl-tbl tr { display: grid !important; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 14px 16px; }
+    #pane-plead .pl-tbl td { display: block; padding: 0; border: 0; min-width: 0; }
+    #pane-plead .pl-tbl td:nth-child(1) { order: 1; grid-column: 1; } #pane-plead .pl-tbl td:nth-child(2) { order: 2; grid-column: 2; justify-self: end; }
+    #pane-plead .pl-tbl td:nth-child(5) { order: 3; grid-column: 1 / -1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: none; color: #3B3F4C; }
+    #pane-plead .pl-tbl td:nth-child(6) { order: 4; grid-column: 1; } #pane-plead .pl-tbl td:nth-child(7) { order: 5; grid-column: 2; justify-self: end; color: #545867; font-size: 13px; }
+    #pane-plead .pl-tbl td:nth-child(3) { order: 6; grid-column: 1 / -1; display: flex; gap: 8px; } #pane-plead .pl-tbl td:nth-child(4) { display: none; }
+  }   /* W440-5: name + kind, person, what they asked (2 lines), status + when, then Email / WhatsApp */
   /* W-440 Leads */
   .pl-kinds { display: flex; gap: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; } .pl-kinds::-webkit-scrollbar { display: none; }
   .pl-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; } .pl-bar input[type=search] { max-width: 360px; }
@@ -2041,7 +2055,7 @@
     <div class="rp-chips wt-chips" id="wt-chips"></div>
     <div class="wt-cols" id="wt-cols">
       <div class="wt-list">
-        <div class="wt-box"><div class="wt-h">Needs you <span class="n" id="wt-n-need">0</span><span class="r">oldest first</span></div><div id="wt-need"></div></div>
+        <div class="wt-box"><div class="wt-h"><span class="wt-hl">Needs you <span class="n" id="wt-n-need">0</span></span><span class="r">oldest first</span></div><div id="wt-need"></div></div>
         <div class="wt-box" style="margin-top:16px"><div class="wt-h">AI can fix <span class="n" id="wt-n-ai">0</span><button type="button" class="r" id="wt-sendall" disabled title="Send to AI needs the panel-ai server piece">Send all</button></div><div id="wt-ai"></div></div>
         <p class="sub" id="wt-note" hidden></p>
       </div>
@@ -2892,7 +2906,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v148';
+const BUILD = 'field-v149';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12644,7 +12658,7 @@ async function wtLoadTeam() {
   for (const p of (pr.data || []).filter((x) => x.status === 'waiting')) {
     out.push(p.kind === 'office'
       ? { key: 'tp:' + p.id, part: 'need', kind: 'teamprop', label: 'Office days', title: 'Team proposes ' + avOfficeLine(p), sub: (p.people === 2 ? 'Both' : 'All ' + p.people) + ' agreed. Approve makes everyone’s shifts from next week.', p, at: p.created_at }
-      : { key: 'tp:' + p.id, part: 'need', kind: 'teamprop', label: 'Event', title: p.agreed.join(' + ') + ': ' + p.event_name + ' ' + avWin(p), sub: 'Approve makes their shifts for this time.', p, at: p.created_at });
+      : { key: 'tp:' + p.id, part: 'need', kind: 'teamprop', label: 'Event', title: p.agreed.join(' and ') + ': ' + p.event_name + ' ' + avWin(p), sub: 'Approve makes their shifts for this time.', p, at: p.created_at });
   }
   for (const e of ev.data || []) { const need = avNeeds(e.going); if (need) out.push({ key: 'te:' + e.id, part: 'need', kind: 'teamev', label: 'Event', title: e.name + ' needs ' + need + ' more', sub: avWhen(e), at: new Date(now - 120000).toISOString() }); }
   // W-428 Earn RM1: people joining (IC check) and first-logged places, for Brian's Approve / Not approved
@@ -17452,7 +17466,7 @@ function dkPay() {
   const chips = $('dk-pay-chips'); chips.replaceChildren();
   for (const [k, label] of [['waiting', 'Waiting'], ['paid', 'Paid'], ['closed', 'Released or refunded']]) {
     const c = dkEl('button', 'chip dk-chip', label); c.type = 'button'; c.setAttribute('aria-pressed', String(k === dkPayTab));
-    c.appendChild(dkEl('span', 'k', String(groups[k].length)));
+    if (groups[k].length) c.appendChild(dkEl('span', 'k', String(groups[k].length)));
     c.onclick = () => { dkPayTab = k; dkPaySel = null; dkPay(); };
     chips.appendChild(c);
   }
@@ -17491,7 +17505,7 @@ function dkOrders() {
   const chips = dkEl('div', 'chips'); chips.style.marginBottom = '14px';
   for (const [k, label] of [['todo', 'To do'], ['delivered', 'Delivered'], ['refunded', 'Refunded']]) {
     const c = dkEl('button', 'chip dk-chip', label); c.type = 'button'; c.setAttribute('aria-pressed', String(k === dkOrTab));
-    c.appendChild(dkEl('span', 'k', String(groups[k].length)));
+    if (groups[k].length) c.appendChild(dkEl('span', 'k', String(groups[k].length)));   // W441-6: never a 0
     c.onclick = () => { dkOrTab = k; dkOrSel = null; dkOrders(); };
     chips.appendChild(c);
   }
@@ -17613,10 +17627,11 @@ function pnHead(which) {
   if (!pnOn() || !p) { head.hidden = true; return; }
   head.hidden = false; $('pn-h1').textContent = p[1]; document.title = p[1] + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
-  act.hidden = !['team', 'leads'].includes(p[0]); act.textContent = p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-439b; W440-2 Export CSV top right
+  act.hidden = !['team', 'leads', 'earn'].includes(p[0]); act.textContent = p[0] === 'earn' ? 'Add a venue' : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; act2.textContent = 'Add a person'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
   act2.hidden = !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task
-  act.onclick = () => { if (p[0] === 'leads') { plCsv(plShown()); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
+  act.onclick = () => { if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
+    if (p[0] === 'leads') { plCsv(plShown()); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
   const tabs = $('pn-tabs'); tabs.replaceChildren();
   const shown = pnTabs(p);
   if (shown.length > 1) for (const [t, name] of shown) {

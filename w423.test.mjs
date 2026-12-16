@@ -98,7 +98,7 @@ else {
     await p.locator('#te-x').click();
     await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1200);
     const need = await p.locator('#pane-wait').innerText();
-    assert.match(need, /Team proposes Mon, Wed, Fri 10 AM to 6 PM/); assert.doesNotMatch(need, /\b\d{3,} days\b/, 'OD-web-W423-7'); assert.match(need, /Aina \+ Mei: Zero waste market 10 AM to 1 PM/); assert.match(need, /Christmas Lights at Pavilion needs 1 more/);
+    assert.match(need, /Team proposes Mon, Wed, Fri 10 AM to 6 PM/); assert.doesNotMatch(need, /\b\d{3,} days\b/, 'OD-web-W423-7'); assert.match(need, /Aina and Mei: Zero waste market 10 AM to 1 PM/); assert.match(need, /Christmas Lights at Pavilion needs 1 more/);
     await p.locator('.wt-row', { hasText: 'Team proposes' }).first().click(); await p.waitForTimeout(300);
     assert.match(await p.locator('#wt-detail').innerText(), /Both agreed\. Approve makes everyone’s shifts from next week\.[\s\S]*Not approved\s*Approve/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/waiting-office-days-1440.png` });

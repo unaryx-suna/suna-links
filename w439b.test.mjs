@@ -61,7 +61,8 @@ else {
     assert.equal(await p.locator('#qt-who [aria-pressed="true"]').innerText(), 'Mei');
     await p.locator('[data-pn="shifts"]').click(); await p.waitForTimeout(500); assert.equal(await p.locator('#pn-act').isVisible(), true);
     await p.locator('#pn-act').click(); await p.waitForTimeout(500); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'People');
-    await p.locator('[data-pn-page="earn"]').click(); await p.waitForTimeout(500); assert.equal(await p.locator('#pn-act').isVisible(), false);
+    await p.locator('[data-pn-page="earn"]').click(); await p.waitForTimeout(500); assert.equal(await p.locator('#pn-act').innerText(), 'Add a venue', 'W441-8');
+    await p.locator('[data-pn-page="places"]').click(); await p.waitForTimeout(500); assert.equal(await p.locator('#pn-act').isVisible(), false);
   });
   await t('phone: + Task opens a sheet with For and Due chips and Send to <name>; sending adds the task', async () => {
     await p.setViewportSize({ width: 390, height: 844 }); await p.goto(root + '/panel/team?fixture=1'); await p.waitForTimeout(1500);

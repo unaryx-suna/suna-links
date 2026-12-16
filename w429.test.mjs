@@ -48,7 +48,7 @@ else {
   });
   await t('Overview: on with Pause for everyone, the budget, four counts, ending soon', async () => {
     const m = await p.locator('#er-main').innerText();
-    assert.match(m, /Earn RM1\s*Add a venue\s*Earn RM1 is on\s*People who have joined can scan and earn\.\s*Pause for everyone/);
+    assert.equal(await p.locator('#pn-act').innerText(), 'Add a venue', 'W441-8: in the page heading'); assert.match(m, /Earn RM1 is on\s*People who have joined can scan and earn\.\s*Pause for everyone/);
     assert.match(m, /\w+ budget\s*Change\s*RM46\.30 of RM300/); assert.match(m, /6\s*Venues open\s*41\s*Members\s*3\s*IC checks waiting\s*RM24\s*To pay out/);
     assert.match(m, /Ending soon\s*Venue\s*Ends\s*First\s*Scans\s*Kopi Kaki Collective[\s\S]*@aina\.k\s*2/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/overview-1440.png` });
@@ -69,8 +69,8 @@ else {
   await t('Venues: chips and table; Add a venue picks a Suna place; a venue page with QR code, Make a new code (two taps), scans', async () => {
     await go('evenues');
     const m = await p.locator('#er-main').innerText();
-    assert.match(m, /Venues\s*Add a venue\s*All\s*Open\s*Claimed\s*Scheduled\s*Ended/); assert.match(m, /Kopi Kaki Collective\s*Open\s*RM1 \/ RM0\.10/); assert.match(m, /Merchant’s Lane\s*Scheduled\s*RM2 \/ RM0\.20/);
-    await p.locator('[data-er-addv]').click(); await p.waitForTimeout(300);
+    assert.match(m, /All\s*Open\s*Claimed\s*Scheduled\s*Ended/); assert.match(m, /Kopi Kaki Collective\s*Open\s*RM1 \/ RM0\.10/); assert.match(m, /Merchant’s Lane\s*Scheduled\s*RM2 \/ RM0\.20/);
+    await p.locator('#pn-act').click(); await p.waitForTimeout(500);   // W441-8: Add a venue is in the page heading
     assert.match(await p.locator('#er-side').innerText(), /Add a venue[\s\S]*Pick a place already in Suna\. Not there\? Add it first\.[\s\S]*First to log gets[\s\S]*Most scans[\s\S]*Tell members nearby when it opens\s*Save as draft\s*Open the venue/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/venue-add-1440.png` });
     await p.locator('[data-ev-save="open"]').click(); assert.equal(await p.locator('#ev-msg').textContent(), 'Pick a Suna place from the list.');
