@@ -202,6 +202,16 @@
       { kind: 'event_claim', id: 'c1', name: 'Priya Nair', org: 'Bangsar Makers Market', role: 'Organiser', email: 'priya@makers.my', phone: null, city: 'Kuala Lumpur', country: 'Malaysia', website: null, instagram: null, what: 'Says she runs Bangsar Makers Market', status: 'pending', source: 'Claim on the event page', created_at: iso(NOW - 26 * H), is_test: false, details: {}, lead_status: 'following_up', lead_note: null, lead_status_at: iso(NOW - H) },
       { kind: 'organiser', id: 'o1', name: null, org: 'Riverside Jazz Nights', role: null, email: null, phone: null, city: 'Melbourne', country: 'Australia', website: null, instagram: null, what: '12 events listed. Not on a plan', status: null, source: 'Organiser page', created_at: iso(NOW - 3 * D), is_test: false, details: {}, lead_status: 'live', lead_note: null, lead_status_at: null }],
     panel_lead_set_status: null,
+    // W-446: panel_leads_v2 (the W-440 rows plus status fields; one cleared, two organisers with no contact) and panel_lead_update
+    panel_leads_v2: [
+      { kind: 'business_chat', id: 'b1', name: 'Mei Ling', org: 'Kopi Kaki Collective', role: 'Owner', email: 'mei@kopikaki.my', phone: '+60 12-345 6789', city: 'Kuala Lumpur', country: 'Malaysia', website: 'kopikaki.my', instagram: '@kopikaki.kl', what: 'Wants the event content kit for its Saturday market', state: 'chatting', source: 'unaryx.com/business', created_at: iso(NOW - 2 * H), is_test: false, details: {}, lead_status: 'following_up', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: true },
+      { kind: 'event_submission', id: 's1', name: 'Daniel Tan', org: 'Lantern Studio', role: null, email: 'hello@lanternstudio.sg', phone: null, city: 'Singapore', country: 'Singapore', website: null, instagram: null, what: 'Paper lanterns workshop · ', state: 'live', source: 'unaryx.com/events/list', created_at: iso(NOW - 4 * H), is_test: false, details: { event_id: id(9) }, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: true },
+      { kind: 'event_submission', id: 's2', name: 'Hafiz', org: 'Pop-up Pasar', role: null, email: 'hafiz@popup.my', phone: null, city: null, country: null, website: null, instagram: null, what: 'Night pasar · ', state: 'turned down', source: 'unaryx.com/events/list', created_at: iso(NOW - 2 * D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: true },
+      { kind: 'organiser', id: 'o1', name: 'Sam Lim', org: 'Riverside Jazz Nights', role: null, email: 'sam@riversidejazz.au', phone: null, city: 'Melbourne', country: 'Australia', website: null, instagram: null, what: 'plan listed · 12 events', state: 'listed', source: null, created_at: iso(NOW - 3 * D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: true },
+      { kind: 'organiser', id: 'o2', name: null, org: 'Sentul Arts Collective', role: null, email: null, phone: null, city: 'Kuala Lumpur', country: null, website: null, instagram: null, what: 'plan listed · 3 events', state: 'listed', source: null, created_at: iso(NOW - 6 * D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: false },
+      { kind: 'organiser', id: 'o3', name: null, org: 'Batu Caves Night Market', role: null, email: null, phone: null, city: 'Kuala Lumpur', country: null, website: null, instagram: null, what: 'plan listed · 1 events', state: 'listed', source: null, created_at: iso(NOW - 7 * D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: false },
+      { kind: 'business_chat', id: 'b9', name: 'Brian', org: 'Unaryx test business', role: null, email: 'qa@example.test', phone: null, city: null, country: null, website: null, instagram: null, what: 'test', state: 'chat ended', source: null, created_at: iso(NOW - D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: iso(NOW - 3 * H), hidden_reason: 'test', contactable: true }],
+    panel_lead_update: { kind: 'business_chat', lead_id: 'b1', status: 'following_up', note: 'Wants the kit for Sat.', phone: '+60 12-345 6789', contact_name: 'Mei Ling, owner', contacted_via: 'whatsapp', contacted_at: iso(NOW), hidden_at: null, hidden_reason: null },
     team_card_taps_summary: { taps: 18, ios: 11, android: 6, desktop: 1, last_at: iso(NOW - H) },   // W-438 Printed cards
     staff_leaderboard_me: [{ place: 2, signups: 9, opens: 48, android: 3, link_ct: 'staff-aina', next_name: 'Mei', next_gap: 5 }],
     shift_week_totals: [{ staff_id: AINA, target_min: 1200 }, { staff_id: MEI, target_min: 2400 }],   // W-430; Mei's 40 h target only so the fixture shows a short row
@@ -381,9 +391,15 @@
     if (!init && input && input.method) init = { method: input.method, headers: input.headers };
     var p = url.pathname;
     var m;
-    if ((m = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(p))) {
+    if ((m = /^\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(p))) {   // W-446: names with digits (panel_leads_v2)
       if (m[1] === 'staff_doc_check') { var cb = {}; try { cb = JSON.parse(init && init.body) || {}; } catch (e) { cb = {}; }   // Dex 15:5x: Mark checked sticks, so the count clears
         T.staff_docs.forEach(function (r) { if (r.staff_id === cb.p_staff && r.item === cb.p_item) r.checked_at = cb.p_checked ? new Date().toISOString() : null; }); }
+      if (m[1] === 'panel_lead_update') { var lb = {}; try { lb = JSON.parse(init && init.body) || {}; } catch (e) { lb = {}; } var pt = lb.p_patch || {};   // W-446: echo the patch, as the server does
+        var row = { kind: lb.p_kind, lead_id: lb.p_lead_id };
+        ['status', 'note', 'phone', 'contact_name', 'contacted_via'].forEach(function (k) { if (k in pt) row[k] = pt[k] === '' ? null : pt[k]; });
+        if ('contacted_at' in pt) row.contacted_at = pt.contacted_at === 'now' ? new Date().toISOString() : pt.contacted_at;
+        if ('hidden' in pt) { row.hidden_at = pt.hidden ? new Date().toISOString() : null; row.hidden_reason = pt.hidden ? (pt.hidden_reason || 'not_a_lead') : null; }
+        return json(row); }
       if (m[1] in RPC) return json(RPC[m[1]]);
       log(raw, 'RPC'); return json(null);
     }
@@ -411,7 +427,9 @@
       if (ob && ob.action === 'inbox_list') return json({ ok: true, items: [
         { id: id(1400), kind: 'event_listed', title: 'Waiting fixture event', created_at: iso(NOW - 40 * 60000), read_at: null, test: false },
         { id: id(1401), kind: 'payment_received', title: 'RM200 from Fixture Org', created_at: iso(NOW - 5 * H), read_at: iso(NOW - 4 * H), test: false, amount_total: 20000, currency: 'myr' },
-        { id: id(1402), kind: 'partner_joined', title: 'Fixture Org joined', created_at: iso(NOW - 26 * H), read_at: null, test: true }] });
+        { id: id(1402), kind: 'partner_joined', title: 'Fixture Org joined', created_at: iso(NOW - 26 * H), read_at: null, test: true },
+        { id: id(1403), kind: 'event_live', title: 'Lantern Studio’s Paper lanterns workshop is live', created_at: iso(NOW - 2 * H), read_at: null, test: false },   // W-446: information items
+        { id: id(1404), kind: 'claim_approved', title: 'Priya Nair now runs Bangsar Makers Market’s page', created_at: iso(NOW - 3 * H), read_at: null, test: false }] });
       if (ob && ob.action === 'list') return json({ ok: true, due_today: 1, orders: [
         { session_id: 'cs_test_fixture0001', email: 'org@example.test', country: 'MY', currency: 'myr', amount_total: 20000, livemode: false, step: 'details_in',
           items: [{ key: 'content_kit', qty: 1 }], event_date: iso(NOW + 20 * D).slice(0, 10), ready_by: iso(NOW).slice(0, 10), guarantee: false, rounds_used: 0, extra_rounds_paid: 0,

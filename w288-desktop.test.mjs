@@ -6,7 +6,8 @@ let bad = 0;
 const t = (n, fn) => { try { fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
 console.log('w288-desktop');
 t('everything desktop sits behind min-width 900px; the phone layout has no new rules outside it', () => {
-  const css = h.slice(h.indexOf('/* ════ W-288 DESKTOP'), h.indexOf('</style>'));
+  // W-445: the admin Panel's generated type floor follows the desktop section (it must come after every rule it raises); read up to it.
+  const css = h.slice(h.indexOf('/* ════ W-288 DESKTOP'), h.indexOf('/* W-445 (3)') > 0 ? h.indexOf('/* W-445 (3)') : h.indexOf('</style>'));
   assert.match(css, /^\/\* ════ W-288 DESKTOP[\s\S]*?\*\/\n  \.dk-only, \.dk-side \{ display: none; \}\n  @media \(min-width: 900px\) \{/);
   assert.equal(css.trim().endsWith('}'), true);
   assert.match(h, /const DK = window\.matchMedia\('\(min-width: 900px\)'\);/);

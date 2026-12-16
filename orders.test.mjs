@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* CLAIMS-LOGIC-START */', '/* CLAIMS-LOGIC-END */') + cut('/* ORDERS-LOGIC-START */', '/* ORDERS-LOGIC-END */') + '\nreturn { orDue, orCard, OR_STEP, orDate, orNext, orSort, orListCard, orDetail, ibRow, ibWaiting, ibAgo, orAskSheet, orWho };')();
+const L = new Function(cut('/* CLAIMS-LOGIC-START */', '/* CLAIMS-LOGIC-END */') + cut('/* ORDERS-LOGIC-START */', '/* ORDERS-LOGIC-END */') + '\nreturn { ibItem, ibMeans, orDue, orCard, OR_STEP, orDate, orNext, orSort, orListCard, orDetail, ibWaiting, ibAgo, orAskSheet, orWho };')();
 let bad = 0;
 const t = (n, fn) => { try { fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
 const O = { session_id: 'cs_test_abc123def456', country: 'MY', currency: 'myr', items: [{ key: 'cny_kit', qty: 1 }, { key: 'sponsored_post', qty: 2 }], step: 'details_in',
@@ -17,8 +17,8 @@ t('markup: an admin-only menu row with the due-today count, the Orders pane, on 
   assert.match(html, /\$\('menu-orders'\)\.hidden = !\(profile && profile\.is_admin\);/);
   assert.match(html, /\$\('menu-orders'\)\.hidden = !profile\.is_admin;/);
   assert.match(html, /if \(which === 'orders'\) \{ if \(orRows\.length\) renderOrders\(\); else pnSkel\('or-list'\); loadOrders\(true\); \}/);
-  assert.match(html, /const BUILD = 'field-v154';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v154'/);
+  assert.match(html, /const BUILD = 'field-v158';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v158'/);
 });
 t('every action goes to oneoff-order with this session\'s token (the function checks is_admin); the badge is the server\'s due_today', () => {
   // W-308 Role A: through the Panel's own origin (oneoff-order's CORS answers unaryx.com only); the token goes as before.
@@ -70,15 +70,15 @@ t('W-308 DEX-142 I: one order: organiser details to copy, Steps (Details in Need
   assert.match(h, /<p class="od-h">We provide<\/p><button type="button" class="od-ck" data-or-check="cny_kit:brief"/);
   assert.match(html, /orCall\(\{ action: 'check', session_id: b\.dataset\.id, item, task \}\)/);
 });
-t('W-308 DEX-142 G: Inbox: kind chips, red edge for what needs us (unread), purple for news, TEST tagged and hidden behind the switch, tap marks read', () => {
-  const now = Date.parse('2026-11-24T05:00:00Z');
-  const a = L.ibRow({ id: 'x', kind: 'event_listed', title: 'QA <Night>', test: false, detail: { venue_pinned: false }, created_at: '2026-11-24T04:51:00Z', read_at: null }, now);
-  assert.match(a, /class="ib-row act"[\s\S]*<span class="ago">9m<\/span><span class="ib-k ">NEW LISTING<\/span><b>QA &lt;Night&gt;<\/b><small>No pin<\/small>/);
-  const p = L.ibRow({ id: 'y', kind: 'payment_received', title: 'qa', test: true, detail: {}, created_at: '2026-11-24T04:00:00Z', read_at: null }, now);
-  assert.match(p, /class="ib-row test"[\s\S]*<span class="ib-k t">TEST<\/span><span class="ib-k p">PAID<\/span>/);
-  assert.equal(L.ibWaiting({ kind: 'extra_bought', read_at: null }), true); assert.equal(L.ibWaiting({ kind: 'partner_joined', read_at: null }), false);
+t('W-308 DEX-142 G + W-446 (OD-web-PF-5): Inbox: Needs you (Open, counted) and For your information (Done, not counted); each item says what happened and what to do', () => {
+  const a = L.ibItem({ id: 'x', kind: 'event_listed', title: 'QA <Night>', test: false, detail: { venue_pinned: false }, created_at: new Date(Date.now() - 9 * 60000).toISOString(), read_at: null });
+  assert.match(a, /<small>New listing<\/small><b>QA &lt;Night&gt;<\/b><span>Approve or turn it down in Waiting on you\.<\/span><\/span><span class="ib-age">9m<\/span><button type="button" class="primary ib-act" data-ib-open="x">Open<\/button>/);
+  const p = L.ibItem({ id: 'y', kind: 'partner_joined', title: 'qa', test: true, detail: {}, created_at: new Date().toISOString(), read_at: null });
+  assert.match(p, /class="ib-item test"[\s\S]*<small>Partner joined, TEST<\/small>[\s\S]*Nothing to do\. Their starter kit is on Orders\.[\s\S]*data-ib-done="y">Done<\/button>/);
+  assert.equal(L.ibMeans({ kind: 'payment_received' }).need, true); assert.equal(L.ibMeans({ kind: 'partner_joined' }).need, false); assert.equal(L.ibMeans({ kind: 'mystery_kind' }).need, false);
+  assert.equal(L.ibWaiting({ kind: 'extra_bought', read_at: null }), true);
   assert.match(html, /<div class="wrap" id="pane-inbox" hidden>/); assert.match(html, /orCall\(\{ action: 'inbox_read', id: it\.id \}\)/);
-  assert.match(html, /const rows = ibRows\.filter\(\(x\) => \(showTest \|\| !x\.test\)/);
+  assert.match(html, /function ibCount\(\) \{ return ibRows\.filter\(\(x\) => !x\.read_at && !x\.test && ibMeans\(x\)\.need\)\.length; \}/);
 });
 t('W-308 DEX-142 I2/I3: Ask for details again: Logo and Event details ticked, Delivery address not; Send to their email; Details in reads "Asked again HH:MM"; ask_details through the forwarder', () => {
   const o = { ...O, step: 'paid', checklist: [], needs_you: { missing: ['Your logo'], asked_at: '2026-11-24T04:30:00Z' } };
