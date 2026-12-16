@@ -22,13 +22,13 @@ globalThis.fetch = async (url) => {
 };
 const { default: handler } = await import('./api/event.js');
 
-async function call(evId, ua = 'Mozilla/5.0 (iPhone)') {
+async function call(evId, ua = 'Mozilla/5.0 (iPhone)', q = '') {
   const o = { code: 200, hdr: {}, body: '' };
   const res = {
     status(c) { o.code = c; return this; }, setHeader(k, v) { o.hdr[k.toLowerCase()] = v; return this; },
     send(b) { o.body = b || ''; return this; }, end(b) { o.body = b || ''; return this; },
   };
-  await handler({ url: `/e/${evId}`, headers: { host: 'app.unaryx.com', 'user-agent': ua } }, res);
+  await handler({ url: `/e/${evId}${q}`, headers: { host: 'app.unaryx.com', 'user-agent': ua } }, res);
   return o;
 }
 const BOT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
@@ -71,6 +71,12 @@ await t('a link to nothing: "This event isn\'t listed", now a 404 with noindex (
   assert.equal(r.code, 404);
   assert.match(r.body, /<meta name="robots" content="noindex">/);
   assert.match(r.body, /This event isn't listed/);
+});
+
+await t('SEO 16 Dec: our own Save link to an event that is gone is a 301 to unaryx.com/events; a live one is untouched', async () => {
+  const r = await call(id('dddddddd'), undefined, '?action=save&src=event-web');
+  assert.equal(r.code, 301); assert.equal(r.hdr.location, 'https://unaryx.com/events');
+  assert.equal((await call(id('dddddddd'), undefined, '?src=event-web')).code, 404, 'no action=save: the W-179 page');
 });
 
 console.log(bad ? `\n✗ ${bad} failed\n` : '\n✓ all tombstone checks pass\n');

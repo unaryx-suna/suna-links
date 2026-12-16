@@ -313,6 +313,12 @@ export default async function handler(req, res) {
     } else send(res, html);
     return;
   }
+  // SEO 16 Dec (Search Console '404' on app.unaryx.com/e/<id>?action=save&src=event-web, Dex 15:4x): our own 'Save in Suna'
+  // link to an event the public can no longer read is a 301 to unaryx.com's events page (not to unaryx.com/e/<id>, which
+  // 308s back here). Any other unknown id keeps the W-179 page (404); a failed read stays 200.
+  if (!e && id && !failed && /[?&]action=save(&|$)/.test(String(req.url || ''))) {
+    res.status(301).setHeader('Location', eventsPage(null)).setHeader('Cache-Control', 'public, max-age=3600').end(); return;
+  }
   if (!e) {
     send(res, page({
       title: 'Event not found · Suna',
