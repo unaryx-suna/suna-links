@@ -1059,8 +1059,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz { max-width: none; }
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-suna { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-suna { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
@@ -1586,10 +1585,8 @@
   .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: #C9BFFF; } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
 
   /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): one spacing rule for the Team pages and the staff app ── */
-  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #staff-app { padding-left: 20px; padding-right: 20px; }
-  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz { padding-left: 32px; padding-right: 32px; } }
-  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
-  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-suna { padding-left: 32px; padding-right: 32px; } }
+  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-suna { padding-left: 32px; padding-right: 32px; } }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
   #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }   /* lists; grids (people, board) use gap */
@@ -18865,10 +18862,9 @@ function pnHead(which) {
   act.hidden = !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna'; act.textContent = which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? 'Add a venue' : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; act2.textContent = 'Add a person'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
   act2.hidden = !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task
-  act.onclick = () => { if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
   requestAnimationFrame(() => { const fb = $('pn-find-btn'), fd = $('pn-find'), a2 = $('pn-act2'); if (fb) fb.style.right = act.hidden || DK.matches ? '16px' : (act.offsetWidth + 24) + 'px';   // W-439c: Find left of the page's actions
     if (fd && DK.matches) fd.style.right = (32 + (act.hidden ? 0 : act.offsetWidth + 12) + (a2 && !a2.hidden ? a2.offsetWidth + 12 : 0)) + 'px'; });
-  act.onclick = () => { if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
+  act.onclick = () => { if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
     if (p[0] === 'leads') { plCsv(plShown()); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
   const tabs = $('pn-tabs'); tabs.replaceChildren();
   const shown = pnTabs(p);
@@ -18927,9 +18923,7 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
       if (which === 'home') which = location.pathname.startsWith('/panel') ? pnFromPath(location.pathname) : (pnFromHash(location.hash) || 'wait');
     }
     sw(which); if (!pnOn()) return;
-    pnTab = which; if (!plLoaded && which !== 'plead' && !window.__plPre) { window.__plPre = true; plLoad(); }   // W-440: the sidebar's New count
     pnTab = which;   // W-440's New count preload moved into pnBadges (W-439c)
-    if (which === 'lboard') { $('pane-links').hidden = false; tmShowLinks(); }   // the week's numbers under the leaderboard
     pnHead(which); pnSide();
     if (which === 'events') erFromPath();   // W-442: /panel/events/<event>/team opens the results
     if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }

@@ -2,8 +2,7 @@
 // Used by w445.test.mjs (fails the build) and on its own: `node w445-probe.mjs [dark|light] [page...]` prints the worst offenders.
 // Contrast: WCAG 2.x relative luminance; the background is the nearest painted ancestor (background-color with alpha, composited
 // down the tree); text with a background image or gradient behind it is skipped (can't be measured from styles).
-export const PAGES = { home: 'wait', business: 'biz', leads: 'plead', money: 'orders', team: 'team', shifts: 'shifts', events: 'events', orgs: 'orgs' };
-export const PAGES = { home: 'wait', suna: 'suna', leads: 'plead', money: 'orders', team: 'team', shifts: 'shifts', events: 'events', orgs: 'orgs' };
+export const PAGES = { home: 'wait', business: 'biz', suna: 'suna', leads: 'plead', money: 'orders', team: 'team', shifts: 'shifts', events: 'events', orgs: 'orgs' };
 
 export async function probe(p) {
   return p.evaluate(() => {
