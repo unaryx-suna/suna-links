@@ -60,6 +60,18 @@ else {
       assert.deepEqual(errs, []); await ctx.close();
     });
   }
+  await t('PF-3 / PF-13: Waiting on you chips count what the tab counts; the due label is the red label in dark', async () => {
+    const { ctx, p, errs } = await open(1440, 'dark');
+    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
+    const tab = Number(await p.locator('#wait-count').textContent());
+    const all = Number((await p.locator('#wt-chips [data-wtf="all"]').innerText()).replace(/\D/g, '') || 0);
+    assert.equal(all, tab, 'All chip = the tab count');
+    assert.doesNotMatch(await p.locator('#wt-chips').innerText(), /\b0\b/);
+    await p.evaluate(() => switchTab('team')); await p.waitForTimeout(800);
+    const due = await p.evaluate(() => { const e = document.querySelector('.tag.bad'); if (!e) return null; const c = getComputedStyle(e); return [c.color, c.backgroundColor]; });
+    if (due) assert.deepEqual(due, ['rgb(255, 138, 142)', 'rgba(229, 72, 77, 0.2)']);
+    assert.deepEqual(errs, []); await ctx.close();
+  });
   await b.close(); srv.close();
 }
 console.log(bad ? `\n✗ ${bad} failed` : '\nall passed');

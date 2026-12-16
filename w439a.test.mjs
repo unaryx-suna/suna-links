@@ -50,11 +50,14 @@ else {
     await p.goBack(); await p.waitForTimeout(700);
     assert.equal(await path(), '/panel/earn'); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Overview');
   });
-  await t('a link opens the same view: /panel/team/leaderboard opens Leaderboard with Links folded in under it', async () => {
+  await t('a link opens the same view: /panel/team/leaderboard opens the Leaderboard alone; /panel/team/links is its own tab (W-446 OD-web-PF-10)', async () => {
     await p.goto(root + '/panel/team/leaderboard?fixture=1'); await p.waitForTimeout(1500);
     assert.equal(await p.locator('#pn-h1').innerText(), 'Team'); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Leaderboard');
-    assert.equal(await p.locator('#pane-lboard').isVisible(), true); assert.equal(await p.locator('#pane-links').isVisible(), true);
-    assert.doesNotMatch(await p.locator('#pn-tabs').innerText(), /Links/);
+    assert.equal(await p.locator('#pane-lboard').isVisible(), true); assert.equal(await p.locator('#pane-links').isVisible(), false);
+    assert.match(await p.locator('#pn-tabs').innerText(), /Leaderboard\s*Links/);
+    await p.goto(root + '/panel/team/links?fixture=1'); await p.waitForTimeout(1500);
+    assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Links'); assert.equal(await p.locator('#pane-links').isVisible(), true);
+    await p.goto(root + '/panel/team/leaderboard?fixture=1'); await p.waitForTimeout(1500);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-leaderboard-1440.png` });
   });
   await t('each page: one heading on screen and the right tab; addresses for every page', async () => {

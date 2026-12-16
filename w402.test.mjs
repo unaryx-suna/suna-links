@@ -173,8 +173,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v158';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v158'/);
+  assert.match(html, /const BUILD = 'field-v160';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v160'/);
 });
 
 let chromium = null;
@@ -427,17 +427,18 @@ else {
       assert.deepEqual(errs, []); await ctx.close();
     });
 
-    await t(`${w}: part 4: Links (frame 4) and the link on Me (frame 11)`, async () => {
+    await t(`${w}: part 4: Links (W-446 weekly installs) and the link on Me (frame 11)`, async () => {
       const { ctx, p, errs } = await open('', w);
-      await p.evaluate(() => switchTab('links')); await p.waitForTimeout(500);
-      const rows = await p.$$eval('#lk-list .lk-row', (r) => r.map((x) => x.textContent));
-      assert.equal(rows.length, 2);
-      assert.match(rows[0], /Ainaunaryx\.com\/get\?ct=staff-aina142opens23installs9sign-upsInstagram 61%, QR 28%, WhatsApp 11%\. iPhone 64%/);
-      assert.match(rows[1], /Nothing yet/); assert.doesNotMatch(rows[1], /\b0\b/, 'no zero counters');
+      // W-446 (OD-web-PF-10): Team > Links is 'Type in last week's installs': one row a person, empty never 0, one Save.
+      await p.evaluate(() => switchTab('links')); await p.waitForTimeout(600);
+      const rows = await p.$$eval('#lw-tbl tbody tr', (r) => r.map((x) => [...x.children].map((c) => c.querySelector('input') ? c.querySelector('input').value : c.textContent.trim())));
+      assert.deepEqual(rows, [['Aina', 'staff-aina', '', ''], ['Mei', 'staff-mei', '', '']]);
+      assert.match(await p.textContent('#lw-chip'), /^\d+ (\w+ )?to \d+ \w+$/);
       await shot(p, `${w}-links`);
-      await p.click('#lk-list .lk-add'); await p.waitForTimeout(200);
-      assert.equal(await p.$$eval('#lw-week option', (o) => o.length), 3);
-      await shot(p, `${w}-links-add`);
+      await p.fill('#lw-tbl input[data-k="iphone_installs"] >> nth=0', '14'); await p.fill('#lw-tbl input[data-k="android_installs"] >> nth=0', '6'); await p.fill('#lw-tbl input[data-k="iphone_installs"] >> nth=1', '9');
+      await p.click('#lw-save'); await p.waitForTimeout(300);
+      assert.match(await p.textContent('#lw-saved'), /^Saved for /);
+      await shot(p, `${w}-links-saved`);
       await ctx.close();
       const s = await open('&as=staff', w, null, '09:45');
       await s.p.click('#sm-tabs [data-sm="me"]'); await s.p.waitForTimeout(400);
