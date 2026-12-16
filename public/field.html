@@ -960,6 +960,20 @@
     #pane-suna .sn-tbl tr { display: block; position: relative; padding: 14px 16px; } #pane-suna .sn-tbl td { display: block; padding: 0; border: 0; }
     #pane-suna .sn-tbl td:nth-child(2) { position: absolute; top: 24px; right: 26px; } #pane-suna .sn-tbl td:nth-child(3) { margin: 8px 0 0; } #pane-suna .sn-tbl td:nth-child(4), #pane-suna .sn-tbl td:nth-child(5) { display: none; }
     #pane-suna .sn-ev { flex-direction: column; align-items: stretch; } #pane-suna .sn-ev img, #pane-suna .sn-ev .sn-noimg { width: 100%; height: 150px; } .sn-bar { width: 100%; } }
+  /* W-439c: the Waiting on you listing detail, read by the W-445 probe now that it opens first: light colours and the 14 px floor */
+  html.pnl .wt-btn:not(.w):not([disabled]) { color: var(--text); } html.pnl .wt-dp-t:not(.empty) { color: var(--text); } html.pnl .wt-miss span { background: #FFF1D6; color: #7A4F00; }
+  html.pnl .wt-mv { color: #4A37B0; } html.pna .wt-drop small { font-size: 14px; }
+  /* W-439c Find */
+  .pn-find { display: none; } #app.pn .pn-find { display: block; position: absolute; top: 28px; right: 32px; width: 320px; z-index: 30; }
+  #app.pn .pn-find input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(127,127,127,.12); color: var(--text); font-size: 16px; }
+  .pn-find-res { position: absolute; right: 0; left: 0; top: calc(100% + 6px); z-index: 40; max-height: 70vh; overflow: auto; padding: 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+  html.pnl .pn-find-res { background: #fff; box-shadow: 0 12px 32px rgba(20,15,46,.14); }
+  .fd-g { margin: 8px 10px 4px; color: var(--muted); font-size: 14px; font-weight: 700; } .fd-none { margin: 10px; color: var(--muted); }
+  .fd-r { display: block; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+  .fd-r:hover, .fd-r:focus-visible { background: rgba(127,127,127,.16); outline: none; } .fd-r b { display: block; font-size: 15px; } .fd-r small { display: block; color: var(--muted); font-size: 14px; }
+  .pn-find-btn { display: none; }
+  @media (max-width: 899px) { #app.pn .pn-find { display: none; position: relative; top: auto; right: auto !important; width: auto; margin: 0 0 10px; } html.fd-on #app.pn .pn-find { display: block; }
+    #app.pn .pn-find-btn { position: absolute; top: 50%; transform: translateY(-50%); right: 16px; z-index: 2; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--text); font: 700 15px/1 inherit; cursor: pointer; } }
   /* W-446 Money (PF-7) */
   html.pna .dk-tbl th { text-transform: none; letter-spacing: 0; }   /* sentence-case headers */
   html.pna:not(.pnl) .od-org { background: var(--card); color: var(--text); border: 1px solid var(--line); }   /* a plain card in the order panel */
@@ -12369,16 +12383,8 @@ async function loadProfile() {
   $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-suna').hidden = !profile.is_admin;
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !profile.is_admin;   // EXPLORE-1
   $('menu-leads').hidden = !profile.is_admin; for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings']) $('menu-' + k).hidden = !profile.is_admin;
-  if (profile.is_admin) ldLoad(false).catch(() => {});   // W-402: the Leads badge
-  if (profile.is_admin) tmLoadTeam().catch(() => {});   // W-402: the Shifts requests badge
-  if (profile.is_admin) tmLoadTasks(false).catch(() => {});   // W-402: the Photos from events badge
-  // W-202: the pending count on the menu row, fetched once per sign-in.
-  if (profile.is_admin) loadClaims(false).catch(() => {});
-  if (profile.is_admin) countCredits().catch(() => {});   // W-355: the Needs a credit badge
-  if (profile.is_admin) loadTickets(null).catch(() => {});
-  if (profile.is_admin) loadOrders(false).catch(() => {});   // W-284: the due-today badge
-  if (profile.is_admin) loadInbox(false).catch(() => {});    // W-308 G: the unread badge
-  if (profile.is_admin) loadWait(false).catch(() => {});     // W-315: the Needs you badge
+  // W-439c: the sidebar counts load after the page's own data has started (the page first, its shape showing meanwhile).
+  if (profile.is_admin) setTimeout(pnBadges, 350);
   if (!profile.username) {
     // `landmark_media.username` is NOT NULL, so a photo cannot be attached
     // without one. Say so here rather than failing at upload time.
@@ -12958,6 +12964,20 @@ function renderWait(keepDetail) {
 /* W-423: a team event under 2 people this week, and a proposal everyone agreed (office days, or an event's time) for
    Approve / Not approved. */
 let wtTeamItems = [];
+/* W-439c: the sidebar's counts (every page shows them, W439a-6). They wait until the open page's own loads have gone
+   out, and run at most once a minute. loadWait also loads claims and orders, so those two aren't asked for again. */
+let pnBadgesAt = 0;
+function pnBadges() {
+  if (!(profile && profile.is_admin) || Date.now() - pnBadgesAt < 60000) return; pnBadgesAt = Date.now();
+  ldLoad(false).catch(() => {});   // W-402: the Leads badge
+  if (!plLoaded && pnTab !== 'plead') plLoad().catch(() => {});   // W-440: the sidebar's New leads count
+  if (Date.now() - tmTeamAt > 60000) tmLoadTeam().catch(() => {});   // W-402: the Shifts requests badge (not again when the page just read it)
+  tmLoadTasks(false).catch(() => {});   // W-402: the Photos from events badge
+  countCredits().catch(() => {});   // W-355: the Needs a credit badge
+  loadTickets(null).catch(() => {});
+  loadInbox(false).catch(() => {});    // W-308 G: the unread badge
+  loadWait(false).catch(() => {});     // W-315: the Needs you badge (and W-202 claims, W-284 orders)
+}
 async function wtLoadTeam() {
   const now = Date.now();
   const [ev, pr] = await Promise.all([db.rpc('staff_team_events', { p_from: new Date(now).toISOString(), p_to: new Date(now + 7 * 86400000).toISOString() }),
@@ -14956,7 +14976,10 @@ let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWee
 let tmPlaces = [], tmShiftEvents = [];   // W-442: saved places (panel_places) and the events shifts point at
 let tmMe = null;   // the signed-in person's staff row, in staff mode
 
-async function tmLoadTeam() {
+let tmTeamP = null;
+let tmTeamAt = 0;
+function tmLoadTeam() { if (!tmTeamP) tmTeamP = tmLoadTeam0().then((r) => { tmTeamAt = Date.now(); return r; }).finally(() => { tmTeamP = null; }); return tmTeamP; }   // W-439c: one read in flight, shared
+async function tmLoadTeam0() {
   const now = Date.now(), today = tmDay(now), mon = tmMonday(today);
   const [st, sh, ev, rq, hr] = await Promise.all([
     db.from('staff').select('id,name,email,active,link_ct,created_at,docs_agreement,start_date').eq('active', true).order('created_at'),
@@ -18746,6 +18769,67 @@ $('pane-suna').addEventListener('click', async (ev) => {
   if (t.closest('[data-sn-copy]') && snOpen) { const b = t.closest('[data-sn-copy]'); try { await navigator.clipboard.writeText(snOpen.page_url); b.textContent = 'Copied'; } catch (e) { b.textContent = snOpen.page_url; } setTimeout(() => { b.textContent = 'Copy link'; }, 1600); return; }
   const r = t.closest('[data-sn-row]'); if (r) { await snShow(r.dataset.snRow); }
 });
+/* ── W-439c Find (top right; panel-pages.png 'Find a place, person, order or event', from any page) ──
+   Places (our catalogue), people (staff, then leads), orders (package orders and tickets) and events. Admin only; every read is
+   one the Panel already makes. Enter opens the first result, Esc closes, '/' focuses it on a computer. */
+let fdSeq = 0, fdRes = [];
+function fdClean(q) { return String(q || '').replace(/[%_,()*\\]/g, ' ').replace(/\s+/g, ' ').trim(); }
+async function fdSearch(raw) {
+  const q = fdClean(raw), low = q.toLowerCase(), has = (...xs) => xs.some((x) => String(x || '').toLowerCase().includes(low));
+  if (q.length < 2) return [];
+  if (!orRows.length) await loadOrders(false).catch(() => {});
+  if (!tkRows.length) await loadTickets(null).catch(() => {});
+  const [places, staff, events] = await Promise.all([
+    searchCatalogue(q).then((r) => r.slice(0, 4)).catch(() => []),
+    db.from('staff').select('id,name,email').ilike('name', '%' + q + '%').limit(4).then((r) => r.data || [], () => []),
+    db.from('world_events').select('id,name,start_time,status').ilike('name', '%' + q + '%').in('status', ['approved', 'pending']).order('start_time', { ascending: false }).limit(4).then((r) => r.data || [], () => []),
+  ]);
+  const out = [];
+  for (const p of places) out.push({ g: 'Places', k: 'place', id: p.id, t: p.name, s: p.is_hidden ? 'Hidden, waiting for a check' : (p.category || '') });
+  for (const p of staff) out.push({ g: 'People', k: 'staff', id: p.id, t: p.name, s: 'Team' });
+  for (const l of (plRows || []).filter((l) => !l.hidden_at && has(l.name, l.org, l.email)).slice(0, 3)) out.push({ g: 'People', k: 'lead', id: l.kind + '-' + l.id, t: l.org || l.name || l.email, s: 'Lead' + (l.name && l.org ? ', ' + l.name : '') });
+  for (const o of orRows.filter((o) => has(o.email, o.name, orWho(o), (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(' '))).slice(0, 3)) out.push({ g: 'Orders', k: 'order', id: o.session_id, t: (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(', ') || 'Order', s: orWho(o) || o.email || '' });
+  for (const x of tkRows.filter((x) => has(x.buyer_name, x.buyer_email, x.pay_ref, x.event_name)).slice(0, 3)) out.push({ g: 'Orders', k: 'ticket', id: x.pay_ref || x.id, t: (x.buyer_name || x.buyer_email || 'Ticket') + (x.pay_ref ? ', ' + x.pay_ref : ''), s: x.event_name || '' });
+  for (const e of events) out.push({ g: 'Events', k: 'event', id: e.id, t: e.name, s: (e.start_time ? new Date(e.start_time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' }) : '') + (e.status === 'pending' ? ', waiting for a check' : '') });
+  return out;
+}
+function fdDraw(q) {
+  const box = $('pn-find-res'), E = tmEsc; if (!box) return;
+  if (fdClean(q).length < 2) { box.hidden = true; box.replaceChildren(); return; }
+  box.hidden = false;
+  if (!fdRes.length) { box.innerHTML = '<p class="fd-none">Nothing matches “' + E(q.trim()) + '”.</p>'; return; }
+  let g = '', i = 0, html = '';
+  for (const r of fdRes) { if (r.g !== g) { g = r.g; html += '<p class="fd-g">' + E(g) + '</p>'; } html += '<button type="button" class="fd-r" data-fd="' + (i++) + '" role="option"><b>' + E(r.t) + '</b>' + (r.s ? '<small>' + E(r.s) + '</small>' : '') + '</button>'; }
+  box.innerHTML = html;
+}
+async function fdOpen(r) {
+  fdClose();
+  if (r.k === 'place') { switchTab('capture'); await openExisting(r.id); return; }
+  if (r.k === 'staff') { switchTab('team'); setTimeout(() => tmOpenPerson(r.id).catch(() => {}), 300); return; }
+  if (r.k === 'lead') { plSel = r.id; switchTab('plead'); return; }
+  if (r.k === 'order') { orOpen = r.id; switchTab('orders'); return; }
+  if (r.k === 'ticket') { switchTab('payments'); return; }
+  if (r.k === 'event') { history.replaceState(history.state, '', location.pathname + location.search + '#event=' + encodeURIComponent(r.id)); evOpenFromHash(); }
+}
+function fdClose() { const b = $('pn-find-res'), i = $('pn-find-in'); if (b) { b.hidden = true; b.replaceChildren(); } if (i) i.value = ''; document.documentElement.classList.remove('fd-on'); }
+function fdBuild() {
+  if ($('pn-find')) return;
+  const wrap = document.createElement('div'); wrap.id = 'pn-find'; wrap.className = 'pn-find'; wrap.setAttribute('role', 'search');
+  wrap.innerHTML = '<input type="search" id="pn-find-in" placeholder="Find a place, person, order or event" aria-label="Find a place, person, order or event" autocomplete="off" role="combobox" aria-controls="pn-find-res" aria-expanded="false"><div class="pn-find-res" id="pn-find-res" role="listbox" hidden></div>';
+  $('pn-head').prepend(wrap);
+  const inp = $('pn-find-in'); let t = null;
+  inp.addEventListener('input', () => { clearTimeout(t); const q = inp.value, my = ++fdSeq; inp.setAttribute('aria-expanded', String(fdClean(q).length >= 2));
+    if (fdClean(q).length < 2) { fdRes = []; fdDraw(q); return; }
+    t = setTimeout(async () => { const r = await fdSearch(q); if (my !== fdSeq) return; fdRes = r; fdDraw(q); }, 250); });
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { fdClose(); inp.blur(); } if (e.key === 'Enter' && fdRes[0]) { e.preventDefault(); fdOpen(fdRes[0]); } });
+  $('pn-find-res').addEventListener('click', (e) => { const b = e.target.closest('[data-fd]'); if (b) fdOpen(fdRes[Number(b.dataset.fd)]); });
+  document.addEventListener('click', (e) => { if (!e.target.closest('#pn-find') && !e.target.closest('#pn-find-btn')) { const b = $('pn-find-res'); if (b && !b.hidden) { b.hidden = true; } document.documentElement.classList.remove('fd-on'); } });
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && pnOn() && DK.matches && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && !document.activeElement.isContentEditable) { e.preventDefault(); inp.focus(); } });
+  // Phone: 'Find' in the bar opens the field under it.
+  const fb = document.createElement('button'); fb.type = 'button'; fb.id = 'pn-find-btn'; fb.className = 'pn-find-btn'; fb.textContent = 'Find';
+  fb.onclick = () => { document.documentElement.classList.toggle('fd-on'); if (document.documentElement.classList.contains('fd-on')) setTimeout(() => inp.focus(), 30); };
+  const bar = document.querySelector('#app .topbar'); if (bar) bar.appendChild(fb);
+}
 
 const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Waiting on you', 'waiting'], ['inbox', 'Inbox', 'inbox'], ['feedback', 'Feedback', 'feedback']]],
@@ -18776,12 +18860,15 @@ const pnPageCount = (p) => pnTabs(p).reduce((a, [t]) => a + pnCount(t), 0);
 function pnHead(which) {
   const head = $('pn-head'), [p] = pnPage(which); $('app').classList.toggle('pn', pnOn()); document.documentElement.classList.toggle('pna', pnOn());   // W-445: the admin Panel's type floor and contrast scope
   if (!pnOn() || !p) { head.hidden = true; return; }
-  head.hidden = false; $('pn-h1').textContent = p[1]; document.title = p[1] + ' · Suna Panel';
+  head.hidden = false; fdBuild(); $('pn-h1').textContent = p[1]; document.title = p[1] + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
   act.hidden = !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna'; act.textContent = which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? 'Add a venue' : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; act2.textContent = 'Add a person'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
   act2.hidden = !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task
   act.onclick = () => { if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
+  requestAnimationFrame(() => { const fb = $('pn-find-btn'), fd = $('pn-find'), a2 = $('pn-act2'); if (fb) fb.style.right = act.hidden || DK.matches ? '16px' : (act.offsetWidth + 24) + 'px';   // W-439c: Find left of the page's actions
+    if (fd && DK.matches) fd.style.right = (32 + (act.hidden ? 0 : act.offsetWidth + 12) + (a2 && !a2.hidden ? a2.offsetWidth + 12 : 0)) + 'px'; });
+  act.onclick = () => { if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
     if (p[0] === 'leads') { plCsv(plShown()); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
   const tabs = $('pn-tabs'); tabs.replaceChildren();
   const shown = pnTabs(p);
@@ -18841,6 +18928,8 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
     }
     sw(which); if (!pnOn()) return;
     pnTab = which; if (!plLoaded && which !== 'plead' && !window.__plPre) { window.__plPre = true; plLoad(); }   // W-440: the sidebar's New count
+    pnTab = which;   // W-440's New count preload moved into pnBadges (W-439c)
+    if (which === 'lboard') { $('pane-links').hidden = false; tmShowLinks(); }   // the week's numbers under the leaderboard
     pnHead(which); pnSide();
     if (which === 'events') erFromPath();   // W-442: /panel/events/<event>/team opens the results
     if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
