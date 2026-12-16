@@ -46,7 +46,7 @@ else {
     assert.deepEqual(errs, []); await ctx.close();
   });
   await t('staff, dark device: stays dark', async () => { const { ctx, p } = await open('&as=staff', 390, 'dark'); assert.notEqual(await bg(p), 'rgb(245, 245, 243)'); await ctx.close(); });
-  await t('admin, light device: stays dark; Links has the board with sign-ups, installs and Copy link', async () => {
+  await t('admin, light device: stays dark; Links has the weekly installs table', async () => {
     const { ctx, p, errs } = await open('', 1440, 'light');
     assert.notEqual(await bg(p), 'rgb(245, 245, 243)', 'W-445 (Brian 16:4x): the admin Panel is dark by default, even on a light device');
     assert.equal(await p.locator('.dk-side .pn-theme button[data-theme="dark"]').getAttribute('aria-pressed'), 'true');
@@ -54,9 +54,9 @@ else {
     assert.equal(await bg(p), 'rgb(245, 245, 243)', 'Light is a choice'); assert.equal(await p.locator('.dk-side .pn-theme button[data-theme="light"]').getAttribute('aria-pressed'), 'true');
     await p.reload(); await p.waitForTimeout(1500); assert.equal(await bg(p), 'rgb(245, 245, 243)', 'remembered on this device');
     await p.locator('.dk-side .pn-theme button[data-theme="dark"]').click(); await p.waitForTimeout(200); assert.notEqual(await bg(p), 'rgb(245, 245, 243)', 'and back to Dark');
+    // W-446 (OD-web-PF-10): Links is the weekly installs table now; the board is Team > Leaderboard (w438).
     await p.evaluate(() => switchTab('links')); await p.waitForTimeout(800);
-    const tbl = await p.locator('#lb-a-rows .lb-t').textContent();
-    for (const s of ['Host', 'This week', 'All time', 'Sign-ups', 'Installs', 'Leading', 'Copy link', 'No scans yet']) assert.ok(tbl.includes(s), s);
+    assert.match(await p.locator('#pane-links').innerText(), /Type in last week’s installs[\s\S]*Link\s*Token\s*iPhone installs\s*Android installs[\s\S]*Save the week/);
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();

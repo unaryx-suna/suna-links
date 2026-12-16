@@ -901,6 +901,12 @@
   .pl-at { margin: 8px 0 0; color: var(--muted); } .pl-at input { margin-top: 8px; } .pl-sth { margin: 16px 0 8px; font-size: 14px; color: var(--muted); }
   .pl-save { display: flex; gap: 10px; margin-top: 18px; } .pl-save button { flex: 1; margin: 0 !important; }
   .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
+  /* W-446 Team > Links (PF-10) */
+  .pn-tab { min-width: 44px; justify-content: center; }   /* a short tab name ('Links') still a 44 px target */
+  .lw-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; } .lw-h { margin: 0; font-size: 20px; } .lw-why { margin: 4px 0 14px; }
+  .lw-chip { padding: 6px 12px; border-radius: 12px; background: #2E5B3B; color: #fff; font-weight: 800; white-space: nowrap; } html.pnl .lw-chip { background: #5A44C8; }
+  .lw-card { padding: 0; overflow-x: auto; } .lw-tok { color: var(--muted); } .lw-in { width: 96px !important; min-height: 40px; text-align: left; }
+  .lw-foot { display: flex; align-items: center; gap: 14px; margin-top: 16px; } .lw-foot .primary { width: auto; margin: 0; } .lw-saved { color: var(--muted); }
   /* W-446 Money (PF-7) */
   html.pna .dk-tbl th { text-transform: none; letter-spacing: 0; }   /* sentence-case headers */
   html.pna:not(.pnl) .od-org { background: var(--card); color: var(--text); border: 1px solid var(--line); }   /* a plain card in the order panel */
@@ -2088,16 +2094,11 @@
   <div class="wrap" id="pane-plead" hidden><div class="er-cols"><div id="pl-main"></div><aside class="er-side" id="pl-side" hidden></aside></div></div>
   <div class="wrap" id="pane-lboard" hidden><div class="er-cols"><div id="lb-main"></div><aside class="er-side" id="lb-side" hidden></aside></div></div>
   <div class="wrap" id="pane-links" hidden>
-    <div class="tm-head"><div><h1>Links</h1><p class="sub">Each person’s own link. Who opened it, from where, and what came of it.</p></div>
-      <div class="r"><div class="seg" id="lk-period"><button type="button" data-p="week">This week</button><button type="button" data-p="month">This month</button></div></div></div>
-    <div class="lb" id="lb-admin">
-      <div class="lb-head"><h2>Who’s leading</h2><span class="lb-chips" id="lb-a-chips"><button type="button" class="chip" data-p="week">This week</button><button type="button" class="chip" data-p="all">All time</button></span></div>
-      <div class="card lb-card" id="lb-a-rows"></div>
-      <p class="lb-foot">Scans count each time a host’s link or QR is opened. Sign-ups and installs show once entered.</p>
-    </div>
-    <div id="lk-list"></div>
+    <!-- W-446 (OD-web-PF-10, panel-tidy-dark.png): weekly installs typed in here, one table, one Save; moved off the leaderboard -->
+    <div class="lw-top"><div><h2 class="lw-h">Type in last week’s installs</h2><p class="sub lw-why">Apple and Google only give weekly totals for each link. Everything else on this page fills in by itself.</p></div><span class="lw-chip" id="lw-chip"></span></div>
+    <div class="card lw-card"><table class="dk-tbl lw-tbl" id="lw-tbl"></table></div>
+    <div class="lw-foot"><button class="primary" type="button" id="lw-save">Save the week</button><span class="lw-saved" id="lw-saved" role="status" hidden></span></div>
     <p class="err" id="lk-note" hidden></p>
-    <p class="lk-foot">Opens are counted as they happen. iPhone installs come as weekly totals per link from the App Store, and Android installs from Google Play. Sign-ups count people who open the app from their link or scan their code. Ops adds the week’s numbers.</p>
   </div>
   <!-- ════ EXPLORE-1 Explore Malaysia (frames 5a-5c; admin only, every table and RPC checks is_admin) ════ -->
   <div class="wrap" id="pane-explore" hidden>
@@ -2858,17 +2859,6 @@
     <button class="primary" type="button" id="of-save" style="width:100%;margin-top:24px">Save</button>
   </div>
 </div>
-<div class="sheet" id="link-week-sheet" hidden>
-  <form id="lw-form" role="dialog" aria-labelledby="lw-title">
-    <h1 id="lw-title" style="margin-top:0"></h1>
-    <label for="lw-week">Week</label><select id="lw-week"></select>
-    <div class="sc-times"><div><label for="lw-iphone">iPhone installs</label><input id="lw-iphone" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div><div><label for="lw-android">Android installs</label><input id="lw-android" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"></div></div>
-    <label for="lw-signups">Sign-ups</label><input id="lw-signups" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off">
-    <p class="err" id="lw-note" hidden></p>
-    <button class="primary" type="submit" style="margin-top:16px;width:100%">Save</button>
-    <button class="linkish" type="button" id="lw-close" style="margin-top:10px">Cancel</button>
-  </form>
-</div>
 <!-- ════ W-402 staff mode: the Panel on a staff member's own phone. Only this draws for them; the database refuses the rest. ════ -->
 <div id="staff-app" hidden>
   <div class="card sm-a2hs" id="sm-a2hs" hidden><p id="sm-a2hs-t"></p><button type="button" id="sm-a2hs-x" aria-label="Dismiss">✕</button></div>
@@ -3130,7 +3120,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v158';
+const BUILD = 'field-v159';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -16147,50 +16137,41 @@ function lsNone(box, noun, hint, id, onChange) {
   box.appendChild(d);
 }
 
-/* ── W-402 part 4: own links (frames 4 and 11) ── */
-let lkRows = [], lkPeriod = 'month', lkSel = null;
-function lkRange(period) { const today = tmDay(Date.now()); return period === 'week' ? [tmMonday(today), today] : [today.slice(0, 8) + '01', today]; }
-async function lkLoad() { const [a, b] = lkRange(lkPeriod); const { data, error } = await db.rpc('staff_link_stats', { p_from: a, p_to: b }); if (error) throw error; lkRows = data || []; }
-function lkNumsHTML(r) {
-  const n = tmLinkNums(r); if (!n) return '';
-  return '<span class="lk-nums">' + n.map(([k, v]) => '<span><b>' + v + '</b><small>' + k + '</small></span>').join('') + '</span>';
+/* ── W-402 part 4: own links. W-446 replaced the per-person 'Add week's numbers' sheet with the one table below. ── */
+/* W-446 (OD-web-PF-10): last week's installs for every link, typed in at once (staff_link_weekly, one row a person a week).
+   Empty stays empty (never 0); only the boxes typed in are written, so a week saved twice keeps what was there. */
+let lwWeek = null, lwRows = [];
+const lwLastMon = () => tmAddDays(tmMonday(tmDay(Date.now())), -7);
+function lwRange(mon) { const a = tmKL(tmDayMs(mon)), e = tmKL(tmDayMs(tmAddDays(mon, 6))); return a.m === e.m ? a.d + ' to ' + e.d + ' ' + TM_MON[e.m].slice(0, 3) : a.d + ' ' + TM_MON[a.m].slice(0, 3) + ' to ' + e.d + ' ' + TM_MON[e.m].slice(0, 3); }
+async function tmShowLinks() {
+  pnSkel('lw-tbl');
+  try {
+    if (!tmStaff.length) await tmLoadTeam();
+    lwWeek = lwWeek || lwLastMon();
+    const { data, error } = await db.from('staff_link_weekly').select('staff_id,iphone_installs,android_installs').eq('week_start', lwWeek);
+    if (error) throw error; lwRows = data || []; renderLinks();
+  } catch (e) { listFail($('lk-note'), 'the links', () => tmShowLinks()); }
 }
 function renderLinks() {
-  for (const b of document.querySelectorAll('#lk-period button')) b.setAttribute('aria-pressed', String(b.dataset.p === lkPeriod));
-  const box = $('lk-list'); box.replaceChildren();
-  if (!tmStaff.length) { box.innerHTML = '<p class="sub">Add people on Team first.</p>'; return; }
-  for (const p of tmStaff) {
-    const r = lkRows.find((x) => x.staff_id === p.id);
-    const row = document.createElement('div'); row.className = 'card lk-row';
-    row.innerHTML = '<div class="lk-who"><b>' + tmEsc(p.name) + '</b><small>' + tmEsc(p.link_ct ? tmLinkUrl(p.link_ct) : 'No link yet') + '</small></div>'
-      + (lkNumsHTML(r) || '<span class="lk-none">Nothing yet</span>')
-      + '<span class="lk-src">' + tmEsc(r ? tmSourcesLine(r.by_source, r.by_device, r.opens) : '') + '</span>';
-    const add = document.createElement('button'); add.type = 'button'; add.className = 'ghost lk-add'; add.textContent = 'Add week’s numbers';
-    add.onclick = () => lkOpenAdd(p); row.appendChild(add);
-    box.appendChild(row);
-  }
+  $('lw-chip').textContent = lwRange(lwWeek);
+  const val = (p, k) => { const r = lwRows.find((x) => x.staff_id === p.id); return r && r[k] != null && r[k] !== 0 ? String(r[k]) : ''; };
+  $('lw-tbl').innerHTML = '<thead><tr><th>Link</th><th>Token</th><th>iPhone installs</th><th>Android installs</th></tr></thead><tbody>'
+    + tmStaff.map((p) => '<tr><td><b>' + tmEsc(p.name.split(' ')[0]) + '</b></td><td class="lw-tok">' + tmEsc(p.link_ct || 'No link yet') + '</td>'
+      + ['iphone_installs', 'android_installs'].map((k) => '<td><input class="lw-in" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" data-lw="' + tmEsc(p.id) + '" data-k="' + k + '" value="' + val(p, k) + '" aria-label="' + tmEsc(p.name.split(' ')[0] + (k === 'iphone_installs' ? ' iPhone installs' : ' Android installs')) + '"' + (p.link_ct ? '' : ' disabled') + '></td>').join('') + '</tr>').join('')
+    + '</tbody>';
+  $('lw-saved').hidden = true;
 }
-for (const b of document.querySelectorAll('#lk-period button')) b.onclick = async () => { lkPeriod = b.dataset.p; await lkLoad().catch(() => {}); renderLinks(); };
-async function tmShowLinks() {
-  pnSkel('lk-list');
-  try { if (!tmStaff.length) await tmLoadTeam(); await lkLoad(); renderLinks(); await lbLoadAdmin(); renderLbAdmin(); }   // W-415 (2)
-  catch (e) { listFail($('lk-note'), 'the links', () => tmShowLinks()); }
-}
-function lkOpenAdd(p) {
-  lkSel = p; const mon = tmMonday(tmDay(Date.now()));
-  $('lw-title').textContent = p.name.split(' ')[0] + '’s numbers';
-  const w = $('lw-week'); w.replaceChildren();
-  for (const d of [mon, tmAddDays(mon, -7), tmAddDays(mon, -14)]) { const o = document.createElement('option'); o.value = d; o.textContent = tmWeekLabel(d); w.appendChild(o); }
-  for (const id of ['lw-iphone', 'lw-android', 'lw-signups']) $(id).value = '';
-  $('lw-note').hidden = true; $('link-week-sheet').hidden = false;
-}
-$('lw-close').onclick = () => { $('link-week-sheet').hidden = true; };
-$('lw-form').onsubmit = async (e) => {
-  e.preventDefault();
-  const n = (id) => Math.max(0, parseInt($(id).value, 10) || 0);
-  const { error } = await db.from('staff_link_weekly').upsert({ staff_id: lkSel.id, week_start: $('lw-week').value, iphone_installs: n('lw-iphone'), android_installs: n('lw-android'), signups: n('lw-signups'), entered_by: session.user.id, entered_at: new Date().toISOString() }, { onConflict: 'staff_id,week_start' });
-  if (error) { $('lw-note').hidden = false; $('lw-note').textContent = 'Didn’t save. Try again.'; return; }
-  $('link-week-sheet').hidden = true; await lkLoad().catch(() => {}); renderLinks();
+$('lw-save').onclick = async () => {
+  const by = {};
+  for (const i of document.querySelectorAll('#lw-tbl .lw-in')) { const v = i.value.trim(); if (v === '') continue; if (!/^\d+$/.test(v)) { i.focus(); $('lk-note').hidden = false; $('lk-note').textContent = 'Numbers only.'; return; } (by[i.dataset.lw] = by[i.dataset.lw] || {})[i.dataset.k] = Number(v); }
+  const rows = Object.entries(by).map(([staff_id, v]) => ({ staff_id, week_start: lwWeek, ...v, entered_by: session.user.id, entered_at: new Date().toISOString() }));
+  $('lk-note').hidden = true;
+  if (!rows.length) { $('lw-saved').hidden = false; $('lw-saved').textContent = 'Nothing typed in yet.'; return; }
+  const btn = $('lw-save'); btn.disabled = true;
+  const { error } = await db.from('staff_link_weekly').upsert(rows, { onConflict: 'staff_id,week_start' });
+  btn.disabled = false;
+  if (error) { $('lk-note').hidden = false; $('lk-note').textContent = 'Didn’t save. Try again.'; return; }
+  $('lw-saved').hidden = false; $('lw-saved').textContent = 'Saved for ' + lwRange(lwWeek) + '.';
 };
 /* Me: her link and QR, and what it brought in. */
 
@@ -18460,7 +18441,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['money', 'Money', 'money', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'payments'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
   ['earn', 'Earn RM1', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
-  ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos']]],
+  ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos']]],   // W-446 PF-10: Links is its own tab again
 ];
 const PN_TITLES = new Set(['waiting on you', 'inbox', 'feedback', 'review places', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
 let pnPop = false, pnTab = null;
@@ -18490,7 +18471,7 @@ function pnHead(which) {
   const tabs = $('pn-tabs'); tabs.replaceChildren();
   const shown = pnTabs(p);
   if (shown.length > 1) for (const [t, name] of shown) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (t === which || (t === 'lboard' && which === 'links') ? ' on' : ''); b.dataset.pn = t; b.textContent = name;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (t === which ? ' on' : ''); b.dataset.pn = t; b.textContent = name;
     const n = pnCount(t); if (n > 0) { const c = document.createElement('span'); c.className = 'pn-n' + (p[0] === 'home' ? ' home' : ''); c.textContent = String(n); b.appendChild(c); }
     if (t === which) b.setAttribute('aria-current', 'page');
     b.onclick = () => switchTab(t); tabs.appendChild(b);
@@ -18542,11 +18523,9 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
   switchTab = function (which) {
     if (pnOn()) {
       if (which === 'home') which = location.pathname.startsWith('/panel') ? pnFromPath(location.pathname) : (pnFromHash(location.hash) || 'wait');
-      if (which === 'links') which = 'lboard';   // Links folds into the Leaderboard
     }
     sw(which); if (!pnOn()) return;
     pnTab = which; if (!plLoaded && which !== 'plead' && !window.__plPre) { window.__plPre = true; plLoad(); }   // W-440: the sidebar's New count
-    if (which === 'lboard') { $('pane-links').hidden = false; tmShowLinks(); }   // the week's numbers under the leaderboard
     pnHead(which); pnSide();
     if (which === 'events') erFromPath();   // W-442: /panel/events/<event>/team opens the results
     if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
