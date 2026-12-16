@@ -169,8 +169,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v150';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v150'/);
+  assert.match(html, /const BUILD = 'field-v151';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v151'/);
 });
 
 let chromium = null;
@@ -282,13 +282,15 @@ else {
       await shot(p, `${w}-staff-notice`);
       assert.deepEqual(errs, []); await ctx.close();
     });
-    await t(`${w}: staff off-site: 'You're not at the office' and Ask for a different time`, async () => {
+    await t(`${w}: staff off-site: W-442's card 'You're not at WORQ Bangsar', how far, the distance, Try again and Ask for a different time`, async () => {
       const { ctx, p, errs } = await open('&as=staff&clock=far', w, { latitude: 3.15, longitude: 101.70 }, '09:45');
       await p.click('#sm-in'); await p.waitForTimeout(400);
-      assert.match(await p.textContent('#sm-msg'), /^You’re not at the office\. /);
-      assert.equal(await p.$eval('#sm-msg', (m) => getComputedStyle(m).color), 'rgba(255, 255, 255, 0.65)', 'W-405 -1');
+      assert.equal(await p.isVisible('#sm-far'), true);
+      assert.equal(await p.textContent('#sm-far b'), 'You’re not at WORQ Bangsar');
+      assert.equal(await p.textContent('#sm-far p'), 'You’re 2.4 km away. Clock-in works within 150 m.');
+      assert.equal(await p.textContent('#sm-in'), 'Clock in', 'the button comes back');
       await shot(p, `${w}-staff-offsite`);
-      await p.click('#sm-ask-link'); await p.waitForTimeout(200);
+      await p.click('#sm-far-ask'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#sa-form'), true);
       await shot(p, `${w}-staff-ask`);
       assert.deepEqual(errs, []); await ctx.close();

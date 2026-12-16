@@ -878,6 +878,39 @@
   .sh-head span { color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 0 4px 2px; } .sh-head span.today { color: #fff; }
   .sh-cell { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: #1F2120; color: #fff; font-weight: 800; font-size: 14px; text-align: left; padding: 6px 8px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
   .sh-cell.off { color: var(--dim); font-weight: 600; background: none; }
+  /* W-442: the shift's place under its time, coloured by kind (Office plain, Another place lilac, Suna event green); key under the grid */
+  .sh-cell .sh-pl { display: block; margin-top: 2px; font-weight: 600; font-size: 14px; line-height: 1.25; color: var(--muted); overflow-wrap: anywhere; }
+  .sh-cell.k-place { background: rgba(201,191,255,.16); border-color: rgba(201,191,255,.45); }
+  .sh-cell.k-event { background: rgba(156,203,152,.18); border-color: rgba(156,203,152,.5); }
+  html.pnl .sh-cell.k-place { background: #EEEBFF; border-color: #D9D2FF; } html.pnl .sh-cell.k-event { background: #BFE0B4; border-color: #9CCB98; }
+  html.pnl .sh-cell.k-place .sh-pl, html.pnl .sh-cell.k-event .sh-pl { color: #2C2F3A; }
+  .sh-key { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+  .sh-key span { display: inline-flex; align-items: center; gap: 6px; } .sh-key i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); background: #1F2120; }
+  .sh-key i.k-place { background: rgba(201,191,255,.35); } .sh-key i.k-event { background: rgba(156,203,152,.45); }
+  html.pnl .sh-key i { background: #fff; } html.pnl .sh-key i.k-place { background: #EEEBFF; } html.pnl .sh-key i.k-event { background: #BFE0B4; }
+  #shift-cell-sheet .sc-line { margin: 8px 0 0; }
+  /* W-442 (4): event team results */
+  #er-sheet { align-items: stretch; justify-content: center; } #er-sheet .er-page { width: 100%; max-width: 1040px; height: 100%; max-height: none; margin: 0 auto; padding: 28px 24px 40px; overflow-y: auto; background: var(--ink); border-radius: 0; }
+  .er-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; } .er-acts { display: flex; gap: 12px; align-items: center; } .er-acts button { width: auto; margin: 0 !important; }
+  .er-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 20px 0 16px; }
+  .er-tile { padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); } #er-sheet .er-tile .er-n { display: block; font-size: 32px !important; font-weight: 800; line-height: 1.1; color: var(--text); } #er-sheet .er-tile .er-l { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+  .er-table-wrap { overflow-x: auto; padding: 0; } .er-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .er-table th { text-align: left; color: var(--muted); font-weight: 700; font-size: 14px; padding: 12px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .er-table td { padding: 12px 14px; border-bottom: 1px solid var(--line); } .er-table tr:last-child td { border-bottom: 0; font-weight: 800; }
+  .er-table td.n, .er-table th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .er-fine { margin-top: 12px; }
+  .sc-saved, .sc-evs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .sc-saved button, .sc-evs button, .sc-count button { min-height: 40px; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--line); background: none; color: var(--text); font: 700 14px/1.25 var(--font); text-align: left; }
+  .sc-evs button small { display: block; color: var(--muted); font-weight: 500; }
+  .sc-saved button[aria-pressed="true"], .sc-evs button[aria-pressed="true"], .sc-count button[aria-pressed="true"] { background: #C9BFFF; border-color: #C9BFFF; color: #140F2E; }
+  html.pnl .sc-saved button[aria-pressed="true"], html.pnl .sc-evs button[aria-pressed="true"], html.pnl .sc-count button[aria-pressed="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; }
+  .sc-evs button[aria-pressed="true"] small { color: inherit; }
+  .sc-count { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sc-res button { text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0; color: var(--text); font: 700 15px/1.3 var(--font); width: 100%; }
+  .sc-res small { display: block; color: var(--muted); font-weight: 500; }
+  #sc-ppicked .sc-pin { display: block; margin-top: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+  #sc-ppicked .sc-pin img { display: block; width: 100%; height: auto; }
+  #sc-ppicked p { margin: 8px 0 0; }
   .sh-cell.draft { border-style: dashed; border-color: #5C5F5D; }
   .sh-cell.ask { border: 1.5px dashed #C9BFFF; }
   .sh-cell small { display: block; color: #C9BFFF; font-size: 12px; font-weight: 700; margin-top: 2px; }
@@ -1451,9 +1484,38 @@
   .of-card > button { width: auto; flex: none; padding: 0 18px; min-height: 40px; }
   #office-sheet .of-res { display: grid; gap: 0; margin-top: 8px; } #office-sheet .of-res button { text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 12px 0; min-height: 56px; color: #fff; }
   #office-sheet .of-res small { display: block; color: var(--muted); font-weight: 500; }
+  /* Dex 17:3x: the place finder's 'On Suna' label and its two fallbacks under the box (office, Another place, shift panel) */
+  .pf-ours { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 8px; background: rgba(201,191,255,.18); color: var(--text); font: 700 13px/1.4 var(--font); vertical-align: 1px; }
+  .pf-alt { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 10px 0 0; }
+  .pf-alt > button { background: none; border: 0; padding: 6px 0; color: var(--lilac, #C9BFFF); font: 700 15px/1.3 var(--font); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .pf-alt .pf-link { display: flex; gap: 8px; flex-basis: 100%; }
+  .pf-alt .pf-link input { flex: 1; min-width: 0; }
+  .pf-alt .pf-say { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 14px; }
   .of-live { position: relative; height: 220px; border-radius: 14px; overflow: hidden; margin-top: 16px; background: #1f2a33; }
   .of-live img { width: 100%; height: 100%; object-fit: cover; } .of-live > span { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.7); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; z-index: 2; }
   .sm-at { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  /* W-442 (staff): the shift's place, Directions, too far, the event day with counters */
+  .sm-at { color: var(--text); font-weight: 700; font-size: 15px; } .sm-addr { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .sm-dir { display: inline-block; margin: 6px 0 0; padding: 6px 0; color: #C9BFFF; font-weight: 700; font-size: 15px; }
+  .sm-far { margin-top: 12px; } .sm-far b { font-size: 16px; } .sm-far p { margin: 4px 0 12px; color: var(--muted); font-size: 15px; }
+  .sm-far-b { display: flex; gap: 10px; } .sm-far-b button { flex: 1; width: auto; margin: 0 !important; }
+  .sm-far.shake { animation: sm-shake .45s; }
+  @keyframes sm-shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+  .sm-ev-day { margin-top: 12px; } .sm-ev-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .sm-ev-top b { font-size: 17px; }
+  .sm-in-lab { padding: 4px 10px; border-radius: 10px; background: #BFE0B4; color: #140F2E; font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .sm-counts { margin-top: 12px; padding: 6px 16px; }
+  .sm-cnt { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); } .sm-cnt:last-of-type { border-bottom: 0; }
+  .sm-cnt span { flex: 1; font-weight: 700; font-size: 16px; }
+  .sm-cnt output { min-width: 44px; text-align: center; font: 800 26px/1 var(--font); }
+  .sm-cnt button { width: 44px; height: 44px; min-height: 44px; border-radius: 22px; font: 800 22px/1 var(--font); padding: 0; flex: none; }
+  .sm-minus { background: none; border: 1.5px solid var(--line); color: var(--text); } .sm-minus:disabled { opacity: .35; }
+  .sm-plus { width: 52px !important; height: 52px !important; border-radius: 26px !important; background: #fff; color: #140F2E; border: 0; }
+  .sm-plus.pulse { animation: sm-pulse .35s; } @keyframes sm-pulse { 50% { transform: scale(1.12); } }
+  .sm-cnt output.roll { animation: sm-roll .3s; } @keyframes sm-roll { from { transform: translateY(-40%); opacity: .3; } }
+  .sm-qr-opens { display: flex; justify-content: space-between; margin: 0; padding: 12px 0 8px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); } .sm-qr-opens b { color: var(--text); font-size: 16px; }
+  .sm-ev-b { display: flex; gap: 10px; margin-top: 12px; } .sm-ev-b button { flex: 1; width: auto; margin: 0 !important; }
+  @media (prefers-reduced-motion: reduce) { .sm-far.shake, .sm-plus.pulse, .sm-cnt output.roll { animation: none; } }
+  @media (prefers-color-scheme: light) { html.staff .sm-plus { background: #140F2E; color: #fff; } html.staff .sm-dir { color: #5A44C8; } }
   @media (min-width: 900px) { #office-sheet { align-items: stretch; justify-content: flex-end; } #office-sheet > div { width: 440px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); } }
   .sm-a2hs { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin: 12px 0 4px; font-size: 14px; color: #fff; }
   .sm-a2hs p { margin: 0; flex: 1; } .sm-a2hs button { background: none; border: 0; color: var(--muted); font-weight: 700; padding: 0 4px; min-height: 32px; }
@@ -2009,6 +2071,7 @@
       <div class="r"><button class="ghost" type="button" id="sh-fix">Fix a day</button><button class="ghost" type="button" id="sh-copy">Copy last week</button><button class="primary" type="button" id="sh-publish">Publish week</button></div></div>
     <p class="sh-hours"><span class="k">Team hours</span> <b id="sh-hours"></b></p>
     <div class="card sh-wrap" id="sh-grid"></div>
+    <p class="sh-key" aria-hidden="true"><span><i class="k-office"></i>Office</span><span><i class="k-place"></i>Another place</span><span><i class="k-event"></i>Suna event</span></p>
     <div class="card sh-req-box" id="sh-req-box" hidden><b>Requests</b><div id="sh-reqs"></div></div>
     <p class="sub" id="sh-note" hidden></p>
   </div>
@@ -2568,6 +2631,29 @@
   <form id="sc-form" role="dialog" aria-labelledby="sc-title">
     <h1 id="sc-title" style="margin-top:0"></h1>
     <div class="sc-times"><div><label for="sc-from">From</label><input id="sc-from" type="time" step="900" required></div><div><label for="sc-to">To</label><input id="sc-to" type="time" step="900" required></div></div>
+    <!-- W-442 (Ops - Design 15:1x, Brian approved 15:17; claude/design/shift-place-1612/): each shift has a place -->
+    <label>Where</label>
+    <div class="seg" id="sc-where" role="group" aria-label="Where"><button type="button" data-k="office">Office</button><button type="button" data-k="place">Another place</button><button type="button" data-k="event">Suna event</button></div>
+    <p class="sub sc-line" id="sc-office-line"></p>
+    <div id="sc-place-box" hidden>
+      <div class="sc-saved" id="sc-saved"></div>
+      <div class="ls-q" style="max-width:none;margin-top:12px"><input id="sc-pq" type="search" placeholder="Search a place or address" aria-label="Search a place or address" autocomplete="off"></div>
+      <p class="sub" id="sc-pq-note" hidden></p>
+      <div class="of-res sc-res" id="sc-pres"></div>
+      <div class="pf-alt" id="sc-palt"></div>
+      <div id="sc-ppicked"></div>
+      <label for="sc-pname">Name</label><input id="sc-pname" type="text" maxlength="80" autocomplete="off" placeholder="MSpace">
+      <label>Clock-in distance</label><div class="seg" id="sc-pr" role="group" aria-label="Clock-in distance"><button type="button" data-m="100">100 m</button><button type="button" data-m="150">150 m</button><button type="button" data-m="250">250 m</button></div>
+    </div>
+    <div id="sc-event-box" hidden>
+      <div class="sc-evs" id="sc-evs"></div>
+      <div class="ls-q" style="max-width:none;margin-top:12px"><input id="sc-eq" type="search" placeholder="Find another event that day" aria-label="Find another event that day" autocomplete="off"></div>
+      <div class="of-res sc-res" id="sc-eres"></div>
+      <p class="sub" id="sc-eq-note" hidden></p>
+      <label>What they count</label><div class="sc-count" id="sc-count" role="group" aria-label="What they count"><button type="button" data-c="follows" aria-pressed="false">Follows</button><button type="button" data-c="downloads" aria-pressed="false">Downloads</button><button type="button" data-c="coffees" aria-pressed="false">Coffees given</button></div>
+    </div>
+    <label>Who</label>
+    <div class="seg" id="sc-who" role="group" aria-label="Who"><button type="button" data-w="one"></button><button type="button" data-w="day"></button></div>
     <p class="err" id="sc-note" hidden></p>
     <button class="primary" type="submit" style="margin-top:16px;width:100%">Save</button>
     <div id="sc-clock"><h2 class="sec-h">Clock</h2><div class="card sd-list" id="sc-clock-list"></div><div class="md-foot"><button class="ghost" type="button" id="sc-clock-add">Add a missing in or out</button></div></div>
@@ -2592,6 +2678,17 @@
     <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="te-h" style="margin-top:0"></h1><p class="sub" id="te-sub"></p></div><button class="linkish" type="button" id="te-x">Close</button></div>
     <h2 class="sec-h">Going</h2><div class="card av-card" id="te-going"></div>
     <p class="te-need" id="te-need" hidden></p>
+    <button class="ghost" type="button" id="te-results" style="margin-top:16px;width:100%">Team results</button>
+  </div>
+</div>
+<!-- W-442 (4): an event's team results, /panel/events/<event>/team -->
+<div class="sheet" id="er-sheet" hidden>
+  <div role="dialog" aria-labelledby="er-h" class="er-page">
+    <div class="tm-head er-head"><div><h1 id="er-h" style="margin:0"></h1><p class="sub" id="er-sub"></p></div><div class="er-acts"><button class="ghost" type="button" id="er-csv">Download CSV</button><button class="linkish" type="button" id="er-close">Close</button></div></div>
+    <div class="er-tiles" id="er-tiles"></div>
+    <div class="card er-table-wrap"><table class="er-table" id="er-table"></table></div>
+    <p class="sub er-fine" id="er-fine"></p>
+    <p class="err" id="er-note" hidden></p>
   </div>
 </div>
 <div class="sheet" id="tq-sheet" hidden>
@@ -2634,6 +2731,7 @@
     <div class="ls-q" style="max-width:none;margin-top:20px"><input id="of-q" type="search" placeholder="Search an address" aria-label="Search an address" autocomplete="off"></div>
     <p class="sub" id="of-q-note" hidden></p>
     <div class="of-res" id="of-res"></div>
+    <div class="pf-alt" id="of-alt"></div>
     <div id="of-picked"></div>
     <div class="of-live" id="of-live"></div>
     <label for="of-name">Name</label><input id="of-name" type="text" maxlength="80" autocomplete="off">
@@ -2661,6 +2759,8 @@
     <div class="sm-top"><h1 id="sm-hi"><span class="pn-skel sm-sk-h" aria-label="Loading"></span></h1><span class="tm-pill" id="sm-hours" hidden></span></div>
     <p class="sm-date" id="sm-date" hidden></p>
     <div class="card sm-card" id="sm-shift"><div class="pn-skel sm-sk-c"></div></div>
+    <div class="card sm-far" id="sm-far" role="alert" hidden></div>
+    <div id="sm-evday" hidden></div>
     <div class="card sm-stay" id="sm-stay" hidden>
       <b id="sm-stay-h"></b><p id="sm-stay-sub"></p>
       <div class="row3" id="sm-stay-btns"><button type="button" data-min="30">30 min</button><button type="button" data-min="60">1 hour</button><button type="button" data-min="120">2 hours</button></div>
@@ -2911,7 +3011,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v150';
+const BUILD = 'field-v151';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14568,9 +14668,26 @@ function tmEvDays(events, today) {
   const tmr = tmAddDays(today, 1);
   return [...by.entries()].map(([d, list]) => ({ day: d, label: d === today ? 'Today' : d === tmr ? 'Tomorrow, ' + tmDayShort(d) : tmDayShort(d), list }));
 }
+/* W-442 (pure): where a shift is. kind office | place | event; the grid's short place name. */
+function tmPlaceKind(sh) { return sh && (sh.place_kind === 'place' || sh.place_kind === 'event') ? sh.place_kind : 'office'; }
+function tmPlaceName(sh, places, events, office) {
+  const k = tmPlaceKind(sh);
+  if (k === 'place') { const p = (places || []).find((x) => x.id === sh.place_id); return p ? p.name : 'Another place'; }
+  if (k === 'event') { const e = (events || []).find((x) => x.id === sh.event_id); return e ? e.name : 'Suna event'; }
+  return office && office.name ? String(office.name).split(' @ ')[0] : 'Office';
+}
+/** 'Everyone on Thu 17': the ids of every shift that day (the opened one first, even if it isn't saved in tmShifts yet). */
+function tmDayShiftIds(shifts, day, firstId) {
+  const ids = (shifts || []).filter((x) => x.day === day).map((x) => x.id);
+  return firstId ? [firstId].concat(ids.filter((x) => x !== firstId)) : ids;
+}
+/** The side panel's subtitle for the whole day: 'Aina, Mei and Jun Wei'. */
+function tmNamesLine(names) { const n = names.filter(Boolean); return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
+const TM_COUNT = { follows: 'Follows', downloads: 'Downloads', coffees: 'Coffees given' };
 /* TEAM-LOGIC-END */
 
 let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWeekMon = null, tmPersonSel = null, tmCell = null;
+let tmPlaces = [], tmShiftEvents = [];   // W-442: saved places (panel_places) and the events shifts point at
 let tmMe = null;   // the signed-in person's staff row, in staff mode
 
 async function tmLoadTeam() {
@@ -14586,6 +14703,10 @@ async function tmLoadTeam() {
   tmStaff = st.data || []; tmShifts = sh.data || []; tmEvents = ev.data || []; tmReqs = rq.data || [];
   tmHours = {}; for (const h of hr.data || []) tmHours[h.staff_id] = h.worked_min || 0;
   await tmLoadOffice().catch(() => {});   // W-407
+  // W-442: saved places and the names of events that shifts are at (admin only; staff never load this pane).
+  tmPlaces = await db.rpc('panel_places').then((r) => (r.error ? [] : r.data || []), () => []);
+  const evIds = [...new Set(tmShifts.filter((x) => x.event_id).map((x) => x.event_id))];
+  tmShiftEvents = evIds.length ? await db.from('world_events').select('id,name,start_time,end_time,venue').in('id', evIds).then((r) => r.data || [], () => []) : [];
   const n = tmReqs.length; const b = $('shifts-count'); if (b) { b.textContent = String(n); b.classList.toggle('zero', !n); }
   if (DK.matches) renderSide();
 }
@@ -14775,6 +14896,7 @@ function teOpen(id) {
   $('te-going').innerHTML = tmStaff.map((p) => { const j = going.find((x) => x.staff_id === p.id);
     return '<div class="av-r"><b>' + tmEsc(p.name.split(' ')[0]) + '</b>' + (j ? '<span class="av-st">Joined</span>' : '<button type="button" class="ghost" data-te-add="' + tmEsc(p.id) + '" style="width:auto;min-height:34px;padding:0 14px;border-radius:999px">Add</button>') + '</div>'; }).join('')
     + (pr ? '<div class="av-r av-ev"><span><b>' + tmEsc(avWin(pr)) + '</b><small>Agreed: ' + tmEsc(pr.agreed.join(', ')) + '</small></span>' + avStepHtml(pr) + '</div>' : '');
+  $('te-results').onclick = () => { $('te-sheet').hidden = true; erOpen(id, true); };   // W-442 (4)
   const need = avNeeds(going.length); $('te-need').hidden = !need; $('te-need').textContent = 'Needs ' + need + ' more. Events need at least 2 people.';
   $('te-going').onclick = async (ev) => { const b = ev.target.closest('[data-te-add]'); if (!b) return;
     const { data, error } = await db.rpc('staff_event_join', { p_event: e.id, p_staff: b.dataset.teAdd }); if (error || !data || !data.ok) return;
@@ -14836,9 +14958,10 @@ function renderShifts() {
       const s = tmPersonShift(p.id, d);
       const ask = tmReqs.find((r) => r.staff_id === p.id && r.for_day === d && r.kind !== 'stay');
       const c = document.createElement('button'); c.type = 'button';
-      c.className = 'sh-cell' + (s ? '' : ' off') + (s && !s.published ? ' draft' : '') + (ask ? ' ask' : '');
-      c.innerHTML = (s ? tmEsc(tmShort(s.starts_at, s.ends_at)) : 'Off') + (ask ? '<small>Asks ' + tmEsc(ask.kind === 'off' ? 'off' : ask.kind === 'day' ? tmColHead(ask.new_day) : tmShort(ask.new_starts_at, ask.new_ends_at)) + '</small>' : '');
-      c.setAttribute('aria-label', p.name + ', ' + tmDayLong(d) + ': ' + (s ? tmRange(s.starts_at, s.ends_at) + (s.published ? '' : ', not published') : 'off'));
+      const pk = s ? tmPlaceKind(s) : null, pn = s ? tmPlaceName(s, tmPlaces, tmShiftEvents.concat(teEvents), tmOffice) : '';
+      c.className = 'sh-cell' + (s ? ' k-' + pk : ' off') + (s && !s.published ? ' draft' : '') + (ask ? ' ask' : '');
+      c.innerHTML = (s ? tmEsc(tmShort(s.starts_at, s.ends_at)) + '<span class="sh-pl">' + tmEsc(pn) + '</span>' : 'Off') + (ask ? '<small>Asks ' + tmEsc(ask.kind === 'off' ? 'off' : ask.kind === 'day' ? tmColHead(ask.new_day) : tmShort(ask.new_starts_at, ask.new_ends_at)) + '</small>' : '');
+      c.setAttribute('aria-label', p.name + ', ' + tmDayLong(d) + ': ' + (s ? tmRange(s.starts_at, s.ends_at) + ' at ' + pn + (s.published ? '' : ', not published') : 'off'));
       c.onclick = () => tmOpenCell(p, d, s);
       row.appendChild(c);
     }
@@ -14885,6 +15008,7 @@ function tmOpenCell(p, day, s) {
   $('sc-from').value = s ? tmHHMM(Date.parse(s.starts_at)) : '10:00';
   $('sc-to').value = s ? tmHHMM(Date.parse(s.ends_at)) : '16:00';
   $('sc-off').hidden = !s; $('sc-note').hidden = true;
+  scWhereOpen(p, day, s);   // W-442
   ceCellDraw(p, day);   // W-426
   $('shift-cell-sheet').hidden = false;
 }
@@ -14892,11 +15016,117 @@ $('sc-close').onclick = () => { $('shift-cell-sheet').hidden = true; };
 $('sc-form').onsubmit = async (e) => {
   e.preventDefault();
   const { p, day, s } = tmCell; const t = tmShiftTimes(day, $('sc-from').value, $('sc-to').value);
-  const { error } = s ? await db.from('shifts').update({ ...t, updated_at: new Date().toISOString() }).eq('id', s.id)
-    : await db.from('shifts').insert({ staff_id: p.id, day, ...t, published: false });
-  if (error) { $('sc-note').hidden = false; $('sc-note').textContent = /check/.test(error.message || '') ? 'A shift is up to 16 hours.' : 'Didn’t save. Try again.'; return; }
-  $('shift-cell-sheet').hidden = true; await tmLoadTeam().catch(() => {}); renderShifts();
+  const say = (m) => { $('sc-note').hidden = false; $('sc-note').textContent = m; };
+  // W-442: check the place before writing anything, so a half-filled 'Another place' never saves the times alone.
+  const where = scWhere.kind;
+  if (where === 'place' && !scWhere.placeId && !scWhere.pick) { say('Pick a place: search, paste a Maps link or use your location.'); $('sc-pq').focus(); return; }
+  if (where === 'place' && !scWhere.placeId && !$('sc-pname').value.trim()) { say('Give the place a name.'); $('sc-pname').focus(); return; }
+  if (where === 'event' && !scWhere.eventId) { say('Pick the event.'); return; }
+  const btn = $('sc-form').querySelector('button[type="submit"]'); btn.disabled = true;
+  try {
+    const r = s ? await db.from('shifts').update({ ...t, updated_at: new Date().toISOString() }).eq('id', s.id).select('id').single()
+      : await db.from('shifts').insert({ staff_id: p.id, day, ...t, published: false }).select('id').single();
+    if (r.error) { say(/check/.test(r.error.message || '') ? 'A shift is up to 16 hours.' : 'Didn’t save. Try again.'); return; }
+    const id = s ? s.id : r.data.id;
+    const was = s ? { kind: tmPlaceKind(s), placeId: s.place_id || null, eventId: s.event_id || null, counts: (s.count_kinds || []).join() } : { kind: 'office' };
+    const changed = !s || was.kind !== where || scWhere.who === 'day' || (where === 'place' && (was.placeId !== scWhere.placeId || scWhere.pick))
+      || (where === 'event' && (was.eventId !== scWhere.eventId || was.counts !== scWhere.counts.join()));
+    if (changed) {
+      let placeId = null;
+      if (where === 'place') {
+        placeId = scWhere.placeId;
+        const radius = ofSegVal('sc-pr') || 150;
+        if (!placeId || scWhere.pick) {   // a new place (or a saved one moved / renamed): save it first, then point the shift at it
+          const pk = scWhere.pick || {}; const saved = tmPlaces.find((x) => x.id === placeId) || {};
+          const sv = await db.rpc('panel_place_save', { p: { id: placeId || undefined, name: $('sc-pname').value.trim(), address: pk.address || saved.address || null,
+            lat: pk.lat != null ? pk.lat : saved.lat, lng: pk.lng != null ? pk.lng : saved.lng, radius_m: radius } });
+          if (sv.error || !sv.data || sv.data.error) { say(({ name_needed: 'Give the place a name.', pin_needed: 'Pick a place first.', radius_100_150_250: 'Pick a distance.' })[sv.data && sv.data.error] || 'Didn’t save the place. Try again.'); return; }
+          placeId = sv.data.id;
+        } else if ((tmPlaces.find((x) => x.id === placeId) || {}).radius_m !== radius || $('sc-pname').value.trim() !== (tmPlaces.find((x) => x.id === placeId) || {}).name) {
+          const pl = tmPlaces.find((x) => x.id === placeId);
+          const sv = await db.rpc('panel_place_save', { p: { id: placeId, name: $('sc-pname').value.trim() || pl.name, address: pl.address, lat: pl.lat, lng: pl.lng, radius_m: radius } });
+          if (sv.error || !sv.data || sv.data.error) { say('Didn’t save the place. Try again.'); return; }
+        }
+      }
+      const ids = scWhere.who === 'day' ? tmDayShiftIds(tmShifts, day, id) : [id];
+      const sp = await db.rpc('panel_shift_set_place', { p_shift_ids: ids, p_kind: where, p_place_id: placeId, p_event_id: where === 'event' ? scWhere.eventId : null,
+        p_count_kinds: where === 'event' ? scWhere.counts : [] });
+      if (sp.error || !sp.data || !sp.data.ok) { say(({ event_needs_pin: 'That event has no map pin yet, so clock-in can’t check it. Add the pin in Events first.', place_needed: 'Pick a place first.' })[sp.data && sp.data.error] || 'Saved the time, not the place. Try again.'); return; }
+    }
+    $('shift-cell-sheet').hidden = true; await tmLoadTeam().catch(() => {}); renderShifts();
+  } finally { btn.disabled = false; }
 };
+/* ── W-442: the Where / Who part of the shift sheet ── */
+let scWhere = { kind: 'office', who: 'one', placeId: null, pick: null, eventId: null, counts: [] };
+function scSeg(id, attr, v) { for (const b of document.querySelectorAll('#' + id + ' button')) b.setAttribute('aria-pressed', String(b.dataset[attr] === v)); }
+function scWhereDraw() {
+  const k = scWhere.kind; scSeg('sc-where', 'k', k);
+  $('sc-place-box').hidden = k !== 'place'; $('sc-event-box').hidden = k !== 'event';
+  const o = tmOffice || {};
+  $('sc-office-line').hidden = k !== 'office';
+  $('sc-office-line').textContent = o.name ? o.name + '. Clock-in works within ' + (o.radius_m || 150) + ' m.' : 'Set the office on Team first.';
+  scSeg('sc-who', 'w', scWhere.who);
+  // saved places
+  const sv = $('sc-saved'); sv.replaceChildren();
+  for (const pl of tmPlaces.slice(0, 8)) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = pl.name; b.setAttribute('aria-pressed', String(scWhere.placeId === pl.id && !scWhere.pick));
+    b.onclick = () => { scWhere.placeId = pl.id; scWhere.pick = null; $('sc-pname').value = pl.name; ofSeg('sc-pr', [100, 150, 250].includes(pl.radius_m) ? pl.radius_m : 150); scPicked(); scWhereDraw(); };
+    sv.appendChild(b);
+  }
+  // the day's team events
+  const ev = $('sc-evs'); ev.replaceChildren();
+  const list = teEvents.filter((x) => tmDay(Date.parse(x.start_time)) === tmCell.day);
+  const cur = scWhere.eventId && !list.some((x) => x.id === scWhere.eventId) ? tmShiftEvents.concat(scEvFound).find((x) => x.id === scWhere.eventId) : null;
+  for (const e of (cur ? [cur] : []).concat(list)) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(scWhere.eventId === e.id));
+    b.innerHTML = tmEsc(e.name) + '<small>' + tmEsc(tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time) + (e.venue ? '. ' + String(e.venue).split(',')[0] : '')) + '</small>';
+    b.onclick = () => { scWhere.eventId = e.id; scWhereDraw(); };
+    ev.appendChild(b);
+  }
+  $('sc-eq-note').hidden = !!(list.length || cur); $('sc-eq-note').textContent = list.length || cur ? '' : 'No team events that day. Find one by name.';
+  for (const b of document.querySelectorAll('#sc-count button')) b.setAttribute('aria-pressed', String(scWhere.counts.includes(b.dataset.c)));
+}
+function scPicked() {
+  const box = $('sc-ppicked'); const pl = scWhere.pick || tmPlaces.find((x) => x.id === scWhere.placeId);
+  if (!pl) { box.replaceChildren(); return; }
+  box.innerHTML = '<span class="sc-pin"><img alt="The place on a map" src="' + ofMapSrc(pl.lat, pl.lng, 640, 220).replace('&pin=0', '') + '" onerror="this.parentNode.remove()"></span>'
+    + '<p><b>' + tmEsc(pl.label || pl.name || 'Pin set') + '</b>' + (pl.address ? '<br><small class="sub">' + tmEsc(pl.address) + '</small>' : '') + '</p>';
+}
+let scEvFound = [], scEvSeq = 0, scEvTyping = null;
+const scFinder = placeFinder({ input: $('sc-pq'), results: $('sc-pres'), note: $('sc-pq-note'), alt: $('sc-palt'),
+  centre: () => (tmOffice && tmOffice.lat != null ? { lat: tmOffice.lat, lon: tmOffice.lng } : null),
+  onPick: (pk) => { scWhere.pick = pk; scWhere.placeId = null; if (pk.label) $('sc-pname').value = String(pk.label).split('\n')[0]; else $('sc-pname').value = ''; scPicked(); scWhereDraw(); if (!pk.label) $('sc-pname').focus(); } });
+$('sc-eq').oninput = () => {
+  clearTimeout(scEvTyping); const q = $('sc-eq').value.trim(), box = $('sc-eres');
+  if (q.length < 3) { box.replaceChildren(); return; }
+  scEvTyping = setTimeout(async () => {
+    const my = ++scEvSeq, from = tmIso(tmCell.day, '00:00'), to = tmIso(tmAddDays(tmCell.day, 1), '00:00');
+    let rq = db.from('world_events').select('id,name,start_time,end_time,venue').eq('status', 'approved').not('latitude', 'is', null).lt('start_time', to).gte('end_time', from);
+    for (const w of PF_WORDS(q)) rq = rq.ilike('name', '%' + w + '%');
+    const { data } = await rq.limit(6).then((r) => r, () => ({ data: [] }));
+    if (my !== scEvSeq) return;
+    scEvFound = data || []; box.replaceChildren();
+    if (!scEvFound.length) { const n = document.createElement('p'); n.className = 'sub'; n.textContent = 'No event with a map pin by that name that day.'; box.appendChild(n); return; }
+    for (const e of scEvFound) { const b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = '<b>' + tmEsc(e.name) + '</b><small>' + tmEsc(tmRange(e.start_time, e.end_time || e.start_time) + (e.venue ? '. ' + String(e.venue).split(',')[0] : '')) + '</small>';
+      b.onclick = () => { scWhere.eventId = e.id; box.replaceChildren(); $('sc-eq').value = ''; scWhereDraw(); }; box.appendChild(b); }
+  }, 350);
+};
+for (const b of document.querySelectorAll('#sc-where button')) b.onclick = () => { scWhere.kind = b.dataset.k; scWhereDraw(); };
+for (const b of document.querySelectorAll('#sc-who button')) b.onclick = () => { scWhere.who = b.dataset.w; scWhereDraw(); };
+for (const b of document.querySelectorAll('#sc-count button')) b.onclick = () => { const c = b.dataset.c; scWhere.counts = scWhere.counts.includes(c) ? scWhere.counts.filter((x) => x !== c) : scWhere.counts.concat(c); scWhereDraw(); };
+for (const b of document.querySelectorAll('#sc-pr button')) b.onclick = () => ofSeg('sc-pr', Number(b.dataset.m));
+function scWhereOpen(p, day, s) {
+  const k = s ? tmPlaceKind(s) : 'office', pl = s && s.place_id ? tmPlaces.find((x) => x.id === s.place_id) : null;
+  scWhere = { kind: k, who: 'one', placeId: pl ? pl.id : null, pick: null, eventId: s && s.event_id ? s.event_id : null, counts: s && s.count_kinds ? s.count_kinds.slice() : [] };
+  scFinder.clear(); scEvFound = []; $('sc-eres').replaceChildren(); $('sc-eq').value = '';
+  $('sc-pname').value = pl ? pl.name : ''; ofSeg('sc-pr', pl && [100, 150, 250].includes(pl.radius_m) ? pl.radius_m : 150);
+  const others = tmStaff.filter((x) => tmShifts.some((y) => y.staff_id === x.id && y.day === day)).map((x) => x.name.split(' ')[0]);
+  const btns = document.querySelectorAll('#sc-who button');
+  btns[0].textContent = p.name.split(' ')[0]; btns[1].textContent = 'Everyone on ' + tmColHead(day);
+  btns[1].title = tmNamesLine([...new Set([p.name.split(' ')[0]].concat(others))]);
+  scPicked(); scWhereDraw();
+}
 $('sc-off').onclick = async () => {
   const { s } = tmCell; if (!s) return;
   const { error } = await db.from('shifts').delete().eq('id', s.id);
@@ -15420,6 +15650,90 @@ function smTodayEvent() {
 }
 
 
+/* ── Dex 16 Dec 17:3x (Brian: the office search can't find 'Emspaced KL City Eco'): ONE place finder for the office sheet,
+   W-442's 'Another place' and the shift side panel. Our own places first (landmarks, every typed word in the name or the
+   address, any order: 'emspaced kl city eco' finds 'Emspaced @ KL Eco City', 'mercu 3' finds it by its address), labelled
+   'On Suna'; then Apple, then OSM (searchBoth). Under the box, always: 'Paste a Google or Apple Maps link' and 'Use my
+   location' (what searchFailLine promises). A pick is { lat, lng, label, address, ours }. ── */
+const PF_WORDS = (q) => normaliseName(q).split(' ').filter((w) => w.length >= 2 || /^\d+$/.test(w)).slice(0, 5);
+async function searchOurPlaces(q, centre) {
+  const words = PF_WORDS(q); if (!words.length) return [];
+  // Hidden rows count here (partner outlets like Emspaced @ KL Eco City are hidden from the public map); this finder is admin-only.
+  let rq = db.from('landmarks').select('id,name,address,latitude,longitude').is('merged_into', null).not('latitude', 'is', null);
+  for (const w of words) rq = rq.or('name.ilike.%' + w + '%,address.ilike.%' + w + '%');   // AND of (name OR address), word by word
+  const { data, error } = await rq.limit(12);
+  if (error) throw error;
+  return (data || []).map((r) => ({ name: String(r.name || '').split('\n')[0], address: r.address || '', lat: r.latitude, lon: r.longitude, ours: true,
+    km: centre ? haversineKm(centre.lat, centre.lon, r.latitude, r.longitude) : null }))
+    .sort((a, b) => (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km)).slice(0, 5);
+}
+/** Ours, then Apple / OSM; a result within 60 m of one of ours with the same first word is the same place (ours wins). */
+async function searchPlaces(q, centre, stale) {
+  const ours = await searchOurPlaces(q, centre).catch(() => []);
+  if (stale && stale()) return ours;
+  let theirs = [];
+  try { theirs = await searchBoth(q, centre, stale); } catch (e) { if (!ours.length) throw e; }
+  const first = (n) => normaliseName(n).split(' ')[0];
+  const dup = (r) => ours.some((o) => haversineKm(o.lat, o.lon, Number(r.lat), Number(r.lon)) < 0.06 && first(o.name) === first(r.name));
+  return ours.concat(theirs.filter((r) => !dup(r))).slice(0, 8);
+}
+/** The finder on an input + results box + note + fallback box. onPick({ lat, lng, label, address, ours }). */
+function placeFinder({ input, results, note, alt, centre, onPick }) {
+  let seq = 0, typing = null;
+  const say = (t) => { note.hidden = !t; note.textContent = t || ''; };
+  const pick = (p) => { results.replaceChildren(); say(''); onPick(p); };
+  input.oninput = () => {
+    clearTimeout(typing); const q = input.value.trim();
+    if (q.length < 3) { results.replaceChildren(); say(''); return; }
+    typing = setTimeout(async () => {
+      const my = ++seq;
+      if (!navigator.onLine) { say('No signal, so search is off. Paste a Maps link or use your location.'); return; }
+      const draw = (rows, done) => {
+        results.replaceChildren();
+        say(rows.length ? '' : done ? 'Nothing found. Paste a Google or Apple Maps link, or use your location.' : 'Searching…');
+        for (const r of rows) {
+          const b = document.createElement('button'); b.type = 'button';
+          b.innerHTML = '<b>' + tmEsc(r.name || '') + '</b>' + (r.ours ? '<span class="pf-ours">On Suna</span>' : '') + (r.address ? '<small>' + tmEsc(r.address) + '</small>' : '');
+          b.onclick = () => { input.value = r.name || ''; pick({ lat: Number(r.lat), lng: Number(r.lon), label: r.name, address: r.address || r.name, ours: !!r.ours }); };
+          results.appendChild(b);
+        }
+      };
+      // Ours show as soon as they're back (they're the likely answer); Apple / OSM join when they answer (up to 8 + 10 s).
+      const c = centre(), ours = await searchOurPlaces(q, c).catch(() => []);
+      if (my !== seq) return;
+      draw(ours, false);
+      try { const rows = await searchPlaces(q, c, () => my !== seq); if (my === seq) draw(rows, true); }
+      catch (e) { if (my === seq) { if (ours.length) say(''); else say(searchFailLine(e)); } }
+    }, 400);
+  };
+  // The two fallbacks, always under the box.
+  alt.innerHTML = '<button type="button" data-pf="link">Paste a Google or Apple Maps link</button><button type="button" data-pf="here">Use my location</button>'
+    + '<div class="pf-link" hidden><input type="url" inputmode="url" placeholder="https://maps.app.goo.gl/…" aria-label="Google or Apple Maps link" autocomplete="off"><button class="ghost" type="button">Use link</button></div><p class="pf-say" hidden></p>';
+  const box = alt.querySelector('.pf-link'), li = box.querySelector('input'), msg = alt.querySelector('.pf-say');
+  const tell = (t) => { msg.hidden = !t; msg.textContent = t || ''; };
+  alt.querySelector('[data-pf="link"]').onclick = () => { box.hidden = !box.hidden; if (!box.hidden) li.focus(); tell(''); };
+  box.querySelector('button').onclick = async () => {
+    const raw = li.value.trim(); if (!raw) { li.focus(); return; }
+    tell('Reading the link…');
+    try {
+      let at = parseCoordsFromText(raw);
+      if (!at && /^https?:\/\//.test(raw)) at = parseCoordsFromText(await resolveShortLink(raw));
+      if (!at) { tell('That link has no pin in it. Open the place in Maps, tap Share and copy the link.'); return; }
+      tell(''); box.hidden = true; li.value = '';
+      pick({ lat: at.lat, lng: at.lon, label: '', address: null, ours: false });
+    } catch (e) { tell('Couldn’t read that link. Try copying it again.'); }
+  };
+  alt.querySelector('[data-pf="here"]').onclick = () => {
+    if (!navigator.geolocation) { tell('This browser can’t share your location. Paste a Maps link instead.'); return; }
+    tell('Finding you…');
+    navigator.geolocation.getCurrentPosition((pos) => {
+      tell(pos.coords.accuracy > 100 ? 'Found you within ' + Math.round(pos.coords.accuracy) + ' m. Drag the pin to the entrance.' : '');
+      pick({ lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)), label: '', address: null, ours: false });
+    }, () => tell('Location is off for this site. Paste a Maps link instead.'), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  };
+  return { clear() { results.replaceChildren(); say(''); input.value = ''; box.hidden = true; li.value = ''; tell(''); } };
+}
+
 /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): the office on Team, searchable long lists ── */
 let tmOffice = null, tmEvRadius = 300;
 async function tmLoadOffice() {
@@ -15444,7 +15758,7 @@ for (const id of ['of-r', 'of-er']) for (const b of document.querySelectorAll('#
 function ofOpen() {
   const o = tmOffice || {};
   ofPick = o.lat != null ? { lat: o.lat, lng: o.lng, address: o.address || null } : null;
-  $('of-q').value = ''; $('of-res').replaceChildren(); $('of-q-note').hidden = true; $('of-note').hidden = true;
+  ofFinder.clear(); $('of-note').hidden = true;
   $('of-name').value = o.name || '';
   ofSeg('of-r', [100, 150, 250].includes(o.radius_m) ? o.radius_m : 150); ofSeg('of-er', [100, 300, 1000].includes(tmEvRadius) ? tmEvRadius : 300);
   ofPicked(); $('office-sheet').hidden = false;
@@ -15474,26 +15788,10 @@ async function ofLive() {
     label.textContent = 'The pin is where the search put it'; host.appendChild(label);
   }
 }
-$('of-q').oninput = () => {
-  clearTimeout(ofTyping); const q = $('of-q').value.trim();
-  if (q.length < 3) { $('of-res').replaceChildren(); $('of-q-note').hidden = true; return; }
-  ofTyping = setTimeout(async () => {
-    const seq = ++ofSeq, note = $('of-q-note');
-    try {
-      const rows = await searchBoth(q, tmOffice && tmOffice.lat != null ? { lat: tmOffice.lat, lon: tmOffice.lng } : null, () => seq !== ofSeq);
-      if (seq !== ofSeq) return;
-      const box = $('of-res'); box.replaceChildren();
-      note.hidden = !!rows.length; note.textContent = rows.length ? '' : 'Nothing found. Try the building or the street.';
-      for (const r of rows.slice(0, 5)) {
-        const b = document.createElement('button'); b.type = 'button';
-        b.innerHTML = '<b>' + tmEsc(r.name || '') + '</b>' + (r.address ? '<small>' + tmEsc(r.address) + '</small>' : '');
-        b.onclick = () => { ofPick = { lat: Number(r.lat), lng: Number(r.lon), label: r.name, address: r.address || r.name };
-          if (!$('of-name').value.trim()) $('of-name').value = r.name || ''; box.replaceChildren(); $('of-q').value = r.name || ''; ofPicked(); ofLive(); };
-        box.appendChild(b);
-      }
-    } catch (e) { if (seq === ofSeq) { note.hidden = false; note.textContent = 'Search isn’t working right now. Try again in a minute.'; } }
-  }, 400);
-};
+const ofFinder = placeFinder({ input: $('of-q'), results: $('of-res'), note: $('of-q-note'), alt: $('of-alt'),
+  centre: () => (tmOffice && tmOffice.lat != null ? { lat: tmOffice.lat, lon: tmOffice.lng } : null),
+  onPick: (p) => { ofPick = { lat: p.lat, lng: p.lng, label: p.label || null, address: p.address || null };
+    if (!$('of-name').value.trim() && p.label) $('of-name').value = p.label; ofPicked(); ofLive(); } });
 $('of-cancel').onclick = () => { $('office-sheet').hidden = true; };
 $('of-save').onclick = async () => {
   const note = $('of-note'), say = (t) => { note.hidden = false; note.textContent = t; };
@@ -15900,6 +16198,9 @@ async function smLoad() {
   await tmLoadTasks(true).catch(() => {});   // part 2
   await stLoadMine().catch(() => {});   // W-422: teammates and the tasks she gave
   await tmLoadOffice().catch(() => {});   // W-407: 'At <office>' under the shift
+  // W-442: today's shift with its place (office, another place or a Suna event), counts and QR opens, from the server.
+  smToday = await db.rpc('staff_shift_today').then((r) => (r.error || !r.data ? null : r.data.shift), () => null);
+  smCountsFlush();
   await smLoadEvents().catch(() => {});      // part 3
   await ldLoad(true).catch(() => {});        // part 5
 }
@@ -15932,7 +16233,7 @@ function smRenderToday() {
     const next = smShifts.find((s) => s.day > today);
     card.innerHTML = '<p class="sm-k">Today</p><p class="sm-big">No shift today</p>' + (next ? '<p class="sm-line">Next: ' + tmEsc(tmDayShort(next.day)) + ', ' + tmEsc(tmRange(next.starts_at, next.ends_at)) + '</p>' : '');
   } else if (st === 'in' || st === 'ending') {
-    card.innerHTML = '<p class="sm-k">In since ' + tmEsc(tmClock(Date.parse(last.at))) + '</p><p class="sm-big">Shift ends ' + tmEsc(tmClock(Date.parse(sh.ends_at))) + '</p>' + smAt()
+    card.innerHTML = '<p class="sm-k">In since ' + tmEsc(tmClock(Date.parse(last.at))) + '</p><p class="sm-big">Shift ends ' + tmEsc(tmClock(Date.parse(sh.ends_at))) + '</p>' + smAt(sh)
       + '<button class="ghost sm-btn" type="button" id="sm-out">Clock out</button><p class="sm-msg" id="sm-msg" role="status" hidden></p>';
     $('sm-out').onclick = () => smClock('out');
     if (st === 'ending') {
@@ -15945,14 +16246,16 @@ function smRenderToday() {
   } else if (st === 'done') {
     card.innerHTML = '<p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p><p class="sm-line">' + (last && last.shift_id === sh.id ? 'Clocked out ' + tmEsc(tmClock(Date.parse(last.at))) + '.' : 'Shift over.') + '</p>';
   } else {
-    card.innerHTML = '<p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p>' + smAt()
+    card.innerHTML = '<p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p>' + smAt(sh)
       + '<p class="sm-msg" id="sm-msg" role="status" hidden></p>'
       + '<button class="primary sm-btn" type="button" id="sm-in"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Clock in</button>'
       + (tmCanClockIn(sh, now) ? '' : '<p class="sm-line">Opens at ' + tmEsc(tmClock(Date.parse(sh.starts_at) - 30 * 60000)) + '.</p>')
       + '<button class="linkish sm-ask" type="button" id="sm-ask-link">Ask for a different time</button>';
     $('sm-in').onclick = () => smClock('in');
     $('sm-ask-link').onclick = () => { smTab = 'ask'; smRender(); };
+    $('sm-far').hidden = true;
   }
+  smEventDay(sh, st, last);   // W-442: the event card with counters, after clock-in at a Suna event shift
   smTodayEvent();
   smTodayTasks();
   const pend = smReqs.filter((r) => r.kind !== 'stay' && r.status === 'pending');
@@ -15960,8 +16263,86 @@ function smRenderToday() {
   $('sm-pending').textContent = pend.length ? 'Waiting for Brian: ' + pend.map((r) => tmDayShort(r.for_day) + (r.kind === 'off' ? ', day off' : r.kind === 'day' ? ', move to ' + tmDayShort(r.new_day) : ', ' + tmRange(r.new_starts_at, r.new_ends_at))).join('; ') + '.' : '';
 }
 /** W-407: 'At WORQ Bangsar' under the shift (the office as it is now). */
-function smAt() { return tmOffice && tmOffice.name ? '<p class="sm-at">At ' + tmEsc(tmOffice.name) + '</p>' : ''; }
+function smAt(sh) {
+  // W-442: the shift's own place (staff_shift_today), with its address and Directions; the office as before when that isn't loaded.
+  const t = sh && smToday && smToday.id === sh.id ? smToday : null;
+  if (t && t.place_name) {
+    const q = encodeURIComponent(t.address || t.place_name);
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent || '') || ((navigator.maxTouchPoints || 0) > 1 && /Macintosh/.test(navigator.userAgent || ''));
+    const dir = ios ? 'https://maps.apple.com/?q=' + q : 'https://www.google.com/maps/search/?api=1&query=' + q;
+    return '<p class="sm-at">At ' + tmEsc(t.place_name) + '</p>' + (t.address ? '<p class="sm-addr">' + tmEsc(t.address) + '</p>' : '')
+      + '<a class="sm-dir" href="' + dir + '" target="_blank" rel="noopener">Directions</a>';
+  }
+  return tmOffice && tmOffice.name ? '<p class="sm-at">At ' + tmEsc(tmOffice.name) + '</p>' : '';
+}
 function smSay(text) { const m = $('sm-msg'); if (m) { m.hidden = !text; m.classList.remove('sm-loc'); m.textContent = text || ''; } }
+/* ── W-442 (staff): too far from the shift's place; the event day with counters ── */
+let smToday = null;
+function smTooFar(d) {
+  const t = smToday || {}, name = d.place_name || t.place_name || (tmOffice && tmOffice.name) || 'the office', r = d.radius_m || t.radius_m || 150;
+  const far = Number(d.distance_m);
+  const away = isFinite(far) ? (far >= 1000 ? (Math.round(far / 100) / 10) + ' km' : Math.round(far) + ' m') : '';
+  const box = $('sm-far'); box.hidden = false;
+  box.innerHTML = '<b>You’re not at ' + tmEsc(name) + '</b><p>' + (away ? 'You’re ' + tmEsc(away) + ' away. ' : '') + 'Clock-in works within ' + tmEsc(String(r)) + ' m.</p>'
+    + '<div class="sm-far-b"><button class="ghost" type="button" id="sm-far-retry">Try again</button><button class="ghost" type="button" id="sm-far-ask">Ask for a different time</button></div>';
+  box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');   // shakes once (off under reduced motion)
+  $('sm-far-retry').onclick = () => { box.hidden = true; smClock('in'); };
+  $('sm-far-ask').onclick = () => { smTab = 'ask'; smRender(); };
+  const btn = $('sm-in'); if (btn) { btn.disabled = false; btn.textContent = 'Clock in'; }
+}
+/* Counts: the server takes the ABSOLUTE number shown (retries never double count). Each tap saves; offline, the last value waits
+   in this browser (smCountQ) and goes when the phone is back online. Never below 0. */
+const SM_CQ = 'suna.counts.v1';
+function smCountQ() { try { return JSON.parse(localStorage.getItem(SM_CQ) || '{}'); } catch (e) { return {}; } }
+function smCountQSet(q) { try { localStorage.setItem(SM_CQ, JSON.stringify(q)); } catch (e) {} }
+let smCountBusy = false;
+async function smCountsFlush() {
+  if (smCountBusy || !navigator.onLine) return; smCountBusy = true;
+  try {
+    const q = smCountQ();
+    for (const key of Object.keys(q)) {
+      const [shift, kind] = key.split('|');
+      const { data, error } = await db.rpc('staff_event_count_set', { p_shift: shift, p_kind: kind, p_n: q[key] }).then((r) => r, () => ({ error: true }));
+      if (error) break;   // still offline or refused for now: keep it for the next try
+      const cur = smCountQ(); if (cur[key] === q[key]) { delete cur[key]; smCountQSet(cur); }
+      if (data && data.error) continue;   // e.g. not clocked in: drop, the screen shows the server's number next load
+    }
+  } finally { smCountBusy = false; }
+}
+addEventListener('online', () => smCountsFlush());
+function smCountShown(t, kind) { const q = smCountQ(), k = t.id + '|' + kind; return q[k] != null ? q[k] : Number((t.counts || {})[kind] || 0); }
+function smEventDay(sh, st, last) {
+  const box = $('sm-evday'), t = smToday;
+  const on = !!(sh && t && t.id === sh.id && t.place_kind === 'event' && (st === 'in' || st === 'ending' || t.clocked_in_at));
+  box.hidden = !on; if (!on) { box.replaceChildren(); return; }
+  for (const el of document.querySelectorAll('#sm-shift .sm-at, #sm-shift .sm-addr, #sm-shift .sm-dir')) el.remove();   // the event card says where
+  const kinds = (t.count_kinds || []).filter((k) => TM_COUNT[k]);
+  const inAt = t.clocked_in_at || (last && last.at);
+  const task = smMine().find((x) => x.ev && x.ev.id === t.event_id);
+  box.innerHTML = '<div class="card sm-ev-day"><div class="sm-ev-top"><b>' + tmEsc(t.place_name || 'Event') + '</b>' + (inAt ? '<span class="sm-in-lab">Clocked in ' + tmEsc(tmClock(Date.parse(inAt))) + '</span>' : '') + '</div>'
+    + '<p class="sm-line">' + tmEsc(tmRange(t.starts_at, t.ends_at)) + (t.address ? '. ' + tmEsc(String(t.address).split(',')[0]) : '') + '</p></div>'
+    + (kinds.length ? '<div class="card sm-counts">' + kinds.map((k) => '<div class="sm-cnt" data-k="' + k + '"><span>' + tmEsc(TM_COUNT[k]) + '</span>'
+      + '<button type="button" class="sm-minus" aria-label="One less ' + tmEsc(TM_COUNT[k].toLowerCase()) + '">&minus;</button><output aria-live="polite">' + smCountShown(t, k) + '</output>'
+      + '<button type="button" class="sm-plus" aria-label="One more ' + tmEsc(TM_COUNT[k].toLowerCase()) + '">+</button></div>').join('')
+      + (t.qr_opens_today ? '<p class="sm-qr-opens"><span>Opens from your QR</span><b>' + tmEsc(String(t.qr_opens_today)) + '</b></p>' : '') + '</div>' : '')
+    + '<div class="sm-ev-b"><button class="primary" type="button" id="sm-ev-qr">Show my QR</button>' + (task ? '<button class="ghost" type="button" id="sm-ev-photos">Add photos</button>' : '') + '</div>';
+  for (const row of box.querySelectorAll('.sm-cnt')) {
+    const k = row.dataset.k, out = row.querySelector('output'), minus = row.querySelector('.sm-minus');
+    const paint = (n) => { out.textContent = String(n); minus.disabled = n <= 0; };
+    paint(Number(out.textContent));
+    const set = (n) => {
+      n = Math.max(0, n); paint(n);
+      out.classList.remove('roll'); void out.offsetWidth; out.classList.add('roll');
+      const q = smCountQ(); q[t.id + '|' + k] = n; smCountQSet(q);
+      t.counts = Object.assign({}, t.counts, { [k]: n });
+      smCountsFlush();
+    };
+    row.querySelector('.sm-plus').onclick = (e) => { const b = e.currentTarget; b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); set(Number(out.textContent) + 1); };
+    minus.onclick = () => set(Number(out.textContent) - 1);
+  }
+  $('sm-ev-qr').onclick = () => { smTab = 'leading'; smRender(); setTimeout(() => { const q = $('lb-qr'); if (q && q.hidden) $('lb-showqr').click(); }, 0); };
+  if (task) $('sm-ev-photos').onclick = () => smOpenTask(task.t.id);
+}
 /** The one moment the location is read: this tap. Never watched. */
 function smWhere() {
   // W-420: high accuracy only on a phone (a computer has no GPS and Chrome on a Mac can stall on it); 15 s, then say so.
@@ -16016,6 +16397,7 @@ async function smClock(kind) {
   const { data, error } = await db.rpc('staff_clock', { p_kind: kind, p_lat: at.lat, p_lng: at.lng });
   if (error || !data || !data.ok) {
     if (btn) { btn.disabled = false; btn.textContent = kind === 'in' ? 'Clock in' : 'Clock out'; }
+    if (!error && data && (data.reason === 'not_at_office' || data.reason === 'not_at_place') && kind === 'in') { smTooFar(data); return; }   // W-442
     smSay(error ? 'Didn’t go through. Try again.' : (TM_REASON[data.reason] || 'Didn’t go through. Try again.') + (data && data.reason === 'not_at_office' ? ' Clock in when you’re there, or ask for a different time.' : ''));
     return;
   }
@@ -17609,6 +17991,51 @@ function dkAfter(which) {
   DK.addEventListener('change', () => { if (!$('app').hidden) dkAfter(dkTab); });
 }
 
+
+/* ── W-442 (4): an event's team results (panel_event_team): tiles for what they counted, 'Per follow or download' only with
+   spend, a table per person with a Total row, Download CSV. Address /panel/events/<event>/team (reload keeps it). ── */
+const ER_PATH = /^\/panel\/events\/([0-9a-f-]{36})\/team\/?$/;
+let erData = null, erEvent = null, erOpenId = null;
+function erFromPath() { const m = ER_PATH.exec(location.pathname); if (m && erOpenId !== m[1]) erOpen(m[1], false); else if (!m && erOpenId) erShut(false); }
+function erShut(push) { $('er-sheet').hidden = true; erOpenId = null; if (push && ER_PATH.test(location.pathname)) history.pushState(null, '', '/panel/events'); }
+async function erOpen(id, push) {
+  erOpenId = id; erData = null;
+  if (push) history.pushState(null, '', '/panel/events/' + id + '/team');
+  $('er-sheet').hidden = false; $('er-note').hidden = true; $('er-h').textContent = 'Team results'; $('er-sub').textContent = '';
+  $('er-tiles').innerHTML = '<div class="pn-skel" style="height:88px"></div>'; $('er-table').replaceChildren(); $('er-fine').textContent = '';
+  const [t, e] = await Promise.all([db.rpc('panel_event_team', { p_event_id: id }), db.from('world_events').select('id,name,start_time,end_time,venue').eq('id', id).maybeSingle()]);
+  if (erOpenId !== id) return;
+  if (t.error || !t.data || t.data.error) { $('er-tiles').replaceChildren(); $('er-note').hidden = false; $('er-note').textContent = 'Couldn’t load the results. Try again.'; return; }
+  erData = t.data; erEvent = e.data || { name: 'Event' };
+  erDraw();
+}
+const ER_HEAD = { follows: 'Follows', downloads: 'Downloads', coffees: 'Coffees given' };
+function erDraw() {
+  const d = erData, ev = erEvent, kinds = (d.count_kinds || []).filter((k) => ER_HEAD[k]), rows = d.rows || [];
+  $('er-h').textContent = ev.name || 'Event'; document.title = (ev.name || 'Event') + ' · Team · Suna Panel';
+  $('er-sub').textContent = ev.start_time ? tmDayShort(tmDay(Date.parse(ev.start_time))) + ', ' + tmRange(ev.start_time, ev.end_time || ev.start_time) + (ev.venue ? '. ' + String(ev.venue).split(',')[0] : '') : '';
+  const sum = (k) => rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  const tiles = kinds.map((k) => [sum(k), ER_HEAD[k]]).filter(([n]) => n > 0);   // never a 0 shown as a number to celebrate
+  const fd = sum('follows') + sum('downloads');
+  if (d.spend_myr != null && fd > 0 && (kinds.includes('follows') || kinds.includes('downloads'))) tiles.push(['RM' + (Number(d.spend_myr) / fd).toFixed(2), 'Per follow or download']);
+  $('er-tiles').innerHTML = tiles.map(([n, l]) => '<div class="er-tile"><span class="er-n">' + tmEsc(String(n)) + '</span><span class="er-l">' + tmEsc(l) + '</span></div>').join('');
+  const head = '<tr><th>Staff</th><th class="n">Hours</th>' + kinds.map((k) => '<th class="n">' + ER_HEAD[k] + '</th>').join('') + '<th class="n">Opens from QR</th></tr>';
+  const line = (name, min, r, bold) => '<tr><td>' + tmEsc(name) + '</td><td class="n">' + tmEsc(min ? tmDur(min) : '') + '</td>' + kinds.map((k) => '<td class="n">' + (Number(r[k]) || 0) + '</td>').join('') + '<td class="n">' + (Number(r.qr_opens) || 0) + '</td></tr>';
+  const tot = { qr_opens: sum('qr_opens') }; for (const k of kinds) tot[k] = sum(k);
+  $('er-table').innerHTML = rows.length ? head + rows.map((r) => line(String(r.name || '').split(' ')[0], Number(r.minutes) || 0, r)).join('') + line('Total', sum('minutes'), tot)
+    : '<tr><td class="sub" style="padding:18px">No one has clocked in at this event yet.</td></tr>';
+  $('er-fine').textContent = (d.spend_myr != null ? 'Event cost RM' + Number(d.spend_myr).toFixed(0) + ' from Spend. ' : '') + 'iPhone installs from each QR arrive with Monday’s App Store numbers.';
+}
+$('er-close').onclick = () => erShut(true);
+$('er-csv').onclick = () => {
+  if (!erData) return;
+  const kinds = (erData.count_kinds || []).filter((k) => ER_HEAD[k]), rows = erData.rows || [];
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [['Staff', 'Hours'].concat(kinds.map((k) => ER_HEAD[k]), ['Opens from QR']).map(q).join(',')]
+    .concat(rows.map((r) => [r.name, ((Number(r.minutes) || 0) / 60).toFixed(2)].concat(kinds.map((k) => Number(r[k]) || 0), [Number(r.qr_opens) || 0]).map(q).join(',')));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' }));
+  a.download = String(erEvent && erEvent.name || 'event').replace(/[^\w]+/g, '-').toLowerCase() + '-team.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
 /* ════ W-439a PANEL PAGES (Brian approved 16 Dec 10:45; claude/design/panel-pages-1612/panel-pages.png; rules on board row
    opsdesign-panel-pages-1612). The admin Panel lives at app.unaryx.com/panel: 8 pages (Business joins when PEN-005 is built),
    each with tabs, every tab its own address (reload keeps the view, Back works). The existing panes move in unchanged; this
@@ -17709,7 +18136,8 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
     pnTab = which; if (!plLoaded && which !== 'plead' && !window.__plPre) { window.__plPre = true; plLoad(); }   // W-440: the sidebar's New count
     if (which === 'lboard') { $('pane-links').hidden = false; tmShowLinks(); }   // the week's numbers under the leaderboard
     pnHead(which); pnSide();
-    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
+    if (which === 'events') erFromPath();   // W-442: /panel/events/<event>/team opens the results
+    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
   };
   const rs = renderSide; renderSide = async function () { if (pnSide()) return; return rs(); };
   // Counts arrive after the page draws: when a *-count badge changes, the sidebar and the tabs redraw (once a frame).
@@ -17718,7 +18146,7 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
     if (!pnOn() || pnQ || !ms.some((m) => { const el = m.target.nodeType === 3 ? m.target.parentElement : m.target; return el && el.id && /-count$|^queue-badge$/.test(el.id); })) return;
     pnQ = true; requestAnimationFrame(() => { pnQ = false; pnSide(); if (pnTab) pnHead(pnTab); });
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
-  window.addEventListener('popstate', () => { if (!pnOn() || !location.pathname.startsWith('/panel')) return; pnPop = true; try { switchTab(pnFromPath(location.pathname)); } finally { pnPop = false; } });
+  window.addEventListener('popstate', () => { if (!pnOn() || !location.pathname.startsWith('/panel')) return; pnPop = true; try { switchTab(pnFromPath(location.pathname)); } finally { pnPop = false; } erFromPath(); });
   // An admin on an old /field address moves to the new one (not in the local test copy, which only serves /field).
   window.pnForward = function () {
     if (!pnOn() || !location.pathname.startsWith('/field') || /[?&](fixture|staff)=1/.test(location.search)) return;
