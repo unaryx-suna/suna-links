@@ -901,6 +901,26 @@
   .pl-at { margin: 8px 0 0; color: var(--muted); } .pl-at input { margin-top: 8px; } .pl-sth { margin: 16px 0 8px; font-size: 14px; color: var(--muted); }
   .pl-save { display: flex; gap: 10px; margin-top: 18px; } .pl-save button { flex: 1; margin: 0 !important; }
   .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
+  /* W-444 Business */
+  .bz-head { display: flex; justify-content: flex-end; margin: -6px 0 12px; }
+  .bz-upd { color: var(--muted); font-size: 14px; white-space: nowrap; } .bz-upd.bad { padding: 4px 10px; border-radius: 8px; background: rgba(229,72,77,.20); color: #FF8A8E; font-weight: 700; } html.pnl .bz-upd.bad { background: #FBE4E5; color: #C4282E; }
+  .bz-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } .bz-tile, .bz-goal { padding: 16px; margin: 0; } .bz-tile span, .bz-goal span { display: block; color: var(--muted); font-size: 14px; }
+  .bz-tile b { display: block; margin: 6px 0 0; font-size: 28px; font-weight: 800; } .bz-tile small, .bz-goal small { display: block; margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  .bz-sec { margin: 26px 0 0; } .bz-sec h2 { margin: 0 0 10px; font-size: 18px; } .bz-goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .bz-goal b { display: block; margin: 6px 0 10px; font-size: 24px; font-weight: 800; } .bz-goal b em { font-style: normal; font-size: 16px; color: var(--muted); font-weight: 600; }
+  .bz-bar { display: block; height: 6px; border-radius: 3px; background: rgba(127,127,127,.25); overflow: hidden; } .bz-bar > i { display: block; height: 100%; background: #BFE0B4; border-radius: 3px; } html.pnl .bz-bar > i { background: #2E5B3B; }
+  .bz-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } .bz-list { padding: 4px 16px; margin: 0; }
+  .bz-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 16px; } .bz-row:first-child { border-top: 0; } .bz-row span { color: var(--muted); }
+  .bz-ask { padding: 12px 0; border-top: 1px solid var(--line); } .bz-ask:first-child { border-top: 0; } .bz-ask b { display: block; font-size: 16px; } .bz-ask small { display: block; margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .bz-none { margin: 12px 0; color: var(--muted); } .bz-sheet { display: inline-flex; width: auto; margin: 6px 0 14px; padding: 10px 16px; min-height: 44px; align-items: center; text-decoration: none; }
+  .bz-tblw { padding: 0; margin: 0; overflow-x: auto; } .bz-tbl td small { display: block; color: var(--muted); font-size: 14px; } .bz-tbl td.bad { color: #FF8A8E; } html.pnl .bz-tbl td.bad { color: #C4282E; }
+  .bz-tag { display: inline-block; padding: 4px 10px; border-radius: 8px; background: rgba(127,127,127,.22); color: var(--text); font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .bz-tag.ok { background: #2E5B3B; color: #fff; } .bz-tag.bad { background: rgba(229,72,77,.20); color: #FF8A8E; } html.pnl .bz-tag.ok { background: #BFE0B4; color: #1F3A22; } html.pnl .bz-tag.bad { background: #FBE4E5; color: #C4282E; }
+  .bz-half { max-width: 560px; }
+  @media (max-width: 899px) { .bz-head { justify-content: flex-start; margin: 0 0 12px; } .bz-tiles { grid-template-columns: 1fr 1fr; } .bz-goals, .bz-two { grid-template-columns: 1fr; } .bz-tile b { font-size: 22px; }
+    .bz-tbl, .bz-tbl tbody { display: block; width: 100%; } .bz-tbl thead { display: none; } .bz-tbl tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 14px 16px; border-top: 1px solid var(--line); } .bz-tbl td { display: block; padding: 0; border: 0; }
+    .bz-tbl td:nth-child(1) { grid-column: 1; } .bz-tbl td:nth-child(6) { grid-column: 2; grid-row: 1; justify-self: end; } .bz-tbl td:nth-child(n+2):nth-child(-n+4) { grid-column: 1; } .bz-tbl td:nth-child(2)::before { content: 'Budget '; color: var(--muted); } .bz-tbl td:nth-child(3):not(:empty)::before { content: 'Spent '; color: var(--muted); }
+    .bz-tbl td:nth-child(4):not(:empty)::before { content: 'Left '; color: var(--muted); } .bz-tbl td:nth-child(5) { grid-column: 1 / -1; color: var(--muted); } }
   /* W-446 Money (PF-7) */
   html.pna .dk-tbl th { text-transform: none; letter-spacing: 0; }   /* sentence-case headers */
   html.pna:not(.pnl) .od-org { background: var(--card); color: var(--text); border: 1px solid var(--line); }   /* a plain card in the order panel */
@@ -986,7 +1006,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
@@ -1512,8 +1532,8 @@
   .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: #C9BFFF; } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
 
   /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): one spacing rule for the Team pages and the staff app ── */
-  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #staff-app { padding-left: 20px; padding-right: 20px; }
-  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead { padding-left: 32px; padding-right: 32px; } }
+  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #staff-app { padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz { padding-left: 32px; padding-right: 32px; } }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
   #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }   /* lists; grids (people, board) use gap */
@@ -2085,6 +2105,7 @@
   </div>
   <!-- W-438 (Brian approved 16 Dec 09:00; claude/design/staff-leaderboard-1612/staff-leaderboard.png): Team > Leaderboard -->
   <!-- W-440 (Brian approved 16 Dec 13:00; leads-and-broadcast.png frames 1-3): Leads -->
+  <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>   <!-- W-444 Business (admin only) -->
   <div class="wrap" id="pane-plead" hidden><div class="er-cols"><div id="pl-main"></div><aside class="er-side" id="pl-side" hidden></aside></div></div>
   <div class="wrap" id="pane-lboard" hidden><div class="er-cols"><div id="lb-main"></div><aside class="er-side" id="lb-side" hidden></aside></div></div>
   <div class="wrap" id="pane-links" hidden>
@@ -2522,6 +2543,7 @@
     <button class="opt" id="menu-xentries" hidden>Explore entries <span class="badge zero" id="x-entries-count">0</span><small>Every entry sent, with its flags</small></button>
     <button class="opt" id="menu-xjudging" hidden>Explore judging <span class="badge zero" id="x-judging-count">0</span><small>Entries left for you to score</small></button>
     <button class="opt" id="menu-xpayouts" hidden>Explore payouts<small>The winner’s checks and receipt</small></button>
+    <button class="opt" id="menu-biz" hidden>Business<small>Cash, runway, goals and what waits on you</small></button>
     <button class="opt" id="menu-plead" hidden>Leads<small>Everyone who reached us, with their details</small></button>
     <button class="opt" id="menu-lboard" hidden>Leaderboard<small>Whose link brought the most sign-ups</small></button>
     <button class="opt" id="menu-links" hidden>Links<small>Each person’s own link and what came of it</small></button>
@@ -3130,7 +3152,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v158';
+const BUILD = 'field-v159';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -7858,7 +7880,7 @@ function openMenu() {
   $('menu-team').hidden = !(profile && profile.is_admin);
   $('menu-shifts').hidden = !(profile && profile.is_admin);
   $('menu-photos').hidden = !(profile && profile.is_admin);
-  $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin);
+  $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-biz').hidden = !(profile && profile.is_admin);
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !(profile && profile.is_admin);   // EXPLORE-1
   $('menu-leads').hidden = !(profile && profile.is_admin); for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings']) $('menu-' + k).hidden = !(profile && profile.is_admin);
   idbAll('queue').then((items) => {
@@ -7896,6 +7918,7 @@ $('menu-shifts').onclick = () => { closeMenu(); switchTab('shifts'); };
 $('menu-photos').onclick = () => { closeMenu(); switchTab('photos'); };
 $('menu-links').onclick = () => { closeMenu(); switchTab('links'); };
 $('menu-lboard').onclick = () => { closeMenu(); switchTab('lboard'); };
+$('menu-biz').onclick = () => { closeMenu(); switchTab('biz'); };   // W-444
 for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).onclick = () => { closeMenu(); switchTab(t); };   // EXPLORE-1
 $('menu-leads').onclick = () => { closeMenu(); switchTab('leads'); };
 for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings']) $('menu-' + k).onclick = () => { closeMenu(); switchTab(k); };
@@ -7909,6 +7932,7 @@ function switchTab(which) {
   for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback', 'team', 'shifts', 'photos', 'links', 'leads', 'earn', 'explore', 'lboard', 'plead']) {
     $('pane-' + t).hidden = t !== (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which) ? 'explore' : ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings'].includes(which) ? 'earn' : which);   // W-429: six entries, one pane   // EXPLORE-1: four entries, one pane
   }
+  $('pane-biz').hidden = which !== 'biz';   // W-444 Business
   $('tab-capture').setAttribute('aria-selected', String(which === 'home'));
   // W-288: every tool has "‹ Panel" back to the home list.
   $('back-home').hidden = which === 'home';
@@ -7941,6 +7965,7 @@ function switchTab(which) {
   if (which === 'links') tmShowLinks();
   if (which === 'lboard') lbRender();   // W-438
   if (which === 'plead') plRender();   // W-440
+  if (which === 'biz') bzLoad();   // W-444
   if (which === 'leads') tmShowLeads();
   if (['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings'].includes(which)) erGo(which);   // W-429
   if (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which)) xpShow(which);   // EXPLORE-1
@@ -12308,7 +12333,7 @@ async function loadProfile() {
   $('menu-team').hidden = !profile.is_admin;
   $('menu-shifts').hidden = !profile.is_admin;
   $('menu-photos').hidden = !profile.is_admin;
-  $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin;
+  $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-biz').hidden = !profile.is_admin;
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !profile.is_admin;   // EXPLORE-1
   $('menu-leads').hidden = !profile.is_admin; for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings']) $('menu-' + k).hidden = !profile.is_admin;
   if (profile.is_admin) ldLoad(false).catch(() => {});   // W-402: the Leads badge
@@ -18452,8 +18477,89 @@ $('er-csv').onclick = () => {
    opsdesign-panel-pages-1612). The admin Panel lives at app.unaryx.com/panel: 8 pages (Business joins when PEN-005 is built),
    each with tabs, every tab its own address (reload keeps the view, Back works). The existing panes move in unchanged; this
    only draws the sidebar, the page heading + tabs and the phone menu, and keeps the address in step. Staff keep /field. */
+/* ── W-444 Panel > Business (PEN-005; claude/design/business-dashboard-1612/business-dashboard.png, Brian 16 Dec 10:33) ──
+   panel_business() (admin only): Penny's sheet synced twice a day (feed), live revenue and partners, spend asks, marketing lines.
+   MVP per Penny: tiles, Goals, Waiting on you (read-only, 'Open in the sheet'), Payroll and dues, Marketing, Owed to you. No 90-day
+   line or spending bars yet. Real numbers only: a tile or row whose number isn't in the feed is left out, never shown as 0. */
+let bzData = null;
+async function bzLoad() {
+  pnSkel('bz-main');
+  try { const { data, error } = await db.rpc('panel_business'); if (error) throw error; bzData = data || {}; bzRender(); }
+  catch (e) { $('bz-main').innerHTML = '<p class="err">We couldn’t load the business numbers. <button class="linkish" type="button" id="bz-retry">Try again</button></p>'; $('bz-retry').onclick = bzLoad; }
+}
+const bzNum = (k) => { const f = ((bzData || {}).feed || {})[k]; const v = f && f.value != null && String(f.value).trim() !== '' ? Number(f.value) : NaN; return Number.isFinite(v) ? v : null; };
+const bzRM = (v) => 'RM' + Math.round(Number(v)).toLocaleString('en-US');
+function bzDay(iso) { const t = Date.parse(String(iso).length === 10 ? iso + 'T00:00:00+08:00' : iso); if (!Number.isFinite(t)) return ''; const k = tmKL(t); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][k.wd] + ' ' + k.d + ' ' + TM_MON[k.m].slice(0, 3); }
+/** A marketing line's label from Penny's status words: [label, kind] (ok = green, bad = red, '' = grey). */
+function bzStatus(m) {
+  const s = String(m.status || '').trim(), over = Number(m.spent_myr) > Number(m.budget_myr) && Number(m.budget_myr) > 0;
+  if (over || /^used up/i.test(s)) return ['Over budget', 'bad'];
+  if (/^waiting/i.test(s)) return ['Waiting', ''];
+  if (/^cancel/i.test(s)) return ['Cancelled', ''];
+  if (/^backlog/i.test(s)) return ['Backlogged', ''];
+  if (/^estimate/i.test(s)) return ['Estimate', ''];
+  if (/^cap set/i.test(s)) return ['Cap set', 'ok'];
+  if (/^bought/i.test(s)) return ['Bought', 'ok'];
+  if (/^approved/i.test(s)) return ['Approved', 'ok'];
+  if (/^running/i.test(s)) return ['Running', 'ok'];
+  return [s.split(/[;,(]/)[0].slice(0, 24) || 'No status', ''];
+}
+function bzRender() {
+  const d = bzData || {}, live = d.live || {}, feed = d.feed || {}, box = $('bz-main'), E = tmEsc;
+  // 'Updated <date> by Penny': the newest date in her sheet; a red label when older than 8 days.
+  const asOf = Object.values(feed).map((f) => f && f.as_of).filter(Boolean).map((x) => Date.parse(String(x).length === 10 ? x + 'T00:00:00+08:00' : x)).filter(Number.isFinite);
+  const newest = asOf.length ? Math.max(...asOf) : (d.synced_at ? Date.parse(d.synced_at) : NaN);
+  const stale = Number.isFinite(newest) && Date.now() - newest > 8 * 86400000;
+  const upd = Number.isFinite(newest) ? '<span class="bz-upd' + (stale ? ' bad' : '') + '">Updated ' + E(bzDay(new Date(newest).toISOString())) + ' by Penny</span>' : '';
+  const tile = (label, val, sub) => val == null ? '' : '<div class="card bz-tile"><span>' + E(label) + '</span><b>' + E(val) + '</b>' + (sub ? '<small>' + E(sub) + '</small>' : '') + '</div>';
+  const cash = bzNum('cash_total'), mb = bzNum('cash_maybank'), aw = bzNum('cash_airwallex');
+  const months = (v) => v == null ? null : (Math.round(v * 10) / 10) + (v === 1 ? ' month' : ' months');
+  const tiles = [tile('Cash', cash == null ? null : bzRM(cash), mb != null && aw != null ? 'Maybank ' + bzRM(mb) + ' and Airwallex ' + bzRM(aw) : ''),
+    tile('Monthly burn', bzNum('burn_monthly') == null ? null : bzRM(bzNum('burn_monthly'))), tile('Runway', months(bzNum('runway_months'))),
+    tile('Runway with Lock Savings', months(bzNum('runway_months_with_lock')))].join('');
+  // Goals: users (live from PostHog when the sync has it), paid partners (live), revenue this month (live).
+  const mau = bzNum('mau_live') != null ? bzNum('mau_live') : bzNum('mau_current'), mauT = bzNum('mau_target');
+  const paid = Number.isFinite(Number(live.paid_partners)) ? Number(live.paid_partners) : bzNum('paid_partners'), paidT = bzNum('paid_partners_target'), comp = Number(live.comped_partners) || 0;
+  const rev = Number.isFinite(Number(live.revenue_mtd_myr)) ? Number(live.revenue_mtd_myr) : bzNum('revenue_mtd'), parts = live.revenue_parts || {};
+  const bar = (v, t) => t ? '<i class="bz-bar"><i style="width:' + Math.min(100, Math.round(100 * v / t)) + '%"></i></i>' : '';
+  const goal = (label, v, t, fmt, note) => v == null ? '' : '<div class="card bz-goal"><span>' + E(label) + '</span><b>' + E(fmt(v)) + (t ? ' <em>of ' + E(fmt(t)) + '</em>' : '') + '</b>' + bar(v, t) + (note ? '<small>' + E(note) + '</small>' : '') + '</div>';
+  const revNote = [['Tickets', parts.tickets], ['content orders', parts.content_orders], ['partner plans', parts.partner_plans]].filter(([, v]) => Number(v) > 0).map(([k, v]) => k + ' ' + bzRM(v)).join(', ');
+  const goals = [goal('Monthly active users', mau, mauT, (v) => Math.round(v).toLocaleString('en-US'), bzNum('mau_live') != null ? 'Live from PostHog.' : ''),
+    goal('Paid partners', paid, paidT, (v) => String(v), comp ? 'And ' + comp + (comp === 1 ? ' free partner' : ' free partners') : ''),
+    goal('Revenue this month', rev, null, bzRM, revNote ? revNote[0].toUpperCase() + revNote.slice(1) + '.' : '')].join('');
+  // Waiting on you: Penny's spend asks still waiting, read-only for now.
+  const sheet = /^https:\/\/docs\.google\.com\//.test(d.sheet_url || '') ? d.sheet_url : '';
+  const asks = (d.spend_waiting || []).map((x) => {
+    const cost = Number.isFinite(Number(x.cost_myr)) && String(x.cost_myr).trim() !== '' ? ', ' + bzRM(x.cost_myr) : (x.cost_myr ? ', ' + x.cost_myr : '');
+    const by = [x.target ? 'Target ' + x.target : '', x.asked_by ? 'Asked by ' + x.asked_by + (x.date_asked ? ' ' + x.date_asked : '') : ''].filter(Boolean).join('. ');
+    return '<div class="bz-ask"><div><b>' + E(String(x.what || '') + cost) + '</b>' + (by ? '<small>' + E(by) + '.</small>' : '') + (x.decision && !/^waiting on brian$/i.test(x.decision) ? '<small>' + E(x.decision) + '</small>' : '') + '</div></div>';
+  }).join('');
+  const waitHTML = '<section class="bz-sec"><h2>Waiting on you</h2><div class="card bz-list">' + (asks || '<p class="bz-none">Nothing waiting on you.</p>')
+    + (sheet && asks ? '<a class="ghost bz-sheet" href="' + E(sheet) + '" target="_blank" rel="noopener">Open in the sheet</a>' : '') + '</div></section>';
+  // Payroll and dues (roles and totals, no names).
+  const row = (k, v) => v == null || v === '' ? '' : '<div class="bz-row"><span>' + E(k) + '</span><b>' + E(v) + '</b></div>';
+  const dateOf = (k) => { const f = feed[k]; return f && f.value ? bzDay(f.value) : ''; };
+  const pay = [row('People', bzNum('headcount') == null ? null : String(bzNum('headcount'))), row('Payroll a month', bzNum('payroll_monthly') == null ? null : bzRM(bzNum('payroll_monthly'))),
+    row('Next pay day', dateOf('next_pay_date')), row('EPF, SOCSO, EIS and PCB due', dateOf('next_statutory_due'))].join('');
+  const payHTML = pay ? '<section class="bz-sec"><h2>Payroll and dues</h2><div class="card bz-list">' + pay + '</div></section>' : '';
+  // Marketing: Penny's lines with their status as a label (over budget red).
+  const mk = d.marketing || [];
+  const mkRows = mk.map((m) => { const [lab, kind] = bzStatus(m); const left = Number(m.remaining_myr);
+    return '<tr><td><b>' + E(m.line || '') + '</b>' + (m.channel ? '<small>' + E(m.channel) + '</small>' : '') + '</td><td>' + (m.budget_myr != null ? bzRM(m.budget_myr) : '') + '</td><td' + (kind === 'bad' ? ' class="bad"' : '') + '>' + (m.spent_myr != null && Number(m.spent_myr) > 0 ? bzRM(m.spent_myr) : '') + '</td><td>' + (Number.isFinite(left) && left > 0 ? bzRM(left) : '') + '</td><td>' + E(m.target || '') + '</td>'
+      + '<td><span class="bz-tag ' + kind + '" title="' + E(m.status || '') + '">' + E(lab) + '</span></td></tr>'; }).join('');
+  const mkHTML = mk.length ? '<section class="bz-sec"><h2>Marketing</h2><div class="card bz-tblw"><table class="dk-tbl bz-tbl"><thead><tr><th>Line</th><th>Budget</th><th>Spent</th><th>Left</th><th>Target</th><th>Status</th></tr></thead><tbody>' + mkRows + '</tbody></table></div></section>' : '';
+  // Owed to you.
+  const owed = [row('Company costs you paid', bzNum('owed_to_brian') == null ? null : bzRM(bzNum('owed_to_brian'))), row('Director’s loans', bzNum('director_loans_total') == null ? null : bzRM(bzNum('director_loans_total')))].join('');
+  const owedHTML = owed ? '<section class="bz-sec bz-half"><h2>Owed to you</h2><div class="card bz-list">' + owed + (sheet ? '<a class="ghost bz-sheet" href="' + E(sheet) + '" target="_blank" rel="noopener">See the list</a>' : '') + '</div></section>' : '';
+  box.innerHTML = (upd ? '<div class="bz-head">' + upd + '</div>' : '')   // the page heading is the shell's (one heading on screen)
+    + (tiles ? '<div class="bz-tiles">' + tiles + '</div>' : '')
+    + (goals ? '<section class="bz-sec"><h2>Goals</h2><div class="bz-goals">' + goals + '</div></section>' : '')
+    + '<div class="bz-two">' + waitHTML + payHTML + '</div>' + mkHTML + owedHTML;
+}
+
 const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Waiting on you', 'waiting'], ['inbox', 'Inbox', 'inbox'], ['feedback', 'Feedback', 'feedback']]],
+  ['business', 'Business', 'business', [['biz', 'Business', 'overview']]],   // W-444: second, admin only
   ['leads', 'Leads', 'leads', [['plead', 'Leads', 'all']]],   // W-440: third after Home and Business
   ['places', 'Places', 'places', [['review', 'Review', 'review'], ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
   ['events', 'Events', 'events', [['events', 'Event photos', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
