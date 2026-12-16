@@ -1293,6 +1293,11 @@
     #pane-plead .pl-tbl td:nth-child(6) { order: 4; grid-column: 1; } #pane-plead .pl-tbl td:nth-child(7) { order: 5; grid-column: 2; justify-self: end; color: #545867; font-size: 13px; }
     #pane-plead .pl-tbl td:nth-child(3) { order: 6; grid-column: 1 / -1; display: flex; gap: 8px; } #pane-plead .pl-tbl td:nth-child(4) { display: none; }
   }   /* W440-5: name + kind, person, what they asked (2 lines), status + when, then Email / WhatsApp */
+
+  /* W-445: Light / Dark choice */
+  .pn-theme { display: flex; gap: 4px; padding: 4px; margin: 8px 0; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+  .pn-theme button { flex: 1; width: auto; min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--text); font: 700 14px/1 inherit; cursor: pointer; }
+  .pn-theme button[aria-pressed="true"] { background: #5A44C8; color: #fff; }
   /* W-440 Leads */
   .pl-kinds { display: flex; gap: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; } .pl-kinds::-webkit-scrollbar { display: none; }
   .pl-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; } .pl-bar input[type=search] { max-width: 360px; }
@@ -2906,7 +2911,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v149';
+const BUILD = 'field-v150';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12267,7 +12272,7 @@ async function showApp(s) {
   $('login').hidden = true;
   $('app').hidden = false;
   await Promise.all([loadProfile(), loadCategories(), loadCities()]);
-  document.documentElement.classList.toggle('pnl', !!(profile && profile.is_admin));   // W439b-1: the admin Panel is light (Brian 13:40)
+  pnThemeApply();   // W-445 (Brian 16:4x): the admin Panel is dark by default; Light is a choice, remembered per person
   // W-288 P0: the first screen is the home list (once per page load: signing back in mid-walk keeps
   // whatever pane was open, so a form in progress stays in front).
   if (typeof pnForward === 'function') pnForward();   // W-439a
@@ -12330,6 +12335,17 @@ function orNext(step) {
 function orDue(o, today = new Date().toISOString().slice(0, 10)) {
   if (['delivered', 'closed', 'refunded'].includes(o.step) || !o.ready_by) return false;
   return o.ready_by <= today;
+}
+
+/* W-445 (Brian 16 Dec 16:4x 'the UI is too bright for me'): the admin Panel defaults to Dark; a Light / Dark choice in the
+   Panel menu, remembered on this device (localStorage, guarded). Staff app unchanged. */
+function pnTheme() { try { return localStorage.getItem('suna-panel-theme') === 'light' ? 'light' : 'dark'; } catch (e) { return 'dark'; } }
+function pnThemeApply() { document.documentElement.classList.toggle('pnl', !!(profile && profile.is_admin) && pnTheme() === 'light'); }
+function pnThemeSet(t) { try { localStorage.setItem('suna-panel-theme', t); } catch (e) {} pnThemeApply(); document.querySelectorAll('.pn-theme button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.theme === t))); }
+function pnThemeEl() {
+  const g = document.createElement('div'); g.className = 'pn-theme'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Panel colours');
+  for (const [k, l] of [['dark', 'Dark'], ['light', 'Light']]) { const b = document.createElement('button'); b.type = 'button'; b.dataset.theme = k; b.textContent = l; b.setAttribute('aria-pressed', String(pnTheme() === k)); b.onclick = () => pnThemeSet(k); g.appendChild(b); }
+  return g;
 }
 /** One order's card: what it is, where it is, and its actions (all escaped). */
 function orCard(o, today) {
@@ -17664,6 +17680,7 @@ function pnSide() {   // the desktop sidebar: 8 items, no headings; Home's count
   }
   const foot = dkEl('div', 'dk-foot');
   if (window.__pnStaff) { const st = dkEl('a', 'dk-nav', 'Open the staff app'); st.href = '/field?staff=1'; foot.appendChild(st); }
+  foot.appendChild(pnThemeEl());   // W-445
   const more = dkEl('button', 'dk-nav', 'Account and build'); more.type = 'button'; more.onclick = () => openMenu(); foot.appendChild(more);
   side.appendChild(foot); return true;
 }
@@ -17676,6 +17693,7 @@ function pnSheet() {   // phone: Menu opens a sheet with the 8 items
     b.onclick = () => { $('pn-sheet').hidden = true; switchTab(pnTabs(p)[0][0]); }; list.appendChild(b);
   }
   if (window.__pnStaff) { const a = document.createElement('a'); a.className = 'pn-row'; a.href = '/field?staff=1'; a.textContent = 'Open the staff app'; list.appendChild(a); }
+  list.appendChild(pnThemeEl());   // W-445
   const m = document.createElement('button'); m.type = 'button'; m.className = 'pn-row'; m.textContent = 'Account and build'; m.onclick = () => { $('pn-sheet').hidden = true; openMenu(); }; list.appendChild(m);
   $('pn-sheet').hidden = false;
 }

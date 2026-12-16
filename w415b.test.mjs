@@ -48,7 +48,12 @@ else {
   await t('staff, dark device: stays dark', async () => { const { ctx, p } = await open('&as=staff', 390, 'dark'); assert.notEqual(await bg(p), 'rgb(245, 245, 243)'); await ctx.close(); });
   await t('admin, light device: stays dark; Links has the board with sign-ups, installs and Copy link', async () => {
     const { ctx, p, errs } = await open('', 1440, 'light');
-    assert.equal(await bg(p), 'rgb(245, 245, 243)', 'W439b-1 (Brian 13:40): the admin Panel is light');
+    assert.notEqual(await bg(p), 'rgb(245, 245, 243)', 'W-445 (Brian 16:4x): the admin Panel is dark by default, even on a light device');
+    assert.equal(await p.locator('.dk-side .pn-theme button[data-theme="dark"]').getAttribute('aria-pressed'), 'true');
+    await p.locator('.dk-side .pn-theme button[data-theme="light"]').click(); await p.waitForTimeout(200);
+    assert.equal(await bg(p), 'rgb(245, 245, 243)', 'Light is a choice'); assert.equal(await p.locator('.dk-side .pn-theme button[data-theme="light"]').getAttribute('aria-pressed'), 'true');
+    await p.reload(); await p.waitForTimeout(1500); assert.equal(await bg(p), 'rgb(245, 245, 243)', 'remembered on this device');
+    await p.locator('.dk-side .pn-theme button[data-theme="dark"]').click(); await p.waitForTimeout(200); assert.notEqual(await bg(p), 'rgb(245, 245, 243)', 'and back to Dark');
     await p.evaluate(() => switchTab('links')); await p.waitForTimeout(800);
     const tbl = await p.locator('#lb-a-rows .lb-t').textContent();
     for (const s of ['Host', 'This week', 'All time', 'Sign-ups', 'Installs', 'Leading', 'Copy link', 'No scans yet']) assert.ok(tbl.includes(s), s);

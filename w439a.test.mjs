@@ -33,7 +33,7 @@ else {
     assert.equal(await p.locator('#pn-h1').innerText(), 'Home');
     assert.match(await p.locator('#pn-tabs').innerText(), /^Waiting on you\s*8\s*Inbox(\s*\d+)?\s*Feedback(\s*\d+)?$/);
     const side = await p.locator('#dk-side').innerText();
-    assert.match(side, /^Suna Panel\s*Home\s*8\s*Leads(\s*\d+)?\s*Places(\s*\d+)?\s*Events(\s*\d+)?\s*Money(\s*\d+)?\s*Earn RM1(\s*\d+)?\s*Explore Malaysia(\s*\d+)?\s*Team(\s*\d+)?\s*Account and build$/);
+    assert.match(side, /^Suna Panel\s*Home\s*8\s*Leads(\s*\d+)?\s*Places(\s*\d+)?\s*Events(\s*\d+)?\s*Money(\s*\d+)?\s*Earn RM1(\s*\d+)?\s*Explore Malaysia(\s*\d+)?\s*Team(\s*\d+)?\s*Dark\s*Light\s*Account and build$/);
     assert.equal(await p.locator('#dk-side h4').count(), 0, 'no group headings');
     assert.deepEqual(await visH1(), ['Home'], 'one h1 on screen');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/home-1440.png` });
@@ -69,7 +69,7 @@ else {
     assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/earn-venues-390.png` });
     await p.locator('#btn-menu').click(); await p.waitForTimeout(300);
-    assert.match(await p.locator('#pn-sheet').innerText(), /Suna Panel\s*Home\s*8\s*Leads(\s*\d+)?\s*Places[\s\S]*Team(\s*\d+)?\s*Account and build/);
+    assert.match(await p.locator('#pn-sheet').innerText(), /Suna Panel\s*Home\s*8\s*Leads(\s*\d+)?\s*Places[\s\S]*Team(\s*\d+)?\s*Dark\s*Light\s*Account and build/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/menu-390.png` });
     await p.locator('#pn-sheet .pn-row', { hasText: 'Team' }).click(); await p.waitForTimeout(600);
     assert.equal(await path(), '/panel/team'); assert.equal(await p.locator('#pn-sheet').isVisible(), false);
