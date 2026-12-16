@@ -202,6 +202,19 @@
       { kind: 'event_claim', id: 'c1', name: 'Priya Nair', org: 'Bangsar Makers Market', role: 'Organiser', email: 'priya@makers.my', phone: null, city: 'Kuala Lumpur', country: 'Malaysia', website: null, instagram: null, what: 'Says she runs Bangsar Makers Market', status: 'pending', source: 'Claim on the event page', created_at: iso(NOW - 26 * H), is_test: false, details: {}, lead_status: 'following_up', lead_note: null, lead_status_at: iso(NOW - H) },
       { kind: 'organiser', id: 'o1', name: null, org: 'Riverside Jazz Nights', role: null, email: null, phone: null, city: 'Melbourne', country: 'Australia', website: null, instagram: null, what: '12 events listed. Not on a plan', status: null, source: 'Organiser page', created_at: iso(NOW - 3 * D), is_test: false, details: {}, lead_status: 'live', lead_note: null, lead_status_at: null }],
     panel_lead_set_status: null,
+    // W-444: panel_business (the frame's example numbers, not real ones)
+    panel_business: { synced_at: '2026-12-14T09:47:00Z', sheet_url: 'https://docs.google.com/spreadsheets/d/x/edit',
+      feed: { cash_total: { value: '38200', as_of: '2026-12-08' }, cash_maybank: { value: '31900', as_of: '2026-12-08' }, cash_airwallex: { value: '6300', as_of: '2026-12-08' },
+        burn_monthly: { value: '9400', as_of: '2026-12-08' }, runway_months: { value: '4.1', as_of: '2026-12-08' }, runway_months_with_lock: { value: '6.2', as_of: '2026-12-08' },
+        mau_current: { value: '190', as_of: '2026-12-08' }, mau_live: { value: '212', as_of: '2026-12-08' }, mau_target: { value: '500', as_of: '2026-12-08' }, paid_partners_target: { value: '5', as_of: '2026-12-08' },
+        headcount: { value: '4', as_of: '2026-12-08' }, payroll_monthly: { value: '5200', as_of: '2026-12-08' }, next_pay_date: { value: '2027-01-05', as_of: '2026-12-08' }, next_statutory_due: { value: '2027-01-15', as_of: '2026-12-08' },
+        owed_to_brian: { value: '1340', as_of: '2026-12-08' }, director_loans_total: { value: '30000', as_of: '2026-12-08' } },
+      live: { revenue_mtd_myr: 200, revenue_parts: { tickets: 0, content_orders: 200, partner_plans: 0 }, paid_partners: 1, comped_partners: 2 },
+      spend_waiting: [{ row_no: 18, date_asked: '15 Dec', asked_by: 'Axel', what: 'Ads: Campaign C', cost_myr: '500', decision: 'Waiting on Brian', target: 'RM15 a sign-up' }],
+      marketing: [{ line: 'Campaign B: content kit', channel: 'Instagram', budget_myr: 700, spent_myr: 150, remaining_myr: 550, status: 'Approved 12 Dec, on the Up card', target: 'RM30 a view' },
+        { line: 'Creator posts', channel: 'TikTok', budget_myr: 500, spent_myr: 663.73, remaining_myr: -163.73, status: 'Used up by the TikTok spend', target: 'RM15 a sign-up' },
+        { line: 'Printed cards', channel: 'Print', budget_myr: 300, spent_myr: 0, remaining_myr: 300, status: 'Waiting on Brian', target: '' }] },
+
     // W-446: panel_leads_v2 (the W-440 rows plus status fields; one cleared, two organisers with no contact) and panel_lead_update
     panel_leads_v2: [
       { kind: 'business_chat', id: 'b1', name: 'Mei Ling', org: 'Kopi Kaki Collective', role: 'Owner', email: 'mei@kopikaki.my', phone: '+60 12-345 6789', city: 'Kuala Lumpur', country: 'Malaysia', website: 'kopikaki.my', instagram: '@kopikaki.kl', what: 'Wants the event content kit for its Saturday market', state: 'chatting', source: 'unaryx.com/business', created_at: iso(NOW - 2 * H), is_test: false, details: {}, lead_status: 'following_up', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: true },
