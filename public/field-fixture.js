@@ -312,7 +312,7 @@
     if (!rows) { log(url.href, 'TABLE'); rows = []; }
     if (method === 'POST' || method === 'PATCH' || method === 'PUT') {
       var b = null; try { b = JSON.parse(init.body); } catch (e) { b = {}; }
-      var out = (Array.isArray(b) ? b : [b]).map(function (r) { return Object.assign({ id: id(Math.floor(Math.random() * 1e6)) }, rows[0] || {}, r); });
+      var out = (Array.isArray(b) ? b : [b]).map(function (r) { return Object.assign({}, rows[0] || {}, { id: id(Math.floor(Math.random() * 1e6)) }, r); });   // a new row gets its own id
       return single(init) ? json(out[0]) : json(out, method === 'POST' ? 201 : 200);
     }
     if (method === 'DELETE') return json([], 200);

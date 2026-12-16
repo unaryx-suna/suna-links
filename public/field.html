@@ -1193,6 +1193,21 @@
   .lb-me-h { display: flex; justify-content: space-between; align-items: center; } .lb-me-n { display: flex; gap: 22px; margin-top: 10px; } .lb-me-n b { display: block; font-size: 22px; } .lb-me-n small { color: var(--muted); font-size: 12.5px; }
   .sm-mylink.lb-flash { outline: 2px solid #B8E6C0; outline-offset: 2px; }
   .lb-me .r2 { display: flex; gap: 8px; } .lb-me .r2 button { width: auto; padding: 0 16px; }
+  /* W-439b Team quick task */
+  .qt { padding: 14px 16px; margin-bottom: 14px; } .qt-row { display: flex; gap: 10px; align-items: center; } .qt-row > input { flex: 1; min-width: 0; }
+  #app.pn #pane-team .tm-head .sub { display: none; }
+  .qt .qt-due { width: auto; flex: none; min-height: 44px; } .qt .qt-due .er-date-in { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; } .qt-row > button { width: auto; flex: none; padding: 0 20px; min-height: 44px; }
+  .qt-who { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .qt-who .chip[aria-pressed="true"] { background: #2E5E3E; border-color: #2E5E3E; color: #fff; }
+  .qt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .qt-card { padding: 14px; margin: 0; } .qt-ch { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .qt-ch > span:nth-child(2) { flex: 1; min-width: 0; } .qt-ch small { display: block; color: var(--muted); font-size: 12px; }
+  .qt-ch .sa-av { width: 30px; height: 30px; font-size: 13px; background: rgba(255,255,255,.12); color: #fff; } .qt-plus { color: #C9BFFF; font-weight: 800; width: auto; min-height: 44px; }
+  .qt-t { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 10px; font-size: 14px; } .qt-t i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--muted); flex: none; } .qt-t span { flex: 1; min-width: 0; } .qt-t small { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .qt-t.done span { text-decoration: line-through; color: var(--muted); } .qt-t.done i { background: #B8E6C0; border-color: #B8E6C0; } .qt-t.new { background: rgba(255,255,255,.05); }
+  .qt-toast { position: fixed; z-index: 30; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; background: #fff; color: #140F2E; padding: 10px 16px; border-radius: 999px; font-weight: 800; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.35); } .qt-toast[hidden] { display: none; } .qt-toast .linkish { color: #5B4BD6; width: auto; }
+  .pn-head { position: relative; } .pn-act { position: absolute; right: 32px; top: 28px; width: auto; padding: 0 18px; min-height: 44px; } .pn-act[hidden] { display: none; }
+  @media (max-width: 899px) { .pn-act { position: fixed; top: 8px; right: 92px; z-index: 9; min-height: 40px; padding: 0 14px; border-radius: 999px; } }
+  @media (max-width: 600px) { #pane-team .qt { display: none; } }
+  .qt-sh input { margin-top: 6px; } .qt-lab { margin: 12px 0 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
   /* W-440 Leads */
   .pl-kinds { display: flex; gap: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; } .pl-kinds::-webkit-scrollbar { display: none; }
   .pl-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; } .pl-bar input[type=search] { max-width: 360px; }
@@ -1807,6 +1822,12 @@
 
   <!-- ════ W-402 Team and Shifts (frames 1, 2 and 5; admin only, and the tables are RLS is_admin for everyone else) ════ -->
   <div class="wrap" id="pane-team" hidden>
+    <!-- W-439b (Brian approved 16 Dec 10:47; team-quick-task.png): one line to give someone a task -->
+    <form class="card qt" id="qt" autocomplete="off"><div class="qt-row"><input type="text" id="qt-title" maxlength="200" placeholder="What needs doing?" aria-label="What needs doing?">
+      <div class="er-date qt-due"><span class="qt-due-t" id="qt-due-t">Today 6:00 PM</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="er-date-in" type="datetime-local" id="qt-due" aria-label="Due"></div>
+      <button class="primary" type="submit" id="qt-add">Add</button></div><div class="qt-who" id="qt-who"></div><p class="err" id="qt-err" hidden></p></form>
+    <div class="qt-cards" id="qt-cards"></div>
+    <div class="qt-toast" id="qt-toast" role="status" hidden></div>
     <div class="tm-head"><div><h1>Team</h1><p class="sub">Who’s in, and what everyone is on.</p></div>
       <div class="r"><span class="tm-pill" id="tm-total" hidden></span><button class="ghost" type="button" id="tm-add">Add a person</button><button class="primary" type="button" id="tm-newtask">New task</button></div></div>
     <div class="card of-card" id="of-card" hidden></div>
@@ -2800,7 +2821,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v145';
+const BUILD = 'field-v146';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14469,6 +14490,7 @@ async function tmLoadTeam() {
 function tmPersonShift(id, day) { return tmShifts.find((s) => s.staff_id === id && s.day === day) || null; }
 
 function renderTeam() {
+  qtRender();   // W-439b
   const now = Date.now(), today = tmDay(now);
   const total = Object.values(tmHours).reduce((a, b) => a + b, 0);
   const tot = $('tm-total'); tot.hidden = !total; tot.textContent = 'Team this week ' + tmDur(total);
@@ -16767,6 +16789,88 @@ function plPanel() {
     r.lead_status = st.dataset.plSt; r.lead_status_at = new Date().toISOString(); plRender(); if (typeof pnSide === 'function') pnSide();
   };
 }
+/* ── W-439b (Brian approved 16 Dec 10:47; claude/design/panel-pages-1612/team-quick-task.png): Team > People opens on one line:
+   what needs doing, who (or Everyone), when (Today 6:00 PM by default), Add or Enter. The person picked last stays picked.
+   One card per person: today's shift and open tasks (done ones crossed out), '+ Task' picks them. After Add: the task at the top
+   of their card with New, 'Task sent to Mei' + Undo for 5 s. Uses the existing staff_tasks table (admins write it); the due moment
+   is due_on + remind_at (the table has no due time). The 'New task from Brian' push needs a sender (FOR DEX). */
+let qtWho = null, qtNew = new Set(), qtUndo = null;
+function qtDefault() { const now = Date.now(), d = tmDay(now), six = Date.parse(d + 'T18:00:00+08:00'); return new Date((now < six ? six : six + 86400000) + 8 * 3600000).toISOString().slice(0, 16); }
+function qtDueText(local) { if (!local) return 'Pick a time'; const ms = Date.parse(local + ':00+08:00'), d = tmDay(ms), today = tmDay(Date.now()); return (d === today ? 'Today' : d === tmAddDays(today, 1) ? 'Tomorrow' : tmDayShort(d)) + ' ' + hrClock(ms); }
+function qtDueLabel(t) {
+  if (t.status === 'done') return 'Done';
+  const today = tmDay(Date.now());
+  if (t.remind_at) { const ms = Date.parse(t.remind_at), d = tmDay(ms); return (d === today ? 'Today' : d === tmAddDays(today, 1) ? 'Tomorrow' : tmDayShort(d).replace(/^\w+ /, '')) + ' ' + hrClock(ms); }
+  return t.due_on ? (t.due_on === today ? 'Today' : tmDayShort(t.due_on).replace(/^\w+ /, '')) : '';
+}
+function qtRender() {
+  const who = $('qt-who'); if (!who || !tmStaff.length) { if ($('qt')) $('qt').hidden = !tmStaff.length; return; }
+  $('qt').hidden = false;
+  if (!$('qt-due').value) $('qt-due').value = qtDefault();
+  $('qt-due-t').textContent = qtDueText($('qt-due').value);
+  if (qtWho && qtWho !== 'all' && !tmStaff.some((p) => p.id === qtWho)) qtWho = null;
+  if (!qtWho) qtWho = tmStaff[0].id;
+  who.innerHTML = [['all', 'Everyone']].concat(tmStaff.map((p) => [p.id, p.name.split(' ')[0]])).map(([id, n]) => '<button type="button" class="chip" data-qt-who="' + escapeHtml(id) + '" aria-pressed="' + (qtWho === id) + '">' + escapeHtml(n) + '</button>').join('');
+  const today = tmDay(Date.now());
+  $('qt-cards').innerHTML = tmStaff.map((p) => {
+    const sh = tmPersonShift(p.id, today), mine = tkTasks.filter((t) => t.assignee === p.id && (t.status !== 'done' || tmDay(Date.parse(t.done_at || t.updated_at || 0)) === today));
+    mine.sort((a, b) => (qtNew.has(b.id) - qtNew.has(a.id)) || ((a.status === 'done') - (b.status === 'done')) || String(a.remind_at || a.due_on || '').localeCompare(String(b.remind_at || b.due_on || '')));
+    return '<div class="card qt-card"><div class="qt-ch"><span class="sa-av">' + escapeHtml(p.name.slice(0, 1).toUpperCase()) + '</span><span><b>' + escapeHtml(p.name.split(' ')[0]) + '</b><small>' + (sh ? 'On shift ' + escapeHtml(tmRange(sh.starts_at, sh.ends_at)) : 'Off today') + '</small></span><button type="button" class="linkish qt-plus" data-qt-pick="' + escapeHtml(p.id) + '">+ Task</button></div>'
+      + mine.slice(0, 6).map((t) => '<div class="qt-t' + (t.status === 'done' ? ' done' : '') + (qtNew.has(t.id) ? ' new' : '') + '"><i aria-hidden="true"></i><span>' + escapeHtml(t.title) + '</span>' + (qtNew.has(t.id) ? '<em class="er-st open">New</em>' : '') + '<small>' + escapeHtml(qtDueLabel(t)) + '</small></div>').join('')
+      + '</div>';
+  }).join('');
+}
+async function qtAdd(title, whoId, dueLocal, src) {
+  const err = $('qt-err'); err.hidden = true;
+  title = String(title || '').trim(); if (!title) { err.hidden = false; err.textContent = 'Type what needs doing.'; return false; }
+  const at = dueLocal ? new Date(Date.parse(dueLocal + ':00+08:00')) : null;
+  const ids = whoId === 'all' ? tmStaff.map((p) => p.id) : [whoId];
+  const rows = ids.map((id) => ({ title, assignee: id, due_on: at ? tmDay(at.getTime()) : null, remind_at: at ? at.toISOString() : null, created_by: session.user.id }));
+  const { data, error } = await db.from('staff_tasks').insert(rows).select('id,title,assignee,status,due_on,remind_at,created_at,created_by').then((r) => r, () => ({ error: true }));
+  if (error || !data) { err.hidden = false; err.textContent = 'Didn’t send. Try again.'; return false; }
+  for (const t of data) { tkTasks.unshift(t); qtNew.add(t.id); }
+  const name = whoId === 'all' ? 'everyone' : (tmStaff.find((p) => p.id === whoId) || { name: '' }).name.split(' ')[0];
+  qtToast('Task sent to ' + name, data.map((t) => t.id)); qtRender(); if (typeof renderBoard === 'function') renderBoard();
+  return true;
+}
+function qtToast(text, ids) {
+  const box = $('qt-toast'); clearTimeout(qtUndo); box.hidden = false;
+  box.innerHTML = '<span>' + escapeHtml(text) + '</span><button type="button" class="linkish" id="qt-undo">Undo</button>';
+  $('qt-undo').onclick = async () => {
+    clearTimeout(qtUndo); box.hidden = true;
+    const { error } = await db.from('staff_tasks').delete().in('id', ids).then((r) => r, () => ({ error: true }));
+    if (error) { $('qt-err').hidden = false; $('qt-err').textContent = 'Couldn’t undo. Remove it from the board.'; return; }
+    tkTasks = tkTasks.filter((t) => !ids.includes(t.id)); for (const i of ids) qtNew.delete(i); qtRender(); if (typeof renderBoard === 'function') renderBoard();
+  };
+  qtUndo = setTimeout(() => { box.hidden = true; }, 5000);
+}
+$('qt').onsubmit = async (ev) => { ev.preventDefault(); const b = $('qt-add'); b.disabled = true; if (await qtAdd($('qt-title').value, qtWho, $('qt-due').value)) { $('qt-title').value = ''; $('qt-title').focus(); } b.disabled = false; };
+$('qt-due').addEventListener('input', () => { $('qt-due-t').textContent = qtDueText($('qt-due').value); });
+$('qt-who').onclick = (ev) => { const c = ev.target.closest('[data-qt-who]'); if (c) { qtWho = c.dataset.qtWho; qtRender(); $('qt-title').focus(); } };
+$('qt-cards').onclick = (ev) => { const c = ev.target.closest('[data-qt-pick]'); if (!c) return; qtWho = c.dataset.qtPick; qtRender(); if (DK.matches) { $('qt-title').focus(); $('qt').scrollIntoView({ block: 'nearest' }); } else qtSheet(); };
+/* Phone: '+ Task' opens a sheet: the field, For chips, Due chips (Today 6:00 PM, Tomorrow, Pick a date), Send to <name>. */
+function qtSheet() {
+  let sh = $('qt-sheet'); if (!sh) { sh = document.createElement('div'); sh.className = 'sheet'; sh.id = 'qt-sheet'; document.body.appendChild(sh); sh.onclick = (e) => { if (e.target === sh) sh.hidden = true; }; }
+  let due = 'today';
+  const draw = () => {
+    const nm = qtWho === 'all' ? 'everyone' : (tmStaff.find((p) => p.id === qtWho) || { name: '' }).name.split(' ')[0];
+    sh.innerHTML = '<form class="pn-sheet qt-sh" id="qt-sh-form"><b class="pn-sheet-h">New task</b><input type="text" id="qt-sh-title" maxlength="200" placeholder="What needs doing?" aria-label="What needs doing?" value="' + escapeHtml(sh.dataset.v || '') + '">'
+      + '<p class="qt-lab">For</p><div class="qt-who">' + [['all', 'Everyone']].concat(tmStaff.map((p) => [p.id, p.name.split(' ')[0]])).map(([id, n]) => '<button type="button" class="chip" data-qs-who="' + escapeHtml(id) + '" aria-pressed="' + (qtWho === id) + '">' + escapeHtml(n) + '</button>').join('') + '</div>'
+      + '<p class="qt-lab">Due</p><div class="qt-who">' + [['today', 'Today 6:00 PM'], ['tomorrow', 'Tomorrow'], ['pick', 'Pick a date']].map(([k, l]) => '<button type="button" class="chip" data-qs-due="' + k + '" aria-pressed="' + (due === k) + '">' + l + '</button>').join('') + '</div>'
+      + (due === 'pick' ? '<div class="er-date"><span class="er-date-t" data-empty="Pick a date">' + escapeHtml(erDateText(sh.dataset.d || '', 'Pick a date')) + '</span>' + '<input class="er-date-in" type="datetime-local" id="qt-sh-due" value="' + escapeHtml(sh.dataset.d || '') + '" aria-label="Due"></div>' : '')
+      + '<button class="primary" type="submit" style="width:100%;margin-top:14px">Send to ' + escapeHtml(nm) + '</button><p class="err" id="qt-sh-err" hidden></p></form>';
+    sh.hidden = false;
+    $('qt-sh-title').oninput = (e) => { sh.dataset.v = e.target.value; };
+    if ($('qt-sh-due')) $('qt-sh-due').onchange = (e) => { sh.dataset.d = e.target.value; };
+    sh.querySelector('form').onclick = (e) => { const w = e.target.closest('[data-qs-who]'), d = e.target.closest('[data-qs-due]'); if (w) { qtWho = w.dataset.qsWho; draw(); } if (d) { due = d.dataset.qsDue; draw(); } };
+    $('qt-sh-form').onsubmit = async (e) => {
+      e.preventDefault(); const today = tmDay(Date.now());
+      const local = due === 'today' ? qtDefault() : due === 'tomorrow' ? tmAddDays(today, 1) + 'T18:00' : (sh.dataset.d || '');
+      if (await qtAdd($('qt-sh-title').value, qtWho, local)) { sh.hidden = true; sh.dataset.v = ''; } else { $('qt-sh-err').hidden = false; $('qt-sh-err').textContent = $('qt-err').textContent; }
+    };
+  };
+  draw(); setTimeout(() => $('qt-sh-title') && $('qt-sh-title').focus(), 50);
+}
 async function erOverview() {
   const { data: o, error } = await db.rpc('earn_overview'); if (error) throw error; erCounts(o);
   const pct = o.monthly_budget_sen ? Math.min(100, Math.round(100 * o.budget_used_sen / o.monthly_budget_sen)) : 0;
@@ -17434,6 +17538,9 @@ function pnHead(which) {
   const head = $('pn-head'), [p] = pnPage(which); $('app').classList.toggle('pn', pnOn());
   if (!pnOn() || !p) { head.hidden = true; return; }
   head.hidden = false; $('pn-h1').textContent = p[1]; document.title = p[1] + ' · Suna Panel';
+  let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
+  act.hidden = p[0] !== 'team'; act.textContent = DK.matches ? 'Add a task' : '+ Task';   // W-439b
+  act.onclick = () => { if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
   const tabs = $('pn-tabs'); tabs.replaceChildren();
   const shown = pnTabs(p);
   if (shown.length > 1) for (const [t, name] of shown) {
