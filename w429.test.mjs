@@ -56,7 +56,7 @@ else {
   });
   await t('Campaigns: list; New campaign side panel with venues, notify, the together line; Schedule saves then schedules', async () => {
     await go('ecamp');
-    const cm = await p.locator('#er-main').innerText(); assert.match(cm, /Campaigns\s*New campaign[\s\S]*Bangsar Friday drop\s*Scheduled[\s\S]*None yet/); assert.doesNotMatch(cm, /\t0\n|\s0$/, 'OD-web-W429-2: never Venues 0');
+    const cm = await p.locator('#er-main').innerText(); assert.match(cm, /Campaigns\s*New campaign[\s\S]*Bangsar Friday drop\s*Scheduled[\s\S]*No venues yet/); assert.doesNotMatch(cm, /\t0\n|\s0$/, 'OD-web-W429-2: never Venues 0');
     await p.locator('[data-er-newc]').click(); await p.waitForTimeout(300);
     await p.locator('#ec-name').fill('Weekend markets'); await p.locator('#ec-start').fill('2026-12-19T18:00'); await p.locator('#ec-end').fill('2026-12-19T22:00');
     assert.equal(await p.locator('#ec-start').evaluate((i) => i.parentNode.querySelector('.er-date-t').textContent), 'Sat 19 Dec 6:00 PM', 'OD-web-W429-1: a styled date');

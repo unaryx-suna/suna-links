@@ -54,6 +54,12 @@ else {
     if (SHOTS) await p.locator('#pane-wait').screenshot({ path: `${SHOTS}/wait-labels-1440.png` });
     assert.match(html, /<div id="captcha"><\/div>/);
   });
+  await t('OD W437-1 / 3 / 4: No venues yet; the order row names what was ordered; extra time and Both agreed', async () => {
+    await go('ecamp'); assert.match(await p.locator('#er-main').innerText(), /No venues yet/);
+    await p.setViewportSize({ width: 390, height: 844 }); await go('ecamp'); assert.doesNotMatch(await p.locator('#er-main').innerText(), /Venues No venues yet/); await p.setViewportSize({ width: 1440, height: 900 });
+    await go('wait'); const w = await p.locator('#pane-wait').innerText();
+    assert.doesNotMatch(w, /Order\s*Order\n/); assert.match(w, /Mei worked 5 PM to 5:10 PM on \d{1,2} Dec/); assert.doesNotMatch(w, /min over/);
+  });
   await t('PQA-7 / PQA-9 / PQA-10 / PQA-11 / PQA-12: the staff app', async () => {
     assert.match(html, /<h1 id="sm-hi"><span class="pn-skel sm-sk-h" aria-label="Loading"><\/span><\/h1>/); assert.match(html, /<div class="card sm-card" id="sm-shift"><div class="pn-skel sm-sk-c"><\/div><\/div>/);
     const s = await ctx.newPage(); await s.goto(base + '&as=staff'); await s.waitForTimeout(1500);
@@ -73,6 +79,8 @@ else {
     const box = await s.locator('.st-move').boundingBox(), done = await s.locator('#st-done').boundingBox(); assert.ok(Math.abs(done.width - box.width) < 2, 'Mark done full width');
     await s.evaluate(() => { tkTasks.find((x) => x.id === tkOpenId).status = 'done'; smRenderTask(); }); await s.waitForTimeout(300);
     assert.equal(await s.locator('#st-reopen').isVisible(), true); assert.equal(await s.locator('#st-done').isVisible(), false);
+    assert.equal(await s.locator('#st-donepill').isVisible(), true); assert.equal(await s.locator('#st-when').isVisible(), false, 'OD W437-2: no caps date line');
+    await s.evaluate(() => smOpenTask(tkOpenId)); await s.waitForTimeout(300); assert.equal(await s.locator('#st-msg').isVisible(), false, 'OD W437-2: an old move line is gone on a new visit');
     if (SHOTS) await s.screenshot({ path: `${SHOTS}/staff-task-done-1440.png` });
     await s.setViewportSize({ width: 390, height: 844 }); await s.locator('#st-more').click(); await s.waitForTimeout(150); if (SHOTS) await s.screenshot({ path: `${SHOTS}/staff-task-more-390.png` });
     await s.close();

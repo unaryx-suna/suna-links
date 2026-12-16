@@ -936,6 +936,7 @@
   .st-add small { display: block; color: var(--muted); font-weight: 600; font-size: 13px; margin-top: 4px; }
   .st-drive { display: flex; gap: 8px; } .st-drive input { flex: 1; } .st-drive button { width: auto; padding: 0 14px; min-height: 48px; border-radius: 12px; }
   .st-move { display: flex; gap: 8px; margin-top: 14px; } .st-move button { flex: 1; min-height: 48px; }   /* PQA-12: Mark done keeps the full width */
+  .st-donepill { display: inline-block; margin: 6px 0 2px; } .st-donepill[hidden] { display: none; }
   .sm-msg.quiet { color: var(--muted); font-weight: 600; } #sm-task { position: relative; }
   .st-more { position: absolute; right: 0; top: 0; width: 44px; min-height: 44px; padding: 0; font-size: 20px; line-height: 1; }
   .st-more-row { display: flex; gap: 8px; margin: 8px 0 4px; } .st-more-row button { flex: 1; min-height: 44px; }
@@ -1161,7 +1162,7 @@
     .er-tbl td:nth-child(2) { flex: 0 0 auto; max-width: 140px; margin-left: auto; text-align: right; white-space: nowrap; }
     .er-tbl td:nth-child(n+3) { flex: 0 0 auto; white-space: nowrap; font-size: 13px; color: var(--muted); }
     .er-tbl td:nth-child(n+3) b { color: var(--text); }
-    .er-tbl td:nth-child(n+3)[data-l]:not(:has(button))::before { content: attr(data-l) ' '; }
+    .er-tbl td:nth-child(n+3)[data-l]:not(:has(button)):not(:has(.dim))::before { content: attr(data-l) ' '; }   /* OD W437-1: 'No venues yet', no 'Venues' in front */
     .er-tbl td:nth-child(n):has(button) { flex: 1 0 100%; display: flex; gap: 8px; justify-content: space-between; margin-top: 6px; white-space: normal; }
     .er-tbl td:empty { display: none; }
     .er-tbl td:nth-child(n):has(button) button { flex: 1; width: 100%; min-height: 44px; }
@@ -2533,7 +2534,7 @@
   <section id="sm-task" hidden>
     <button class="sm-back" type="button" id="st-back">‹ Tasks</button><button class="ghost st-more" type="button" id="st-more" aria-label="More" hidden>…</button><div class="st-more-row" id="st-more-row" hidden><button class="ghost" type="button" id="st-edit">Edit</button><button class="ghost" type="button" id="st-del">Delete</button></div>
     <p class="sm-k" id="st-when" style="margin-top:10px;text-align:left"></p>
-    <h1 id="st-title" style="margin-top:4px"></h1>
+    <span class="tm-pill st-donepill" id="st-donepill" hidden>Done</span><h1 id="st-title" style="margin-top:4px"></h1>
     <p class="sub" id="st-note" style="white-space:pre-wrap"></p>
     <p class="home-h" id="st-brief-h" hidden>Brief</p><div class="st-grid" id="st-brief"></div>
     <div class="card sm-card st-here" id="st-here" hidden>
@@ -2741,7 +2742,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v140';
+const BUILD = 'field-v141';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12397,7 +12398,7 @@ async function loadWait(render) {
       items.push({ key: 'cl:' + c.id, part: 'need', kind: 'claim', label: 'Claim', title: (c.event && c.event.name) || 'Claim', sub: c.domain_match ? 'Email matches the website' : (c.role ? 'Says they are the ' + String(c.role) : 'Organiser claim'), at: c.created_at, c });
     }
     for (const o of (typeof orRows !== 'undefined' ? orRows : []).filter((x) => WT_OUR_MOVE.includes(x.step))) {
-      items.push({ key: 'or:' + o.session_id, part: 'need', kind: 'order', label: 'Order', title: o.business || 'Order', sub: o.ready_by ? 'Ready by ' + wtDay(o.ready_by) : (o.step ? wtWord(o.step) : ''),   /* PQA-5 */ at: o.step_at || o.created_at, o });
+      items.push({ key: 'or:' + o.session_id, part: 'need', kind: 'order', label: 'Order', title: ((w) => w ? w + (o.business ? ' for ' + o.business : '') : (o.business || 'An order'))((o.items || []).map((i) => OR_ITEM[i.key]).filter(Boolean)[0]),   /* OD W437-3 */ sub: o.ready_by ? 'Ready by ' + wtDay(o.ready_by) : (o.step ? wtWord(o.step) : ''),   /* PQA-5 */ at: o.step_at || o.created_at, o });
     }
     for (const x of wtServerItems(reads)) items.push(x);
     for (const x of wtTeamItems) items.push(x);   // W-423
@@ -12479,7 +12480,7 @@ async function wtLoadTeam() {
   const out = [];
   for (const p of (pr.data || []).filter((x) => x.status === 'waiting')) {
     out.push(p.kind === 'office'
-      ? { key: 'tp:' + p.id, part: 'need', kind: 'teamprop', label: 'Office days', title: 'Team proposes ' + avOfficeLine(p), sub: 'All ' + p.people + ' agreed. Approve makes everyone’s shifts from next week.', p, at: p.created_at }
+      ? { key: 'tp:' + p.id, part: 'need', kind: 'teamprop', label: 'Office days', title: 'Team proposes ' + avOfficeLine(p), sub: (p.people === 2 ? 'Both' : 'All ' + p.people) + ' agreed. Approve makes everyone’s shifts from next week.', p, at: p.created_at }
       : { key: 'tp:' + p.id, part: 'need', kind: 'teamprop', label: 'Event', title: p.agreed.join(' + ') + ': ' + p.event_name + ' ' + avWin(p), sub: 'Approve makes their shifts for this time.', p, at: p.created_at });
   }
   for (const e of ev.data || []) { const need = avNeeds(e.going); if (need) out.push({ key: 'te:' + e.id, part: 'need', kind: 'teamev', label: 'Event', title: e.name + ' needs ' + need + ' more', sub: avWhen(e), at: new Date(now - 120000).toISOString() }); }
@@ -12491,7 +12492,7 @@ async function wtLoadTeam() {
   { const b = $('earn-count'); if (b) { const k = (eic.data || []).length + (epl.data || []).length; b.textContent = String(k); b.classList.toggle('zero', !k); } }
   const xw = await db.rpc('staff_extra_waiting').then((r) => r, () => ({ data: [] }));   // W-426b: extra time for Brian's Approve
   for (const x of xw.data || []) out.push({ key: 'ex:' + x.staff_id + ':' + x.day, part: 'need', kind: 'extra', label: 'Extra time', staff: x.staff_id, day: x.day,
-    title: String(x.name || '').split(' ')[0] + ': ' + x.waiting_min + ' min over (' + tmClock(Date.parse(x.extra_from)) + ' to ' + tmClock(Date.parse(x.extra_to)) + '), ' + tmDayShort(x.day).replace(/^\w+ /, ''), sub: 'Paid only if you approve.', at: new Date(Date.parse(x.extra_to)).toISOString() });
+    title: String(x.name || '').split(' ')[0] + ' worked ' + tmClock(Date.parse(x.extra_from)) + ' to ' + tmClock(Date.parse(x.extra_to)) + ' on ' + tmDayShort(x.day).replace(/^\w+ /, '')   /* OD W437-4 */, sub: 'Paid only if you approve.', at: new Date(Date.parse(x.extra_to)).toISOString() });
   wtTeamItems = out;
 }
 function wtDetail() {
@@ -15079,6 +15080,7 @@ function smTodayTasks() {
 }
 let smFrom = 'tasks';
 async function smOpenTask(id) {
+  $('st-msg').hidden = true;   // OD W437-2: only the move made on this visit
   smFrom = smTab === 'task' ? smFrom : smTab; tkOpenId = id; smTab = 'task'; smRender();
 }
 async function smRenderTask() {
@@ -15087,6 +15089,7 @@ async function smRenderTask() {
   const ev = t.event_id && tkEvents.find((e) => e.id === t.event_id);
   $('st-when').textContent = ev && ev.start_time ? (tmDay(Date.parse(ev.start_time)) === tmDay(Date.now()) ? 'Today' : tmDayShort(tmDay(Date.parse(ev.start_time)))) + ', ' + tmClock(Date.parse(ev.start_time)) : tmDueLabel(t, tmDay(Date.now()), null).text;
   $('st-title').textContent = ev ? ev.name : t.title;
+  $('st-when').hidden = t.status === 'done'; $('st-donepill').hidden = t.status !== 'done';   // OD W437-2
   $('st-note').textContent = ev ? t.title + (t.note ? '. ' + t.note : '') : t.note || '';
   $('st-note').hidden = !$('st-note').textContent;
   $('st-start').hidden = t.status !== 'todo'; $('st-done').hidden = t.status === 'done'; $('st-reopen').hidden = t.status !== 'done';   // PQA-11
@@ -16570,7 +16573,7 @@ async function erCampaigns() {
   const now = Date.now(), st = (x) => x.status === 'draft' ? 'draft' : Date.parse(x.ends_at) <= now ? 'ended' : Date.parse(x.starts_at) <= now ? 'open' : 'scheduled';
   const CS = { draft: ['Draft', ''], scheduled: ['Scheduled', 'sched'], open: ['Live', 'open'], ended: ['Ended', ''] };
   $('er-main').innerHTML = '<div class="er-top"><h1>Campaigns</h1><button class="primary" type="button" data-er-newc>New campaign</button></div>'
-    + (c.length ? '<table class="er-tbl"><tr><th>Campaign</th><th>Status</th><th>Starts</th><th>Ends</th><th>Venues</th></tr>' + c.map((x) => '<tr class="go" data-er-c="' + escapeHtml(x.id) + '"><td><b>' + escapeHtml(x.name) + '</b></td><td>' + erSt(st(x), CS) + '</td><td>' + escapeHtml(st(x) === 'open' ? 'Started ' + erT(x.starts_at) : erT(x.starts_at)) + '</td><td>' + escapeHtml(erT(x.ends_at)) + '</td><td>' + (v.filter((y) => y.campaign_id === x.id).length || '<span class="dim">None yet</span>') + '</td></tr>').join('') + '</table>'
+    + (c.length ? '<table class="er-tbl"><tr><th>Campaign</th><th>Status</th><th>Starts</th><th>Ends</th><th>Venues</th></tr>' + c.map((x) => '<tr class="go" data-er-c="' + escapeHtml(x.id) + '"><td><b>' + escapeHtml(x.name) + '</b></td><td>' + erSt(st(x), CS) + '</td><td>' + escapeHtml(st(x) === 'open' ? 'Started ' + erT(x.starts_at) : erT(x.starts_at)) + '</td><td>' + escapeHtml(erT(x.ends_at)) + '</td><td>' + (v.filter((y) => y.campaign_id === x.id).length || '<span class="dim">No venues yet</span>') + '</td></tr>').join('') + '</table>'
       : '<p class="sub">No campaigns yet. A campaign opens several venues at the same time.</p>');
   $('er-main').onclick = (ev) => { if (ev.target.closest('[data-er-newc]')) { erCampaignForm(null, v); return; } const r = ev.target.closest('[data-er-c]'); if (r) erCampaignForm(c.find((x) => x.id === r.dataset.erC), v); };
 }

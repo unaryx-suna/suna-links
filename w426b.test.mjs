@@ -104,7 +104,7 @@ else {
     assert.equal(await p.locator('#tp-hours-list .hr-row').nth(1).locator('[data-l]').first().evaluate((e) => getComputedStyle(e, '::before').content), '"In"');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/person-hours-390.png` });
     await p.locator('#tp-close').click(); await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1400);
-    assert.match(await p.locator('#pane-wait').innerText(), /Mei: 10 min over \(5 PM to 5:10 PM\), \d{1,2} \w{3}/);
+    assert.match(await p.locator('#pane-wait').innerText(), /Mei worked 5 PM to 5:10 PM on \d{1,2} \w{3}/);
     assert.deepEqual(errs, []); await ctx.close();
   });
   for (const scheme of ['light', 'dark']) await t(`390 ${scheme} staff: Me > Hours page, read-only, late red, extra waiting, changed by Brian`, async () => {
