@@ -1,3 +1,4 @@
+import { LEGAL, LEGAL_CSS } from './_legal.js';   // W-447
 // W-197 (Ops OPS-135; Brian 5 Nov via Ops: "love it"): the place page and
 // the not-found page on app.unaryx.com, server-rendered from Ops's design
 // (claude/design/APP-WEB-REDESIGN-0511.html, screens 1 and 4).
@@ -224,6 +225,7 @@ p.body{font-size:16px;line-height:1.5;color:#dcd8cf;margin:18px 0 0}
 .foot{padding:28px 16px 34px;color:var(--muted);font-size:13px;line-height:1.6;border-top:1px solid var(--line);margin-top:34px}
 .foot b{color:var(--text)}
 .foot a{color:var(--muted);text-decoration:none}
+${LEGAL_CSS}
 .center{padding:34px 18px 0;text-align:center}
 .big{font-size:28px;font-weight:800;line-height:1.08;margin:18px 0 0}
 .mutedc{color:var(--muted);font-size:16px;line-height:1.45;margin:10px 0 0}
@@ -259,7 +261,7 @@ export function appCard(store, heading) {
     <a class="and" href="https://play.google.com/store/apps/details?id=com.unaryx.suna&amp;referrer=utm_source%3Dsuna%26utm_campaign%3Dapp-place" target="_blank" rel="noopener">On Android? Get Suna on Google Play</a></div>`;
 }
 
-export const FOOT = '<footer class="foot"><b>Suna</b> · things to do near you<br><a href="https://unaryx.com/events">What\'s on</a> · <a href="https://unaryx.com/events/list">Organisers</a> · <a href="https://unaryx.com/partners">Partners</a> · <a href="https://unaryx.com/">unaryx.com</a></footer>';
+export const FOOT = '<footer class="foot"><b>Suna</b> · things to do near you<br><a href="https://unaryx.com/events">What\'s on</a> · <a href="https://unaryx.com/events/list">Organisers</a> · <a href="https://unaryx.com/organisers/partner">Partners</a> · <a href="https://unaryx.com/">unaryx.com</a></footer>' + LEGAL;   // W-447 (and the partner page's own address, not the /partners 301)
 
 function eventsCard(events, tz) {
   if (!events.length) return '';
