@@ -889,6 +889,11 @@
   .sh-key i.k-place { background: rgba(201,191,255,.35); } .sh-key i.k-event { background: rgba(156,203,152,.45); }
   html.pnl .sh-key i { background: #fff; } html.pnl .sh-key i.k-place { background: #EEEBFF; } html.pnl .sh-key i.k-event { background: #BFE0B4; }
   #shift-cell-sheet .sc-line { margin: 8px 0 0; }
+  .og-sw { width: 52px; height: 30px; min-height: 30px; border-radius: 15px; border: 0; padding: 0; background: #4A4D4B; position: relative; cursor: pointer; }
+  .og-sw i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 12px; background: #fff; transition: left .25s cubic-bezier(.3,1.4,.5,1); }
+  .og-sw[aria-checked="true"] { background: #2E5B3B; } .og-sw[aria-checked="true"] i { left: 25px; }
+  html.pnl .og-sw { background: #CFCDC6; } html.pnl .og-sw[aria-checked="true"] { background: #5A44C8; }
+  @media (prefers-reduced-motion: reduce) { .og-sw i { transition: none; } }
   /* W-442 (4): event team results */
   #er-sheet { align-items: stretch; justify-content: center; } #er-sheet .er-page { width: 100%; max-width: 1040px; height: 100%; max-height: none; margin: 0 auto; padding: 28px 24px 40px; overflow-y: auto; background: var(--ink); border-radius: 0; }
   .er-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; } .er-acts { display: flex; gap: 12px; align-items: center; } .er-acts button { width: auto; margin: 0 !important; }
@@ -3011,7 +3016,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v151';
+const BUILD = 'field-v152';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13247,12 +13252,23 @@ async function ogDetail() {
   box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-og-back>‹ Partners and organisers</button></div>'
     + '<h2 class="og-h">' + escapeHtml(o.name) + '</h2><p class="sub" style="margin:0 0 14px">' + escapeHtml([ogPlan(o).replace(/^./, (c) => c.toUpperCase()), o.city].filter(Boolean).join(', ')) + '</p>'
     + '<h4 class="og-sec">Plan and billing</h4><dl class="wt-plan">' + row('Plan', escapeHtml(o.is_listed === false ? 'Not listed' : ogPlan(o).replace(/^./, (c) => c.toUpperCase())))
-    + row('Renews', o.plan === 'partner' && o.plan_until ? escapeHtml(day(o.plan_until)) : 'None') + '</dl>'
+    + row('Renews', o.plan === 'partner' && o.plan_until ? escapeHtml(day(o.plan_until)) : 'None')
+    // W-448 (Dex 19:4x): listed or not, one switch (organisers made from a listing start unlisted; their first approved event lists them)
+    + '<div><dt id="og-listed-l">' + (o.is_listed === false ? 'Not listed' : 'Listed') + '</dt><dd><button type="button" class="og-sw" id="og-listed" role="switch" aria-checked="' + (o.is_listed !== false) + '" aria-labelledby="og-listed-l"><i></i></button></dd></div>'
+    + '</dl><p class="err" id="og-listed-err" hidden></p>'
     + '<h4 class="og-sec">Events</h4><div class="wt-plan" id="og-events"><p style="padding:12px 14px;margin:0" class="sub">Loading…</p></div>'
     + '<p class="sub" style="margin:14px 0 0">Billing, team links and the welcome pack show here soon.</p>'   /* W-314 OD-web-W315-4 */
     + '<div class="wt-foot"><a class="wt-btn" href="https://unaryx.com/events/by/' + escapeHtml(o.slug) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Public page ↗</a>'
     + '<button type="button" class="wt-btn" disabled title="Coming soon">Resend their link</button>' + (o.plan === 'partner' || o.plan === 'founding' ? '<button type="button" class="wt-btn og-cancel" disabled title="Coming soon">Cancel plan</button>' : '') + '</div>';
   box.hidden = false;
+  $('og-listed').onclick = async () => {
+    const b = $('og-listed'), on = b.getAttribute('aria-checked') !== 'true', err = $('og-listed-err');
+    b.disabled = true; err.hidden = true;
+    const { error: e } = await db.from('organisers').update({ is_listed: on }).eq('id', o.id);
+    b.disabled = false;
+    if (e) { err.hidden = false; err.textContent = 'Didn’t save. Try again.'; return; }
+    o.is_listed = on; renderOrgs(); ogDetail();   // the plan line, the subtitle and the switch redraw together
+  };
   const { data, error } = await db.from('world_events').select('id,name,start_time,end_time,status').eq('organiser_id', o.id).order('start_time', { ascending: false }).limit(50);
   const ev = $('og-events'); if (!ev || ogSel !== o.id) return;
   if (error) { ev.innerHTML = '<p style="padding:12px 14px;margin:0" class="sub">Couldn\'t load their events.</p>'; return; }
