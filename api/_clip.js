@@ -17,6 +17,7 @@
 // separately, and these pages must say the same time /events does.
 
 import { MAPS_HEAD, MAPS_CSS, PAGE_SCRIPT } from './_maps.js';
+import { LEGAL, LEGAL_CSS } from './_legal.js';   // W-447: the legal name on every public page
 
 export const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const PUBLISHABLE_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -431,7 +432,7 @@ export async function eventsAround(lat, lng, { km, days = 7, now = new Date(), l
 export function footer({ tickets = false } = {}) {
   // W-314 OD-web-Q3-26: a whole sentence, not half of one.
   return '<footer class="foot"><a href="https://unaryx.com/events">Suna</a> shows what\'s on near you, updated every day.'
-    + (tickets ? '<br>Affiliate links: we may earn a commission on some ticket links.' : '') + '</footer>';
+    + (tickets ? '<br>Affiliate links: we may earn a commission on some ticket links.' : '') + '</footer>' + LEGAL;   // W-447
 }
 
 /** The Suna mark, top left, back to unaryx.com/events (Ops's W1). */
@@ -567,6 +568,7 @@ export function page({ title, description, canonical, ogUrl, image, body, ld, no
     .empty { color: var(--body); font-size: 15px; line-height: 1.5; }
     .foot { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; margin: 32px 0 0; }
     .foot a { color: inherit; text-decoration: none; }
+    ${LEGAL_CSS}
     .clipbar { display: flex; align-items: center; gap: 8px; padding-top: 16px; color: var(--muted); font-size: 13px; }
     .clipbar a { display: flex; align-items: center; gap: 8px; color: var(--text); font-weight: 700; font-size: 16px; text-decoration: none; }
     .clipbar .mark-dot { width: 22px; height: 22px; }
@@ -600,6 +602,7 @@ export function page({ title, description, canonical, ogUrl, image, body, ld, no
 </head>
 <body${bodyClass ? ` class="${bodyClass}"` : ''}>
 ${body}
+${body.includes('class="legal"') ? '' : LEGAL /* W-447: every public page ends with the legal name, footer() or not */}
 ${noindex ? "" : qrTile(ogUrl || canonical)}
 ${PAGE_SCRIPT}
 ${androidTag(android || undefined)}
