@@ -901,6 +901,17 @@
   .pl-at { margin: 8px 0 0; color: var(--muted); } .pl-at input { margin-top: 8px; } .pl-sth { margin: 16px 0 8px; font-size: 14px; color: var(--muted); }
   .pl-save { display: flex; gap: 10px; margin-top: 18px; } .pl-save button { flex: 1; margin: 0 !important; }
   .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
+  /* W-446 Inbox */
+  .ib-top .pn-in-head { display: none; }
+  .ib-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .ib-top .ghost { width: auto; margin: 0; }
+  .ib-h { margin: 22px 0 10px; font-size: 18px; } .ib-sec { padding: 0; overflow: hidden; }
+  .ib-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-top: 1px solid var(--line); transition: opacity .2s, transform .2s; } .ib-item:first-child { border-top: 0; }
+  .ib-item.gone { opacity: 0; transform: translateX(12px); }
+  .ib-dot { width: 8px; height: 8px; border-radius: 4px; background: #9E8CFF; flex: none; } html.pnl .ib-dot { background: #5A44C8; }
+  .ib-t { flex: 1; min-width: 0; } .ib-t small { display: block; color: #C9BFFF; font-weight: 700; } html.pnl .ib-t small { color: #5A44C8; }
+  .ib-t b { display: block; } .ib-t span { display: block; color: var(--muted); }
+  .ib-age { color: var(--muted); white-space: nowrap; } .ib-act { width: auto !important; margin: 0 !important; min-height: 38px; padding: 0 16px; }
+  @media (prefers-reduced-motion: reduce) { .ib-item { transition: none; } }
   /* W-443: an event ask in Waiting on you */
   .ea-pic { margin: 8px 0 12px; border-radius: 14px; overflow: hidden; } .ea-pic img { display: block; width: 100%; height: 180px; object-fit: cover; }
   .ea-labs { display: flex; gap: 8px; margin: 0 0 8px; } .ea-lab { padding: 3px 10px; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--text); font-weight: 700; font-size: 14px; }
@@ -2177,9 +2188,12 @@
        Everything admin hears about, newest first: real only, test behind the switch. Opening a row marks it
        read. Admin only. -->
   <div class="wrap" id="pane-inbox" hidden>
-    <h1>Inbox</h1>
-    <div class="ib-chips" id="ib-chips"><button type="button" data-ib="all" aria-pressed="true">All</button><button type="button" data-ib="wait" aria-pressed="false">Waiting on us<em id="ib-wait"></em></button></div>
-    <div id="ib-list"></div>
+    <div class="ib-top"><h1>Inbox</h1><button class="ghost" type="button" id="ib-all-read" hidden>Mark all read</button></div>
+    <!-- W-446 (OD-web-PF-5, panel-tidy-dark.png): Needs you (Open, counted) and For your information (Done, not counted);
+         each item says what happened and what to do. -->
+    <h2 class="ib-h" id="ib-need-h" hidden>Needs you</h2><div class="card ib-sec" id="ib-need" hidden></div>
+    <h2 class="ib-h" id="ib-fyi-h" hidden>For your information</h2><div class="card ib-sec" id="ib-fyi" hidden></div>
+    <div id="ib-list" hidden></div>
     <p class="sub" id="ib-note" hidden></p>
     <label class="ib-test"><span>Show test payments</span><input type="checkbox" role="switch" id="ib-test"></label>
   </div>
@@ -3109,7 +3123,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v156';
+const BUILD = 'field-v157';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12630,12 +12644,27 @@ const IB_KIND = { event_listed: ['NEW LISTING', '', 1], extra_bought: ['EXTRA PA
   organiser_setup: ['NEW ORGANISER', 'p', 0], payment_failed: ['PAYMENT FAILED', '', 1], subscription_cancelled: ['CANCELLED', '', 1], order_waiting: ['WAITING ON US', '', 1] };
 function ibAgo(iso, now = Date.now()) { const m = Math.max(0, Math.round((now - Date.parse(iso)) / 60000)); return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; }
 function ibSub(it) { const d = it.detail || {}; return it.kind === 'event_listed' ? (d.venue_pinned === false ? 'No pin' : 'Check it') : [d.plan, d.items, d.amount, d.city].filter((x) => typeof x === 'string' || typeof x === 'number').join(', '); }
-function ibRow(it, now) {
-  const [w, k, act] = IB_KIND[it.kind] || [String(it.kind || '').replace(/_/g, ' ').toUpperCase(), '', 0];
-  return '<button type="button" class="ib-row' + (act && !it.read_at ? ' act' : '') + (it.read_at ? ' read' : '') + (it.test ? ' test' : '') + '" data-ib-id="' + clEsc(it.id) + '"><span class="dot' + (k === 'p' ? ' p' : '') + '"></span><span class="ago">' + ibAgo(it.created_at, now) + '</span>'
-    + (it.test ? '<span class="ib-k t">TEST</span>' : '') + '<span class="ib-k ' + k + '">' + w + '</span><b>' + clEsc(it.title || '') + '</b><small>' + clEsc(ibSub(it)) + '</small></button>';
-}
 function ibWaiting(it) { return !it.read_at && !!(IB_KIND[it.kind] || [])[2]; }
+/* W-446 (OD-web-PF-5): what each kind means for Brian. need = it needs him (Open, counted); go = where Open takes him; do = what to do. */
+const IB_MEANS = {
+  event_listed: { label: 'New listing', need: true, go: 'wait', do: () => 'Approve or turn it down in Waiting on you.' },
+  payment_received: { label: 'Order', need: true, go: 'orders', do: (d) => (d.items ? 'Start the order: ' + d.items + '.' : 'See its next step in Money.') },
+  extra_bought: { label: 'Order', need: true, go: 'orders', do: (d) => (d.items ? 'Start the order: ' + d.items + '.' : 'See its next step in Money.') },
+  order_waiting: { label: 'Order', need: true, go: 'orders', do: () => 'It’s waiting on us. Do its next step in Money.' },
+  payment_failed: { label: 'Payment failed', need: true, go: 'payments', do: () => 'Ask them to pay again, or check it in Money.' },
+  refund_asked: { label: 'Refund asked', need: true, go: 'payments', do: () => 'Approve or say no within 3 days.' },
+  partner_joined: { label: 'Partner joined', need: false, do: () => 'Nothing to do. Their starter kit is on Orders.' },
+  organiser_setup: { label: 'New organiser', need: false, do: () => 'Nothing to do.' },
+  subscription_cancelled: { label: 'Plan cancelled', need: false, do: () => 'Nothing to do. Their plan runs to the end of what they paid.' },
+  event_live: { label: 'Event live', need: false, do: () => 'Nothing to do. We emailed them.' },
+  claim_approved: { label: 'Claim approved', need: false, do: () => 'Nothing to do.' },
+};
+function ibMeans(it) { return IB_MEANS[it.kind] || { label: String(it.kind || 'Update').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()), need: false, do: () => 'Nothing to do.' }; }
+function ibItem(it) {
+  const m = ibMeans(it), d = it.detail || {};
+  return '<div class="ib-item' + (it.test ? ' test' : '') + '"><span class="ib-dot" aria-label="Unread"></span><span class="ib-t"><small>' + clEsc(m.label) + (it.test ? ', TEST' : '') + '</small><b>' + clEsc(it.title || '') + '</b><span>' + clEsc(m.do(d)) + '</span></span>'
+    + '<span class="ib-age">' + ibAgo(it.created_at) + '</span><button type="button" class="' + (m.need ? 'primary' : 'ghost') + ' ib-act" data-ib-' + (m.need ? 'open' : 'done') + '="' + clEsc(it.id) + '">' + (m.need ? 'Open' : 'Done') + '</button></div>';
+}
 /* ORDERS-LOGIC-END */
 
 /* W315-LOGIC-START */
@@ -13485,25 +13514,30 @@ async function loadInbox(render) {
   try { out = await orCall({ action: 'inbox_list' }); }
   catch (e) { if (render) { $('ib-list').innerHTML = ''; $('ib-note').hidden = false; listFail($('ib-note'), 'the inbox', () => loadInbox(true)); } return; }
   ibRows = out.items || [];
-  const n = ibRows.filter((x) => !x.read_at && !x.test).length;
+  const n = ibCount();
   $('inbox-count').textContent = String(n); $('inbox-count').classList.toggle('zero', n === 0);
   if (typeof dkTab !== 'undefined' && dkTab === 'home' && typeof renderDkHome === 'function') renderDkHome();
   if (render) renderInbox();
 }
+function ibCount() { return ibRows.filter((x) => !x.read_at && !x.test && ibMeans(x).need).length; }   // W-446: only Needs you counts
 function renderInbox() {
-  const showTest = $('ib-test').checked, now = Date.now();
-  const rows = ibRows.filter((x) => (showTest || !x.test) && (ibFilter === 'all' || ibWaiting(x)));
-  const w = ibRows.filter((x) => !x.test && ibWaiting(x)).length;
-  $('ib-wait').textContent = w ? ' ' + w : '';
-  $('ib-note').hidden = rows.length > 0; $('ib-note').textContent = ibFilter === 'all' ? 'Nothing yet. Listings, payments and new partners show here.' : 'Nothing waiting on us.';
-  $('ib-list').innerHTML = rows.map((x) => ibRow(x, now)).join('');
+  const showTest = $('ib-test').checked;
+  const open = ibRows.filter((x) => !x.read_at && (showTest || !x.test));
+  const need = open.filter((x) => ibMeans(x).need), fyi = open.filter((x) => !ibMeans(x).need);
+  $('ib-need-h').hidden = $('ib-need').hidden = !need.length; $('ib-need').innerHTML = need.map(ibItem).join('');
+  $('ib-fyi-h').hidden = $('ib-fyi').hidden = !fyi.length; $('ib-fyi').innerHTML = fyi.map(ibItem).join('');
+  $('ib-all-read').hidden = !fyi.length; $('ib-all-read').classList.toggle('pn-in-head', typeof pnOn === 'function' && pnOn());   // in the Panel it lives in the heading
+  if (typeof pnOn === 'function' && pnOn() && pnTab === 'inbox') pnHead('inbox');
+  $('ib-note').hidden = open.length > 0; $('ib-note').textContent = 'Nothing new. Listings, payments and new partners show here.';
+  const n = ibCount(); $('inbox-count').textContent = String(n); $('inbox-count').classList.toggle('zero', n === 0);
 }
 $('pane-inbox').addEventListener('click', (e) => {
-  const c = e.target.closest('[data-ib]'); if (c) { ibFilter = c.dataset.ib; $('ib-chips').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === c))); renderInbox(); return; }
-  const r = e.target.closest('[data-ib-id]'); if (!r) return;
-  const it = ibRows.find((x) => x.id === r.dataset.ibId); if (!it || it.read_at) return;
-  it.read_at = new Date().toISOString(); renderInbox(); orCall({ action: 'inbox_read', id: it.id }).catch(() => {});
-  const n = ibRows.filter((x) => !x.read_at && !x.test).length; $('inbox-count').textContent = String(n); $('inbox-count').classList.toggle('zero', n === 0);
+  const read = (it) => { it.read_at = new Date().toISOString(); orCall({ action: 'inbox_read', id: it.id }).catch(() => {}); };
+  const op = e.target.closest('[data-ib-open]');
+  if (op) { const it = ibRows.find((x) => x.id === op.dataset.ibOpen); if (!it) return; read(it); renderInbox(); const go = ibMeans(it).go; if (go) switchTab(go); return; }
+  const dn = e.target.closest('[data-ib-done]');
+  if (dn) { const it = ibRows.find((x) => x.id === dn.dataset.ibDone); if (!it) return; const row = dn.closest('.ib-item'); row.classList.add('gone'); read(it); setTimeout(renderInbox, 220); return; }
+  if (e.target.closest('#ib-all-read')) { for (const it of ibRows.filter((x) => !x.read_at && !ibMeans(x).need && ($('ib-test').checked || !x.test))) read(it); renderInbox(); }   // the information items only
 });
 $('ib-test').addEventListener('change', renderInbox);
 function orForm(id, action) {
@@ -18434,10 +18468,10 @@ function pnHead(which) {
   if (!pnOn() || !p) { head.hidden = true; return; }
   head.hidden = false; $('pn-h1').textContent = p[1]; document.title = p[1] + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
-  act.hidden = !['team', 'leads', 'earn'].includes(p[0]); act.textContent = p[0] === 'earn' ? 'Add a venue' : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-439b; W440-2 Export CSV top right
+  act.hidden = !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden); act.textContent = which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? 'Add a venue' : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; act2.textContent = 'Add a person'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
   act2.hidden = !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task
-  act.onclick = () => { if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
+  act.onclick = () => { if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
     if (p[0] === 'leads') { plCsv(plShown()); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
   const tabs = $('pn-tabs'); tabs.replaceChildren();
   const shown = pnTabs(p);

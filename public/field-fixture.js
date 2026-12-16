@@ -427,7 +427,9 @@
       if (ob && ob.action === 'inbox_list') return json({ ok: true, items: [
         { id: id(1400), kind: 'event_listed', title: 'Waiting fixture event', created_at: iso(NOW - 40 * 60000), read_at: null, test: false },
         { id: id(1401), kind: 'payment_received', title: 'RM200 from Fixture Org', created_at: iso(NOW - 5 * H), read_at: iso(NOW - 4 * H), test: false, amount_total: 20000, currency: 'myr' },
-        { id: id(1402), kind: 'partner_joined', title: 'Fixture Org joined', created_at: iso(NOW - 26 * H), read_at: null, test: true }] });
+        { id: id(1402), kind: 'partner_joined', title: 'Fixture Org joined', created_at: iso(NOW - 26 * H), read_at: null, test: true },
+        { id: id(1403), kind: 'event_live', title: 'Lantern Studio’s Paper lanterns workshop is live', created_at: iso(NOW - 2 * H), read_at: null, test: false },   // W-446: information items
+        { id: id(1404), kind: 'claim_approved', title: 'Priya Nair now runs Bangsar Makers Market’s page', created_at: iso(NOW - 3 * H), read_at: null, test: false }] });
       if (ob && ob.action === 'list') return json({ ok: true, due_today: 1, orders: [
         { session_id: 'cs_test_fixture0001', email: 'org@example.test', country: 'MY', currency: 'myr', amount_total: 20000, livemode: false, step: 'details_in',
           items: [{ key: 'content_kit', qty: 1 }], event_date: iso(NOW + 20 * D).slice(0, 10), ready_by: iso(NOW).slice(0, 10), guarantee: false, rounds_used: 0, extra_rounds_paid: 0,
