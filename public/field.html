@@ -1176,7 +1176,8 @@
   .lb-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
   @media (max-width: 700px) { .lb-tiles { grid-template-columns: 1fr 1fr; } }
   .lb-rank { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #2A2C2B; font-weight: 800; font-size: 13px; } .lb-rank.one { background: #B8E6C0; color: #12301A; }
-  .lb-who { display: inline-flex; align-items: center; gap: 10px; } .lb-who .sa-av { width: 26px; height: 26px; font-size: 12px; }
+  .lb-who { display: inline-flex; align-items: center; gap: 10px; } .lb-who .sa-av { width: 26px; height: 26px; font-size: 12px; background: rgba(255,255,255,.12); color: #fff; }   /* OD W438-3 */
+  .lb-kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .lb-kv > * { padding: 9px 0; border-top: 1px solid var(--line); white-space: nowrap; } .lb-kv > span { color: var(--muted); } .lb-kv > b { text-align: right; }
   .lb-src { display: inline-block; padding: 3px 8px; margin-right: 6px; border-radius: 6px; background: #2A2C2B; font-size: 12px; font-weight: 800; }
   .lb-none { color: var(--muted); }
   .lb-tbl td:nth-child(n) { white-space: nowrap; } .lb-tbl .lb-who b { white-space: normal; }
@@ -16594,14 +16595,14 @@ async function lbRender() {
   } else {
     const sum = (k) => lbRows.reduce((a, r) => a + (r[k] || 0), 0);
     const tiles = [[sum('signups'), 'Sign-ups'], [sum('opens'), 'Link opens'], [sum('android'), 'Android installs'], [sum('iphone'), lbAll ? 'iPhone installs' : 'iPhone installs, last week']].filter(([n]) => n > 0);
-    const iw = lbRows[0] && lbRows[0].iphone_week, note = 'Ranked by sign-ups. iPhone installs come from Apple once a week' + (iw && !lbAll ? ' (' + tmDayShort(iw).replace(/^\w+ /, '') + ' to ' + tmDayShort(tmAddDays(iw, 6)).replace(/^\w+ /, '') + ')' : '') + ' and show from 5 installs.';
+    const iw = lbRows[0] && lbRows[0].iphone_week, note = 'Ranked by sign-ups. Sign-ups and Android installs are ' + (lbAll ? 'all-time' : 'this week’s') + ' totals. iPhone installs come from Apple once a week' + (iw && !lbAll ? ' (' + tmDayShort(iw).replace(/^\w+ /, '') + ' to ' + tmDayShort(tmAddDays(iw, 6)).replace(/^\w+ /, '') + ')' : '') + ' and show from 5 installs.';
     const src = (r) => [['QR', r.opens_qr], ['Link', r.opens_link]].filter(([, n]) => n > 0).map(([l, n]) => '<span class="lb-src">' + l + ' ' + n + '</span>').join('');
     main.innerHTML = '<div class="er-top"><h1>Leaderboard</h1><button class="ghost" type="button" data-lb-all>Copy all links</button></div>'
       + '<div class="lb-bar">' + chips + '<span class="sub">' + escapeHtml(range) + '</span></div>'
       + (tiles.length ? '<div class="lb-tiles">' + tiles.map(([n, l]) => '<div class="hr-tile"><b>' + n + '</b><small>' + l + '</small></div>').join('') + '</div>' : '')
       + '<table class="er-tbl lb-tbl"><tr><th></th><th>Staff</th><th>Sign-ups</th><th>Opens</th><th class="hide-s">By source</th><th>Android</th><th>iPhone</th></tr>'
       + lbRows.map((r) => '<tr class="go' + (lbSel === r.staff_id ? ' on' : '') + '" data-lb-row="' + escapeHtml(r.staff_id) + '"><td>' + (r.place ? '<span class="lb-rank' + (r.place === 1 ? ' one' : '') + '">' + r.place + '</span>' : '') + '</td>'
-        + '<td><span class="lb-who"><span class="sa-av">' + escapeHtml(lbFirst(r.name).slice(0, 1).toUpperCase()) + '</span><b>' + escapeHtml(r.name) + '</b></span></td>'
+        + '<td><span class="lb-who"><span class="sa-av">' + escapeHtml(lbFirst(r.name).slice(0, 1).toUpperCase()) + '</span><b>' + escapeHtml(lbFirst(r.name)) + '</b></span></td>'   /* OD W438-4: first names for everyone */
         + (r.opens > 0 ? '<td>' + lbN(r.signups) + '</td><td>' + lbN(r.opens) + '</td><td class="hide-s">' + src(r) + '</td><td>' + lbN(r.android) + '</td><td>' + (r.iphone >= 5 ? r.iphone : (r.iphone > 0 || r.opens > 0 ? 'Under 5' : '')) + '</td>'
                        : '<td></td><td></td><td class="lb-none" colspan="3">No opens yet</td><td></td>') + '</tr>').join('') + '</table>'
       + '<p class="sub lb-note">' + escapeHtml(note) + '</p>';
@@ -16622,7 +16623,7 @@ function lbPanel() {
   const sd = erSide(erSideHead(lbFirst(r.name)) + (r.place ? '<span class="er-st open">' + lbOrd(r.place) + (lbAll ? '' : ' this week') + '</span>' : '')
     + '<div class="lb-qr"><img src="' + LB_QR + encodeURIComponent(r.link_ct) + '" alt="QR code for ' + escapeHtml(lbFirst(r.name)) + '’s link" width="112" height="112"><div><b>' + escapeHtml(lbUrl(r.link_ct)) + '</b><div class="acts"><button class="ghost" type="button" data-lb-copy1>Copy link</button><button class="ghost" type="button" data-lb-dl>Download QR</button></div></div></div>'
     + (lbAll ? '' : '<h3 class="sec-h" style="font-size:15px">Opens by day</h3>' + bars)
-    + (kv.length ? '<h3 class="sec-h" style="font-size:15px">' + (lbAll ? 'All time' : 'This week') + '</h3><div class="er-kv2">' + kv.map(([k, n]) => '<span class="k">' + k + '</span><b>' + n + '</b>').join('') + '</div>' : ''), 'lb');
+    + (kv.length ? '<h3 class="sec-h" style="font-size:15px">' + (lbAll ? 'All time' : 'This week') + '</h3><div class="lb-kv">' + kv.map(([k, n]) => '<span>' + k + '</span><b>' + n + '</b>').join('') + '</div>'   /* OD W438-2 */ : ''), 'lb');
   sd.onclick = async (ev) => {
     if (ev.target.closest('[data-er-x]')) { lbSel = null; erSide(null, 'lb'); for (const tr of document.querySelectorAll('#lb-main tr.on')) tr.classList.remove('on'); return; }
     const c = ev.target.closest('[data-lb-copy1]'); if (c) { lbCopy(c, LB_WEB + lbUrl(r.link_ct)); return; }

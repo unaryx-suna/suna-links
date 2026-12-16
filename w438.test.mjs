@@ -34,8 +34,8 @@ else {
     assert.match(m, /Leaderboard\s*Copy all links\s*This week\s*All time\s*\w{3} \d{1,2} \w{3} to \w{3} \d{1,2} \w{3}/);
     assert.match(m, /19\s*Sign-ups\s*99\s*Link opens\s*6\s*Android installs\s*6\s*iPhone installs, last week/);
     assert.match(m, /1\s*M\s*Mei\s*14\s*62\s*QR 41\s*Link 21\s*5\s*6/); assert.match(m, /2\s*A\s*Aina\s*5\s*37\s*QR 12\s*Link 25\s*1\s*Under 5/);
-    assert.match(m, /N\s*Nadia Rahman\s*No opens yet/); assert.doesNotMatch(m, /\b0\b/, 'never a 0');
-    assert.match(m, /Ranked by sign-ups\. iPhone installs come from Apple once a week \(\d{1,2} \w{3} to \d{1,2} \w{3}\) and show from 5 installs\./);
+    assert.match(m, /N\s*Nadia\s*No opens yet/); assert.doesNotMatch(m, /Nadia Rahman/, 'OD W438-4'); assert.doesNotMatch(m, /\b0\b/, 'never a 0');
+    assert.match(m, /Ranked by sign-ups\. Sign-ups and Android installs are this week’s totals\. iPhone installs come from Apple once a week \(\d{1,2} \w{3} to \d{1,2} \w{3}\) and show from 5 installs\./);
     assert.deepEqual((await calls('staff_leaderboard'))[0], { p_all: false });
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/leaderboard-week-1440.png` });
     await p.locator('[data-lb-p="true"]').click(); await p.waitForTimeout(400); assert.deepEqual((await calls('staff_leaderboard')).pop(), { p_all: true });
@@ -46,6 +46,8 @@ else {
     const sd = await p.locator('#lb-side').innerText();
     assert.match(sd, /Mei\s*Close[\s\S]*1st this week[\s\S]*unaryx\.com\/get\?ct=staff-mei\s*Copy link\s*Download QR[\s\S]*Opens by day[\s\S]*Mon[\s\S]*Sun[\s\S]*This week\s*Sign-ups\s*14\s*Opens from the QR\s*41\s*Opens from the link\s*21\s*Android installs\s*5\s*iPhone installs, last week\s*6/);
     assert.match(await p.locator('#lb-side img').getAttribute('src'), /api\/qr\?get=staff-mei$/);
+    const kv = await p.evaluate(() => [...document.querySelectorAll('#lb-side .lb-kv > *')].map((e) => Math.round(e.getBoundingClientRect().height))); assert.ok(kv.every((h) => h < 50), 'OD W438-2 one line: ' + kv);
+    const bg = await p.locator('.lb-who .sa-av').first().evaluate((e) => getComputedStyle(e).backgroundColor); assert.match(bg, /rgba\(255, 255, 255, 0\.12\)/, 'OD W438-3');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/leaderboard-row-1440.png` });
     await p.locator('#lb-side [data-er-x]').click(); await p.waitForTimeout(200); assert.equal(await p.locator('#lb-side').isVisible(), false);
   });
@@ -59,6 +61,7 @@ else {
   await t('390: the table fits, no sideways scroll', async () => {
     await p.setViewportSize({ width: 390, height: 844 }); await go('lboard');
     assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1));
+    assert.doesNotMatch(await p.locator('#lb-main').innerText(), /By source No opens yet/, 'OD W438-1');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/leaderboard-390.png`, fullPage: true });
     await p.setViewportSize({ width: 1440, height: 900 });
   });
