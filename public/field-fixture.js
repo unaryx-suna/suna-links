@@ -100,6 +100,17 @@
     else if (k < 5) T.shifts.push({ id: id(1600 + i + 7), staff_id: AINA, day: dd, starts_at: at(dd, '10:00'), ends_at: at(dd, '16:00'), published: i < 7 });
     if (k !== 1 && k !== 6) T.shifts.push({ id: id(1700 + i + 7), staff_id: MEI, day: dd, starts_at: at(dd, k === 5 ? '10:00' : '14:00'), ends_at: at(dd, k === 5 ? '16:00' : '20:00'), published: i < 7 });
   }
+  // W-442: Thursday at a saved place (MSpace) for everyone, Saturday at a Suna event; &place=event puts today's shift at the event.
+  var MSPACE = { id: id(4900), name: 'MSpace', address: 'Jalan Kemajuan, Petaling Jaya', lat: 3.1065, lng: 101.6413, radius_m: 150, created_at: iso(NOW - D), archived_at: null };
+  var COFFEE = event(10, { name: 'Coffee for follows', start_time: at(addDay(MON, 5), '09:00'), end_time: at(addDay(MON, 5), '13:00'), venue: 'Bangsar Village, Jalan Telawi 1', latitude: 3.1306, longitude: 101.6715, gallery: [] });
+  var PLACE = (/[?&]place=(place|event)(&|$)/.exec(Q) || [])[1] || null, PLACE_EV = PLACE === 'event';
+  T.shifts.forEach(function (x) {
+    if (x.day === TODAY && !PLACE) { x.place_kind = 'office'; x.count_kinds = []; return; }   // today stays at the office unless &place= says otherwise
+    if (x.day === addDay(MON, 3) || x.day === addDay(MON, 10) || (PLACE === 'place' && x.day === TODAY)) { x.place_kind = 'place'; x.place_id = MSPACE.id; }
+    if ((x.day === addDay(MON, 5) || x.day === addDay(MON, 12)) && x.day !== TODAY) { x.place_kind = 'event'; x.event_id = COFFEE.id; x.count_kinds = ['follows', 'downloads', 'coffees']; }
+    if (PLACE_EV && x.day === TODAY) { x.place_kind = 'event'; x.event_id = COFFEE.id; x.count_kinds = ['follows', 'downloads', 'coffees']; }
+    if (!x.place_kind) { x.place_kind = 'office'; x.count_kinds = []; }
+  });
   var aShift = T.shifts.filter(function (s) { return s.staff_id === AINA && s.day === TODAY; })[0];
   T.clock_events = [];
   for (var j = 1; j <= 2; j++) { var pd = addDay(TODAY, -j), ps = T.shifts.filter(function (s) { return s.staff_id === AINA && s.day === pd; })[0];
@@ -113,7 +124,7 @@
     { id: id(1801), staff_id: MEI, shift_id: null, kind: 'stay', for_day: TODAY, stay_minutes: 60, reason: 'The event runs late', status: 'pending', created_at: iso(NOW - 30 * 60000) }];
   // W-402 part 2: tasks on the board, one tied to an event, files sent for review.
   var EV1 = event(9, { start_time: at(TODAY, '19:00'), end_time: at(TODAY, '22:00'), name: 'Christmas Lights at Pavilion', venue: 'Pavilion KL', gallery: [] });
-  T.world_events.push(EV1);
+  T.world_events.push(EV1, COFFEE);
   T.staff_tasks = [
     { id: id(1900), title: 'Photograph 5 cafes on Jalan Petaling', assignee: AINA, status: 'todo', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 5 * H), created_by: AINA },   // PQA-11: one she made herself
     { id: id(1901), title: 'Shot list: the tree, the crowd, 3 stalls, one reel', assignee: AINA, status: 'todo', due_on: TODAY, note: 'Ask for Farah at the info desk.', event_id: EV1.id, remind_at: at(TODAY, '17:00'), reminder_sent_at: null, created_at: iso(NOW - 4 * H) },
@@ -220,10 +231,32 @@
     earn_cashout_export: [{ cashout_id: id(2305), created_at: iso(NOW - 3 * H), full_name: 'JUN WEI', amount_sen: 1240, payout_method: 'tng', bank_name: null, bank_account: null, tng_phone: '0123456789', account_name: null }],
     staff_details_card: { staff: { name: 'Aina Rahman', email: 'aina@example.com', start: iso(NOW - 3 * D) }, details: { full_name: 'AINA BINTI RAHMAN', phone: '012-345 6789', personal_email: 'aina.r@example.com', addr_line1: '12 Jalan Contoh 3', addr_line2: null, postcode: '59100', city: 'Kuala Lumpur', state: 'Kuala Lumpur', race: 'malay', race_other: null, ec_name: 'Rahman Ali', ec_relationship: 'Father', ec_phone: '013-222 3333' }, payroll: { ic_name: 'AINA BINTI RAHMAN', ic_number: '990101-14-5678', bank_name: 'Maybank', bank_holder: 'AINA BINTI RAHMAN', bank_account: '512345678901', unconfirmed: ['ic_name', 'ic_number'], read_paths: [AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg'] }, choices: { ic: 'citizen' } },
     staff_doc_old: AS_STAFF ? [] : [{ name: AINA + '/ic/old-1.jpg', item: 'ic', size: 200000, created_at: iso(NOW - 3 * D) }, { name: AINA + '/bank/old-2.jpg', item: 'bank', size: 120000, created_at: iso(NOW - 2 * D) }],   // Dex 20:4x
-    staff_clock: /[?&]clock=far/.test(Q) ? { ok: false, reason: 'not_at_office', distance_m: 2380 } : { ok: true, kind: 'in', distance_m: 40 },
+    staff_clock: /[?&]clock=far/.test(Q) ? (PLACE ? { ok: false, reason: 'not_at_place', distance_m: 2380, place_name: 'MSpace', radius_m: 150 } : { ok: false, reason: 'not_at_office', distance_m: 2380, place_name: 'WORQ Bangsar', radius_m: 150 }) : { ok: true, kind: 'in', distance_m: 40 },
     staff_office: AS_STAFF ? { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150 }
       : { name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150, lat: 3.1277608, lng: 101.6784637 },
     staff_office_set: { ok: true },
+    // W-442
+    panel_places: [MSPACE, { id: id(4901), name: 'Kopi Lane pop-up', address: '12 Jalan Telawi, Bangsar', lat: 3.1318, lng: 101.6712, radius_m: 100, created_at: iso(NOW - 2 * D), archived_at: null }],
+    panel_place_save: Object.assign({}, MSPACE, { id: id(4902) }), panel_shift_set_place: { ok: true, updated: 2 },
+    panel_event_team: { count_kinds: ['follows', 'downloads', 'coffees'], spend_myr: 211, total: null,
+      rows: [{ staff_id: AINA, name: 'Aina', minutes: 242, follows: 23, downloads: 17, coffees: 31, qr_opens: 41 }, { staff_id: MEI, name: 'Mei', minutes: 238, follows: 19, downloads: 12, coffees: 26, qr_opens: 30 }] },
+    staff_event_count_set: { ok: true },
+    // W-443: staff event asks
+    staff_event_search: [EV1, COFFEE, event(11, { name: 'Christmas at the Museum', start_time: at(addDay(TODAY, 3), '10:00'), end_time: at(addDay(TODAY, 3), '18:00'), venue: 'National Museum' })].map(function (e) { return { id: e.id, name: e.name, venue: e.venue, start_time: e.start_time, end_time: e.end_time, image_url: e.image_url }; }),
+    staff_event_request_create: /[?&]ask=dup/.test(Q) ? { ok: false, reason: 'already_asked' } : { ok: true, id: id(5000) }, staff_event_request_withdraw: { ok: true },
+    staff_event_requests_mine: [
+      { id: id(5001), kind: 'attend', event_id: EV1.id, title: EV1.name, starts_at: at(TODAY, '19:00'), ends_at: at(TODAY, '21:00'), place_text: 'Pavilion KL', status: 'waiting', decision_note: null, created_at: iso(NOW - H) },
+      { id: id(5002), kind: 'host', event_id: null, title: 'Coffee for follows', starts_at: at(addDay(MON, 5), '09:00'), ends_at: at(addDay(MON, 5), '13:00'), place_text: 'Bangsar Village', status: 'approved', decision_note: null, created_at: iso(NOW - D) },
+      { id: id(5003), kind: 'attend', event_id: null, title: 'Night market at Taman Connaught', starts_at: at(addDay(TODAY, 6), '18:00'), ends_at: at(addDay(TODAY, 6), '20:00'), place_text: 'Jalan Cerdas, Cheras', status: 'not_now', decision_note: 'Too far for one hour. Try the Bangsar one.', created_at: iso(NOW - 2 * D) }],
+    panel_event_requests: AS_STAFF || !/[?&]asks=1/.test(Q) ? [] : [
+      { id: id(5011), kind: 'attend', staff_id: MEI, staff_name: 'Mei', event_id: EV1.id, title: EV1.name, starts_at: at(TODAY, '19:00'), ends_at: at(TODAY, '21:00'), place_text: 'Pavilion KL', link: null, why: 'Big crowd for the QR. Good for reels.', status: 'waiting', on_suna: true, event_image: PIC, others_going: 1, created_at: iso(NOW - 5 * 60000) },
+      { id: id(5012), kind: 'host', staff_id: AINA, staff_name: 'Aina', event_id: null, title: 'Coffee for follows', starts_at: at(addDay(MON, 12), '09:00'), ends_at: at(addDay(MON, 12), '13:00'), place_text: 'Bangsar Village', link: null, why: 'Coffee for anyone who follows or downloads. Weekend crowd at the mall.', status: 'waiting', on_suna: false, event_image: null, others_going: 0, created_at: iso(NOW - 12 * 60000) }],
+    panel_event_request_decide: { ok: true, status: 'approved', shift_id: id(5020), replaced_shift: true },
+    staff_shift_today: { shift: aShift ? (!PLACE ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'office', place_name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150, event_id: null, count_kinds: [], clocked_in_at: null, counts: {}, qr_opens_today: 0 } : PLACE_EV
+      ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'event', place_name: 'Coffee for follows', address: 'Bangsar Village, Jalan Telawi 1', radius_m: 300, event_id: COFFEE.id, count_kinds: ['follows', 'downloads', 'coffees'],
+          clocked_in_at: ST === 'in' || ST === 'ending' ? at(TODAY, '08:58') : null, counts: { follows: 23, downloads: 17, coffees: 31 }, qr_opens_today: 41 }
+      : { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'place', place_name: 'MSpace', address: 'Jalan Kemajuan, Petaling Jaya', radius_m: 150, event_id: null, count_kinds: [],
+          clocked_in_at: null, counts: {}, qr_opens_today: 0 }) : null },
     staff_event_radius: 300,
     staff_event_radius_set: { ok: true, radius_m: 300 },
     staff_im_here: /[?&]here=far/.test(Q) ? { ok: false, reason: 'not_at_event', distance_m: 1240, radius_m: 300 } : { ok: true, distance_m: 120, radius_m: 300 },
