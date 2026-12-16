@@ -1,5 +1,5 @@
 // W-446 Panel tidy-up (Brian approved 16:35; claude/design/panel-tidy-1612/panel-tidy-dark.png, BUILD-VS-FRAMES.md). Leads (PF-6) are
-// in w440.test.mjs; this file: Home > Inbox (PF-5). `node w446.test.mjs` (Playwright: PLAYWRIGHT_PATH). SHOTS=<dir>.
+// in w440.test.mjs; this file: Home > Inbox (PF-5), Money (PF-7). `node w446.test.mjs` (Playwright: PLAYWRIGHT_PATH). SHOTS=<dir>.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -41,6 +41,22 @@ else {
       await p.click('#ib-need [data-ib-open]'); await p.waitForTimeout(500);
       assert.equal(await p.evaluate(() => pnTab), 'wait', 'Open goes where the item is done');
       assert.equal(await p.textContent('#inbox-count'), '0');
+      assert.deepEqual(errs, []); await ctx.close();
+    });
+  }
+  for (const w of [1440]) for (const theme of ['dark', 'light']) {
+    await t(`${w} ${theme}: Money: tabs Package orders / Ticket payments / Door scanning; tiles only when there is something; no 0 counters; the empty state`, async () => {
+      const { ctx, p, errs } = await open(w, theme);
+      await p.evaluate(() => switchTab('orders')); await p.waitForTimeout(900);
+      assert.deepEqual(await p.$$eval('#pn-tabs .pn-tab', (els) => els.map((e) => e.firstChild.textContent.trim())), ['Package orders', 'Ticket payments', 'Door scanning']);
+      const tiles = await p.$$eval('#dk-or .or-tile', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+      assert.ok(tiles.length >= 1 && /^1 Order to deliver$/.test(tiles[0]), tiles.join(' | '));
+      assert.doesNotMatch(await p.locator('#dk-or').innerText(), /Delivered\s*0|Refunded\s*0|The buyer gets an email/);
+      if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}-${theme}-money.png` });
+      await p.evaluate(() => { orRows = []; dkOrders(); }); await p.waitForTimeout(100);
+      assert.match(await p.locator('#dk-or .or-empty').innerText(), /^Nothing to deliver\s*When an organiser buys a package, it shows here with its next step\.$/);
+      assert.equal(await p.locator('#dk-or .or-tile').count(), 0, 'no tiles at 0');
+      if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}-${theme}-money-empty.png` });
       assert.deepEqual(errs, []); await ctx.close();
     });
   }

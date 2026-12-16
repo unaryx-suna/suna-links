@@ -901,6 +901,13 @@
   .pl-at { margin: 8px 0 0; color: var(--muted); } .pl-at input { margin-top: 8px; } .pl-sth { margin: 16px 0 8px; font-size: 14px; color: var(--muted); }
   .pl-save { display: flex; gap: 10px; margin-top: 18px; } .pl-save button { flex: 1; margin: 0 !important; }
   .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
+  /* W-446 Money (PF-7) */
+  html.pna .dk-tbl th { text-transform: none; letter-spacing: 0; }   /* sentence-case headers */
+  html.pna:not(.pnl) .od-org { background: var(--card); color: var(--text); border: 1px solid var(--line); }   /* a plain card in the order panel */
+  html.pna:not(.pnl) .od-org .ln { border-top-color: var(--line); } html.pna .od-org .ey, html.pna .od-org .ln .k { letter-spacing: 0; text-transform: none; } html.pna:not(.pnl) .od-org .cp { color: #C9BFFF; }
+  .or-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 0 0 16px; }
+  .or-tile { padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); } .or-tile b { display: block; font-size: 28px; font-weight: 800; } .or-tile span { color: var(--muted); }
+  .or-empty { text-align: center; padding: 32px 20px; } .or-empty b { display: block; font-size: 18px; } .or-empty p { margin: 6px 0 0; color: var(--muted); }
   /* W-446 Inbox */
   .ib-top .pn-in-head { display: none; }
   .ib-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .ib-top .ghost { width: auto; margin: 0; }
@@ -3123,7 +3130,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v157';
+const BUILD = 'field-v158';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13503,7 +13510,7 @@ let orOpen = null;
 function renderOrders() {
   $('or-note').onclick = null; $('or-note').style.cursor = '';
   $('or-note').hidden = orRows.length > 0;
-  $('or-note').textContent = 'No orders yet. A paid /deals or join-flow order shows here.';
+  $('or-note').textContent = 'Nothing to deliver. When an organiser buys a package, it shows here with its next step.';   // W-446 PF-7
   const o = orOpen && orRows.find((x) => x.session_id === orOpen);
   // W-308 H/I: by ready-by, late first; one order opens its steps and what we provide.
   $('or-list').innerHTML = o ? orDetail(o) : orSort(orRows).map((x) => orListCard(x)).join('');
@@ -18297,16 +18304,23 @@ function dkOrders() {
   const rows = orSort(groups[dkOrTab]);   // W-308 H: late first, then by ready-by
   if (!rows.some((o) => o.session_id === dkOrSel)) dkOrSel = rows[0] ? rows[0].session_id : null;
   const wrap = dkEl('div', 'dk-or'), l = dkEl('div', 'l'), rp = dkEl('div', 'rp');
-  l.append(dkEl('h1', '', 'Orders'), dkEl('p', 'sub', 'The buyer gets an email at each step.'));
+  // W-446 (OD-web-PF-7): numbers on top only when there is something: orders to deliver, paid to us this month.
+  const month = tmDay(Date.now()).slice(0, 7), live = orRows.filter((o) => o.step !== 'refunded' && !o.test);
+  const paid = live.filter((o) => String(o.created_at || '').slice(0, 7) === month).reduce((a, o) => a + Number(o.amount_total || 0), 0) / 100;
+  const cur = (OR_SYM[String((live[0] || {}).currency || 'myr').toLowerCase()] || 'RM');
+  const tiles = [[groups.todo.length, groups.todo.length === 1 ? 'Order to deliver' : 'Orders to deliver'], [paid ? cur + paid.toLocaleString('en-US') : 0, 'Paid to us this month']].filter(([n]) => n);
+  if (tiles.length) { const tw = dkEl('div', 'or-tiles'); for (const [n, lab] of tiles) { const tl = dkEl('div', 'or-tile'); tl.append(dkEl('b', '', String(n)), dkEl('span', '', lab)); tw.appendChild(tl); } l.appendChild(tw); }
   const chips = dkEl('div', 'chips'); chips.style.marginBottom = '14px';
+  if (!groups.delivered.length && !groups.refunded.length) { dkOrTab = 'todo'; chips.hidden = true; }   // no history yet: no chips (never 'Delivered 0')
   for (const [k, label] of [['todo', 'To do'], ['delivered', 'Delivered'], ['refunded', 'Refunded']]) {
+    if (k !== 'todo' && !groups[k].length) continue;
     const c = dkEl('button', 'chip dk-chip', label); c.type = 'button'; c.setAttribute('aria-pressed', String(k === dkOrTab));
     if (groups[k].length) c.appendChild(dkEl('span', 'k', String(groups[k].length)));   // W441-6: never a 0
     c.onclick = () => { dkOrTab = k; dkOrSel = null; dkOrders(); };
     chips.appendChild(c);
   }
   l.appendChild(chips);
-  if (!rows.length) l.appendChild(dkEl('p', 'sub', dkOrTab === 'todo' ? 'Nothing to deliver.' : 'None yet.'));
+  if (!rows.length) { const e = dkEl('div', 'card or-empty'); e.append(dkEl('b', '', dkOrTab === 'todo' ? 'Nothing to deliver' : 'None yet'), dkEl('p', '', dkOrTab === 'todo' ? 'When an organiser buys a package, it shows here with its next step.' : 'They show here once there are some.')); l.appendChild(e); }
   else {
     const card = dkEl('div', 'card dk-card'), tbl = dkEl('table', 'dk-tbl');
     tbl.innerHTML = '<thead><tr><th>Package</th><th>Buyer</th><th>Paid</th><th>Next step</th><th class="r">Amount</th></tr></thead>';
@@ -18443,7 +18457,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['leads', 'Leads', 'leads', [['plead', 'Leads', 'all']]],   // W-440: third after Home and Business
   ['places', 'Places', 'places', [['review', 'Review', 'review'], ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
   ['events', 'Events', 'events', [['events', 'Event photos', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
-  ['money', 'Money', 'money', [['orders', 'Orders', 'orders'], ['payments', 'Payments', 'payments'], ['door', 'Door', 'door']]],
+  ['money', 'Money', 'money', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'payments'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
   ['earn', 'Earn RM1', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos']]],
