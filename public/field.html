@@ -1179,7 +1179,7 @@
   .lb-who { display: inline-flex; align-items: center; gap: 10px; } .lb-who .sa-av { width: 26px; height: 26px; font-size: 12px; background: rgba(255,255,255,.12); color: #fff; }   /* OD W438-3 */
   .lb-kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; } .lb-kv > * { padding: 9px 0; border-top: 1px solid var(--line); white-space: nowrap; } .lb-kv > span { color: var(--muted); } .lb-kv > b { text-align: right; }
   .lb-src { display: inline-block; padding: 3px 8px; margin-right: 6px; border-radius: 6px; background: #2A2C2B; font-size: 12px; font-weight: 800; }
-  .lb-none { color: var(--muted); }
+  .lb-none { color: var(--muted); } .lb-cards b { display: block; } .lb-cards small { color: var(--muted); font-size: 13px; }
   .lb-tbl td:nth-child(n) { white-space: nowrap; } .lb-tbl .lb-who b { white-space: normal; }
   @media (max-width: 600px) {   /* the rank sits before the name; line 2 carries the numbers with their column names */
     .lb-tbl td:nth-child(1) { flex: 0 0 auto; min-width: 0; }
@@ -2768,7 +2768,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v142';
+const BUILD = 'field-v143';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -16607,12 +16607,21 @@ async function lbRender() {
                        : '<td></td><td></td><td class="lb-none" colspan="3">No opens yet</td><td></td>') + '</tr>').join('') + '</table>'
       + '<p class="sub lb-note">' + escapeHtml(note) + '</p>';
   }
+  lbCards(main);   // Printed cards: the team total, hidden at 0
   main.onclick = async (ev) => {
     const ch = ev.target.closest('[data-lb-p]'); if (ch) { lbAll = ch.dataset.lbP === 'true'; lbRender(); return; }
     const cp = ev.target.closest('[data-lb-copy]'); if (cp) { lbCopy(cp, LB_WEB + lbUrl(cp.dataset.lbCopy)); return; }
     const al = ev.target.closest('[data-lb-all]'); if (al) { lbCopy(al, lbRows.map((r) => lbFirst(r.name) + ': ' + LB_WEB + lbUrl(r.link_ct)).join('\n'), 'Copied all'); return; }
     const row = ev.target.closest('[data-lb-row]'); if (row) { lbSel = row.dataset.lbRow; lbPanel(); for (const tr of main.querySelectorAll('tr.on')) tr.classList.remove('on'); row.classList.add('on'); }
   };
+}
+/* W-438 Printed cards (Dex 11:5x): the 10 NFC cards are one team total (team_card_taps_summary), never credited to a person; hidden at 0. */
+async function lbCards(main) {
+  const { data } = await db.rpc('team_card_taps_summary', { p_all: lbAll }).then((r) => r, () => ({ data: null }));
+  const n = data && data.taps; if (!n || !main.isConnected) return;
+  const box = document.createElement('div');
+  box.innerHTML = '<h2 class="sec-h">Printed cards</h2><div class="er-card lb-cards"><b>' + n + (n === 1 ? ' tap' : ' taps') + (lbAll ? '' : ' this week') + '</b><small>The 10 NFC cards count for the whole team.</small></div>';
+  main.appendChild(box);
 }
 function lbPanel() {
   const r = lbRows.find((x) => x.staff_id === lbSel); if (!r) return;

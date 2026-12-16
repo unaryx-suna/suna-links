@@ -35,6 +35,7 @@ else {
     assert.match(m, /19\s*Sign-ups\s*99\s*Link opens\s*6\s*Android installs\s*6\s*iPhone installs, last week/);
     assert.match(m, /1\s*M\s*Mei\s*14\s*62\s*QR 41\s*Link 21\s*5\s*6/); assert.match(m, /2\s*A\s*Aina\s*5\s*37\s*QR 12\s*Link 25\s*1\s*Under 5/);
     assert.match(m, /N\s*Nadia\s*No opens yet/); assert.doesNotMatch(m, /Nadia Rahman/, 'OD W438-4'); assert.doesNotMatch(m, /\b0\b/, 'never a 0');
+    assert.match(m, /Printed cards\s*18 taps this week\s*The 10 NFC cards count for the whole team\./); assert.deepEqual((await calls('team_card_taps_summary'))[0], { p_all: false });
     assert.match(m, /Ranked by sign-ups\. Sign-ups and Android installs are this week’s totals\. iPhone installs come from Apple once a week \(\d{1,2} \w{3} to \d{1,2} \w{3}\) and show from 5 installs\./);
     assert.deepEqual((await calls('staff_leaderboard'))[0], { p_all: false });
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/leaderboard-week-1440.png` });
