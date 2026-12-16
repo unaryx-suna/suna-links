@@ -3074,7 +3074,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v153';
+const BUILD = 'field-v154';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14676,10 +14676,12 @@ function tmDueLabel(task, today, eventDay) {
   if (task.status === 'done') return { text: 'Done ' + (task.done_at ? tmDayShort(tmDay(Date.parse(task.done_at))).replace(/^\w+ /, '') : ''), cls: '' };
   if (eventDay && eventDay === today) return { text: 'Event today', cls: '' };
   if (!task.due_on) return { text: '', cls: '' };
-  if (task.due_on === today) return { text: 'Due today', cls: 'bad' };
+  // OD-web-W439b-6: the time when there is one (the quick task line writes it as remind_at): 'Due today 5:00 PM'.
+  const at = task.remind_at && tmDay(Date.parse(task.remind_at)) === task.due_on ? ' ' + tmHm(Date.parse(task.remind_at)) + (tmKL(Date.parse(task.remind_at)).h < 12 ? ' AM' : ' PM') : '';
+  if (task.due_on === today) return { text: 'Due today' + at, cls: 'bad' };
   if (task.due_on < today) return { text: 'Due ' + tmDayShort(task.due_on).replace(/^\w+ /, ''), cls: 'bad' };
   const days = Math.round((tmDayMs(task.due_on) - tmDayMs(today)) / 86400000);
-  return { text: 'Due ' + (days < 7 ? TM_WD[tmKL(tmDayMs(task.due_on)).wd].slice(0, 3) : tmDayShort(task.due_on).replace(/^\w+ /, '')), cls: '' };
+  return { text: 'Due ' + (days < 7 ? TM_WD[tmKL(tmDayMs(task.due_on)).wd].slice(0, 3) : tmDayShort(task.due_on).replace(/^\w+ /, '')) + at, cls: '' };
 }
 /** Video, 0:42 / Drive link / Drive link, 2.1 GB. */
 function tmFileTag(f) {

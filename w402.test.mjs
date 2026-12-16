@@ -76,6 +76,10 @@ await t('Copy last week: moved 7 days, unpublished, never over a day already set
 await t('part 2: task card lines: Due Fri, Due today (red), Event today, Done 8 Dec', () => {
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-11' }, '2026-12-10', null), { text: 'Due Fri', cls: '' });
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-10' }, '2026-12-10', null), { text: 'Due today', cls: 'bad' });
+  // OD-web-W439b-6: the time when there is one
+  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-10', remind_at: '2026-12-10T17:00:00+08:00' }, '2026-12-10', null), { text: 'Due today 5:00 PM', cls: 'bad' });
+  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-11', remind_at: '2026-12-11T09:30:00+08:00' }, '2026-12-10', null), { text: 'Due Fri 9:30 AM', cls: '' });
+  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-10', remind_at: '2026-12-09T17:00:00+08:00' }, '2026-12-10', null), { text: 'Due today', cls: 'bad' }, 'a reminder on another day is not the due time');
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-08' }, '2026-12-10', null), { text: 'Due 8 Dec', cls: 'bad' });
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-24' }, '2026-12-10', null), { text: 'Due 24 Dec', cls: '' });
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: null }, '2026-12-10', '2026-12-10'), { text: 'Event today', cls: '' });
@@ -169,8 +173,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v153';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v153'/);
+  assert.match(html, /const BUILD = 'field-v154';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v154'/);
 });
 
 let chromium = null;
