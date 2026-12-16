@@ -1211,7 +1211,7 @@
   html.pnl .ghost, html.pnl button.ghost, html.pnl a.ghost, html.pnl .tm-pill { background: #fff; color: #140F2E; border: 1px solid #D6D6D2; }
   html.pnl .chip, html.pnl .ls-chip { background: #fff; color: #140F2E; border-color: #D6D6D2; }
   html.pnl .chip[aria-pressed="true"], html.pnl .ls-chip[aria-pressed="true"], html.pnl .er-chips2 .chip[aria-pressed="true"] { background: #5A44C8; color: #fff; border-color: transparent; }
-  html.pnl .qt-who .chip[aria-pressed="true"] { background: #406543; border-color: #406543; color: #fff; }
+  html.pnl .qt-who .chip[aria-pressed="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; }
   html.pnl .seg { background: #fff; border-color: #E4E4E0; } html.pnl .seg > * { color: #545867; } html.pnl .seg > [aria-pressed="true"], html.pnl .seg > .on { background: #5A44C8; color: #fff; }
   html.pnl input, html.pnl select, html.pnl textarea, html.pnl .er-date { background: #fff; color: #140F2E; border-color: #D6D6D2; }
   html.pnl input:focus, html.pnl select:focus, html.pnl textarea:focus, html.pnl .er-date:focus-within { outline: 2px solid #5A44C8; outline-offset: 1px; border-color: transparent; }
@@ -1268,6 +1268,17 @@
   .qt-name { padding: 0; min-height: 0; font-weight: 800; font-size: 15px; color: inherit !important; text-align: left; width: auto; }
   #app.pn #pane-team #tm-people, #app.pn #pane-team .tm-head { display: none; }   /* W439b-2: one card per person (the cards above); Add a person / More options move to the heading */
   #app.pn #pane-team .qt-icon-off svg, .qt .qt-due svg { display: none; }   /* W439b-4: no calendar icon on the due chip */
+
+  /* W441-1..4 (Ops - Design 16:1x): no dark, sand or forest-green leftovers in the light Panel */
+  html.pnl .cl-tag { background: #ECECEA; color: #3B3F4C; } html.pnl .cl-tag.ok { background: #BFE0B4; color: #1F3A22; } html.pnl .cl-tag.red, html.pnl .cl-tag.warn, html.pnl .tag.bad, html.pnl .danger, html.pnl button.danger { background: #FBE4E5; color: #C4282E; border-color: #F3C9CB; } html.pnl .cl-tag.pur, html.pnl .tag.pur { background: #EFEBFF; color: #4A37B0; }
+  html.pnl .or2 { background: #fff; border-color: #E4E4E0; color: #140F2E; } html.pnl .or2 small { color: #545867; } html.pnl .or2.late { border-color: #F3C9CB; } html.pnl .or2.late .rb { color: #C4282E; }
+  html.pnl .or2 .chip { background: #ECECEA; color: #3B3F4C; letter-spacing: 0; font-size: 11.5px; min-height: 0; height: 22px; width: auto; padding: 0 8px; border: 0; border-radius: 6px; display: inline-flex; align-items: center; } html.pnl .or2 .or-test { height: 22px; display: inline-flex; align-items: center; padding: 0 8px; border-radius: 6px; margin-left: 6px; vertical-align: top; } html.pnl .or2 .chip.late { background: #FBE4E5; color: #C4282E; } html.pnl .or2 .chip.p { background: #EFEBFF; color: #4A37B0; } html.pnl .or-test { background: #ECECEA; color: #545867; }
+  html.pnl .od-ck em.need, html.pnl .od-ck em.late { color: #C4282E; }
+  html.pnl .er-chips2 button[aria-pressed="true"], html.pnl .tp-pill.in, html.pnl .tp-tabs button[aria-selected="true"], html.pnl .sc-sw[aria-checked="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; }
+  html.pnl .hr-chip.ok { background: #BFE0B4; color: #1F3A22; } html.pnl .hr-chip.red { background: #FBE4E5; color: #C4282E; }
+  html.pnl .od-org { background: #fff; color: #140F2E; border: 1px solid #E4E4E0; } html.pnl .od-org .ln { border-top-color: #E4E4E0; } html.pnl .od-org .ln .k { letter-spacing: 0; font-size: 13px; font-weight: 700; color: #545867; opacity: 1; } html.pnl .od-org .cp { color: #5A44C8; }
+  html.pnl .od-h { letter-spacing: 0; font-size: 14px; color: #140F2E; } html.pnl .od-ord small { letter-spacing: 0; font-size: 12px; color: #545867; }
+  html.pnl .dk-tbl th, html.pnl .rp-table th, html.pnl .xp-t th, html.pnl .wt-h, html.pnl .home-h, html.pnl .og-sec, html.pnl .dk-side h4, html.pnl .sm-k { text-transform: none; letter-spacing: 0; }
   /* W-440 Leads */
   .pl-kinds { display: flex; gap: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; } .pl-kinds::-webkit-scrollbar { display: none; }
   .pl-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; } .pl-bar input[type=search] { max-width: 360px; }
@@ -2881,7 +2892,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v147';
+const BUILD = 'field-v148';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12314,7 +12325,7 @@ function orCard(o, today) {
     const row = (k, v) => v ? '<div class="cl-row"><span class="k">' + k + '</span><span>' + v + '</span></div>' : '';
     // W-307 (12): a Stripe TEST order says so (shown, never filtered out: Brian's test order must be findable).
     const test = o.livemode === false || /^cs_test_/.test(String(o.session_id || ''));
-    return '<div class="card cl-card"><div class="cl-top"><b>' + clEsc(orWho(o) || o.email || 'Order') + (test ? '<span class="or-test">TEST</span>' : '') + '</b><span class="or-step' + (orDue(o, today) ? ' due' : '') + '">' + clEsc(OR_STEP[o.step] || o.step) + (orDue(o, today) ? ', due' : '') + '</span></div>'
+    return '<div class="card cl-card"><div class="cl-top"><b>' + clEsc(orWho(o) || o.email || 'Order') + (test ? '<span class="or-test">Test</span>' : '') + '</b><span class="or-step' + (orDue(o, today) ? ' due' : '') + '">' + clEsc(OR_STEP[o.step] || o.step) + (orDue(o, today) ? ', due' : '') + '</span></div>'
       + row('Items', items)
       + row('Paid', cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (o.country ? ', ' + clEsc(o.country) : '') + (o.guarantee ? ', guarantee' : ''))
       + row('Ready by', clEsc(orDate(o.ready_by))) + row('Event', clEsc(orDate(o.event_date)))
@@ -12332,8 +12343,8 @@ function orCard(o, today) {
 }
 // W-308 DEX-142 H/I (Brian 12:28): the list by ready-by, late first; a chip for where it is; one order's steps and
 // what we provide, each ticked to move it (a timeline step opens its own form; a task is a 'check').
-const OR_CHIP = { paid: ['NEEDS DETAILS', ''], details_in: ['DETAILS IN', ''], changes: ['CHANGES ASKED', ''], drafts_sent: ['DRAFTS SENT', 'p'], approved: ['APPROVED', 'p'],
-  new_date_offered: ['NEW DATE OFFERED', ''], delivered: ['DELIVERED', 'p'], closed: ['CLOSED', ''], refunded: ['REFUNDED', ''] };
+const OR_CHIP = { paid: ['Needs details', ''], details_in: ['Details in', ''], changes: ['Changes asked', ''], drafts_sent: ['Drafts sent', 'p'], approved: ['Approved', 'p'],
+  new_date_offered: ['New date offered', ''], delivered: ['Delivered', 'p'], closed: ['Closed', ''], refunded: ['Refunded', ''] };
 /** The first not-done task with a date (what's due next), or null. */
 function orNextTask(o) { return (o.checklist || []).find((c) => !c.done) || null; }
 function orLate(o) { return (o.checklist || []).some((c) => c.overdue) || orDue(o); }
@@ -12344,10 +12355,10 @@ function orSort(rows) {
 }
 function orListCard(o) {
   const late = orLate(o), nt = orNextTask(o), test = o.livemode === false || /^cs_test_/.test(String(o.session_id || ''));
-  const [w, k] = late ? ['LATE', 'late'] : (OR_CHIP[o.step] || [String(o.step || '').toUpperCase(), '']);
+  const [w, k] = late ? ['Late', 'late'] : (OR_CHIP[o.step] || [String(o.step || '').toUpperCase(), '']);
   const items = (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(', ');
-  const line = late && nt && nt.due ? nt.label.replace(/\s*\(.*\)$/, '') + ' due ' + orDate(nt.due) : o.ready_by ? 'Ready ' + orDate(o.ready_by) : '';
-  return '<button type="button" class="or2' + (late ? ' late' : '') + '" data-or-open="' + clEsc(o.session_id) + '"><span class="chip ' + k + '">' + w + '</span>' + (test ? '<span class="or-test">TEST</span>' : '')
+  const line = late && nt && nt.due ? nt.label.replace(/\s*\(.*\)$/, '').replace(/ sent$/, '') + ' due ' + orDate(nt.due) : o.ready_by ? 'Ready ' + orDate(o.ready_by) : '';
+  return '<button type="button" class="or2' + (late ? ' late' : '') + '" data-or-open="' + clEsc(o.session_id) + '"><span class="chip ' + k + '">' + w + '</span>' + (test ? '<span class="or-test">Test</span>' : '')
     + '<b>' + clEsc(items || 'Order') + '</b><small>' + clEsc(orWho(o) || o.email || '') + '</small>' + (line ? '<span class="rb">' + clEsc(line) + '</span>' : '') + '</button>';
 }
 const OR_TL = [['paid', 'Paid'], ['details_in', 'Details in'], ['drafts_sent', 'Drafts sent'], ['approved', 'Approved'], ['delivered', 'Delivered']];
@@ -12366,9 +12377,9 @@ function orDetail(o) {
     return '<button type="button" class="od-ck' + (done ? ' done' : '') + '"' + (done || !act ? ' disabled' : ' data-or="' + act + '" data-id="' + id + '"') + '><i>' + (done ? '✓' : '') + '</i><span>' + label + '</span>' + note + '</button>'; }).join('');
   const ours = ck.filter((c) => !c.step).map((c) => '<button type="button" class="od-ck' + (c.done ? ' done' : '') + '"' + (c.done ? ' disabled' : ' data-or-check="' + clEsc(c.item + ':' + c.task) + '" data-id="' + id + '"') + '><i>' + (c.done ? '✓' : '') + '</i><span>' + clEsc(c.label) + '</span><em class="' + (c.overdue ? 'late' : '') + '">' + clEsc(c.due ? orDate(c.due) : '') + '</em></button>').join('');
   return '<button type="button" class="od-back" data-or-close>‹ Orders</button>'
-    + '<div class="od-org"><span class="ey">ORGANISER</span><h2>' + clEsc(orWho(o) || 'Order') + '</h2>' + ln('EMAIL', o.email) + ln('PHONE', o.phone) + ln('POST TO', o.post_to || o.address) + '</div>'
-    + '<div class="od-ord"><div><small>ORDER</small><b>' + clEsc(items) + '</b></div><b>' + (o.ready_by ? 'Ready ' + clEsc(orDate(o.ready_by)) : '') + '</b></div>'
-    + '<p class="od-h">STEPS</p>' + steps + (ours ? '<p class="od-h">WE PROVIDE</p>' + ours : '')
+    + '<div class="od-org"><h2>' + clEsc(orWho(o) || 'Order') + '</h2>' + ln('Email', o.email) + ln('Phone', o.phone) + ln('Post to', o.post_to || o.address) + '</div>'
+    + '<div class="od-ord"><div><small>Order</small><b>' + clEsc(items) + '</b></div><b>' + (o.ready_by ? 'Ready ' + clEsc(orDate(o.ready_by)) : '') + '</b></div>'
+    + '<p class="od-h">Steps</p>' + steps + (ours ? '<p class="od-h">We provide</p>' + ours : '')
     + '<div id="or-form-' + id + '"></div>'
     // W-308 DEX-142 I2/I3 (server I-759 (4) ask_details): pick what's missing, send to their email, logged on the order.
     + (['delivered', 'closed', 'refunded'].includes(o.step) ? '' : '<div id="or-ask-' + id + '"><button type="button" class="primary od-ask" data-or-ask="' + id + '">Ask for details again</button></div>')
@@ -12383,7 +12394,7 @@ function orAskSheet(o) {
   const id = clEsc(o.session_id);
   return '<div class="od-sheet"><p class="od-h" style="margin-top:4px">WHAT\'S MISSING?</p>'
     + OR_ASK.map((m, k) => '<label class="od-pick"><input type="checkbox" value="' + clEsc(m) + '"' + (k < 2 ? ' checked' : '') + '><span>' + clEsc(m.replace(/^Your /, '').replace(/^./, (c) => c.toUpperCase())) + '</span></label>').join('')
-    + '<p class="od-h">SEND TO</p><div class="od-to"><span>' + clEsc(o.email || '') + '</span><small>Email</small></div>'
+    + '<p class="od-h">Send to</p><div class="od-to"><span>' + clEsc(o.email || '') + '</span><small>Email</small></div>'
     + '<div class="cl-actions"><button type="button" class="primary" data-or-ask-go="' + id + '">Send</button><button type="button" class="ghost" data-or-ask-cancel="' + id + '">Cancel</button></div></div>';
 }
 // W-308 DEX-142 G: the Inbox. Kinds from oneoff-order's admin_alert (I-758 (b)).
@@ -17494,7 +17505,7 @@ function dkOrders() {
       const tag = dkOrStepTag(o), cur = OR_SYM[String(o.currency).toLowerCase()] || '';
       const tr = dkEl('tr', o.session_id === dkOrSel ? 'on' : '');
       tr.innerHTML = '<td>' + clEsc(dkOrName(o)) + '</td><td>' + clEsc(orWho(o) || o.email || '') + '</td><td>' + clEsc(orDate(String(o.created_at || '').slice(0, 10))) + '</td>'
-        + '<td><span class="cl-tag ' + tag[0] + '">' + clEsc(tag[1]) + (orDue(o) ? ', due' : '') + '</span></td><td class="r">' + clEsc(cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })) + '</td>';
+        + '<td>' + ((nt) => orLate(o) ? '<span class="cl-tag red">' + clEsc((nt ? nt.label.replace(/\s*\(.*\)$/, '').replace(/ sent$/, '') : tag[1]) + ' due' + ((nt && nt.due) || o.ready_by ? ' ' + orDate((nt && nt.due) || o.ready_by) : '')) + '</span>' : '<span class="cl-tag ' + tag[0] + '">' + clEsc(tag[1]) + '</span>')(orNextTask(o)) + '</td><td class="r">' + clEsc(cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })) + '</td>';
       tr.onclick = () => { dkOrSel = o.session_id; dkOrders(); };
       body.appendChild(tr);
     }

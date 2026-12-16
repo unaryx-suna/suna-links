@@ -17,8 +17,8 @@ t('markup: an admin-only menu row with the due-today count, the Orders pane, on 
   assert.match(html, /\$\('menu-orders'\)\.hidden = !\(profile && profile\.is_admin\);/);
   assert.match(html, /\$\('menu-orders'\)\.hidden = !profile\.is_admin;/);
   assert.match(html, /if \(which === 'orders'\) \{ if \(orRows\.length\) renderOrders\(\); else pnSkel\('or-list'\); loadOrders\(true\); \}/);
-  assert.match(html, /const BUILD = 'field-v147';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v147'/);
+  assert.match(html, /const BUILD = 'field-v148';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v148'/);
 });
 t('every action goes to oneoff-order with this session\'s token (the function checks is_admin); the badge is the server\'s due_today', () => {
   // W-308 Role A: through the Panel's own origin (oneoff-order's CORS answers unaryx.com only); the token goes as before.
@@ -32,7 +32,7 @@ t('due: ready-by today or past and not finished', () => {
 });
 t('the card: escaped business, items with counts, paid amount + country + guarantee, ready-by, rounds, email, the note; Refund until refunded', () => {
   const h = L.orCard(O, '2027-02-07');
-  assert.match(h, /<b>Kopi &lt;Ping&gt;<span class="or-test">TEST<\/span><\/b><span class="or-step due">Details in, due<\/span>/);
+  assert.match(h, /<b>Kopi &lt;Ping&gt;<span class="or-test">Test<\/span><\/b><span class="or-step due">Details in, due<\/span>/);
   assert.match(h, /Items<\/span><span>Chinese New Year content kit, Sponsored post × 2</);
   assert.match(h, /Paid<\/span><span>RM353, MY, guarantee</);
   assert.match(h, /Ready by<\/span><span>7 Feb 2027</); assert.match(h, /Rounds<\/span><span>1 used</);
@@ -48,7 +48,7 @@ t('Ops 23 Nov: the next step is the one white button (Send drafts, then Mark del
   assert.equal(L.orDate('2026-11-23', 2026), '23 Nov'); assert.equal(L.orDate('2027-02-07', 2026), '7 Feb 2027'); assert.equal(L.orDate('', 2026), '');
 });
 t('W-307 (12): a Stripe test order carries a TEST tag (livemode false or a cs_test_ session); a live one does not', () => {
-  assert.match(L.orCard({ ...O, livemode: false }, '2027-02-07'), /<span class="or-test">TEST<\/span>/);
+  assert.match(L.orCard({ ...O, livemode: false }, '2027-02-07'), /<span class="or-test">Test<\/span>/);
   assert.match(L.orCard({ ...O, session_id: 'cs_test_abc' }, '2027-02-07'), /or-test/);
   assert.doesNotMatch(L.orCard({ ...O, session_id: 'cs_live_abc', livemode: true }, '2027-02-07'), /or-test/);
 });
@@ -56,18 +56,18 @@ t('W-308 DEX-142 H: late first, then by ready-by; a LATE chip and the overdue ta
   const late = { ...O, session_id: 'cs_a', ready_by: '2027-02-20', checklist: [{ item: 'cny_kit', task: 'drafts', label: 'Send design drafts', due: '2027-02-01', done: false, overdue: true, step: 'drafts_sent' }] };
   const soon = { ...O, session_id: 'cs_b', ready_by: '2027-02-10', checklist: [] }, done = { ...O, session_id: 'cs_c', step: 'delivered', ready_by: '2027-01-01', checklist: [] };
   assert.deepEqual(L.orSort([done, soon, late]).map((o) => o.session_id), ['cs_a', 'cs_b', 'cs_c']);
-  assert.match(L.orListCard(late), /class="or2 late"[\s\S]*<span class="chip late">LATE<\/span>[\s\S]*<span class="rb">Send design drafts due 1 Feb 2027<\/span>/);
-  assert.match(L.orListCard({ ...soon, step: 'paid' }), /<span class="chip ">NEEDS DETAILS<\/span>[\s\S]*<span class="rb">Ready 10 Feb 2027<\/span>/);
+  assert.match(L.orListCard(late), /class="or2 late"[\s\S]*<span class="chip late">Late<\/span>[\s\S]*<span class="rb">Send design drafts due 1 Feb 2027<\/span>/);
+  assert.match(L.orListCard({ ...soon, step: 'paid' }), /<span class="chip ">Needs details<\/span>[\s\S]*<span class="rb">Ready 10 Feb 2027<\/span>/);
 });
 t('W-308 DEX-142 I: one order: organiser details to copy, Steps (Details in Needed at paid), timeline steps open their form, our tasks tick with check', () => {
   const o = { ...O, step: 'paid', phone: '+60 12 345 6789', checklist: [{ item: 'cny_kit', task: 'brief', label: 'Confirm the brief', due: '2027-01-20', done: false, overdue: false },
     { item: 'cny_kit', task: 'drafts', label: 'Send design drafts', due: '2027-01-26', done: false, overdue: false, step: 'drafts_sent' }] };
   const h = L.orDetail(o);
-  assert.match(h, /<span class="ey">ORGANISER<\/span><h2>Kopi &lt;Ping&gt;<\/h2>[\s\S]*data-copy="aiman@kopiping.example"[\s\S]*data-copy="\+60 12 345 6789"/);
+  assert.match(h, /<h2>Kopi &lt;Ping&gt;<\/h2>[\s\S]*data-copy="aiman@kopiping.example"[\s\S]*data-copy="\+60 12 345 6789"/);
   assert.match(h, /class="od-ck done" disabled><i>✓<\/i><span>Paid<\/span>/);
   assert.match(h, /<span>Details in<\/span><em class="need">Needed<\/em>/);
   assert.match(h, /data-or="drafts_sent" data-id="cs_test_abc123def456"><i><\/i><span>Drafts sent<\/span><em>26 Jan 2027<\/em>/);
-  assert.match(h, /<p class="od-h">WE PROVIDE<\/p><button type="button" class="od-ck" data-or-check="cny_kit:brief"/);
+  assert.match(h, /<p class="od-h">We provide<\/p><button type="button" class="od-ck" data-or-check="cny_kit:brief"/);
   assert.match(html, /orCall\(\{ action: 'check', session_id: b\.dataset\.id, item, task \}\)/);
 });
 t('W-308 DEX-142 G: Inbox: kind chips, red edge for what needs us (unread), purple for news, TEST tagged and hidden behind the switch, tap marks read', () => {
@@ -98,7 +98,7 @@ t('an open ask re-opens Details in at a later step: unticked, "Asked again HH:MM
 t('W-311 (7): the organiser name (organiser_name from the server) before Stripe\'s business box', () => {
   assert.equal(L.orWho({ business: 'unaryx', organiser_name: 'QA Lantern Walk' }), 'QA Lantern Walk');
   assert.equal(L.orWho({ business: 'unaryx' }), 'unaryx');
-  assert.match(L.orDetail({ ...O, organiser_name: 'Kopi Ping', checklist: [] }), /<span class="ey">ORGANISER<\/span><h2>Kopi Ping<\/h2>/);
+  assert.match(L.orDetail({ ...O, organiser_name: 'Kopi Ping', checklist: [] }), /<h2>Kopi Ping<\/h2>/);
 });
 const { createRequire } = await import('node:module');
 const PO = createRequire(import.meta.url)('./api/panel-order.js');
