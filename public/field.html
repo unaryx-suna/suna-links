@@ -1193,6 +1193,50 @@
   .lb-me-h { display: flex; justify-content: space-between; align-items: center; } .lb-me-n { display: flex; gap: 22px; margin-top: 10px; } .lb-me-n b { display: block; font-size: 22px; } .lb-me-n small { color: var(--muted); font-size: 12.5px; }
   .sm-mylink.lb-flash { outline: 2px solid #B8E6C0; outline-offset: 2px; }
   .lb-me .r2 { display: flex; gap: 8px; } .lb-me .r2 button { width: auto; padding: 0 16px; }
+
+  /* ── W-439b-1 / W-440-1 (Ops - Design 14:3x; Brian 13:40 'the same design style on the panel moving forward'; claude/design/WEB-STANDARD.md):
+     the admin Panel is light. Canvas #F5F5F3, cards white with #E4E4E0 edges, ink #140F2E, secondary #545867, purple #5A44C8 for
+     links / selected / switches, green #406543 for success. One class on <html> (pnl), set when an admin opens the Panel. ── */
+  html.pnl { color-scheme: light; --ink: #F5F5F3; --card: #FFFFFF; --line: #E4E4E0; --text: #140F2E; --muted: #545867; --dim: #545867; --btn-ink: #FFFFFF; --sel: #5A44C8; --warn: #9A5B00; --danger: #C2272D; --ok: #406543; }
+  html.pnl, html.pnl body { background: #F5F5F3; color: #140F2E; }
+  html.pnl .topbar, html.pnl .dk-side { background: #F5F5F3; border-color: #E4E4E0; }
+  html.pnl .dk-side .brand { color: #140F2E; } html.pnl .dk-nav { color: #3B3F4C; } html.pnl .dk-nav.on { background: #fff; color: #140F2E; box-shadow: 0 0 0 1px #E4E4E0; }
+  html.pnl .dk-side .n { background: #5A44C8; color: #fff; } html.pnl .dk-side .n.grey { background: #ECECEA; color: #545867; }
+  html.pnl .pn-tab { color: #545867; } html.pnl .pn-tab.on { color: #140F2E; border-bottom-color: #140F2E; } html.pnl .pn-n { color: #545867; } html.pnl .pn-n.home { color: #5A44C8; }
+  html.pnl .pn-head h1, html.pnl .pn-title, html.pnl h1, html.pnl h2, html.pnl h3 { color: #140F2E; }
+  html.pnl .card, html.pnl .er-card, html.pnl .hr-tile, html.pnl .er-tbl, html.pnl .rp-table, html.pnl .dk-tbl, html.pnl .xp-t, html.pnl .tk-card, html.pnl .wt-card, html.pnl .qt-card { background: #fff; border-color: #E4E4E0; color: #140F2E; }
+  html.pnl .er-tbl th, html.pnl .rp-table th, html.pnl .dk-tbl th, html.pnl .xp-t th { color: #545867; } html.pnl .er-tbl td, html.pnl .rp-table td, html.pnl .dk-tbl td { border-color: #E4E4E0; }
+  html.pnl .er-tbl tr.go:hover td, html.pnl .dk-tbl tr:hover td { background: #FAFAF8; } html.pnl .er-tbl tr.on td { background: #EFEBFF; }
+  html.pnl .primary, html.pnl button.primary, html.pnl a.primary { background: #140F2E; color: #fff; box-shadow: 0 4px 14px rgba(20,15,46,.18); }
+  html.pnl .ghost, html.pnl button.ghost, html.pnl a.ghost, html.pnl .tm-pill { background: #fff; color: #140F2E; border: 1px solid #D6D6D2; }
+  html.pnl .chip, html.pnl .ls-chip { background: #fff; color: #140F2E; border-color: #D6D6D2; }
+  html.pnl .chip[aria-pressed="true"], html.pnl .ls-chip[aria-pressed="true"], html.pnl .er-chips2 .chip[aria-pressed="true"] { background: #5A44C8; color: #fff; border-color: transparent; }
+  html.pnl .qt-who .chip[aria-pressed="true"] { background: #406543; border-color: #406543; color: #fff; }
+  html.pnl .seg { background: #fff; border-color: #E4E4E0; } html.pnl .seg > * { color: #545867; } html.pnl .seg > [aria-pressed="true"], html.pnl .seg > .on { background: #5A44C8; color: #fff; }
+  html.pnl input, html.pnl select, html.pnl textarea, html.pnl .er-date { background: #fff; color: #140F2E; border-color: #D6D6D2; }
+  html.pnl input:focus, html.pnl select:focus, html.pnl textarea:focus, html.pnl .er-date:focus-within { outline: 2px solid #5A44C8; outline-offset: 1px; border-color: transparent; }
+  html.pnl .sheet > div, html.pnl .sheet > form, html.pnl .pn-sheet { background: #fff; border-color: #E4E4E0; color: #140F2E; }
+  html.pnl .pn-row { color: #140F2E; border-color: #E4E4E0; } html.pnl .pn-row span { color: #545867; }
+  html.pnl a, html.pnl .linkish { color: #5A44C8; } html.pnl .pl-contact a { color: #5A44C8; } html.pnl .qt-plus { color: #5A44C8; }
+  html.pnl .er-st { background: #ECECEA; color: #3B3F4C; } html.pnl .er-st.open { background: #BFE0B4; color: #1F3A22; } html.pnl .er-st.wait, html.pnl .er-st.sched { background: #EFEBFF; color: #4A37B0; } html.pnl .er-st.red { background: #FFE3E3; color: #C2272D; }
+  html.pnl .er-side { border-color: #E4E4E0; } html.pnl .lb-kv > * { border-color: #E4E4E0; } html.pnl .lb-kv > b { color: #140F2E; }
+  html.pnl .sa-av, html.pnl .lb-who .sa-av, html.pnl .qt-ch .sa-av { background: #ECECEA; color: #140F2E; }
+  html.pnl .lb-rank { background: #ECECEA; color: #140F2E; } html.pnl .lb-rank.one { background: #BFE0B4; color: #1F3A22; } html.pnl .lb-src { background: #ECECEA; color: #140F2E; }
+  html.pnl .lb-b i { background: #D6D6D2; } html.pnl .lb-b.today i { background: #406543; }
+  html.pnl .qt-t.done i { background: #406543; border-color: #406543; } html.pnl .qt-t.new { background: #F3F1FC; } html.pnl .qt-t i { border-color: #A3A6B0; }
+  html.pnl .qt-toast { background: #140F2E; color: #fff; } html.pnl .qt-toast .linkish { color: #C9BFFF; }
+  html.pnl .wt-tx small { color: #5A44C8; } html.pnl .wt-tx b, html.pnl .wt-row { color: #140F2E; } html.pnl .wt-row.on, html.pnl .wt-row:hover { background: #FAFAF8; }
+  html.pnl .pn-skel { background: rgba(20,15,46,.07); } html.pnl .dim, html.pnl .sub, html.pnl small { color: #545867; }
+  html.pnl .badge { background: #5A44C8; color: #fff; }
+  html.pnl #app.pn #btn-menu { background: #fff; color: #140F2E; border: 1px solid #D6D6D2; }
+  html.pnl .rp-chips button { color: #140F2E; background: #fff; border-color: #D6D6D2; } html.pnl .rp-chips button[aria-pressed="true"] { color: #fff; background: #5A44C8; border-color: #5A44C8; } html.pnl .rp-chips button em { color: #545867; } html.pnl .rp-chips button[aria-pressed="true"] em { color: #fff; }
+  html.pnl .wt-detail .wt-foot { background: #FAFAF8; border-top-color: #E4E4E0; }
+  html.pnl .dk-tbl tr.on td { background: #EFEBFF; color: #140F2E; } html.pnl #finish-list .item.on { background: #EFEBFF; }
+  html.pnl .dk-or > .rp, html.pnl body.dk-split #app > #pane-capture { background: #fff; border-left-color: #E4E4E0; color: #140F2E; }
+  html.pnl .od-ord, html.pnl .od-sheet { background: #FAFAF8; border-color: #E4E4E0; } html.pnl .od-ord small, html.pnl .od-h, html.pnl .od-to small, html.pnl .od-ck em { color: #545867; }
+  html.pnl .od-ck { border-bottom-color: #E4E4E0; color: #140F2E; } html.pnl .od-ck i { border-color: #A3A6B0; } html.pnl .od-ck.done i { background: #406543; border-color: #406543; color: #fff; }
+  html.pnl .od-pick, html.pnl .od-to { background: #F5F5F3; } html.pnl .od-pick input { accent-color: #5A44C8; }
+  html.pnl .xp-l { background: #ECECEA; color: #3B3F4C; } html.pnl .xp-l.p { background: #5A44C8; color: #fff; } html.pnl .xp-l.g { background: #BFE0B4; color: #1F3A22; } html.pnl .xp-l.r { background: #FFE3E3; color: #C2272D; }
   /* W-439b Team quick task */
   .qt { padding: 14px 16px; margin-bottom: 14px; } .qt-row { display: flex; gap: 10px; align-items: center; } .qt-row > input { flex: 1; min-width: 0; }
   #app.pn #pane-team .tm-head .sub { display: none; }
@@ -1208,6 +1252,18 @@
   @media (max-width: 899px) { .pn-act { position: fixed; top: 8px; right: 92px; z-index: 9; min-height: 40px; padding: 0 14px; border-radius: 999px; } }
   @media (max-width: 600px) { #pane-team .qt { display: none; } }
   .qt-sh input { margin-top: 6px; } .qt-lab { margin: 12px 0 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+
+  #pane-plead .er-top { display: none; }   /* W440-2: Export CSV is in the page heading */
+  #pane-plead .er-cols.side .pl-tbl th:nth-child(3), #pane-plead .er-cols.side .pl-tbl td:nth-child(3), #pane-plead .er-cols.side .pl-tbl th:nth-child(4), #pane-plead .er-cols.side .pl-tbl td:nth-child(4), #pane-plead .er-cols.side .pl-tbl th:nth-child(5), #pane-plead .er-cols.side .pl-tbl td:nth-child(5), #pane-plead .er-cols.side .pl-tbl th:nth-child(7), #pane-plead .er-cols.side .pl-tbl td:nth-child(7) { display: none; }   /* W440-3: an open lead shows Who / Kind / Status */
+  .pl-tests input { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; border-radius: 999px; background: #D6D6D2; position: relative; cursor: pointer; transition: background .2s; margin: 0; border: 0; padding: 0; }
+  .pl-tests input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s cubic-bezier(.3,1.4,.6,1); }
+  .pl-tests input:checked { background: #5A44C8; } .pl-tests input:checked::after { transform: translateX(18px); }   /* W440-4: a switch that slides with a small overshoot */
+  @media (prefers-reduced-motion: reduce) { .pl-tests input, .pl-tests input::after { transition: none; } }
+  .pn-act2 { position: absolute; right: 172px; top: 28px; width: auto; padding: 0 18px; min-height: 44px; } .pn-act2[hidden] { display: none; }
+  .qt-more { float: right; margin-top: 10px; width: auto; min-height: 44px; font-weight: 700; font-size: 14px; }
+  .qt-name { padding: 0; min-height: 0; font-weight: 800; font-size: 15px; color: inherit !important; text-align: left; width: auto; }
+  #app.pn #pane-team #tm-people, #app.pn #pane-team .tm-head { display: none; }   /* W439b-2: one card per person (the cards above); Add a person / More options move to the heading */
+  #app.pn #pane-team .qt-icon-off svg, .qt .qt-due svg { display: none; }   /* W439b-4: no calendar icon on the due chip */
   /* W-440 Leads */
   .pl-kinds { display: flex; gap: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; } .pl-kinds::-webkit-scrollbar { display: none; }
   .pl-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; } .pl-bar input[type=search] { max-width: 360px; }
@@ -1825,16 +1881,16 @@
     <!-- W-439b (Brian approved 16 Dec 10:47; team-quick-task.png): one line to give someone a task -->
     <form class="card qt" id="qt" autocomplete="off"><div class="qt-row"><input type="text" id="qt-title" maxlength="200" placeholder="What needs doing?" aria-label="What needs doing?">
       <div class="er-date qt-due"><span class="qt-due-t" id="qt-due-t">Today 6:00 PM</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="er-date-in" type="datetime-local" id="qt-due" aria-label="Due"></div>
-      <button class="primary" type="submit" id="qt-add">Add</button></div><div class="qt-who" id="qt-who"></div><p class="err" id="qt-err" hidden></p></form>
+      <button class="primary" type="submit" id="qt-add">Add</button></div><button type="button" class="linkish qt-more" id="qt-more">More options</button><div class="qt-who" id="qt-who"></div><p class="err" id="qt-err" hidden></p></form>
     <div class="qt-cards" id="qt-cards"></div>
     <div class="qt-toast" id="qt-toast" role="status" hidden></div>
     <div class="tm-head"><div><h1>Team</h1><p class="sub">Who’s in, and what everyone is on.</p></div>
-      <div class="r"><span class="tm-pill" id="tm-total" hidden></span><button class="ghost" type="button" id="tm-add">Add a person</button><button class="primary" type="button" id="tm-newtask">New task</button></div></div>
-    <div class="card of-card" id="of-card" hidden></div>
+      <div class="r"><span class="tm-pill" id="tm-total" hidden></span><button class="ghost" type="button" id="tm-add">Add a person</button><button class="ghost" type="button" id="tm-newtask">More options</button></div></div>
     <div class="ls-bar" id="tm-people-bar" hidden></div>
     <div class="tm-people" id="tm-people"></div>
     <div class="ls-bar" id="tk-bar" style="margin-top:32px"></div>
     <div class="tk-board" id="tm-board"></div>
+    <div class="card of-card" id="of-card" hidden></div>
     <p class="sub" id="tm-note" hidden></p>
   </div>
   <div class="wrap" id="pane-photos" hidden>
@@ -2821,7 +2877,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v146';
+const BUILD = 'field-v147';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -12182,6 +12238,7 @@ async function showApp(s) {
   $('login').hidden = true;
   $('app').hidden = false;
   await Promise.all([loadProfile(), loadCategories(), loadCities()]);
+  document.documentElement.classList.toggle('pnl', !!(profile && profile.is_admin));   // W439b-1: the admin Panel is light (Brian 13:40)
   // W-288 P0: the first screen is the home list (once per page load: signing back in mid-walk keeps
   // whatever pane was open, so a form in progress stays in front).
   if (typeof pnForward === 'function') pnForward();   // W-439a
@@ -16815,7 +16872,7 @@ function qtRender() {
   $('qt-cards').innerHTML = tmStaff.map((p) => {
     const sh = tmPersonShift(p.id, today), mine = tkTasks.filter((t) => t.assignee === p.id && (t.status !== 'done' || tmDay(Date.parse(t.done_at || t.updated_at || 0)) === today));
     mine.sort((a, b) => (qtNew.has(b.id) - qtNew.has(a.id)) || ((a.status === 'done') - (b.status === 'done')) || String(a.remind_at || a.due_on || '').localeCompare(String(b.remind_at || b.due_on || '')));
-    return '<div class="card qt-card"><div class="qt-ch"><span class="sa-av">' + escapeHtml(p.name.slice(0, 1).toUpperCase()) + '</span><span><b>' + escapeHtml(p.name.split(' ')[0]) + '</b><small>' + (sh ? 'On shift ' + escapeHtml(tmRange(sh.starts_at, sh.ends_at)) : 'Off today') + '</small></span><button type="button" class="linkish qt-plus" data-qt-pick="' + escapeHtml(p.id) + '">+ Task</button></div>'
+    return '<div class="card qt-card"><div class="qt-ch"><span class="sa-av">' + escapeHtml(p.name.slice(0, 1).toUpperCase()) + '</span><span><button type="button" class="linkish qt-name" data-qt-open="' + escapeHtml(p.id) + '">' + escapeHtml(p.name.split(' ')[0]) + '</button><small>' + ((ln) => (ln.dot ? '<i class="tm-dot" aria-hidden="true"></i>' : '') + escapeHtml(ln.text))(tmStatusLine(sh, tmLast(tmEvents, p.id), Date.now())) + (tmHours[p.id] ? '. ' + escapeHtml(tmDur(tmHours[p.id])) + ' this week' : '') + '</small>' + (tmDocWait[p.id] ? '<small class="tm-chk">' + tmDocWait[p.id] + ' to check</small>' : '') + '</span><button type="button" class="linkish qt-plus" data-qt-pick="' + escapeHtml(p.id) + '">+ Task</button></div>'
       + mine.slice(0, 6).map((t) => '<div class="qt-t' + (t.status === 'done' ? ' done' : '') + (qtNew.has(t.id) ? ' new' : '') + '"><i aria-hidden="true"></i><span>' + escapeHtml(t.title) + '</span>' + (qtNew.has(t.id) ? '<em class="er-st open">New</em>' : '') + '<small>' + escapeHtml(qtDueLabel(t)) + '</small></div>').join('')
       + '</div>';
   }).join('');
@@ -16846,8 +16903,9 @@ function qtToast(text, ids) {
 }
 $('qt').onsubmit = async (ev) => { ev.preventDefault(); const b = $('qt-add'); b.disabled = true; if (await qtAdd($('qt-title').value, qtWho, $('qt-due').value)) { $('qt-title').value = ''; $('qt-title').focus(); } b.disabled = false; };
 $('qt-due').addEventListener('input', () => { $('qt-due-t').textContent = qtDueText($('qt-due').value); });
+$('qt-more').onclick = () => $('tm-newtask').click();   // W439b-2: the full form (files, event) as More options
 $('qt-who').onclick = (ev) => { const c = ev.target.closest('[data-qt-who]'); if (c) { qtWho = c.dataset.qtWho; qtRender(); $('qt-title').focus(); } };
-$('qt-cards').onclick = (ev) => { const c = ev.target.closest('[data-qt-pick]'); if (!c) return; qtWho = c.dataset.qtPick; qtRender(); if (DK.matches) { $('qt-title').focus(); $('qt').scrollIntoView({ block: 'nearest' }); } else qtSheet(); };
+$('qt-cards').onclick = (ev) => { const o = ev.target.closest('[data-qt-open]'); if (o) { tmOpenPerson(o.dataset.qtOpen); return; } const c = ev.target.closest('[data-qt-pick]'); if (!c) return; qtWho = c.dataset.qtPick; qtRender(); if (DK.matches) { $('qt-title').focus(); $('qt').scrollIntoView({ block: 'nearest' }); } else qtSheet(); };
 /* Phone: '+ Task' opens a sheet: the field, For chips, Due chips (Today 6:00 PM, Tomorrow, Pick a date), Send to <name>. */
 function qtSheet() {
   let sh = $('qt-sheet'); if (!sh) { sh = document.createElement('div'); sh.className = 'sheet'; sh.id = 'qt-sheet'; document.body.appendChild(sh); sh.onclick = (e) => { if (e.target === sh) sh.hidden = true; }; }
@@ -16858,9 +16916,10 @@ function qtSheet() {
       + '<p class="qt-lab">For</p><div class="qt-who">' + [['all', 'Everyone']].concat(tmStaff.map((p) => [p.id, p.name.split(' ')[0]])).map(([id, n]) => '<button type="button" class="chip" data-qs-who="' + escapeHtml(id) + '" aria-pressed="' + (qtWho === id) + '">' + escapeHtml(n) + '</button>').join('') + '</div>'
       + '<p class="qt-lab">Due</p><div class="qt-who">' + [['today', 'Today 6:00 PM'], ['tomorrow', 'Tomorrow'], ['pick', 'Pick a date']].map(([k, l]) => '<button type="button" class="chip" data-qs-due="' + k + '" aria-pressed="' + (due === k) + '">' + l + '</button>').join('') + '</div>'
       + (due === 'pick' ? '<div class="er-date"><span class="er-date-t" data-empty="Pick a date">' + escapeHtml(erDateText(sh.dataset.d || '', 'Pick a date')) + '</span>' + '<input class="er-date-in" type="datetime-local" id="qt-sh-due" value="' + escapeHtml(sh.dataset.d || '') + '" aria-label="Due"></div>' : '')
-      + '<button class="primary" type="submit" style="width:100%;margin-top:14px">Send to ' + escapeHtml(nm) + '</button><p class="err" id="qt-sh-err" hidden></p></form>';
+      + '<button class="primary" type="submit" style="width:100%;margin-top:14px">Send to ' + escapeHtml(nm) + '</button><button type="button" class="linkish" id="qt-sh-more" style="width:100%;margin-top:6px;min-height:44px">More options</button><p class="err" id="qt-sh-err" hidden></p></form>';
     sh.hidden = false;
     $('qt-sh-title').oninput = (e) => { sh.dataset.v = e.target.value; };
+    $('qt-sh-more').onclick = () => { sh.hidden = true; $('tm-newtask').click(); };   // the full form on a phone too
     if ($('qt-sh-due')) $('qt-sh-due').onchange = (e) => { sh.dataset.d = e.target.value; };
     sh.querySelector('form').onclick = (e) => { const w = e.target.closest('[data-qs-who]'), d = e.target.closest('[data-qs-due]'); if (w) { qtWho = w.dataset.qsWho; draw(); } if (d) { due = d.dataset.qsDue; draw(); } };
     $('qt-sh-form').onsubmit = async (e) => {
@@ -17539,8 +17598,10 @@ function pnHead(which) {
   if (!pnOn() || !p) { head.hidden = true; return; }
   head.hidden = false; $('pn-h1').textContent = p[1]; document.title = p[1] + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
-  act.hidden = p[0] !== 'team'; act.textContent = DK.matches ? 'Add a task' : '+ Task';   // W-439b
-  act.onclick = () => { if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
+  act.hidden = !['team', 'leads'].includes(p[0]); act.textContent = p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-439b; W440-2 Export CSV top right
+  let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; act2.textContent = 'Add a person'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
+  act2.hidden = !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task
+  act.onclick = () => { if (p[0] === 'leads') { plCsv(plShown()); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
   const tabs = $('pn-tabs'); tabs.replaceChildren();
   const shown = pnTabs(p);
   if (shown.length > 1) for (const [t, name] of shown) {

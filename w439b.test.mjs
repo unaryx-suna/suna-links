@@ -35,7 +35,7 @@ else {
     assert.match(await p.locator('#qt-due-t').innerText(), /^(Today|Tomorrow|\w{3} \d{1,2} \w{3}) 6:00 PM$|^\w{3} \d{1,2} \w{3} 6:00 PM$/);
     assert.match(await p.locator('#qt-who').innerText(), /^Everyone\s*Aina\s*Mei$/);
     assert.equal(await p.locator('#qt-who [aria-pressed="true"]').innerText(), 'Aina', 'someone is picked');
-    const cards = await p.locator('#qt-cards').innerText(); assert.match(cards, /Aina\s*(On shift [\s\S]*?|Off today)\s*\+ Task[\s\S]*Mei\s*(On shift [\s\S]*?|Off today)\s*\+ Task/);
+    const cards = await p.locator('#qt-cards').innerText(); assert.match(cards, /Aina\s*(In since [\s\S]*?|Shift [\s\S]*?|On shift [\s\S]*?|Off today)[^\n]*\n[\s\S]*?\+ Task[\s\S]*Mei\s*(In since [\s\S]*?|Shift [\s\S]*?|On shift [\s\S]*?|Off today)[^\n]*\n[\s\S]*?\+ Task/);
     assert.equal(await p.locator('#pn-act').innerText(), 'Add a task');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-people-1440.png` });
   });
@@ -45,11 +45,11 @@ else {
     const w = await p.evaluate(() => window.__w); assert.equal(w[0][0], 'insert'); assert.equal(w[0][1].length, 1);
     const row = w[0][1][0]; assert.equal(row.title, 'Call Kopi Kaki about Saturday'); assert.equal(row.assignee, await p.evaluate(() => tmStaff.find((x) => x.name === 'Mei').id)); assert.ok(row.remind_at && row.due_on);
     assert.equal(await p.locator('#qt-title').inputValue(), ''); assert.equal(await p.locator('#qt-who [aria-pressed="true"]').innerText(), 'Mei');
-    const mei = await p.locator('.qt-card:has(.qt-ch b:text-is("Mei"))').innerText(); assert.match(mei, /\+ Task\s*Call Kopi Kaki about Saturday\s*New\s*(Today|Tomorrow) 6:00 PM/);
+    const mei = await p.locator('.qt-card:has(.qt-name:text-is("Mei"))').innerText(); assert.match(mei, /\+ Task\s*Call Kopi Kaki about Saturday\s*New\s*(Today|Tomorrow) 6:00 PM/);
     assert.match(await p.locator('#qt-toast').innerText(), /Task sent to Mei\s*Undo/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-after-add-1440.png` });
     await p.locator('#qt-undo').click(); await p.waitForTimeout(400);
-    assert.equal((await p.evaluate(() => window.__w)).pop()[0], 'delete'); assert.doesNotMatch(await p.locator('.qt-card:has(.qt-ch b:text-is("Mei"))').innerText(), /Call Kopi Kaki/);
+    assert.equal((await p.evaluate(() => window.__w)).pop()[0], 'delete'); assert.doesNotMatch(await p.locator('.qt-card:has(.qt-name:text-is("Mei"))').innerText(), /Call Kopi Kaki/);
   });
   await t('Everyone sends one task to each person; the toast goes by itself after 5 s', async () => {
     await p.locator('[data-qt-who="all"]').click(); await p.fill('#qt-title', 'Team photo at 5'); await p.locator('#qt-add').click(); await p.waitForTimeout(600);
@@ -57,7 +57,7 @@ else {
     assert.match(await p.locator('#qt-toast').innerText(), /Task sent to everyone/); await p.waitForTimeout(5300); assert.equal(await p.locator('#qt-toast').isVisible(), false);
   });
   await t('+ Task on a card picks that person; Add a task shows on every Team tab', async () => {
-    await p.locator('.qt-card:has(.qt-ch b:text-is("Mei"))').locator('[data-qt-pick]').click(); await p.waitForTimeout(200);
+    await p.locator('.qt-card:has(.qt-name:text-is("Mei"))').locator('[data-qt-pick]').click(); await p.waitForTimeout(200);
     assert.equal(await p.locator('#qt-who [aria-pressed="true"]').innerText(), 'Mei');
     await p.locator('[data-pn="shifts"]').click(); await p.waitForTimeout(500); assert.equal(await p.locator('#pn-act').isVisible(), true);
     await p.locator('#pn-act').click(); await p.waitForTimeout(500); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'People');
@@ -71,7 +71,7 @@ else {
     assert.match(await p.locator('#qt-sheet').innerText(), /Send to Mei/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-sheet-390.png` });
     await p.locator('#qt-sh-form button[type=submit]').click(); await p.waitForTimeout(600);
-    assert.equal(await p.locator('#qt-sheet').isVisible(), false); assert.match(await p.locator('.qt-card:has(.qt-ch b:text-is("Mei"))').innerText(), /Shoot Village Park stalls\s*New/);
+    assert.equal(await p.locator('#qt-sheet').isVisible(), false); assert.match(await p.locator('.qt-card:has(.qt-name:text-is("Mei"))').innerText(), /Shoot Village Park stalls\s*New/);
     assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1));
     await p.setViewportSize({ width: 1440, height: 900 });
   });

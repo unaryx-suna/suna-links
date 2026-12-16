@@ -160,7 +160,7 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /\$\('menu-team'\)\.hidden = !profile\.is_admin;/);
   assert.match(html, /\$\('menu-shifts'\)\.hidden = !profile\.is_admin;/);
   assert.ok(html.indexOf('<div id="staff-app" hidden>') > html.indexOf('<div id="app" hidden>'));
-  const showApp = html.slice(html.indexOf('async function showApp(s) {'), html.indexOf('async function showApp(s) {') + 2400);   // W-419 made the staff read retry, so the head is longer
+  const showApp = html.slice(html.indexOf('async function showApp(s) {'), html.indexOf('async function showApp(s) {') + 4000);   // W-439a made it longer again; W-419 made the staff read retry, so the head is longer
   assert.ok(showApp.indexOf('showStaffApp(me)') > 0 && showApp.indexOf('showStaffApp(me)') < showApp.indexOf('loadCategories()'), 'staff decided before the Panel loads anything');
   assert.ok(showApp.indexOf('showStaffApp(me)') < showApp.indexOf('watchGPS'), 'and before GPS') ;
   const staffCode = cut('/* ── Staff mode', 'function dkHold(');
@@ -169,8 +169,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v146';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v146'/);
+  assert.match(html, /const BUILD = 'field-v147';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v147'/);
 });
 
 let chromium = null;
@@ -234,12 +234,12 @@ else {
       assert.equal(await p.textContent('#of-note'), 'Give the office a name.');
       await p.fill('#of-name', 'WORQ Bangsar'); await p.click('#of-r button[data-m="250"]'); await p.click('#of-save'); await p.waitForTimeout(400);
       assert.equal(await p.isVisible('#office-sheet'), false, 'saved and closed');
-      await p.click('#tm-people .tm-person'); await p.waitForTimeout(300);
+      await p.click('.qt-card .qt-name'); await p.waitForTimeout(900);   // W439b-2: the person cards
       const sw = await p.$$eval('#tp-access .tm-acc', (b) => b.map((x) => [x.textContent, x.getAttribute('aria-pressed')]));
       assert.deepEqual(sw.map((x) => x[0]), ['Tasks, shifts and hours', 'Events happening', 'Leads they send', 'Finish these (places)', 'Event photos', 'Claims and organisers', 'Orders and payments']);
       assert.deepEqual(sw.map((x) => x[1]), ['true', 'true', 'true', 'true', 'false', 'false', 'false']);
       await shot(p, `${w}-team-access`);
-      await p.click('#tp-close'); await p.click('#tm-add'); await p.waitForTimeout(200);
+      await p.click('#tp-close'); await p.evaluate(() => $('tm-add').click()); await p.waitForTimeout(200);
       await shot(p, `${w}-team-add`);
       assert.deepEqual(errs, []); await ctx.close();
     });
@@ -322,7 +322,7 @@ else {
       await p.fill('#tk-bar input', 'zzz'); await p.waitForTimeout(150);
       assert.equal(await p.textContent('#tm-board .ls-none b'), 'No tasks match "zzz"');
       await p.click('#tm-board .ls-none button'); await p.waitForTimeout(150);
-      await p.click('#tm-newtask'); await p.waitForTimeout(300);
+      await p.evaluate(() => $('tm-newtask').click())   /* W439b-2: More options */; await p.waitForTimeout(300);
       assert.deepEqual(await p.$$eval('#nt-for option', (o) => o.map((x) => x.textContent)), ['Aina', 'Mei']);
       assert.equal(await p.textContent('label.tk-drop[for=nt-files]'), '+ Add files'); assert.equal(await p.isVisible('#nt-files'), false, 'W-405 -3: never the raw input');
       await shot(p, `${w}-new-task`);

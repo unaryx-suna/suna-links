@@ -79,7 +79,7 @@ if (chromium) {
     const { ctx, p, errs } = await open('', w);
     await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; });
     await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
-    await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).click(); await p.waitForTimeout(500);
+    await p.locator('.qt-card:has(.qt-name:text-is("Aina")) .qt-name').click(); await p.waitForTimeout(500);
     const btn = p.locator('#tp-clock-btn'); const label = await btn.textContent();
     assert.match(label, /^Clock (in|out) for Aina$/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-clock-empty-${w}.png` });

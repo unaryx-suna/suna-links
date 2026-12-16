@@ -52,7 +52,7 @@ else {
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(base); await p.waitForTimeout(1200); await spy(p);
     await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
-    await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).click(); await p.waitForTimeout(900);
+    await p.locator('.qt-card:has(.qt-name:text-is("Aina")) .qt-name').click(); await p.waitForTimeout(900);
     return { ctx, p, errs };
   };
   await t('1440 Brian: one page, Hours with tiles, rows, late / extra, Approve, the Edit popover and Add out', async () => {

@@ -83,7 +83,7 @@ else {
     await p.goto(base); await p.waitForTimeout(1200); await spy(p);
     await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
     await p.evaluate(() => { tpAutoRead = async () => {}; });
-    await p.locator('#tm-people .tm-person', { hasText: 'Aina' }).click(); await p.waitForTimeout(900);
+    await p.locator('.qt-card:has(.qt-name:text-is("Aina")) .qt-name').click(); await p.waitForTimeout(900);
     await p.locator('[data-tp-tab="details"]').click(); await p.waitForTimeout(400);   // W-426b: one page, tabs
     const card = await p.locator('#tp-det-list').innerText();
     assert.match(card, /Full name\s*AINA BINTI RAHMAN\s*Read from IC\s*Edit\s*Looks right\s*Sign-in email\s*aina@example\.com\s*Copy[\s\S]*Race\s*Malay[\s\S]*Citizen or PR\s*Citizen[\s\S]*IC number\s*•••• 5678\s*Read from IC\s*Edit\s*Looks right[\s\S]*Account number\s*•••• 8901\s*Show\s*Copy[\s\S]*EPF\s*Not given[\s\S]*LINDUNG 24 Jam\s*Not given/);

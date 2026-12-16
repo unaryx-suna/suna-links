@@ -48,7 +48,7 @@ else {
     assert.match(sd, /Mei\s*Close[\s\S]*1st this week[\s\S]*unaryx\.com\/get\?ct=staff-mei\s*Copy link\s*Download QR[\s\S]*Opens by day[\s\S]*Mon[\s\S]*Sun[\s\S]*This week\s*Sign-ups\s*14\s*Opens from the QR\s*41\s*Opens from the link\s*21\s*Android installs\s*5\s*iPhone installs, last week\s*6/);
     assert.match(await p.locator('#lb-side img').getAttribute('src'), /api\/qr\?get=staff-mei$/);
     const kv = await p.evaluate(() => [...document.querySelectorAll('#lb-side .lb-kv > *')].map((e) => Math.round(e.getBoundingClientRect().height))); assert.ok(kv.every((h) => h < 50), 'OD W438-2 one line: ' + kv);
-    const bg = await p.locator('.lb-who .sa-av').first().evaluate((e) => getComputedStyle(e).backgroundColor); assert.match(bg, /rgba\(255, 255, 255, 0\.12\)/, 'OD W438-3');
+    const bg = await p.locator('.lb-who .sa-av').first().evaluate((e) => getComputedStyle(e).backgroundColor); assert.match(bg, /rgb\(236, 236, 234\)|rgba\(255, 255, 255, 0\.12\)/, 'OD W438-3 (grey, light Panel)');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/leaderboard-row-1440.png` });
     await p.locator('#lb-side [data-er-x]').click(); await p.waitForTimeout(200); assert.equal(await p.locator('#lb-side').isVisible(), false);
   });

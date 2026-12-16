@@ -28,8 +28,8 @@ else {
 
   await t('Dex 15:5x: a choice-only item (LINDUNG opted out, no files) shows on Documents with Mark checked, and checking it clears the count', async () => {
     await go('team'); await p.waitForTimeout(500);
-    assert.match(await p.locator('#tm-people .tm-person', { hasText: 'Mei' }).innerText(), /\n1 to check/);
-    await p.locator('#tm-people .tm-person', { hasText: 'Mei' }).click(); await p.waitForTimeout(800);
+    assert.match(await p.locator('.qt-card:has(.qt-name:text-is("Mei"))').innerText(), /\n1 to check/);
+    await p.locator('.qt-card:has(.qt-name:text-is("Mei")) .qt-name').click(); await p.waitForTimeout(800);
     await p.evaluate(() => { tpAutoRead = async () => {}; }); await p.locator('[data-tp-tab="docs"]').click(); await p.waitForTimeout(400);
     const d = await p.locator('#tp-docs').innerText();
     assert.match(d, /LINDUNG 24 Jam\s*Sent \d{1,2} \w{3}\s*Opt out\s*Mark checked/);
@@ -37,7 +37,7 @@ else {
     await p.locator('[data-tp-check="lindung"]').click(); await p.waitForTimeout(700);
     assert.deepEqual((await calls('staff_doc_check'))[0], { p_staff: await p.evaluate(() => tmStaff.find((x) => x.name === 'Mei').id), p_item: 'lindung', p_checked: true });
     assert.match(await p.locator('#tp-docs').innerText(), /LINDUNG 24 Jam\s*Sent \d{1,2} \w{3}\s*Opt out\s*Checked/);
-    assert.doesNotMatch(await p.locator('#tm-people .tm-person', { hasText: 'Mei' }).innerText(), /to check/);
+    assert.doesNotMatch(await p.locator('.qt-card:has(.qt-name:text-is("Mei"))').innerText(), /to check/);
   });
   await t('the count leaves out what the card can\'t show (a signed agreement row for someone without one)', async () => {
     const n = await p.evaluate(async () => { const keep = tmStaff.find((x) => x.name === 'Aina').docs_agreement; tmStaff.find((x) => x.name === 'Aina').docs_agreement = false; await tmLoadDocWait(); const a = tmDocWait[tmStaff.find((x) => x.name === 'Aina').id]; tmStaff.find((x) => x.name === 'Aina').docs_agreement = keep; return a; });

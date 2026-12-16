@@ -48,7 +48,7 @@ else {
   await t('staff, dark device: stays dark', async () => { const { ctx, p } = await open('&as=staff', 390, 'dark'); assert.notEqual(await bg(p), 'rgb(245, 245, 243)'); await ctx.close(); });
   await t('admin, light device: stays dark; Links has the board with sign-ups, installs and Copy link', async () => {
     const { ctx, p, errs } = await open('', 1440, 'light');
-    assert.notEqual(await bg(p), 'rgb(245, 245, 243)', 'admin views never go light');
+    assert.equal(await bg(p), 'rgb(245, 245, 243)', 'W439b-1 (Brian 13:40): the admin Panel is light');
     await p.evaluate(() => switchTab('links')); await p.waitForTimeout(800);
     const tbl = await p.locator('#lb-a-rows .lb-t').textContent();
     for (const s of ['Host', 'This week', 'All time', 'Sign-ups', 'Installs', 'Leading', 'Copy link', 'No scans yet']) assert.ok(tbl.includes(s), s);
