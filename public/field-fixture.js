@@ -214,6 +214,18 @@
       marketing: [{ line: 'Campaign B: content kit', channel: 'Instagram', budget_myr: 700, spent_myr: 150, remaining_myr: 550, status: 'Approved 12 Dec, on the Up card', target: 'RM30 a view' },
         { line: 'Creator posts', channel: 'TikTok', budget_myr: 500, spent_myr: 663.73, remaining_myr: -163.73, status: 'Used up by the TikTok spend', target: 'RM15 a sign-up' },
         { line: 'Printed cards', channel: 'Print', budget_myr: 300, spent_myr: 0, remaining_myr: 300, status: 'Waiting on Brian', target: '' }] },
+    // HOST-1612: Suna events (the frame's examples)
+    panel_hosted_events: [
+      { id: '5e000001-0000-4000-8000-000000000001', name: 'Suna Sunset Walk: Bangsar Lake', start_time: '2027-01-09T10:00:00Z', end_time: '2027-01-09T12:00:00Z', venue: 'Bangsar Lake Park', image_url: null, status: 'approved', stripe_mode: 'live', is_test: false,
+        ticket_price: 30, booking_fee: 2, direct_pay_discount: 2, capacity: 50, invite_only: false, on_sale_from: null, sold_out: false, sold: 38, held: 4, checked_in: 21, revenue_myr: 1140, latitude: 3.13, longitude: 101.67, sessions: [], page_url: 'https://unaryx.com/e/5e000001-0000-4000-8000-000000000001' },
+      { id: '5e000002-0000-4000-8000-000000000002', name: 'Hawker Night with Suna', start_time: '2027-01-22T11:00:00Z', end_time: '2027-01-22T14:00:00Z', venue: 'Jalan Alor', image_url: null, status: 'approved', stripe_mode: 'live', is_test: false,
+        ticket_price: 30, booking_fee: 2, direct_pay_discount: 0, capacity: 80, invite_only: false, on_sale_from: null, sold_out: true, sold: 80, held: 0, checked_in: 0, revenue_myr: 2400, latitude: 3.145, longitude: 101.709,
+        sessions: [{ id: '5e00000a-0000-4000-8000-00000000000a', label: 'First seating', starts_at: '2027-01-22T11:00:00Z', ends_at: '2027-01-22T12:30:00Z', capacity: 40 }, { id: '5e00000b-0000-4000-8000-00000000000b', label: 'Second seating', starts_at: '2027-01-22T12:30:00Z', ends_at: '2027-01-22T14:00:00Z', capacity: 40 }], page_url: 'https://unaryx.com/e/5e000002-0000-4000-8000-000000000002' },
+      { id: '5e000003-0000-4000-8000-000000000003', name: 'Little India Photo Walk', start_time: '2027-02-07T01:00:00Z', end_time: '2027-02-07T03:00:00Z', venue: null, image_url: null, status: 'pending', stripe_mode: 'live', is_test: false,
+        ticket_price: 30, booking_fee: 2, direct_pay_discount: 2, capacity: 25, invite_only: false, on_sale_from: null, sold_out: false, sold: 0, held: 0, checked_in: 0, revenue_myr: 0, latitude: null, longitude: null, sessions: [], page_url: 'https://unaryx.com/e/5e000003-0000-4000-8000-000000000003' },
+      { id: '5e000004-0000-4000-8000-000000000004', name: '[QA test] Rooftop Movie', start_time: '2027-01-30T12:00:00Z', end_time: '2027-01-30T14:30:00Z', venue: 'Rooftop', image_url: null, status: 'approved', stripe_mode: 'test', is_test: true,
+        ticket_price: 10, booking_fee: 0, direct_pay_discount: 0, capacity: 20, invite_only: false, on_sale_from: null, sold_out: false, sold: 3, held: 0, checked_in: 0, revenue_myr: 30, latitude: 3.15, longitude: 101.71, sessions: [], page_url: 'https://unaryx.com/e/5e000004-0000-4000-8000-000000000004' }],
+    panel_hosted_event_save: { id: '5e000003-0000-4000-8000-000000000003', status: 'approved', stripe_mode: 'live' },
 
     // W-446: panel_leads_v2 (the W-440 rows plus status fields; one cleared, two organisers with no contact) and panel_lead_update
     panel_leads_v2: [
