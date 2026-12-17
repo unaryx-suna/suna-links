@@ -47,6 +47,10 @@ await t("retired: Pipi, 'This code has retired', 'RM1 is still near you'; off: '
   const o = visible(render({ data: STATES.off, ua: IPHONE, code: CODE, link: 'x' }));
   assert.match(o, /Scan and Earn is\s+on a break\s+Your earnings\s+Safe\s+Cash out any time\s+In the app[\s\S]*Things to do near you are still on/);
 });
+await t("paused (earn_code_page's own state) shows the break page, never 'Get RM1'", () => {
+  const h = visible(render({ data: { state: 'paused' }, ua: IPHONE, code: CODE, link: 'x' }));
+  assert.match(h, /Scan and Earn is\s+on a break/); assert.doesNotMatch(h, /Get RM1/);
+});
 await t('before the read exists: the plain open state, no venue chip, no earners; earners under 10 hidden; only our storage images', () => {
   const h = render({ data: null, ua: IPHONE, code: CODE, link: 'x' });
   assert.match(h, /Get <span class="shim">RM1<\/span>/); assert.doesNotMatch(h, /class="where"/); assert.doesNotMatch(h, /people<\/b>/);

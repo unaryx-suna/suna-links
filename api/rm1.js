@@ -35,7 +35,7 @@ const TICK = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><pa
 
 /** The whole page for a state. ua: the visitor's User-Agent (which store comes first); link: this page's own address (the QR). */
 export function render({ data = null, ua = '', link = '', code = '' } = {}) {
-  const st = data && ['open', 'taken', 'retired', 'off'].includes(data.state) ? data.state : 'open';
+  const st = data && ['open', 'taken', 'retired', 'off', 'paused'].includes(data.state) ? (data.state === 'paused' ? 'off' : data.state) : 'open';   // earn_code_page: paused shows the break page too
   const v = data && data.venue ? data.venue : null;
   const vName = v && v.name ? String(v.name).slice(0, 60) : '', vArea = v && v.area ? String(v.area).slice(0, 40) : '', vImg = safeImg(v && v.photo_url) || '/rm1/cam.jpg';
   const first = rm(data && Number(data.first_sen) > 0 ? data.first_sen : 100), bonus = rm(data && Number(data.bonus_sen) > 0 ? data.bonus_sen : 10);
