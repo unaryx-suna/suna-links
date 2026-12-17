@@ -908,6 +908,34 @@
   .lw-chip { padding: 6px 12px; border-radius: 12px; background: #2E5B3B; color: #fff; font-weight: 800; white-space: nowrap; } html.pnl .lw-chip { background: #5A44C8; }
   .lw-card { padding: 0; overflow-x: auto; } .lw-tok { color: var(--muted); } .lw-in { width: 96px !important; min-height: 40px; text-align: left; }
   .lw-foot { display: flex; align-items: center; gap: 14px; margin-top: 16px; } .lw-foot .primary { width: auto; margin: 0; } .lw-saved { color: var(--muted); }
+  /* W-456 Staff Payday (Ops - Design 17:1x, claude/design/staff-payday-1712/staff-payday.png, Brian 17:14) */
+  .pay-card { position: relative; border-radius: 28px; overflow: hidden; margin: 10px 0 0; padding: 20px; color: #fff; background: linear-gradient(140deg, #2E5B3B 0%, #1E3A2A 50%, #140F2E 100%); }
+  .pay-top { display: flex; gap: 18px; align-items: center; }
+  .pay-tile { width: 96px; flex: none; border-radius: 20px; overflow: hidden; background: #fff; color: #140F2E; text-align: center; box-shadow: 0 8px 18px rgba(0,0,0,.18); }
+  .pay-tile i { display: block; font-style: normal; background: #D0353B; color: #fff; font-weight: 800; font-size: 15px; padding: 6px 0; }   /* the drawn #E5484D is 3.9:1 under white; this is 4.9 */
+  .pay-tile b { display: block; font-weight: 800; font-size: 46px; letter-spacing: -1px; line-height: 1; padding: 10px 0 12px; }
+  .pay-k { font-weight: 700; font-size: 15px; opacity: .85; } .pay-when { font-weight: 800; font-size: 32px; letter-spacing: -.5px; line-height: 1.1; } .pay-date { font-weight: 700; font-size: 15px; opacity: .85; margin-top: 4px; }
+  .pay-strip { display: flex; gap: 3px; margin: 18px 0 0; } .pay-strip i { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.22); } .pay-strip i.on { background: #BFE0B4; }
+  .pay-nums { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 0; } .pay-nums small { display: block; font-weight: 700; font-size: 14px; opacity: .85; } .pay-nums b { display: block; font-weight: 800; font-size: 22px; } .pay-nums .r { text-align: right; }
+  .pay-bank { margin: 14px 0 0; padding: 16px; border-radius: 24px; } .pay-bank .h { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .pay-bank .who { display: flex; gap: 12px; align-items: center; min-width: 0; }
+  .pay-bank .ini { width: 48px; height: 48px; flex: none; border-radius: 14px; background: #5A44C8; color: #fff; font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+  .pay-bank .ini.mb { background: #FFD12E; color: #140F2E; } .pay-bank .ini.cimb { background: #C8102E; } .pay-bank .ini.pbb { background: #D71920; }
+  .pay-bank .nm { font-weight: 800; font-size: 18px; } .pay-bank .no { color: var(--muted); font-weight: 700; font-size: 15px; letter-spacing: .5px; }
+  .pay-bank .tag { flex: none; border-radius: 12px; padding: 6px 12px; font-weight: 800; font-size: 14px; background: rgba(191,224,180,.2); color: var(--text); }
+  .pay-bank .tag.wait { background: rgba(255,255,255,.08); color: var(--muted); }
+  .pay-bank .holder { color: var(--muted); font-weight: 700; font-size: 15px; margin: 12px 0 0; } .pay-bank .fix { color: #C9BFFF; font-weight: 800; font-size: 15px; margin: 10px 0 0; }
+  .pay-rows { margin: 10px 0 0; } .pay-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 15px 2px; background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+  .pay-row b { font-weight: 800; font-size: 17px; } .pay-row span { color: var(--muted); font-weight: 700; font-size: 15px; text-align: right; }
+  html.staff .pay-rows .pay-row { min-height: 52px; background: none; box-shadow: none; border-left: 0; border-right: 0; border-top: 0; border-radius: 0; }
+  @media (prefers-color-scheme: light) { html.staff .pay-bank .tag { background: rgba(191,224,180,.6); } html.staff .pay-bank .tag.wait { background: #ECECEA; color: #545867; } html.staff .pay-bank .fix { color: #5A44C8; } }   /* html.staff is set in both themes */
+  @media (prefers-reduced-motion: no-preference) { .pay-strip i.on { animation: payFill .5s ease-out both; } @keyframes payFill { from { opacity: 0; transform: scaleX(.4); } } }
+  /* Panel Team > Pay */
+  .py-seg { display: flex; max-width: 560px; padding: 4px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.06); } html.pnl .py-seg { background: #fff; }
+  .py-seg button { flex: 1; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-weight: 800; font-size: 15px; width: auto; }
+  .py-seg button[aria-pressed="true"] { background: #2E5B3B; color: #fff; } html.pnl .py-seg button[aria-pressed="true"] { background: #5A44C8; }
+  .py-f { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; } .py-f label { color: var(--muted); font-weight: 700; font-size: 15px; } .py-f input { width: auto; min-width: 84px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-weight: 800; font-size: 16px; } html.pnl .py-f input { background: #fff; border-color: #D6D6D2; color: #140F2E; }
+  .py-tiles { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 18px 0 0; } .py-tile { margin: 0; padding: 14px 18px; } .py-tile small { display: block; color: var(--muted); font-weight: 700; font-size: 14px; } .py-tile b { display: block; font-weight: 800; font-size: 20px; }
+  .py-tiles .primary { width: auto; margin-left: auto; padding: 0 22px; } .py-note { color: var(--muted); font-weight: 700; font-size: 15px; margin: 16px 0 0; max-width: 720px; } .py-ok { color: #BFE0B4; font-weight: 700; margin: 10px 0 0; } html.pnl .py-ok { color: #406543; }
   /* W-444 Business */
   .bz-head { display: flex; justify-content: flex-end; margin: -6px 0 12px; }
   .bz-upd { color: var(--muted); font-size: 14px; white-space: nowrap; } .bz-upd.bad { padding: 4px 10px; border-radius: 8px; background: rgba(229,72,77,.20); color: #FF8A8E; font-weight: 700; } html.pnl .bz-upd.bad { background: #FBE4E5; color: #C4282E; }
@@ -2202,7 +2230,8 @@
   </div>
   <!-- W-438 (Brian approved 16 Dec 09:00; claude/design/staff-leaderboard-1612/staff-leaderboard.png): Team > Leaderboard -->
   <!-- W-440 (Brian approved 16 Dec 13:00; leads-and-broadcast.png frames 1-3): Leads -->
-  <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>   <!-- W-444 Business (admin only) -->
+  <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>
+  <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
   <div class="wrap" id="pane-plead" hidden><div class="er-cols"><div id="pl-main"></div><aside class="er-side" id="pl-side" hidden></aside></div></div>
   <div class="wrap" id="pane-lboard" hidden><div class="er-cols"><div id="lb-main"></div><aside class="er-side" id="lb-side" hidden></aside></div></div>
   <div class="wrap" id="pane-links" hidden>
@@ -2636,6 +2665,7 @@
     <button class="opt" id="menu-xjudging" hidden>Explore judging <span class="badge zero" id="x-judging-count">0</span><small>Entries left for you to score</small></button>
     <button class="opt" id="menu-xpayouts" hidden>Explore payouts<small>The winner’s checks and receipt</small></button>
     <button class="opt" id="menu-biz" hidden>Business<small>Cash, runway, goals and what waits on you</small></button>
+    <button class="opt" id="menu-pay" hidden>Pay<small>When the team is paid</small></button>
     <button class="opt" id="menu-plead" hidden>Leads<small>Everyone who reached us, with their details</small></button>
     <button class="opt" id="menu-lboard" hidden>Leaderboard<small>Whose link brought the most sign-ups</small></button>
     <button class="opt" id="menu-links" hidden>Links<small>Each person’s own link and what came of it</small></button>
@@ -3077,6 +3107,9 @@
   <section id="sm-me" hidden>
     <div class="sm-top"><h1>Me</h1></div>
     <div class="card sa-who"><span class="sa-av" id="sa-av"></span><span><b id="sm-me-name"></b><small>Host</small></span></div>
+    <!-- W-456 Staff Payday (staff-payday.png): the payday card, the bank card (last 4 only), then Hours / Documents / My details -->
+    <div id="pay-me" hidden></div>
+    <div class="pay-rows" id="pay-rows"></div>
     <!-- W-419 (Brian 14 Dec): your own link and its QR at the top of Me, then the onboarding guide (read-only, no personal details asked) -->
     <div class="card lb-me" id="lb-me" hidden></div>   <!-- W-438: Your link this week -->
     <div class="card sm-link sm-mylink" id="sm-mylink" hidden><img id="sm-myqr" alt="Your link’s QR code" width="112" height="112"><div><b>Your link</b><small id="sm-mylink-url"></small><div class="r2"><button class="ghost" type="button" id="sm-mycopy">Copy link</button><button class="ghost" type="button" id="sm-mysave">Save QR</button></div></div></div>
@@ -3086,13 +3119,13 @@
     <div class="card av-card" id="av-office"></div>
     <p class="sa-h" id="av-ev-h" hidden>Events this week</p>
     <div class="card av-card" id="av-events" hidden></div>
-    <p class="sa-h">Getting started</p>
+    <p class="sa-h" id="sd-h">Getting started</p>
     <!-- W-424 to staff-documents.png (Brian 17:11): one list of the documents, then the guide -->
     <div class="card sd-list" id="sd-list"></div>
     <p class="sd-only">Only you and Brian can open your uploads.</p>
     <div class="card sm-guide" id="sm-guide"><div class="sg-intro"><p>For Kevena, Liyana and Frankie, starting Monday 14 December 2026. This page tells you what Brian needs from you. Upload each document with the Upload button on its item. Only you and Brian can open what you upload.</p></div><details class="sg-sec"><summary>Keep your details out of chats</summary><ul><li>Please don't send your IC, bank details, or EPF, SOCSO or tax numbers on WhatsApp, by email or in any group chat.</li><li>Give them only by uploading them here, or in person to Brian.</li></ul></details><details class="sg-sec"><summary>1. Your IC</summary><ul><li>Upload a photo of the front and the back of your IC.</li><li>Choose whether you are a Malaysian citizen or a permanent resident.</li><li>Only you and Brian can open your IC photos.</li></ul></details><details class="sg-sec"><summary>2. Your details</summary><p>Type these in My details on the Me tab. They are optional, and only you and Brian can see them:</p><ul><li>Full name, as on your IC</li><li>Phone number and personal email</li><li>Home address</li><li>Race</li><li>Emergency contact: name, relationship to you and phone number</li></ul><p>Upload the documents below. Only you and Brian can open them:</p><ul><li>Bank: a statement header or a banking-app screenshot showing the bank name, account holder name and account number (upload)</li><li>EPF number, if you have one (upload a photo or screenshot)</li><li>SOCSO (PERKESO) number, if you have one (upload a photo or screenshot)</li><li>Income tax number (TIN), if you have one (upload a photo or screenshot)</li><li>Confirmation of your start date and your usual hours</li></ul><p>If you don't have an EPF, SOCSO or tax number yet, tap 'I don't have one yet'.</p></details><details class="sg-sec"><summary>3. SOCSO LINDUNG 24 Jam: do you want to opt out?</summary><p>Choose Opt out or Stay in on this item.</p><ul><li>What it is: a SOCSO (PERKESO) scheme that covers you for accidents that happen outside work.</li><li>What it costs: 0.75% of your monthly pay, on pay up to RM6,000 a month. It is taken from your pay, and you pay all of it. PERKESO's published rate rises to 1.00% from 1 June 2028 and to 1.25% from 1 June 2031.</li><li>Your choice: for Malaysian citizens and permanent residents it is voluntary. If you don't opt out, you are enrolled and the deduction is made.</li><li>Changing your mind: PERKESO says that if you opt out, you can join later.</li><li>If you have another job: PERKESO says you choose one employer to contribute through.</li><li>When to decide: please tell Brian before your first pay is worked out, so the right deduction is made from the start.</li></ul><p>Source: PERKESO's LINDUNG 24 Jam pages and FAQ on perkeso.gov.my.</p></details><details class="sg-sec"><summary>4. Day 1</summary><ul><li>Monday 14 December 2026, WORQ Bangsar, from 1pm.</li><li>Bring your IC, phone and laptop.</li><li>Frankie, you will also sign your employment agreement and licence, as set out in the Day 1 programme.</li></ul></details><details class="sg-sec"><summary>Your privacy</summary><p>Only you and Brian can open your uploads and see your details. They are stored privately and used for payroll, EPF, SOCSO and tax, and to reach your emergency contact if needed. You can replace an upload until Brian marks it checked. Questions about how your details are kept can go to dpo@unaryx.com.</p></details></div>
     <!-- W-425 (Dex 22:5x / 23:0x): My details, optional, only she and Brian can see them -->
-    <p class="sa-h">My details</p>
+    <p class="sa-h" id="md-h">My details</p>
     <div class="card sd-list" id="md-list"></div>
     <p class="sd-only">Optional. Only you and Brian can see these.</p>
     <p class="sa-h" id="sa-work-h" hidden>Your work</p>
@@ -3106,8 +3139,7 @@
     <div id="sm-leads"></div>
     <button class="sm-new-lead" type="button" id="sm-lead-new" hidden>+ New business lead</button>
     <p class="sm-msg" id="sm-lead-msg" role="status" hidden></p>
-    <p class="sa-h">Hours</p>
-    <div id="sm-me-hours"></div>
+    <div id="sm-me-hours" hidden></div>   <!-- W-456: Hours is a row under the bank card now -->
     <button class="ghost" type="button" id="sm-signout" style="width:100%;min-height:48px;margin-top:28px">Sign out</button>
   </section>
   <section id="sm-leading" hidden>
@@ -3251,7 +3283,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v166';
+const BUILD = 'field-v167';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -7979,7 +8011,7 @@ function openMenu() {
   $('menu-team').hidden = !(profile && profile.is_admin);
   $('menu-shifts').hidden = !(profile && profile.is_admin);
   $('menu-photos').hidden = !(profile && profile.is_admin);
-  $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-biz').hidden = !(profile && profile.is_admin);
+  $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-biz').hidden = !(profile && profile.is_admin); $('menu-pay').hidden = !(profile && profile.is_admin);
   $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-suna').hidden = !(profile && profile.is_admin);
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !(profile && profile.is_admin);   // EXPLORE-1
   $('menu-leads').hidden = !(profile && profile.is_admin); for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings']) $('menu-' + k).hidden = !(profile && profile.is_admin);
@@ -8019,6 +8051,7 @@ $('menu-photos').onclick = () => { closeMenu(); switchTab('photos'); };
 $('menu-links').onclick = () => { closeMenu(); switchTab('links'); };
 $('menu-lboard').onclick = () => { closeMenu(); switchTab('lboard'); };
 $('menu-biz').onclick = () => { closeMenu(); switchTab('biz'); };   // W-444
+$('menu-pay').onclick = () => { closeMenu(); switchTab('pay'); };   // W-456
 $('menu-suna').onclick = () => { closeMenu(); switchTab('suna'); };   // HOST-1612
 for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).onclick = () => { closeMenu(); switchTab(t); };   // EXPLORE-1
 $('menu-leads').onclick = () => { closeMenu(); switchTab('leads'); };
@@ -8034,6 +8067,7 @@ function switchTab(which) {
     $('pane-' + t).hidden = t !== (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which) ? 'explore' : ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings'].includes(which) ? 'earn' : which);   // W-429: six entries, one pane   // EXPLORE-1: four entries, one pane
   }
   $('pane-biz').hidden = which !== 'biz';   // W-444 Business
+  $('pane-pay').hidden = which !== 'pay';   // W-456 Team > Pay
   $('pane-suna').hidden = which !== 'suna';   // HOST-1612 Suna events
   $('tab-capture').setAttribute('aria-selected', String(which === 'home'));
   // W-288: every tool has "‹ Panel" back to the home list.
@@ -8068,6 +8102,7 @@ function switchTab(which) {
   if (which === 'lboard') lbRender();   // W-438
   if (which === 'plead') plRender();   // W-440
   if (which === 'biz') bzLoad();   // W-444
+  if (which === 'pay') pyLoad();   // W-456
   if (which === 'suna') snLoad();   // HOST-1612
   if (which === 'leads') tmShowLeads();
   if (['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings'].includes(which)) erGo(which);   // W-429
@@ -12436,7 +12471,7 @@ async function loadProfile() {
   $('menu-team').hidden = !profile.is_admin;
   $('menu-shifts').hidden = !profile.is_admin;
   $('menu-photos').hidden = !profile.is_admin;
-  $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-biz').hidden = !profile.is_admin;
+  $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-biz').hidden = !profile.is_admin; $('menu-pay').hidden = !profile.is_admin;
   $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-suna').hidden = !profile.is_admin;
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !profile.is_admin;   // EXPLORE-1
   $('menu-leads').hidden = !profile.is_admin; for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings']) $('menu-' + k).hidden = !profile.is_admin;
@@ -18446,8 +18481,7 @@ function smRenderMe() {
   smRenderMyLink(); if (!smRenderMe.guided) { smRenderMe.guided = true; smRenderGuide(); }
   const box = $('sm-me-hours'); box.replaceChildren();
   // W-426b: one row that opens Hours (staff-hours-profile.png)
-  box.innerHTML = '<div class="card sa-list"><button type="button" class="sa-row" id="sm-hours-open"><span><b>This week</b><small>' + tmEsc(hrDur(smWeekMin)) + ' worked</small></span><span aria-hidden="true">›</span></button></div>';
-  $('sm-hours-open').onclick = smhOpen;
+  payRowsDraw(); payMeLoad();   // W-456: Hours is the first of the three rows under the bank card
   if (box) return;
   const rows = tmHoursRows(smShifts, smEvents);
   if (!rows.length) { box.innerHTML = '<p class="sub">Your hours show here after your first shift.</p>'; return; }
@@ -18734,6 +18768,107 @@ $('er-csv').onclick = () => {
    opsdesign-panel-pages-1612). The admin Panel lives at app.unaryx.com/panel: 8 pages (Business joins when PEN-005 is built),
    each with tabs, every tab its own address (reload keeps the view, Back works). The existing panes move in unchanged; this
    only draws the sidebar, the page heading + tabs and the phone menu, and keeps the address in step. Staff keep /field. */
+/* ── W-456 STAFF PAYDAY (Ops - Design 17:1x, claude/design/staff-payday-1712/staff-payday.png, Brian 17:14) ──
+   staff_payday_me() (staff, their own): the next payday, the days it pays for, paid and waiting minutes, the bank as name / last 4 /
+   holder / checked. Never a ringgit amount, never the full account number. Panel Team > Pay: panel_pay_settings_get / _save, the
+   preview through staff_payday_calc. Brian's setting: the 5th, for the month before; a weekend or a public holiday moves it earlier. */
+/* PAY-LOGIC-START */
+const PAY_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const PAY_MONTH = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const PAY_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function payD(s) { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); }
+/** Whole days from b to a ('YYYY-MM-DD'). Pure. */
+function payDiff(a, b) { return Math.round((payD(a) - payD(b)) / 86400000); }
+/** 'Today' / 'In 1 day' / 'In 19 days'. Pure. */
+function payWhen(payday, today) { const n = payDiff(payday, today); return n <= 0 ? 'Today' : 'In ' + n + ' day' + (n === 1 ? '' : 's'); }
+/** 'Tue 5 Jan'. Pure. */
+function payDateLine(s) { const d = payD(s); return PAY_DOW[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + PAY_MON[d.getUTCMonth()]; }
+function payTile(s) { const d = payD(s); return { mon: PAY_MON[d.getUTCMonth()], day: d.getUTCDate() }; }
+/** The days the payday covers, and how many of them have started by today. Pure. */
+function payStrip(from, to, today) { const total = Math.max(1, payDiff(to, from) + 1); return { total, filled: Math.min(total, Math.max(0, payDiff(today, from) + 1)) }; }
+function payWholeMonth(from, to) { const a = payD(from), b = payD(to), next = new Date(b); next.setUTCDate(b.getUTCDate() + 1); return a.getUTCDate() === 1 && a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear() && next.getUTCDate() === 1; }
+/** '1 to 31 Dec', '4 to 17 Dec', '28 Dec to 10 Jan'. Pure. */
+function payRange(from, to) { const a = payD(from), b = payD(to); return a.getUTCDate() + (a.getUTCMonth() === b.getUTCMonth() ? '' : ' ' + PAY_MON[a.getUTCMonth()]) + ' to ' + b.getUTCDate() + ' ' + PAY_MON[b.getUTCMonth()]; }
+/** 'Hours for December' for a whole month, else 'Hours for 4 to 17 Dec'. Pure. */
+function payHoursFor(from, to) { return 'Hours for ' + (payWholeMonth(from, to) ? PAY_MONTH[payD(from).getUTCMonth()] : payRange(from, to)); }
+/** The bank tile's colour class: the three banks most staff use, else purple. Pure. */
+function payBankClass(name) { const n = String(name || '').toLowerCase(); return /maybank|malayan banking/.test(n) ? 'mb' : /cimb/.test(n) ? 'cimb' : /public bank/.test(n) ? 'pbb' : ''; }
+/** The Documents row's line from the staff_docs rows (item -> row): 'All checked', '<n> to send' or 'Waiting for Brian'. Pure. */
+function payDocsLine(items, rows) { const need = [...new Set(items)]; const left = need.filter((k) => !(rows[k] && (rows[k].sent_at || rows[k].choice)) && !(rows[k] && rows[k].checked_at));
+  if (need.every((k) => rows[k] && rows[k].checked_at)) return 'All checked'; return left.length ? left.length + ' to send' : 'Waiting for Brian'; }
+/** The note under the Panel setting, per mode. Pure. */
+function payNote(mode) { return 'Everyone on the team sees this on Me. ' + (mode === 'set_date' ? 'It pays for the month before. ' : mode === 'last_working' ? 'It pays for that month. ' : 'It pays for the 2 weeks before. ') + 'A weekend or public holiday moves it to the working day before.'; }
+/* PAY-LOGIC-END */
+let payMe = null;
+async function payMeLoad() {
+  const { data, error } = await db.rpc('staff_payday_me').then((r) => r, () => ({ error: true }));
+  if (error || !data || !data.payday) { $('pay-me').hidden = true; return; }
+  payMe = data; payMeDraw();
+}
+function payMeDraw() {
+  const p = payMe, box = $('pay-me'); if (!p) return;
+  const tile = payTile(p.payday), st = payStrip(p.covers_from, p.covers_to, p.today), b = p.bank;
+  let html = '<div class="pay-card" id="pay-card"><div class="pay-top"><div class="pay-tile" aria-hidden="true"><i>' + tile.mon + '</i><b>' + tile.day + '</b></div><div><div class="pay-k">Payday</div><div class="pay-when">' + payWhen(p.payday, p.today) + '</div><div class="pay-date">' + payDateLine(p.payday) + '</div></div></div>'
+    + '<div class="pay-strip" role="img" aria-label="' + st.filled + ' of ' + st.total + ' days">' + Array.from({ length: st.total }, (_, i) => '<i' + (i < st.filled ? ' class="on" style="animation-delay:' + (i * 12) + 'ms"' : '') + '></i>').join('') + '</div>'
+    + '<div class="pay-nums"><div><small>' + tmEsc(payHoursFor(p.covers_from, p.covers_to)) + '</small><b>' + tmEsc(hrDur(p.paid_min || 0)) + '</b></div>'
+    + (p.waiting_min > 0 ? '<div class="r"><small>Waiting for Brian</small><b>' + tmEsc(hrDur(p.waiting_min)) + '</b></div>' : '') + '</div></div>';
+  if (b) html += '<div class="card pay-bank" id="pay-bank"><div class="h"><div class="who"><span class="ini ' + payBankClass(b.bank_name) + '" aria-hidden="true">' + tmEsc(String(b.bank_name || 'B').trim().charAt(0).toUpperCase()) + '</span><div><div class="nm">' + tmEsc(b.bank_name || 'Bank') + '</div>'
+    + (b.last4 ? '<div class="no" aria-label="Account ending ' + tmEsc(b.last4) + '">•••• ' + tmEsc(b.last4) + '</div>' : '') + '</div></div>'
+    + (b.checked ? '<span class="tag">Checked</span>' : '<span class="tag wait">Waiting for Brian</span>') + '</div>'
+    + (b.holder ? '<div class="holder">' + tmEsc(b.holder) + '</div>' : '') + '<div class="fix">Wrong? Ask Brian to fix it</div></div>';
+  else html += '<div class="card pay-bank" id="pay-bank"><div class="nm">Bank</div><div class="holder">Not added yet. Upload your bank proof in Documents.</div></div>';
+  box.innerHTML = html; box.hidden = false;
+}
+function payRowsDraw() {
+  const items = SD_ROWS.filter((r) => r[0] !== 'agreement' || (tmMe && tmMe.docs_agreement)).map((r) => r[0]);
+  const row = (id, t, sub) => '<button type="button" class="pay-row" id="' + id + '"><b>' + t + '</b><span>' + tmEsc(sub || '') + '</span></button>';
+  $('pay-rows').innerHTML = row('sm-hours-open', 'Hours', hrDur(smWeekMin) + ' this week') + row('pay-docs', 'Documents', payDocsLine(items, sdRows || {})) + row('pay-md', 'My details', '');
+  $('sm-hours-open').onclick = smhOpen;
+  $('pay-docs').onclick = () => $('sd-h').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  $('pay-md').onclick = () => $('md-h').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+/* Panel Team > Pay */
+let pyData = null, pyDraft = null;
+async function pyLoad() {
+  pnSkel('py-main');
+  try { const { data, error } = await db.rpc('panel_pay_settings_get'); if (error) throw error; pyData = data; pyDraft = { mode: data.mode, day: data.day_of_month, anchor: data.anchor, next: data.next }; pyDraw(); }
+  catch (e) { $('py-main').innerHTML = '<p class="err">We couldn’t load the pay settings. <button class="linkish" type="button" id="py-retry">Try again</button></p>'; $('py-retry').onclick = pyLoad; }
+}
+function pyDraw() {
+  const d = pyDraft, n = d.next || {}, M = [['set_date', 'A set date'], ['last_working', 'Last working day'], ['every_2_weeks', 'Every 2 weeks']];
+  const changed = d.mode !== pyData.mode || (d.mode === 'set_date' && Number(d.day) !== Number(pyData.day_of_month)) || (d.mode === 'every_2_weeks' && d.anchor !== pyData.anchor);
+  $('py-main').innerHTML = '<div class="card" style="padding:22px 24px"><h2 style="margin:0 0 10px;font-size:16px">Payday</h2><div class="py-seg" role="group" aria-label="Payday">' + M.map(([k, t]) => '<button type="button" data-py-mode="' + k + '" aria-pressed="' + (d.mode === k) + '">' + t + '</button>').join('') + '</div>'
+    + (d.mode === 'set_date' ? '<div class="py-f"><label for="py-day">Day of the month</label><input id="py-day" type="number" inputmode="numeric" min="1" max="28" value="' + tmEsc(String(d.day || 5)) + '"></div>' : '')
+    + (d.mode === 'every_2_weeks' ? '<div class="py-f"><label for="py-anchor">One payday</label><input id="py-anchor" type="date" value="' + tmEsc(d.anchor || '') + '"></div>' : '')
+    + '<div class="py-tiles"><div class="card py-tile"><small>Next payday</small><b id="py-next">' + (n.payday ? payDateLine(n.payday) : '…') + '</b></div><div class="card py-tile"><small>Covers</small><b id="py-covers">' + (n.covers_from ? payRange(n.covers_from, n.covers_to) : '…') + '</b></div>'
+    + '<button class="primary" type="button" id="py-save"' + (changed ? '' : ' disabled') + '>Save</button></div>'
+    + '<p class="py-note">' + payNote(d.mode) + '</p><p class="err" id="py-msg" role="status" hidden></p></div>';
+  const say = (t) => { $('py-msg').hidden = !t; $('py-msg').className = 'err'; $('py-msg').textContent = t || ''; };
+  for (const b of document.querySelectorAll('[data-py-mode]')) b.onclick = () => { d.mode = b.dataset.pyMode; d.next = null; pyDraw(); pyPreview(); };
+  if ($('py-day')) $('py-day').onchange = () => { d.day = Math.min(28, Math.max(1, parseInt($('py-day').value, 10) || 5)); pyPreview(); };
+  if ($('py-anchor')) $('py-anchor').onchange = () => { d.anchor = $('py-anchor').value || null; pyPreview(); };
+  $('py-save').onclick = async () => {
+    if (d.mode === 'every_2_weeks' && !d.anchor) { say('Pick one payday so the 2 weeks count from it.'); return; }
+    $('py-save').disabled = true;
+    const { data, error } = await db.rpc('panel_pay_settings_save', { p_mode: d.mode, p_day: d.mode === 'set_date' ? Number(d.day) : null, p_anchor: d.mode === 'every_2_weeks' ? d.anchor : null });
+    if (error) { $('py-save').disabled = false; say('Didn’t save. Try again.'); return; }
+    pyData = data; pyDraft = { mode: data.mode, day: data.day_of_month, anchor: data.anchor, next: data.next }; pyDraw(); const ok = $('py-msg'); ok.hidden = false; ok.className = 'py-ok'; ok.textContent = 'Saved. Everyone sees ' + payDateLine(data.next.payday) + ' on Me.';
+  };
+}
+/** Only the parts that follow the choice (the form itself stays, so a field keeps its focus). */
+function pyTiles() {
+  const d = pyDraft, n = d.next || {}; if (!$('py-next')) return;
+  $('py-next').textContent = n.payday ? payDateLine(n.payday) : '…'; $('py-covers').textContent = n.covers_from ? payRange(n.covers_from, n.covers_to) : '…';
+  $('py-save').disabled = !(d.mode !== pyData.mode || (d.mode === 'set_date' && Number(d.day) !== Number(pyData.day_of_month)) || (d.mode === 'every_2_weeks' && d.anchor !== pyData.anchor));
+  $('py-msg').hidden = true;
+}
+async function pyPreview() {
+  const d = pyDraft; d.next = null; pyTiles();
+  if (d.mode === 'every_2_weeks' && !d.anchor) return;
+  const today = tmDay(Date.now());
+  const { data } = await db.rpc('staff_payday_calc', { p_mode: d.mode, p_day: d.mode === 'set_date' ? Number(d.day) : null, p_anchor: d.mode === 'every_2_weeks' ? d.anchor : null, p_from: today }).then((r) => r, () => ({}));
+  if (pyDraft === d) { d.next = data || null; pyTiles(); }
+}
 /* ── W-444 Panel > Business (PEN-005; claude/design/business-dashboard-1612/business-dashboard.png, Brian 16 Dec 10:33) ──
    panel_business() (admin only): Penny's sheet synced twice a day (feed), live revenue and partners, spend asks, marketing lines.
    MVP per Penny: tiles, Goals, Waiting on you (read-only, 'Open in the sheet'), Payroll and dues, Marketing, Owed to you. No 90-day
@@ -19050,7 +19185,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['money', 'Money', 'money', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'payments'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
-  ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos']]],   // W-446 PF-10: Links is its own tab again
+  ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
 const PN_TITLES = new Set(['waiting on you', 'inbox', 'feedback', 'review places', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
 let pnPop = false, pnTab = null;
