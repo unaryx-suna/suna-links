@@ -50,7 +50,7 @@ else {
     assert.doesNotMatch(w, /details in/i); assert.doesNotMatch(w, /show here soon/);
     const labels = await p.evaluate(() => [...document.querySelectorAll('#pane-wait .wt-tx small:not(.red)')].map((x) => [x.textContent, getComputedStyle(x).textTransform]));
     assert.ok(labels.length > 3); for (const [l, tt] of labels) { assert.doesNotMatch(l, /,/, l); assert.equal(tt, 'none', l); }
-    assert.ok(labels.some(([l]) => l === 'Order') && labels.some(([l]) => l === 'Earn RM1 place'), JSON.stringify(labels));
+    assert.ok(labels.some(([l]) => l === 'Order') && labels.some(([l]) => l === 'Scan and Earn place'), JSON.stringify(labels));
     if (SHOTS) await p.locator('#pane-wait').screenshot({ path: `${SHOTS}/wait-labels-1440.png` });
     assert.match(html, /<div id="captcha"><\/div>/);
   });

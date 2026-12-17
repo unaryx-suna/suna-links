@@ -44,11 +44,11 @@ else {
   await t('sidebar: the Earn RM1 group above Team with counts on Members and Cash outs', async () => {
     await go('earn');
     const side = await p.locator('#dk-side').innerText();
-    assert.match(side, /Earn RM1\s*5\s*Explore Malaysia/); assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Campaigns\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);   // W-439a: Earn RM1 is one page, its six entries are tabs
+    assert.match(side, /Scan and Earn\s*5\s*Explore Malaysia/); assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Campaigns\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);   // W-439a: Earn RM1 is one page, its six entries are tabs
   });
   await t('Overview: on with Pause for everyone, the budget, four counts, ending soon', async () => {
     const m = await p.locator('#er-main').innerText();
-    assert.equal(await p.locator('#pn-act').innerText(), 'Add a venue', 'W441-8: in the page heading'); assert.match(m, /Earn RM1 is on\s*People who have joined can scan and earn\.\s*Pause for everyone/);
+    assert.equal(await p.locator('#pn-act').innerText(), 'Add a venue', 'W441-8: in the page heading'); assert.match(m, /Scan and Earn is on\s*People who have joined can scan and earn\.\s*Pause for everyone/);
     assert.match(m, /\w+ budget\s*Change\s*RM46\.30 of RM300/); assert.match(m, /6\s*Venues open\s*41\s*Members\s*3\s*IC checks waiting\s*RM24\s*To pay out/);
     assert.match(m, /Ending soon\s*Venue\s*Ends\s*First\s*Scans\s*Kopi Kaki Collective[\s\S]*@aina\.k\s*2/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/overview-1440.png` });

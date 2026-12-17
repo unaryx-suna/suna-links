@@ -47,10 +47,10 @@ else {
     const { ctx, p, errs } = await open(1440);
     await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1400);
     const pane = await p.locator('#pane-wait').innerText(); assert.doesNotMatch(pane, /Invalid Date/, 'a row with no date shows no age');
-    assert.match(pane, /Earn RM1 IC\s*Nadia wants to join\s*Sent 2 h ago, 10 h left/i); assert.match(pane, /Earn RM1 place\s*Kopi Kaki Collective, logged first\s*3 photos, 1 video/i);
+    assert.match(pane, /Scan and Earn IC\s*Nadia wants to join\s*Sent 2 h ago, 10 h left/i); assert.match(pane, /Scan and Earn place\s*Kopi Kaki Collective, logged first\s*3 photos, 1 video/i);
     await p.locator('.wt-row', { hasText: 'Nadia wants to join' }).click(); await p.waitForTimeout(700);
     const d = await p.locator('#wt-detail').innerText();
-    assert.match(d, /Nadia wants to join Earn RM1\s*Check the IC matches\. 10 hours left\./);
+    assert.match(d, /Nadia wants to join Scan and Earn\s*Check the IC matches\. 10 hours left\./);
     assert.match(d, /Name\s*NADIA BINTI ISMAIL\s*IC number\s*••••••••4412\s*Show\s*Date of birth\s*12 Mar 2001 \(age 25\)\s*Paid to\s*Touch ’n Go eWallet/);
     assert.match(d, /If not approved, why\s*Photo blurry\s*Name doesn’t match\s*Under 18\s*Other\s*Not approved\s*Approve/);
     const sg = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'sign'); assert.deepEqual([sg[1], sg[3]], ['earn-ic', 60]);
