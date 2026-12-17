@@ -271,6 +271,10 @@
     earn_member_detail: { user_id: id(2307), full_name: 'SAM LIM', status: 'approved', reason: null, ic_masked: '•••••••• 0001', dob: '1996-02-01', age: 30, ic_photo_path: id(2307) + '/ic.jpg', payout_method: 'bank', account_name: 'SAM LIM', paid_to: 'CIMB •••• 4410', joined_at: iso(NOW - 5 * D), submitted_at: iso(NOW - 6 * D), reviewed_at: iso(NOW - 5 * D),
       earnings: [{ kind: 'first', amount_sen: 100, status: 'ready', venue_name: 'Village Park', at: iso(NOW - 2 * D) }, { kind: 'first', amount_sen: 960, status: 'ready', venue_name: 'Ho Kow Hainam', at: iso(NOW - 3 * D) }, { kind: 'first', amount_sen: 100, status: 'checking', venue_name: 'Kopi Kaki Collective', at: iso(NOW - H) }, { kind: 'adjust', amount_sen: -200, status: 'ready', reason: 'Sent to @aina', at: iso(NOW - 2 * H) }],
       scans: [{ venue_name: 'Kopi Kaki Collective', first: true, at: iso(NOW - H) }, { venue_name: 'Village Park', first: false, at: iso(NOW - 2 * D) }] },
+    // W-456 Staff Payday: the 5th, for the month before (17 Dec -> Tue 5 Jan, covers December). ?pay=nobank / ?pay=wait / ?pay=today
+    staff_payday_me: { payday: /[?&]pay=today/.test(Q) ? '2026-12-17' : '2027-01-05', nominal: '2027-01-05', covers_from: '2026-12-01', covers_to: '2026-12-31', mode: 'set_date', day_of_month: 5, anchor: null, today: '2026-12-17', paid_min: 1930, waiting_min: /[?&]pay=nowait/.test(Q) ? 0 : 40,
+      bank: /[?&]pay=nobank/.test(Q) ? null : { bank_name: 'Maybank', last4: '8901', holder: 'AINA BINTI RAHMAN', checked: !/[?&]pay=wait/.test(Q) } },
+    panel_pay_settings_get: { mode: 'set_date', day_of_month: 5, anchor: null, updated_at: iso(NOW - 2 * H), next: { payday: '2027-01-05', nominal: '2027-01-05', covers_from: '2026-12-01', covers_to: '2026-12-31', mode: 'set_date', day_of_month: 5, anchor: null } },
     earn_members_docs: [{ user_id: id(2307), doc_type: 'passport', nationality: 'SG', bank_country: 'SG', bank_swift: 'DBSSSGSG' }, { user_id: id(2311), doc_type: 'mykad', nationality: 'MY', bank_country: 'MY', bank_swift: null }],   // Dex 17:5x: the companion read
     earn_cashout_export: [{ cashout_id: id(2305), created_at: iso(NOW - 3 * H), full_name: 'JUN WEI', amount_sen: 1240, payout_method: 'tng', bank_name: null, bank_account: null, tng_phone: '0123456789', account_name: null }],
     staff_details_card: { staff: { name: 'Aina Rahman', email: 'aina@example.com', start: iso(NOW - 3 * D) }, details: { full_name: 'AINA BINTI RAHMAN', phone: '012-345 6789', personal_email: 'aina.r@example.com', addr_line1: '12 Jalan Contoh 3', addr_line2: null, postcode: '59100', city: 'Kuala Lumpur', state: 'Kuala Lumpur', race: 'malay', race_other: null, ec_name: 'Rahman Ali', ec_relationship: 'Father', ec_phone: '013-222 3333' }, payroll: { ic_name: 'AINA BINTI RAHMAN', ic_number: '990101-14-5678', bank_name: 'Maybank', bank_holder: 'AINA BINTI RAHMAN', bank_account: '512345678901', unconfirmed: ['ic_name', 'ic_number'], read_paths: [AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg'] }, choices: { ic: 'citizen' } },
@@ -434,6 +438,14 @@
         if ('contacted_at' in pt) row.contacted_at = pt.contacted_at === 'now' ? new Date().toISOString() : pt.contacted_at;
         if ('hidden' in pt) { row.hidden_at = pt.hidden ? new Date().toISOString() : null; row.hidden_reason = pt.hidden ? (pt.hidden_reason || 'not_a_lead') : null; }
         return json(row); }
+      if (m[1] === 'staff_payday_calc' || m[1] === 'panel_pay_settings_save') { var pb = {}; try { pb = JSON.parse(init && init.body) || {}; } catch (e) { pb = {}; }   // W-456: answers follow the choice
+        var nx = pb.p_mode === 'last_working' ? { payday: '2026-12-31', covers_from: '2026-12-01', covers_to: '2026-12-31' }
+          : pb.p_mode === 'every_2_weeks' ? { payday: '2026-12-18', covers_from: '2026-12-04', covers_to: '2026-12-17' }
+          : { payday: '2027-01-' + String(pb.p_day || 5).padStart(2, '0'), covers_from: '2026-12-01', covers_to: '2026-12-31' };
+        nx.mode = pb.p_mode; nx.day_of_month = pb.p_day; nx.anchor = pb.p_anchor || null;
+        if (m[1] === 'staff_payday_calc') return json(nx);
+        RPC.panel_pay_settings_get = { mode: pb.p_mode, day_of_month: pb.p_day || RPC.panel_pay_settings_get.day_of_month, anchor: pb.p_anchor || null, updated_at: new Date().toISOString(), next: nx };
+        return json(RPC.panel_pay_settings_get); }
       if (m[1] in RPC) return json(RPC[m[1]]);
       log(raw, 'RPC'); return json(null);
     }

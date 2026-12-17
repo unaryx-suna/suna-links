@@ -173,8 +173,8 @@ await t('markup: admin-only Team and Shifts (both gates), the staff app outside 
   assert.match(html, /When you tap Clock in or Clock out, your phone checks your location once, to confirm you are within about 150 m of our office at WORQ Bangsar\./);   // Themis's notice (reply 84)
   const staffHtml = html.slice(html.indexOf('<div id="staff-app" hidden>'), html.indexOf('<!-- Fixture mode'));
   assert.ok(!/ · /.test(staffHtml + cut('/* ════ W-402 TEAM', 'function dkHold(')));
-  assert.match(html, /const BUILD = 'field-v166';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v166'/);
+  assert.match(html, /const BUILD = 'field-v167';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v167'/);
 });
 
 let chromium = null;
@@ -307,7 +307,7 @@ else {
       assert.equal(await p.$$eval('#sm-stay-btns button', (b) => b.map((x) => x.textContent).join()), '30 min,1 hour,2 hours');
       await shot(p, `${w}-staff-ending`);
       await p.click('#sm-tabs [data-sm="me"]'); await p.waitForTimeout(200);
-      assert.match(await p.textContent('#sm-me-hours'), /This week\s*\d+ h( \d+ min)? worked/);   // W-426b: Me > Hours opens its own page (staff-hours-profile.png)
+      assert.match(await p.textContent('#sm-hours-open'), /Hours\s*\d+ h( \d+ min)? this week/);   // W-426b: Me > Hours opens its own page; W-456: it's the Hours row under the bank card
       await shot(p, `${w}-staff-me`);
       assert.deepEqual(errs, []); await ctx.close();
     });
