@@ -20,8 +20,8 @@ await t('logic: ringgit to sen, venue states, the messages they get, the cash-ou
   assert.equal(L.erVenueState({ active: true }, [{ is_first: true, submission_status: 'approved' }], now), 'claimed');
   assert.equal(L.erVenueState({ active: true }, [], now), 'open'); assert.equal(L.erVenueState({ active: false }, [], now), 'draft');
   assert.equal(L.erIcMessage('Photo blurry'), 'The photo of your IC is blurry. Take a new one in good light and send it again.');
-  assert.equal(L.erBanMessage('More than one account', true, 1060), 'Reason: more than one account. RM10.60 that was already checked will be paid to you. Questions? Reply to the email we sent.');
-  assert.match(L.erBanMessage('Fake photos', false, 1060), /Nothing more will be paid/);
+  // Dex 17:5x (Brian 14:4x): a ban never pays, whatever is checked
+  for (const pay of [true, false]) assert.equal(L.erBanMessage('More than one account', pay, 1060), 'Reason: more than one account. Your balance is cancelled and nothing will be paid. Questions? Reply to the email we sent.');
   assert.match(L.erCsv([{ created_at: 'x', full_name: 'A "B"', amount_sen: 1240, payout_method: 'tng', tng_phone: '01' }]), /\n"x","A ""B""","12.40","tng","","","01",""$/);
 });
 let chromium = null;
@@ -93,11 +93,11 @@ else {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/member-open-1440.png` });
     await p.locator('[data-em="ban"]').click(); await p.waitForTimeout(200);
     await p.locator('#er-side [data-why="More than one account"]').click(); await p.locator('#eb-note').fill('Same phone as kk.88');
-    assert.equal(await p.locator('#eb-msg-t').textContent(), 'Reason: more than one account. RM8.60 that was already checked will be paid to you. Questions? Reply to the email we sent.');   // W-454: the fixture's Sam sent RM2 to @aina (a transfer), so RM8.60 is left
-    assert.match(await p.locator('#er-side').innerText(), /Ban @sam\.lim[\s\S]*They can’t scan or earn again[\s\S]*Pay what was already checked \(RM8\.60\)\s*Pay nothing/); assert.doesNotMatch(await p.locator('#er-side').innerText(), /coming/, 'W-436: the ban email and push are real now');
+    assert.equal(await p.locator('#eb-msg-t').textContent(), 'Reason: more than one account. Your balance is cancelled and nothing will be paid. Questions? Reply to the email we sent.');   // Dex 17:5x: a ban never pays
+    assert.match(await p.locator('#er-side').innerText(), /Ban @sam\.lim[\s\S]*They can’t scan or earn again[\s\S]*Their money\s*Nothing is paid\. Their balance is cancelled\./); assert.equal(await p.locator('[name="eb-pay"]').count(), 0, 'no pay choice'); assert.doesNotMatch(await p.locator('#er-side').innerText(), /coming/, 'W-436: the ban email and push are real now');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/member-ban-1440.png` });
     await p.locator('#eb-go').click(); await p.waitForTimeout(400);
-    const b = (await calls('earn_ban_member'))[0]; assert.equal(b.p_reason, 'More than one account'); assert.equal(b.p_note, 'Same phone as kk.88'); assert.equal(b.p_pay_checked, true);
+    const b = (await calls('earn_ban_member'))[0]; assert.equal(b.p_reason, 'More than one account'); assert.equal(b.p_note, 'Same phone as kk.88'); assert.equal(b.p_pay_checked, false);
     await p.locator('[data-er-mf="checking"]').click(); await p.waitForTimeout(500);
     assert.match(await p.locator('#er-main').innerText(), /Member\s*Sent\s*Time left/);
   });
