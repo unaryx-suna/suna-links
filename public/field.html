@@ -1043,6 +1043,26 @@
   html.pnl .sc-saved button[aria-pressed="true"], html.pnl .sc-evs button[aria-pressed="true"], html.pnl .sc-count button[aria-pressed="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; }
   .sc-evs button[aria-pressed="true"] small { color: inherit; }
   .sc-count { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* W-451 */
+  #sc-where { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; width: 100%; } #sc-where > button { margin: 0 !important; min-height: 40px; white-space: nowrap; text-align: center; justify-content: center; display: flex; align-items: center; }
+  .sc-count button, .sc-evs > button { height: 44px; min-height: 44px; display: inline-flex; align-items: center; box-sizing: border-box; } .sc-evs > button { height: auto; flex-direction: column; align-items: flex-start; }
+  html:not(.pnl) #shift-cell-sheet .sc-saved button[aria-pressed="true"], html:not(.pnl) #shift-cell-sheet .sc-evs button[aria-pressed="true"], html:not(.pnl) #shift-cell-sheet .sc-count button[aria-pressed="true"], html:not(.pnl) #shift-cell-sheet .seg > [aria-pressed="true"] { background: #2E5B3B; border-color: #2E5B3B; color: #fff; }
+  .sc-ph { display: grid; place-items: center; width: 100%; height: 120px; margin-top: 14px; border: 1.5px dashed var(--line); border-radius: 16px; background: none; color: #C9BFFF; font-weight: 700; cursor: pointer; overflow: hidden; padding: 0; } html.pnl .sc-ph { color: #5A44C8; } .sc-ph img { width: 100%; height: 100%; object-fit: cover; }
+  .sc-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .sc-hd h1 { margin-bottom: 0 !important; }
+  .sc-x { flex: none; width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(127,127,127,.18); color: var(--text); font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; padding: 0; }
+  .sc-cancel { width: 100%; margin-top: 10px; } .sc-off-btn { background: none !important; color: var(--muted) !important; border: 1px solid var(--line) !important; }
+  .sc-none { width: 100%; box-sizing: border-box; margin-top: 12px; display: grid; justify-items: center; gap: 12px; padding: 18px; border: 1.5px dashed var(--line); border-radius: 16px; text-align: center; } .sc-none .primary { width: auto; min-width: 60%; margin: 0; }
+  .sc-ecard { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; border: 1.5px solid #2E5B3B; border-radius: 16px; } html.pnl .sc-ecard { border-color: #5A44C8; }
+  .sc-ec-img { flex: none; width: 64px; height: 52px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: #2A2350; color: #C9BFFF; font-weight: 800; font-size: 22px; } .sc-ec-img img { width: 100%; height: 100%; object-fit: cover; }
+  .sc-ec-tx { flex: 1; min-width: 0; } .sc-ec-tx b { display: block; } .sc-ec-tx small { display: block; color: var(--muted); font-size: 14px; }
+  .sc-made { margin: 8px 0 0; color: #BFE0B4; font-weight: 700; font-size: 14px; } html.pnl .sc-made { color: #2E5B3B; }
+  .sc-discard { margin-top: 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); } .sc-discard div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; } .sc-discard button { margin: 0; }
+  .sc-new > * + * { margin-top: 0; } .sc-new .sc-ph { margin-top: 16px; } .sc-new .sc-times { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .sc-new .sc-times input { min-width: 0; } .sc-new .sc-sw { width: 100%; box-sizing: border-box; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); } .sc-new label { display: block; margin: 16px 0 8px; } .sc-new input:not([type=checkbox]) { width: 100%; box-sizing: border-box; }
+  .sc-sw { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+  .sc-tg { flex: none; position: relative; width: 50px; height: 30px; margin: 0 !important; padding: 0; border: 0; border-radius: 999px; background: rgba(127,127,127,.35); cursor: pointer; }
+  .sc-tg i { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .sc-tg[aria-checked="true"] { background: #2E5B3B; } html.pnl .sc-tg[aria-checked="true"] { background: #5A44C8; } .sc-tg[aria-checked="true"] i { transform: translateX(20px); }
+  @media (prefers-reduced-motion: reduce) { .sc-tg i { transition: none; } }
   .sc-res button { text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0; color: var(--text); font: 700 15px/1.3 var(--font); width: 100%; }
   .sc-res small { display: block; color: var(--muted); font-weight: 500; }
   #sc-ppicked .sc-pin { display: block; margin-top: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
@@ -1068,7 +1088,7 @@
     #team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet { align-items: center; justify-content: center; }
     #admin-task-sheet { align-items: stretch; justify-content: flex-end; }
     #admin-task-sheet > div { width: 440px; max-height: none; height: 100%; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding: 28px 24px; }
-    #team-add-sheet > form, #shift-cell-sheet > form, #new-task-sheet > form, #link-week-sheet > form { width: 420px; border-radius: 20px; border: 1px solid var(--line); }
+    #team-add-sheet > form, #shift-cell-sheet > form, #shift-cell-sheet > .sc-new, #new-task-sheet > form, #link-week-sheet > form { width: 420px; border-radius: 20px; border: 1px solid var(--line); }
   }
 
   .sheet > form { width: 100%; background: #1A1C1B; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; }   /* W-402: form sheets */
@@ -1597,6 +1617,7 @@
   :is(#team-person-sheet, #team-add-sheet, #shift-cell-sheet, #new-task-sheet, #admin-task-sheet, #link-week-sheet, #office-sheet) > :is(form, div) { padding: 28px 24px calc(32px + env(safe-area-inset-bottom, 0px)); }
   :is(#team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet, #office-sheet) label { margin: 20px 0 8px; display: block; }
   :is(#team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet, #office-sheet) button + button { margin-top: 12px; }
+  #shift-cell-sheet :is(.seg, .sc-count, .sc-evs, .sc-saved, .sc-hd, .sc-discard > div) > button + button { margin-top: 0; }   /* W-451: rows of options sit on one line */
   #staff-app section { padding-bottom: 24px; }
   /* Search on long lists */
   .ls-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 24px; }
@@ -2791,7 +2812,7 @@
 </div>
 <div class="sheet" id="shift-cell-sheet" hidden>
   <form id="sc-form" role="dialog" aria-labelledby="sc-title">
-    <h1 id="sc-title" style="margin-top:0"></h1>
+    <div class="sc-hd"><h1 id="sc-title" style="margin-top:0"></h1><button type="button" class="sc-x" id="sc-x" aria-label="Close">×</button></div>
     <div class="sc-times"><div><label for="sc-from">From</label><input id="sc-from" type="time" step="900" required></div><div><label for="sc-to">To</label><input id="sc-to" type="time" step="900" required></div></div>
     <!-- W-442 (Ops - Design 15:1x, Brian approved 15:17; claude/design/shift-place-1612/): each shift has a place -->
     <label>Where</label>
@@ -2808,8 +2829,11 @@
       <label>Clock-in distance</label><div class="seg" id="sc-pr" role="group" aria-label="Clock-in distance"><button type="button" data-m="100">100 m</button><button type="button" data-m="150">150 m</button><button type="button" data-m="250">250 m</button></div>
     </div>
     <div id="sc-event-box" hidden>
+      <div class="sc-ecard" id="sc-ecard" hidden></div>
+      <p class="sc-made" id="sc-made" role="status" hidden></p>
       <div class="sc-evs" id="sc-evs"></div>
-      <div class="ls-q" style="max-width:none;margin-top:12px"><input id="sc-eq" type="search" placeholder="Find another event that day" aria-label="Find another event that day" autocomplete="off"></div>
+      <div id="sc-nonebox"></div>
+      <div class="ls-q" id="sc-eq-box" style="max-width:none;margin-top:12px"><input id="sc-eq" type="search" placeholder="Or find one by name" aria-label="Or find one by name" autocomplete="off"></div>
       <div class="of-res sc-res" id="sc-eres"></div>
       <p class="sub" id="sc-eq-note" hidden></p>
       <label>What they count</label><div class="sc-count" id="sc-count" role="group" aria-label="What they count"><button type="button" data-c="follows" aria-pressed="false">Follows</button><button type="button" data-c="downloads" aria-pressed="false">Downloads</button><button type="button" data-c="coffees" aria-pressed="false">Coffees given</button></div>
@@ -2820,8 +2844,22 @@
     <button class="primary" type="submit" style="margin-top:16px;width:100%">Save</button>
     <div id="sc-clock"><h2 class="sec-h">Clock</h2><div class="card sd-list" id="sc-clock-list"></div><div class="md-foot"><button class="ghost" type="button" id="sc-clock-add">Add a missing in or out</button></div></div>
     <button class="txt-danger" type="button" id="sc-off">Make it a day off</button>
-    <button class="linkish" type="button" id="sc-close" style="margin-top:10px">Cancel</button>
+    <button class="ghost sc-cancel" type="button" id="sc-close">Cancel</button>
+    <div class="sc-discard" id="sc-discard" role="alertdialog" aria-labelledby="sc-discard-h" hidden><b id="sc-discard-h">Discard changes?</b><div><button type="button" class="ghost" id="sc-discard-keep">Keep editing</button><button type="button" class="danger" id="sc-discard-go">Discard</button></div></div>
   </form>
+  <div class="sc-new" id="sc-new" role="dialog" aria-labelledby="sc-n-h" hidden>
+    <div class="sc-hd"><button type="button" class="sc-x" id="sc-n-back" aria-label="Back">‹</button><h1 id="sc-n-h" style="margin:0;flex:1">New Suna event</h1><button type="button" class="sc-x" id="sc-n-x" aria-label="Close">×</button></div>
+    <button type="button" class="sc-ph" id="sc-n-ph-btn">Add a photo</button><input type="file" id="sc-n-ph" accept="image/jpeg,image/png,image/webp" hidden>
+    <label for="sc-n-name">Name</label><input id="sc-n-name" type="text" maxlength="140" autocomplete="off">
+    <div class="sc-times"><div><label for="sc-n-start">Starts</label><input id="sc-n-start" type="datetime-local"></div><div><label for="sc-n-end">Ends</label><input id="sc-n-end" type="time" step="900"></div></div>
+    <label for="sc-n-place">Place</label><input id="sc-n-place" type="search" placeholder="Search a place or drop a pin" autocomplete="off"><div class="of-res sc-res" id="sc-n-pres"></div><p class="sub" id="sc-n-pin"></p>
+    <label for="sc-n-price">Price</label><input id="sc-n-price" type="text" inputmode="decimal" placeholder="Free">
+    <label>Hosted by</label><div class="sc-count" id="sc-n-host" role="group" aria-label="Hosted by"><button type="button" data-h="one" aria-pressed="true"></button><button type="button" data-h="day" aria-pressed="false"></button></div>
+    <div class="sc-sw"><span id="sc-n-map-l">Show on the map</span><button type="button" class="sc-tg" role="switch" aria-checked="true" aria-labelledby="sc-n-map-l" id="sc-n-map"><i></i></button></div>
+    <p class="err" id="sc-n-err" role="alert" hidden></p>
+    <button class="primary" type="button" id="sc-n-use" style="margin-top:14px;width:100%">Create and use for this shift</button>
+    <button class="ghost sc-cancel" type="button" id="sc-n-draft">Save as draft</button>
+  </div>
 </div>
 
 <!-- W-423: the join sheet (staff pick their hour; an admin adds someone, p_staff) -->
@@ -3191,7 +3229,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v161';
+const BUILD = 'field-v162';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -15296,9 +15334,9 @@ function tmOpenCell(p, day, s) {
   $('sc-off').hidden = !s; $('sc-note').hidden = true;
   scWhereOpen(p, day, s);   // W-442
   ceCellDraw(p, day);   // W-426
-  $('shift-cell-sheet').hidden = false;
+  $('sc-made').hidden = true; $('sc-discard').hidden = true; $('sc-new').hidden = true; $('sc-form').hidden = false; scMade = null;
+  $('shift-cell-sheet').hidden = false; scSnapNow();   // W-451
 }
-$('sc-close').onclick = () => { $('shift-cell-sheet').hidden = true; };
 $('sc-form').onsubmit = async (e) => {
   e.preventDefault();
   const { p, day, s } = tmCell; const t = tmShiftTimes(day, $('sc-from').value, $('sc-to').value);
@@ -15307,7 +15345,7 @@ $('sc-form').onsubmit = async (e) => {
   const where = scWhere.kind;
   if (where === 'place' && !scWhere.placeId && !scWhere.pick) { say('Pick a place: search, paste a Maps link or use your location.'); $('sc-pq').focus(); return; }
   if (where === 'place' && !scWhere.placeId && !$('sc-pname').value.trim()) { say('Give the place a name.'); $('sc-pname').focus(); return; }
-  if (where === 'event' && !scWhere.eventId) { say('Pick the event.'); return; }
+  if (where === 'event' && !scWhere.eventId) { $('sc-eq').focus(); return; }   // W-451: Save reads 'Pick an event to save' until then
   const btn = $('sc-form').querySelector('button[type="submit"]'); btn.disabled = true;
   try {
     const r = s ? await db.from('shifts').update({ ...t, updated_at: new Date().toISOString() }).eq('id', s.id).select('id').single()
@@ -15339,8 +15377,8 @@ $('sc-form').onsubmit = async (e) => {
         p_count_kinds: where === 'event' ? scWhere.counts : [] });
       if (sp.error || !sp.data || !sp.data.ok) { say(({ event_needs_pin: 'That event has no map pin yet, so clock-in can’t check it. Add the pin in Events first.', place_needed: 'Pick a place first.' })[sp.data && sp.data.error] || 'Saved the time, not the place. Try again.'); return; }
     }
-    $('shift-cell-sheet').hidden = true; await tmLoadTeam().catch(() => {}); renderShifts();
-  } finally { btn.disabled = false; }
+    scSnap = ''; scClose(true); await tmLoadTeam().catch(() => {}); renderShifts();
+  } finally { btn.disabled = false; scSaveState(); }
 };
 /* ── W-442: the Where / Who part of the shift sheet ── */
 let scWhere = { kind: 'office', who: 'one', placeId: null, pick: null, eventId: null, counts: [] };
@@ -15369,7 +15407,15 @@ function scWhereDraw() {
     b.onclick = () => { scWhere.eventId = e.id; scWhereDraw(); };
     ev.appendChild(b);
   }
-  $('sc-eq-note').hidden = !!(list.length || cur); $('sc-eq-note').textContent = list.length || cur ? '' : 'No team events that day. Find one by name.';
+  // W-451: the picked event as a card; with nothing that day, the dashed card with New Suna event.
+  const picked = scWhere.eventId ? (scMade && scMade.id === scWhere.eventId ? scMade : tmShiftEvents.concat(teEvents, scEvFound).find((x) => x.id === scWhere.eventId)) : null;
+  scPickedCard(k === 'event' ? picked : null);
+  if (picked) { ev.replaceChildren(); $('sc-eq-box').hidden = true; } else { $('sc-eq-box').hidden = false; $('sc-made').hidden = true; }
+  $('sc-nonebox').replaceChildren();
+  if (k === 'event' && !picked && !list.length && !cur) { const c = document.createElement('div'); c.className = 'sc-none';
+    c.innerHTML = '<b>No Suna events on ' + tmEsc(tmColHead(tmCell.day)) + '</b><button type="button" class="primary" id="sc-new-go">New Suna event</button>'; $('sc-nonebox').appendChild(c); $('sc-new-go').onclick = scNewOpen; }
+  $('sc-eq-note').hidden = true;
+  scSaveState();
   for (const b of document.querySelectorAll('#sc-count button')) b.setAttribute('aria-pressed', String(scWhere.counts.includes(b.dataset.c)));
 }
 function scPicked() {
@@ -15413,6 +15459,98 @@ function scWhereOpen(p, day, s) {
   btns[1].title = tmNamesLine([...new Set([p.name.split(' ')[0]].concat(others))]);
   scPicked(); scWhereDraw();
 }
+/* ── W-451 (Ops - Design 17 Dec 10:3x, Brian approved 10:31; claude/design/shift-event-1712/shift-event-create.png): the shift
+   sheet closes (X, Cancel, Esc, a tap outside; 'Discard changes?' once when something changed), a day with no Suna event offers
+   'New Suna event', the new event opens on top and is picked on the shift when made, and the picked event shows as a card. ── */
+let scSnap = '', scMade = null;
+const scState = () => JSON.stringify([$('sc-from').value, $('sc-to').value, scWhere.kind, scWhere.who, scWhere.placeId, !!scWhere.pick, scWhere.eventId, scWhere.counts.slice().sort()]);
+function scSnapNow() { scSnap = scState(); }
+function scClose(force) {
+  if (!force && scSnap && scState() !== scSnap) { $('sc-discard').hidden = false; $('sc-discard-keep').focus(); return; }
+  $('sc-discard').hidden = true; $('sc-new').hidden = true; $('sc-form').hidden = false; scMade = null; $('shift-cell-sheet').hidden = true;
+}
+$('sc-x').onclick = () => scClose(false);
+$('sc-close').onclick = () => scClose(false);
+$('sc-discard-go').onclick = () => scClose(true);
+$('sc-discard-keep').onclick = () => { $('sc-discard').hidden = true; };
+$('shift-cell-sheet').addEventListener('click', (e) => { if (e.target === $('shift-cell-sheet')) scClose(false); });
+document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || $('shift-cell-sheet').hidden) return; e.preventDefault();
+  if (!$('sc-discard').hidden) { $('sc-discard').hidden = true; return; } if (!$('sc-new').hidden) { scNewBack(); return; } scClose(false); });
+/** The Save button: off ('Pick an event to save') while Suna event has none picked. */
+function scSaveState() {
+  const b = $('sc-form').querySelector('button[type="submit"]'), off = scWhere.kind === 'event' && !scWhere.eventId;
+  b.classList.toggle('sc-off-btn', off); b.textContent = off ? 'Pick an event to save' : 'Save'; b.setAttribute('aria-disabled', String(off));
+}
+/** The picked event as a card (photo or first-letter tile, name, start and end, host, Change). */
+function scPickedCard(e) {
+  const box = $('sc-ecard'); if (!e) { box.hidden = true; box.replaceChildren(); return; }
+  const first = String(e.name || '?').trim().charAt(0).toUpperCase();
+  box.hidden = false;
+  box.innerHTML = '<span class="sc-ec-img">' + (e.image_url ? '<img src="' + tmEsc(e.image_url) + '" alt="">' : '<b>' + tmEsc(first) + '</b>') + '</span>'
+    + '<span class="sc-ec-tx"><b>' + tmEsc(e.name) + '</b><small>' + tmEsc(tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time)) + '</small>'
+    + (e.host ? '<small>Hosted by ' + tmEsc(e.host) + '</small>' : '') + '</span><button type="button" class="linkish" id="sc-ec-change">Change</button>';
+  $('sc-ec-change').onclick = () => { scWhere.eventId = null; scMade = null; scWhereDraw(); };
+}
+/* New Suna event, on top of the shift sheet. */
+let scNew = { host: 'one', map: true, place: null }, scNewSeq = 0, scNewT = null;
+function scNewOpen() {
+  const { p, day } = tmCell, name = p.name.split(' ')[0];
+  scNew = { host: 'one', map: true, place: null, photo: null }; $('sc-n-ph-btn').textContent = 'Add a photo';
+  $('sc-n-name').value = ''; $('sc-n-place').value = ''; $('sc-n-price').value = ''; $('sc-n-pres').replaceChildren(); $('sc-n-err').hidden = true;
+  $('sc-n-start').value = day + 'T' + ($('sc-from').value || '10:00'); $('sc-n-end').value = $('sc-to').value || '16:00';
+  const hb = document.querySelectorAll('#sc-n-host button'); hb[0].textContent = name; hb[1].textContent = 'Everyone on ' + tmColHead(day);
+  scNewDraw(); $('sc-form').hidden = true; $('sc-new').hidden = false; setTimeout(() => $('sc-n-name').focus(), 30);
+}
+function scNewBack() { $('sc-new').hidden = true; $('sc-form').hidden = false; }
+function scNewDraw() {
+  for (const b of document.querySelectorAll('#sc-n-host button')) b.setAttribute('aria-pressed', String(b.dataset.h === scNew.host));
+  $('sc-n-map').setAttribute('aria-checked', String(scNew.map));
+  $('sc-n-pin').textContent = scNew.place ? (scNew.place.name ? 'Place: ' + scNew.place.name : 'Pin set at ' + scNew.place.lat + ', ' + scNew.place.lng) : '';
+}
+$('sc-n-back').onclick = scNewBack;
+$('sc-n-x').onclick = () => scClose(false);
+for (const b of document.querySelectorAll('#sc-n-host button')) b.onclick = () => { scNew.host = b.dataset.h; scNewDraw(); };
+$('sc-n-map').onclick = () => { scNew.map = !scNew.map; scNewDraw(); };
+$('sc-n-place').oninput = () => {
+  clearTimeout(scNewT); const q = $('sc-n-place').value.trim(), box = $('sc-n-pres');
+  const pin = q.match(/^(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})$/);
+  if (pin) { scNew.place = { name: '', lat: Number(pin[1]), lng: Number(pin[2]), id: null }; box.replaceChildren(); scNewDraw(); return; }
+  if (q.length < 2) { box.replaceChildren(); return; }
+  scNewT = setTimeout(async () => { const my = ++scNewSeq; const rows = (await searchCatalogue(q).catch(() => [])).filter((r) => !r.is_hidden).slice(0, 5); if (my !== scNewSeq) return;
+    box.replaceChildren(); for (const r of rows) { const b = document.createElement('button'); b.type = 'button'; b.textContent = r.name;
+      b.onclick = () => { scNew.place = { name: r.name, lat: r.latitude, lng: r.longitude, id: r.id }; $('sc-n-place').value = r.name; box.replaceChildren(); scNewDraw(); }; box.appendChild(b); } }, 250);
+};
+async function scNewSave(useIt) {
+  const err = (m) => { $('sc-n-err').hidden = false; $('sc-n-err').textContent = m; };
+  const name = $('sc-n-name').value.trim(); if (!name) { err('Add a name.'); $('sc-n-name').focus(); return; }
+  // A shift's event needs a pin, so clock-in can check where they are.
+  if (useIt && !scNew.place) { err('Add a place so clock-in can check it. Or save it as a draft.'); $('sc-n-place').focus(); return; }
+  const day = tmCell.day, start = $('sc-n-start').value ? $('sc-n-start').value + ':00+08:00' : null, end = start && $('sc-n-end').value ? start.slice(0, 11) + $('sc-n-end').value + ':00+08:00' : null;
+  const price = $('sc-n-price').value.trim(); if (price && !/^\d+(\.\d{1,2})?$/.test(price)) { err('Use a number for the price, like 30, or leave it blank for free.'); return; }
+  const btn = useIt ? $('sc-n-use') : $('sc-n-draft'); btn.disabled = true;
+  const host = scNew.host === 'one' ? tmCell.p.name.split(' ')[0] : 'Everyone on ' + tmColHead(day);
+  const p = { name, start_time: start, end_time: end, venue: scNew.place ? scNew.place.name || null : null, latitude: scNew.place ? scNew.place.lat : null, longitude: scNew.place ? scNew.place.lng : null,
+    venue_landmark_id: scNew.place ? scNew.place.id : null, ticket_price: price ? Number(price) : null, is_test: false, publish: !!(useIt && scNew.map && scNew.place), image_url: scNew.photo || null };   // 'Hosted by' shows on the card only: no event field for it yet (FOR DEX)
+  const { data, error } = await db.rpc('panel_hosted_event_save', { p });
+  btn.disabled = false;
+  if (error || !data || data.error) { err(({ name_required: 'Add a name.', start_required: 'Pick when it starts.', place_required: 'Add a place to put it on the map.', bad_price: 'Use a number for the price.' })[data && data.error] || 'That didn’t save. Please try again.'); return; }
+  if (!useIt) { scNewBack(); $('sc-made').hidden = false; $('sc-made').textContent = 'Saved as a draft in Events > Suna events.'; return; }
+  const ev = { id: data.id, name, start_time: start, end_time: end, venue: p.venue, image_url: p.image_url, host };
+  scMade = ev; teEvents = teEvents.concat(ev); scWhere.kind = 'event'; scWhere.eventId = data.id;
+  scNewBack(); scWhereDraw();
+  $('sc-made').hidden = false; $('sc-made').textContent = 'Event made. ' + (data.status === 'approved' ? 'It’s on the map.' : 'It’s on the map once it has a place.');
+}
+$('sc-n-ph-btn').onclick = () => $('sc-n-ph').click();
+$('sc-n-ph').onchange = async function () { const file = this.files && this.files[0]; if (!file) return;
+  const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
+  if (!ext || file.size > 8 * 1024 * 1024) { $('sc-n-err').hidden = false; $('sc-n-err').textContent = 'A JPEG, PNG or WebP photo up to 8 MB.'; return; }
+  $('sc-n-ph-btn').textContent = 'Adding the photo…'; const path = 'hosted/' + crypto.randomUUID() + '.' + ext;
+  const { error } = await db.storage.from('event-photos').upload(path, file, { contentType: file.type, upsert: false });
+  if (error) { $('sc-n-ph-btn').textContent = 'Add a photo'; $('sc-n-err').hidden = false; $('sc-n-err').textContent = 'The photo didn’t upload. Please try again.'; return; }
+  scNew.photo = db.storage.from('event-photos').getPublicUrl(path).data.publicUrl; $('sc-n-ph-btn').innerHTML = '<img src="' + tmEsc(scNew.photo) + '" alt="The event photo">'; };
+$('sc-n-use').onclick = () => scNewSave(true);
+$('sc-n-draft').onclick = () => scNewSave(false);
+
 $('sc-off').onclick = async () => {
   const { s } = tmCell; if (!s) return;
   const { error } = await db.from('shifts').delete().eq('id', s.id);

@@ -16,7 +16,7 @@ console.log('w443');
 await t('the page calls the live RPCs: staff_event_search, staff_event_request_create (p jsonb), _mine, _withdraw; panel_event_requests, panel_event_request_decide (note, counts)', () => {
   for (const c of ["db.rpc('staff_event_search', { p_q: q || null, p_limit: 20 })", "db.rpc('staff_event_request_create', { p: body })", "db.rpc('staff_event_requests_mine')",
     "db.rpc('staff_event_request_withdraw', { p_id: b.dataset.withdraw })", "db.rpc('panel_event_requests', { p_status: 'waiting' })", "db.rpc('panel_event_request_decide', { p_id: it.r.id, p_approve: yes, p_note:"]) assert.ok(html.includes(c), c);
-  assert.match(html, /const BUILD = 'field-v161';/);
+  assert.match(html, /const BUILD = 'field-v162';/);
   assert.match(html, /What they count/, 'no pronoun guessed (the frame says she)'); assert.doesNotMatch(html, /What she counts|Her shift moves/);
 });
 
