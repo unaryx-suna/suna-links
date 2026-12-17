@@ -16,6 +16,9 @@ await t("the words: 'Passport, SG' / 'MyKad'; 'Foreign bank, SG, SWIFT DBSSSGSG'
   for (const r of ['Sent to @aina', 'From @mei', 'Given up']) { assert.equal(L.erLedgerLabel({ amount_sen: -100, reason: r }), 'Transfer: ' + r); assert.equal(L.erIsTransfer({ reason: r }), true); }
   assert.equal(L.erLedgerLabel({ kind: 'cashout', amount_sen: -1000 }), 'Cash out'); assert.equal(L.erLedgerLabel({ kind: 'first', venue_name: 'Village Park' }), 'Logged first at Village Park');
 });
+await t("W454-1: no ID photo sent says 'No photo sent', not 'Couldn't open the photo.'", () => {
+  assert.match(html, /\(m\.ic_photo_path \? 'ID photo \(you only\)' : 'No photo sent'\)/);
+});
 let chromium = null;
 try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ }
 if (!chromium) console.log('  skip the browser checks: no Playwright');

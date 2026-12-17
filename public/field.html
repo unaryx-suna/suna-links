@@ -3243,7 +3243,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v165';
+const BUILD = 'field-v166';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -18189,7 +18189,7 @@ async function erMember(uid) {
   const viewer = await tpIsViewer(), led = m.earnings || [], sum = (f) => led.filter(f).reduce((a, x) => a + (x.amount_sen || 0), 0);
   const earned = sum((x) => x.kind !== 'cashout' && x.status !== 'void' && !erIsTransfer(x)), waiting = sum((x) => x.kind !== 'cashout' && x.status === 'checking'), checked = sum((x) => x.kind !== 'cashout' && x.status === 'ready'), paid = sum((x) => x.kind === 'cashout' && x.status === 'paid');
   await erHandles([uid]); const head = erSideHead(erWho(uid, erFirst(m.full_name))) + erSt(m.status, ER_MSTATE);
-  const details = '<div class="er-photo" id="em-photo" style="margin:12px 0;min-height:150px">' + (viewer ? 'IC photo (you only)' : 'Only Brian’s account can open the IC.') + '</div><div class="er-kv2"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
+  const details = '<div class="er-photo" id="em-photo" style="margin:12px 0;min-height:150px">' + (viewer ? (m.ic_photo_path ? 'ID photo (you only)' : 'No photo sent') : 'Only Brian’s account can open the ID.')   /* W454-1 */ + '</div><div class="er-kv2"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
     + (erDocLine(m) ? '<span class="k">ID</span><b>' + escapeHtml(erDocLine(m)) + '</b>' : '')
     + '<span class="k">' + (m.doc_type === 'passport' ? 'Passport no.' : 'IC') + '</span><span><b id="em-ic">' + escapeHtml(m.ic_masked || '') + '</b>' + (viewer ? '<button class="lk" type="button" data-em="showic">Show</button>' : '') + '</span>'
     + '<span class="k">Born</span><b>' + escapeHtml(erDob(m.dob, m.age)) + '</b><span class="k">Paid to</span><span><b id="em-acct">' + escapeHtml(m.paid_to || '') + '</b>' + (viewer ? '<button class="lk" type="button" data-em="showacct">Show</button>' : '') + (erBankLine(m) ? '<small class="er-fb">' + escapeHtml(erBankLine(m)) + '<br>' + ER_FOREIGN_PAY + '</small>' : '') + '</span></div>';
