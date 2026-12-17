@@ -291,9 +291,9 @@ await t('the page: Add an event + Import from a CSV in Events, an Edit on every 
   // the photo goes where the Panel's event photos go: event-photos, events\/<id>-<ms>.jpg
   assert.match(H, /const path = 'events\/' \+ newId \+ '-' \+ Date\.now\(\) \+ '\.jpg';\n      const \{ error \} = await db\.storage\.from\('event-photos'\)\.upload\(path, edPhoto, \{ contentType: 'image\/jpeg', upsert: false \}\);/);
 });
-await t('field-v160 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
-  assert.match(H, /const BUILD = 'field-v160';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v160'/);
+await t('field-v161 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
+  assert.match(H, /const BUILD = 'field-v161';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v161'/);
 });
 
 console.log(bad ? '\n' + bad + ' failed' : '\nall passed');

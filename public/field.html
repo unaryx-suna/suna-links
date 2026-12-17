@@ -2596,7 +2596,7 @@
     <button class="opt" id="menu-plead" hidden>Leads<small>Everyone who reached us, with their details</small></button>
     <button class="opt" id="menu-lboard" hidden>Leaderboard<small>Whose link brought the most sign-ups</small></button>
     <button class="opt" id="menu-links" hidden>Links<small>Each person’s own link and what came of it</small></button>
-    <button class="opt" id="menu-earn" hidden>Earn RM1 <span class="badge zero" id="earn-count">0</span><small>On or paused, budget, ending soon</small></button>
+    <button class="opt" id="menu-earn" hidden>Scan and Earn <span class="badge zero" id="earn-count">0</span><small>On or paused, budget, ending soon</small></button>
     <button class="opt" id="menu-ecamp" hidden>Campaigns<small>Several venues at the same time</small></button>
     <button class="opt" id="menu-evenues" hidden>Venues<small>Where people scan and earn</small></button>
     <button class="opt" id="menu-emembers" hidden>Members <span class="badge zero" id="emembers-count">0</span><small>IC to check, joined, banned</small></button>
@@ -3191,7 +3191,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v160';
+const BUILD = 'field-v161';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8021,7 +8021,7 @@ function switchTab(which) {
    rule lives in one place) and its count is the menu badge's. A count turns purple when > 0. */
 const HOME_GROUPS = [
   ['Waiting on you', [['wait', 'Waiting on you', 'Only what needs your call']]],   // W-315: first
-  ['Earn RM1', [['earn', 'Overview', 'On or paused, budget, ending soon'], ['ecamp', 'Campaigns', 'Several venues at the same time'], ['evenues', 'Venues', 'Where people scan and earn'], ['emembers', 'Members', 'IC to check, joined, banned'], ['ecash', 'Cash outs', 'Money to pay out'], ['esettings', 'Settings', 'Budget, amounts, limits']]],   // W-429
+  ['Scan and Earn', [['earn', 'Overview', 'On or paused, budget, ending soon'], ['ecamp', 'Campaigns', 'Several venues at the same time'], ['evenues', 'Venues', 'Where people scan and earn'], ['emembers', 'Members', 'IC to check, joined, banned'], ['ecash', 'Cash outs', 'Money to pay out'], ['esettings', 'Settings', 'Budget, amounts, limits']]],   // W-429
   ['Explore Malaysia', [['xrounds', 'Rounds', 'The leaderboard and the payout'], ['xentries', 'Entries', 'Every entry sent, with its flags'], ['xjudging', 'Judging', 'Entries left for you to score'], ['xpayouts', 'Payouts', 'The winner’s checks and receipt']]],   // EXPLORE-1
   ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['lboard', 'Leaderboard', 'Whose link brought the most sign-ups'], ['photos', 'Photos from events', 'What the team shot, to review'], ['leads', 'Leads', 'Businesses the team met'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
   ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
@@ -8033,7 +8033,7 @@ const HOME_GROUPS = [
 ];
 const SIDE_GROUPS = [
   ['Explore Malaysia', [['xrounds', 'Rounds'], ['xentries', 'Entries'], ['xjudging', 'Judging'], ['xpayouts', 'Payouts']]],   // EXPLORE-1 (frame 5: first)
-  ['Earn RM1', [['earn', 'Overview'], ['ecamp', 'Campaigns'], ['evenues', 'Venues'], ['emembers', 'Members'], ['ecash', 'Cash outs'], ['esettings', 'Settings']]],   // W-429 (frame: above Team)
+  ['Scan and Earn', [['earn', 'Overview'], ['ecamp', 'Campaigns'], ['evenues', 'Venues'], ['emembers', 'Members'], ['ecash', 'Cash outs'], ['esettings', 'Settings']]],   // W-429 (frame: above Team)
   ['Team', [['team', 'Team'], ['shifts', 'Shifts'], ['lboard', 'Leaderboard'], ['photos', 'Photos from events'], ['leads', 'Leads'], ['links', 'Links']]],   // W-402; W-438 Leaderboard after Shifts (frame)
   ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets'], ['feedback', 'Feedback']]],
   ['Tools', [['capture', 'Add a place'], ['addplace', 'Google Maps link'], ['queue', 'Upload queue'], ['door', 'Door']]],
@@ -12988,9 +12988,9 @@ async function wtLoadTeam() {
   for (const e of ev.data || []) { const need = avNeeds(e.going); if (need) out.push({ key: 'te:' + e.id, part: 'need', kind: 'teamev', label: 'Event', title: e.name + ' needs ' + need + ' more', sub: avWhen(e), at: new Date(now - 120000).toISOString() }); }
   // W-428 Earn RM1: people joining (IC check) and first-logged places, for Brian's Approve / Not approved
   const [eic, epl] = await Promise.all([db.rpc('earn_ic_queue').then((r) => r, () => ({ data: [] })), db.rpc('earn_place_queue').then((r) => r, () => ({ data: [] }))]);
-  for (const m of eic.data || []) out.push({ key: 'eic:' + m.user_id, part: 'need', kind: 'earn_ic', label: 'Earn RM1 IC', m, title: erFirst(m.full_name) + ' wants to join', sub: 'Sent ' + wtAge(m.submitted_at, Date.now()) + ' ago, ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' h left', at: m.submitted_at });
+  for (const m of eic.data || []) out.push({ key: 'eic:' + m.user_id, part: 'need', kind: 'earn_ic', label: 'Scan and Earn IC', m, title: erFirst(m.full_name) + ' wants to join', sub: 'Sent ' + wtAge(m.submitted_at, Date.now()) + ' ago, ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' h left', at: m.submitted_at });
   for (const x of epl.data || []) { const n = (x.media_paths || []).length, v = (x.media_paths || []).filter((q) => /\.(mp4|mov)$/i.test(q)).length;
-    out.push({ key: 'epl:' + x.submission_id, part: 'need', kind: 'earn_place', label: 'Earn RM1 place', x, title: x.venue_name + ', logged first', sub: erCount(n - v, 'photo') + (v ? ', ' + erCount(v, 'video') : ''), at: x.submitted_at }); }
+    out.push({ key: 'epl:' + x.submission_id, part: 'need', kind: 'earn_place', label: 'Scan and Earn place', x, title: x.venue_name + ', logged first', sub: erCount(n - v, 'photo') + (v ? ', ' + erCount(v, 'video') : ''), at: x.submitted_at }); }
   { const b = $('earn-count'); if (b) { const k = (eic.data || []).length + (epl.data || []).length; b.textContent = String(k); b.classList.toggle('zero', !k); } }
   const xw = await db.rpc('staff_extra_waiting').then((r) => r, () => ({ data: [] }));   // W-426b: extra time for Brian's Approve
   for (const x of xw.data || []) out.push({ key: 'ex:' + x.staff_id + ':' + x.day, part: 'need', kind: 'extra', label: 'Extra time', staff: x.staff_id, day: x.day,
@@ -17379,7 +17379,7 @@ function erDetail(it, box, list, i) {
   const acts = '<div class="er-acts"><button type="button" class="ghost" data-er="no">Not approved</button><button type="button" class="primary" data-er="yes">Approve</button></div><p class="err" id="er-msg" hidden></p>';
   if (it.kind === 'earn_ic') {
     const m = it.m, first = erFirst(m.full_name);
-    box.innerHTML = head + '<h2 class="wt-rep-h">' + escapeHtml(first) + ' wants to join Earn RM1</h2><p class="wt-rep-sub">Check the IC matches. ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' hours left.</p>'
+    box.innerHTML = head + '<h2 class="wt-rep-h">' + escapeHtml(first) + ' wants to join Scan and Earn</h2><p class="wt-rep-sub">Check the IC matches. ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' hours left.</p>'
       + '<div class="er-ic"><div class="er-photo" id="er-photo">IC photo (opens for you only)</div><div class="er-kv"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
       + '<span class="k">IC number</span><span><b id="er-icn">' + escapeHtml(m.ic_masked || '') + '</b><button type="button" class="lk" id="er-show">Show</button></span>'
       + '<span class="k">Date of birth</span><b id="er-dob">' + escapeHtml(erDob(null, m.age)) + '</b><span class="k">Paid to</span><b>' + escapeHtml(m.paid_to || '') + '</b></div></div>' + why(ER_IC_WHY) + acts;
@@ -17431,7 +17431,7 @@ function erVenueState(v, scans, now) {
 }
 /** What they're told when the IC isn't approved (sent as the reason, shown in the app). Pure. */
 function erIcMessage(why) {
-  return { 'Photo blurry': 'The photo of your IC is blurry. Take a new one in good light and send it again.', 'Name doesn’t match': 'The name doesn’t match your IC. Check it and send it again.', 'Under 18': 'Earn RM1 is for 18 and over.', Other: 'We couldn’t check your details. Check them and send them again.' }[why] || '';
+  return { 'Photo blurry': 'The photo of your IC is blurry. Take a new one in good light and send it again.', 'Name doesn’t match': 'The name doesn’t match your IC. Check it and send it again.', 'Under 18': 'Scan and Earn is for 18 and over.', Other: 'We couldn’t check your details. Check them and send them again.' }[why] || '';
 }
 /** What they're told when banned. Pure. */
 function erBanMessage(why, payChecked, checkedSen) {
@@ -17839,9 +17839,9 @@ async function erOverview() {
   const ends = o.ending_soon || [];
   const venueEnds = await Promise.all(ends.filter((e) => e.kind === 'venue').map((e) => db.rpc('earn_venue_scans', { p_venue: e.id }).then((r) => [e.id, r.data || []], () => [e.id, []])));
   const sc = Object.fromEntries(venueEnds); await erHandles(venueEnds.flatMap(([, x]) => x.map((y) => y.user_id)));
-  const sw = !o.enabled ? ['Earn RM1 is off', o.terms_version && o.monthly_budget_sen ? 'Ready to turn on.' : 'Needs the terms (Themis) and the monthly budget (Penny) before it can go on.', 'Turn on', 'on']
-    : o.paused ? ['Earn RM1 is paused', 'Nobody can scan or earn until you resume.', 'Resume', 'resume'] : ['Earn RM1 is on', 'People who have joined can scan and earn.', 'Pause for everyone', 'pause'];
-  $('er-main').innerHTML = '<div class="er-top"><h1>Earn RM1</h1><button class="primary" type="button" data-er-addv>Add a venue</button></div>'
+  const sw = !o.enabled ? ['Scan and Earn is off', o.terms_version && o.monthly_budget_sen ? 'Ready to turn on.' : 'Needs the terms (Themis) and the monthly budget (Penny) before it can go on.', 'Turn on', 'on']
+    : o.paused ? ['Scan and Earn is paused', 'Nobody can scan or earn until you resume.', 'Resume', 'resume'] : ['Scan and Earn is on', 'People who have joined can scan and earn.', 'Pause for everyone', 'pause'];
+  $('er-main').innerHTML = '<div class="er-top"><h1>Scan and Earn</h1><button class="primary" type="button" data-er-addv>Add a venue</button></div>'
     + '<div class="er-card er-sw"><span><b>' + sw[0] + '</b><small>' + sw[1] + '</small></span><button class="ghost" type="button" data-er-sw="' + sw[3] + '">' + sw[2] + '</button></div><p class="err" id="er-sw-msg" hidden></p>'
     + '<div class="er-card"><div style="display:flex;justify-content:space-between"><b>' + escapeHtml(month) + ' budget</b><button class="linkish" type="button" data-er-go="esettings" style="width:auto;margin:0;padding:0;color:#C9BFFF;text-decoration:none;font-weight:700">Change</button></div>'
     + '<div class="er-big">' + erRM(o.budget_used_sen) + ' <small>of ' + (o.monthly_budget_sen ? erRM(o.monthly_budget_sen) : 'no budget set') + '</small></div><div class="er-bar"><i style="width:' + pct + '%"></i></div><small class="sub">Earning pauses by itself when the budget is used up.</small></div>'
@@ -17996,7 +17996,7 @@ async function erMember(uid) {
   let body;
   if (m.status === 'checking') {
     body = details + '<p class="er-why">If not approved, why</p><div class="er-chips" id="em-why">' + ER_IC_WHY.map((w) => '<button type="button" data-why="' + escapeHtml(w) + '" aria-pressed="false">' + escapeHtml(w) + '</button>').join('') + '</div><div class="er-msgbox" id="em-msg-box" hidden><small>They get this</small><b>We couldn’t check your IC</b><span id="em-msg-t"></span></div>'
-      + '<div class="er-acts"><button class="ghost" type="button" data-em="no">Not approved</button><button class="primary" type="button" data-em="yes">Approve</button></div><p class="hint" style="font-size:12px;color:var(--muted)">Not approved lets them fix it and send again. Under 18 closes Earn RM1 for them.</p>';
+      + '<div class="er-acts"><button class="ghost" type="button" data-em="no">Not approved</button><button class="primary" type="button" data-em="yes">Approve</button></div><p class="hint" style="font-size:12px;color:var(--muted)">Not approved lets them fix it and send again. Under 18 closes Scan and Earn for them.</p>';
   } else {
     body = details + '<h3 class="sec-h" style="font-size:15px">Earnings</h3><div class="er-kv2"><span class="k">Earned</span><b>' + (earned ? erRM(earned) : 'Nothing yet') + '</b><span class="k">Waiting to check</span><b>' + (waiting ? erRM(waiting) : 'Nothing') + '</b><span class="k">Paid out</span><b>' + (paid ? erRM(paid) : 'Nothing yet') + '</b></div>'
       + ((m.scans || []).length ? '<h3 class="sec-h" style="font-size:15px">Last scans</h3><div class="er-kv2">' + m.scans.slice(0, 5).map((x) => '<span class="k">' + escapeHtml(x.venue_name) + '</span><b>' + (x.first ? 'Logged first' : 'Scanned') + ', ' + escapeHtml(erD(x.at)) + '</b>').join('') + '</div>' : '')
@@ -18037,10 +18037,10 @@ function erEditMember(m) {
 }
 function erBan(m, checkedSen) {
   const WHY = ['Fake photos', 'More than one account', 'Scanned away from the venue', 'Other'];
-  const sd = erSide(erSideHead('Ban ' + erWho(m.user_id, erFirst(m.full_name)), 'They can’t scan or earn again. The account stays; only Earn RM1 closes.') + '<div class="er-f"><label>Why</label><div class="er-chips" id="eb-why">' + WHY.map((w) => '<button type="button" data-why="' + escapeHtml(w) + '" aria-pressed="false">' + escapeHtml(w) + '</button>').join('') + '</div>'
+  const sd = erSide(erSideHead('Ban ' + erWho(m.user_id, erFirst(m.full_name)), 'They can’t scan or earn again. The account stays; only Scan and Earn closes.') + '<div class="er-f"><label>Why</label><div class="er-chips" id="eb-why">' + WHY.map((w) => '<button type="button" data-why="' + escapeHtml(w) + '" aria-pressed="false">' + escapeHtml(w) + '</button>').join('') + '</div>'
     + '<label for="eb-note">Note, for you only</label><input id="eb-note" maxlength="300">'
     + '<label>Their money (' + erRM(checkedSen) + ' checked)</label><label class="chk"><input type="radio" name="eb-pay" value="1" checked> Pay what was already checked (' + erRM(checkedSen) + ')</label><label class="chk"><input type="radio" name="eb-pay" value="0"> Pay nothing</label>'
-    + '<div class="er-msgbox"><small>They get this</small><b>You’ve been removed from Earn RM1</b><span id="eb-msg-t">Pick why.</span></div>'
+    + '<div class="er-msgbox"><small>They get this</small><b>You’ve been removed from Scan and Earn</b><span id="eb-msg-t">Pick why.</span></div>'
     + '<button class="danger" type="button" id="eb-go" style="width:auto;padding:0 18px">Ban</button><p class="err" id="eb-msg" hidden></p></div>');
   let why = null; const pay = () => sd.querySelector('[name="eb-pay"]:checked').value === '1';
   const upd = () => { $('eb-msg-t').textContent = why ? erBanMessage(why, pay(), checkedSen) : 'Pick why.'; };
@@ -18835,7 +18835,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['places', 'Places', 'places', [['review', 'Review', 'review'], ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
   ['events', 'Events', 'events', [['suna', 'Suna events', 'suna'] /* HOST-1612: Suna events first */, ['events', 'Event photos', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
   ['money', 'Money', 'money', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'payments'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
-  ['earn', 'Earn RM1', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings']]],
+  ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos']]],   // W-446 PF-10: Links is its own tab again
 ];

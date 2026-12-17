@@ -33,7 +33,7 @@ else {
     assert.equal(await p.locator('#pn-h1').innerText(), 'Home');
     assert.match(await p.locator('#pn-tabs').innerText(), /^Waiting on you\s*8\s*Inbox(\s*\d+)?\s*Feedback(\s*\d+)?$/);
     const side = await p.locator('#dk-side').innerText();
-    assert.match(side, /^Suna Panel\s*Home\s*8\s*Business\s*Leads(\s*\d+)?\s*Places(\s*\d+)?\s*Events(\s*\d+)?\s*Money(\s*\d+)?\s*Earn RM1(\s*\d+)?\s*Explore Malaysia(\s*\d+)?\s*Team(\s*\d+)?\s*Dark\s*Light\s*Account and build$/);
+    assert.match(side, /^Suna Panel\s*Home\s*8\s*Business\s*Leads(\s*\d+)?\s*Places(\s*\d+)?\s*Events(\s*\d+)?\s*Money(\s*\d+)?\s*Scan and Earn(\s*\d+)?\s*Explore Malaysia(\s*\d+)?\s*Team(\s*\d+)?\s*Dark\s*Light\s*Account and build$/);
     assert.equal(await p.locator('#dk-side h4').count(), 0, 'no group headings');
     assert.deepEqual(await visH1(), ['Home'], 'one h1 on screen');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/home-1440.png` });
@@ -43,7 +43,7 @@ else {
     assert.equal(await path(), '/panel/earn'); assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Campaigns\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);
     await p.locator('[data-pn="evenues"]').click(); await p.waitForTimeout(700);
     assert.equal(await path(), '/panel/earn/venues'); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Venues');
-    assert.deepEqual(await visH1(), ['Earn RM1']);
+    assert.deepEqual(await visH1(), ['Scan and Earn']);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/earn-venues-1440.png` });
     await p.reload(); await p.waitForTimeout(1500);
     assert.equal(await path(), '/panel/earn/venues'); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Venues'); assert.equal(await p.locator('#pane-earn').isVisible(), true);
@@ -68,7 +68,7 @@ else {
   });
   await t('phone: Menu opens a sheet with the 9 items; the page title in the bar; tabs scroll sideways; no sideways page scroll', async () => {
     await p.setViewportSize({ width: 390, height: 844 }); await p.goto(root + '/panel/earn/venues?fixture=1'); await p.waitForTimeout(1500);
-    assert.equal(await p.locator('#pn-title').innerText(), 'Earn RM1');
+    assert.equal(await p.locator('#pn-title').innerText(), 'Scan and Earn');
     assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/earn-venues-390.png` });
     await p.locator('#btn-menu').click(); await p.waitForTimeout(300);
