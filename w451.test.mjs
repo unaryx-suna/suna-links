@@ -40,8 +40,8 @@ await t('the page: the finder searches our places first (name OR address per wor
 await t('the server calls: panel_place_save, panel_shift_set_place (shift ids, kind, place, event, counts), staff_shift_today, staff_event_count_set (absolute), panel_event_team', () => {
   for (const c of ["db.rpc('panel_place_save', { p: {", "db.rpc('panel_shift_set_place', { p_shift_ids: ids, p_kind: where, p_place_id: placeId, p_event_id:", "db.rpc('staff_shift_today')",
     "db.rpc('staff_event_count_set', { p_shift: shift, p_kind: kind, p_n: q[key] })", "db.rpc('panel_event_team', { p_event_id: id })", "db.rpc('panel_places')"]) assert.ok(html.includes(c), c);
-  assert.match(html, /const BUILD = 'field-v163';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v163'/);
+  assert.match(html, /const BUILD = 'field-v164';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v164'/);
 });
 await t('motion: the too-far card shakes once, + pulses, the number rolls; all off under reduced motion', () => {
   assert.match(html, /@media \(prefers-reduced-motion: reduce\) \{ \.sm-far\.shake, \.sm-plus\.pulse, \.sm-cnt output\.roll \{ animation: none; \} \}/);
@@ -123,6 +123,8 @@ else {
       await p.click('#sc-n-use'); assert.match(await p.textContent('#sc-n-err'), /Add a place so clock-in can check it/);
       await p.fill('#sc-n-place', '3.1478, 101.7136'); await p.click('#sc-n-use'); await p.waitForTimeout(300);
       const made = (await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_hosted_event_save');
+      const host = (await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_hosted_event_set_host');
+      assert.equal(host.length, 1, 'Hosted by kept on the event'); assert.equal(host[0][1].p_event, '5e000003-0000-4000-8000-000000000003'); assert.ok(host[0][1].p_staff); assert.equal(host[0][1].p_everyone, false);
       assert.equal(made.length, 1); assert.equal(made[0][1].p.name, 'Free coffee for follows'); assert.equal(made[0][1].p.latitude, 3.1478); assert.equal(made[0][1].p.publish, true); assert.match(made[0][1].p.start_time, /T10:00:00\+08:00$/);
       assert.equal(await p.isVisible('#sc-form'), true, 'back on the shift');
       assert.match(await p.textContent('#sc-ecard'), /^FFree coffee for follows\w{3} \d+ \w{3}, .+Hosted by \w+Change$/);

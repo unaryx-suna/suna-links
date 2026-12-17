@@ -225,6 +225,7 @@
         ticket_price: 30, booking_fee: 2, direct_pay_discount: 2, capacity: 25, invite_only: false, on_sale_from: null, sold_out: false, sold: 0, held: 0, checked_in: 0, revenue_myr: 0, latitude: null, longitude: null, sessions: [], page_url: 'https://unaryx.com/e/5e000003-0000-4000-8000-000000000003' },
       { id: '5e000004-0000-4000-8000-000000000004', name: '[QA test] Rooftop Movie', start_time: '2027-01-30T12:00:00Z', end_time: '2027-01-30T14:30:00Z', venue: 'Rooftop', image_url: null, status: 'approved', stripe_mode: 'test', is_test: true,
         ticket_price: 10, booking_fee: 0, direct_pay_discount: 0, capacity: 20, invite_only: false, on_sale_from: null, sold_out: false, sold: 3, held: 0, checked_in: 0, revenue_myr: 30, latitude: 3.15, longitude: 101.71, sessions: [], page_url: 'https://unaryx.com/e/5e000004-0000-4000-8000-000000000004' }],
+    panel_hosted_event_set_host: { ok: true },   // W-452d
     panel_hosted_event_save: { id: '5e000003-0000-4000-8000-000000000003', status: 'approved', stripe_mode: 'live' },
 
     // W-446: panel_leads_v2 (the W-440 rows plus status fields; one cleared, two organisers with no contact) and panel_lead_update
@@ -245,6 +246,12 @@
       return [{ day: m, shift_start: at(m, '10:00'), shift_end: at(m, '16:00'), in_id: id(2101), in_at: at(m, '10:23'), in_orig: at(m, '10:06'), in_by_admin: true, out_id: id(2102), out_at: at(m, '16:40'), out_orig: null, out_by_admin: false, open: false, worked_min: 377, late_min: 23, extra_min: 40, extra_from: at(m, '16:00'), extra_to: at(m, '16:40'), covered_min: 0, waiting_min: 40, approved_min: 0, not_approved_min: 0, paid_min: 337 },   // Dex 02:0x: only the time inside the shift (10:23 to 4:00)
         { day: addDay(m, 1), shift_start: at(addDay(m, 1), '10:00'), shift_end: at(addDay(m, 1), '16:00'), in_id: id(2103), in_at: at(addDay(m, 1), '09:58'), in_orig: null, in_by_admin: false, out_id: id(2104), out_at: at(addDay(m, 1), '16:00'), out_orig: null, out_by_admin: false, open: false, worked_min: 362, late_min: 0, extra_min: 0, extra_from: null, extra_to: null, covered_min: 0, waiting_min: 0, approved_min: 0, not_approved_min: 0, paid_min: 360 },
         { day: addDay(m, 2), shift_start: at(addDay(m, 2), '13:00'), shift_end: at(addDay(m, 2), '17:00'), in_id: id(2105), in_at: at(addDay(m, 2), '13:00'), in_orig: null, in_by_admin: false, out_id: null, out_at: null, out_orig: null, out_by_admin: false, open: true, worked_min: 240, late_min: 0, extra_min: 0, extra_from: null, extra_to: null, covered_min: 0, waiting_min: 0, approved_min: 0, not_approved_min: 0, paid_min: null }]; })(),
+    staff_clock_places: [   // W-452b: where each clock in / out was checked
+      { id: id(2101), kind: 'in', place_name: 'WORQ Bangsar', place_kind: 'office', at_place: true, distance_m: 40, source: 'admin', note: 'Set-up on day 1' },
+      { id: id(2102), kind: 'out', place_name: 'WORQ Bangsar', place_kind: 'office', at_place: true, distance_m: 74, source: 'tap', note: null },
+      { id: id(2103), kind: 'in', place_name: 'Emspaced @ KL Eco City', place_kind: 'place', at_place: false, distance_m: 1320, source: 'tap', note: null },
+      { id: id(2104), kind: 'out', place_name: 'Emspaced @ KL Eco City', place_kind: 'place', at_place: true, distance_m: 12, source: 'auto', note: null },
+      { id: id(2105), kind: 'in', place_name: 'Coffee for follows', place_kind: 'event', at_place: true, distance_m: 30, source: 'tap', note: 'Phone died, clocked in on Mei’s' }],
     staff_extra_waiting: AS_STAFF ? [] : [{ staff_id: MEI, name: 'Mei', day: addDay(TODAY, -1), waiting_min: 10, extra_from: at(addDay(TODAY, -1), '17:00'), extra_to: at(addDay(TODAY, -1), '17:10') }],
     staff_extra_decide: { ok: true, minutes: 40 }, staff_details_admin_save: { ok: true }, staff_payroll_confirm: { ok: true },   // W-427
     earn_ic_queue: AS_STAFF ? [] : [{ user_id: id(2301), full_name: 'NADIA BINTI ISMAIL', ic_masked: '••••••••4412', age: 25, paid_to: 'Touch ’n Go eWallet', account_name: null, ic_photo_path: id(2301) + '/ic.jpg', submitted_at: iso(NOW - 2 * H), hours_left: 10 }],   // W-428
