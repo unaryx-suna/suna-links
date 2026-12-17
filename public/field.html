@@ -17558,10 +17558,10 @@ function erDob(dob, age) { if (!dob) return age != null ? 'Age ' + age : ''; con
 /** The words for a server error message. Pure. */
 function erErr(m) { const s = String(m || ''); return /reason_needed/.test(s) ? 'Pick why it isn’t approved.' : /terms_or_budget_missing/.test(s) ? 'It needs the terms (Themis) and the monthly budget (Penny) first.' : /not_allowed/.test(s) ? 'Only Brian’s account can do that.' : 'Didn’t go through. Try again.'; }
 /* W-454 (Dex 14:4x, Scan and Earn v3): the ID they joined with, a bank outside Malaysia, and transfers in the history. Pure. */
-/** 'Passport · SG' or 'MyKad' (earn_members.doc_type, nationality). */
-function erDocLine(m) { m = m || {}; return m.doc_type === 'passport' ? 'Passport' + (m.nationality ? ' · ' + String(m.nationality).toUpperCase() : '') : m.doc_type === 'mykad' ? 'MyKad' : ''; }
-/** 'Foreign bank · SG · SWIFT DBSSSGSG' when bank_country isn't MY, else ''. */
-function erBankLine(m) { m = m || {}; const c = String(m.bank_country || '').toUpperCase(); if (!c || c === 'MY') return ''; return 'Foreign bank · ' + c + (m.bank_swift ? ' · SWIFT ' + String(m.bank_swift).toUpperCase() : ''); }
+/** 'Passport, SG' or 'MyKad' (commas: no middots in the Panel, w402) (earn_members.doc_type, nationality). */
+function erDocLine(m) { m = m || {}; return m.doc_type === 'passport' ? 'Passport' + (m.nationality ? ', ' + String(m.nationality).toUpperCase() : '') : m.doc_type === 'mykad' ? 'MyKad' : ''; }
+/** 'Foreign bank, SG, SWIFT DBSSSGSG' when bank_country isn't MY, else ''. */
+function erBankLine(m) { m = m || {}; const c = String(m.bank_country || '').toUpperCase(); if (!c || c === 'MY') return ''; return 'Foreign bank, ' + c + (m.bank_swift ? ', SWIFT ' + String(m.bank_swift).toUpperCase() : ''); }
 const ER_FOREIGN_PAY = 'Pay in RM; fees come out of the amount.';
 /** A ledger row's label: transfers ('Sent to @x', 'From @y', 'Given up') are not cash-outs. */
 function erLedgerLabel(x) { x = x || {}; const r = String(x.reason || x.note || '');
