@@ -964,6 +964,7 @@
   html.pnl .wt-btn:not(.w):not([disabled]) { color: var(--text); } html.pnl .wt-dp-t:not(.empty) { color: var(--text); } html.pnl .wt-miss span { background: #FFF1D6; color: #7A4F00; }
   html.pnl .wt-mv { color: #4A37B0; } html.pna .wt-drop small { font-size: 14px; }
   /* W-439c Find */
+  html:has(.sheet:not([hidden])) #app.pn .pn-find { z-index: 10; }   /* W451-5: an open sheet sits over the Find box */
   .pn-find { display: none; } #app.pn .pn-find { display: block; position: absolute; top: 28px; right: 32px; width: 320px; z-index: 30; }
   #app.pn .pn-find input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(127,127,127,.12); color: var(--text); font-size: 16px; }
   .pn-find-res { position: absolute; right: 0; left: 0; top: calc(100% + 6px); z-index: 40; max-height: 70vh; overflow: auto; padding: 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 12px 32px rgba(0,0,0,.35); }
@@ -1050,19 +1051,17 @@
   .sc-ph { display: grid; place-items: center; width: 100%; height: 120px; margin-top: 14px; border: 1.5px dashed var(--line); border-radius: 16px; background: none; color: #C9BFFF; font-weight: 700; cursor: pointer; overflow: hidden; padding: 0; } html.pnl .sc-ph { color: #5A44C8; } .sc-ph img { width: 100%; height: 100%; object-fit: cover; }
   .sc-hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .sc-hd h1 { margin-bottom: 0 !important; }
   .sc-x { flex: none; width: 44px; height: 44px; border-radius: 22px; border: 0; background: rgba(127,127,127,.18); color: var(--text); font-size: 22px; font-weight: 700; line-height: 1; cursor: pointer; padding: 0; }
-  .sc-cancel { width: 100%; margin-top: 10px; } .sc-off-btn { background: none !important; color: var(--muted) !important; border: 1px solid var(--line) !important; }
+  .sc-cancel { width: 100%; margin-top: 10px; } .sc-off-btn { box-shadow: none !important; background: none !important; color: var(--muted) !important; border: 1px solid var(--line) !important; }
   .sc-none { width: 100%; box-sizing: border-box; margin-top: 12px; display: grid; justify-items: center; gap: 12px; padding: 18px; border: 1.5px dashed var(--line); border-radius: 16px; text-align: center; } .sc-none .primary { width: auto; min-width: 60%; margin: 0; }
   .sc-ecard { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; border: 1.5px solid #2E5B3B; border-radius: 16px; } html.pnl .sc-ecard { border-color: #5A44C8; }
   .sc-ec-img { flex: none; width: 64px; height: 52px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: #2A2350; color: #C9BFFF; font-weight: 800; font-size: 22px; } .sc-ec-img img { width: 100%; height: 100%; object-fit: cover; }
   .sc-ec-tx { flex: 1; min-width: 0; } .sc-ec-tx b { display: block; } .sc-ec-tx small { display: block; color: var(--muted); font-size: 14px; }
   .sc-made { margin: 8px 0 0; color: #BFE0B4; font-weight: 700; font-size: 14px; } html.pnl .sc-made { color: #2E5B3B; }
   .sc-discard { margin-top: 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); } .sc-discard div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; } .sc-discard button { margin: 0; }
-  .sc-new > * + * { margin-top: 0; } .sc-new .sc-ph { margin-top: 16px; } .sc-new .sc-times { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .sc-new .sc-times input { min-width: 0; } .sc-new .sc-sw { width: 100%; box-sizing: border-box; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); } .sc-new label { display: block; margin: 16px 0 8px; } .sc-new input:not([type=checkbox]) { width: 100%; box-sizing: border-box; }
-  .sc-sw { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
-  .sc-tg { flex: none; position: relative; width: 50px; height: 30px; margin: 0 !important; padding: 0; border: 0; border-radius: 999px; background: rgba(127,127,127,.35); cursor: pointer; }
-  .sc-tg i { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
-  .sc-tg[aria-checked="true"] { background: #2E5B3B; } html.pnl .sc-tg[aria-checked="true"] { background: #5A44C8; } .sc-tg[aria-checked="true"] i { transform: translateX(20px); }
-  @media (prefers-reduced-motion: reduce) { .sc-tg i { transition: none; } }
+  .sc-new > * + * { margin-top: 0; } .sc-new .sc-ph { margin-top: 16px; } .sc-new .sc-times { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .sc-new .sc-times input { min-width: 0; } .sc-new .sc-maprow { width: 100%; box-sizing: border-box; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); } .sc-new label { display: block; margin: 16px 0 8px; } .sc-new input:not([type=checkbox]) { width: 100%; box-sizing: border-box; }
+  .sc-maprow { display: flex; justify-content: space-between; align-items: center; font-weight: 700; } .sc-maprow .sc-sw { margin: 0 !important; }
+  html:not(.pnl) #sc-new .sc-sw[aria-checked="true"] { background: #2E5B3B; }
+  @media (prefers-reduced-motion: reduce) { #sc-new .sc-sw::after { transition: none; } }
   .sc-res button { text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0; color: var(--text); font: 700 15px/1.3 var(--font); width: 100%; }
   .sc-res small { display: block; color: var(--muted); font-weight: 500; }
   #sc-ppicked .sc-pin { display: block; margin-top: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
@@ -1076,6 +1075,8 @@
   .sh-req { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
   .sh-req > div:first-child { flex: 1; min-width: 0; } .sh-req b { display: block; font-size: 14.5px; font-weight: 700; } .sh-req small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
   .sh-req-b { display: flex; gap: 8px; flex: none; } .sh-req-b button { min-height: 40px; width: auto; padding: 0 16px; font-size: 14px; border-radius: 12px; }
+  #shift-cell-sheet select { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: var(--text); font-size: 16px; }
+  html.pnl #shift-cell-sheet select { background: #fff; border-color: #E4E4E0; color: #140F2E; }
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
@@ -1503,6 +1504,7 @@
   .pn-head h1 { font-size: 30px; margin: 0 0 12px; }
   .pn-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 4px; } .pn-tabs::-webkit-scrollbar { display: none; }
   .pn-tab { width: auto; min-height: 44px; padding: 0 0 10px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--muted); font-weight: 700; font-size: 15px; white-space: nowrap; display: inline-flex; align-items: flex-end; gap: 6px; }
+  .pn-tab { flex: none; }   /* W451-6 / W446-1: tabs scroll sideways instead of squeezing into each other at 390 */
   .pn-tab.on { color: #fff; border-bottom-color: #fff; } .pn-n { color: var(--muted); font-weight: 700; } .pn-n.home { color: #B3A6FF; }
   #app.pn .pn-dup { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   #app.pn .er-top > :not(h1):first-of-type { margin-left: auto; }
@@ -2813,7 +2815,7 @@
 <div class="sheet" id="shift-cell-sheet" hidden>
   <form id="sc-form" role="dialog" aria-labelledby="sc-title">
     <div class="sc-hd"><h1 id="sc-title" style="margin-top:0"></h1><button type="button" class="sc-x" id="sc-x" aria-label="Close">×</button></div>
-    <div class="sc-times"><div><label for="sc-from">From</label><input id="sc-from" type="time" step="900" required></div><div><label for="sc-to">To</label><input id="sc-to" type="time" step="900" required></div></div>
+    <div class="sc-times"><div><label for="sc-from">From</label><select id="sc-from" required></select></div><div><label for="sc-to">To</label><select id="sc-to" required></select></div></div>
     <!-- W-442 (Ops - Design 15:1x, Brian approved 15:17; claude/design/shift-place-1612/): each shift has a place -->
     <label>Where</label>
     <div class="seg" id="sc-where" role="group" aria-label="Where"><button type="button" data-k="office">Office</button><button type="button" data-k="place">Another place</button><button type="button" data-k="event">Suna event</button></div>
@@ -2851,11 +2853,11 @@
     <div class="sc-hd"><button type="button" class="sc-x" id="sc-n-back" aria-label="Back">‹</button><h1 id="sc-n-h" style="margin:0;flex:1">New Suna event</h1><button type="button" class="sc-x" id="sc-n-x" aria-label="Close">×</button></div>
     <button type="button" class="sc-ph" id="sc-n-ph-btn">Add a photo</button><input type="file" id="sc-n-ph" accept="image/jpeg,image/png,image/webp" hidden>
     <label for="sc-n-name">Name</label><input id="sc-n-name" type="text" maxlength="140" autocomplete="off">
-    <div class="sc-times"><div><label for="sc-n-start">Starts</label><input id="sc-n-start" type="datetime-local"></div><div><label for="sc-n-end">Ends</label><input id="sc-n-end" type="time" step="900"></div></div>
+    <div class="sc-times"><div><label for="sc-n-start">Starts</label><select id="sc-n-start"></select></div><div><label for="sc-n-end">Ends</label><select id="sc-n-end"></select></div></div>
     <label for="sc-n-place">Place</label><input id="sc-n-place" type="search" placeholder="Search a place or drop a pin" autocomplete="off"><div class="of-res sc-res" id="sc-n-pres"></div><p class="sub" id="sc-n-pin"></p>
     <label for="sc-n-price">Price</label><input id="sc-n-price" type="text" inputmode="decimal" placeholder="Free">
     <label>Hosted by</label><div class="sc-count" id="sc-n-host" role="group" aria-label="Hosted by"><button type="button" data-h="one" aria-pressed="true"></button><button type="button" data-h="day" aria-pressed="false"></button></div>
-    <div class="sc-sw"><span id="sc-n-map-l">Show on the map</span><button type="button" class="sc-tg" role="switch" aria-checked="true" aria-labelledby="sc-n-map-l" id="sc-n-map"><i></i></button></div>
+    <div class="sc-maprow"><span id="sc-n-map-l">Show on the map</span><button type="button" class="sc-sw" role="switch" aria-checked="true" aria-labelledby="sc-n-map-l" id="sc-n-map"></button></div>
     <p class="err" id="sc-n-err" role="alert" hidden></p>
     <button class="primary" type="button" id="sc-n-use" style="margin-top:14px;width:100%">Create and use for this shift</button>
     <button class="ghost sc-cancel" type="button" id="sc-n-draft">Save as draft</button>
@@ -3229,7 +3231,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v162';
+const BUILD = 'field-v163';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -15326,11 +15328,18 @@ $('sh-publish').onclick = async () => {
   $('sh-note').hidden = !error; if (error) $('sh-note').textContent = 'Didn’t publish. Try again.';
   await tmLoadTeam().catch(() => {}); renderShifts();
 };
+/* W451-3: times read '10:00 AM' / '4:00 PM' (and 'Mon 14 Dec, 10:00 AM'), in 15-minute steps; the value stays 'HH:MM'. */
+function scTimeLabel(v) { const [h, m] = v.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); }
+function scTimeSel(el, v, prefix = '') {
+  const vals = []; for (let i = 0; i < 96; i++) vals.push(String(Math.floor(i / 4)).padStart(2, '0') + ':' + String((i % 4) * 15).padStart(2, '0'));
+  if (v && !vals.includes(v)) { vals.push(v); vals.sort(); }
+  el.innerHTML = vals.map((x) => '<option value="' + x + '">' + tmEsc(prefix + scTimeLabel(x)) + '</option>').join(''); el.value = v || '10:00';
+}
 function tmOpenCell(p, day, s) {
   tmCell = { p, day, s };
   $('sc-title').textContent = p.name.split(' ')[0] + ', ' + tmDayShort(day);
-  $('sc-from').value = s ? tmHHMM(Date.parse(s.starts_at)) : '10:00';
-  $('sc-to').value = s ? tmHHMM(Date.parse(s.ends_at)) : '16:00';
+  scTimeSel($('sc-from'), s ? tmHHMM(Date.parse(s.starts_at)) : '10:00');
+  scTimeSel($('sc-to'), s ? tmHHMM(Date.parse(s.ends_at)) : '16:00');
   $('sc-off').hidden = !s; $('sc-note').hidden = true;
   scWhereOpen(p, day, s);   // W-442
   ceCellDraw(p, day);   // W-426
@@ -15497,7 +15506,7 @@ function scNewOpen() {
   const { p, day } = tmCell, name = p.name.split(' ')[0];
   scNew = { host: 'one', map: true, place: null, photo: null }; $('sc-n-ph-btn').textContent = 'Add a photo';
   $('sc-n-name').value = ''; $('sc-n-place').value = ''; $('sc-n-price').value = ''; $('sc-n-pres').replaceChildren(); $('sc-n-err').hidden = true;
-  $('sc-n-start').value = day + 'T' + ($('sc-from').value || '10:00'); $('sc-n-end').value = $('sc-to').value || '16:00';
+  scTimeSel($('sc-n-start'), $('sc-from').value || '10:00', tmDayShort(day) + ', '); scTimeSel($('sc-n-end'), $('sc-to').value || '16:00');
   const hb = document.querySelectorAll('#sc-n-host button'); hb[0].textContent = name; hb[1].textContent = 'Everyone on ' + tmColHead(day);
   scNewDraw(); $('sc-form').hidden = true; $('sc-new').hidden = false; setTimeout(() => $('sc-n-name').focus(), 30);
 }
@@ -15525,7 +15534,7 @@ async function scNewSave(useIt) {
   const name = $('sc-n-name').value.trim(); if (!name) { err('Add a name.'); $('sc-n-name').focus(); return; }
   // A shift's event needs a pin, so clock-in can check where they are.
   if (useIt && !scNew.place) { err('Add a place so clock-in can check it. Or save it as a draft.'); $('sc-n-place').focus(); return; }
-  const day = tmCell.day, start = $('sc-n-start').value ? $('sc-n-start').value + ':00+08:00' : null, end = start && $('sc-n-end').value ? start.slice(0, 11) + $('sc-n-end').value + ':00+08:00' : null;
+  const day = tmCell.day, start = $('sc-n-start').value ? day + 'T' + $('sc-n-start').value + ':00+08:00' : null, end = start && $('sc-n-end').value ? start.slice(0, 11) + $('sc-n-end').value + ':00+08:00' : null;
   const price = $('sc-n-price').value.trim(); if (price && !/^\d+(\.\d{1,2})?$/.test(price)) { err('Use a number for the price, like 30, or leave it blank for free.'); return; }
   const btn = useIt ? $('sc-n-use') : $('sc-n-draft'); btn.disabled = true;
   const host = scNew.host === 'one' ? tmCell.p.name.split(' ')[0] : 'Everyone on ' + tmColHead(day);
