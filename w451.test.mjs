@@ -40,8 +40,8 @@ await t('the page: the finder searches our places first (name OR address per wor
 await t('the server calls: panel_place_save, panel_shift_set_place (shift ids, kind, place, event, counts), staff_shift_today, staff_event_count_set (absolute), panel_event_team', () => {
   for (const c of ["db.rpc('panel_place_save', { p: {", "db.rpc('panel_shift_set_place', { p_shift_ids: ids, p_kind: where, p_place_id: placeId, p_event_id:", "db.rpc('staff_shift_today')",
     "db.rpc('staff_event_count_set', { p_shift: shift, p_kind: kind, p_n: q[key] })", "db.rpc('panel_event_team', { p_event_id: id })", "db.rpc('panel_places')"]) assert.ok(html.includes(c), c);
-  assert.match(html, /const BUILD = 'field-v162';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v162'/);
+  assert.match(html, /const BUILD = 'field-v163';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v163'/);
 });
 await t('motion: the too-far card shakes once, + pulses, the number rolls; all off under reduced motion', () => {
   assert.match(html, /@media \(prefers-reduced-motion: reduce\) \{ \.sm-far\.shake, \.sm-plus\.pulse, \.sm-cnt output\.roll \{ animation: none; \} \}/);
@@ -84,12 +84,16 @@ else {
       const { ctx, p, errs } = await sheet(scheme, w);
       if (scheme === 'light') await p.evaluate(() => { document.documentElement.classList.add('pnl'); });
       assert.equal(await p.isVisible('#sc-x'), true, 'X top right');
+      // W451-6: the Team tabs never overlap; W451-5: the Find box sits under an open sheet
+      const tabs = await p.$$eval('#pn-tabs .pn-tab', (b) => b.map((x) => { const r = x.getBoundingClientRect(); return [r.left, r.right]; }));
+      for (let i = 1; i < tabs.length; i++) assert.ok(tabs[i][0] >= tabs[i - 1][1], 'tabs overlap: ' + JSON.stringify(tabs));
+      if (w > 900) assert.ok(await p.evaluate(() => Number(getComputedStyle(document.querySelector('.pn-find')).zIndex) < Number(getComputedStyle(document.getElementById('shift-cell-sheet')).zIndex)), 'Find under the sheet');
       await p.click('#sc-x'); assert.equal(await p.isHidden('#shift-cell-sheet'), true, 'X closes an unchanged sheet');
       await p.click('.sh-cell.k-office >> nth=0'); await p.keyboard.press('Escape'); assert.equal(await p.isHidden('#shift-cell-sheet'), true, 'Esc closes');
       await p.click('.sh-cell.k-office >> nth=0'); await p.mouse.click(4, 4); await p.waitForTimeout(100);
       if (w > 900) assert.equal(await p.isHidden('#shift-cell-sheet'), true, 'a tap outside closes');
       else await p.keyboard.press('Escape');
-      await p.click('.sh-cell.k-office >> nth=0'); await p.fill('#sc-from', '11:00'); await p.click('#sc-close');
+      await p.click('.sh-cell.k-office >> nth=0'); await p.selectOption('#sc-from', '11:00'); await p.click('#sc-close');
       assert.equal(await p.isVisible('#sc-discard'), true, 'asks once'); assert.match(await p.textContent('#sc-discard'), /Discard changes\?\s*Keep editingDiscard/);
       await p.click('#sc-discard-keep'); assert.equal(await p.isVisible('#shift-cell-sheet'), true, 'Keep editing stays');
       await p.click('#sc-x'); await p.click('#sc-discard-go'); assert.equal(await p.isHidden('#shift-cell-sheet'), true, 'Discard closes');
@@ -102,18 +106,20 @@ else {
       assert.match(await p.textContent('.sc-none'), /^No Suna events on \w{3} \d+New Suna event$/);
       assert.equal(await p.getAttribute('#sc-eq', 'placeholder'), 'Or find one by name');
       const save = p.locator('#sc-form button[type="submit"]'); assert.equal(await save.textContent(), 'Pick an event to save');
+      assert.equal(await save.evaluate((e) => getComputedStyle(e).boxShadow), 'none', 'the off button is a flat outline');
       // the Where options on one line, centred
       const tops = await p.$$eval('#sc-where button', (b) => b.map((x) => Math.round(x.getBoundingClientRect().top))); assert.equal(new Set(tops).size, 1, 'one line: ' + tops);
       const hs = await p.$$eval('#sc-count button', (b) => b.map((x) => Math.round(x.getBoundingClientRect().height))); assert.equal(new Set(hs).size, 1, 'counter chips one height: ' + hs);
-      await shot(p, `${scheme}-${w}-1-no-event`, true);
+      await shot(p, `${scheme}-${w}-1-no-event`); await p.evaluate(() => { const f = document.getElementById('sc-form'); f.scrollTop = f.scrollHeight; }); await shot(p, `${scheme}-${w}-1b-no-event-bottom`); await p.evaluate(() => { document.getElementById('sc-form').scrollTop = 0; });
       await save.click({ force: true }); await p.waitForTimeout(200); assert.equal(await p.isHidden('#sc-note'), true, "no red 'Pick the event.'");
       assert.equal((await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_shift_set_place').length, 0, 'nothing saved');
       await p.click('#sc-new-go'); await p.waitForTimeout(150);
       assert.equal(await p.isVisible('#sc-new'), true); assert.equal(await p.isHidden('#sc-form'), true);
-      assert.match(await p.inputValue('#sc-n-start'), /T10:00$/); assert.equal(await p.inputValue('#sc-n-end'), '16:00');
+      assert.equal(await p.inputValue('#sc-n-start'), '10:00'); assert.match(await p.$eval('#sc-n-start', (e) => e.selectedOptions[0].textContent), /^\w{3} \d+ \w{3}, 10:00 AM$/); assert.equal(await p.$eval('#sc-n-end', (e) => e.selectedOptions[0].textContent), '4:00 PM'); assert.equal(await p.$eval('#sc-from', (e) => e.selectedOptions[0].textContent), '10:00 AM');
       assert.match(await p.textContent('#sc-n-host'), /^\w+Everyone on \w{3} \d+$/);
       await p.fill('#sc-n-name', 'Free coffee for follows');
-      await shot(p, `${scheme}-${w}-2-new-event`, true);
+      assert.equal(await p.$eval('.sc-maprow', (e) => getComputedStyle(e, '::after').content), 'none', 'no stray knob on the map row');
+      await shot(p, `${scheme}-${w}-2-new-event`); await p.evaluate(() => { const f = document.getElementById('sc-new'); f.scrollTop = f.scrollHeight; }); await shot(p, `${scheme}-${w}-2b-new-event-bottom`);
       await p.click('#sc-n-use'); assert.match(await p.textContent('#sc-n-err'), /Add a place so clock-in can check it/);
       await p.fill('#sc-n-place', '3.1478, 101.7136'); await p.click('#sc-n-use'); await p.waitForTimeout(300);
       const made = (await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_hosted_event_save');
@@ -121,7 +127,7 @@ else {
       assert.equal(await p.isVisible('#sc-form'), true, 'back on the shift');
       assert.match(await p.textContent('#sc-ecard'), /^FFree coffee for follows\w{3} \d+ \w{3}, .+Hosted by \w+Change$/);
       assert.equal(await p.isVisible('#sc-made'), true); assert.equal(await save.textContent(), 'Save');
-      await shot(p, `${scheme}-${w}-3-picked`, true);
+      await shot(p, `${scheme}-${w}-3-picked`);
       await save.click(); await p.waitForTimeout(400);
       const set = (await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_shift_set_place');
       assert.equal(set.length, 1); assert.equal(set[0][1].p_kind, 'event'); assert.equal(set[0][1].p_event_id, '5e000003-0000-4000-8000-000000000003');
