@@ -88,13 +88,13 @@ else {
     await p.locator('tr[data-er-m]').nth(2).click(); await p.waitForTimeout(600);
     const sp = await p.locator('#er-side').innerText();
     assert.doesNotMatch(await p.locator('#er-main').innerText(), /AINA BINTI RAHMAN|SAM LIM/, 'OD-web-W429-3: the IC name only in the side panel');
-    assert.match(sp, /@sam\.lim[\s\S]*Joined[\s\S]*Name\s*SAM LIM\s*IC\s*•••••••• 0001\s*Show\s*Born\s*1 Feb 1996 \(age 30\)\s*Paid to\s*CIMB •••• 4410\s*Show/);
+    assert.match(sp, /@sam\.lim[\s\S]*Joined[\s\S]*Name\s*SAM LIM\s*(ID\s*Passport, SG\s*)?(IC|Passport no\.)\s*•••••••• 0001\s*Show\s*Born\s*1 Feb 1996 \(age 30\)\s*Paid to\s*CIMB •••• 4410\s*Show/);
     assert.match(sp, /Earnings\s*Earned\s*RM11\.60\s*Waiting to check\s*RM1\s*Paid out\s*Nothing yet[\s\S]*Last scans[\s\S]*Edit details\s*Ban/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/member-open-1440.png` });
     await p.locator('[data-em="ban"]').click(); await p.waitForTimeout(200);
     await p.locator('#er-side [data-why="More than one account"]').click(); await p.locator('#eb-note').fill('Same phone as kk.88');
-    assert.equal(await p.locator('#eb-msg-t').textContent(), 'Reason: more than one account. RM10.60 that was already checked will be paid to you. Questions? Reply to the email we sent.');
-    assert.match(await p.locator('#er-side').innerText(), /Ban @sam\.lim[\s\S]*They can’t scan or earn again[\s\S]*Pay what was already checked \(RM10\.60\)\s*Pay nothing/); assert.doesNotMatch(await p.locator('#er-side').innerText(), /coming/, 'W-436: the ban email and push are real now');
+    assert.equal(await p.locator('#eb-msg-t').textContent(), 'Reason: more than one account. RM8.60 that was already checked will be paid to you. Questions? Reply to the email we sent.');   // W-454: the fixture's Sam sent RM2 to @aina (a transfer), so RM8.60 is left
+    assert.match(await p.locator('#er-side').innerText(), /Ban @sam\.lim[\s\S]*They can’t scan or earn again[\s\S]*Pay what was already checked \(RM8\.60\)\s*Pay nothing/); assert.doesNotMatch(await p.locator('#er-side').innerText(), /coming/, 'W-436: the ban email and push are real now');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/member-ban-1440.png` });
     await p.locator('#eb-go').click(); await p.waitForTimeout(400);
     const b = (await calls('earn_ban_member'))[0]; assert.equal(b.p_reason, 'More than one account'); assert.equal(b.p_note, 'Same phone as kk.88'); assert.equal(b.p_pay_checked, true);
