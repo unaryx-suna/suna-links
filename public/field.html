@@ -3283,7 +3283,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v167';
+const BUILD = 'field-v168';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -15062,6 +15062,22 @@ function tmDayShiftIds(shifts, day, firstId) {
 /** The side panel's subtitle for the whole day: 'Aina, Mei and Jun Wei'. */
 function tmNamesLine(names) { const n = names.filter(Boolean); return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
 const TM_COUNT = { follows: 'Follows', downloads: 'Downloads', coffees: 'Coffees given' };
+/* W-457 (Dex 23:3x, Brian): an event hosted by 'Everyone on <day>' puts everyone on it. The QA staff never (sunaqa1, andydroid). */
+const TM_QA_STAFF = ['8f4669f0-0cc3-4a95-8601-103941e5a28b', '2064827a-20f1-45a3-a62b-9c81c991e360'];
+/** The shifts to add for everyone else, from the cell's shift, and who is skipped because they already have another shift that day
+ *  (a person has one shift a day). Anyone already on this event is left alone. Pure. */
+function tmEveryoneRows(staff, dayShifts, base) {
+  const rows = [], busy = [];
+  for (const st of staff) {
+    if (!st.active && st.active !== undefined) continue; if (TM_QA_STAFF.includes(st.id) || st.id === base.staff_id) continue;
+    const has = dayShifts.find((x) => x.staff_id === st.id);
+    if (has) { if (has.event_id !== base.event_id) busy.push(st.name.split(' ')[0]); continue; }
+    rows.push({ staff_id: st.id, day: base.day, starts_at: base.starts_at, ends_at: base.ends_at, place_kind: 'event', place_id: null, event_id: base.event_id, count_kinds: base.count_kinds || [], published: !!base.published });
+  }
+  return { rows, busy };
+}
+/** 'Added to 2 people.' + who already has another shift. Pure. */
+function tmEveryoneLine(n, busy) { return (n ? 'Added to ' + n + (n === 1 ? ' person.' : ' people.') : busy.length ? '' : 'Everyone is already on it.') + (busy.length ? (n ? ' ' : '') + tmNamesLine(busy) + (busy.length === 1 ? ' has' : ' have') + ' another shift that day, so ' + (busy.length === 1 ? 'isn’t' : 'aren’t') + ' added.' : ''); }
 /* TEAM-LOGIC-END */
 
 let tmStaff = [], tmShifts = [], tmEvents = [], tmReqs = [], tmHours = {}, tmWeekMon = null, tmPersonSel = null, tmCell = null;
@@ -15441,7 +15457,10 @@ $('sc-form').onsubmit = async (e) => {
         p_count_kinds: where === 'event' ? scWhere.counts : [] });
       if (sp.error || !sp.data || !sp.data.ok) { say(({ event_needs_pin: 'That event has no map pin yet, so clock-in can’t check it. Add the pin in Events first.', place_needed: 'Pick a place first.' })[sp.data && sp.data.error] || 'Saved the time, not the place. Try again.'); return; }
     }
+    let line = '';
+    if (where === 'event') line = await tmEveryoneOnEvent({ staff_id: p.id, day, starts_at: t.starts_at, ends_at: t.ends_at, event_id: scWhere.eventId, count_kinds: scWhere.counts, published: s ? !!s.published : false });   // W-457
     scSnap = ''; scClose(true); await tmLoadTeam().catch(() => {}); renderShifts();
+    if (line) { $('sh-note').hidden = false; $('sh-note').textContent = line; }
   } finally { btn.disabled = false; scSaveState(); }
 };
 /* ── W-442: the Where / Who part of the shift sheet ── */
@@ -15591,6 +15610,17 @@ $('sc-n-place').oninput = () => {
     box.replaceChildren(); for (const r of rows) { const b = document.createElement('button'); b.type = 'button'; b.textContent = r.name;
       b.onclick = () => { scNew.place = { name: r.name, lat: r.latitude, lng: r.longitude, id: r.id }; $('sc-n-place').value = r.name; box.replaceChildren(); scNewDraw(); }; box.appendChild(b); } }, 250);
 };
+/** W-457: when the event is hosted by 'Everyone on <day>', give every active staff member (not QA) the same shift. Returns the line to show, or ''. */
+async function tmEveryoneOnEvent(base) {
+  let everyone = !!(scMade && scMade.id === base.event_id && scMade.host_everyone);
+  if (!everyone) { const h = await db.rpc('staff_event_hosts', { p_event_ids: [base.event_id] }).then((r) => r.data || [], () => []); everyone = !!(h[0] && h[0].host_everyone); }
+  if (!everyone) return '';
+  const ex = await db.from('shifts').select('staff_id,event_id').eq('day', base.day).then((r) => r.data || [], () => null);
+  if (!ex) return 'Saved. Couldn’t add everyone else. Open the shift and save again.';
+  const { rows, busy } = tmEveryoneRows(tmStaff, ex, base);
+  if (rows.length) { const { error } = await db.from('shifts').upsert(rows, { onConflict: 'staff_id,day', ignoreDuplicates: true }); if (error) return 'Saved. Couldn’t add everyone else. Open the shift and save again.'; }
+  return tmEveryoneLine(rows.length, busy);
+}
 async function scNewSave(useIt) {
   const err = (m) => { $('sc-n-err').hidden = false; $('sc-n-err').textContent = m; };
   const name = $('sc-n-name').value.trim(); if (!name) { err('Add a name.'); $('sc-n-name').focus(); return; }
@@ -15607,7 +15637,7 @@ async function scNewSave(useIt) {
   btn.disabled = false;
   if (error || !data || data.error) { err(({ name_required: 'Add a name.', start_required: 'Pick when it starts.', place_required: 'Add a place to put it on the map.', bad_price: 'Use a number for the price.' })[data && data.error] || 'That didn’t save. Please try again.'); return; }
   if (!useIt) { scNewBack(); $('sc-made').hidden = false; $('sc-made').textContent = 'Saved as a draft in Events > Suna events.'; return; }
-  const ev = { id: data.id, name, start_time: start, end_time: end, venue: p.venue, image_url: p.image_url, host };
+  const ev = { id: data.id, name, start_time: start, end_time: end, venue: p.venue, image_url: p.image_url, host, host_everyone: scNew.host === 'day' };
   scMade = ev; teEvents = teEvents.concat(ev); scWhere.kind = 'event'; scWhere.eventId = data.id;
   scNewBack(); scWhereDraw();
   $('sc-made').hidden = false; $('sc-made').textContent = 'Event made. ' + (data.status === 'approved' ? 'It’s on the map.' : 'It’s on the map once it has a place.');

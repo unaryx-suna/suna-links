@@ -226,7 +226,7 @@
       { id: '5e000004-0000-4000-8000-000000000004', name: '[QA test] Rooftop Movie', start_time: '2027-01-30T12:00:00Z', end_time: '2027-01-30T14:30:00Z', venue: 'Rooftop', image_url: null, status: 'approved', stripe_mode: 'test', is_test: true,
         ticket_price: 10, booking_fee: 0, direct_pay_discount: 0, capacity: 20, invite_only: false, on_sale_from: null, sold_out: false, sold: 3, held: 0, checked_in: 0, revenue_myr: 30, latitude: 3.15, longitude: 101.71, sessions: [], page_url: 'https://unaryx.com/e/5e000004-0000-4000-8000-000000000004' }],
     panel_hosted_event_set_host: { ok: true },   // W-452d
-    staff_event_hosts: [{ event_id: COFFEE.id, host_staff_id: null, host_name: 'Mei Tan', host_everyone: false }],   // W-454b
+    staff_event_hosts: [{ event_id: COFFEE.id, host_staff_id: null, host_name: /[?&]everyone=1/.test(Q) ? null : 'Mei Tan', host_everyone: /[?&]everyone=1/.test(Q) }],   // W-457: ?everyone=1   // W-454b
     panel_hosted_event_save: { id: '5e000003-0000-4000-8000-000000000003', status: 'approved', stripe_mode: 'live' },
 
     // W-446: panel_leads_v2 (the W-440 rows plus status fields; one cleared, two organisers with no contact) and panel_lead_update
