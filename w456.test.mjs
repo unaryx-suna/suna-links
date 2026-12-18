@@ -34,7 +34,7 @@ await t('bank tile colours; the Documents line', () => {
 });
 await t('markup: no ringgit on the card, the full number never asked for, Team > Pay in the Panel pages', () => {
   const block = cut('/* ── W-456 STAFF PAYDAY', '/* ── W-444 Panel > Business');
-  assert.doesNotMatch(block, /erRM\(|'RM'/, 'no ringgit amount'); assert.doesNotMatch(block, /bank_account/, 'the page never reads the full number');
+  assert.doesNotMatch(block, /erRM\(/, 'no pay amount from hours'); assert.doesNotMatch(block, /bank_account/, 'the page never reads the full number');   // W-458: only the flat event pay shows ringgit
   assert.match(html, /\['pay', 'Pay', 'pay'\] \/\* W-456/);
 });
 
@@ -59,9 +59,9 @@ else {
   for (const scheme of ['light', 'dark']) await t(`Me 390 ${scheme}: payday card, bank card, then Hours / Documents / My details; 4.5:1`, async () => {
     const { ctx, p, errs } = await staff('', scheme);
     const card = await p.innerText('#pay-card');
-    assert.match(card, /^Jan\s*5\s*Payday\s*In 19 days\s*Tue 5 Jan\s*Hours for December\s*32 h 10 min\s*Waiting for Brian\s*40 min$/);
+    assert.match(card, /^Jan\s*5\s*Payday\s*In 19 days\s*Tue 5 Jan\s*Hours for December\s*32 h 10 min\s*Waiting for Brian\s*40 min\s*Events\s*RM70 × 2\s*Events to check\s*1 waiting for Brian$/);   // W-458
     assert.equal(await p.$$eval('#pay-card .pay-strip i', (x) => x.length), 31); assert.equal(await p.$$eval('#pay-card .pay-strip i.on', (x) => x.length), 17);
-    assert.doesNotMatch(card, /RM/, 'no ringgit amount');
+    assert.doesNotMatch(card.replace(/Events[\s\S]*$/, ''), /RM/, 'no ringgit amount for hours');
     assert.match(await p.innerText('#pay-bank'), /^M\s*Maybank\s*•••• 8901\s*Checked\s*AINA BINTI RAHMAN\s*Wrong\? Ask Brian to fix it$/);
     assert.deepEqual(await p.$$eval('#pay-rows .pay-row b', (x) => x.map((e) => e.textContent)), ['Hours', 'Documents', 'My details']);
     const order = await p.evaluate(() => [...document.querySelectorAll('#sm-me > *')].filter((e) => !e.hidden && e.getBoundingClientRect().height).map((e) => e.id || e.className));
