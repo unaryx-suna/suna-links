@@ -30,7 +30,7 @@ else {
     await p.evaluate(() => { tmWeekMon = tmMonday(tmDay(Date.now())); switchTab('shifts'); }); await p.waitForTimeout(1200);
     assert.ok((await calls('shift_week_totals')).length >= 1, 'targets from shift_week_totals');
     const g = await p.locator('#sh-grid').innerText();
-    assert.match(g, /Aina\s*30 h/); assert.match(g, /Mei\s*30 h\s*short by 10 h/);
+    assert.match(g, /Aina\s*30 h/); assert.match(g, /Mei\s*24 h\s*short by 16 h/);   // W-458: her Saturday event (6 h) pays flat, so it isn't counted
     assert.equal(await p.locator('.sh-wk.done').count(), 1); assert.equal(await p.locator('.sh-wk.short').count(), 1);
     const hrs = await p.locator('.sh-wk.short span').first().evaluate((e) => getComputedStyle(e).color), short = await p.locator('.sh-wk.short span').nth(1).evaluate((e) => getComputedStyle(e).color), ok = await p.locator('.sh-wk.done').evaluate((e) => getComputedStyle(e).color);
     assert.notEqual(hrs, short, 'OD W430-1: hours secondary, short by red'); assert.notEqual(short, ok); assert.equal(short, await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--danger').trim() && getComputedStyle(document.querySelector('.sh-wk.short span + span')).color));
@@ -39,7 +39,7 @@ else {
   await t('W-430: the total moves as a shift is added or removed (counted from the grid, drafts included)', async () => {
     const before = await p.locator('.sh-wk.short').innerText();
     await p.evaluate(() => { const s = tmShifts.find((x) => x.staff_id.endsWith('') && x.day >= tmWeekMon && tmStaff[1] && x.staff_id === tmStaff[1].id); tmShifts.push({ ...s, id: 'tmp-x', day: tmAddDays(tmWeekMon, 6), starts_at: tmAddDays(tmWeekMon, 6) + 'T10:00:00+08:00', ends_at: tmAddDays(tmWeekMon, 6) + 'T14:00:00+08:00', published: false }); renderShifts(); });
-    assert.equal(await p.locator('.sh-wk.short').innerText(), '34 h\nshort by 6 h'); assert.notEqual(before, '34 h\nshort by 6 h');
+    assert.equal(await p.locator('.sh-wk.short').innerText(), '28 h\nshort by 12 h'); assert.notEqual(before, '28 h\nshort by 12 h');
     await p.evaluate(() => { tmShifts = tmShifts.filter((x) => x.id !== 'tmp-x'); renderShifts(); });
     assert.equal(await p.locator('.sh-wk.short').innerText(), before);
   });
