@@ -20,7 +20,7 @@ else {
   const browser = await chromium.launch(); const SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
   const base = 'http://localhost:' + srv.address().port + '/field?fixture=1';
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
-  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.clock.install({ time: new Date('2026-12-17T14:00:00+08:00') });   // a weekday: the fixture's week (failed on Sat 19 Dec)
   await p.goto(base); await p.waitForTimeout(1200);
   await p.evaluate(() => { window.__c = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__c.push([n, a]); return r(n, a); }; });
   const calls = (n) => p.evaluate((x) => window.__c.filter((c) => c[0] === x).map((c) => c[1]), n);

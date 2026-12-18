@@ -41,7 +41,7 @@ else {
   for (const scheme of ['light', 'dark']) await t(`390 ${scheme}: Office days (propose, Agree), Events this week (Join, agree a time, Propose a time)`, async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
     await ctx.route('https://unaryx.com/api/qr*', (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: QR }));
-    const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.clock.install({ time: new Date('2026-12-17T14:00:00+08:00') });   // a weekday: the fixture's week (failed on Sat 19 Dec)
     await p.goto(base + '&as=staff'); await p.waitForTimeout(1200); await spy(p);
     await p.locator('#sm-tabs button[data-sm="me"]').click(); await p.waitForTimeout(800);
     await qrDrawn(p);   // OD-web-W423-1: the QR tile draws before any shot
@@ -80,7 +80,7 @@ else {
   });
   await t('1440 admin: Shifts has Team hours (no Edit), the Events row, Off cells; the event panel adds; Needs you approves both proposals', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
-    const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.clock.install({ time: new Date('2026-12-17T14:00:00+08:00') });   // a weekday: the fixture's week (failed on Sat 19 Dec)
     await p.goto(base); await p.waitForTimeout(1200); await spy(p);
     await p.evaluate(() => { tmWeekMon = tmMonday(tmDay(Date.now())); switchTab('shifts'); }); await p.waitForTimeout(1200);
     assert.match(await p.locator('.sh-hours').innerText(), /^Team hours\s*Mon to Fri 10 AM to 6 PM$/);
