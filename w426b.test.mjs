@@ -20,7 +20,7 @@ await t('logic: durations, clock times, the day labels for Brian and for her, Re
   assert.equal(L.hrParse('10:23 AM'), '10:23'); assert.equal(L.hrParse('4:05pm'), '16:05'); assert.equal(L.hrParse('12:00 AM'), '00:00'); assert.equal(L.hrParse('14:05'), '14:05'); assert.equal(L.hrParse('25:00'), ''); assert.equal(L.hrParse('soon'), '');
   assert.equal(L.hrDur(377), '6 h 17 min'); assert.equal(L.hrDur(360), '6 h'); assert.equal(L.hrDur(40), '40 min'); assert.equal(L.hrClock(Date.parse('2026-12-14T08:00:00Z')), '4:00 PM');
   const r = { day: '2026-12-14', late_min: 23, extra_min: 40, waiting_min: 40, approved_min: 0, not_approved_min: 0, in_at: 'x', open: false, in_by_admin: true };
-  assert.deepEqual(L.hrFlags(r, '2026-12-15', false).map((f) => f[1]), ['23 min late', '40 min extra']);
+  assert.deepEqual(L.hrFlags(r, '2026-12-15', false).map((f) => f[1]), ['23 min late, not paid', '40 min extra']);   // W-460
   assert.deepEqual(L.hrFlags(r, '2026-12-15', true).map((f) => f[1]), ['23 min late', '40 min extra', 'Waiting for Brian', 'In changed by Brian']);
   assert.deepEqual(L.hrFlags({ ...r, waiting_min: 0, approved_min: 40, late_min: 0, in_by_admin: false }, '2026-12-15', false).map((f) => f[1]), ['40 min extra, approved']);
   assert.deepEqual(L.hrFlags({ day: '2026-12-14', late_min: 0, extra_min: 0, in_at: 'x', open: true }, '2026-12-15', false).map((f) => f[1]), ['No clock-out']);
@@ -65,7 +65,7 @@ else {
     assert.match(await p.locator('#tp-wk-label').textContent(), /^Week of \d{1,2} \w{3}$/);
     const list = await p.locator('#tp-hours-list').innerText();
     assert.match(list, /Day\s*Shift\s*In\s*Out\s*Worked\s*Paid/);
-    assert.match(list, /10 AM to 4 PM\s*10:23 AM\s*Edit\s*Edited by you, was 10:06 AM\s*(✎\s*)?4:40 PM\s*Edit\s*(At WORQ Bangsar, 74 m\s*)?6 h 17 min\s*5 h 37 min\s*23 min late\s*40 min extra\s*Not approved\s*Approve/);
+    assert.match(list, /10 AM to 4 PM\s*(Shift 6 h, paid 5 h 37 min\s*)?10:23 AM\s*Edit\s*Edited by you, was 10:06 AM\s*(✎\s*)?4:40 PM\s*Edit\s*(At WORQ Bangsar, 74 m\s*)?6 h 17 min\s*5 h 37 min\s*23 min late, not paid\s*40 min extra\s*Approve 40 min after the shift \(4 PM to 4:40 PM\)\. Aina’s 23 min late stays unpaid\.\s*Not approved\s*Approve/);   // W-460
     assert.match(await p.locator('#tp-sec-hours').innerText(), /Paid is the time worked in the shift plus approved extra\./);
     const paid = await p.locator('#tp-hours-list .hr-row').nth(1).locator('[data-l="Paid"]').evaluate((e) => e.getBoundingClientRect().height); assert.ok(paid < 30, 'OD-web-W426b-1: Paid on one line');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/person-hours-1440.png` });
@@ -100,7 +100,7 @@ else {
   await t('390 Brian: a card per day with Edit and the extra buttons; Needs you has the extra time with Approve', async () => {
     const { ctx, p, errs } = await open(390);
     const c1 = await p.locator('#tp-hours-list .hr-row').nth(1).innerText();
-    assert.match(c1, /10:23 AM\s*Edit[\s\S]*4:40 PM\s*Edit[\s\S]*6 h 17 min[\s\S]*5 h 37 min[\s\S]*23 min late[\s\S]*40 min extra[\s\S]*Not approved\s*Approve/);   // the In / Out / Worked / Paid labels are CSS (::before)
+    assert.match(c1, /10:23 AM\s*Edit[\s\S]*4:40 PM\s*Edit[\s\S]*6 h 17 min[\s\S]*5 h 37 min[\s\S]*23 min late, not paid[\s\S]*40 min extra[\s\S]*stays unpaid\.\s*Not approved\s*Approve/);   // the In / Out / Worked / Paid labels are CSS (::before)
     assert.equal(await p.locator('#tp-hours-list .hr-row').nth(1).locator('[data-l]').first().evaluate((e) => getComputedStyle(e, '::before').content), '"In"');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/person-hours-390.png` });
     await p.locator('#tp-close').click(); await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1400);
