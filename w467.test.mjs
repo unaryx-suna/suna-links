@@ -9,7 +9,7 @@ console.log('w467');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 await t('markup: the card lists every key earn_update_settings takes', () => {
-  const set = html.slice(html.indexOf('const ER_SET = ['), html.indexOf('const ER_NULLABLE'));
+  const set = html.slice(html.indexOf('const ER_GROUPS = ['), html.indexOf('const ER_RANGE'));   // W-471: grouped cards
   for (const k of ['monthly_budget_sen', 'first_sen', 'bonus_sen', 'daily_scan_cap', 'scan_radius_m', 'claim_minutes', 'cashout_min_sen', 'ic_review_hours', 'pilot_cap_sen']) assert.ok(set.includes("'" + k + "'"), k);
 });
 let chromium = null;
@@ -37,19 +37,20 @@ else {
     return x; };
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Panel ${theme} ${w}: Settings shows every setting with Pilot cap RM1,000 from 1 Jan 2027; 4.5:1`, async () => {
     const { ctx, p, errs } = await settings(theme, w); await p.evaluate(() => switchTab('esettings')); await p.waitForTimeout(600);
-    const txt = await p.innerText('#er-main');
-    assert.match(txt, /Monthly budget[\s\S]*RM300[\s\S]*Everyone after gets\s*RM0\.10[\s\S]*Cash out from\s*RM10[\s\S]*IC checked within\s*How long people are told the check takes\.\s*12 hours[\s\S]*Pilot cap\s*Rewards pause by themselves at this total\. Empty means no cap\. Counts rewards from 1 Jan 2027\.\s*RM1,000/);
+    const txt = await p.innerText('#er-main');   // W-471: grouped cards (the full check is in w471)
+    assert.equal(await p.inputValue('#es-pilot_cap_sen'), 'RM1,000'); assert.equal(await p.inputValue('#es-cashout_min_sen'), 'RM10'); assert.equal(await p.inputValue('#es-bonus_sen'), 'RM0.10'); assert.equal(await p.inputValue('#es-ic_review_hours'), '12 hours');
+    assert.match(txt, /Everything pauses at[\s\S]*Monthly budget/);
     assert.deepEqual(await p.evaluate(low, '#er-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-settings.png`, fullPage: w < 600 });
     assert.deepEqual(errs, []); await ctx.close();
   });
   await t('Panel: Pilot cap saves RM in sen, and empty saves null', async () => {
     const { ctx, p, errs } = await settings('dark', 1440); await p.evaluate(() => switchTab('esettings')); await p.waitForTimeout(600);
-    const edit = async (v) => { await p.click('[data-set="pilot_cap_sen"] [data-set-ed]'); await p.fill('[data-set="pilot_cap_sen"] input', v); await p.click('[data-set="pilot_cap_sen"] [data-set-save]'); await p.waitForTimeout(300); };
+    const edit = async (v) => { await p.fill('#es-pilot_cap_sen', v); await p.click('#es-save'); await p.waitForTimeout(500); };   // W-471: one Save
     await edit('1500'); await edit('');
     assert.deepEqual((await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'earn_update_settings').map((x) => x[1].p), [{ pilot_cap_sen: 150000 }, { pilot_cap_sen: null }]);
-    await p.click('[data-set="daily_scan_cap"] [data-set-ed]'); await p.fill('[data-set="daily_scan_cap"] input', ''); await p.click('[data-set="daily_scan_cap"] [data-set-save]'); await p.waitForTimeout(200);
-    assert.equal(await p.innerText('#es-msg'), 'That isn’t a number.', 'only the budget and the cap may be empty');
+    await p.fill('#es-daily_scan_cap', ''); await p.click('#es-save'); await p.waitForTimeout(200);
+    assert.equal(await p.innerText('#es-msg'), 'Scans a day needs a number.', 'only the off-able amounts may be empty');
     assert.deepEqual(errs, []); await ctx.close();
   });
   for (const theme of ['dark', 'light']) await t(`Panel ${theme}: paused by the cap shows 'Paused by the RM1,000 cap' beside the switch; Resume calls earn_set_paused(false)`, async () => {
