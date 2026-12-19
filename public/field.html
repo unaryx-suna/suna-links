@@ -939,6 +939,22 @@
   .py-ev .acts { display: flex; align-items: center; gap: 10px; justify-content: flex-end; } .py-ev .amt { min-width: 56px; text-align: right; font-weight: 800; } .py-ev .amt.dim { color: var(--muted); font-weight: 700; }
   .py-ev .acts .ghost { width: auto; min-height: 34px; padding: 0 12px; font-size: 13px; } .py-ev .og-sw[disabled] { opacity: .45; cursor: default; }
   @media (max-width: 600px) { .py-ev { grid-template-columns: 1fr; } .py-ev .acts { justify-content: flex-start; } }
+  /* W-463 proof review */
+  .py-ob { border-top: 1px solid var(--line); } .py-ob.open { border: 2px solid #7B66E3; border-radius: 16px; padding: 0 16px 12px; margin: 10px 0; }
+  .py-obh { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; background: none; border: 0; color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+  .py-obh b { display: block; font-weight: 800; } .py-obh small { display: block; color: var(--muted); font-size: 13px; }
+  .py-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .py-pill { padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .py-pill.ok { background: #DDEFD8; color: #24502A; } .py-pill.chk { background: #ECE8FF; color: #4A36B0; } .py-pill.wait { background: #FBEFC9; color: #6B4E00; } .py-pill.bad { background: #FCE1E1; color: #8E1F23; }
+  .py-obo { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr) auto; gap: 8px 16px; padding: 14px 0; border-top: 1px solid var(--line); align-items: start; }
+  .py-obl b { display: block; font-weight: 800; } .py-obl small { display: block; color: var(--muted); font-size: 13px; } .py-obl .py-why { color: #FF8A8E; } html.pnl .py-obl .py-why { color: #C62F35; }
+  .py-shots { display: flex; flex-wrap: wrap; gap: 8px; } .py-shot { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: rgba(127,127,127,.16); color: var(--text); font-size: 12px; font-weight: 800; text-decoration: none; }
+  .py-shot img { width: 100%; height: 100%; object-fit: cover; display: block; } .py-by { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .py-oba { display: flex; gap: 8px; } .py-oba button, .py-obr button { width: auto; min-height: 36px; padding: 0 14px; font-size: 13px; margin-top: 0; }
+  .py-obr { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; } .py-obr input { flex: 1; min-width: 200px; } .py-obr .err { flex-basis: 100%; margin: 0; }
+  .py-obf { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .py-obf .acts { display: flex; align-items: center; gap: 10px; } .py-obf .amt { min-width: 56px; text-align: right; font-weight: 800; } .py-obf .amt.dim { color: var(--muted); font-weight: 700; } .py-obf .ghost { width: auto; min-height: 34px; padding: 0 12px; font-size: 13px; margin-top: 0; }
+  @media (max-width: 700px) { .py-obo { grid-template-columns: 1fr; } .py-obh { flex-wrap: wrap; } .py-pills { justify-content: flex-start; } }
   /* W-465 Places > Menus and claims */
   .pm-list { display: grid; gap: 8px; } .pm-row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
   .pm-row.on { border: 2px solid #2E5B3B; padding: 11px 13px; } html.pnl .pm-row.on { border-color: var(--sel); } .pm-pin { cursor: default; flex-wrap: wrap; } .pm-pin .ghost, .pm-pin .primary { width: auto; min-height: 36px; padding: 0 14px; font-size: 14px; }
@@ -1106,6 +1122,25 @@
   .sc-saved, .sc-evs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .sc-saved button, .sc-evs button, .sc-count button { min-height: 40px; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--line); background: none; color: var(--text); font: 700 14px/1.25 var(--font); text-align: left; }
   .sc-evs button small { display: block; color: var(--muted); font-weight: 500; }
+  /* W-463 objectives */
+  .ob { display: block; } .ob.ob-wait { opacity: .5; pointer-events: none; }
+  .ob-row { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 8px; }
+  .ob-top { display: flex; gap: 8px; align-items: center; } .ob-top b { flex: 1; font-weight: 800; font-size: 15px; }
+  .ob-pill { padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; background: rgba(127,127,127,.16); color: var(--text); white-space: nowrap; }
+  .ob-pill.n { background: #ECE8FF; color: #4A36B0; }
+  .ob-row small { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .ob-rl { display: flex; gap: 16px; margin-top: 6px; } .ob-rl .linkish { padding: 2px 0; font-size: 13px; } .ob-rl .ob-rm { color: #FF8A8E; } html.pnl .ob-rl .ob-rm { color: #C62F35; }
+  .ob-form { border: 2px solid #7B66E3; border-radius: 16px; padding: 14px; margin: 0 0 8px; } .ob-form > b { display: block; font-weight: 800; }
+  .ob-form label { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
+  .ob-form input { width: 100%; box-sizing: border-box; }
+  .ob-two { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: end; }
+  .ob-k button { flex: 1; } .ob-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .ob-picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .ob-picks button { min-height: 40px; padding: 8px 14px; border-radius: 20px; border: 1px solid var(--line); background: none; color: #B6A9FF; font: 700 14px/1.25 var(--font); }
+  html.pnl .ob-picks button { color: #4A36B0; }
+  .ob-offer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: #ECE8FF; color: #2E2370; font-weight: 700; font-size: 14px; margin: 0 0 8px; } .ob-offer .linkish { color: #4A36B0; }
+  .ob-note { margin: 6px 0 0; }
+  :is(.ob-picks, .ob-acts, .ob-k, .ob-rl) > button + button { margin-top: 0; }
   .sc-saved button[aria-pressed="true"], .sc-evs button[aria-pressed="true"], .sc-count button[aria-pressed="true"] { background: #C9BFFF; border-color: #C9BFFF; color: #140F2E; }
   html.pnl .sc-saved button[aria-pressed="true"], html.pnl .sc-evs button[aria-pressed="true"], html.pnl .sc-count button[aria-pressed="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; }
   .sc-evs button[aria-pressed="true"] small { color: inherit; }
@@ -1750,6 +1785,29 @@
   .sm-ev-day { margin-top: 12px; } .sm-ev-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .sm-ev-top b { font-size: 17px; }
   .sm-in-lab { padding: 4px 10px; border-radius: 10px; background: #BFE0B4; color: #140F2E; font-weight: 800; font-size: 13px; white-space: nowrap; }
   .sm-counts { margin-top: 12px; padding: 6px 16px; }
+  /* W-463 objectives on Today */
+  .sm-ob { margin-top: 12px; padding: 16px; } .sm-ob-hd b { display: block; font-weight: 800; font-size: 16px; } .sm-ob-hd small { display: block; color: var(--muted); font-size: 13px; }
+  .sm-ob-k { display: flex; justify-content: space-between; margin: 14px 0 6px; font-weight: 800; font-size: 14px; } .sm-ob-k span + span { color: var(--muted); font-weight: 700; font-size: 13px; }
+  .sm-ob-bar { height: 6px; border-radius: 3px; background: rgba(127,127,127,.2); overflow: hidden; } .sm-ob-bar i { display: block; height: 100%; background: #3E7A47; border-radius: 3px; transition: width .4s ease; }
+  .sm-ob-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); } .sm-ob-row:first-of-type { border-top: 0; }
+  .sm-ob-row b { display: block; font-weight: 800; } .sm-ob-row small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .sm-ob-why { color: #C62F35; } html:not(.staff) .sm-ob-why { color: #FF8A8E; }
+  .sm-ob-btn { width: auto; min-height: 40px; padding: 0 16px; margin: 0; white-space: nowrap; flex: none; }
+  .sm-ob-pill { flex: none; padding: 5px 12px; border-radius: 12px; font-size: 12px; font-weight: 800; background: rgba(127,127,127,.16); } .sm-ob-pill.ok { background: #DDEFD8; color: #24502A; }
+  .sm-ob-foot { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 1.4; }
+  .sm-obs { position: fixed; inset: 0; z-index: 90; background: rgba(20,15,46,.45); display: flex; align-items: flex-end; justify-content: center; }
+  .sm-obs[hidden] { display: none; }
+  .sm-obs-in { width: min(520px, 100%); max-height: 90dvh; overflow-y: auto; box-sizing: border-box; background: #1C1A26; color: var(--text); border-radius: 24px 24px 0 0; padding: 10px 20px calc(20px + env(safe-area-inset-bottom)); animation: sm-obs-up .28s cubic-bezier(.2,.8,.2,1); }
+  @keyframes sm-obs-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } } @media (prefers-reduced-motion: reduce) { .sm-obs-in { animation: none; } }
+  html.staff .sm-obs-in, html.pnl .sm-obs-in { background: #fff; }
+  .sm-obs-grab { display: block; width: 40px; height: 4px; border-radius: 2px; background: rgba(127,127,127,.4); margin: 0 auto 12px; }
+  .sm-obs-in > button { width: 100%; margin-top: 10px; } .sm-ob-h { margin: 0 0 6px; font-size: 22px; line-height: 1.2; } .sm-ob-show { margin: 0 0 12px; color: var(--muted); }
+  .sm-ob-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0 4px; }
+  .sm-ob-pic { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: rgba(127,127,127,.16); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+  .sm-ob-pic img { width: 100%; height: 100%; object-fit: cover; } .sm-ob-rm { position: absolute; right: 4px; top: 4px; width: 28px; height: 28px; min-height: 0; padding: 0; margin: 0; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: #140F2E; font-size: 16px; line-height: 1; }
+  .sm-ob-add { aspect-ratio: 1; border-radius: 12px; border: 1.5px dashed #7B66E3; background: none; color: #4A36B0; font-weight: 800; margin: 0; min-height: 0; } html:not(.staff) .sm-ob-add { color: #B6A9FF; }
+  .sm-ob-l { display: block; margin: 12px 0 4px; font-weight: 700; font-size: 13px; color: var(--muted); } #sm-ob-n { width: 100%; box-sizing: border-box; }
+  .sm-ob-left { padding: 10px 12px; border-radius: 12px; background: rgba(127,127,127,.1); margin: 8px 0; } .sm-ob-left b { display: block; font-weight: 800; } .sm-ob-left small { color: var(--muted); }
   .sm-cnt { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); } .sm-cnt:last-of-type { border-bottom: 0; }
   .sm-cnt span { flex: 1; font-weight: 700; font-size: 16px; }
   .sm-cnt output { min-width: 44px; text-align: center; font: 800 26px/1 var(--font); }
@@ -1810,7 +1868,7 @@
   html.pna #pane-plead .pl-tbl td:nth-child(5) { color: var(--text); }   /* the phone cards' greys were light-only (#3B3F4C, #545867) */
   html.pna #pane-plead .pl-tbl td:nth-child(7) { color: var(--muted); }
   /* W445-FLOOR-START (generated by scripts/w445-type-floor.py; do not edit by hand) */
-  :where(html.pna) :is(.sub), :where(html.pna) :is(label), :where(html.pna) :is(.locline), :where(html.pna) :is(.locline .why), :where(html.pna) :is(.thumb .x), :where(html.pna) :is(.thumb .cov), :where(html.pna) :is(.thumb .rep), :where(html.pna) :is(.thumb .credit), :where(html.pna) :is(.addphoto), :where(html.pna) :is(.qbar), :where(html.pna) :is(.item .acts button), :where(html.pna) :is(.item .when), :where(html.pna) :is(.item .said), :where(html.pna) :is(.badge), :where(html.pna) :is(.or-step), :where(html.pna) :is(.or-test), :where(html.pna) :is(.ib-chips button), :where(html.pna) :is(.ib-row .ago), :where(html.pna) :is(.ib-k), :where(html.pna) :is(.ib-row small), :where(html.pna) :is(.or2 small), :where(html.pna) :is(.or2 .chip), :where(html.pna) :is(.od-org .ey), :where(html.pna) :is(.od-org .ln .k), :where(html.pna) :is(.od-org .cp), :where(html.pna) :is(.od-ord small), :where(html.pna) :is(.od-h), :where(html.pna) :is(.od-ck em), :where(html.pna) :is(.od-sent i), :where(html.pna) :is(.cl-tag), :where(html.pna) :is(.shoot small), :where(html.pna) :is(.updatebar), :where(html.pna) :is(.shotsrc), :where(html.pna) :is(.build), :where(html.pna) :is(.runbar), :where(html.pna) :is(.runbar button), :where(html.pna) :is(.savebar .why), :where(html.pna) :is(.opt small), :where(html.pna) :is(.evstate), :where(html.pna) :is(.crrow small), :where(html.pna) :is(.crtag), :where(html.pna) :is(.amlane), :where(html.pna) :is(.note), :where(html.pna) :is(.err), :where(html.pna) :is(.ok), :where(html.pna) :is(.item p), :where(html.pna) :is(.install), :where(html.pna) :is(.hday label), :where(html.pna) :is(.hperiod .dash), :where(html.pna) :is(.hinherit), :where(html.pna) :is(.hclosed), :where(html.pna) :is(.hinherit button), :where(html.pna) :is(.hadd), :where(html.pna) :is(.tag), :where(html.pna) :is(.home-h), :where(html.pna) :is(.home-t small), :where(html.pna) :is(.nophoto .row > button), :where(html.pna) :is(.am-lane), :where(html.pna) :is(.seg > *), :where(html.pna) :is(.pm-item .cr), :where(html.pna) :is(.nocredit), :where(html.pna) :is(.pm-item .acts button), :where(html.pna) :is(.pm-rm), :where(html.pna) :is(.evgal-item .evgal-rm), :where(html.pna) :is(.wt-h), :where(html.pna) :is(.wt-h .n), :where(html.pna) :is(.wt-tx small), :where(html.pna) :is(.wt-age), :where(html.pna) :is(.wt-soon), :where(html.pna) :is(.wt-pill), :where(html.pna) :is(.wt-rep-sub), :where(html.pna) :is(.wt-rep-av), :where(html.pna) :is(.wt-rep-dl div), :where(html.pna) :is(.wt-rep-link), :where(html.pna) :is(.wt-rep-map span), :where(html.pna) :is(.wt-detail .wt-tx small.wt-chip), :where(html.pna) :is(.sc-kept), :where(html.pna) :is(.wt-miss span), :where(html.pna) :is(.wt-foot p), :where(html.pna) :is(.wt-pinl), :where(html.pna) :is(.wt-pinst), :where(html.pna) :is(.wt-edit label > span:first-child), :where(html.pna) :is(.wt-saved), :where(html.pna) :is(.wt-ok), :where(html.pna) :is(.rp-table th), :where(html.pna) :is(.og-sec), :where(html.pna) :is(.og-st), :where(html.pna) :is(.rp-pill), :where(html.pna) :is(.ed-count), :where(html.pna) :is(.ed-note), :where(html.pna) :is(.ed-day > span:first-child), :where(html.pna) :is(.ed-day .ed-tg), :where(html.pna) :is(.ed-card small), :where(html.pna) :is(.ed-card .at), :where(html.pna) :is(.ed-card .pr), :where(html.pna) :is(.xp-l), :where(html.pna) :is(.xp-count small), :where(html.pna) :is(.xp-t), :where(html.pna) :is(.xp-t th), :where(html.pna) :is(.xp-av), :where(html.pna) :is(.xp-b), :where(html.pna) :is(.xp-win .xp-wt small), :where(html.pna) :is(.xp-foot), :where(html.pna) :is(.xp-ph figcaption), :where(html.pna) :is(.xp-sf figcaption), :where(html.pna) :is(.xp-side label), :where(html.pna) :is(.xp-sc button), :where(html.pna) :is(.xp-msg), :where(html.pna) :is(.xp-oj), :where(html.pna) :is(.tm-pill), :where(html.pna) :is(.tm-pt small), :where(html.pna) :is(.tm-wk), :where(html.pna) :is(.tm-fine), :where(html.pna) :is(.sh-wk), :where(html.pna) :is(.sh-head span), :where(html.pna) :is(.sh-cell .sh-pay), :where(html.pna) :is(.hr-s .hr-gap), :where(html.pna) :is(.py-todo), :where(html.pna) :is(.py-ev small), :where(html.pna) :is(.py-ev .acts .ghost), :where(html.pna) :is(.pm-t small), :where(html.pna) :is(.pm-st), :where(html.pna) :is(.pm-hd small), :where(html.pna) :is(.pm-pth.pdf), :where(html.pna) :is(.pm-lg small), :where(html.pna) :is(.pm-lg .ghost), :where(html.pna) :is(.ea-st), :where(html.pna) :is(.sh-cell small), :where(html.pna) :is(.sh-req small), :where(html.pna) :is(.tk-h span), :where(html.pna) :is(.tk-meta), :where(html.pna) :is(.tm-av.sm), :where(html.pna) :is(.ph-h small), :where(html.pna) :is(.ph-open), :where(html.pna) :is(.tk-tag), :where(html.pna) :is(.tk-rv), :where(html.pna) :is(.ph-acts button), :where(html.pna) :is(.st-add small), :where(html.pna) :is(.st-fine), :where(html.pna) :is(.lk-who small), :where(html.pna) :is(.lk-nums span small), :where(html.pna) :is(.lb-chips .chip), :where(html.pna) :is(.lb-t th), :where(html.pna) :is(.lb-r small), :where(html.pna) :is(.lb-r .none), :where(html.pna) :is(.lb-rank), :where(html.pna) :is(.lb-tag), :where(html.pna) :is(.lb-foot), :where(html.pna) :is(.sa-who small), :where(html.pna) :is(.sa-h), :where(html.pna) :is(.sa-row small), :where(html.pna) :is(.sa-l), :where(html.pna) :is(.sa-fine), :where(html.pna) :is(.sa-ev small), :where(html.pna) :is(.sa-ph.drive), :where(html.pna) :is(.sa-fix > small), :where(html.pna) :is(.lk-src), :where(html.pna) :is(.lk-add), :where(html.pna) :is(.lk-foot), :where(html.pna) :is(.sd-r small), :where(html.pna) :is(.sd-r .sd-act button), :where(html.pna) :is(.sd-tag), :where(html.pna) :is(.sd-only), :where(html.pna) :is(.md-r .v small), :where(html.pna) :is(.md-r button), :where(html.pna) :is(.md-form label), :where(html.pna) :is(.tp-pill), :where(html.pna) :is(.hr-tile small), :where(html.pna) :is(.hr-row.hr-head), :where(html.pna) :is(.hr-row small), :where(html.pna) :is(.er-fb), :where(html.pna) :is(.hr-pl), :where(html.pna) :is(.hr-note span), :where(html.pna) :is(.hr-ed), :where(html.pna) :is(.hr-chip), :where(html.pna) :is(.hr-acts button), :where(html.pna) :is(.hr-pop-head .linkish), :where(html.pna) :is(.hr-pop label), :where(html.pna) :is(.md-r .rd), :where(html.pna) :is(.hr-cards .hr-row > .hr-s), :where(html.pna) :is(.er-big small), :where(html.pna) :is(.er-tbl), :where(html.pna) :is(.er-tbl th), :where(html.pna) :is(.er-tbl td button), :where(html.pna) :is(.er-st), :where(html.pna) :is(.er-chips2 button), :where(html.pna) :is(.er-f label), :where(html.pna) :is(.er-f .hint), :where(html.pna) :is(.er-picks button), :where(html.pna) :is(.er-picks small), :where(html.pna) :is(.er-msgbox), :where(html.pna) :is(.er-msgbox small), :where(html.pna) :is(.er-qr .code), :where(html.pna) :is(.er-kv2), :where(html.pna) :is(.er-kv2 .lk), :where(html.pna) :is(.er-coming), :where(html.pna) :is(.lb-who .sa-av), :where(html.pna) :is(.lb-src), :where(html.pna) :is(.lb-cards small), :where(html.pna) :is(.lb-note), :where(html.pna) :is(.lb-er span), :where(html.pna) :is(.lb-b small), :where(html.pna) :is(.lb-me-n small), :where(html.pna) :is(.qt-ch small), :where(html.pna) :is(.qt-ch .sa-av), :where(html.pna) :is(.qt-t small), :where(html.pna) :is(.qt-lab), :where(html.pna) :is(html.pnl .or2 .chip), :where(html.pna) :is(html.pnl .od-org .ln .k), :where(html.pna) :is(html.pnl .od-ord small), :where(html.pna) :is(.pl-sub), :where(html.pna) :is(.pl-contact a), :where(html.pna) :is(.er-photo), :where(html.pna) :is(.er-kv .lk), :where(html.pna) :is(.er-why), :where(html.pna) :is(.er-chips button), :where(html.pna) :is(.ce-day), :where(html.pna) :is(.ce-r small), :where(html.pna) :is(.ce-r button), :where(html.pna) :is(.ex-fields label), :where(html.pna) :is(.ex-raw), :where(html.pna) :is(.sd-msg), :where(html.pna) :is(.av-ev small), :where(html.pna) :is(.av-ev .r), :where(html.pna) :is(.av-ev .r button), :where(html.pna) :is(.av-sw small), :where(html.pna) :is(.av-st), :where(html.pna) :is(.sh-ev), :where(html.pna) :is(.sh-cell.wk), :where(html.pna) :is(.sh-cell.na), :where(html.pna) :is(.te-need), :where(html.pna) :is(.ld-t small), :where(html.pna) :is(.ld-b button), :where(html.pna) :is(.tk-more), :where(html.pna) :is(.of-t small), :where(html.pna) :is(.of-t span), :where(html.pna) :is(.pf-ours), :where(html.pna) :is(.of-live > span) { font-size: 14px; }
+  :where(html.pna) :is(.sub), :where(html.pna) :is(label), :where(html.pna) :is(.locline), :where(html.pna) :is(.locline .why), :where(html.pna) :is(.thumb .x), :where(html.pna) :is(.thumb .cov), :where(html.pna) :is(.thumb .rep), :where(html.pna) :is(.thumb .credit), :where(html.pna) :is(.addphoto), :where(html.pna) :is(.qbar), :where(html.pna) :is(.item .acts button), :where(html.pna) :is(.item .when), :where(html.pna) :is(.item .said), :where(html.pna) :is(.badge), :where(html.pna) :is(.or-step), :where(html.pna) :is(.or-test), :where(html.pna) :is(.ib-chips button), :where(html.pna) :is(.ib-row .ago), :where(html.pna) :is(.ib-k), :where(html.pna) :is(.ib-row small), :where(html.pna) :is(.or2 small), :where(html.pna) :is(.or2 .chip), :where(html.pna) :is(.od-org .ey), :where(html.pna) :is(.od-org .ln .k), :where(html.pna) :is(.od-org .cp), :where(html.pna) :is(.od-ord small), :where(html.pna) :is(.od-h), :where(html.pna) :is(.od-ck em), :where(html.pna) :is(.od-sent i), :where(html.pna) :is(.cl-tag), :where(html.pna) :is(.shoot small), :where(html.pna) :is(.updatebar), :where(html.pna) :is(.shotsrc), :where(html.pna) :is(.build), :where(html.pna) :is(.runbar), :where(html.pna) :is(.runbar button), :where(html.pna) :is(.savebar .why), :where(html.pna) :is(.opt small), :where(html.pna) :is(.evstate), :where(html.pna) :is(.crrow small), :where(html.pna) :is(.crtag), :where(html.pna) :is(.amlane), :where(html.pna) :is(.note), :where(html.pna) :is(.err), :where(html.pna) :is(.ok), :where(html.pna) :is(.item p), :where(html.pna) :is(.install), :where(html.pna) :is(.hday label), :where(html.pna) :is(.hperiod .dash), :where(html.pna) :is(.hinherit), :where(html.pna) :is(.hclosed), :where(html.pna) :is(.hinherit button), :where(html.pna) :is(.hadd), :where(html.pna) :is(.tag), :where(html.pna) :is(.home-h), :where(html.pna) :is(.home-t small), :where(html.pna) :is(.nophoto .row > button), :where(html.pna) :is(.am-lane), :where(html.pna) :is(.seg > *), :where(html.pna) :is(.pm-item .cr), :where(html.pna) :is(.nocredit), :where(html.pna) :is(.pm-item .acts button), :where(html.pna) :is(.pm-rm), :where(html.pna) :is(.evgal-item .evgal-rm), :where(html.pna) :is(.wt-h), :where(html.pna) :is(.wt-h .n), :where(html.pna) :is(.wt-tx small), :where(html.pna) :is(.wt-age), :where(html.pna) :is(.wt-soon), :where(html.pna) :is(.wt-pill), :where(html.pna) :is(.wt-rep-sub), :where(html.pna) :is(.wt-rep-av), :where(html.pna) :is(.wt-rep-dl div), :where(html.pna) :is(.wt-rep-link), :where(html.pna) :is(.wt-rep-map span), :where(html.pna) :is(.wt-detail .wt-tx small.wt-chip), :where(html.pna) :is(.sc-kept), :where(html.pna) :is(.wt-miss span), :where(html.pna) :is(.wt-foot p), :where(html.pna) :is(.wt-pinl), :where(html.pna) :is(.wt-pinst), :where(html.pna) :is(.wt-edit label > span:first-child), :where(html.pna) :is(.wt-saved), :where(html.pna) :is(.wt-ok), :where(html.pna) :is(.rp-table th), :where(html.pna) :is(.og-sec), :where(html.pna) :is(.og-st), :where(html.pna) :is(.rp-pill), :where(html.pna) :is(.ed-count), :where(html.pna) :is(.ed-note), :where(html.pna) :is(.ed-day > span:first-child), :where(html.pna) :is(.ed-day .ed-tg), :where(html.pna) :is(.ed-card small), :where(html.pna) :is(.ed-card .at), :where(html.pna) :is(.ed-card .pr), :where(html.pna) :is(.xp-l), :where(html.pna) :is(.xp-count small), :where(html.pna) :is(.xp-t), :where(html.pna) :is(.xp-t th), :where(html.pna) :is(.xp-av), :where(html.pna) :is(.xp-b), :where(html.pna) :is(.xp-win .xp-wt small), :where(html.pna) :is(.xp-foot), :where(html.pna) :is(.xp-ph figcaption), :where(html.pna) :is(.xp-sf figcaption), :where(html.pna) :is(.xp-side label), :where(html.pna) :is(.xp-sc button), :where(html.pna) :is(.xp-msg), :where(html.pna) :is(.xp-oj), :where(html.pna) :is(.tm-pill), :where(html.pna) :is(.tm-pt small), :where(html.pna) :is(.tm-wk), :where(html.pna) :is(.tm-fine), :where(html.pna) :is(.sh-wk), :where(html.pna) :is(.sh-head span), :where(html.pna) :is(.sh-cell .sh-pay), :where(html.pna) :is(.hr-s .hr-gap), :where(html.pna) :is(.py-todo), :where(html.pna) :is(.py-ev small), :where(html.pna) :is(.py-ev .acts .ghost), :where(html.pna) :is(.py-obh small), :where(html.pna) :is(.py-pill), :where(html.pna) :is(.py-obl small), :where(html.pna) :is(.py-shot), :where(html.pna) :is(.py-by), :where(html.pna) :is(.py-oba button), :where(html.pna) :is(.py-obr button), :where(html.pna) :is(.py-obf .ghost), :where(html.pna) :is(.pm-t small), :where(html.pna) :is(.pm-st), :where(html.pna) :is(.pm-hd small), :where(html.pna) :is(.pm-pth.pdf), :where(html.pna) :is(.pm-lg small), :where(html.pna) :is(.pm-lg .ghost), :where(html.pna) :is(.ea-st), :where(html.pna) :is(.ob-pill), :where(html.pna) :is(.ob-row small), :where(html.pna) :is(.ob-rl .linkish), :where(html.pna) :is(.ob-form label), :where(html.pna) :is(.sh-cell small), :where(html.pna) :is(.sh-req small), :where(html.pna) :is(.tk-h span), :where(html.pna) :is(.tk-meta), :where(html.pna) :is(.tm-av.sm), :where(html.pna) :is(.ph-h small), :where(html.pna) :is(.ph-open), :where(html.pna) :is(.tk-tag), :where(html.pna) :is(.tk-rv), :where(html.pna) :is(.ph-acts button), :where(html.pna) :is(.st-add small), :where(html.pna) :is(.st-fine), :where(html.pna) :is(.lk-who small), :where(html.pna) :is(.lk-nums span small), :where(html.pna) :is(.lb-chips .chip), :where(html.pna) :is(.lb-t th), :where(html.pna) :is(.lb-r small), :where(html.pna) :is(.lb-r .none), :where(html.pna) :is(.lb-rank), :where(html.pna) :is(.lb-tag), :where(html.pna) :is(.lb-foot), :where(html.pna) :is(.sa-who small), :where(html.pna) :is(.sa-h), :where(html.pna) :is(.sa-row small), :where(html.pna) :is(.sa-l), :where(html.pna) :is(.sa-fine), :where(html.pna) :is(.sa-ev small), :where(html.pna) :is(.sa-ph.drive), :where(html.pna) :is(.sa-fix > small), :where(html.pna) :is(.lk-src), :where(html.pna) :is(.lk-add), :where(html.pna) :is(.lk-foot), :where(html.pna) :is(.sd-r small), :where(html.pna) :is(.sd-r .sd-act button), :where(html.pna) :is(.sd-tag), :where(html.pna) :is(.sd-only), :where(html.pna) :is(.md-r .v small), :where(html.pna) :is(.md-r button), :where(html.pna) :is(.md-form label), :where(html.pna) :is(.tp-pill), :where(html.pna) :is(.hr-tile small), :where(html.pna) :is(.hr-row.hr-head), :where(html.pna) :is(.hr-row small), :where(html.pna) :is(.er-fb), :where(html.pna) :is(.hr-pl), :where(html.pna) :is(.hr-note span), :where(html.pna) :is(.hr-ed), :where(html.pna) :is(.hr-chip), :where(html.pna) :is(.hr-acts button), :where(html.pna) :is(.hr-pop-head .linkish), :where(html.pna) :is(.hr-pop label), :where(html.pna) :is(.md-r .rd), :where(html.pna) :is(.hr-cards .hr-row > .hr-s), :where(html.pna) :is(.er-big small), :where(html.pna) :is(.er-tbl), :where(html.pna) :is(.er-tbl th), :where(html.pna) :is(.er-tbl td button), :where(html.pna) :is(.er-st), :where(html.pna) :is(.er-chips2 button), :where(html.pna) :is(.er-f label), :where(html.pna) :is(.er-f .hint), :where(html.pna) :is(.er-picks button), :where(html.pna) :is(.er-picks small), :where(html.pna) :is(.er-msgbox), :where(html.pna) :is(.er-msgbox small), :where(html.pna) :is(.er-qr .code), :where(html.pna) :is(.er-kv2), :where(html.pna) :is(.er-kv2 .lk), :where(html.pna) :is(.er-coming), :where(html.pna) :is(.lb-who .sa-av), :where(html.pna) :is(.lb-src), :where(html.pna) :is(.lb-cards small), :where(html.pna) :is(.lb-note), :where(html.pna) :is(.lb-er span), :where(html.pna) :is(.lb-b small), :where(html.pna) :is(.lb-me-n small), :where(html.pna) :is(.qt-ch small), :where(html.pna) :is(.qt-ch .sa-av), :where(html.pna) :is(.qt-t small), :where(html.pna) :is(.qt-lab), :where(html.pna) :is(html.pnl .or2 .chip), :where(html.pna) :is(html.pnl .od-org .ln .k), :where(html.pna) :is(html.pnl .od-ord small), :where(html.pna) :is(.pl-sub), :where(html.pna) :is(.pl-contact a), :where(html.pna) :is(.er-photo), :where(html.pna) :is(.er-kv .lk), :where(html.pna) :is(.er-why), :where(html.pna) :is(.er-chips button), :where(html.pna) :is(.ce-day), :where(html.pna) :is(.ce-r small), :where(html.pna) :is(.ce-r button), :where(html.pna) :is(.ex-fields label), :where(html.pna) :is(.ex-raw), :where(html.pna) :is(.sd-msg), :where(html.pna) :is(.av-ev small), :where(html.pna) :is(.av-ev .r), :where(html.pna) :is(.av-ev .r button), :where(html.pna) :is(.av-sw small), :where(html.pna) :is(.av-st), :where(html.pna) :is(.sh-ev), :where(html.pna) :is(.sh-cell.wk), :where(html.pna) :is(.sh-cell.na), :where(html.pna) :is(.te-need), :where(html.pna) :is(.ld-t small), :where(html.pna) :is(.ld-b button), :where(html.pna) :is(.tk-more), :where(html.pna) :is(.of-t small), :where(html.pna) :is(.of-t span), :where(html.pna) :is(.pf-ours), :where(html.pna) :is(.of-live > span) { font-size: 14px; }
   @media (min-width: 900px) { :where(html.pna) :is(.dk-side .city), :where(html.pna) :is(.dk-side h4), :where(html.pna) :is(.dk-nav .n), :where(html.pna) :is(.dk-side .dk-foot .dk-nav), :where(html.pna) :is(.dk-stat span), :where(html.pna) :is(.dk-li small), :where(html.pna) :is(.dk-fin small), :where(html.pna) :is(.dk-fin button), :where(html.pna) :is(.dk-tbl th), :where(html.pna) :is(.dk-tbl .r button), :where(html.pna) :is(.dk-foot-note) { font-size: 14px; } }
   @media (max-width: 760px) { :where(html.pna) :is(.hr-row > .hr-s) { font-size: 14px; } }
   @media (max-width: 600px) { :where(html.pna) :is(.er-tbl td:nth-child(n+3)), :where(html.pna) :is(#pane-plead .pl-tbl td:nth-child(7)) { font-size: 14px; } }
@@ -2928,7 +2986,8 @@
       <div class="ls-q" id="sc-eq-box" style="max-width:none;margin-top:12px"><input id="sc-eq" type="search" placeholder="Or find one by name" aria-label="Or find one by name" autocomplete="off"></div>
       <div class="of-res sc-res" id="sc-eres"></div>
       <p class="sub" id="sc-eq-note" hidden></p>
-      <label>What they count</label><div class="sc-count" id="sc-count" role="group" aria-label="What they count"><button type="button" data-c="follows" aria-pressed="false">Follows</button><button type="button" data-c="downloads" aria-pressed="false">Downloads</button><button type="button" data-c="coffees" aria-pressed="false">Coffees given</button></div>
+      <label>Objectives</label><div class="ob" id="sc-obj"></div>
+      <div hidden><label>What they count</label><div class="sc-count" id="sc-count" role="group" aria-label="What they count"><button type="button" data-c="follows" aria-pressed="false">Follows</button><button type="button" data-c="downloads" aria-pressed="false">Downloads</button><button type="button" data-c="coffees" aria-pressed="false">Coffees given</button></div></div>
     </div>
     <label>Who</label>
     <div class="seg" id="sc-who" role="group" aria-label="Who"><button type="button" data-w="one"></button><button type="button" data-w="day"></button></div>
@@ -3069,6 +3128,7 @@
     <div class="card sm-card" id="sm-shift"><div class="pn-skel sm-sk-c"></div></div>
     <div class="card sm-far" id="sm-far" role="alert" hidden></div>
     <div id="sm-evday" hidden></div>
+    <div id="sm-obj" hidden></div>
     <div class="card sm-stay" id="sm-stay" hidden>
       <b id="sm-stay-h"></b><p id="sm-stay-sub"></p>
       <div class="row3" id="sm-stay-btns"><button type="button" data-min="30">30 min</button><button type="button" data-min="60">1 hour</button><button type="button" data-min="120">2 hours</button></div>
@@ -3323,7 +3383,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v173';
+const BUILD = 'field-v174';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -13143,7 +13203,7 @@ async function wtLoadTeam() {
 /* ── W-443 (Ops - Design 16:0x, Brian approved 16:07; claude/design/staff-event-ask-1612/): event asks in Waiting on you ── */
 const eaWho = (r) => String(r.staff_name || 'Someone').split(' ')[0];
 function eaWhenWhere(r) { const d = tmDay(Date.parse(r.starts_at)); return tmDayShort(d) + ', ' + tmRange(r.starts_at, r.ends_at) + (r.place_text ? '. ' + String(r.place_text).split(',')[0] : '') + (r.on_suna ? '' : '. Not on Suna.'); }
-let eaCounts = ['follows', 'downloads'];
+let eaCounts = ['follows', 'downloads'], eaObj = null;
 async function eaDetail(it, box, list, i) {
   const r = it.r, who = eaWho(r), day = tmDay(Date.parse(r.starts_at)), attendOnSuna = r.kind === 'attend' && r.on_suna;
   eaCounts = ['follows', 'downloads'];
@@ -13155,13 +13215,22 @@ async function eaDetail(it, box, list, i) {
     + (r.link ? '<p class="wt-rep-sub"><a href="' + escapeHtml(/^https?:/.test(r.link) ? r.link : 'https://' + r.link) + '" target="_blank" rel="noopener">' + escapeHtml(r.link) + '</a></p>' : '')
     + (r.why ? '<p class="ea-why">' + escapeHtml(r.why) + '</p>' : '')
     + '<p class="ea-going" id="ea-going" hidden></p>'
-    + (attendOnSuna ? '<p class="ea-k">What they count</p><div class="sc-count" id="ea-count">' + Object.keys(TM_COUNT).map((k) => '<button type="button" data-c="' + k + '" aria-pressed="' + eaCounts.includes(k) + '">' + TM_COUNT[k] + '</button>').join('') + '</div>' : '')
+    + (attendOnSuna ? '<p class="ea-k">Objectives</p><div class="ob ob-wait" id="ea-obj"></div>' : '')   // W-463: objectives replace What they count
     + '<p class="ea-moves" id="ea-moves" hidden></p>'
     + (r.kind === 'host' ? '<p class="wt-rep-sub">After you approve, make it in Events &gt; Suna events. Their shift moves to it then.</p>' : '')
-    + '<div class="wt-foot wt-rep-foot"><button type="button" class="wt-btn" data-ea="no">Not now</button><button type="button" class="wt-btn w" data-ea="yes">Approve</button></div>'
+    + '<div class="wt-foot wt-rep-foot"><button type="button" class="wt-btn" data-ea="no">Not now</button><button type="button" class="wt-btn w" data-ea="yes">' + (attendOnSuna ? obApproveLabel(0) : 'Approve') + '</button></div>'
     + '<input type="text" class="ea-note" id="ea-note" maxlength="300" placeholder="Note for ' + escapeHtml(who) + ' (optional)" aria-label="Note for ' + escapeHtml(who) + ' (optional)">'
     + '<p class="err" id="ea-err" hidden></p>';
   box.hidden = false;
+  eaObj = null;
+  if (attendOnSuna) {
+    const yes = () => document.querySelector('#wt-detail [data-ea="yes"]');
+    const sync = (items) => { const b = yes(); if (!b || b.classList.contains('ea-done')) return; b.textContent = obApproveLabel(items.length); b.classList.toggle('sc-off-btn', !items.length); b.setAttribute('aria-disabled', String(!items.length)); };
+    eaObj = obMount({ box: $('ea-obj'), onChange: sync }); sync([]);
+    db.rpc('panel_objectives', { p_event: r.event_id, p_day: day }).then((x) => x.data, () => null).then((d) => {
+      if (wtSel !== it.key || !$('ea-obj')) return; $('ea-obj').classList.remove('ob-wait');
+      eaObj.set((d && d.objectives) || [], d && d.last && d.last.objectives && d.last.objectives.length ? d.last : null); });
+  }
   const cb = $('ea-count'); if (cb) cb.onclick = (ev) => { const b = ev.target.closest('[data-c]'); if (!b) return; const c = b.dataset.c;
     eaCounts = eaCounts.includes(c) ? eaCounts.filter((x) => x !== c) : eaCounts.concat(c); b.setAttribute('aria-pressed', String(eaCounts.includes(c))); };
   // Who else is going, and whether approving moves their shift that day (one shift a day; attend on a Suna event only).
@@ -13180,13 +13249,19 @@ async function eaDetail(it, box, list, i) {
 }
 async function eaDecide(it, yes, btn) {
   const err = $('ea-err'); err.hidden = true;
+  const obj = yes && eaObj && it.r.kind === 'attend' && it.r.on_suna;
+  if (obj && (!eaObj.items().length || $('ea-obj').classList.contains('ob-wait'))) { const pk = $('ea-obj').querySelector('[data-ob-pick]'); if (pk) pk.focus(); return; }   // W-463: at least one
   for (const b of document.querySelectorAll('#wt-detail [data-ea]')) b.disabled = true;
-  const { data, error } = await db.rpc('panel_event_request_decide', { p_id: it.r.id, p_approve: yes, p_note: ($('ea-note').value || '').trim() || null, p_count_kinds: it.r.kind === 'attend' && it.r.on_suna ? eaCounts : [] });
+  const { data, error } = await db.rpc('panel_event_request_decide', { p_id: it.r.id, p_approve: yes, p_note: ($('ea-note').value || '').trim() || null, p_count_kinds: [] });   // W-463: objectives replace the counts
   if (error || !data || !data.ok) {
     for (const b of document.querySelectorAll('#wt-detail [data-ea]')) b.disabled = false;
     err.hidden = false; err.textContent = data && data.reason === 'already_decided' ? 'Already decided.' : 'Didn’t save. Try again.'; return;
   }
-  btn.classList.add('ea-done'); btn.textContent = yes ? 'Approved' : 'Sent';
+  if (obj) {   // W-463: then the objectives for that event and day (approve first, as Dex's contract says)
+    const ob = await db.rpc('panel_objectives_set', { p_event: it.r.event_id, p_day: tmDay(Date.parse(it.r.starts_at)), p_items: obItems(eaObj.items()) }).then((x) => x, () => ({ error: 1 }));
+    if (ob.error || !ob.data || ob.data.error) { err.hidden = false; err.textContent = 'Approved. The objectives didn’t save, so set them on the shift.'; }
+  }
+  btn.classList.remove('sc-off-btn'); btn.classList.add('ea-done'); btn.textContent = yes ? 'Approved' : 'Sent';
   setTimeout(() => { wtTeamItems = wtTeamItems.filter((x) => x.key !== it.key); wtItems = wtItems.filter((x) => x.key !== it.key); wtSel = null; teWeek = null; renderWait(); }, 700);
 }
 function wtDetail() {
@@ -15106,6 +15181,84 @@ function tmDayShiftIds(shifts, day, firstId) {
 /** The side panel's subtitle for the whole day: 'Aina, Mei and Jun Wei'. */
 function tmNamesLine(names) { const n = names.filter(Boolean); return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
 const TM_COUNT = { follows: 'Follows', downloads: 'Downloads', coffees: 'Coffees given' };
+/* ── W-463 (Ops - Design 19 Dec 10:3x, Brian approved 10:33; Figma 3889-1098, record claude/design/event-objectives-1912/
+   event-objectives-v2.png; server claude/w463/W463-CONTRACT.md): every Suna event shift has objectives, set in the shift sheet
+   and when approving a request (panel_objectives / panel_objectives_set, per event and day). Staff send proof on Today
+   (staff_objectives_today / staff_proof_send); Brian checks it in Team > Pay > Events (panel_objective_review /
+   panel_proof_decide). RM70 turns on by itself once every objective is accepted. ── */
+/* OB-LOGIC-START */
+const OB_KINDS = { photo: 'Photo', video: 'Video', screenshot: 'Screenshot' };
+const OB_PICKS = [
+  ['Downloads', { label: 'Get downloads', target: 20, proof_kind: 'photo', show_text: 'The sign-up count on the Suna screen' }],
+  ['Follows', { label: 'Get follows', target: 30, proof_kind: 'screenshot', show_text: 'The follower count on @travelsunaofficial' }],
+  ['Coffees given', { label: 'Give out coffees', target: 50, proof_kind: 'photo', show_text: 'The cups given out' }],
+  ['Photos for our socials', { label: 'Photos for our socials', target: 5, proof_kind: 'photo', show_text: 'Our stand with people at it' }],
+  ['Your own', { label: '', target: null, proof_kind: 'photo', show_text: '' }],
+];
+/** What is wrong with an objective, or ''. */
+function obCheck(o) {
+  const l = String(o.label || '').trim();
+  if (l.length < 2) return 'Say what they do.';
+  if (l.length > 80) return 'Keep it under 80 characters.';
+  if (o.target != null && o.target !== '' && !(Number.isInteger(Number(o.target)) && Number(o.target) > 0 && Number(o.target) <= 100000)) return 'How many is a whole number.';
+  if (!OB_KINDS[o.proof_kind]) return 'Pick the proof.';
+  if (String(o.show_text || '').trim().length > 120) return 'Keep what it shows under 120 characters.';
+  return '';
+}
+/** What panel_objectives_set takes: rows keep their id; 'Use them' sends rows without ids. */
+function obItems(list, keepIds = true) {
+  return list.map((o) => { const t = o.target == null || o.target === '' ? null : Number(o.target);
+    const y = { label: String(o.label).trim(), target: t, proof_kind: o.proof_kind, show_text: String(o.show_text || '').trim() };
+    if (keepIds && o.id) y.id = o.id; return y; });
+}
+/** 'Approve with 2 objectives', 'Approve with 1 objective'. */
+const obApproveLabel = (n) => n ? 'Approve with ' + n + ' objective' + (n === 1 ? '' : 's') : 'Add an objective to approve';
+/* OB-LOGIC-END */
+const obEsc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+/** The Objectives block: rows with Edit and Remove, the small editor, and the quick picks. o = { box, items, onChange, offer } */
+function obMount(o) {
+  const S = { items: (o.items || []).map((x) => ({ ...x })), edit: null, draft: null, err: '', offer: o.offer || null };
+  const box = o.box, ch = () => { if (o.onChange) o.onChange(S.items); };
+  function form() {
+    const d = S.draft;
+    return '<div class="ob-form" role="group" aria-label="' + (S.edit === 'new' ? 'New objective' : 'Edit objective') + '"><b>' + (S.edit === 'new' ? 'New objective' : 'Edit objective') + '</b>'
+      + '<label for="ob-l">What they do</label><input id="ob-l" type="text" maxlength="80" autocomplete="off" value="' + obEsc(d.label) + '">'
+      + '<div class="ob-two"><span><label for="ob-n">How many</label><input id="ob-n" type="number" inputmode="numeric" min="1" step="1" placeholder="Any" value="' + obEsc(d.target == null ? '' : d.target) + '"></span>'
+      + '<span><label id="ob-k-l">Proof</label><div class="seg ob-k" role="group" aria-labelledby="ob-k-l">' + Object.keys(OB_KINDS).map((k) => '<button type="button" data-ob-k="' + k + '" aria-pressed="' + (d.proof_kind === k) + '">' + OB_KINDS[k] + '</button>').join('') + '</div></span></div>'
+      + '<label for="ob-s">What the proof shows</label><input id="ob-s" type="text" maxlength="120" autocomplete="off" value="' + obEsc(d.show_text) + '">'
+      + '<p class="err" id="ob-err"' + (S.err ? '' : ' hidden') + '>' + obEsc(S.err) + '</p>'
+      + '<div class="ob-acts"><button type="button" class="ghost" data-ob-cancel>Cancel</button><button type="button" class="primary" data-ob-ok>' + (S.edit === 'new' ? 'Add it' : 'Save it') + '</button></div></div>';
+  }
+  function row(x, i) {
+    if (S.edit === i) return form();
+    return '<div class="ob-row"><div class="ob-top"><b>' + obEsc(x.label) + '</b>' + (x.target ? '<span class="ob-pill n">' + obEsc(x.target) + '</span>' : '') + '<span class="ob-pill">' + OB_KINDS[x.proof_kind] + '</span></div>'
+      + (x.show_text ? '<small>Show: ' + obEsc(x.show_text.charAt(0).toLowerCase() + x.show_text.slice(1)) + '</small>' : '')
+      + '<span class="ob-rl"><button type="button" class="linkish" data-ob-edit="' + i + '">Edit</button><button type="button" class="linkish ob-rm" data-ob-rm="' + i + '">Remove</button></span></div>';
+  }
+  function draw() {
+    box.innerHTML = (S.offer && !S.items.length && S.edit == null ? '<div class="ob-offer"><span>Use the ' + S.offer.objectives.length + ' from ' + obEsc(S.offer.event_name) + '?</span><button type="button" class="linkish" data-ob-use>Use them</button></div>' : '')
+      + S.items.map(row).join('') + (S.edit === 'new' ? form() : '')
+      + (S.items.length >= 12 || S.edit != null ? '' : '<div class="ob-picks">' + OB_PICKS.map((p, i) => '<button type="button" data-ob-pick="' + i + '">' + p[0] + '</button>').join('') + '</div>')
+      + '<p class="sub ob-note">Proof from one person there completes it for everyone on this event.</p>';
+    const l = box.querySelector('#ob-l'); if (l && S.focus) { l.focus(); S.focus = false; }
+  }
+  function read() { const d = S.draft; d.label = box.querySelector('#ob-l').value; const n = box.querySelector('#ob-n').value.trim(); d.target = n === '' ? null : n; d.show_text = box.querySelector('#ob-s').value; }
+  box.onclick = (e) => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.obPick != null) { S.draft = { ...OB_PICKS[+t.dataset.obPick][1] }; S.edit = 'new'; S.err = ''; S.focus = true; draw(); return; }
+    if (t.dataset.obEdit != null) { S.edit = +t.dataset.obEdit; S.draft = { ...S.items[S.edit] }; S.err = ''; S.focus = true; draw(); return; }
+    if (t.dataset.obRm != null) { S.items.splice(+t.dataset.obRm, 1); S.edit = null; draw(); ch(); return; }
+    if (t.dataset.obK) { read(); S.draft.proof_kind = t.dataset.obK; draw(); return; }
+    if (t.hasAttribute('data-ob-cancel')) { S.edit = null; S.draft = null; S.err = ''; draw(); return; }
+    if (t.hasAttribute('data-ob-use')) { S.items = S.offer.objectives.map((x) => { const y = { ...x }; delete y.id; return y; }); S.offer = null; draw(); ch(); return; }
+    if (t.hasAttribute('data-ob-ok')) { read(); const bad = obCheck(S.draft); if (bad) { S.err = bad; draw(); box.querySelector('#ob-l').focus(); return; }
+      const v = { ...S.draft, label: S.draft.label.trim(), show_text: String(S.draft.show_text || '').trim(), target: S.draft.target == null ? null : Number(S.draft.target) };
+      if (S.edit === 'new') S.items.push(v); else S.items[S.edit] = v; S.edit = null; S.draft = null; S.err = ''; draw(); ch(); }
+  };
+  box.onkeydown = (e) => { if (e.key === 'Enter' && e.target.closest('.ob-form') && e.target.tagName === 'INPUT') { e.preventDefault(); const ok = box.querySelector('[data-ob-ok]'); if (ok) ok.click(); } };
+  draw();
+  return { items: () => S.items, editing: () => S.edit != null, set(items, offer) { S.items = (items || []).map((x) => ({ ...x })); S.offer = offer || null; S.edit = null; draw(); ch(); } };
+}
 /* W-457 (Dex 23:3x, Brian): an event hosted by 'Everyone on <day>' puts everyone on it. The QA staff never (sunaqa1, andydroid). */
 const TM_QA_STAFF = ['8f4669f0-0cc3-4a95-8601-103941e5a28b', '2064827a-20f1-45a3-a62b-9c81c991e360'];
 /** The shifts to add for everyone else, from the cell's shift, and who is skipped because they already have another shift that day
@@ -15472,6 +15625,7 @@ $('sc-form').onsubmit = async (e) => {
   if (where === 'place' && !scWhere.placeId && !scWhere.pick) { say('Pick a place: search, paste a Maps link or use your location.'); $('sc-pq').focus(); return; }
   if (where === 'place' && !scWhere.placeId && !$('sc-pname').value.trim()) { say('Give the place a name.'); $('sc-pname').focus(); return; }
   if (where === 'event' && !scWhere.eventId) { $('sc-eq').focus(); return; }   // W-451: Save reads 'Pick an event to save' until then
+  if (where === 'event' && (!scObj.items().length || $('sc-obj').classList.contains('ob-wait'))) { const pk = $('sc-obj').querySelector('[data-ob-pick]'); if (pk) pk.focus(); return; }   // W-463: at least one objective
   const btn = $('sc-form').querySelector('button[type="submit"]'); btn.disabled = true;
   try {
     const r = s ? await db.from('shifts').update({ ...t, updated_at: new Date().toISOString() }).eq('id', s.id).select('id').single()
@@ -15503,6 +15657,11 @@ $('sc-form').onsubmit = async (e) => {
         p_count_kinds: where === 'event' ? scWhere.counts : [] });
       if (sp.error || !sp.data || !sp.data.ok) { say(({ event_needs_pin: 'That event has no map pin yet, so clock-in can’t check it. Add the pin in Events first.', place_needed: 'Pick a place first.' })[sp.data && sp.data.error] || 'Saved the time, not the place. Try again.'); return; }
     }
+    if (where === 'event' && scObjDirty) {   // W-463: the event's objectives for that day, shared by everyone on it
+      const ob = await db.rpc('panel_objectives_set', { p_event: scWhere.eventId, p_day: day, p_items: obItems(scObj.items()) });
+      if (ob.error || !ob.data || ob.data.error) { say(ob.data && ob.data.error === 'add_one' ? 'Add an objective to save.' : 'Saved the shift, not the objectives. Try again.'); return; }
+      scObjDirty = false;
+    }
     let line = '';
     if (where === 'event') line = await tmEveryoneOnEvent({ staff_id: p.id, day, starts_at: t.starts_at, ends_at: t.ends_at, event_id: scWhere.eventId, count_kinds: scWhere.counts, published: s ? !!s.published : false });   // W-457
     scSnap = ''; scClose(true); await tmLoadTeam().catch(() => {}); renderShifts();
@@ -15511,6 +15670,18 @@ $('sc-form').onsubmit = async (e) => {
 };
 /* ── W-442: the Where / Who part of the shift sheet ── */
 let scWhere = { kind: 'office', who: 'one', placeId: null, pick: null, eventId: null, counts: [] };
+// W-463: the shift's objectives (per event and day), loaded when the event is picked
+let scObjKey = null, scObjDirty = false, scObjSeq = 0;
+const scObj = obMount({ box: $('sc-obj'), onChange: () => { scObjDirty = true; scSaveState(); } });
+async function scObjLoad() {
+  const key = scWhere.kind === 'event' && scWhere.eventId ? scWhere.eventId + '|' + tmCell.day : null;
+  if (key === scObjKey) return; scObjKey = key; const my = ++scObjSeq;
+  if (!key) { scObj.set([]); scObjDirty = false; return; }
+  $('sc-obj').classList.add('ob-wait');
+  const { data } = await db.rpc('panel_objectives', { p_event: scWhere.eventId, p_day: tmCell.day }).then((r) => r, () => ({ data: null }));
+  if (my !== scObjSeq) return; $('sc-obj').classList.remove('ob-wait');
+  scObj.set((data && data.objectives) || [], data && data.last && data.last.objectives && data.last.objectives.length ? data.last : null); scObjDirty = false; scSnapNow(); scSaveState();
+}
 function scSeg(id, attr, v) { for (const b of document.querySelectorAll('#' + id + ' button')) b.setAttribute('aria-pressed', String(b.dataset[attr] === v)); }
 function scWhereDraw() {
   const k = scWhere.kind; scSeg('sc-where', 'k', k);
@@ -15547,6 +15718,7 @@ function scWhereDraw() {
   $('sc-eq-note').hidden = true;
   scSaveState();
   for (const b of document.querySelectorAll('#sc-count button')) b.setAttribute('aria-pressed', String(scWhere.counts.includes(b.dataset.c)));
+  scObjLoad();
 }
 function scPicked() {
   const box = $('sc-ppicked'); const pl = scWhere.pick || tmPlaces.find((x) => x.id === scWhere.placeId);
@@ -15581,7 +15753,7 @@ for (const b of document.querySelectorAll('#sc-pr button')) b.onclick = () => of
 function scWhereOpen(p, day, s) {
   const k = s ? tmPlaceKind(s) : 'office', pl = s && s.place_id ? tmPlaces.find((x) => x.id === s.place_id) : null;
   scWhere = { kind: k, who: 'one', placeId: pl ? pl.id : null, pick: null, eventId: s && s.event_id ? s.event_id : null, counts: s && s.count_kinds ? s.count_kinds.slice() : [] };
-  scFinder.clear(); scEvFound = []; $('sc-eres').replaceChildren(); $('sc-eq').value = '';
+  scFinder.clear(); scEvFound = []; $('sc-eres').replaceChildren(); $('sc-eq').value = ''; scObjKey = null; scObjSeq++;
   $('sc-pname').value = pl ? pl.name : ''; ofSeg('sc-pr', pl && [100, 150, 250].includes(pl.radius_m) ? pl.radius_m : 150);
   const others = tmStaff.filter((x) => tmShifts.some((y) => y.staff_id === x.id && y.day === day)).map((x) => x.name.split(' ')[0]);
   const btns = document.querySelectorAll('#sc-who button');
@@ -15593,7 +15765,7 @@ function scWhereOpen(p, day, s) {
    sheet closes (X, Cancel, Esc, a tap outside; 'Discard changes?' once when something changed), a day with no Suna event offers
    'New Suna event', the new event opens on top and is picked on the shift when made, and the picked event shows as a card. ── */
 let scSnap = '', scMade = null;
-const scState = () => JSON.stringify([$('sc-from').value, $('sc-to').value, scWhere.kind, scWhere.who, scWhere.placeId, !!scWhere.pick, scWhere.eventId, scWhere.counts.slice().sort()]);
+const scState = () => JSON.stringify([$('sc-from').value, $('sc-to').value, scWhere.kind, scWhere.who, scWhere.placeId, !!scWhere.pick, scWhere.eventId, scWhere.counts.slice().sort(), obItems(scObj.items())]);
 function scSnapNow() { scSnap = scState(); }
 function scClose(force) {
   if (!force && scSnap && scState() !== scSnap) { $('sc-discard').hidden = false; $('sc-discard-keep').focus(); return; }
@@ -15608,8 +15780,9 @@ document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || $('shift
   if (!$('sc-discard').hidden) { $('sc-discard').hidden = true; return; } if (!$('sc-new').hidden) { scNewBack(); return; } scClose(false); });
 /** The Save button: off ('Pick an event to save') while Suna event has none picked. */
 function scSaveState() {
-  const b = $('sc-form').querySelector('button[type="submit"]'), off = scWhere.kind === 'event' && !scWhere.eventId;
-  b.classList.toggle('sc-off-btn', off); b.textContent = off ? 'Pick an event to save' : 'Save'; b.setAttribute('aria-disabled', String(off));
+  const b = $('sc-form').querySelector('button[type="submit"]'), noEv = scWhere.kind === 'event' && !scWhere.eventId;
+  const noObj = scWhere.kind === 'event' && !!scWhere.eventId && scObjKey != null && !$('sc-obj').classList.contains('ob-wait') && !scObj.items().length, off = noEv || noObj;
+  b.classList.toggle('sc-off-btn', off); b.textContent = noEv ? 'Pick an event to save' : noObj ? 'Add an objective to save' : 'Save'; b.setAttribute('aria-disabled', String(off));
 }
 /** Who hosts it: what was picked here, else the event's host_staff_id / host_everyone (W-452d). */
 let scHosts = {};   // W-454b: event id → { host_name, host_everyone } from staff_event_hosts (Dex 15:5x)
@@ -16866,6 +17039,7 @@ async function smLoad() {
   await tmLoadOffice().catch(() => {});   // W-407: 'At <office>' under the shift
   // W-442: today's shift with its place (office, another place or a Suna event), counts and QR opens, from the server.
   smToday = await db.rpc('staff_shift_today').then((r) => (r.error || !r.data ? null : r.data.shift), () => null);
+  smObj = await db.rpc('staff_objectives_today').then((r) => (Array.isArray(r.data) ? r.data : []), () => []);   // W-463
   smCountsFlush();
   await smLoadEvents().catch(() => {});      // part 3
   await smLoadAsks().catch(() => {});        // W-443
@@ -16900,10 +17074,12 @@ function smRenderToday() {
     const next = smShifts.find((s) => s.day > today);
     card.innerHTML = '<p class="sm-k">Today</p><p class="sm-big">No shift today</p>' + (next ? '<p class="sm-line">Next: ' + tmEsc(tmDayShort(next.day)) + ', ' + tmEsc(tmRange(next.starts_at, next.ends_at)) + '</p>' : '');
   } else if (st === 'in' || st === 'ending') {
-    card.innerHTML = '<p class="sm-k">In since ' + tmEsc(tmClock(Date.parse(last.at))) + '</p><p class="sm-big">Shift ends ' + tmEsc(tmClock(Date.parse(sh.ends_at))) + '</p>' + smAt(sh)
-      + '<button class="ghost sm-btn" type="button" id="sm-out">Clock out</button><p class="sm-msg" id="sm-msg" role="status" hidden></p>';
-    $('sm-out').onclick = () => smClock('out');
-    if (st === 'ending') {
+    const evt = sh.place_kind === 'event';   // W-463: an event shift never clocks out; it ends by itself at the end time
+    card.innerHTML = '<p class="sm-k">In since ' + tmEsc(tmClock(Date.parse(last.at))) + '</p><p class="sm-big">' + (evt ? 'Ends by itself at ' : 'Shift ends ') + tmEsc(tmClock(Date.parse(sh.ends_at))) + '</p>' + smAt(sh)
+      + (evt ? '' : '<button class="ghost sm-btn" type="button" id="sm-out">Clock out</button>') + '<p class="sm-msg" id="sm-msg" role="status" hidden></p>';
+    if (!evt) $('sm-out').onclick = () => smClock('out');
+    if (evt) stay.hidden = true;
+    if (st === 'ending' && !evt) {
       $('sm-stay-h').textContent = 'Your shift ends in ' + tmDur((Date.parse(sh.ends_at) - now) / 60000);
       $('sm-stay-sub').textContent = 'You’ll be clocked out at ' + tmClock(Date.parse(sh.ends_at)) + '. Need longer?';
       $('sm-stay-btns').hidden = !!asked; $('sm-stay-asked').hidden = !asked;
@@ -16917,12 +17093,14 @@ function smRenderToday() {
       + '<p class="sm-msg" id="sm-msg" role="status" hidden></p>'
       + '<button class="primary sm-btn" type="button" id="sm-in"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Clock in</button>'
       + (tmCanClockIn(sh, now) ? '' : '<p class="sm-line">Opens at ' + tmEsc(tmClock(Date.parse(sh.starts_at) - 30 * 60000)) + '.</p>')
+      + (sh.place_kind === 'event' ? '<p class="sm-line">No clock-out on events. It ends by itself at ' + tmEsc(tmClock(Date.parse(sh.ends_at))) + '.</p>' : '')
       + '<button class="linkish sm-ask" type="button" id="sm-ask-link">Ask for a different time</button>';
     $('sm-in').onclick = () => smClock('in');
     $('sm-ask-link').onclick = () => { smTab = 'ask'; smRender(); };
     $('sm-far').hidden = true;
   }
   smEventDay(sh, st, last);   // W-442: the event card with counters, after clock-in at a Suna event shift
+  smObjDraw();   // W-463
   smTodayEvent();
   smTodayTasks();
   const pend = smReqs.filter((r) => r.kind !== 'stay' && r.status === 'pending');
@@ -16979,6 +17157,111 @@ async function smCountsFlush() {
 }
 addEventListener('online', () => smCountsFlush());
 function smCountShown(t, kind) { const q = smCountQ(), k = t.id + '|' + kind; return q[k] != null ? q[k] : Number((t.counts || {})[kind] || 0); }
+/* W-463 staff side: the event's objectives on Today, the proof sheet (camera for photos and videos, Add a screenshot for
+   screenshots, the number when it is counted), and the 15-minute reminder. One accepted proof counts for everyone there. */
+let smObj = [], smObjSheet = null;
+function smObjSub(o, names) {
+  if (o.state === 'done') return o.by_me ? 'Done' : tmEsc(String(o.by_name || 'Someone').split(' ')[0]) + ' sent it. Counts for you too.';
+  if (o.state === 'sent') return (o.by_me ? 'Sent' : tmEsc(String(o.by_name || 'Someone').split(' ')[0]) + ' sent it') + '. Brian checks it.';
+  if (o.state === 'ask_again') return '<span class="sm-ob-why">Brian: “' + tmEsc(o.reason || 'Send it again.') + '”</span>';
+  return tmEsc(o.show_text || '');
+}
+function smObjDraw() {
+  const box = $('sm-obj'); if (!box) return;
+  const today = tmDay(Date.now()), list = (smObj || []).filter((g) => tmDay(Date.parse(g.starts_at)) === today && (g.objectives || []).length);
+  box.hidden = !list.length; if (!list.length) { box.replaceChildren(); return; }
+  box.innerHTML = list.map((g) => {
+    const ob = g.objectives, done = ob.filter((o) => o.state === 'done').length, names = g.with_names || [];
+    const rows = ob.map((o) => {
+      const act = o.state === 'done' ? '<span class="sm-ob-pill ok">Done</span>' : o.state === 'sent' ? '<span class="sm-ob-pill">Sent</span>'
+        : '<button type="button" class="' + (g.can_send ? 'primary' : 'ghost') + ' sm-ob-btn" data-ob-send="' + tmEsc(o.id) + '"' + (g.can_send ? '' : ' disabled') + '>' + (o.state === 'ask_again' ? 'Send again' : 'Add proof') + '</button>';
+      return '<div class="sm-ob-row"><span><b>' + tmEsc(o.label) + '</b><small>' + smObjSub(o, names) + '</small></span>' + act + '</div>';
+    }).join('');
+    const both = names.length ? 'One of you sends it and it counts for ' + (names.length === 1 ? 'both' : 'all of you') + '. ' : '';
+    const foot = (g.clocked_in ? '' : 'Clock in at the event to send proof. ') + both + payRM(tmEventFlatSen) + ' each when all ' + ob.length + ' are done.';
+    return '<div class="card sm-ob"><div class="sm-ob-hd"><b>' + tmEsc(g.event_name || 'Event') + '</b><small>' + tmEsc(tmRange(g.starts_at, g.ends_at)) + (names.length ? ', with ' + tmEsc(tmNamesLine(names.map((n) => String(n).split(' ')[0]))) : '') + '</small></div>'
+      + '<div class="sm-ob-k"><span>Objectives</span><span>' + done + ' of ' + ob.length + ' done</span></div><div class="sm-ob-bar" role="progressbar" aria-label="Objectives done" aria-valuemin="0" aria-valuemax="' + ob.length + '" aria-valuenow="' + done + '"><i style="width:' + Math.round((done / ob.length) * 100) + '%"></i></div>'
+      + rows + '<p class="sm-ob-foot">' + tmEsc(foot) + '</p></div>';
+  }).join('');
+  box.onclick = (e) => { const b = e.target.closest('[data-ob-send]'); if (!b || b.disabled) return; const g = list.find((x) => x.objectives.some((o) => o.id === b.dataset.obSend)); smObjOpen(g, g.objectives.find((o) => o.id === b.dataset.obSend)); };
+  smObjNudge(list);
+}
+/** 15 min before the end, once per shift: an objective with no proof gets the sheet. */
+function smObjNudge(list) {
+  const now = Date.now();
+  for (const g of list) {
+    const left = Date.parse(g.ends_at) - now, todo = g.objectives.filter((o) => o.state === 'todo' || o.state === 'ask_again'), key = 'smob15:' + g.shift_id;
+    if (!(left > 0 && left <= 15 * 60000) || !todo.length || !g.can_send || sessionStorage.getItem(key)) continue;
+    sessionStorage.setItem(key, '1');
+    const o = todo[0], who = (g.with_names || []).map((n) => String(n).split(' ')[0]);
+    smObjSheetOpen('<h2 class="sm-ob-h">' + Math.max(1, Math.round(left / 60000)) + ' min left. ' + todo.length + ' objective' + (todo.length === 1 ? ' has' : 's have') + ' no proof</h2>'
+      + todo.map((x) => '<div class="sm-ob-left"><b>' + tmEsc(x.label) + '</b><small>' + tmEsc(x.show_text || '') + '</small></div>').join('')
+      + '<p class="sm-ob-foot">' + tmEsc((who.length ? 'You or ' + tmNamesLine(who) + ' can' : 'You can') + ' still send it until midnight. Without it, ' + payRM(tmEventFlatSen) + ' waits for Brian to decide.') + '</p>'
+      + '<button type="button" class="primary" data-obs-go>' + (o.proof_kind === 'screenshot' ? 'Add the screenshot' : o.proof_kind === 'video' ? 'Add the video' : 'Add the last photo') + '</button><button type="button" class="ghost" data-obs-x>Later</button>',
+      (b) => { if (b.hasAttribute('data-obs-go')) smObjOpen(g, o); });
+    break;
+  }
+}
+function smObjSheetOpen(html, onBtn) {
+  if (!smObjSheet) { smObjSheet = document.createElement('div'); smObjSheet.className = 'sm-obs'; smObjSheet.setAttribute('role', 'dialog'); smObjSheet.setAttribute('aria-modal', 'true'); document.body.appendChild(smObjSheet);
+    smObjSheet.addEventListener('click', (e) => { if (e.target === smObjSheet) smObjSheetClose(); }); }
+  let inn = smObjSheet.querySelector('.sm-obs-in'); if (!inn || smObjSheet.hidden) { smObjSheet.innerHTML = '<div class="sm-obs-in"></div>'; inn = smObjSheet.firstChild; }   // a redraw keeps the sheet (no second slide-in)
+  inn.innerHTML = '<i class="sm-obs-grab" aria-hidden="true"></i>' + html; smObjSheet.hidden = false;
+  smObjSheet.querySelector('.sm-obs-in').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-obs-x')) { smObjSheetClose(); return; } if (onBtn) onBtn(b, e); };
+  const f = smObjSheet.querySelector('button.primary, input'); if (f) f.focus();
+}
+function smObjSheetClose() { if (smObjSheet) { smObjSheet.hidden = true; smObjSheet.replaceChildren(); } }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && smObjSheet && !smObjSheet.hidden) smObjSheetClose(); });
+/** The proof sheet: files taken now, the number, Send once there are enough ('Send 4 of 5'). */
+function smObjOpen(g, o) {
+  const P = { files: [], urls: [] }, need = Math.max(1, Number(o.files_needed) || 1), shot = o.proof_kind === 'screenshot', vid = o.proof_kind === 'video';
+  const counted = o.target != null && need === 1;
+  const pick = shot ? 'Add a screenshot' : vid ? 'Take a video' : 'Take a photo';
+  const accept = vid ? 'video/mp4,video/quicktime' : 'image/jpeg,image/png,image/webp,image/heic';
+  const draw = () => {
+    smObjSheetOpen('<h2 class="sm-ob-h">' + tmEsc(o.label) + '</h2>' + (o.show_text ? '<p class="sm-ob-show">' + tmEsc(o.show_text) + '</p>' : '')
+      + (o.state === 'ask_again' && o.reason ? '<p class="sm-ob-why">Brian: “' + tmEsc(o.reason) + '”</p>' : '')
+      + '<div class="sm-ob-pics">' + P.urls.slice(0, 5).map((u, i) => '<span class="sm-ob-pic">' + (vid ? '<span>Video ' + (i + 1) + '</span>' : '<img alt="Proof ' + (i + 1) + '" src="' + u + '">') + '<button type="button" class="sm-ob-rm" data-obs-rm="' + i + '" aria-label="Remove ' + (i + 1) + '">&times;</button></span>').join('')
+      + (P.files.length < need ? '<button type="button" class="sm-ob-add" data-obs-pick>' + (P.files.length ? (need - P.files.length) + ' more' : (shot ? 'Add' : vid ? 'Take' : 'Take') + ' ' + (need === 1 ? 'it' : 'the ' + need)) + '</button>' : '') + '</div>'
+      + '<input type="file" id="sm-ob-file" accept="' + accept + '"' + (shot ? ' multiple' : ' capture="environment"') + ' hidden>'
+      + (counted ? '<label for="sm-ob-n" class="sm-ob-l">How many</label><input id="sm-ob-n" type="number" inputmode="numeric" min="0" step="1" value="' + tmEsc(P.n == null ? '' : P.n) + '">' : '')
+      + '<p class="err" id="sm-ob-err"' + (P.err ? '' : ' hidden') + '>' + tmEsc(P.err || '') + '</p>'
+      + (P.files.length < need ? '<button type="button" class="primary" data-obs-pick>' + pick + '</button>' : '')
+      + '<button type="button" class="' + (P.files.length >= need ? 'primary' : 'ghost') + '" data-obs-go' + (P.files.length >= need && !P.busy ? '' : ' disabled') + '>' + (P.busy ? 'Sending…' : P.files.length >= need || need === 1 ? 'Send' : 'Send ' + P.files.length + ' of ' + need) + '</button>',
+      async (b) => {
+        if (b.hasAttribute('data-obs-pick')) { $('sm-ob-file').click(); return; }
+        if (b.dataset.obsRm != null) { const i = +b.dataset.obsRm; URL.revokeObjectURL(P.urls[i]); P.files.splice(i, 1); P.urls.splice(i, 1); keep(); draw(); return; }
+        if (b.hasAttribute('data-obs-go')) { keep(); await send(); }
+      });
+    wire();
+  };
+  const keep = () => { const n = $('sm-ob-n'); if (n) P.n = n.value.trim(); };
+  const wire = () => { const f = $('sm-ob-file'); if (f) f.onchange = () => { keep(); for (const x of f.files) if (P.files.length < need) { P.files.push(x); P.urls.push(URL.createObjectURL(x)); } P.err = ''; draw(); }; };
+  const send = async () => {
+    if (counted && !(P.n !== '' && P.n != null && Number.isInteger(Number(P.n)) && Number(P.n) >= 0)) { P.err = 'Type how many.'; draw(); $('sm-ob-n').focus(); return; }
+    P.busy = true; P.err = ''; draw();
+    const paths = [];
+    for (const f of P.files) {
+      const ext = (String(f.name).split('.').pop() || '').toLowerCase().replace('jpeg', 'jpg').replace('quicktime', 'mov');
+      const e2 = ['jpg', 'png', 'webp', 'heic', 'mp4', 'mov'].includes(ext) ? ext : vid ? 'mp4' : 'jpg';
+      const path = tmMe.id + '/' + o.id + '/' + (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)) + '.' + e2;
+      const up = await db.storage.from('objective-proofs').upload(path, f, { contentType: f.type || undefined, upsert: false }).then((r) => r, () => ({ error: 1 }));
+      if (up.error) { P.busy = false; P.err = 'That didn’t upload. Check your signal and try again.'; draw(); return; }
+      paths.push(path);
+    }
+    const { data, error } = await db.rpc('staff_proof_send', { p_objective: o.id, p_paths: paths, p_number: counted ? Number(P.n) : null }).then((r) => r, () => ({ error: 1 }));
+    P.busy = false;
+    if (error || !data || data.error) {
+      P.err = ({ clock_in_first: 'Clock in at the event first.', too_late: 'Proof closed at midnight. Brian decides now.', done: 'Someone already sent it. It counts for you too.',
+        files: 'Send ' + ((data && data.needed) || need) + '.', number: 'Type how many.', upload_missing: 'A file didn’t arrive. Take it again.', path: 'A file didn’t arrive. Take it again.' })[data && data.error] || 'Didn’t send. Try again.';
+      draw(); return;
+    }
+    for (const u of P.urls) URL.revokeObjectURL(u);
+    o.state = 'sent'; o.by_me = true; smObjSheetClose(); smObjDraw();
+    smObj = await db.rpc('staff_objectives_today').then((r) => (Array.isArray(r.data) ? r.data : smObj), () => smObj); smObjDraw();
+  };
+  draw();
+}
 function smEventDay(sh, st, last) {
   const box = $('sm-evday'), t = smToday;
   const on = !!(sh && t && t.id === sh.id && t.place_kind === 'event' && (st === 'in' || st === 'ending' || t.clocked_in_at));
@@ -19165,30 +19448,93 @@ function pyDraw() {
   };
 }
 /* W-458: events pay a flat amount when the objective is met, never hours. One row per person per event in the period the next payday covers. */
-let pyEvs = null;
+let pyEvs = null, pyOb = [], pyObOpen = null, pyObAsk = null;
+const PY_PICS = {};   // objective-proofs path → signed URL (10 min)
 async function pyEvLoad() {
   const n = pyData && pyData.next; if (!n) return;
-  const { data, error } = await db.rpc('panel_event_pay_list', { p_from: n.covers_from, p_to: n.covers_to });
+  const [{ data, error }, rv] = await Promise.all([db.rpc('panel_event_pay_list', { p_from: n.covers_from, p_to: n.covers_to }),
+    db.rpc('panel_objective_review', { p_from: n.covers_from, p_to: n.covers_to }).then((r) => r, () => ({ data: null }))]);   // W-463
+  pyOb = Array.isArray(rv && rv.data) ? rv.data.filter((g) => (g.objectives || []).length) : [];
   if (error) { $('py-evs').innerHTML = '<p class="err">We couldn’t load the events. <button class="linkish" type="button" id="py-ev-retry">Try again</button></p>'; $('py-ev-retry').onclick = pyEvLoad; return; }
   pyEvs = data || []; pyEvDraw();
 }
 function pyEvDraw() {
   const box = $('py-evs'); if (!box || !pyEvs) return; const today = tmDay(Date.now()), n = pyData.next;
-  const todo = pyEvs.filter((r) => payEvState(r, today) === 'todo').length;
-  box.innerHTML = '<h2>Events' + (todo ? ' <span class="py-todo">' + todo + ' to decide</span>' : '') + '</h2><p class="sub">' + tmEsc(payRM(tmEventFlatSen)) + ' each when the objective is met, never hours. ' + tmEsc(payRange(n.covers_from, n.covers_to)) + '.</p>'
-    + (pyEvs.length ? pyEvs.map((r) => { const st = payEvState(r, today);
+  const inGroup = (r) => pyOb.some((g) => g.event_id === r.event_id && g.day === r.day), rows = pyEvs.filter((r) => !inGroup(r));
+  const todo = rows.filter((r) => payEvState(r, today) === 'todo').length, check = pyOb.reduce((a, g) => a + (g.to_check || 0), 0);
+  if (pyObOpen == null) { const f = pyOb.find((g) => g.to_check) || null; pyObOpen = f ? f.event_id + '|' + f.day : ''; }
+  box.innerHTML = '<h2>Events' + (check ? ' <span class="py-todo">' + check + ' to check</span>' : '') + (todo ? ' <span class="py-todo">' + todo + ' to decide</span>' : '') + '</h2><p class="sub">' + tmEsc(payRM(tmEventFlatSen)) + ' each when every objective has accepted proof, never hours. ' + tmEsc(payRange(n.covers_from, n.covers_to)) + '.</p>'
+    + pyOb.map((g) => pyObGroup(g, today)).join('')
+    + (rows.length ? rows.map((r) => { const st = payEvState(r, today);
       return '<div class="py-ev" data-py-ev="' + tmEsc(r.shift_id) + '"><span><b>' + tmEsc(r.staff_name || '') + ', ' + tmEsc(r.event_name || 'Event') + '</b><small>' + tmEsc(tmDayShort(r.day)) + ', ' + tmEsc(tmRange(r.starts_at, r.ends_at)) + (r.published ? '' : ', not published') + '</small></span>'
         + '<span class="acts">' + (st === 'todo' ? '<button class="ghost" type="button" data-py-no>Not met</button>' : '')
         + '<span class="amt' + (st === 'met' ? '' : ' dim') + '">' + (st === 'later' ? 'After the day' : st === 'todo' ? 'To decide' : payRM(r.amount_sen)) + '</span>'
         + '<button type="button" class="og-sw" role="switch" aria-label="Objective met: ' + tmEsc(r.staff_name || '') + ', ' + tmEsc(r.event_name || '') + '" aria-checked="' + (st === 'met') + '"' + (st === 'later' ? ' disabled' : '') + '><i></i></button></span></div>'; }).join('')
-      : '<p class="sub">No event shifts in this pay period.</p>');
+      : pyOb.length ? '' : '<p class="sub">No event shifts in this pay period.</p>');
+  pyObPics();
   box.onclick = async (e) => {
+    if (await pyObClick(e)) return;
     const row = e.target.closest('[data-py-ev]'); if (!row) return; const r = pyEvs.find((x) => x.shift_id === row.dataset.pyEv); if (!r) return;
     let met; if (e.target.closest('.og-sw')) { if (e.target.closest('.og-sw').disabled) return; met = !(r.objective_met === true); } else if (e.target.closest('[data-py-no]')) met = false; else return;
     const { data, error } = await db.rpc('panel_event_objective_set', { p_shift: r.shift_id, p_met: met, p_note: null });
     if (error || !data || data.error) { row.insertAdjacentHTML('beforeend', '<p class="err" style="grid-column:1/-1;margin:0">' + (data && data.error === 'not_yet' ? 'You can decide once the day has passed.' : 'Didn’t save. Try again.') + '</p>'); return; }
     r.objective_met = data.objective_met; r.amount_sen = data.amount_sen; pyEvDraw();
   };
+}
+/* W-463: one card per event and day, its people together; opened, each objective's proof with Accept / Ask again. */
+const pyObKey = (g) => g.event_id + '|' + g.day;
+const pyTime = (iso) => { const k = tmKL(Date.parse(iso)); const h = k.h % 12 || 12; return h + (k.min ? ':' + String(k.min).padStart(2, '0') : '') + ' ' + (k.h < 12 ? 'AM' : 'PM'); };
+function pyObGroup(g, today) {
+  const key = pyObKey(g), open = pyObOpen === key, ppl = g.people || [], names = tmNamesLine(ppl.map((p) => String(p.name || '').split(' ')[0]));
+  const met = ppl.length && ppl.every((p) => p.objective_met === true), later = g.day > today, n = g.objectives.length;
+  const pills = [['ok', g.accepted, 'accepted'], ['chk', g.to_check, 'to check'], ['wait', g.waiting, 'waiting']].filter((x) => x[1]).map((x) => '<span class="py-pill ' + x[0] + '">' + x[1] + ' ' + x[2] + '</span>').join('');
+  const head = '<button type="button" class="py-obh" data-py-ob="' + tmEsc(key) + '" aria-expanded="' + open + '"><span><b>' + tmEsc(g.event_name || 'Event') + ', ' + tmEsc(names) + '</b><small>' + tmEsc(tmDayShort(g.day)) + ', ' + n + ' objective' + (n === 1 ? '' : 's') + '</small></span><span class="py-pills">' + pills + '</span></button>';
+  if (!open) return '<div class="py-ob">' + head + '</div>';
+  const objs = g.objectives.map((o) => {
+    const pr = (o.proofs || []).slice().sort((a, b) => String(b.sent_at).localeCompare(String(a.sent_at))), last = pr[0] || null;
+    const shots = last ? '<div class="py-shots">' + (last.paths || []).map((x) => '<span class="py-shot' + (/\.(mp4|mov)$/i.test(x) ? ' vid' : '') + '" data-py-pic="' + tmEsc(x) + '">' + (/\.(mp4|mov)$/i.test(x) ? 'Video' : '') + '</span>').join('') + '</div><small class="py-by">' + tmEsc(String(last.name || '').split(' ')[0]) + ', ' + tmEsc(pyTime(last.sent_at)) + '</small>' : '<p class="sub" style="margin:0">Nothing sent yet.</p>';
+    const ask = !!last && pyObAsk === last.id;
+    const st = !last ? '<span class="py-pill wait">Waiting for proof</span>' : last.status === 'accepted' ? '<span class="py-pill ok">Accepted</span>' : last.status === 'ask_again' ? '<span class="py-pill bad">Asked again</span>'
+      : ask ? '' : '<span class="py-oba"><button type="button" class="ghost" data-py-ask="' + tmEsc(last.id) + '">Ask again</button><button type="button" class="primary" data-py-ok="' + tmEsc(last.id) + '">Accept</button></span>';
+    return '<div class="py-obo"><div class="py-obl"><b>' + tmEsc(o.label) + '</b><small>' + tmEsc([o.target, OB_KINDS[o.proof_kind] ? OB_KINDS[o.proof_kind].toLowerCase() : ''].filter(Boolean).join(', ')) + '</small>'
+      + (last && last.number != null ? '<small>' + tmEsc(String(last.name || '').split(' ')[0]) + ' says ' + tmEsc(last.number) + '</small>' : '') + (last && last.status === 'ask_again' && last.reason ? '<small class="py-why">' + tmEsc(last.reason) + '</small>' : '') + '</div>'
+      + '<div class="py-obp">' + shots + '</div><div class="py-obs">' + st + '</div>'
+      + (ask ? '<div class="py-obr"><input type="text" id="py-why" maxlength="200" placeholder="What to fix" aria-label="What to fix"><button type="button" class="ghost" data-py-ask-x>Cancel</button><button type="button" class="primary" data-py-send="' + tmEsc(last.id) + '">Ask again</button><p class="err" id="py-why-err" hidden></p></div>' : '') + '</div>';
+  }).join('');
+  const foot = '<div class="py-obf"><span class="sub">' + tmEsc(payRM(tmEventFlatSen)) + ' each for ' + tmEsc(names) + (g.all_accepted ? ', every objective accepted.' : ' once all ' + n + ' are accepted.') + '</span><span class="acts">'
+    + (!later && !met ? '<button class="ghost" type="button" data-py-obno="' + tmEsc(key) + '">Not met</button>' : '')
+    + '<span class="amt' + (met ? '' : ' dim') + '">' + (later ? 'After the day' : met ? payRM(ppl[0].amount_sen || tmEventFlatSen) : 'To decide') + '</span>'
+    + '<button type="button" class="og-sw" role="switch" aria-label="Objectives met: ' + tmEsc(g.event_name || '') + '" aria-checked="' + met + '" data-py-obsw="' + tmEsc(key) + '"' + (later ? ' disabled' : '') + '><i></i></button></span></div>';
+  return '<div class="py-ob open">' + head + objs + foot + '</div>';
+}
+async function pyObPics() {
+  for (const el of document.querySelectorAll('#py-evs [data-py-pic]')) {
+    const path = el.dataset.pyPic; if (/\.(mp4|mov)$/i.test(path)) { if (!PY_PICS[path]) { const r = await db.storage.from('objective-proofs').createSignedUrl(path, 600).then((x) => x, () => ({})); if (r.data) PY_PICS[path] = r.data.signedUrl; } if (PY_PICS[path]) el.outerHTML = '<a class="py-shot vid" target="_blank" rel="noopener" href="' + tmEsc(PY_PICS[path]) + '">Video</a>'; continue; }
+    if (!PY_PICS[path]) { const r = await db.storage.from('objective-proofs').createSignedUrl(path, 600).then((x) => x, () => ({})); if (r && r.data) PY_PICS[path] = r.data.signedUrl; }
+    if (PY_PICS[path] && el.isConnected) el.outerHTML = '<a class="py-shot" target="_blank" rel="noopener" href="' + tmEsc(PY_PICS[path]) + '"><img alt="Proof photo" src="' + tmEsc(PY_PICS[path]) + '"></a>';
+  }
+}
+async function pyObClick(e) {
+  const t = e.target.closest('button'); if (!t) return false;
+  if (t.dataset.pyOb) { pyObOpen = pyObOpen === t.dataset.pyOb ? '' : t.dataset.pyOb; pyObAsk = null; pyEvDraw(); return true; }
+  if (t.dataset.pyAsk) { pyObAsk = t.dataset.pyAsk; pyEvDraw(); const w = $('py-why'); if (w) w.focus(); return true; }
+  if (t.hasAttribute('data-py-ask-x')) { pyObAsk = null; pyEvDraw(); return true; }
+  const decide = async (id, accept, reason) => {
+    t.disabled = true;
+    const { data, error } = await db.rpc('panel_proof_decide', { p_proof: id, p_accept: accept, p_reason: reason });
+    if (error || !data || data.error) { t.disabled = false; const er = $('py-why-err'); const m = data && data.error === 'reason' ? 'Say what to fix, 2 to 200 characters.' : 'Didn’t save. Try again.'; if (er) { er.hidden = false; er.textContent = m; } else t.insertAdjacentHTML('afterend', '<p class="err" style="margin:6px 0 0">' + m + '</p>'); return; }
+    pyObAsk = null; await pyEvLoad();
+  };
+  if (t.dataset.pyOk) { await decide(t.dataset.pyOk, true, null); return true; }
+  if (t.dataset.pySend) { const why = ($('py-why').value || '').trim(); if (why.length < 2) { const er = $('py-why-err'); er.hidden = false; er.textContent = 'Say what to fix, 2 to 200 characters.'; $('py-why').focus(); return true; } await decide(t.dataset.pySend, false, why); return true; }
+  const k = t.dataset.pyObsw || t.dataset.pyObno; if (!k || t.disabled) return !!k;
+  const g = pyOb.find((x) => pyObKey(x) === k); if (!g) return true;
+  const met = t.dataset.pyObsw ? !(g.people || []).every((p) => p.objective_met === true) : false;
+  t.disabled = true;
+  for (const p of g.people || []) { const { data, error } = await db.rpc('panel_event_objective_set', { p_shift: p.shift_id, p_met: met, p_note: null });
+    if (error || !data || data.error) { t.disabled = false; t.closest('.py-obf').insertAdjacentHTML('afterend', '<p class="err" style="margin:0 0 8px">' + (data && data.error === 'not_yet' ? 'You can decide once the day has passed.' : 'Didn’t save. Try again.') + '</p>'); return true; }
+    p.objective_met = data.objective_met; p.amount_sen = data.amount_sen; }
+  pyEvDraw(); return true;
 }
 /** Only the parts that follow the choice (the form itself stays, so a field keeps its focus). */
 function pyTiles() {

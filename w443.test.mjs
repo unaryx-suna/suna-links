@@ -16,7 +16,7 @@ console.log('w443');
 await t('the page calls the live RPCs: staff_event_search, staff_event_request_create (p jsonb), _mine, _withdraw; panel_event_requests, panel_event_request_decide (note, counts)', () => {
   for (const c of ["db.rpc('staff_event_search', { p_q: q || null, p_limit: 20 })", "db.rpc('staff_event_request_create', { p: body })", "db.rpc('staff_event_requests_mine')",
     "db.rpc('staff_event_request_withdraw', { p_id: b.dataset.withdraw })", "db.rpc('panel_event_requests', { p_status: 'waiting' })", "db.rpc('panel_event_request_decide', { p_id: it.r.id, p_approve: yes, p_note:"]) assert.ok(html.includes(c), c);
-  assert.match(html, /const BUILD = 'field-v173';/);
+  assert.match(html, /const BUILD = 'field-v174';/);
   assert.match(html, /What they count/, 'no pronoun guessed (the frame says she)'); assert.doesNotMatch(html, /What she counts|Her shift moves/);
 });
 
@@ -102,7 +102,7 @@ else {
       await shot(p, `${w}-host`);
       assert.deepEqual(errs, []); await ctx.close();
     });
-    await t(`${w}: Panel Waiting on you: the Event asks chip, 'Mei wants to attend …'; side panel labels, reason, What they count, the red 'Moves …' line; Approve sends the counts and the note`, async () => {
+    await t(`${w}: Panel Waiting on you: the Event asks chip, 'Mei wants to attend …'; side panel labels, reason, Objectives, the red 'Moves …' line; Approve sends the counts and the note`, async () => {
       const { ctx, p, errs } = await open('&asks=1', w);
       await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
       assert.match(await p.textContent('#wt-chips'), /Event asks2/);
@@ -112,13 +112,13 @@ else {
       await p.click('#wt-need .wt-row[data-wt^="ea:"] >> text=Mei wants to attend'); await p.waitForTimeout(700);
       assert.equal(await p.textContent('#wt-detail .ea-labs'), 'AttendOn Suna');
       assert.equal(await p.textContent('#wt-detail .ea-why'), 'Big crowd for the QR. Good for reels.');
-      assert.deepEqual(await p.$$eval('#ea-count button', (els) => els.map((e) => e.textContent + ':' + e.getAttribute('aria-pressed'))), ['Follows:true', 'Downloads:true', 'Coffees given:false']);
+      assert.match(await p.innerText('#ea-obj'), /^Get downloads\s*20\s*Photo/); assert.equal(await p.textContent('#wt-detail [data-ea="yes"]'), 'Approve with 1 objective');   // W-463: objectives replace What they count
       assert.match(await p.textContent('#ea-moves'), /^Moves Mei’s office shift on /);
       await shot(p, `${w}-panel-attend-ask`);
-      await p.click('#ea-count [data-c="coffees"]'); await p.fill('#ea-note', 'Bring the QR stand.');
+      await p.fill('#ea-note', 'Bring the QR stand.');
       await p.click('#wt-detail [data-ea="yes"]'); await p.waitForTimeout(300);
       const d = (await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_event_request_decide');
-      assert.equal(d.length, 1); assert.equal(d[0][1].p_approve, true); assert.deepEqual(d[0][1].p_count_kinds, ['follows', 'downloads', 'coffees']); assert.equal(d[0][1].p_note, 'Bring the QR stand.');
+      assert.equal(d.length, 1); assert.equal(d[0][1].p_approve, true); assert.deepEqual(d[0][1].p_count_kinds, []); assert.equal(d[0][1].p_note, 'Bring the QR stand.');
       assert.equal(await p.textContent('#wt-detail [data-ea="yes"]'), 'Approved');
       assert.deepEqual(errs, []); await ctx.close();
     });
