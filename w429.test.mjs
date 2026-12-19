@@ -115,7 +115,7 @@ else {
   await t('Settings: every row with Change; Save sends one key; terms version view-only', async () => {
     await go('esettings');
     const m = await p.locator('#er-main').innerText();
-    assert.match(m, /Monthly budget[\s\S]*RM300\s*Change\s*First to log gets[\s\S]*RM1\s*Change\s*Everyone after gets\s*RM0\.10\s*Change\s*Scans a day, per person\s*5\s*Change\s*How close to scan\s*200 m\s*Change\s*First claim held for[\s\S]*2 hours\s*Change\s*Cash out from\s*RM10\s*Change\s*Terms\s*Version 1\.0, from Themis/);
+    assert.match(m, /Monthly budget[\s\S]*RM300\s*Change\s*First to log gets[\s\S]*RM1\s*Change\s*Everyone after gets\s*RM0\.10\s*Change\s*Scans a day, per person\s*5\s*Change\s*How close to scan\s*200 m\s*Change\s*First claim held for[\s\S]*2 hours\s*Change\s*Cash out from\s*RM10\s*Change\s*IC checked within[\s\S]*12 hours\s*Change\s*Pilot cap[\s\S]*RM1,000\s*Change\s*Terms\s*Version 1\.0, from Themis/);   // W-467 added the last two
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/settings-1440.png` });
     await p.locator('[data-set="daily_scan_cap"] [data-set-ed]').click(); await p.locator('[data-set="daily_scan_cap"] input').fill('6'); await p.locator('[data-set="daily_scan_cap"] [data-set-save]').click(); await p.waitForTimeout(300);
     assert.deepEqual((await calls('earn_update_settings'))[0], { p: { daily_scan_cap: 6 } });
