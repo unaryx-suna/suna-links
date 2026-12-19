@@ -67,12 +67,12 @@ else {
   await t('Settings: one Save sends only what changed (RM in sen, switches, emails); a value out of range names the field; the server refusal in words', async () => {
     const { ctx, p, errs } = await panel('dark', 1440); await p.evaluate(() => switchTab('esettings')); await p.waitForTimeout(700);
     await p.click('#es-save'); assert.equal(await p.innerText('#es-msg'), 'Nothing changed.');
-    await p.fill('#es-welcome_first_sen', 'RM4'); await p.click('#es-drop_push_on'); await p.fill('#es-bonus_sen', '');
+    await p.fill('#es-welcome_first_sen', 'RM4'); await p.click('#es-drop_push_on'); assert.equal(await p.inputValue('#es-bonus_sen'), '', 'Ops W471-2: 0 shows Off'); assert.equal(await p.getAttribute('#es-bonus_sen', 'placeholder'), 'Off'); await p.fill('#es-bonus_sen', 'RM0.20');
     await p.click('[data-es-mails]'); await p.fill('#es-review_emails', 'brian@example.com\nops@example.com\npenny@example.com');
     await p.fill('#es-weekly_venues', '1'); await p.click('#es-save'); assert.equal(await p.innerText('#es-msg'), 'Venues in a week goes from 2 to 20.');
     assert.equal((await rpcs(p, 'earn_update_settings')).length, 0);
     await p.fill('#es-weekly_venues', '3'); await p.click('#es-save'); await p.waitForTimeout(600);
-    assert.deepEqual((await rpcs(p, 'earn_update_settings')).map((x) => x.p), [{ welcome_first_sen: 400, bonus_sen: 0, drop_push_on: true, review_emails: ['brian@example.com', 'ops@example.com', 'penny@example.com'] }]);
+    assert.deepEqual((await rpcs(p, 'earn_update_settings')).map((x) => x.p), [{ welcome_first_sen: 400, bonus_sen: 20, drop_push_on: true, review_emails: ['brian@example.com', 'ops@example.com', 'penny@example.com'] }]);
     assert.equal(await p.innerText('#es-msg'), 'Saved.');
     await p.evaluate(() => { const f = window.fetch; window.fetch = function (i, init) { if (/rpc\/earn_update_settings$/.test(String((i && i.url) || i))) return Promise.resolve(new Response(JSON.stringify({ code: 'P0001', message: 'setting_out_of_range: referral_max' }), { status: 400, headers: { 'Content-Type': 'application/json' } })); return f.apply(this, arguments); }; });
     await p.fill('#es-referral_max', '7'); await p.click('#es-save'); await p.waitForTimeout(400);
@@ -103,6 +103,9 @@ else {
     assert.match(txt, /^Pilot report\s*From 1 Jan 2027\s*Pilot budget\s*RM420 spent\s*Pauses at RM1,000\s*64\s*New people approved\s*102\s*Scans\s*27%\s*Scans in drops\s*RM6\.56\s*Per new person\s*Paid by kind\s*Welcome\s*RM250\s*Weekly\s*RM90\s*Friends\s*RM48\s*First scans\s*RM32\s*Venues\s*(Venue\s*Scans\s*People\s*In drops\s*)?Kopi Kaki Collective\s*(Scans )?41\s*(People )?30\s*(In drops )?12\s*Merchant’s Lane\s*(Scans )?33\s*(People )?25\s*(In drops )?9\s*Tong Shin Hawker\s*(Scans )?28\s*(People )?22\s*(In drops )?7\s*People\s*/);
     if (w < 600) assert.deepEqual(await p.evaluate(() => [...document.querySelector('.er-rtbl').rows[1].cells].slice(1).map((c) => getComputedStyle(c, '::before').content)), ['"Scans "', '"People "', '"In drops "'], 'labelled on phones');
     assert.equal(await p.$eval('.er-bar i', (e) => e.style.width), '42%');
+    if (w < 600) { assert.equal(await p.evaluate(() => getComputedStyle(document.querySelectorAll('.er-rtbl')[1].rows[1].cells[2], '::before').content), '"ID: "', 'Ops W471-3');
+      const r = await p.evaluate(() => { const a = document.querySelector('.pn-title').getBoundingClientRect(), b = document.getElementById('pn-act').getBoundingClientRect(), t = document.querySelector('.pn-title'), rg = document.createRange(); rg.selectNodeContents(t); const x = rg.getBoundingClientRect(); const f = document.getElementById('pn-find-btn'); return { txt: document.getElementById('pn-act').textContent, tr: x.right, bl: Math.min(b.left, f && f.offsetWidth ? f.getBoundingClientRect().left : 1e9), full: t.scrollWidth <= t.clientWidth }; });
+      assert.equal(r.txt, '+ Venue'); assert.ok(r.tr <= r.bl - 4, 'Ops W471-1: title clear of Find and the button ' + JSON.stringify(r)); assert.ok(r.full, 'Scan and Earn shows whole'); }
     assert.deepEqual(await p.evaluate(low, '#er-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-report.png`, fullPage: true });
     assert.deepEqual(errs, []); await ctx.close();
