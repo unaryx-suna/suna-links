@@ -275,6 +275,18 @@
     staff_payday_me: { payday: /[?&]pay=today/.test(Q) ? '2026-12-17' : '2027-01-05', nominal: '2027-01-05', covers_from: '2026-12-01', covers_to: '2026-12-31', mode: 'set_date', day_of_month: 5, anchor: null, today: '2026-12-17', paid_min: 1930, waiting_min: /[?&]pay=nowait/.test(Q) ? 0 : 40,
       bank: /[?&]pay=nobank/.test(Q) ? null : { bank_name: 'Maybank', last4: '8901', holder: 'AINA BINTI RAHMAN', checked: !/[?&]pay=wait/.test(Q) } },
     // W-458: events pay RM70 when the objective is met. Today (fixture) is 17 Dec: one met, one not met, one to decide, one later.
+    // W-465: Places > Menus and claims
+    panel_place_chip_counts: { food_drink: 2, no_menu_yet: 1, claims: 2, pin_checks: 1 },
+    panel_place_claims: [
+      { id: id(4650), landmark_id: id(1), place: 'Warung Mak Nadia', address: 'Jalan Telawi 3, Bangsar', category: 'Culinary Spot', kind: 'menu', name: 'Nadia Rahman', email: 'nadia.warung@gmail.com', role: 'owner', method: 'licence', proof_path: 'c1/licence.jpg', proof_mime: 'image/jpeg', domain_match: false, website: null, phone: '+60 3-2201 1234', status: 'checking', ask_reason: null, checks: { licence_name: 'match' }, email_confirmed: true, created_at: iso(NOW - 2 * H), menu_waiting: true, menu_items: 4, owned: false, other_claims: 0 },
+      { id: id(4651), landmark_id: id(2), place: 'Kopi Tepi Tasik', address: 'Taman Tasik Titiwangsa', category: 'Cafe', kind: 'menu', name: 'Hafiz Ismail', email: 'hafiz@kopitepitasik.my', role: 'manager', method: 'call', proof_path: null, domain_match: false, website: 'https://kopitepitasik.my', phone: '+60 12-345 6789', status: 'ask_more', ask_reason: 'Please send a photo of your shop sign.', checks: {}, email_confirmed: true, created_at: iso(NOW - 26 * H), menu_waiting: false, menu_items: 0, owned: false, other_claims: 1 }],
+    panel_place_chip_ids: [id(1), id(3)],
+    panel_place_highlights: { kind: 'menu', draft: { items: [{ id: 'd1', name: 'Nasi lemak ayam', price: 'RM 12', section: 'Rice', line: 'Coconut rice, fried chicken, sambal' }, { id: 'd2', name: 'Teh tarik', price: 'RM 3.50', section: 'Drinks', line: '' }], pages: [{ url: 'https://example.test/menu-1.jpg' }] }, published: { items: [] }, published_at: iso(NOW - 7 * D), hidden: false, updated_by: 'owner', owner: { organiser_id: id(700), name: 'Nadia Rahman', since: iso(NOW - 8 * D) } },
+    panel_place_change_log: [{ id: 91, landmark_id: id(3), place: 'Fixture place 3', actor_kind: 'owner', actor: 'Nadia Rahman', field: 'location', before: { lat: 3.13, lng: 101.67 }, after: { lat: 3.134, lng: 101.672 }, status: 'pending', metres: 340, created_at: iso(NOW - 3 * H), can_undo: false },
+      { id: 92, landmark_id: id(1), place: 'Fixture place 1', actor_kind: 'owner', actor: 'Nadia Rahman', field: 'story', status: 'applied', created_at: iso(NOW - 5 * H), can_undo: true }],
+    panel_place_change_act: { ok: true },
+    panel_place_claim_checks: null,
+    panel_place_highlights_save: { ok: true },
     panel_event_pay_list: [
       { shift_id: id(2401), staff_id: AINA, staff_name: 'Aina', event_id: COFFEE.id, event_name: 'Coffee for follows', day: '2026-12-12', starts_at: '2026-12-12T10:00:00+08:00', ends_at: '2026-12-12T16:00:00+08:00', published: true, objective_met: true, amount_sen: 7000, note: null, decided_at: iso(NOW - 4 * D) },
       { shift_id: id(2402), staff_id: MEI, staff_name: 'Mei', event_id: COFFEE.id, event_name: 'Coffee for follows', day: '2026-12-12', starts_at: '2026-12-12T10:00:00+08:00', ends_at: '2026-12-12T16:00:00+08:00', published: true, objective_met: false, amount_sen: 0, note: null, decided_at: iso(NOW - 4 * D) },
@@ -382,6 +394,7 @@
       { kind: 'post', id: id(4301), at: iso(NOW - 4 * H), title: 'Real reported post', detail: 'spam', ref_id: id(4002), reports: 2, test: false }];
   }
   var FN = {
+    'place-owner': function (b) { return b && b.action === 'panel_proof_url' ? { url: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22%3E%3Crect width=%22300%22 height=%22400%22 fill=%22%23F6EED8%22/%3E%3Ctext x=%2220%22 y=%2260%22 font-size=%2222%22%3ELESEN PREMIS%3C/text%3E%3C/svg%3E' } : { ok: true }; },   // W-465
     'staff-add': function (b) { return { ok: true, id: id(1502), link_ct: 'staff-' + String((b && b.name) || 'x').toLowerCase().split(' ')[0] }; },
     'admin-add-place': function (b) { return b && b.action === 'check' ? { ok: true, exists: false } : { ok: true, place: place(99, { name: 'Fixture added place' }) }; },
     'event-claim': function () {
