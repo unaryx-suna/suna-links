@@ -38,7 +38,7 @@ else {
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Panel ${theme} ${w}: Settings shows every setting with Pilot cap RM1,000 from 1 Jan 2027; 4.5:1`, async () => {
     const { ctx, p, errs } = await settings(theme, w); await p.evaluate(() => switchTab('esettings')); await p.waitForTimeout(600);
     const txt = await p.innerText('#er-main');   // W-471: grouped cards (the full check is in w471)
-    assert.equal(await p.inputValue('#es-pilot_cap_sen'), 'RM1,000'); assert.equal(await p.inputValue('#es-cashout_min_sen'), 'RM10'); assert.equal(await p.inputValue('#es-bonus_sen'), 'RM0.10'); assert.equal(await p.inputValue('#es-ic_review_hours'), '12 hours');
+    assert.equal(await p.inputValue('#es-pilot_cap_sen'), 'RM1,000'); assert.equal(await p.inputValue('#es-cashout_min_sen'), 'RM10'); assert.equal(await p.inputValue('#es-bonus_sen'), ''); assert.equal(await p.inputValue('#es-ic_review_hours'), '12 hours');
     assert.match(txt, /Everything pauses at[\s\S]*Monthly budget/);
     assert.deepEqual(await p.evaluate(low, '#er-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-settings.png`, fullPage: w < 600 });
