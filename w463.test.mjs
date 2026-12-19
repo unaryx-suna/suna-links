@@ -65,7 +65,10 @@ else {
     const { ctx, p, errs } = await panel('dark', 1440); await p.evaluate(() => switchTab('shifts')); await p.waitForTimeout(500);
     await p.click('.sh-cell.k-event >> nth=0'); await p.waitForTimeout(600);
     assert.match(await p.innerText('#sc-obj'), /^Get downloads\s*20\s*Photo/); assert.equal(await p.textContent('#sc-form button[type="submit"]'), 'Save');
-    await p.click('[data-ob-edit="0"]'); await p.fill('#ob-n', '25'); await p.click('[data-ob-ok]');
+    assert.equal(await p.textContent('#sc-clock-add'), 'Add a missing clock-in');   // O-2
+    await p.click('[data-ob-edit="0"]');
+    assert.deepEqual(await p.$eval('#ob-n', (e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.borderBottomWidth, parseFloat(c.borderRadius) > 0]; }), ['1px', '1px', true]);   // O-5 boxed
+    await p.fill('#ob-n', '25'); await p.click('[data-ob-ok]');
     await p.click('#sc-form button[type="submit"]'); await p.waitForTimeout(700);
     assert.deepEqual((await rpcs(p, 'panel_objectives_set'))[0].p_items.map((x) => [x.id, x.target]), [['f1f1f1f1-0000-4000-8000-000000004639', 25]]);
     assert.deepEqual(errs, []); await ctx.close();
@@ -127,12 +130,15 @@ else {
   await t('staff Today: an event shift has no Clock out and ends by itself; 15 min before the end the sheet names the objective with no proof', async () => {
     const { ctx, p, errs } = await staff(390, '2026-12-17T15:47:00+08:00');
     await p.evaluate(() => { const d = tmDay(Date.now()); smObj.forEach((g) => { g.starts_at = d + 'T10:00:00+08:00'; g.ends_at = d + 'T16:00:00+08:00'; }); sessionStorage.clear(); smObjDraw(); });
-    assert.match(await p.innerText('.sm-obs'), /^13 min left\. 2 objectives have no proof\s*Get 30 follows[\s\S]*Photos for our socials[\s\S]*You or Mei can still send it until midnight\. Without it, RM70 waits for Brian to decide\.\s*Add the screenshot\s*Later$/);
+    assert.match(await p.innerText('.sm-obs'), /^13 min left\s*Get 30 follows[\s\S]*Photos for our socials[\s\S]*Send it by midnight\.\s*Add the screenshot\s*Later$/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/staff-390-15min.png` });
     await p.click('.sm-obs [data-obs-x]'); assert.equal(await p.isVisible('.sm-obs'), false);
     await p.evaluate(() => smObjDraw()); assert.equal(await p.isVisible('.sm-obs'), false, 'once per shift');
-    const ev = await p.evaluate(() => { const sh = smShifts.find((s) => s.day === tmDay(Date.now())); return sh ? sh.place_kind : null; });
-    if (ev === 'event') { assert.equal(await p.$('#sm-out'), null); assert.match(await p.innerText('#sm-shift'), /Ends by itself at/); }
+    assert.equal(await p.evaluate(() => smShifts.find((s) => s.day === tmDay(Date.now())).place_kind), 'event');
+    assert.equal(await p.$('#sm-out'), null, 'no Clock out on an event');
+    assert.match(await p.innerText('#sm-shift'), /^In since \d+:\d\d [AP]M\s*Ends by itself at \d+ PM$/);   // O-4 no caps
+    assert.match(await p.innerText('#sm-evday'), /^Coffee for follows\s*Clocked in [\s\S]*Bangsar Village/);   // O-1 the event is the day's place (W-442 card)
+    assert.doesNotMatch(await p.innerText('#sm-shift'), /WORQ/);
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();

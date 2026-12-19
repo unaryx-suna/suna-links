@@ -945,7 +945,7 @@
   .py-obh b { display: block; font-weight: 800; } .py-obh small { display: block; color: var(--muted); font-size: 13px; }
   .py-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
   .py-pill { padding: 4px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; white-space: nowrap; }
-  .py-pill.ok { background: #DDEFD8; color: #24502A; } .py-pill.chk { background: #ECE8FF; color: #4A36B0; } .py-pill.wait { background: #FBEFC9; color: #6B4E00; } .py-pill.bad { background: #FCE1E1; color: #8E1F23; }
+  .py-pill.ok { background: #DDEFD8; color: #24502A; } .py-pill.chk { background: #ECE8FF; color: #4A36B0; } .py-pill.wait { background: #ECECEA; color: #45464F; }   /* O-6: grey, no yellow */ .py-pill.bad { background: #FCE1E1; color: #8E1F23; }
   .py-obo { display: grid; grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr) auto; gap: 8px 16px; padding: 14px 0; border-top: 1px solid var(--line); align-items: start; }
   .py-obl b { display: block; font-weight: 800; } .py-obl small { display: block; color: var(--muted); font-size: 13px; } .py-obl .py-why { color: #FF8A8E; } html.pnl .py-obl .py-why { color: #C62F35; }
   .py-shots { display: flex; flex-wrap: wrap; gap: 8px; } .py-shot { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: rgba(127,127,127,.16); color: var(--text); font-size: 12px; font-weight: 800; text-decoration: none; }
@@ -1133,6 +1133,7 @@
   .ob-form { border: 2px solid #7B66E3; border-radius: 16px; padding: 14px; margin: 0 0 8px; } .ob-form > b { display: block; font-weight: 800; }
   .ob-form label { display: block; margin: 10px 0 4px; font-size: 13px; font-weight: 700; color: var(--muted); }
   .ob-form input { width: 100%; box-sizing: border-box; }
+  #ob-n, #sm-ob-n { width: 100%; box-sizing: border-box; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; font-size: 16px; font-family: inherit; }   /* O-5: boxed like the others */
   .ob-two { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: end; }
   .ob-k button { flex: 1; } .ob-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
   .ob-picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
@@ -1707,6 +1708,7 @@
   .sm-date { color: var(--muted); font-size: 14px; margin: 2px 0 16px; }
   .sm-card { padding: 20px 18px; text-align: center; margin-bottom: 14px; }
   .sm-k { margin: 0; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+  html.staff .sm-k, html.staff #staff-app .home-h, html.staff .sm-ev-t small { text-transform: none; letter-spacing: 0; font-size: 14px; }   /* O-4: no caps labels in the staff app */
   .sm-big { margin: 6px 0 4px; font-size: 26px; font-weight: 800; line-height: 1.15; }
   .sm-line { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
   .sm-btn { width: 100%; min-height: 52px; margin-top: 16px; }
@@ -15685,6 +15687,7 @@ async function scObjLoad() {
 function scSeg(id, attr, v) { for (const b of document.querySelectorAll('#' + id + ' button')) b.setAttribute('aria-pressed', String(b.dataset[attr] === v)); }
 function scWhereDraw() {
   const k = scWhere.kind; scSeg('sc-where', 'k', k);
+  $('sc-clock-add').textContent = k === 'event' ? 'Add a missing clock-in' : 'Add a missing in or out';   // O-2: events are clock-in only
   $('sc-place-box').hidden = k !== 'place'; $('sc-event-box').hidden = k !== 'event';
   const o = tmOffice || {};
   $('sc-office-line').hidden = k !== 'office';
@@ -17194,9 +17197,9 @@ function smObjNudge(list) {
     if (!(left > 0 && left <= 15 * 60000) || !todo.length || !g.can_send || sessionStorage.getItem(key)) continue;
     sessionStorage.setItem(key, '1');
     const o = todo[0], who = (g.with_names || []).map((n) => String(n).split(' ')[0]);
-    smObjSheetOpen('<h2 class="sm-ob-h">' + Math.max(1, Math.round(left / 60000)) + ' min left. ' + todo.length + ' objective' + (todo.length === 1 ? ' has' : 's have') + ' no proof</h2>'
+    smObjSheetOpen('<h2 class="sm-ob-h">' + Math.max(1, Math.round(left / 60000)) + ' min left</h2>'
       + todo.map((x) => '<div class="sm-ob-left"><b>' + tmEsc(x.label) + '</b><small>' + tmEsc(x.show_text || '') + '</small></div>').join('')
-      + '<p class="sm-ob-foot">' + tmEsc((who.length ? 'You or ' + tmNamesLine(who) + ' can' : 'You can') + ' still send it until midnight. Without it, ' + payRM(tmEventFlatSen) + ' waits for Brian to decide.') + '</p>'
+      + '<p class="sm-ob-foot">Send it by midnight.</p>'
       + '<button type="button" class="primary" data-obs-go>' + (o.proof_kind === 'screenshot' ? 'Add the screenshot' : o.proof_kind === 'video' ? 'Add the video' : 'Add the last photo') + '</button><button type="button" class="ghost" data-obs-x>Later</button>',
       (b) => { if (b.hasAttribute('data-obs-go')) smObjOpen(g, o); });
     break;
@@ -17995,7 +17998,7 @@ function ceOpen(p, e, day) {
 }
 $('tp-hours-add').onclick = () => { if (cePerson) ceOpen(cePerson, null, tpWeek); };
 $('sc-clock-list').onclick = (ev) => { const b = ev.target.closest('[data-ce-edit]'); if (b && ceCellCtx) ceOpen(ceCellCtx.p, ceRows.find((x) => x.id === b.dataset.ceEdit), ceCellCtx.day); };
-$('sc-clock-add').onclick = () => { if (ceCellCtx) ceOpen(ceCellCtx.p, null, ceCellCtx.day); };
+$('sc-clock-add').onclick = () => { if (ceCellCtx) { ceOpen(ceCellCtx.p, null, ceCellCtx.day); if (scWhere.kind === 'event') { $('ce-h').textContent = 'Add a missing clock-in'; $('ce-kind').hidden = true; } } };   // O-2
 $('ce-x').onclick = () => { $('ce-sheet').hidden = true; };
 $('ce-form').onsubmit = async (ev) => {
   ev.preventDefault(); if (!ceEdit) return;
@@ -19463,7 +19466,7 @@ function pyEvDraw() {
   const inGroup = (r) => pyOb.some((g) => g.event_id === r.event_id && g.day === r.day), rows = pyEvs.filter((r) => !inGroup(r));
   const todo = rows.filter((r) => payEvState(r, today) === 'todo').length, check = pyOb.reduce((a, g) => a + (g.to_check || 0), 0);
   if (pyObOpen == null) { const f = pyOb.find((g) => g.to_check) || null; pyObOpen = f ? f.event_id + '|' + f.day : ''; }
-  box.innerHTML = '<h2>Events' + (check ? ' <span class="py-todo">' + check + ' to check</span>' : '') + (todo ? ' <span class="py-todo">' + todo + ' to decide</span>' : '') + '</h2><p class="sub">' + tmEsc(payRM(tmEventFlatSen)) + ' each when every objective has accepted proof, never hours. ' + tmEsc(payRange(n.covers_from, n.covers_to)) + '.</p>'
+  box.innerHTML = '<h2>Events' + (check ? ' <span class="py-pill chk">' + check + ' to check</span>' : '') + (todo ? ' <span class="py-todo">' + todo + ' to decide</span>' : '') + '</h2><p class="sub">' + tmEsc(payRM(tmEventFlatSen)) + ' each when every objective has accepted proof, never hours. ' + tmEsc(payRange(n.covers_from, n.covers_to)) + '.</p>'
     + pyOb.map((g) => pyObGroup(g, today)).join('')
     + (rows.length ? rows.map((r) => { const st = payEvState(r, today);
       return '<div class="py-ev" data-py-ev="' + tmEsc(r.shift_id) + '"><span><b>' + tmEsc(r.staff_name || '') + ', ' + tmEsc(r.event_name || 'Event') + '</b><small>' + tmEsc(tmDayShort(r.day)) + ', ' + tmEsc(tmRange(r.starts_at, r.ends_at)) + (r.published ? '' : ', not published') + '</small></span>'

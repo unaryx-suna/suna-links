@@ -103,12 +103,12 @@
   // W-442: Thursday at a saved place (MSpace) for everyone, Saturday at a Suna event; &place=event puts today's shift at the event.
   var MSPACE = { id: id(4900), name: 'MSpace', address: 'Jalan Kemajuan, Petaling Jaya', lat: 3.1065, lng: 101.6413, radius_m: 150, created_at: iso(NOW - D), archived_at: null };
   var COFFEE = event(10, { name: 'Coffee for follows', start_time: at(addDay(MON, 5), '09:00'), end_time: at(addDay(MON, 5), '13:00'), venue: 'Bangsar Village, Jalan Telawi 1', latitude: 3.1306, longitude: 101.6715, gallery: [] });
-  var PLACE = (/[?&]place=(place|event)(&|$)/.exec(Q) || [])[1] || null, PLACE_EV = PLACE === 'event';
+  var OBJ = /[?&]obj=1/.test(Q), PLACE = (/[?&]place=(place|event)(&|$)/.exec(Q) || [])[1] || (OBJ && /[?&]as=staff/.test(Q) ? 'event' : null), PLACE_EV = PLACE === 'event';   // W-463: &obj=1 for staff is an event day with objectives (no tap counters)
   T.shifts.forEach(function (x) {
     if (x.day === TODAY && !PLACE) { x.place_kind = 'office'; x.count_kinds = []; return; }   // today stays at the office unless &place= says otherwise
     if (x.day === addDay(MON, 3) || x.day === addDay(MON, 10) || (PLACE === 'place' && x.day === TODAY)) { x.place_kind = 'place'; x.place_id = MSPACE.id; }
     if ((x.day === addDay(MON, 5) || x.day === addDay(MON, 12)) && x.day !== TODAY) { x.place_kind = 'event'; x.event_id = COFFEE.id; x.count_kinds = ['follows', 'downloads', 'coffees']; }
-    if (PLACE_EV && x.day === TODAY) { x.place_kind = 'event'; x.event_id = COFFEE.id; x.count_kinds = ['follows', 'downloads', 'coffees']; }
+    if (PLACE_EV && x.day === TODAY) { x.place_kind = 'event'; x.event_id = COFFEE.id; x.count_kinds = OBJ ? [] : ['follows', 'downloads', 'coffees']; }
     if (!x.place_kind) { x.place_kind = 'office'; x.count_kinds = []; }
   });
   var aShift = T.shifts.filter(function (s) { return s.staff_id === AINA && s.day === TODAY; })[0];
@@ -344,7 +344,7 @@
       { id: id(5012), kind: 'host', staff_id: AINA, staff_name: 'Aina', event_id: null, title: 'Coffee for follows', starts_at: at(addDay(MON, 12), '09:00'), ends_at: at(addDay(MON, 12), '13:00'), place_text: 'Bangsar Village', link: null, why: 'Coffee for anyone who follows or downloads. Weekend crowd at the mall.', status: 'waiting', on_suna: false, event_image: null, others_going: 0, created_at: iso(NOW - 12 * 60000) }],
     panel_event_request_decide: { ok: true, status: 'approved', shift_id: id(5020), replaced_shift: true },
     staff_shift_today: { shift: aShift ? (!PLACE ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'office', place_name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150, event_id: null, count_kinds: [], clocked_in_at: null, counts: {}, qr_opens_today: 0 } : PLACE_EV
-      ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'event', place_name: 'Coffee for follows', address: 'Bangsar Village, Jalan Telawi 1', radius_m: 300, event_id: COFFEE.id, count_kinds: ['follows', 'downloads', 'coffees'],
+      ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'event', place_name: 'Coffee for follows', address: 'Bangsar Village, Jalan Telawi 1', radius_m: 300, event_id: COFFEE.id, count_kinds: OBJ ? [] : ['follows', 'downloads', 'coffees'],
           clocked_in_at: ST === 'in' || ST === 'ending' ? at(TODAY, '08:58') : null, counts: { follows: 23, downloads: 17, coffees: 31 }, qr_opens_today: 41 }
       : { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'place', place_name: 'MSpace', address: 'Jalan Kemajuan, Petaling Jaya', radius_m: 150, event_id: null, count_kinds: [],
           clocked_in_at: null, counts: {}, qr_opens_today: 0 }) : null },
