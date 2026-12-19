@@ -1,0 +1,112 @@
+// W-465 (Ops - Design 19 Dec, Brian approved): Places > Menus and claims. Chips, the claim side panel (proof, checks, No / Ask for more /
+// Approve), a place's Menu (our team fixes it, Hide menu) and Changes (Undo), pin checks. Light and dark, 390 and 1440.
+// (from w458's harness) events pay a flat RM70 when the objective is met, never hours. Grid event cell 'RM70 if objective met'
+// and no event hours in the week line; Panel Team > Pay 'Events' (one row per person per event, Objective met once the day has passed,
+// 'To decide' count); Me's payday card 'Events: RM70 × n' and 'n waiting for Brian'. Light and dark, 390 and 1440.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+let bad = 0; const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
+console.log('w465');
+const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
+const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
+const L = new Function(cut('/* PM-LOGIC-START */', '/* PM-LOGIC-END */') + '\nreturn { pmMethod, pmChecks, pmClaimSub, pmWaiting, pmMenuLine, pmChange };')();
+await t('words: methods, checks (unused greyed, domain matched by the server), waiting line, menu line, change line', () => {
+  const c = { place: 'Warung Mak Nadia', address: 'Jalan Telawi 3', method: 'licence', email: 'n@gmail.com', checks: { licence_name: 'match' }, name: 'Nadia Rahman', menu_waiting: true, menu_items: 4, kind: 'menu' };
+  assert.equal(L.pmMethod(c), 'SSM or premise licence'); assert.equal(L.pmMethod({ method: 'email_domain', email: 'a@warungmak.my' }), 'Email at warungmak.my');
+  assert.deepEqual(L.pmChecks(c).map((x) => x[2]), ['match', 'check', 'unused', 'unused']); assert.equal(L.pmChecks(c)[1][1], 'Address: on the licence. Listing: Jalan Telawi 3');
+  assert.deepEqual(L.pmChecks({ method: 'email_domain', email: 'a@warungmak.my', domain_match: true, website: 'https://www.warungmak.my/menu' }).map((x) => x[2]), ['unused', 'unused', 'match', 'unused']);
+  assert.equal(L.pmChecks({ method: 'email_domain', email: 'a@warungmak.my', domain_match: true, website: 'https://www.warungmak.my/menu' })[2][1], 'Email domain: warungmak.my. Listing: warungmak.my');
+  assert.equal(L.pmWaiting(c), 'Nadia started a menu: 4 dishes, waiting on this.'); assert.equal(L.pmWaiting({ ...c, menu_waiting: false }), '');
+  assert.equal(L.pmClaimSub({ ...c, status: 'ask_more' }, '11:40 AM'), 'SSM or premise licence. Asked for more'); assert.equal(L.pmClaimSub({ ...c, status: 'checking' }, '11:40 AM'), 'SSM or premise licence. 11:40 AM');
+  assert.equal(L.pmMenuLine({ items: [1, 2, 3, 4], pages: [1, 2, 3] }, 'menu'), '4 dishes and 3 pages'); assert.equal(L.pmMenuLine({ items: [], pages: [] }, 'menu'), 'No menu yet'); assert.equal(L.pmMenuLine({ items: [1] }, 'tickets'), '1 ticket');
+  assert.equal(L.pmChange({ field: 'location', metres: 340 }), 'Pin moved 340 m'); assert.equal(L.pmChange({ field: 'hours' }), 'Opening hours');
+});
+await t('markup: Places has Menus and claims after Review; no middot in the new block; admin only', () => {
+  assert.match(html, /\['places', 'Places', 'places', \[\['review', 'Review', 'review'\], \['pmenu', 'Menus and claims', 'menus'\]/);
+  assert.doesNotMatch(cut('/* ── W-465 (Ops - Design 19 Dec', '/* ── W-440 (Brian approved'), /·/);
+  assert.match(html, /\$\('menu-pmenu'\)\.hidden = !profile\.is_admin;/);
+});
+let chromium = null;
+try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ }
+if (!chromium) console.log('  skip the browser checks: no Playwright');
+else {
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.css': 'text/css' };
+  const srv = createServer((req, res) => { let p = new URL(req.url, 'http://x').pathname; if (p === '/field') p = '/field.html'; const f = new URL('./public' + p, import.meta.url);
+    if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'Content-Type': MIME[p.slice(p.lastIndexOf('.'))] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const base = 'http://localhost:' + srv.address().port + '/field?fixture=1'; const browser = await chromium.launch();
+  const SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const low = (sel) => { const L = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+    const bgOf = (e) => { for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.backgroundImage && s.backgroundImage !== 'none') return 'rgb(30, 58, 42)'; const c = s.backgroundColor; const m = c.match(/[\d.]+/g); if (m && (m[3] == null || Number(m[3]) > 0.5)) return c; } return getComputedStyle(document.body).backgroundColor; };
+    const out = []; for (const e of document.querySelectorAll(sel + ' *')) { if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
+      const a = L(getComputedStyle(e).color), b = L(bgOf(e)); let cr = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (op < 1) cr = 1 + (cr - 1) * op; if (cr < 4.5) out.push(e.textContent.trim().slice(0, 30) + ' ' + cr.toFixed(2)); } return out; };
+  const panel = async (theme, w) => { const ctx = await browser.newContext({ viewport: { width: w, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.addInitScript((th) => { try { localStorage.setItem('suna-panel-theme', th); } catch (e) {} }, theme);
+    await p.clock.install({ time: new Date('2026-12-17T14:00:00+08:00') }); await p.goto(base); await p.waitForTimeout(900);
+    await p.evaluate(() => { window.__rpc = []; const f = window.fetch; window.fetch = function (i, init) { const m = /\/rest\/v1\/rpc\/([a-z0-9_]+)/.exec(String((i && i.url) || i)); if (m) { let b = null; try { b = JSON.parse(init && init.body); } catch (e) {} window.__rpc.push([m[1], b]); } return f.apply(this, arguments); }; });
+    return { ctx, p, errs }; };
+  const go = async (theme, w) => { const x = await panel(theme, w); await x.p.evaluate(() => switchTab('pmenu')); await x.p.waitForTimeout(700); return x; };
+  for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Panel ${theme} ${w}: Claims first; the claim panel with proof, checks, waiting menu; 4.5:1`, async () => {
+    const { ctx, p, errs } = await go(theme, w);
+    assert.match(await p.innerText('#pm-main'), /^Claims\s*2\s*Food and drink\s*2\s*No menu yet\s*1\s*Pin checks\s*1\s*W\s*Warung Mak Nadia\s*SSM or premise licence\. Today[\s\S]*Kopi Tepi Tasik\s*Call the shop\. Asked for more\s*2 claims$/);
+    await p.click('[data-pm-claim]'); await p.waitForTimeout(200);
+    const side = await p.innerText('#pm-side');
+    assert.match(side, /^Claim: Warung Mak Nadia\s*Nadia Rahman, owner\. nadia\.warung@gmail\.com\. Sent Today/);
+    assert.match(side, /Show the proof\s*Matches\s*Name on the licence: Warung Mak Nadia\s*Check\s*Address: on the licence\. Listing: Jalan Telawi 3, Bangsar\s*Not used\s*Email domain\s*Not used\s*Call the shop\s*Nadia started a menu: 4 dishes, waiting on this\./);
+    assert.match(side, /Ask for more \(Nadia sees it word for word\)[\s\S]*No\s*Ask for more\s*Approve, they’re in\s*Approve emails Nadia a Log in link and puts the menu live\.$/);
+    await p.click('#pm-proof-go'); await p.waitForTimeout(300); assert.ok(await p.$('#pm-proof img'));
+    assert.deepEqual(await p.evaluate(low, '#pm-side'), []); assert.deepEqual(await p.evaluate(low, '#pm-main'), []);
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-claim.png`, fullPage: w < 600 });
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  await t('Panel: a check toggles through panel_place_claim_checks; Ask for more needs a reason; Approve calls panel_decide', async () => {
+    const { ctx, p, errs } = await go('dark', 1440);
+    await p.evaluate(() => { window.__fn = []; const f = window.fetch; window.fetch = function (i, init) { const u = String((i && i.url) || i); if (/functions\/v1\/place-owner/.test(u)) window.__fn.push(JSON.parse(init.body)); return f.apply(this, arguments); }; });
+    await p.click('[data-pm-claim]'); await p.click('[data-pm-ck="address"]'); await p.waitForTimeout(200);
+    assert.deepEqual((await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_claim_checks').map((x) => x[1].p_checks), [{ address: 'match' }]);
+    assert.match(await p.innerText('#pm-side'), /Matches\s*Address/);
+    await p.click('[data-pm-do="ask_more"]'); assert.equal(await p.innerText('#pm-msg'), 'Add what you need from Nadia.');
+    await p.fill('#pm-why', 'A photo of the licence on your wall'); await p.click('[data-pm-do="ask_more"]'); await p.waitForTimeout(300);
+    const fn = await p.evaluate(() => window.__fn); assert.equal(fn[0].action, 'panel_decide'); assert.equal(fn[0].decision, 'ask_more'); assert.equal(fn[0].reason, 'A photo of the licence on your wall');
+    assert.equal(await p.isHidden('#pm-side'), true); assert.equal(await p.innerText('#pm-toast'), 'Asked Nadia for more');
+    await p.click('[data-pm-claim]'); await p.click('[data-pm-do="approve"]'); await p.waitForTimeout(300);
+    assert.deepEqual((await p.evaluate(() => window.__fn)).map((x) => x.decision), ['ask_more', 'approve']); assert.equal(await p.innerText('#pm-toast'), 'Warung Mak Nadia is Nadia’s now');
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  for (const theme of ['dark', 'light']) await t(`Panel ${theme}: Food and drink, a place's Menu: add a dish, add a page link, Save, Hide menu; Changes with Undo`, async () => {
+    const { ctx, p, errs } = await go(theme, 1440);
+    await p.click('[data-pm-chip="food_drink"]'); await p.waitForTimeout(400);
+    assert.match(await p.innerText('#pm-main'), /Search a place|Fixture place 1[\s\S]*Fixture place 3/);
+    await p.click('[data-pm-place]'); await p.waitForTimeout(300);
+    assert.match(await p.innerText('#pm-side'), /Menu\s*Changes\s*Must try\s*2 of 8\s*Nasi lemak ayam\s*Rice\. Coconut rice, fried chicken, sambal\s*RM 12\s*Edit\s*Teh tarik\s*Drinks\s*RM 3\.50\s*Edit\s*Add a dish\s*Full menu\s*1 page[\s\S]*Live since [\s\S]*Owned by Nadia Rahman\. Edits here show on Suna and on their page\.\s*Hide menu\s*Save/);
+    await p.click('[data-pm-add]'); await p.fill('#pm-n', 'Mee goreng udang'); await p.fill('#pm-p', 'RM 14'); await p.fill('#pm-s', 'Noodles'); await p.click('[data-pm-ok]');
+    await p.fill('#pm-purl', 'https://example.test/menu-2.pdf'); await p.click('[data-pm-padd]');
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-1440-menu.png` });
+    assert.deepEqual(await p.evaluate(low, '#pm-side'), []);
+    await p.click('[data-pm-save]'); await p.waitForTimeout(300);
+    const sv = (await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_highlights_save').map((x) => x[1]);
+    assert.deepEqual(sv[0].p_body.items.map((x) => [x.name, x.price, x.section, x.id]), [['Nasi lemak ayam', 'RM 12', 'Rice', 'd1'], ['Teh tarik', 'RM 3.50', 'Drinks', 'd2'], ['Mee goreng udang', 'RM 14', 'Noodles', undefined]]);
+    assert.deepEqual(sv[0].p_body.pages, [{ url: 'https://example.test/menu-1.jpg' }, { url: 'https://example.test/menu-2.pdf' }]); assert.equal(sv[0].p_publish, true); assert.equal(sv[0].p_hidden, null);
+    assert.equal(await p.innerText('#pm-msg'), 'Saved. It’s live on Suna.');
+    await p.click('[data-pm-hide]'); await p.waitForTimeout(300); assert.equal((await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_highlights_save').pop()[1].p_hidden, true);
+    assert.match(await p.innerText('#pm-side'), /Hidden\. People don’t see this menu\.[\s\S]*Show menu/);
+    await p.click('[data-pm-seg="changes"]'); await p.waitForTimeout(300);
+    assert.match(await p.innerText('#pm-side'), /Pin moved 340 m\s*Nadia Rahman\. Today[^\n]*\. Waiting for a check\s*The story\s*Nadia Rahman\. Today[^\n]*\s*Undo/);
+    await p.click('[data-pm-undo]'); await p.waitForTimeout(300); assert.deepEqual((await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_change_act').map((x) => x[1]), [{ p_id: 92, p_action: 'undo' }]);
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  await t('Panel 390: Pin checks: Approve sends panel_place_change_act', async () => {
+    const { ctx, p, errs } = await go('light', 390);
+    await p.click('[data-pm-chip="pins"]'); await p.waitForTimeout(300);
+    assert.match(await p.innerText('#pm-main'), /Fixture place 3\s*Pin moved 340 m by Nadia Rahman\. Today[^\n]*\s*See the new pin\s*Decline\s*Approve/);
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-light-390-pins.png` });
+    await p.click('[data-pm-pin="approve"]'); await p.waitForTimeout(300);
+    assert.deepEqual((await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_change_act').map((x) => x[1]), [{ p_id: 91, p_action: 'approve' }]);
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  await browser.close(); srv.close();
+}
+console.log(bad ? `\n✗ ${bad} failed` : '\nall passed'); process.exit(bad ? 1 : 0);

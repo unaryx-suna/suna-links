@@ -939,6 +939,34 @@
   .py-ev .acts { display: flex; align-items: center; gap: 10px; justify-content: flex-end; } .py-ev .amt { min-width: 56px; text-align: right; font-weight: 800; } .py-ev .amt.dim { color: var(--muted); font-weight: 700; }
   .py-ev .acts .ghost { width: auto; min-height: 34px; padding: 0 12px; font-size: 13px; } .py-ev .og-sw[disabled] { opacity: .45; cursor: default; }
   @media (max-width: 600px) { .py-ev { grid-template-columns: 1fr; } .py-ev .acts { justify-content: flex-start; } }
+  /* W-465 Places > Menus and claims */
+  .pm-list { display: grid; gap: 8px; } .pm-row { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; cursor: pointer; }
+  .pm-row.on { border: 2px solid #2E5B3B; padding: 11px 13px; } html.pnl .pm-row.on { border-color: var(--sel); } .pm-pin { cursor: default; flex-wrap: wrap; } .pm-pin .ghost, .pm-pin .primary { width: auto; min-height: 36px; padding: 0 14px; font-size: 14px; }
+  .pm-av { flex: none; width: 40px; height: 40px; border-radius: 20px; background: #2E5B3B; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }
+  .pm-t { flex: 1; min-width: 0; } .pm-t b { display: block; font-weight: 800; } .pm-t small { display: block; color: var(--muted); font-size: 13.5px; font-weight: 600; }
+  .pm-warn { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255,209,46,.14); color: #FFD98A; font-size: 14px; font-weight: 700; } html.pnl .pm-warn { background: #FFF3C4; color: #6B5100; }
+  .pm-asked { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 14px; } .pm-asked b { display: block; margin-bottom: 4px; }
+  .pm-claim { display: grid; grid-template-columns: 190px 1fr; gap: 18px; margin-top: 16px; } .pm-proof { min-height: 120px; border-radius: 12px; border: 1px dashed var(--line); display: grid; place-items: center; padding: 8px; gap: 6px; }
+  .pm-proof img { width: 100%; border-radius: 8px; display: block; } .pm-proof iframe { width: 100%; height: 260px; border: 0; border-radius: 8px; background: #fff; } .pm-proof .ghost { width: auto; min-height: 38px; padding: 0 14px; font-size: 14px; }
+  .pm-ck { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-weight: 700; font-size: 14.5px; } .pm-ck:first-child { border-top: 0; } .pm-ck.off span { color: var(--muted); font-weight: 600; }
+  .pm-st { flex: none; min-height: 28px; padding: 0 10px; border-radius: 14px; border: 0; font: 800 13px/1 inherit; font-family: inherit; cursor: pointer; } .pm-st[disabled] { cursor: default; }
+  .pm-st.match { background: rgba(191,224,180,.18); color: #BFE0B4; } .pm-st.check { background: rgba(255,209,46,.16); color: #FFD98A; } .pm-st.unused { background: rgba(255,255,255,.08); color: var(--muted); }
+  html.pnl .pm-st.match { background: #E3F0DE; color: #2E5B3B; } html.pnl .pm-st.check { background: #FFF3C4; color: #6B5100; } html.pnl .pm-st.unused { background: #ECEBE7; color: #545867; }
+  .pm-wait { margin: 10px 0 0; } .pm-lbl { display: block; margin: 16px 0 6px; color: var(--muted); font-size: 14px; font-weight: 700; }
+  #pm-side textarea, #pm-side input { width: 100%; box-sizing: border-box; } .pm-acts { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; } .pm-acts > button { flex: 1; min-width: 0; } .pm-acts > .primary { flex: 1.5; } .pm-acts > .linkish { flex: none; }
+  .pm-seg { display: flex; padding: 4px; margin: 14px 0; border-radius: 14px; border: 1px solid var(--line); } .pm-seg button { flex: 1; min-height: 38px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 800 15px/1 inherit; font-family: inherit; cursor: pointer; }
+  .pm-seg button[aria-selected="true"] { background: #2E5B3B; color: #fff; } html.pnl .pm-seg button[aria-selected="true"] { background: var(--sel); }
+  .pm-hd { display: flex; justify-content: space-between; align-items: baseline; margin: 16px 0 8px; } .pm-hd b { font-size: 17px; } .pm-hd small { color: var(--muted); font-weight: 700; font-size: 13.5px; }
+  .pm-it { display: flex; gap: 12px; align-items: center; padding: 8px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 14px; } .pm-it img, .pm-ph { flex: none; width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: var(--line); } .pm-pr { font-weight: 800; }
+  .pm-add { width: 100%; min-height: 46px; border: 1.5px dashed var(--line); border-radius: 14px; background: none; color: var(--sel, #C9BFFF); font: 800 15px/1 inherit; font-family: inherit; cursor: pointer; }
+  html.pna:not(.pnl) .pm-add { color: #C9BFFF; border-color: rgba(255,255,255,.25); }
+  .pm-pages { display: grid; gap: 8px; } .pm-pg { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; } .pm-pg > span:first-child { min-width: 20px; font-weight: 800; color: var(--muted); }
+  .pm-padd input { flex: 1; } .pm-padd .ghost { width: auto; min-height: 38px; padding: 0 14px; }
+  .pm-form { padding: 12px; margin-bottom: 8px; border: 2px solid #2E5B3B; border-radius: 14px; } html.pnl .pm-form { border-color: var(--sel); } .pm-form .pm-lbl:first-child { margin-top: 0; } .pm-form .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pm-log { display: grid; } .pm-lg { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); } .pm-lg b { display: block; } .pm-lg small { display: block; color: var(--muted); font-size: 13.5px; font-weight: 600; } .pm-lg .ghost { width: auto; min-height: 34px; padding: 0 12px; font-size: 13px; }
+  #pm-msg.ok { color: var(--ok, #BFE0B4); } html.pna:not(.pnl) #pm-msg.ok { color: #BFE0B4; }
+  @media (min-width: 901px) { #pane-pmenu .er-cols.side { grid-template-columns: minmax(280px, 1fr) minmax(0, 600px); } } #pane-pmenu .er-top { display: none; }   /* the page heading says Places; the tab says Menus and claims */
+  @media (max-width: 600px) { .pm-claim { grid-template-columns: 1fr; } }
   .py-seg { display: flex; max-width: 560px; padding: 4px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.06); } html.pnl .py-seg { background: #fff; }
   .py-seg button { flex: 1; min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-weight: 800; font-size: 15px; width: auto; }
   .py-seg button[aria-pressed="true"] { background: #2E5B3B; color: #fff; } html.pnl .py-seg button[aria-pressed="true"] { background: #5A44C8; }
@@ -1117,7 +1145,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-suna { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
@@ -1781,7 +1809,7 @@
   html.pna #pane-plead .pl-tbl td:nth-child(5) { color: var(--text); }   /* the phone cards' greys were light-only (#3B3F4C, #545867) */
   html.pna #pane-plead .pl-tbl td:nth-child(7) { color: var(--muted); }
   /* W445-FLOOR-START (generated by scripts/w445-type-floor.py; do not edit by hand) */
-  :where(html.pna) :is(.sub), :where(html.pna) :is(label), :where(html.pna) :is(.locline), :where(html.pna) :is(.locline .why), :where(html.pna) :is(.thumb .x), :where(html.pna) :is(.thumb .cov), :where(html.pna) :is(.thumb .rep), :where(html.pna) :is(.thumb .credit), :where(html.pna) :is(.addphoto), :where(html.pna) :is(.qbar), :where(html.pna) :is(.item .acts button), :where(html.pna) :is(.item .when), :where(html.pna) :is(.item .said), :where(html.pna) :is(.badge), :where(html.pna) :is(.or-step), :where(html.pna) :is(.or-test), :where(html.pna) :is(.ib-chips button), :where(html.pna) :is(.ib-row .ago), :where(html.pna) :is(.ib-k), :where(html.pna) :is(.ib-row small), :where(html.pna) :is(.or2 small), :where(html.pna) :is(.or2 .chip), :where(html.pna) :is(.od-org .ey), :where(html.pna) :is(.od-org .ln .k), :where(html.pna) :is(.od-org .cp), :where(html.pna) :is(.od-ord small), :where(html.pna) :is(.od-h), :where(html.pna) :is(.od-ck em), :where(html.pna) :is(.od-sent i), :where(html.pna) :is(.cl-tag), :where(html.pna) :is(.shoot small), :where(html.pna) :is(.updatebar), :where(html.pna) :is(.shotsrc), :where(html.pna) :is(.build), :where(html.pna) :is(.runbar), :where(html.pna) :is(.runbar button), :where(html.pna) :is(.savebar .why), :where(html.pna) :is(.opt small), :where(html.pna) :is(.evstate), :where(html.pna) :is(.crrow small), :where(html.pna) :is(.crtag), :where(html.pna) :is(.amlane), :where(html.pna) :is(.note), :where(html.pna) :is(.err), :where(html.pna) :is(.ok), :where(html.pna) :is(.item p), :where(html.pna) :is(.install), :where(html.pna) :is(.hday label), :where(html.pna) :is(.hperiod .dash), :where(html.pna) :is(.hinherit), :where(html.pna) :is(.hclosed), :where(html.pna) :is(.hinherit button), :where(html.pna) :is(.hadd), :where(html.pna) :is(.tag), :where(html.pna) :is(.home-h), :where(html.pna) :is(.home-t small), :where(html.pna) :is(.nophoto .row > button), :where(html.pna) :is(.am-lane), :where(html.pna) :is(.seg > *), :where(html.pna) :is(.pm-item .cr), :where(html.pna) :is(.nocredit), :where(html.pna) :is(.pm-item .acts button), :where(html.pna) :is(.pm-rm), :where(html.pna) :is(.evgal-item .evgal-rm), :where(html.pna) :is(.wt-h), :where(html.pna) :is(.wt-h .n), :where(html.pna) :is(.wt-tx small), :where(html.pna) :is(.wt-age), :where(html.pna) :is(.wt-soon), :where(html.pna) :is(.wt-pill), :where(html.pna) :is(.wt-rep-sub), :where(html.pna) :is(.wt-rep-av), :where(html.pna) :is(.wt-rep-dl div), :where(html.pna) :is(.wt-rep-link), :where(html.pna) :is(.wt-rep-map span), :where(html.pna) :is(.wt-detail .wt-tx small.wt-chip), :where(html.pna) :is(.sc-kept), :where(html.pna) :is(.wt-miss span), :where(html.pna) :is(.wt-foot p), :where(html.pna) :is(.wt-pinl), :where(html.pna) :is(.wt-pinst), :where(html.pna) :is(.wt-edit label > span:first-child), :where(html.pna) :is(.wt-saved), :where(html.pna) :is(.wt-ok), :where(html.pna) :is(.rp-table th), :where(html.pna) :is(.og-sec), :where(html.pna) :is(.og-st), :where(html.pna) :is(.rp-pill), :where(html.pna) :is(.ed-count), :where(html.pna) :is(.ed-note), :where(html.pna) :is(.ed-day > span:first-child), :where(html.pna) :is(.ed-day .ed-tg), :where(html.pna) :is(.ed-card small), :where(html.pna) :is(.ed-card .at), :where(html.pna) :is(.ed-card .pr), :where(html.pna) :is(.xp-l), :where(html.pna) :is(.xp-count small), :where(html.pna) :is(.xp-t), :where(html.pna) :is(.xp-t th), :where(html.pna) :is(.xp-av), :where(html.pna) :is(.xp-b), :where(html.pna) :is(.xp-win .xp-wt small), :where(html.pna) :is(.xp-foot), :where(html.pna) :is(.xp-ph figcaption), :where(html.pna) :is(.xp-sf figcaption), :where(html.pna) :is(.xp-side label), :where(html.pna) :is(.xp-sc button), :where(html.pna) :is(.xp-msg), :where(html.pna) :is(.xp-oj), :where(html.pna) :is(.tm-pill), :where(html.pna) :is(.tm-pt small), :where(html.pna) :is(.tm-wk), :where(html.pna) :is(.tm-fine), :where(html.pna) :is(.sh-wk), :where(html.pna) :is(.sh-head span), :where(html.pna) :is(.sh-cell .sh-pay), :where(html.pna) :is(.hr-s .hr-gap), :where(html.pna) :is(.py-todo), :where(html.pna) :is(.py-ev small), :where(html.pna) :is(.py-ev .acts .ghost), :where(html.pna) :is(.ea-st), :where(html.pna) :is(.sh-cell small), :where(html.pna) :is(.sh-req small), :where(html.pna) :is(.tk-h span), :where(html.pna) :is(.tk-meta), :where(html.pna) :is(.tm-av.sm), :where(html.pna) :is(.ph-h small), :where(html.pna) :is(.ph-open), :where(html.pna) :is(.tk-tag), :where(html.pna) :is(.tk-rv), :where(html.pna) :is(.ph-acts button), :where(html.pna) :is(.st-add small), :where(html.pna) :is(.st-fine), :where(html.pna) :is(.lk-who small), :where(html.pna) :is(.lk-nums span small), :where(html.pna) :is(.lb-chips .chip), :where(html.pna) :is(.lb-t th), :where(html.pna) :is(.lb-r small), :where(html.pna) :is(.lb-r .none), :where(html.pna) :is(.lb-rank), :where(html.pna) :is(.lb-tag), :where(html.pna) :is(.lb-foot), :where(html.pna) :is(.sa-who small), :where(html.pna) :is(.sa-h), :where(html.pna) :is(.sa-row small), :where(html.pna) :is(.sa-l), :where(html.pna) :is(.sa-fine), :where(html.pna) :is(.sa-ev small), :where(html.pna) :is(.sa-ph.drive), :where(html.pna) :is(.sa-fix > small), :where(html.pna) :is(.lk-src), :where(html.pna) :is(.lk-add), :where(html.pna) :is(.lk-foot), :where(html.pna) :is(.sd-r small), :where(html.pna) :is(.sd-r .sd-act button), :where(html.pna) :is(.sd-tag), :where(html.pna) :is(.sd-only), :where(html.pna) :is(.md-r .v small), :where(html.pna) :is(.md-r button), :where(html.pna) :is(.md-form label), :where(html.pna) :is(.tp-pill), :where(html.pna) :is(.hr-tile small), :where(html.pna) :is(.hr-row.hr-head), :where(html.pna) :is(.hr-row small), :where(html.pna) :is(.er-fb), :where(html.pna) :is(.hr-pl), :where(html.pna) :is(.hr-note span), :where(html.pna) :is(.hr-ed), :where(html.pna) :is(.hr-chip), :where(html.pna) :is(.hr-acts button), :where(html.pna) :is(.hr-pop-head .linkish), :where(html.pna) :is(.hr-pop label), :where(html.pna) :is(.md-r .rd), :where(html.pna) :is(.hr-cards .hr-row > .hr-s), :where(html.pna) :is(.er-big small), :where(html.pna) :is(.er-tbl), :where(html.pna) :is(.er-tbl th), :where(html.pna) :is(.er-tbl td button), :where(html.pna) :is(.er-st), :where(html.pna) :is(.er-chips2 button), :where(html.pna) :is(.er-f label), :where(html.pna) :is(.er-f .hint), :where(html.pna) :is(.er-picks button), :where(html.pna) :is(.er-picks small), :where(html.pna) :is(.er-msgbox), :where(html.pna) :is(.er-msgbox small), :where(html.pna) :is(.er-qr .code), :where(html.pna) :is(.er-kv2), :where(html.pna) :is(.er-kv2 .lk), :where(html.pna) :is(.er-coming), :where(html.pna) :is(.lb-who .sa-av), :where(html.pna) :is(.lb-src), :where(html.pna) :is(.lb-cards small), :where(html.pna) :is(.lb-note), :where(html.pna) :is(.lb-er span), :where(html.pna) :is(.lb-b small), :where(html.pna) :is(.lb-me-n small), :where(html.pna) :is(.qt-ch small), :where(html.pna) :is(.qt-ch .sa-av), :where(html.pna) :is(.qt-t small), :where(html.pna) :is(.qt-lab), :where(html.pna) :is(html.pnl .or2 .chip), :where(html.pna) :is(html.pnl .od-org .ln .k), :where(html.pna) :is(html.pnl .od-ord small), :where(html.pna) :is(.pl-sub), :where(html.pna) :is(.pl-contact a), :where(html.pna) :is(.er-photo), :where(html.pna) :is(.er-kv .lk), :where(html.pna) :is(.er-why), :where(html.pna) :is(.er-chips button), :where(html.pna) :is(.ce-day), :where(html.pna) :is(.ce-r small), :where(html.pna) :is(.ce-r button), :where(html.pna) :is(.ex-fields label), :where(html.pna) :is(.ex-raw), :where(html.pna) :is(.sd-msg), :where(html.pna) :is(.av-ev small), :where(html.pna) :is(.av-ev .r), :where(html.pna) :is(.av-ev .r button), :where(html.pna) :is(.av-sw small), :where(html.pna) :is(.av-st), :where(html.pna) :is(.sh-ev), :where(html.pna) :is(.sh-cell.wk), :where(html.pna) :is(.sh-cell.na), :where(html.pna) :is(.te-need), :where(html.pna) :is(.ld-t small), :where(html.pna) :is(.ld-b button), :where(html.pna) :is(.tk-more), :where(html.pna) :is(.of-t small), :where(html.pna) :is(.of-t span), :where(html.pna) :is(.pf-ours), :where(html.pna) :is(.of-live > span) { font-size: 14px; }
+  :where(html.pna) :is(.sub), :where(html.pna) :is(label), :where(html.pna) :is(.locline), :where(html.pna) :is(.locline .why), :where(html.pna) :is(.thumb .x), :where(html.pna) :is(.thumb .cov), :where(html.pna) :is(.thumb .rep), :where(html.pna) :is(.thumb .credit), :where(html.pna) :is(.addphoto), :where(html.pna) :is(.qbar), :where(html.pna) :is(.item .acts button), :where(html.pna) :is(.item .when), :where(html.pna) :is(.item .said), :where(html.pna) :is(.badge), :where(html.pna) :is(.or-step), :where(html.pna) :is(.or-test), :where(html.pna) :is(.ib-chips button), :where(html.pna) :is(.ib-row .ago), :where(html.pna) :is(.ib-k), :where(html.pna) :is(.ib-row small), :where(html.pna) :is(.or2 small), :where(html.pna) :is(.or2 .chip), :where(html.pna) :is(.od-org .ey), :where(html.pna) :is(.od-org .ln .k), :where(html.pna) :is(.od-org .cp), :where(html.pna) :is(.od-ord small), :where(html.pna) :is(.od-h), :where(html.pna) :is(.od-ck em), :where(html.pna) :is(.od-sent i), :where(html.pna) :is(.cl-tag), :where(html.pna) :is(.shoot small), :where(html.pna) :is(.updatebar), :where(html.pna) :is(.shotsrc), :where(html.pna) :is(.build), :where(html.pna) :is(.runbar), :where(html.pna) :is(.runbar button), :where(html.pna) :is(.savebar .why), :where(html.pna) :is(.opt small), :where(html.pna) :is(.evstate), :where(html.pna) :is(.crrow small), :where(html.pna) :is(.crtag), :where(html.pna) :is(.amlane), :where(html.pna) :is(.note), :where(html.pna) :is(.err), :where(html.pna) :is(.ok), :where(html.pna) :is(.item p), :where(html.pna) :is(.install), :where(html.pna) :is(.hday label), :where(html.pna) :is(.hperiod .dash), :where(html.pna) :is(.hinherit), :where(html.pna) :is(.hclosed), :where(html.pna) :is(.hinherit button), :where(html.pna) :is(.hadd), :where(html.pna) :is(.tag), :where(html.pna) :is(.home-h), :where(html.pna) :is(.home-t small), :where(html.pna) :is(.nophoto .row > button), :where(html.pna) :is(.am-lane), :where(html.pna) :is(.seg > *), :where(html.pna) :is(.pm-item .cr), :where(html.pna) :is(.nocredit), :where(html.pna) :is(.pm-item .acts button), :where(html.pna) :is(.pm-rm), :where(html.pna) :is(.evgal-item .evgal-rm), :where(html.pna) :is(.wt-h), :where(html.pna) :is(.wt-h .n), :where(html.pna) :is(.wt-tx small), :where(html.pna) :is(.wt-age), :where(html.pna) :is(.wt-soon), :where(html.pna) :is(.wt-pill), :where(html.pna) :is(.wt-rep-sub), :where(html.pna) :is(.wt-rep-av), :where(html.pna) :is(.wt-rep-dl div), :where(html.pna) :is(.wt-rep-link), :where(html.pna) :is(.wt-rep-map span), :where(html.pna) :is(.wt-detail .wt-tx small.wt-chip), :where(html.pna) :is(.sc-kept), :where(html.pna) :is(.wt-miss span), :where(html.pna) :is(.wt-foot p), :where(html.pna) :is(.wt-pinl), :where(html.pna) :is(.wt-pinst), :where(html.pna) :is(.wt-edit label > span:first-child), :where(html.pna) :is(.wt-saved), :where(html.pna) :is(.wt-ok), :where(html.pna) :is(.rp-table th), :where(html.pna) :is(.og-sec), :where(html.pna) :is(.og-st), :where(html.pna) :is(.rp-pill), :where(html.pna) :is(.ed-count), :where(html.pna) :is(.ed-note), :where(html.pna) :is(.ed-day > span:first-child), :where(html.pna) :is(.ed-day .ed-tg), :where(html.pna) :is(.ed-card small), :where(html.pna) :is(.ed-card .at), :where(html.pna) :is(.ed-card .pr), :where(html.pna) :is(.xp-l), :where(html.pna) :is(.xp-count small), :where(html.pna) :is(.xp-t), :where(html.pna) :is(.xp-t th), :where(html.pna) :is(.xp-av), :where(html.pna) :is(.xp-b), :where(html.pna) :is(.xp-win .xp-wt small), :where(html.pna) :is(.xp-foot), :where(html.pna) :is(.xp-ph figcaption), :where(html.pna) :is(.xp-sf figcaption), :where(html.pna) :is(.xp-side label), :where(html.pna) :is(.xp-sc button), :where(html.pna) :is(.xp-msg), :where(html.pna) :is(.xp-oj), :where(html.pna) :is(.tm-pill), :where(html.pna) :is(.tm-pt small), :where(html.pna) :is(.tm-wk), :where(html.pna) :is(.tm-fine), :where(html.pna) :is(.sh-wk), :where(html.pna) :is(.sh-head span), :where(html.pna) :is(.sh-cell .sh-pay), :where(html.pna) :is(.hr-s .hr-gap), :where(html.pna) :is(.py-todo), :where(html.pna) :is(.py-ev small), :where(html.pna) :is(.py-ev .acts .ghost), :where(html.pna) :is(.pm-t small), :where(html.pna) :is(.pm-st), :where(html.pna) :is(.pm-hd small), :where(html.pna) :is(.pm-lg small), :where(html.pna) :is(.pm-lg .ghost), :where(html.pna) :is(.ea-st), :where(html.pna) :is(.sh-cell small), :where(html.pna) :is(.sh-req small), :where(html.pna) :is(.tk-h span), :where(html.pna) :is(.tk-meta), :where(html.pna) :is(.tm-av.sm), :where(html.pna) :is(.ph-h small), :where(html.pna) :is(.ph-open), :where(html.pna) :is(.tk-tag), :where(html.pna) :is(.tk-rv), :where(html.pna) :is(.ph-acts button), :where(html.pna) :is(.st-add small), :where(html.pna) :is(.st-fine), :where(html.pna) :is(.lk-who small), :where(html.pna) :is(.lk-nums span small), :where(html.pna) :is(.lb-chips .chip), :where(html.pna) :is(.lb-t th), :where(html.pna) :is(.lb-r small), :where(html.pna) :is(.lb-r .none), :where(html.pna) :is(.lb-rank), :where(html.pna) :is(.lb-tag), :where(html.pna) :is(.lb-foot), :where(html.pna) :is(.sa-who small), :where(html.pna) :is(.sa-h), :where(html.pna) :is(.sa-row small), :where(html.pna) :is(.sa-l), :where(html.pna) :is(.sa-fine), :where(html.pna) :is(.sa-ev small), :where(html.pna) :is(.sa-ph.drive), :where(html.pna) :is(.sa-fix > small), :where(html.pna) :is(.lk-src), :where(html.pna) :is(.lk-add), :where(html.pna) :is(.lk-foot), :where(html.pna) :is(.sd-r small), :where(html.pna) :is(.sd-r .sd-act button), :where(html.pna) :is(.sd-tag), :where(html.pna) :is(.sd-only), :where(html.pna) :is(.md-r .v small), :where(html.pna) :is(.md-r button), :where(html.pna) :is(.md-form label), :where(html.pna) :is(.tp-pill), :where(html.pna) :is(.hr-tile small), :where(html.pna) :is(.hr-row.hr-head), :where(html.pna) :is(.hr-row small), :where(html.pna) :is(.er-fb), :where(html.pna) :is(.hr-pl), :where(html.pna) :is(.hr-note span), :where(html.pna) :is(.hr-ed), :where(html.pna) :is(.hr-chip), :where(html.pna) :is(.hr-acts button), :where(html.pna) :is(.hr-pop-head .linkish), :where(html.pna) :is(.hr-pop label), :where(html.pna) :is(.md-r .rd), :where(html.pna) :is(.hr-cards .hr-row > .hr-s), :where(html.pna) :is(.er-big small), :where(html.pna) :is(.er-tbl), :where(html.pna) :is(.er-tbl th), :where(html.pna) :is(.er-tbl td button), :where(html.pna) :is(.er-st), :where(html.pna) :is(.er-chips2 button), :where(html.pna) :is(.er-f label), :where(html.pna) :is(.er-f .hint), :where(html.pna) :is(.er-picks button), :where(html.pna) :is(.er-picks small), :where(html.pna) :is(.er-msgbox), :where(html.pna) :is(.er-msgbox small), :where(html.pna) :is(.er-qr .code), :where(html.pna) :is(.er-kv2), :where(html.pna) :is(.er-kv2 .lk), :where(html.pna) :is(.er-coming), :where(html.pna) :is(.lb-who .sa-av), :where(html.pna) :is(.lb-src), :where(html.pna) :is(.lb-cards small), :where(html.pna) :is(.lb-note), :where(html.pna) :is(.lb-er span), :where(html.pna) :is(.lb-b small), :where(html.pna) :is(.lb-me-n small), :where(html.pna) :is(.qt-ch small), :where(html.pna) :is(.qt-ch .sa-av), :where(html.pna) :is(.qt-t small), :where(html.pna) :is(.qt-lab), :where(html.pna) :is(html.pnl .or2 .chip), :where(html.pna) :is(html.pnl .od-org .ln .k), :where(html.pna) :is(html.pnl .od-ord small), :where(html.pna) :is(.pl-sub), :where(html.pna) :is(.pl-contact a), :where(html.pna) :is(.er-photo), :where(html.pna) :is(.er-kv .lk), :where(html.pna) :is(.er-why), :where(html.pna) :is(.er-chips button), :where(html.pna) :is(.ce-day), :where(html.pna) :is(.ce-r small), :where(html.pna) :is(.ce-r button), :where(html.pna) :is(.ex-fields label), :where(html.pna) :is(.ex-raw), :where(html.pna) :is(.sd-msg), :where(html.pna) :is(.av-ev small), :where(html.pna) :is(.av-ev .r), :where(html.pna) :is(.av-ev .r button), :where(html.pna) :is(.av-sw small), :where(html.pna) :is(.av-st), :where(html.pna) :is(.sh-ev), :where(html.pna) :is(.sh-cell.wk), :where(html.pna) :is(.sh-cell.na), :where(html.pna) :is(.te-need), :where(html.pna) :is(.ld-t small), :where(html.pna) :is(.ld-b button), :where(html.pna) :is(.tk-more), :where(html.pna) :is(.of-t small), :where(html.pna) :is(.of-t span), :where(html.pna) :is(.pf-ours), :where(html.pna) :is(.of-live > span) { font-size: 14px; }
   @media (min-width: 900px) { :where(html.pna) :is(.dk-side .city), :where(html.pna) :is(.dk-side h4), :where(html.pna) :is(.dk-nav .n), :where(html.pna) :is(.dk-side .dk-foot .dk-nav), :where(html.pna) :is(.dk-stat span), :where(html.pna) :is(.dk-li small), :where(html.pna) :is(.dk-fin small), :where(html.pna) :is(.dk-fin button), :where(html.pna) :is(.dk-tbl th), :where(html.pna) :is(.dk-tbl .r button), :where(html.pna) :is(.dk-foot-note) { font-size: 14px; } }
   @media (max-width: 760px) { :where(html.pna) :is(.hr-row > .hr-s) { font-size: 14px; } }
   @media (max-width: 600px) { :where(html.pna) :is(.er-tbl td:nth-child(n+3)), :where(html.pna) :is(#pane-plead .pl-tbl td:nth-child(7)) { font-size: 14px; } }
@@ -2241,6 +2269,7 @@
   <!-- W-440 (Brian approved 16 Dec 13:00; leads-and-broadcast.png frames 1-3): Leads -->
   <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>
   <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
+  <div class="wrap" id="pane-pmenu" hidden><div class="er-cols"><div id="pm-main"></div><aside class="er-side" id="pm-side" hidden></aside></div></div>   <!-- W-465 Places > Menus and claims (admin only) -->
   <div class="wrap" id="pane-plead" hidden><div class="er-cols"><div id="pl-main"></div><aside class="er-side" id="pl-side" hidden></aside></div></div>
   <div class="wrap" id="pane-lboard" hidden><div class="er-cols"><div id="lb-main"></div><aside class="er-side" id="lb-side" hidden></aside></div></div>
   <div class="wrap" id="pane-links" hidden>
@@ -2694,6 +2723,7 @@
     <button class="opt" id="menu-creators" hidden>Creators<small>Who gets the purple Creator tag</small></button>
     <button class="opt" id="menu-addplace" hidden>Add from Google Maps link<small>A tipped place, straight from Google Maps</small></button>
     <button class="opt" id="menu-review" hidden>Review places<small>Keep every place's details current, the most used first</small></button>
+    <button class="opt" id="menu-pmenu" hidden>Menus and claims<small>Owners claiming places, menus and pin moves</small></button>
     <button class="opt" id="menu-claims" hidden>Claims <span class="badge zero" id="claims-count">0</span><small>"Claim this page" requests to decide</small></button>
     <button class="opt" id="menu-wait" hidden>Waiting on you <span class="badge zero" id="wait-count">0</span><small>Only what needs your call</small></button>
     <button class="opt" id="menu-orgs" hidden>Organisers and partners<small>Every organiser, their plan and live events</small></button>
@@ -3292,7 +3322,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v170';
+const BUILD = 'field-v171';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8008,7 +8038,7 @@ function openMenu() {
   $('menu-creators').hidden = !(profile && profile.is_admin);
   $('menu-addplace').hidden = !(profile && profile.is_admin);
   $('menu-claims').hidden = !(profile && profile.is_admin);
-  $('menu-review').hidden = !(profile && profile.is_admin);
+  $('menu-review').hidden = !(profile && profile.is_admin); $('menu-pmenu').hidden = !(profile && profile.is_admin);   // W-465
   $('menu-payments').hidden = !(profile && profile.is_admin);
   $('menu-orders').hidden = !(profile && profile.is_admin);
   $('menu-inbox').hidden = !(profile && profile.is_admin);
@@ -8047,6 +8077,7 @@ $('menu-creators').onclick = () => { closeMenu(); switchTab('creators'); };
 $('menu-addplace').onclick = () => { closeMenu(); switchTab('addplace'); };
 $('menu-claims').onclick = () => { closeMenu(); switchTab('claims'); };
 $('menu-review').onclick = () => { closeMenu(); switchTab('review'); };
+$('menu-pmenu').onclick = () => { closeMenu(); switchTab('pmenu'); };   // W-465
 $('menu-payments').onclick = () => { closeMenu(); switchTab('payments'); };
 $('menu-orders').onclick = () => { closeMenu(); switchTab('orders'); };
 $('menu-inbox').onclick = () => { closeMenu(); switchTab('inbox'); };
@@ -8077,6 +8108,7 @@ function switchTab(which) {
   }
   $('pane-biz').hidden = which !== 'biz';   // W-444 Business
   $('pane-pay').hidden = which !== 'pay';   // W-456 Team > Pay
+  $('pane-pmenu').hidden = which !== 'pmenu';   // W-465 Places > Menus and claims
   $('pane-suna').hidden = which !== 'suna';   // HOST-1612 Suna events
   $('tab-capture').setAttribute('aria-selected', String(which === 'home'));
   // W-288: every tool has "‹ Panel" back to the home list.
@@ -8112,6 +8144,7 @@ function switchTab(which) {
   if (which === 'plead') plRender();   // W-440
   if (which === 'biz') bzLoad();   // W-444
   if (which === 'pay') pyLoad();   // W-456
+  if (which === 'pmenu') pmRender();   // W-465
   if (which === 'suna') snLoad();   // HOST-1612
   if (which === 'leads') tmShowLeads();
   if (['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings'].includes(which)) erGo(which);   // W-429
@@ -12469,7 +12502,7 @@ async function loadProfile() {
   $('menu-events').hidden = !profile.is_admin;
   $('menu-addplace').hidden = !profile.is_admin;
   $('menu-claims').hidden = !profile.is_admin;
-  $('menu-review').hidden = !profile.is_admin;
+  $('menu-review').hidden = !profile.is_admin; $('menu-pmenu').hidden = !profile.is_admin;   // W-465
   $('menu-payments').hidden = !profile.is_admin;
   $('menu-orders').hidden = !profile.is_admin;
   $('menu-inbox').hidden = !profile.is_admin;
@@ -17195,6 +17228,209 @@ $('sd-list').onclick = (ev) => {
 /* W-429: the Earn RM1 venue QR (Dex 14:1x: it holds https://app.unaryx.com/rm1/<code>), drawn by the site's QR service */
 const ER_QR = 'https://unaryx.com/api/qr?rm1=';
 const LB_QR = 'https://unaryx.com/api/qr?get=', LB_WEB = 'https://';   // W-438, outside the staff-docs block
+/* ── W-465 (Ops - Design 19 Dec 12:3x, Brian approved 12:16 / 12:27; Figma 3897-8246 frames 17 and 18; contract claude/w465/W465-CONTRACT.md):
+   Places > Menus and claims. Chips Claims n / Food and drink / No menu yet / Pin checks n (panel_place_chip_counts, panel_place_chip_ids,
+   panel_place_claims, panel_place_change_log(null)). A claim opens a side panel: who and when, the proof (edge panel_proof_url, a
+   10-minute link), checks (name on the licence, address against the listing; methods they didn't use greyed; panel_place_claim_checks),
+   whether a menu is waiting, and No / Ask for more (they see it word for word) / 'Approve, they're in' (edge panel_decide: emails a Log
+   in link and puts the menu live). A place opens Menu (panel_place_highlights / _save: items, 'Add or paste a link' for pages, Hide menu)
+   and Changes (panel_place_change_log, Undo). Admin only: every call checks is_admin. Public pages never show who claimed a place. */
+/* PM-LOGIC-START */
+const PM_KIND = { menu: ['Menu', 'Must try', 'dish', 'dishes'], best_sellers: ['Best sellers', 'Best sellers', 'item', 'items'], prices: ['Prices', 'Services', 'service', 'services'], tickets: ['Tickets', 'Tickets', 'ticket', 'tickets'] };
+const pmPlural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+/** The method in a few words: 'SSM licence', 'Call the shop', 'Email at warungmak.my'. */
+function pmMethod(c) {
+  if (c.method === 'licence') return 'SSM or premise licence';
+  if (c.method === 'call') return 'Call the shop';
+  if (c.method === 'email_domain') return 'Email at ' + (String(c.email || '').split('@')[1] || 'their website');
+  return 'Proof';
+}
+/** The checks for a claim: [key, label, state] with state 'match' | 'check' | 'unused'. A domain match is matched by the server. */
+function pmChecks(c) {
+  const ck = c.checks || {}, on = (m) => c.method === m;
+  const st = (k, used) => (!used ? 'unused' : ck[k] === 'match' ? 'match' : 'check');
+  const domain = String(c.email || '').split('@')[1] || '';
+  return [
+    ['licence_name', on('licence') ? 'Name on the licence: ' + c.place : 'SSM or premise licence', st('licence_name', on('licence'))],
+    ['address', on('licence') ? 'Address: on the licence. Listing: ' + (c.address || 'no address') : 'Address against the listing', st('address', on('licence'))],
+    ['email_domain', on('email_domain') ? 'Email domain: ' + domain + (c.website ? '. Listing: ' + String(c.website).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') : '') : 'Email domain', on('email_domain') ? (c.domain_match || ck.email_domain === 'match' ? 'match' : 'check') : 'unused'],
+    ['call', on('call') ? 'Call the shop' + (c.phone ? ': ' + c.phone : ': no number on the listing') : 'Call the shop', st('call', on('call'))],
+  ];
+}
+/** A claim's row line: 'SSM or premise licence. 11:40 AM' / '... Asked for more' / '... Email not confirmed'. */
+function pmClaimSub(c, when) {
+  const st = c.status === 'ask_more' ? 'Asked for more' : c.status === 'waiting_email' ? 'Email not confirmed' : c.domain_match ? 'Matched' : '';
+  return [pmMethod(c), st || when].filter(Boolean).join('. ');
+}
+/** 'Nadia started a menu: 4 dishes, waiting on this.' or ''. */
+function pmWaiting(c) {
+  if (!c.menu_waiting) return '';
+  const k = PM_KIND[c.kind] || PM_KIND.menu, first = String(c.name || '').trim().split(/\s+/)[0] || 'They';
+  return first + ' started a ' + k[0].toLowerCase() + (c.menu_items ? ': ' + pmPlural(c.menu_items, k[2], k[3]) : '') + ', waiting on this.';
+}
+/** A menu's summary for a row: '4 dishes and 3 pages', '3 pages', 'No menu yet'. */
+function pmMenuLine(body, kind) {
+  const k = PM_KIND[kind] || PM_KIND.menu, i = ((body && body.items) || []).length, p = ((body && body.pages) || []).length;
+  if (!i && !p) return 'No ' + k[0].toLowerCase() + ' yet';
+  return [i ? pmPlural(i, k[2], k[3]) : '', p ? pmPlural(p, 'page', 'pages') : ''].filter(Boolean).join(' and ');
+}
+/** A change log line: 'Story', 'Pin moved 340 m', 'Opening hours', 'Menu published'. */
+function pmChange(g) {
+  const F = { story: 'The story', address: 'Address', entry_note: 'How to find you', hours: 'Opening hours', hours_exceptions: 'Holiday hours', highlights: 'Menu published', website: 'Website and phone' };
+  if (g.field === 'location') return 'Pin moved ' + (g.metres != null ? g.metres + ' m' : '');
+  return F[g.field] || g.field;
+}
+/* PM-LOGIC-END */
+
+let pmChip = null, pmCounts = null, pmClaims = [], pmPlaces = [], pmPins = [], pmQ = '', pmSel = null, pmSeg = 'menu', pmHl = null, pmEdit = null;
+const pmCall = async (body) => {
+  const token = await amToken();
+  const res = await fetch(SUPABASE_URL + '/functions/v1/place-owner', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (token || SUPABASE_ANON_KEY) }, body: JSON.stringify(body) });
+  const j = await res.json().catch(() => ({})); if (!res.ok || j.error) throw new Error(j.message || j.error || 'place-owner ' + res.status); return j;
+};
+const pmRpc = (n, a) => db.rpc(n, a || {}).then((r) => (r.error ? Promise.reject(r.error) : r.data));
+async function pmLoad() {
+  pmCounts = await pmRpc('panel_place_chip_counts');
+  if (!pmChip) pmChip = pmCounts.claims ? 'claims' : pmCounts.pin_checks ? 'pins' : 'food_drink';
+  if (pmChip === 'claims') pmClaims = await pmRpc('panel_place_claims', { p_status: 'open' }) || [];
+  else if (pmChip === 'pins') pmPins = await pmRpc('panel_place_change_log', { p_landmark_id: null }) || [];
+  else {
+    const ids = ((await pmRpc('panel_place_chip_ids', { p_chip: pmChip, p_limit: 500 })) || []).map((x) => (typeof x === 'string' ? x : Object.values(x)[0]));
+    const rows = [];
+    for (let i = 0; i < ids.length; i += 150) { const { data } = await db.from('landmarks').select('id,name,category,address,cover_image_url').in('id', ids.slice(i, i + 150)); rows.push(...(data || [])); }
+    pmPlaces = rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  }
+}
+async function pmRender() {
+  const main = $('pm-main');
+  main.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div>';
+  try { await pmLoad(); } catch (e) { main.innerHTML = '<p class="err">Couldn’t load places. Try again.</p>'; return; }
+  pmDraw();
+}
+function pmDraw() {
+  const main = $('pm-main'), c = pmCounts || {}, q = pmQ.trim().toLowerCase();
+  const chips = [['claims', 'Claims', c.claims], ['food_drink', 'Food and drink', c.food_drink], ['no_menu_yet', 'No menu yet', c.no_menu_yet]].concat(c.pin_checks ? [['pins', 'Pin checks', c.pin_checks]] : []);
+  let rows = '';
+  if (pmChip === 'claims') rows = pmClaims.length ? pmClaims.map((x) => '<button type="button" class="pm-row' + (pmSel === 'c:' + x.id ? ' on' : '') + '" data-pm-claim="' + escapeHtml(x.id) + '"><span class="pm-av">' + escapeHtml(String(x.place || '?')[0]) + '</span><span class="pm-t"><b>' + escapeHtml(x.place) + '</b><small>' + escapeHtml(pmClaimSub(x, plWhen(x.created_at))) + '</small></span>' + (x.other_claims ? '<span class="er-st wait">' + pmPlural(x.other_claims + 1, 'claim', 'claims') + '</span>' : '') + '</button>').join('') : '<p class="sub">No claims waiting.</p>';
+  else if (pmChip === 'pins') rows = pmPins.length ? pmPins.map((g) => '<div class="pm-row pm-pin"><span class="pm-av">' + escapeHtml(String(g.place || '?')[0]) + '</span><span class="pm-t"><b>' + escapeHtml(g.place) + '</b><small>' + escapeHtml(pmChange(g) + (g.actor ? ' by ' + g.actor : '') + '. ' + plWhen(g.created_at)) + '</small></span>'
+      + (g.after && g.after.lat != null ? '<a class="linkish" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + g.after.lat + ',' + g.after.lng + '">See the new pin</a>' : '') + '<button type="button" class="ghost" data-pm-pin="decline" data-id="' + g.id + '">Decline</button><button type="button" class="primary" data-pm-pin="approve" data-id="' + g.id + '">Approve</button></div>').join('') : '<p class="sub">No pin moves waiting.</p>';
+  else { const list = pmPlaces.filter((p) => !q || String(p.name).toLowerCase().includes(q) || String(p.address || '').toLowerCase().includes(q));
+    rows = '<div class="pl-bar"><input id="pm-q" type="search" placeholder="Search a place" value="' + escapeHtml(pmQ) + '" autocomplete="off"></div>'
+      + (list.length ? list.slice(0, 200).map((p) => '<button type="button" class="pm-row' + (pmSel === 'p:' + p.id ? ' on' : '') + '" data-pm-place="' + escapeHtml(p.id) + '"><span class="pm-av">' + escapeHtml(String(p.name || '?')[0]) + '</span><span class="pm-t"><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml(pmChip === 'no_menu_yet' ? 'No menu yet' : (p.category || '')) + '</small></span></button>').join('')
+        + (list.length > 200 ? '<p class="sub">Showing 200 of ' + list.length + '. Search to narrow it.</p>' : '') : '<p class="sub">' + (q ? 'No place matches that.' : 'Nothing here.') + '</p>'); }
+  main.innerHTML = '<div class="er-top"><h1>Menus and claims</h1></div><div class="pl-kinds">' + chips.map(([k, l, n]) => '<button type="button" class="pn-tab' + (pmChip === k ? ' on' : '') + '" data-pm-chip="' + k + '">' + l + (n ? '<span class="pn-n">' + n + '</span>' : '') + '</button>').join('') + '</div><div class="pm-list">' + rows + '</div>';
+  const qi = $('pm-q'); if (qi) qi.oninput = (ev) => { pmQ = ev.target.value; const pos = ev.target.selectionStart; pmDraw(); const n = $('pm-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* search */ } };
+  main.onclick = async (ev) => {
+    const ch = ev.target.closest('[data-pm-chip]'); if (ch) { pmChip = ch.dataset.pmChip; pmSel = null; pmQ = ''; erSide(null, 'pm'); pmRender(); return; }
+    const cl = ev.target.closest('[data-pm-claim]'); if (cl) { pmSel = 'c:' + cl.dataset.pmClaim; pmClaimSide(pmClaims.find((x) => x.id === cl.dataset.pmClaim)); pmMark(cl); return; }
+    const pl = ev.target.closest('[data-pm-place]'); if (pl) { pmSel = 'p:' + pl.dataset.pmPlace; pmSeg = 'menu'; pmPlaceSide(pmPlaces.find((x) => x.id === pl.dataset.pmPlace)); pmMark(pl); return; }
+    const pn = ev.target.closest('[data-pm-pin]'); if (pn) { pn.disabled = true; const r = await pmRpc('panel_place_change_act', { p_id: Number(pn.dataset.id), p_action: pn.dataset.pmPin }).catch(() => null);
+      if (r && r.ok) { pmToast(pn.dataset.pmPin === 'approve' ? 'Pin moved' : 'Pin left where it was'); pmRender(); } else { pn.disabled = false; pn.textContent = 'Didn’t save. Try again.'; } }
+  };
+}
+function pmMark(el) { for (const x of $('pm-main').querySelectorAll('.pm-row.on')) x.classList.remove('on'); el.classList.add('on'); }
+function pmToast(text) { let t = $('pm-toast'); if (!t) { t = document.createElement('div'); t.id = 'pm-toast'; t.className = 'pl-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = text; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 4000); }
+/** The claim side panel. */
+function pmClaimSide(c) {
+  if (!c) return;
+  const chk = pmChecks(c), wait = pmWaiting(c), first = String(c.name || '').trim().split(/\s+/)[0] || 'They';
+  const role = { owner: 'owner', manager: 'manager', staff: 'staff' }[c.role] || c.role || '';
+  const sd = erSide(erSideHead('Claim: ' + c.place, escapeHtml([c.name + (role ? ', ' + role : ''), c.email, 'Sent ' + plWhen(c.created_at)].filter(Boolean).join('. ')))
+    + (c.owned ? '<p class="pm-warn">This place already has an owner.</p>' : '') + (c.other_claims ? '<p class="pm-warn">' + pmPlural(c.other_claims, 'other claim', 'other claims') + ' for this place.</p>' : '')
+    + (c.status === 'ask_more' && c.ask_reason ? '<p class="pm-asked"><b>Asked for more</b>' + escapeHtml(c.ask_reason) + '</p>' : '')
+    + '<div class="pm-claim"><div class="pm-proof" id="pm-proof">' + (c.proof_path ? '<button type="button" class="ghost" id="pm-proof-go">Show the proof</button>' : '<span class="sub">' + (c.method === 'licence' ? 'No file sent.' : 'No file for this method.') + '</span>') + '</div>'
+    + '<div class="pm-checks">' + chk.map(([k, l, s]) => '<div class="pm-ck' + (s === 'unused' ? ' off' : '') + '"><button type="button" class="pm-st ' + s + '" data-pm-ck="' + k + '"' + (s === 'unused' || (k === 'email_domain' && c.domain_match) ? ' disabled' : '') + ' aria-label="' + escapeHtml(l) + ': ' + (s === 'match' ? 'matches' : s === 'check' ? 'check' : 'not used') + '">' + (s === 'match' ? 'Matches' : s === 'check' ? 'Check' : 'Not used') + '</button><span>' + escapeHtml(l) + '</span></div>').join('')
+    + (wait ? '<p class="sub pm-wait">' + escapeHtml(wait) + '</p>' : '') + '</div></div>'
+    + '<label class="pm-lbl" for="pm-why">Ask for more (' + escapeHtml(first) + ' sees it word for word)</label><textarea id="pm-why" rows="2" maxlength="400" placeholder="e.g. A photo of the licence on your wall"></textarea>'
+    + '<div class="pm-acts"><button type="button" class="ghost" data-pm-do="no">No</button><button type="button" class="ghost" data-pm-do="ask_more">Ask for more</button><button type="button" class="primary" data-pm-do="approve"' + (c.owned ? ' disabled' : '') + '>Approve, they’re in</button></div>'
+    + '<p class="sub" id="pm-msg" role="status">Approve emails ' + escapeHtml(first) + ' a Log in link' + (c.menu_waiting ? ' and puts the menu live' : '') + '.</p>', 'pm');
+  sd.onclick = async (ev) => {
+    if (ev.target.closest('[data-er-x]')) { pmSel = null; erSide(null, 'pm'); for (const x of $('pm-main').querySelectorAll('.pm-row.on')) x.classList.remove('on'); return; }
+    if (ev.target.closest('#pm-proof-go')) { const b = ev.target.closest('#pm-proof-go'); b.disabled = true; b.textContent = 'Opening…';
+      try { const { url } = await pmCall({ action: 'panel_proof_url', claim_id: c.id }); const pdf = /pdf/.test(c.proof_mime || '') || /\.pdf$/i.test(c.proof_path || '');
+        $('pm-proof').innerHTML = (pdf ? '<iframe title="Proof" src="' + escapeHtml(url) + '"></iframe>' : '<img alt="Proof from ' + escapeHtml(c.name || 'them') + '" src="' + escapeHtml(url) + '">') + '<a class="linkish" target="_blank" rel="noopener" href="' + escapeHtml(url) + '">Open it full size</a>';
+      } catch (e) { b.disabled = false; b.textContent = 'Couldn’t open it. Try again.'; } return; }
+    const ck = ev.target.closest('[data-pm-ck]'); if (ck && !ck.disabled) { const k = ck.dataset.pmCk, next = (c.checks || {})[k] === 'match' ? 'check' : 'match'; ck.disabled = true;
+      const ok = await pmRpc('panel_place_claim_checks', { p_claim_id: c.id, p_checks: { [k]: next } }).then(() => true, () => false);
+      if (ok) { c.checks = Object.assign({}, c.checks, { [k]: next }); pmClaimSide(c); } else { ck.disabled = false; } return; }
+    const d = ev.target.closest('[data-pm-do]'); if (!d) return;
+    const why = $('pm-why').value.trim(), msg = $('pm-msg');
+    if (d.dataset.pmDo === 'ask_more' && why.length < 3) { msg.textContent = 'Add what you need from ' + first + '.'; msg.className = 'err'; $('pm-why').focus(); return; }
+    for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = true; d.textContent = 'Sending…';
+    try {
+      await pmCall({ action: 'panel_decide', claim_id: c.id, decision: d.dataset.pmDo, reason: why || undefined });
+      pmToast(d.dataset.pmDo === 'approve' ? c.place + ' is ' + first + '’s now' : d.dataset.pmDo === 'ask_more' ? 'Asked ' + first + ' for more' : 'Told ' + first + ' no');
+      pmSel = null; erSide(null, 'pm'); pmRender();
+    } catch (e) { msg.textContent = e.message && e.message !== 'place-owner 500' ? e.message : 'That didn’t send. Try again.'; msg.className = 'err'; for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = false; d.textContent = { no: 'No', ask_more: 'Ask for more', approve: 'Approve, they’re in' }[d.dataset.pmDo]; }
+  };
+}
+/** A place: Menu (our team adds or fixes it) and Changes (with Undo). */
+async function pmPlaceSide(p) {
+  if (!p) return;
+  const head = erSideHead(p.name, escapeHtml(p.category || ''));
+  const seg = '<div class="pm-seg" role="tablist">' + [['menu', 'Menu'], ['changes', 'Changes']].map(([k, l]) => '<button type="button" role="tab" data-pm-seg="' + k + '" aria-selected="' + (pmSeg === k) + '">' + l + '</button>').join('') + '</div>';
+  let sd = erSide(head + seg + '<div class="pn-skel"></div>', 'pm');
+  if (pmSeg === 'changes') {
+    const log = await pmRpc('panel_place_change_log', { p_landmark_id: p.id, p_limit: 100 }).catch(() => null);
+    sd = erSide(head + seg + (log == null ? '<p class="err">Couldn’t load the changes.</p>' : log.length ? '<div class="pm-log">' + log.map((g) => '<div class="pm-lg"><span><b>' + escapeHtml(pmChange(g)) + '</b><small>' + escapeHtml((g.actor_kind === 'owner' ? (g.actor || 'The owner') : 'Our team') + '. ' + plWhen(g.created_at) + (g.status === 'pending' ? '. Waiting for a check' : g.status === 'declined' ? '. Declined' : g.status === 'undone' ? '. Undone' : '')) + '</small></span>' + (g.can_undo ? '<button type="button" class="ghost" data-pm-undo="' + g.id + '">Undo</button>' : '') + '</div>').join('') + '</div>' : '<p class="sub">No changes yet.</p>'), 'pm');
+  } else {
+    pmHl = await pmRpc('panel_place_highlights', { p_landmark_id: p.id }).catch(() => null);
+    if (!pmHl) { erSide(head + seg + '<p class="err">Couldn’t load the menu.</p>', 'pm'); return pmWire(p); }
+    pmHl.draft = pmHl.draft || { items: [], pages: [] }; pmHl.draft.items = pmHl.draft.items || []; pmHl.draft.pages = pmHl.draft.pages || []; pmEdit = null;
+    pmMenuDraw(p, head, seg);
+  }
+  pmWire(p);
+}
+function pmMenuDraw(p, head, seg) {
+  const h = pmHl, k = PM_KIND[h.kind] || PM_KIND.menu, d = h.draft;
+  const item = (x, i) => pmEdit === i ? pmForm(x, k) : '<div class="pm-it">' + (x.photo_path ? '<img alt="" src="' + escapeHtml(/^https?:/.test(x.photo_path) ? x.photo_path : SUPABASE_URL + '/storage/v1/object/public/place-menus/' + x.photo_path) + '">' : '<span class="pm-ph"></span>') + '<span class="pm-t"><b>' + escapeHtml(x.name) + '</b><small>' + escapeHtml([x.section, x.line, x.duration].filter(Boolean).join('. ')) + '</small></span><span class="pm-pr">' + escapeHtml(x.price || '') + '</span><button type="button" class="linkish" data-pm-ed="' + i + '">Edit</button></div>';
+  const who = h.owner ? h.owner.name : null;
+  erSide(head + seg + (h.hidden ? '<p class="pm-warn">Hidden. People don’t see this ' + escapeHtml(k[0].toLowerCase()) + '.</p>' : '')
+    + '<div class="pm-hd"><b>' + escapeHtml(k[1]) + '</b><small>' + d.items.length + ' of 8</small></div>' + d.items.map(item).join('') + (pmEdit === 'new' ? pmForm({}, k) : '')
+    + (pmEdit == null && d.items.length < 8 ? '<button type="button" class="pm-add" data-pm-add>Add a ' + k[2] + '</button>' : '')
+    + (h.kind === 'menu' || h.kind === 'prices' ? '<div class="pm-hd"><b>' + (h.kind === 'menu' ? 'Full menu' : 'Price list') + '</b><small>' + pmPlural(d.pages.length, 'page', 'pages') + '</small></div><div class="pm-pages">' + d.pages.map((g, i) => '<span class="pm-pg"><span>' + (i + 1) + '</span><a class="linkish" target="_blank" rel="noopener" href="' + escapeHtml(g.url || SUPABASE_URL + '/storage/v1/object/public/place-menus/' + g.path) + '">' + escapeHtml(/\.pdf$/i.test(g.url || g.path || '') ? 'PDF' : 'Page') + '</a><button type="button" class="linkish" data-pm-prm="' + i + '" aria-label="Remove page ' + (i + 1) + '">Remove</button></span>').join('')
+      + '<span class="pm-pg pm-padd"><input id="pm-purl" type="url" placeholder="Add or paste a link" aria-label="Add or paste a link to a menu page"><button type="button" class="ghost" data-pm-padd>Add</button></span></div>' : '')
+    + (h.kind === 'best_sellers' ? '<label class="pm-lbl" for="pm-link">Online shop</label><input id="pm-link" type="url" value="' + escapeHtml(d.link || '') + '" placeholder="https://">' : '')
+    + '<p class="sub">' + (h.published_at ? 'Live since ' + plWhen(h.published_at) + (who ? '. Owned by ' + escapeHtml(who) : '') + '. ' : who ? 'Owned by ' + escapeHtml(who) + '. ' : '') + 'Edits here show on Suna' + (who ? ' and on their page' : '') + '.</p>'
+    + '<div class="pm-acts"><button type="button" class="ghost" data-pm-hide>' + (h.hidden ? 'Show ' : 'Hide ') + escapeHtml(k[0].toLowerCase()) + '</button><button type="button" class="primary" data-pm-save>Save</button></div><p class="sub" id="pm-msg" role="status"></p>', 'pm');
+}
+function pmForm(x, k) {
+  return '<div class="pm-form" id="pm-form"><label class="pm-lbl" for="pm-n">Name</label><input id="pm-n" maxlength="60" value="' + escapeHtml(x.name || '') + '"><div class="r2"><span><label class="pm-lbl" for="pm-p">Price</label><input id="pm-p" maxlength="20" value="' + escapeHtml(x.price || '') + '" placeholder="RM 14"></span><span><label class="pm-lbl" for="pm-s">Section</label><input id="pm-s" maxlength="40" value="' + escapeHtml(x.section || '') + '"></span></div>'
+    + (k[0] === 'Prices' || k[0] === 'Tickets' ? '<label class="pm-lbl" for="pm-d">' + (k[0] === 'Prices' ? 'How long' : 'When') + '</label><input id="pm-d" maxlength="20" value="' + escapeHtml(x.duration || '') + '">' : '')
+    + '<label class="pm-lbl" for="pm-l">One line</label><input id="pm-l" maxlength="90" value="' + escapeHtml(x.line || '') + '"><label class="pm-lbl" for="pm-ph">Photo link</label><input id="pm-ph" type="url" value="' + escapeHtml(/^https?:/.test(x.photo_path || '') ? x.photo_path : '') + '" placeholder="Paste a photo link (optional)">'
+    + '<div class="pm-acts">' + (pmEdit !== 'new' ? '<button type="button" class="linkish" data-pm-up>Move up</button><button type="button" class="linkish" data-pm-rm>Remove</button>' : '') + '<button type="button" class="ghost" data-pm-cancel>Cancel</button><button type="button" class="primary" data-pm-ok>Done</button></div></div>';
+}
+function pmWire(p) {
+  const sd = $('pm-side'), head = erSideHead(p.name, escapeHtml(p.category || '')), seg = () => '<div class="pm-seg" role="tablist">' + [['menu', 'Menu'], ['changes', 'Changes']].map(([k, l]) => '<button type="button" role="tab" data-pm-seg="' + k + '" aria-selected="' + (pmSeg === k) + '">' + l + '</button>').join('') + '</div>';
+  const redraw = () => { pmMenuDraw(p, head, seg()); pmWire(p); };
+  sd.onclick = async (ev) => {
+    if (ev.target.closest('[data-er-x]')) { pmSel = null; erSide(null, 'pm'); for (const x of $('pm-main').querySelectorAll('.pm-row.on')) x.classList.remove('on'); return; }
+    const sg = ev.target.closest('[data-pm-seg]'); if (sg) { pmSeg = sg.dataset.pmSeg; pmPlaceSide(p); return; }
+    const un = ev.target.closest('[data-pm-undo]'); if (un) { un.disabled = true; const r = await pmRpc('panel_place_change_act', { p_id: Number(un.dataset.pmUndo), p_action: 'undo' }).catch(() => null); if (r && r.ok) { pmToast('Undone'); pmPlaceSide(p); } else { un.disabled = false; un.textContent = 'Didn’t undo. Try again.'; } return; }
+    if (!pmHl) return; const d = pmHl.draft;
+    if (ev.target.closest('[data-pm-add]')) { pmEdit = 'new'; redraw(); $('pm-n').focus(); return; }
+    const ed = ev.target.closest('[data-pm-ed]'); if (ed) { pmEdit = Number(ed.dataset.pmEd); redraw(); $('pm-n').focus(); return; }
+    if (ev.target.closest('[data-pm-cancel]')) { pmEdit = null; redraw(); return; }
+    if (ev.target.closest('[data-pm-rm]')) { d.items.splice(pmEdit, 1); pmEdit = null; redraw(); return; }
+    if (ev.target.closest('[data-pm-up]')) { if (pmEdit > 0) { const [x] = d.items.splice(pmEdit, 1); d.items.splice(pmEdit - 1, 0, x); pmEdit -= 1; } redraw(); return; }
+    if (ev.target.closest('[data-pm-ok]')) { const v = (id) => ($(id) ? $(id).value.trim() : ''); const name = v('pm-n'); if (!name) { $('pm-n').focus(); return; }
+      const ph = v('pm-ph'), old = pmEdit === 'new' ? {} : d.items[pmEdit];
+      const x = Object.assign({}, old, { name, price: v('pm-p'), section: v('pm-s'), line: v('pm-l'), photo_path: ph && /^https:\/\//.test(ph) ? ph : (/^https?:/.test(old.photo_path || '') ? null : old.photo_path || null) }); if ($('pm-d')) x.duration = v('pm-d');
+      if (pmEdit === 'new') d.items.push(x); else d.items[pmEdit] = x; pmEdit = null; redraw(); return; }
+    const pr = ev.target.closest('[data-pm-prm]'); if (pr) { d.pages.splice(Number(pr.dataset.pmPrm), 1); redraw(); return; }
+    if (ev.target.closest('[data-pm-padd]')) { const u = $('pm-purl').value.trim(); if (!/^https:\/\/\S+$/.test(u)) { $('pm-purl').focus(); return; } if (d.pages.length < 20) d.pages.push({ url: u }); redraw(); return; }
+    const sv = ev.target.closest('[data-pm-save]'), hd = ev.target.closest('[data-pm-hide]'); if (!sv && !hd) return;
+    if (pmEdit != null) { $('pm-msg').textContent = 'Finish the one you’re editing first.'; return; }
+    const b = sv || hd; b.disabled = true; const was = b.textContent; b.textContent = 'Saving…';
+    if ($('pm-link')) d.link = $('pm-link').value.trim() || null;
+    const body = { items: d.items.map((x) => { const y = { name: x.name, price: x.price || '', section: x.section || '', line: x.line || '', photo_path: x.photo_path || null }; if (x.id) y.id = x.id; if (x.duration != null) y.duration = x.duration; return y; }), pages: d.pages, link: d.link || undefined };
+    const r = await pmRpc('panel_place_highlights_save', { p_landmark_id: p.id, p_body: body, p_publish: true, p_hidden: hd ? !pmHl.hidden : null }).catch((e) => ({ error: e && e.message }));
+    if (!r || r.error) { b.disabled = false; b.textContent = was; $('pm-msg').textContent = 'That didn’t save. ' + (r && typeof r.error === 'string' && r.error.length < 60 ? r.error + '. ' : '') + 'Try again.'; $('pm-msg').className = 'err'; return; }
+    if (hd) pmHl.hidden = !pmHl.hidden; pmHl.published_at = new Date().toISOString();
+    redraw(); $('pm-msg').textContent = hd ? (pmHl.hidden ? 'Hidden.' : 'Showing again.') : 'Saved. It’s live on Suna.'; $('pm-msg').className = 'sub ok';
+    if (pmChip === 'no_menu_yet' && body.items.length + body.pages.length) { pmCounts.no_menu_yet = Math.max(0, (pmCounts.no_menu_yet || 1) - 1); }
+  };
+}
 /** Opens one file in staff-docs for 60 seconds (hers, or anyone's for Brian); the tab opens on the tap. */
 async function sdViewFile(path, msgEl) {
   const w = window.open('', '_blank');
@@ -17754,7 +17990,7 @@ let erTab = 'earn', erVenueOpen = null, erSel = null, erVenueFilter = 'all', erM
 const erT = (iso) => iso ? tmDayShort(tmDay(Date.parse(iso))) + ' ' + tmClock(Date.parse(iso)) : '';
 const erD = (iso) => iso ? tmDayShort(tmDay(Date.parse(iso))).replace(/^\w+ /, '') : '';
 const erSt = (k, map) => { const x = (map || ER_STATE)[k] || [k, '']; return '<span class="er-st ' + x[1] + '">' + escapeHtml(x[0]) + '</span>'; };
-function erSide(html, where) { const ids = { lb: ['lb-side', 'pane-lboard'], pl: ['pl-side', 'pane-plead'], sn: ['sn-side', 'pane-suna'] }[where] || ['er-side', 'pane-earn'], sd = $(ids[0]), cols = $(ids[1]).querySelector('.er-cols'); sd.oninput = sd.onchange = sd.onclick = null; if (!html) { sd.hidden = true; sd.replaceChildren(); cols.classList.remove('side'); return sd; } sd.innerHTML = html; sd.hidden = false; cols.classList.add('side'); return sd; }   // W-438: the Leaderboard uses the same side panel
+function erSide(html, where) { const ids = { lb: ['lb-side', 'pane-lboard'], pl: ['pl-side', 'pane-plead'], pm: ['pm-side', 'pane-pmenu'], sn: ['sn-side', 'pane-suna'] }[where] || ['er-side', 'pane-earn'], sd = $(ids[0]), cols = $(ids[1]).querySelector('.er-cols'); sd.oninput = sd.onchange = sd.onclick = null; if (!html) { sd.hidden = true; sd.replaceChildren(); cols.classList.remove('side'); return sd; } sd.innerHTML = html; sd.hidden = false; cols.classList.add('side'); return sd; }   // W-438: the Leaderboard uses the same side panel
 const erSideHead = (t, sub) => '<div class="er-shead"><div><h2>' + escapeHtml(t) + '</h2>' + (sub ? '<p class="sub" style="margin:4px 0 0">' + sub + '</p>' : '') + '</div><button class="linkish" type="button" data-er-x>Close</button></div>';
 function erGo(tab) { erTab = tab; erVenueOpen = null; erSide(null); erRender(); }
 function erRender() { const f = { earn: erOverview, ecamp: erCampaigns, evenues: erVenues, emembers: erMembers, ecash: erCash, esettings: erSettings }[erTab]; if (f) f().catch(() => { $('er-main').innerHTML = '<p class="err">Couldn’t load. Try again.</p>'; }); }
@@ -19269,14 +19505,14 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Waiting on you', 'waiting'], ['inbox', 'Inbox', 'inbox'], ['feedback', 'Feedback', 'feedback']]],
   ['business', 'Business', 'business', [['biz', 'Business', 'overview']]],   // W-444: second, admin only
   ['leads', 'Leads', 'leads', [['plead', 'Leads', 'all']]],   // W-440: third after Home and Business
-  ['places', 'Places', 'places', [['review', 'Review', 'review'], ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
+  ['places', 'Places', 'places', [['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
   ['events', 'Events', 'events', [['suna', 'Suna events', 'suna'] /* HOST-1612: Suna events first */, ['events', 'Event photos', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
   ['money', 'Money', 'money', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'payments'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
-const PN_TITLES = new Set(['waiting on you', 'inbox', 'feedback', 'review places', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
+const PN_TITLES = new Set(['waiting on you', 'inbox', 'feedback', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
 let pnPop = false, pnTab = null;
 const pnOn = () => !!(profile && profile.is_admin);
 const pnTabs = (p) => p[3].filter(([t]) => t === 'capture' || ($('menu-' + t) && !$('menu-' + t).hidden));
