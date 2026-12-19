@@ -45,7 +45,7 @@ else {
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Panel ${theme} ${w}: Team > Pay Events: met RM70, not met RM0, one to decide, one after the day; 4.5:1`, async () => {
     const { ctx, p, errs } = await panel(theme, w); await p.evaluate(() => switchTab('pay')); await p.waitForTimeout(800);
     const ev = await p.innerText('#py-evs');
-    assert.match(ev, /^Events\s*1 to decide\s*RM70 each when the objective is met, never hours\. 1 to 31 Dec\./);
+    assert.match(ev, /^Events\s*1 to decide\s*RM70 each when every objective has accepted proof, never hours\. 1 to 31 Dec\./);
     const rows = await p.$$eval('#py-evs .py-ev', (r) => r.map((x) => [x.querySelector('b').textContent, x.querySelector('.amt').textContent, x.querySelector('.og-sw').getAttribute('aria-checked'), x.querySelector('.og-sw').disabled, !!x.querySelector('[data-py-no]')]));
     assert.deepEqual(rows, [['Aina, Coffee for follows', 'RM70', 'true', false, false], ['Mei, Coffee for follows', 'RM0', 'false', false, false], ['Aina, Suna x The Coffee Jam PJ', 'To decide', 'false', false, true], ['Mei, Suna x The Coffee Jam PJ', 'After the day', 'false', true, false]]);
     assert.deepEqual(await p.evaluate(low, '#py-evs'), []);

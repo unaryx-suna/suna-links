@@ -103,12 +103,12 @@
   // W-442: Thursday at a saved place (MSpace) for everyone, Saturday at a Suna event; &place=event puts today's shift at the event.
   var MSPACE = { id: id(4900), name: 'MSpace', address: 'Jalan Kemajuan, Petaling Jaya', lat: 3.1065, lng: 101.6413, radius_m: 150, created_at: iso(NOW - D), archived_at: null };
   var COFFEE = event(10, { name: 'Coffee for follows', start_time: at(addDay(MON, 5), '09:00'), end_time: at(addDay(MON, 5), '13:00'), venue: 'Bangsar Village, Jalan Telawi 1', latitude: 3.1306, longitude: 101.6715, gallery: [] });
-  var PLACE = (/[?&]place=(place|event)(&|$)/.exec(Q) || [])[1] || null, PLACE_EV = PLACE === 'event';
+  var OBJ = /[?&]obj=1/.test(Q), PLACE = (/[?&]place=(place|event)(&|$)/.exec(Q) || [])[1] || (OBJ && /[?&]as=staff/.test(Q) ? 'event' : null), PLACE_EV = PLACE === 'event';   // W-463: &obj=1 for staff is an event day with objectives (no tap counters)
   T.shifts.forEach(function (x) {
     if (x.day === TODAY && !PLACE) { x.place_kind = 'office'; x.count_kinds = []; return; }   // today stays at the office unless &place= says otherwise
     if (x.day === addDay(MON, 3) || x.day === addDay(MON, 10) || (PLACE === 'place' && x.day === TODAY)) { x.place_kind = 'place'; x.place_id = MSPACE.id; }
     if ((x.day === addDay(MON, 5) || x.day === addDay(MON, 12)) && x.day !== TODAY) { x.place_kind = 'event'; x.event_id = COFFEE.id; x.count_kinds = ['follows', 'downloads', 'coffees']; }
-    if (PLACE_EV && x.day === TODAY) { x.place_kind = 'event'; x.event_id = COFFEE.id; x.count_kinds = ['follows', 'downloads', 'coffees']; }
+    if (PLACE_EV && x.day === TODAY) { x.place_kind = 'event'; x.event_id = COFFEE.id; x.count_kinds = OBJ ? [] : ['follows', 'downloads', 'coffees']; }
     if (!x.place_kind) { x.place_kind = 'office'; x.count_kinds = []; }
   });
   var aShift = T.shifts.filter(function (s) { return s.staff_id === AINA && s.day === TODAY; })[0];
@@ -293,6 +293,28 @@
       { shift_id: id(2403), staff_id: AINA, staff_name: 'Aina', event_id: COFFEE.id, event_name: 'Suna x The Coffee Jam PJ', day: '2026-12-16', starts_at: '2026-12-16T10:00:00+08:00', ends_at: '2026-12-16T16:00:00+08:00', published: true, objective_met: null, amount_sen: null, note: null, decided_at: null },
       { shift_id: id(2404), staff_id: MEI, staff_name: 'Mei', event_id: COFFEE.id, event_name: 'Suna x The Coffee Jam PJ', day: '2026-12-19', starts_at: '2026-12-19T10:00:00+08:00', ends_at: '2026-12-19T16:00:00+08:00', published: false, objective_met: null, amount_sen: null, note: null, decided_at: null }],
     panel_event_objective_set: { shift_id: id(2403), objective_met: true, amount_sen: 7000 },
+    // W-463 event objectives (claude/w463/W463-CONTRACT.md)
+    panel_objectives: { objectives: [{ id: id(4639), label: 'Get downloads', target: 20, proof_kind: 'photo', show_text: 'The sign-up count on the Suna screen', files_needed: 1 }], last: { event_id: COFFEE.id, event_name: 'Coffee for follows', day: '2026-12-12', objectives: [
+      { id: id(4630), label: 'Get downloads', target: 40, proof_kind: 'photo', show_text: 'The sign-up count on the Suna screen', files_needed: 1 },
+      { id: id(4631), label: 'Talk to the organiser', target: null, proof_kind: 'photo', show_text: 'You with the organiser at the stall', files_needed: 1 },
+      { id: id(4632), label: 'Get follows', target: 30, proof_kind: 'screenshot', show_text: 'The follower count on @travelsunaofficial', files_needed: 2 }] } },
+    panel_objectives_set: { ok: true },
+    panel_objective_review: !/[?&]obj=1/.test(Q) ? [] : [
+      { event_id: COFFEE.id, event_name: 'Coffee for follows', day: TODAY, accepted: 1, to_check: 1, waiting: 1, all_accepted: false,
+        people: [{ staff_id: AINA, name: 'Aina', shift_id: id(2406), objective_met: false, amount_sen: 0, auto: false }, { staff_id: MEI, name: 'Mei', shift_id: id(2407), objective_met: false, amount_sen: 0, auto: false }],
+        objectives: [
+          { id: id(4640), label: 'Get downloads', target: 20, proof_kind: 'photo', show_text: 'The sign-up count on the Suna screen', files_needed: 1,
+            proofs: [{ id: id(4650), staff_id: MEI, name: 'Mei', sent_at: TODAY + 'T14:14:00+08:00', paths: [MEI + '/' + id(4640) + '/a.jpg'], number: 23, status: 'accepted', reason: null }] },
+          { id: id(4641), label: 'Get follows', target: 30, proof_kind: 'screenshot', show_text: 'The follower count on @travelsunaofficial', files_needed: 2,
+            proofs: [{ id: id(4651), staff_id: AINA, name: 'Aina', sent_at: TODAY + 'T15:40:00+08:00', paths: [AINA + '/' + id(4641) + '/a.png', AINA + '/' + id(4641) + '/b.png'], number: 31, status: 'sent', reason: null }] },
+          { id: id(4642), label: 'Photos for our socials', target: 5, proof_kind: 'photo', show_text: 'Our stand with people at it', files_needed: 5, proofs: [] }] }],
+    panel_proof_decide: { ok: true, all_accepted: false },
+    staff_objectives_today: !/[?&]obj=1/.test(Q) ? [] : [{ shift_id: id(2406), event_id: COFFEE.id, event_name: 'Coffee for follows', venue: 'Kopi Tepi Tasik, Bangsar', starts_at: TODAY + 'T10:00:00+08:00', ends_at: TODAY + 'T16:00:00+08:00',
+      clocked_in: true, can_send: true, deadline: TODAY + 'T23:59:59+08:00', with_names: ['Mei'], objectives: [
+        { id: id(4640), label: 'Get 20 downloads', target: 20, proof_kind: 'photo', show_text: 'Photo of the sign-up count', files_needed: 1, state: 'done', by_me: false, by_name: 'Mei', reason: null },
+        { id: id(4641), label: 'Get 30 follows', target: 30, proof_kind: 'screenshot', show_text: 'Screenshot of the follower count', files_needed: 2, state: 'ask_again', by_me: true, by_name: 'Aina', reason: 'The end screenshot is cut off. Send the whole count.' },
+        { id: id(4642), label: 'Photos for our socials', target: 5, proof_kind: 'photo', show_text: '5 photos of our stand with people at it', files_needed: 5, state: 'todo', by_me: false, by_name: null, reason: null }] }],
+    staff_proof_send: { ok: true },
     staff_event_pay_me: [{ shift_id: id(2401), event_id: COFFEE.id, event_name: 'Coffee for follows', day: '2026-12-12', status: 'paid', amount_sen: 7000 }, { shift_id: id(2405), event_id: COFFEE.id, event_name: 'Coffee for follows', day: '2026-12-14', status: 'paid', amount_sen: 7000 },
       { shift_id: id(2403), event_id: COFFEE.id, event_name: 'Suna x The Coffee Jam PJ', day: '2026-12-16', status: 'waiting', amount_sen: 0 }],
     panel_pay_settings_get: { mode: 'set_date', day_of_month: 5, anchor: null, updated_at: iso(NOW - 2 * H), event_flat_sen: 7000, next: { payday: '2027-01-05', nominal: '2027-01-05', covers_from: '2026-12-01', covers_to: '2026-12-31', mode: 'set_date', day_of_month: 5, anchor: null } },
@@ -322,7 +344,7 @@
       { id: id(5012), kind: 'host', staff_id: AINA, staff_name: 'Aina', event_id: null, title: 'Coffee for follows', starts_at: at(addDay(MON, 12), '09:00'), ends_at: at(addDay(MON, 12), '13:00'), place_text: 'Bangsar Village', link: null, why: 'Coffee for anyone who follows or downloads. Weekend crowd at the mall.', status: 'waiting', on_suna: false, event_image: null, others_going: 0, created_at: iso(NOW - 12 * 60000) }],
     panel_event_request_decide: { ok: true, status: 'approved', shift_id: id(5020), replaced_shift: true },
     staff_shift_today: { shift: aShift ? (!PLACE ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'office', place_name: 'WORQ Bangsar', address: 'Menara UOA Bangsar, Tower B, Level 9', radius_m: 150, event_id: null, count_kinds: [], clocked_in_at: null, counts: {}, qr_opens_today: 0 } : PLACE_EV
-      ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'event', place_name: 'Coffee for follows', address: 'Bangsar Village, Jalan Telawi 1', radius_m: 300, event_id: COFFEE.id, count_kinds: ['follows', 'downloads', 'coffees'],
+      ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'event', place_name: 'Coffee for follows', address: 'Bangsar Village, Jalan Telawi 1', radius_m: 300, event_id: COFFEE.id, count_kinds: OBJ ? [] : ['follows', 'downloads', 'coffees'],
           clocked_in_at: ST === 'in' || ST === 'ending' ? at(TODAY, '08:58') : null, counts: { follows: 23, downloads: 17, coffees: 31 }, qr_opens_today: 41 }
       : { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'place', place_name: 'MSpace', address: 'Jalan Kemajuan, Petaling Jaya', radius_m: 150, event_id: null, count_kinds: [],
           clocked_in_at: null, counts: {}, qr_opens_today: 0 }) : null },
@@ -487,6 +509,7 @@
     if (/^\/auth\/v1\/logout/.test(p)) return new Response(null, { status: 204 });
     if (p === '/storage/v1/object/sign/explore-entries') { var xb = null; try { xb = JSON.parse(init && init.body); } catch (e) { xb = {}; } return json(((xb && xb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/explore-entries/' + x + '?token=fixture', error: null }; })); }
     if (p === '/storage/v1/object/sign/staff-uploads') { var sb = null; try { sb = JSON.parse(init && init.body); } catch (e) { sb = {}; } return json(((sb && sb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/staff-uploads/' + x + '?token=fixture', error: null }; })); }   // W-402
+    if (p.indexOf('/storage/v1/object/sign/objective-proofs/') === 0) return json({ signedURL: p.replace('/storage/v1', '') + '?token=fixture' });   // W-463
     if (/^\/storage\/v1\/object\/sign\//.test(p)) return json({ signedURL: PIC });
     if (/^\/storage\/v1\/object\/list\//.test(p)) return json([]);
     if (/^\/storage\/v1\//.test(p)) return json({ Key: p.replace(/^\/storage\/v1\/object\//, ''), Id: id(1300) });

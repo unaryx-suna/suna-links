@@ -40,8 +40,8 @@ await t('the page: the finder searches our places first (name OR address per wor
 await t('the server calls: panel_place_save, panel_shift_set_place (shift ids, kind, place, event, counts), staff_shift_today, staff_event_count_set (absolute), panel_event_team', () => {
   for (const c of ["db.rpc('panel_place_save', { p: {", "db.rpc('panel_shift_set_place', { p_shift_ids: ids, p_kind: where, p_place_id: placeId, p_event_id:", "db.rpc('staff_shift_today')",
     "db.rpc('staff_event_count_set', { p_shift: shift, p_kind: kind, p_n: q[key] })", "db.rpc('panel_event_team', { p_event_id: id })", "db.rpc('panel_places')"]) assert.ok(html.includes(c), c);
-  assert.match(html, /const BUILD = 'field-v173';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v173'/);
+  assert.match(html, /const BUILD = 'field-v174';/);
+  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v174'/);
 });
 await t('motion: the too-far card shakes once, + pulses, the number rolls; all off under reduced motion', () => {
   assert.match(html, /@media \(prefers-reduced-motion: reduce\) \{ \.sm-far\.shake, \.sm-plus\.pulse, \.sm-cnt output\.roll \{ animation: none; \} \}/);
@@ -107,18 +107,18 @@ else {
       assert.ok(set[0][1].p_place_id); assert.deepEqual(set[0][1].p_count_kinds, []);
       assert.deepEqual(errs, []); await ctx.close();
     });
-    await t(`${w}: Suna event: pick the event, what they count; a half-filled Another place doesn't save`, async () => {
+    await t(`${w}: Suna event: pick the event, its objectives; a half-filled Another place doesn't save`, async () => {
       const { ctx, p, errs } = await open('', w);
       await goShifts(p);
       await p.click('.sh-cell.k-event >> nth=0'); await p.waitForTimeout(300);
       assert.equal(await p.getAttribute('#sc-where [data-k="event"]', 'aria-pressed'), 'true');
       assert.match(await p.textContent('#sc-ecard'), /Coffee for follows/);   // W-451: the picked event shows as a card
-      for (const c of ['follows', 'downloads', 'coffees']) assert.equal(await p.getAttribute(`#sc-count [data-c="${c}"]`, 'aria-pressed'), 'true');
+      assert.match(await p.innerText('#sc-obj'), /^Get downloads\s*20\s*Photo/);   // W-463: objectives replace What they count
       await shot(p, `${w}-shift-event`);
-      await p.click('#sc-count [data-c="coffees"]');
+      await p.click('[data-ob-edit="0"]'); await p.fill('#ob-n', '25'); await p.click('[data-ob-ok]');
       await p.click('#sc-form button[type="submit"]'); await p.waitForTimeout(500);
-      const set = (await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_shift_set_place');
-      assert.equal(set[0][1].p_kind, 'event'); assert.deepEqual(set[0][1].p_count_kinds, ['follows', 'downloads']); assert.ok(set[0][1].p_event_id);
+      const set = (await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_objectives_set');
+      assert.equal(set.length, 1); assert.equal(set[0][1].p_items[0].target, 25); assert.ok(set[0][1].p_event);
       // a new place with no pin: refused before anything is written
       await p.click('.sh-cell.k-office >> nth=0'); await p.waitForTimeout(300);
       await p.click('#sc-where [data-k="place"]');
