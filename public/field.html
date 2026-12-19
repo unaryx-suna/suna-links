@@ -1429,7 +1429,7 @@
     .er-tbl .hide-s { display: none; }
   }
   @media (max-width: 900px) { .er-cols.side { grid-template-columns: 1fr; } .er-side { border-left: 0; padding: 16px 0 0; border-top: 1px solid var(--line); } .er-tbl .hide-s { display: none; } }
-  .er-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .er-sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .er-sw .er-cap { margin-left: 8px; vertical-align: 2px; } .er-sw > span > small { display: block; margin-top: 4px; }   /* W-467 */
   #captcha { margin-top: 12px; } #captcha:empty, #captcha:not(:has(iframe)) { margin-top: 0; }   /* PQA-8: no reserved gap when the check shows nothing */
   /* W-438 Leaderboard */
   .lb-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; } .lb-bar .er-chips2 { margin: 0; }
@@ -3322,7 +3322,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v171';
+const BUILD = 'field-v172';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -17138,96 +17138,6 @@ $('sm-mysave').onclick = async () => {
     btn.textContent = 'Saved'; setTimeout(() => { btn.textContent = 'Save QR'; }, 1500);
   } catch (e) { btn.textContent = 'Try again'; } finally { btn.disabled = false; }
 };
-/* ── W-424 (Brian 14 Dec: 'they need a way to upload their documents for each item on the checklist') ──
-   ID and bank documents. Private bucket 'staff-docs', path <staff_id>/<item>/<uuid>.<ext>; staff see their own file names and
-   dates only (no link to open them); only Brian's account opens files (Team > person, 60 s links). Nothing about these files
-   goes to analytics, logs or AI: this code calls only storage upload and the two functions. */
-const SD_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf' };
-const SD_MAX = 10 * 1024 * 1024;
-// The frame's rows: [item, side, label, kind, choices]. Frankie's agreement and licence are two sides of one item.
-const SD_ROWS = [['ic', 'front', 'IC, front', 'file'], ['ic', 'back', 'IC, back', 'file'], ['ic', null, 'Citizen or PR', 'choice', [['citizen', 'Citizen'], ['pr', 'PR']]],
-  ['bank', null, 'Bank proof', 'file'], ['epf', null, 'EPF number', 'none'], ['socso', null, 'SOCSO number', 'none'], ['tin', null, 'Tax number (TIN)', 'none'],
-  ['lindung', null, 'LINDUNG 24 Jam', 'choice', [['opt_out', 'Opt out'], ['stay_in', 'Stay in']]],
-  ['agreement', 'agreement', 'Signed agreement', 'file'], ['agreement', 'licence', 'Licence', 'file']];
-let sdRows = {}, sdPick = null;
-/* SD-LOGIC-START */
-/** Not sent / Sent 14 Dec / Checked. Pure. */
-function sdStatus(row) {
-  if (row && row.checked_at) return ['ok', 'Checked'];
-  if (row && row.sent_at) { const d = new Date(row.sent_at); return ['sent', 'Sent ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' })]; }
-  return ['', 'Not sent'];
-}
-/** The file's extension from its type, else its name; null when it isn't a jpg, png, heic or pdf. Pure. */
-function sdExt(type, name) {
-  if (SD_TYPES[type]) return SD_TYPES[type];
-  const m = /\.(jpe?g|png|heic|heif|pdf)$/i.exec(String(name || '')); return m ? m[1].toLowerCase().replace('jpeg', 'jpg') : null;
-}
-/** The item's file list after adding one: a side replaces the same side (IC front / back, agreement / licence); otherwise one file. Pure. */
-function sdFilesAfter(item, files, f) {
-  const keep = (files || []).filter((x) => f.side ? x.side !== f.side : false);
-  return keep.concat([f]).slice(-4);
-}
-/** A row's file (by side) and its line: 'ic-front.jpg, sent 14 Dec'. Pure. */
-function sdFileLine(files, side) {
-  const f = (files || []).find((x) => (side ? x.side === side : true)); if (!f) return null;
-  return { f, line: (f.name || 'file') + (f.at ? ', sent ' + new Date(f.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' }) : '') };
-}
-/* SD-LOGIC-END */
-async function sdLoad() {
-  const { data } = await db.from('staff_docs').select('item,choice,files,sent_at,checked_at').eq('staff_id', tmMe.id).then((r) => r, () => ({ data: [] }));
-  sdRows = {}; for (const r of data || []) sdRows[r.item] = r;
-}
-function sdRowHTML([item, side, label, kind, choices], i) {
-  const r = sdRows[item] || {}, done = !!r.checked_at, fl = kind === 'choice' ? null : sdFileLine(r.files, side);
-  let sub = fl ? fl.line : '', act = '';
-  if (kind === 'choice') act = choices.map(([v, t]) => '<button type="button" class="ghost" data-sd-choice="' + item + '" data-v="' + v + '" aria-pressed="' + (r.choice === v) + '"' + (done ? ' disabled' : '') + '>' + t + '</button>').join('');
-  else if (done) act = '<span class="sd-tag">Checked</span>';
-  else if (kind === 'none' && r.choice === 'none') { sub = 'No number yet'; act = '<button type="button" class="sd-undo" data-sd-undo="' + item + '">Undo</button>'; }
-  else act = '<button type="button" class="ghost" data-sd-open="' + i + '">' + (fl ? 'Replace' : 'Upload') + '</button>';
-  if (fl && kind !== 'choice') act = '<button type="button" class="ghost" data-sd-view="' + tmEsc(fl.f.path) + '">View</button>' + act;   // W-425: her own file, 60 s
-  return '<div class="sd-r" data-sd="' + item + (side ? '-' + side : '') + '"><span><b>' + tmEsc(label) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><span class="sd-act">' + act + '</span></div>';
-}
-function sdRender() {
-  const box = $('sd-list'); if (!box) return;
-  box.innerHTML = SD_ROWS.map((row, i) => (row[0] !== 'agreement' || (tmMe && tmMe.docs_agreement)) ? sdRowHTML(row, i) : '').join('');
-}
-function sdSay(text) { const m = $('sd-sheet-msg'); if (m) { m.hidden = !text; m.textContent = text || ''; } }
-async function sdSave(item, choice, files) {
-  const { data, error } = await db.rpc('staff_doc_save', { p_item: item, p_choice: choice, p_files: files });
-  if (error || !data || !data.ok) { sdSay(data && data.reason === 'checked' ? 'Brian has checked this already.' : 'Didn’t save. Try again.'); return false; }
-  await sdLoad(); sdRender(); return true;
-}
-function sdOpen(i) {
-  sdPick = SD_ROWS[i]; const [, , label, kind] = sdPick;
-  $('sd-sheet-h').textContent = label; $('sd-none').hidden = kind !== 'none'; sdSay(''); $('sd-sheet').hidden = false;
-}
-async function sdUpload(file) {
-  if (!file || !sdPick) return;
-  const [item, side] = sdPick, ext = sdExt(file.type, file.name);
-  if (!ext) { sdSay('Use a photo (JPG, PNG or HEIC) or a PDF.'); return; }
-  if (file.size > SD_MAX) { sdSay('That file is over 10 MB. Try a smaller photo or a screenshot.'); return; }
-  sdSay('Uploading…');
-  const path = tmMe.id + '/' + item + '/' + crypto.randomUUID() + '.' + ext;
-  const { error } = await db.storage.from('staff-docs').upload(path, file, { contentType: SD_TYPES[file.type] ? file.type : ext === 'pdf' ? 'application/pdf' : 'image/' + (ext === 'jpg' ? 'jpeg' : ext), upsert: false });
-  if (error) { sdSay('Didn’t upload. Try again.'); return; }
-  const r = sdRows[item] || {};
-  const f = { path, name: String(file.name || 'photo.' + ext).slice(0, 120), size: file.size, at: new Date().toISOString() }; if (side) f.side = side;
-  if (await sdSave(item, item === 'ic' ? (r.choice || null) : null, sdFilesAfter(item, r.files, f))) $('sd-sheet').hidden = true;
-}
-for (const id of ['sd-cam', 'sd-file']) $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; sdUpload(f); };
-$('sd-none').onclick = async () => { if (sdPick && (await sdSave(sdPick[0], 'none', []))) $('sd-sheet').hidden = true; };
-$('sd-sheet-x').onclick = () => { $('sd-sheet').hidden = true; };
-$('sd-list').onclick = (ev) => {
-  const vw = ev.target.closest('[data-sd-view]'); if (vw) { sdViewFile(vw.dataset.sdView, null); return; }
-  const o = ev.target.closest('[data-sd-open]'); if (o) { sdOpen(Number(o.dataset.sdOpen)); return; }
-  const u = ev.target.closest('[data-sd-undo]'); if (u) { sdSave(u.dataset.sdUndo, null, []); return; }
-  const b = ev.target.closest('[data-sd-choice]'); if (!b) return;
-  const item = b.dataset.sdChoice, r = sdRows[item] || {}, v = b.dataset.v;
-  sdSave(item, r.choice === v ? null : v, r.files || []);
-};
-/* W-429: the Earn RM1 venue QR (Dex 14:1x: it holds https://app.unaryx.com/rm1/<code>), drawn by the site's QR service */
-const ER_QR = 'https://unaryx.com/api/qr?rm1=';
-const LB_QR = 'https://unaryx.com/api/qr?get=', LB_WEB = 'https://';   // W-438, outside the staff-docs block
 /* ── W-465 (Ops - Design 19 Dec 12:3x, Brian approved 12:16 / 12:27; Figma 3897-8246 frames 17 and 18; contract claude/w465/W465-CONTRACT.md):
    Places > Menus and claims. Chips Claims n / Food and drink / No menu yet / Pin checks n (panel_place_chip_counts, panel_place_chip_ids,
    panel_place_claims, panel_place_change_log(null)). A claim opens a side panel: who and when, the proof (edge panel_proof_url, a
@@ -17431,6 +17341,96 @@ function pmWire(p) {
     if (pmChip === 'no_menu_yet' && body.items.length + body.pages.length) { pmCounts.no_menu_yet = Math.max(0, (pmCounts.no_menu_yet || 1) - 1); }
   };
 }
+/* ── W-424 (Brian 14 Dec: 'they need a way to upload their documents for each item on the checklist') ──
+   ID and bank documents. Private bucket 'staff-docs', path <staff_id>/<item>/<uuid>.<ext>; staff see their own file names and
+   dates only (no link to open them); only Brian's account opens files (Team > person, 60 s links). Nothing about these files
+   goes to analytics, logs or AI: this code calls only storage upload and the two functions. */
+const SD_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf' };
+const SD_MAX = 10 * 1024 * 1024;
+// The frame's rows: [item, side, label, kind, choices]. Frankie's agreement and licence are two sides of one item.
+const SD_ROWS = [['ic', 'front', 'IC, front', 'file'], ['ic', 'back', 'IC, back', 'file'], ['ic', null, 'Citizen or PR', 'choice', [['citizen', 'Citizen'], ['pr', 'PR']]],
+  ['bank', null, 'Bank proof', 'file'], ['epf', null, 'EPF number', 'none'], ['socso', null, 'SOCSO number', 'none'], ['tin', null, 'Tax number (TIN)', 'none'],
+  ['lindung', null, 'LINDUNG 24 Jam', 'choice', [['opt_out', 'Opt out'], ['stay_in', 'Stay in']]],
+  ['agreement', 'agreement', 'Signed agreement', 'file'], ['agreement', 'licence', 'Licence', 'file']];
+let sdRows = {}, sdPick = null;
+/* SD-LOGIC-START */
+/** Not sent / Sent 14 Dec / Checked. Pure. */
+function sdStatus(row) {
+  if (row && row.checked_at) return ['ok', 'Checked'];
+  if (row && row.sent_at) { const d = new Date(row.sent_at); return ['sent', 'Sent ' + d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' })]; }
+  return ['', 'Not sent'];
+}
+/** The file's extension from its type, else its name; null when it isn't a jpg, png, heic or pdf. Pure. */
+function sdExt(type, name) {
+  if (SD_TYPES[type]) return SD_TYPES[type];
+  const m = /\.(jpe?g|png|heic|heif|pdf)$/i.exec(String(name || '')); return m ? m[1].toLowerCase().replace('jpeg', 'jpg') : null;
+}
+/** The item's file list after adding one: a side replaces the same side (IC front / back, agreement / licence); otherwise one file. Pure. */
+function sdFilesAfter(item, files, f) {
+  const keep = (files || []).filter((x) => f.side ? x.side !== f.side : false);
+  return keep.concat([f]).slice(-4);
+}
+/** A row's file (by side) and its line: 'ic-front.jpg, sent 14 Dec'. Pure. */
+function sdFileLine(files, side) {
+  const f = (files || []).find((x) => (side ? x.side === side : true)); if (!f) return null;
+  return { f, line: (f.name || 'file') + (f.at ? ', sent ' + new Date(f.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' }) : '') };
+}
+/* SD-LOGIC-END */
+async function sdLoad() {
+  const { data } = await db.from('staff_docs').select('item,choice,files,sent_at,checked_at').eq('staff_id', tmMe.id).then((r) => r, () => ({ data: [] }));
+  sdRows = {}; for (const r of data || []) sdRows[r.item] = r;
+}
+function sdRowHTML([item, side, label, kind, choices], i) {
+  const r = sdRows[item] || {}, done = !!r.checked_at, fl = kind === 'choice' ? null : sdFileLine(r.files, side);
+  let sub = fl ? fl.line : '', act = '';
+  if (kind === 'choice') act = choices.map(([v, t]) => '<button type="button" class="ghost" data-sd-choice="' + item + '" data-v="' + v + '" aria-pressed="' + (r.choice === v) + '"' + (done ? ' disabled' : '') + '>' + t + '</button>').join('');
+  else if (done) act = '<span class="sd-tag">Checked</span>';
+  else if (kind === 'none' && r.choice === 'none') { sub = 'No number yet'; act = '<button type="button" class="sd-undo" data-sd-undo="' + item + '">Undo</button>'; }
+  else act = '<button type="button" class="ghost" data-sd-open="' + i + '">' + (fl ? 'Replace' : 'Upload') + '</button>';
+  if (fl && kind !== 'choice') act = '<button type="button" class="ghost" data-sd-view="' + tmEsc(fl.f.path) + '">View</button>' + act;   // W-425: her own file, 60 s
+  return '<div class="sd-r" data-sd="' + item + (side ? '-' + side : '') + '"><span><b>' + tmEsc(label) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><span class="sd-act">' + act + '</span></div>';
+}
+function sdRender() {
+  const box = $('sd-list'); if (!box) return;
+  box.innerHTML = SD_ROWS.map((row, i) => (row[0] !== 'agreement' || (tmMe && tmMe.docs_agreement)) ? sdRowHTML(row, i) : '').join('');
+}
+function sdSay(text) { const m = $('sd-sheet-msg'); if (m) { m.hidden = !text; m.textContent = text || ''; } }
+async function sdSave(item, choice, files) {
+  const { data, error } = await db.rpc('staff_doc_save', { p_item: item, p_choice: choice, p_files: files });
+  if (error || !data || !data.ok) { sdSay(data && data.reason === 'checked' ? 'Brian has checked this already.' : 'Didn’t save. Try again.'); return false; }
+  await sdLoad(); sdRender(); return true;
+}
+function sdOpen(i) {
+  sdPick = SD_ROWS[i]; const [, , label, kind] = sdPick;
+  $('sd-sheet-h').textContent = label; $('sd-none').hidden = kind !== 'none'; sdSay(''); $('sd-sheet').hidden = false;
+}
+async function sdUpload(file) {
+  if (!file || !sdPick) return;
+  const [item, side] = sdPick, ext = sdExt(file.type, file.name);
+  if (!ext) { sdSay('Use a photo (JPG, PNG or HEIC) or a PDF.'); return; }
+  if (file.size > SD_MAX) { sdSay('That file is over 10 MB. Try a smaller photo or a screenshot.'); return; }
+  sdSay('Uploading…');
+  const path = tmMe.id + '/' + item + '/' + crypto.randomUUID() + '.' + ext;
+  const { error } = await db.storage.from('staff-docs').upload(path, file, { contentType: SD_TYPES[file.type] ? file.type : ext === 'pdf' ? 'application/pdf' : 'image/' + (ext === 'jpg' ? 'jpeg' : ext), upsert: false });
+  if (error) { sdSay('Didn’t upload. Try again.'); return; }
+  const r = sdRows[item] || {};
+  const f = { path, name: String(file.name || 'photo.' + ext).slice(0, 120), size: file.size, at: new Date().toISOString() }; if (side) f.side = side;
+  if (await sdSave(item, item === 'ic' ? (r.choice || null) : null, sdFilesAfter(item, r.files, f))) $('sd-sheet').hidden = true;
+}
+for (const id of ['sd-cam', 'sd-file']) $(id).onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; sdUpload(f); };
+$('sd-none').onclick = async () => { if (sdPick && (await sdSave(sdPick[0], 'none', []))) $('sd-sheet').hidden = true; };
+$('sd-sheet-x').onclick = () => { $('sd-sheet').hidden = true; };
+$('sd-list').onclick = (ev) => {
+  const vw = ev.target.closest('[data-sd-view]'); if (vw) { sdViewFile(vw.dataset.sdView, null); return; }
+  const o = ev.target.closest('[data-sd-open]'); if (o) { sdOpen(Number(o.dataset.sdOpen)); return; }
+  const u = ev.target.closest('[data-sd-undo]'); if (u) { sdSave(u.dataset.sdUndo, null, []); return; }
+  const b = ev.target.closest('[data-sd-choice]'); if (!b) return;
+  const item = b.dataset.sdChoice, r = sdRows[item] || {}, v = b.dataset.v;
+  sdSave(item, r.choice === v ? null : v, r.files || []);
+};
+/* W-429: the Earn RM1 venue QR (Dex 14:1x: it holds https://app.unaryx.com/rm1/<code>), drawn by the site's QR service */
+const ER_QR = 'https://unaryx.com/api/qr?rm1=';
+const LB_QR = 'https://unaryx.com/api/qr?get=', LB_WEB = 'https://';   // W-438, outside the staff-docs block
 /** Opens one file in staff-docs for 60 seconds (hers, or anyone's for Brian); the tab opens on the tap. */
 async function sdViewFile(path, msgEl) {
   const w = window.open('', '_blank');
@@ -18362,6 +18362,7 @@ function qtSheet() {
 }
 async function erOverview() {
   const { data: o, error } = await db.rpc('earn_overview'); if (error) throw error; erCounts(o);
+  const capLine = o.paused ? erCapLine(await db.rpc('earn_settings').then((r) => r.data, () => null)) : '';   // W-467
   const pct = o.monthly_budget_sen ? Math.min(100, Math.round(100 * o.budget_used_sen / o.monthly_budget_sen)) : 0;
   const month = new Date(Date.now() + 8 * 3600000).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
   const tiles = [[o.venues_open, 'Venues open'], [o.members, 'Members'], [o.ic_to_check, 'IC checks waiting'], [o.cashouts_to_pay_sen ? erRM(o.cashouts_to_pay_sen) : 0, 'To pay out']].filter((t) => t[0]);
@@ -18369,9 +18370,9 @@ async function erOverview() {
   const venueEnds = await Promise.all(ends.filter((e) => e.kind === 'venue').map((e) => db.rpc('earn_venue_scans', { p_venue: e.id }).then((r) => [e.id, r.data || []], () => [e.id, []])));
   const sc = Object.fromEntries(venueEnds); await erHandles(venueEnds.flatMap(([, x]) => x.map((y) => y.user_id)));
   const sw = !o.enabled ? ['Scan and Earn is off', o.terms_version && o.monthly_budget_sen ? 'Ready to turn on.' : 'Needs the terms (Themis) and the monthly budget (Penny) before it can go on.', 'Turn on', 'on']
-    : o.paused ? ['Scan and Earn is paused', 'Nobody can scan or earn until you resume.', 'Resume', 'resume'] : ['Scan and Earn is on', 'People who have joined can scan and earn.', 'Pause for everyone', 'pause'];
+    : o.paused ? ['Scan and Earn is paused', capLine ? 'Raise the cap in Settings before you resume, or the next scan pauses it again.' : 'Nobody can scan or earn until you resume.', 'Resume', 'resume'] : ['Scan and Earn is on', 'People who have joined can scan and earn.', 'Pause for everyone', 'pause'];
   $('er-main').innerHTML = '<div class="er-top"><h1>Scan and Earn</h1><button class="primary" type="button" data-er-addv>Add a venue</button></div>'
-    + '<div class="er-card er-sw"><span><b>' + sw[0] + '</b><small>' + sw[1] + '</small></span><button class="ghost" type="button" data-er-sw="' + sw[3] + '">' + sw[2] + '</button></div><p class="err" id="er-sw-msg" hidden></p>'
+    + '<div class="er-card er-sw"><span><b>' + sw[0] + '</b>' + (capLine ? '<span class="er-st wait er-cap">' + escapeHtml(capLine) + '</span>' : '') + '<small>' + sw[1] + '</small></span><button class="ghost" type="button" data-er-sw="' + sw[3] + '">' + sw[2] + '</button></div><p class="err" id="er-sw-msg" hidden></p>'
     + '<div class="er-card"><div style="display:flex;justify-content:space-between"><b>' + escapeHtml(month) + ' budget</b><button class="linkish" type="button" data-er-go="esettings" style="width:auto;margin:0;padding:0;text-decoration:none;font-weight:700">Change</button></div>'
     + '<div class="er-big">' + erRM(o.budget_used_sen) + ' <small>of ' + (o.monthly_budget_sen ? erRM(o.monthly_budget_sen) : 'no budget set') + '</small></div><div class="er-bar"><i style="width:' + pct + '%"></i></div><small class="sub">Earning pauses by itself when the budget is used up.</small></div>'
     + (tiles.length ? '<div class="hr-tiles">' + tiles.map(([v, l]) => '<div class="hr-tile"><b>' + escapeHtml(String(v)) + '</b><small>' + l + '</small></div>').join('') + '</div>' : '')
@@ -18621,19 +18622,25 @@ function erMark(x, paid) {
 }
 /* Settings */
 const ER_SET = [['monthly_budget_sen', 'Monthly budget', 'Earning pauses when it is used up.', 'rm'], ['first_sen', 'First to log gets', 'For new venues. Each venue can differ.', 'rm'], ['bonus_sen', 'Everyone after gets', '', 'rm'], ['daily_scan_cap', 'Scans a day, per person', '', 'n'],
-  ['scan_radius_m', 'How close to scan', '', 'm'], ['claim_minutes', 'First claim held for', 'Time to add photos and log it before the next person can.', 'min'], ['cashout_min_sen', 'Cash out from', '', 'rm']];
+  ['scan_radius_m', 'How close to scan', '', 'm'], ['claim_minutes', 'First claim held for', 'Time to add photos and log it before the next person can.', 'min'], ['cashout_min_sen', 'Cash out from', '', 'rm'],
+  ['ic_review_hours', 'IC checked within', 'How long people are told the check takes.', 'h'], ['pilot_cap_sen', 'Pilot cap', 'Rewards pause by themselves at this total. Empty means no cap.', 'rm']];   // W-467
+const ER_NULLABLE = ['monthly_budget_sen', 'pilot_cap_sen'];   // W-467: empty saves null (no budget, no cap)
+/** W-467: the line beside the pause switch when the pilot cap paused rewards. Pure. */
+const erRMk = (sen) => { const v = (Number(sen) || 0) / 100; return 'RM' + v.toLocaleString('en-MY', Number.isInteger(v) ? {} : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };   // RM1,000, RM0.10
+const erCapLine = (c) => (c && c.paused && c.paused_by === 'pilot_cap' ? 'Paused by the ' + (c.pilot_cap_sen != null ? erRMk(c.pilot_cap_sen) + ' ' : '') + 'cap' : '');
 async function erSettings() {
   const { data: c, error } = await db.rpc('earn_settings'); if (error) throw error;
-  const show = (k, t) => c[k] == null ? 'Not set' : t === 'rm' ? erRM(c[k]) : t === 'm' ? c[k] + ' m' : t === 'min' ? (c[k] % 60 ? c[k] + ' min' : (c[k] / 60) + (c[k] === 60 ? ' hour' : ' hours')) : String(c[k]);
-  $('er-main').innerHTML = '<div class="er-top"><h1>Settings</h1></div><div class="card sd-list">' + ER_SET.map(([k, l, sub, t]) => '<div class="sd-r" data-set="' + k + '"><span><b>' + l + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span><span class="sd-act"><b class="sv">' + escapeHtml(show(k, t)) + '</b><button type="button" class="linkish" data-set-ed style="width:auto;margin:0 0 0 10px;padding:0;text-decoration:none;font-weight:700">Change</button></span></div>').join('') + '</div>'
+  const show = (k, t) => c[k] == null ? (k === 'pilot_cap_sen' ? 'No cap' : 'Not set') : t === 'rm' ? erRMk(c[k]) : t === 'm' ? c[k] + ' m' : t === 'min' ? (c[k] % 60 ? c[k] + ' min' : (c[k] / 60) + (c[k] === 60 ? ' hour' : ' hours')) : t === 'h' ? c[k] + (c[k] === 1 ? ' hour' : ' hours') : String(c[k]);
+  const sub = (k, s0) => k === 'pilot_cap_sen' && c.pilot_start ? s0 + ' Counts rewards from ' + new Date(Date.parse(c.pilot_start) + 8 * 3600000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + '.' : s0;
+  $('er-main').innerHTML = '<div class="er-top"><h1>Settings</h1></div><div class="card sd-list">' + ER_SET.map(([k, l, s0, t]) => '<div class="sd-r" data-set="' + k + '"><span><b>' + l + '</b>' + (sub(k, s0) ? '<small>' + escapeHtml(sub(k, s0)) + '</small>' : '') + '</span><span class="sd-act"><b class="sv">' + escapeHtml(show(k, t)) + '</b><button type="button" class="linkish" data-set-ed style="width:auto;margin:0 0 0 10px;padding:0;text-decoration:none;font-weight:700">Change</button></span></div>').join('') + '</div>'
     + '<div class="card sd-list" style="margin-top:12px"><div class="sd-r"><span><b>Terms</b><small>' + (c.terms_version ? 'Version ' + escapeHtml(c.terms_version) + ', from Themis. New members agree to this one.' : 'Not set yet. Themis sends them.') + '</small></span></div></div><p class="err" id="es-msg" hidden></p>';
   $('er-main').onclick = async (ev) => {
     const row = ev.target.closest('[data-set]'); if (!row) return; const k = row.dataset.set, t = ER_SET.find((x) => x[0] === k)[3];
     if (ev.target.closest('[data-set-ed]')) { const cur = c[k] == null ? '' : t === 'rm' ? (c[k] / 100).toFixed(2) : String(c[k]); row.querySelector('.sd-act').innerHTML = '<input class="ed-in" value="' + escapeHtml(cur) + '" style="width:110px;background:var(--bg,#111312);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" aria-label="' + escapeHtml(k) + '"><button type="button" class="ghost" data-set-x style="width:auto;min-height:32px;padding:0 12px;border-radius:999px;margin-left:6px">Cancel</button><button type="button" class="primary" data-set-save style="width:auto;min-height:32px;padding:0 12px;border-radius:999px;margin-left:6px">Save</button>'; row.querySelector('input').focus(); return; }
     if (ev.target.closest('[data-set-x]')) { erSettings(); return; }
     if (!ev.target.closest('[data-set-save]')) return;
-    const raw = row.querySelector('input').value.trim(), v = t === 'rm' ? erSen(raw) : Number(raw);
-    if (v == null || !isFinite(v) || v < 0) { $('es-msg').hidden = false; $('es-msg').textContent = 'That isn’t a number.'; return; }
+    const raw = row.querySelector('input').value.trim(), v = raw === '' ? (ER_NULLABLE.includes(k) ? null : NaN) : t === 'rm' ? erSen(raw) : Number(raw);
+    if (!(v === null && ER_NULLABLE.includes(k)) && (v == null || !isFinite(v) || v < 0)) { $('es-msg').hidden = false; $('es-msg').textContent = 'That isn’t a number.'; return; }
     const { error: e2 } = await db.rpc('earn_update_settings', { p: { [k]: v } });
     if (e2) { $('es-msg').hidden = false; $('es-msg').textContent = /range|between|min|max/i.test(e2.message) ? 'That’s outside what’s allowed.' : erErr(e2.message); return; } erSettings();
   };
