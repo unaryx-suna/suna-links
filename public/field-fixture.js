@@ -425,6 +425,36 @@
     RPC.panel_waiting_reads = [{ kind: 'post', id: id(4300), at: iso(NOW - 4 * H), title: 'QA reported post', detail: 'spam', ref_id: id(4001), reports: 1, test: true },
       { kind: 'post', id: id(4301), at: iso(NOW - 4 * H), title: 'Real reported post', detail: 'spam', ref_id: id(4002), reports: 2, test: false }];
   }
+  // P-001 (Dex 20 Dec): ?p001=1 is the live Home as Brian saw it: a multi-day listing with everything but a photo, one missing a
+  // price too, a reported person from a real user and one from a tester, a QA event, a QA staff row, QA venues and a tester
+  // member, Leads with one organisation twice and a no-name row, Penny's payroll row in 'months', inbox rows with raw names.
+  if (/[?&]p001=1/.test(Q)) {
+    T.profiles.push({ id: id(5001), username: 'suna_qa', is_tester: true }, { id: id(5002), username: 'fixture-person', is_tester: false }, { id: id(5003), username: 'booak55', is_tester: true });
+    T.world_events.push(
+      event(30, { status: 'pending', name: 'Le Petit fixture wine tasting', image_url: null, price_type: 'paid', price_amount: 15, venue: '50 Tagore Lane, Singapore 787494', latitude: 1.3935, longitude: 103.8295,
+        start_time: '2026-12-04T08:00:00.000Z', end_time: '2027-02-12T10:00:00.000Z', created_at: iso(NOW - 6 * D) }),
+      event(31, { status: 'pending', name: 'Ikebana fixture workshop', image_url: null, price_type: null, created_at: iso(NOW - 6 * D) }),
+      event(32, { status: 'pending', name: 'QA ticket test (Android QA) - not a real event', image_url: PIC, created_at: iso(NOW - 2 * D) }));
+    T.reports = [
+      { id: id(5100), created_at: iso(NOW - 5 * H), landmark_id: null, issue_type: 'user_spam', landmark_name: 'user:fixture-person', status: null, user_id: id(5002) },
+      { id: id(5101), created_at: iso(NOW - 4 * H), landmark_id: null, issue_type: 'user_spam', landmark_name: 'user:booak55', status: null, user_id: id(5001) }];
+    T.community_posts = [{ id: id(5200), username: 'lina.eats', user_id: id(5002), landmark_id: id(1), photo_url: PIC, caption: 'Fixture post' }];
+    T.staff = (T.staff || []).concat([{ id: id(5300), name: 'Suna QA', email: 'qa@example.test', active: true, start_date: '2026-12-01', link_ct: 'staff-suna', created_at: iso(NOW - 9 * D) }]);
+    T.earn_venues = (T.earn_venues || []).concat([{ id: id(5400), name: '[QA] Suna test venue', area: 'Test', code: 'qatest1', active: true, opens_at: null, closes_at: null, first_sen: 100, bonus_sen: 0, max_scans: 10, created_at: iso(NOW - 3 * D) }]);
+    RPC.earn_members_list = (RPC.earn_members_list || []).concat([{ user_id: id(5001), full_name: 'SUNA QA', status: 'approved', ic_masked: '•••• 0000', age: 30, paid_to: 'Test', earned_sen: 20, scans: 1, submitted_at: iso(NOW - 3 * D), reviewed_at: iso(NOW - 3 * D) }]);
+    RPC.earn_pilot_report.venues = RPC.earn_pilot_report.venues.concat([{ venue_id: id(5400), name: '[QA] Suna test venue', drops_on: false, scans: 1, scanners: 1, scans_in_drops: 0, scanners_in_drops: 0, drops: 0 }]);
+    RPC.panel_hosted_events = (RPC.panel_hosted_events || []).concat([{ id: id(5500), name: 'QA ticket test (Android QA) - not a real event', status: 'approved', is_test: true, start_time: iso(NOW + 3 * D), end_time: iso(NOW + 3 * D + 3 * H), capacity: 20, sold: 2, sessions: [] }]);
+    RPC.panel_leads_v2 = (RPC.panel_leads_v2 || []).concat([
+      { kind: 'organiser', id: 'p1', name: null, org: 'Fixture Library Board', email: 'library@example.test', phone: null, city: 'Singapore', what: 'plan listed · 2 events', lead_status: 'new', contactable: true, created_at: iso(NOW - 2 * D) },
+      { kind: 'event_submission', id: 'p2', name: 'Wei', org: 'Fixture Library Board', email: 'library@example.test', phone: null, city: 'Singapore', what: 'Reading night · ', state: 'live', lead_status: 'new', created_at: iso(NOW - D) },
+      { kind: 'contact_form', id: 'p3', name: null, org: null, email: 'noname@example.test', phone: null, city: null, what: 'Hello', lead_status: 'new', created_at: iso(NOW - 3 * H) }]);
+    RPC.panel_business.feed.payroll_monthly = { value: '8.9', unit: 'months', as_of: '2026-12-16' };
+    window.__p001Inbox = [
+      { id: id(5600), kind: 'post_reported', title: 'Post ' + id(5200).slice(0, 8), detail: { post: id(5200), reason: 'Not this place' }, created_at: iso(NOW - 3 * H), read_at: null, test: false },
+      { id: id(5601), kind: 'place_reported', title: 'user:booak55', detail: { issue: 'user_spam' }, created_at: iso(NOW - 4 * H), read_at: null, test: false },
+      { id: id(5602), kind: 'place_reported', title: 'User fixture-person', detail: { issue: 'user_spam' }, created_at: iso(NOW - 5 * H), read_at: null, test: false },
+      { id: id(5603), kind: 'organiser_setup', title: 'Fixture Library Board', created_at: iso(NOW - 6 * H), read_at: null, test: false }];
+  }
   var FN = {
     'place-owner': function (b) { return b && b.action === 'panel_proof_url' ? { url: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22%3E%3Crect width=%22300%22 height=%22400%22 fill=%22%23F6EED8%22/%3E%3Ctext x=%2220%22 y=%2260%22 font-size=%2222%22%3ELESEN PREMIS%3C/text%3E%3C/svg%3E' } : { ok: true }; },   // W-465
     'staff-add': function (b) { return { ok: true, id: id(1502), link_ct: 'staff-' + String((b && b.name) || 'x').toLowerCase().split(' ')[0] }; },
@@ -545,6 +575,7 @@
     if (/^\/storage\/v1\//.test(p)) return json({ Key: p.replace(/^\/storage\/v1\/object\//, ''), Id: id(1300) });
     if (p === '/api/panel-order') {
       var ob = null; try { ob = JSON.parse(init && init.body); } catch (e) { ob = {}; }
+      if (ob && ob.action === 'inbox_list' && window.__p001Inbox) return json({ ok: true, items: window.__p001Inbox });   // P-001
       if (ob && ob.action === 'inbox_list') return json({ ok: true, items: [
         { id: id(1400), kind: 'event_listed', title: 'Waiting fixture event', created_at: iso(NOW - 40 * 60000), read_at: null, test: false },
         { id: id(1401), kind: 'payment_received', title: 'RM200 from Fixture Org', created_at: iso(NOW - 5 * H), read_at: iso(NOW - 4 * H), test: false, amount_total: 20000, currency: 'myr' },

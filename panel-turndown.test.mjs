@@ -13,7 +13,8 @@ const C = [{ id: 1, name: 'Kuala Lumpur', latitude: 3.14, longitude: 101.69 }, {
   { id: 3, name: 'Petaling Jaya', latitude: 3.1, longitude: 101.6 }, { id: 4, name: 'Melbourne', latitude: -37.8, longitude: 144.96 }, { id: 5, name: 'Ipoh', latitude: null, longitude: null }];
 
 await t('(1) every listing with an event row has Turn down in its pane, complete or not; the reason box is always drawn', () => {
-  assert.match(H, /else actions = '<p>Nothing goes live without your Approve\.<\/p>' \+ \(e \? '<button type="button" class="wt-btn" data-wt-do="down" data-wt="' \+ escapeHtml\(it\.key\) \+ '">Turn down<\/button>' : ''\)/);
+  // P-001 (2), (3): every listing (ready or missing info) has Turn down, Fix it myself and Approve in its footer.
+  assert.match(H, /if \(it\.kind === 'ready' \|\| it\.kind === 'fix'\) actions = [^\n]*data-wt-do="down" data-wt="' \+ k \+ '">Turn down<\/button>' \+ fixBtn/);
   assert.match(H, /'<div id="wt-why-box" hidden><textarea class="wt-why" id="wt-why"/);
   assert.match(H, /else if \(p\.what === 'down'\) r = await db\.from\('world_events'\)\.update\(\{ status: 'rejected', review_note: p\.why \}\)\.eq\('id', p\.it\.e\.id\)\.eq\('status', 'pending'\)/);
 });
@@ -22,7 +23,7 @@ await t('(2) the queue: claims, orders and panel_waiting_reads start with the re
   assert.ok(lw.indexOf('const sidePs = [') < lw.indexOf('await Promise.all(['), 'side reads start first');
   assert.match(lw, /draw\(false\);\n\s*sidePs\.forEach\(\(p\) => p\.then\(\(\) => draw\(true\)\)\);\n\s*await Promise\.all\(sidePs\);/);
   assert.doesNotMatch(lw, /await loadClaims\(false\)|await loadOrders\(false\)/);
-  assert.match(lw, /return wtPending \? items\.filter\(\(x\) => x\.key !== wtPending\.it\.key\) : items;/, 'a decision in its Undo window stays off');
+  assert.match(lw, /return wtPending \? kept\.filter\(\(x\) => x\.key !== wtPending\.it\.key\) : kept;/, 'a decision in its Undo window stays off');
   assert.match(H, /if \(keepDetail && wtSel && \$\('wt-detail'\)\.contains\(document\.activeElement\)\)/, 'a late read never redraws the pane being typed in');
   assert.match(H, /else \{ wtSkel\('wt-need'\); wtSkel\('wt-ai'\); \} loadWait\(true\);/);
   assert.match(fnSrc('wtSkel'), /wt-row wt-sk[\s\S]*wt-th[\s\S]*<i><\/i><i><\/i><i><\/i>/);
@@ -35,7 +36,8 @@ await t('(2) pin map with no pin: the city named in the venue line (longest wins
   assert.equal(wtCityFor({ venue: 'Ipoh old town' }, C, null).id, 1, 'Ipoh has no coordinates');
   assert.equal(wtCityFor({ venue: 'Singaporean food fair' }, C, null).id, 1, 'whole words only');
   assert.equal(wtCityFor({ venue: 'x' }, [], null), null);
-  assert.match(H, /: town \? '<img class="wt-map" alt="' \+ escapeHtml\(town\.name\) \+ ' on a map, no pin yet" src="\/api\/map\?lat=[^]*&pin=0"/);
+  assert.match(H, /: town \? wtMapSlot\(town\.latitude, town\.longitude, false, town\.name \+ ' on a map, no pin yet'\)/);   // P-001 (6): the live map, the snapshot only as fallback
+  assert.match(H, /'&w=560&h=180' \+ \(pin === '1' \? '' : '&pin=0'\)/);
 });
 await t('(2) /api/map?pin=0: a city view (zoom 11) with no pin; without it, the pin at zoom 15 as before', () => {
   const a = mapParams('/api/map?lat=3.14&lng=101.69&w=560&h=180&pin=0'); assert.equal(a.pin, false);

@@ -62,7 +62,7 @@ else {
     r = await p.evaluate(() => window.__reqs);
     assert.equal(r.filter((x) => x === '/rest/v1/shifts').length, 1, 'the week of shifts read once');
     assert.ok(r.length <= 50, `${r.length} requests (57 before W-439c)`);
-    assert.match(await p.locator('#dk-side').innerText(), /Home\s*8/, 'the counts still come');
+    assert.match(await p.locator('#dk-side').innerText(), /Home\s*10/, 'the counts still come');
     assert.deepEqual(errs, []); await ctx.close();
   });
   await b.close(); srv.close();

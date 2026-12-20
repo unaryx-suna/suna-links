@@ -64,7 +64,7 @@ t('(3) Feedback: To sort / All, newest first', () => {
   assert.match(html, /\[\['open', 'To sort', open\.length\], \['all', 'All', fbkRows\.length\]\]/);
 });
 t('the chips: All, Listings, Edits, Claims, Reported, Orders, Feedback; every row in one group; orders waiting on us are Needs you', () => {
-  assert.deepEqual(L.WT_GROUPS.map((g) => g[1]), ['All', 'Event asks', 'Listings', 'Edits', 'Claims', 'Reported', 'Orders', 'Feedback', 'TEST']);   // W-413: TEST shows only when there are tester items; W-443: Event asks only when there are some
+  assert.deepEqual(L.WT_GROUPS.map((g) => g[1]), ['All', 'Event asks', 'Listings', 'Edits', 'Claims', 'Reported', 'Orders', 'Test']);   // P-001 (9): Feedback is its own Home tab   // W-413: TEST shows only when there are tester items; W-443: Event asks only when there are some
   assert.equal(L.wtGroup({ kind: 'evask' }), 'evasks');
   assert.equal(L.wtGroup({ kind: 'post', test: true }), 'test');
   assert.deepEqual(['ready', 'fix', 'claim', 'place', 'flag', 'order', 'feedback'].map((k) => L.wtGroup({ kind: k })), ['listings', 'listings', 'claims', 'reported', 'reported', 'orders', 'feedback']);
@@ -81,13 +81,13 @@ t('fix in place: price (Not set / Free / Paid + amount), credit, kind, venue, pi
   const h = L.wtEditHTML({ e: { price_type: 'paid', price_amount: 35, image_credit: 'A "B"', category: null, venue: 'Arch <G>', latitude: 3.15, longitude: 101.7 } });
   assert.match(h, /<option value="paid" selected>Paid<\/option><\/select><input id="wt-pa" inputmode="decimal" placeholder="From \(amount\)" value="35">/);
   assert.match(h, /id="wt-cr" value="A &quot;B&quot;"/); assert.match(h, /id="wt-ven" value="Arch &lt;G&gt;"/);
-  assert.match(h, /id="wt-pinxy" value="3\.15000, 101\.70000"/); assert.match(h, /<img class="wt-map"[^>]*src="\/api\/map\?lat=3\.15000&lng=101\.70000&w=560&h=180"/); assert.match(h, /Pin set\. <button type="button" class="wt-mv" data-wt-movepin>Move the pin<\/button><\/p><input id="wt-pin" value=""/);
+  assert.match(h, /id="wt-pinxy" value="3\.15000, 101\.70000"/); assert.match(h, /data-wt-map="3\.15000,101\.70000,1"/); assert.match(h, /Pin set\. <button type="button" class="wt-mv" data-wt-movepin>Move the pin<\/button><\/p><input id="wt-pin" value=""/);
   assert.match(L.wtEditHTML({ e: { price_type: null } }), /<option value="" selected>Not set<\/option>[\s\S]*id="wt-pa"[^>]* hidden>/);
   // W-410: the entry tag, a three-way choice plus Not sure
   assert.match(L.wtEditHTML({ e: { entry_type: 'walk_in' } }), /<label><span>Entry<\/span><select id="wt-et"><option value="walk_in" selected>Walk in<\/option><option value="free_rsvp">Free, RSVP<\/option><option value="paid">Paid<\/option><option value="">Not sure<\/option><\/select><\/label>/);
   assert.match(L.wtEditHTML({ e: { entry_type: null } }), /<option value="" selected>Not sure<\/option>/);
   assert.match(html, /update\(patch\)\.eq\('id', it\.e\.id\)\.eq\('status', 'pending'\)/);
-  assert.match(html, /queueCountryWork\(\{ kind: 'event_photo', eventID: it\.e\.id/);
+  assert.match(html, /db\.storage\.from\('event-photos'\)\.upload\(path, blob/);   // P-001 (1): straight to storage, said on screen (no longer the field queue)
 });
 t('W-314 W-Q8-5 / OD-web-Q8-4: each tab shows its last list at once (grey rows the first time) and refreshes in place', () => {
   for (const [tab, rows, render, box] of [['claims', 'clRows', 'renderClaims', 'cl-list'], ['orders', 'orRows', 'renderOrders', 'or-list'], ['inbox', 'ibRows', 'renderInbox', 'ib-list'], ['orgs', 'ogRows', 'renderOrgs', 'og-table'], ['feedback', 'fbkRows', 'renderFeedback', 'fbk-table']]) {

@@ -60,6 +60,7 @@ else {
     });
     await t(`${w}: (1) a reported place's 'Fix it myself' (hours report) opens name, address, pin and hours inline`, async () => {
       const { ctx, p, errs } = await open(w);
+      await p.evaluate(() => localStorage.setItem('suna-panel-show-test', '1')); await p.reload(); await p.waitForTimeout(900); await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);   // P-001 (10)
       const tf = p.locator('[data-wtf="test"]'); if (await tf.count()) await tf.click(); await p.waitForTimeout(300);
       await p.locator('.wt-row[data-wt]', { hasText: 'QA reported place' }).click(); await p.waitForTimeout(600);
       await p.locator('#wt-detail [data-wt-fixme]').click(); await p.waitForTimeout(300);

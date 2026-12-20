@@ -32,7 +32,7 @@ else {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto('http://localhost:' + srv.address().port + '/field?fixture=1&w413=1'); await p.waitForTimeout(900);
     await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
-    const need = await p.locator('#wt-need').textContent(), ai = await p.locator('#wt-ai').textContent();
+    const need = await p.locator('#wt-need').textContent(), ai = need;   // P-001 (3): one list
     assert.ok(need.includes('Real reported post') && !need.includes('QA reported post'), 'a tester\'s post is not in Needs you');
     assert.ok(ai.includes('Real reported place') && !ai.includes('QA reported place'), 'a tester\'s report is not in the main list');
     const badge = Number(await p.locator('#wait-count').textContent());
@@ -41,10 +41,12 @@ else {
     assert.ok(!(need + ai).includes('No photo credit'), 'W-418: a blank credit never holds a listing back');
     const tm = await p.locator('.wt-row', { hasText: 'Ticketmaster fixture show' }).textContent();
     assert.ok(!tm.includes('No photo credit'), 'Ticketmaster: no credit asked');
-    assert.match(ai, /Reported user\s*A user/);
+    assert.match(ai, /Reported user\s*@someone/);   // P-001 (7)
+    assert.equal(await p.locator('#wt-chips [data-wtf="test"]').count(), 0, 'P-001 (10): no Test chip while Show test data is off');
+    await p.evaluate(() => localStorage.setItem('suna-panel-show-test', '1')); await p.reload(); await p.waitForTimeout(900); await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
     const chip = p.locator('#wt-chips [data-wtf="test"]'); assert.equal(await chip.count(), 1);
     await chip.click(); await p.waitForTimeout(300);
-    const testList = (await p.locator('#wt-need').textContent()) + (await p.locator('#wt-ai').textContent());
+    const testList = await p.locator('#wt-need').textContent();
     assert.ok(testList.includes('QA reported post') && testList.includes('QA reported place') && !testList.includes('Real reported post'));
     assert.deepEqual(errs, []); await ctx.close();
   });
@@ -72,7 +74,7 @@ else {
     assert.equal((await p.locator('.wt-toast').textContent()).replace('Undo', '').trim(), 'Marked not a problem');
     await p.locator('.wt-toast button').click(); await p.waitForTimeout(6600);
     assert.equal((await p.evaluate(() => window.__rpc)).filter((c) => c[0] === 'panel_decide_report').length, 1, 'Undo writes nothing');
-    assert.ok((await p.locator('#wt-ai').textContent()).includes('Fixture place 2'), 'back in the list');
+    assert.ok((await p.locator('#wt-need').textContent()).includes('Fixture place 2'), 'back in the list');
     if (process.env.SHOTS) { await p.locator('.wt-row[data-wt]', { hasText: 'Real reported place' }).click(); await p.waitForTimeout(500); await p.screenshot({ path: process.env.SHOTS + '/dismiss-place-1440.png' }); }
     assert.deepEqual(errs, []); await ctx.close();
   });
