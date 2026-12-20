@@ -110,6 +110,39 @@ else {
     assert.deepEqual((await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_change_act').map((x) => x[1]), [{ p_id: 91, p_action: 'approve' }]);
     assert.deepEqual(errs, []); await ctx.close();
   });
+  await t('W-477: a typed name finds any visible place, not only the chip\'s first ids (Village Park); hidden and merged places stay out', async () => {
+    const { ctx, p, errs } = await go('dark', 1440);
+    await p.click('[data-pm-chip="food_drink"]'); await p.waitForTimeout(400);
+    assert.doesNotMatch(await p.innerText('#pm-main'), /Village Park/, 'not in the chip list');
+    await p.fill('#pm-q', 'Village Park');
+    assert.match(await p.innerText('#pm-main'), /Searching every place…/);
+    await p.waitForTimeout(600);
+    assert.match(await p.innerText('#pm-main'), /Village Park Restaurant\s*Culinary Spot/);
+    assert.equal(await p.evaluate(() => document.activeElement && document.activeElement.id), 'pm-q', 'typing keeps going');
+    await p.click('[data-pm-place]'); await p.waitForTimeout(300); assert.equal(await p.isHidden('#pm-side'), false);
+    await p.click('[data-er-x]').catch(() => {}); await p.waitForTimeout(200);
+    await p.fill('#pm-q', 'fixture place'); await p.waitForTimeout(600);
+    const txt = await p.innerText('#pm-main'); assert.doesNotMatch(txt, /Hidden fixture place|Merged fixture place/);
+    await p.fill('#pm-q', 'zzqq'); await p.waitForTimeout(600); assert.match(await p.innerText('#pm-main'), /No place matches that\./);
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  await t('W-477 (OPS-439): a dish photo is uploaded into place-menus/<place id>/ and saved as that path (the server takes no links)', async () => {
+    const { ctx, p, errs } = await go('dark', 1440);
+    await p.evaluate(() => { window.__up = []; const f = window.fetch; window.fetch = function (i, init) { const u = String((i && i.url) || i); if (/storage\/v1\/object\/place-menus\//.test(u)) window.__up.push(u.replace(/^.*object\//, '')); return f.apply(this, arguments); }; });
+    await p.click('[data-pm-chip="food_drink"]'); await p.waitForTimeout(400);
+    await p.click('[data-pm-place]'); await p.waitForTimeout(300);
+    assert.equal(await p.$('#pm-ph'), null, 'no photo link field');
+    await p.click('[data-pm-ed="0"]');
+    assert.match(await p.innerText('#pm-form'), /Photo \(optional\)/);
+    await p.setInputFiles('#pm-file', new URL('./public/cp/coin-face.png', import.meta.url).pathname);
+    await p.click('[data-pm-ok]'); await p.waitForTimeout(400);
+    const up = await p.evaluate(() => window.__up); assert.equal(up.length, 1); assert.match(up[0], /^place-menus\/[0-9a-f-]{36}\/dish-[a-z0-9]+\.png$/);
+    await p.click('[data-pm-save]'); await p.waitForTimeout(300);
+    const sv = (await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_highlights_save').map((x) => x[1]);
+    assert.equal(sv[0].p_body.items[0].photo_path, up[0].replace('place-menus/', ''));
+    assert.match(sv[0].p_body.items[0].photo_path, /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/, 'the shape place_highlights_clean takes');
+    assert.deepEqual(errs, []); await ctx.close();
+  });
   await browser.close(); srv.close();
 }
 console.log(bad ? `\n✗ ${bad} failed` : '\nall passed'); process.exit(bad ? 1 : 0);

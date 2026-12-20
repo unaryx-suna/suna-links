@@ -979,6 +979,7 @@
   .pm-pages { display: grid; gap: 8px; } .pm-pg { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; } .pm-pg > span:first-child { min-width: 20px; font-weight: 800; color: var(--muted); }
   .pm-pth { width: 40px; height: 52px; flex: none; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: var(--card2, rgba(127,127,127,.12)); } .pm-pth.pdf { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: var(--muted); } .pm-pg > a.linkish { margin-right: auto; }
   .pm-padd input { flex: 1; } .pm-padd .ghost { width: auto; min-height: 38px; padding: 0 14px; }
+  .pm-phrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .pm-phrow img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; } .pm-phx { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
   .pm-form { padding: 12px; margin-bottom: 8px; border: 2px solid #2E5B3B; border-radius: 14px; } html.pnl .pm-form { border-color: var(--sel); } .pm-form .pm-lbl:first-child { margin-top: 0; } .pm-form .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .pm-log { display: grid; } .pm-lg { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--line); } .pm-lg b { display: block; } .pm-lg small { display: block; color: var(--muted); font-size: 13.5px; font-weight: 600; } .pm-lg .ghost { width: auto; min-height: 34px; padding: 0 12px; font-size: 13px; }
   #pm-msg.ok { color: var(--ok, #BFE0B4); } html.pna:not(.pnl) #pm-msg.ok { color: #BFE0B4; }
@@ -3417,7 +3418,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v176';
+const BUILD = 'field-v177';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -17512,6 +17513,23 @@ function pmChange(g) {
 /* PM-LOGIC-END */
 
 let pmChip = null, pmCounts = null, pmClaims = [], pmPlaces = [], pmPins = [], pmQ = '', pmSel = null, pmSeg = 'menu', pmHl = null, pmEdit = null;
+// W-477 (Dex 20 Dec 11:5x): the chip lists load 500 places at most, so a typed name also asks landmarks itself: any visible
+// place can be picked by name (Ops typed 'Village Park' and got nothing). pmFound holds the answer for pmFoundQ.
+let pmFound = [], pmFoundQ = '', pmFinding = false, pmFindT = 0, pmFindSeq = 0;
+function pmFind(q) {
+  clearTimeout(pmFindT);
+  if (q.length < 2) { pmFound = []; pmFoundQ = ''; pmFinding = false; return; }
+  if (q === pmFoundQ) return;
+  pmFinding = true;
+  const seq = ++pmFindSeq;
+  pmFindT = setTimeout(async () => {
+    const { data } = await db.from('landmarks').select('id,name,category,address,cover_image_url')
+      .ilike('name', crLike(q)).eq('is_hidden', false).is('merged_into', null).order('name').limit(30);
+    if (seq !== pmFindSeq) return;
+    pmFound = data || []; pmFoundQ = q; pmFinding = false;
+    if (pmChip !== 'claims' && pmChip !== 'pins' && $('pm-q')) { const n = $('pm-q'), pos = n.selectionStart, had = document.activeElement === n; pmDraw(); if (had) { const m = $('pm-q'); m.focus(); try { m.setSelectionRange(pos, pos); } catch (e) { /* search */ } } }
+  }, 250);
+}
 const pmCall = async (body) => {
   const token = await amToken();
   const res = await fetch(SUPABASE_URL + '/functions/v1/place-owner', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (token || SUPABASE_ANON_KEY) }, body: JSON.stringify(body) });
@@ -17544,15 +17562,16 @@ function pmDraw() {
   else if (pmChip === 'pins') rows = pmPins.length ? pmPins.map((g) => '<div class="pm-row pm-pin"><span class="pm-av">' + escapeHtml(String(g.place || '?')[0]) + '</span><span class="pm-t"><b>' + escapeHtml(g.place) + '</b><small>' + escapeHtml(pmChange(g) + (g.actor ? ' by ' + g.actor : '') + '. ' + plWhen(g.created_at)) + '</small></span>'
       + (g.after && g.after.lat != null ? '<a class="linkish" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + g.after.lat + ',' + g.after.lng + '">See the new pin</a>' : '') + '<button type="button" class="ghost" data-pm-pin="decline" data-id="' + g.id + '">Decline</button><button type="button" class="primary" data-pm-pin="approve" data-id="' + g.id + '">Approve</button></div>').join('') : '<p class="sub">No pin moves waiting.</p>';
   else { const list = pmPlaces.filter((p) => !q || String(p.name).toLowerCase().includes(q) || String(p.address || '').toLowerCase().includes(q));
+    if (q && pmFoundQ === q) { const seen = new Set(list.map((p) => p.id)); pmFound.forEach((p) => { if (!seen.has(p.id)) { seen.add(p.id); list.push(p); } }); }   // W-477
     rows = '<div class="pl-bar"><input id="pm-q" type="search" placeholder="Search a place" value="' + escapeHtml(pmQ) + '" autocomplete="off"></div>'
       + (list.length ? list.slice(0, 200).map((p) => '<button type="button" class="pm-row' + (pmSel === 'p:' + p.id ? ' on' : '') + '" data-pm-place="' + escapeHtml(p.id) + '"><span class="pm-av">' + escapeHtml(String(p.name || '?')[0]) + '</span><span class="pm-t"><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml(pmChip === 'no_menu_yet' ? 'No menu yet' : (p.category || '')) + '</small></span></button>').join('')
-        + (list.length > 200 ? '<p class="sub">Showing 200 of ' + list.length + '. Search to narrow it.</p>' : '') : '<p class="sub">' + (q ? 'No place matches that.' : 'Nothing here.') + '</p>'); }
+        + (list.length > 200 ? '<p class="sub">Showing 200 of ' + list.length + '. Search to narrow it.</p>' : '') : '<p class="sub">' + (q ? (pmFinding ? 'Searching every place…' : 'No place matches that.') : 'Nothing here.') + '</p>'); }
   main.innerHTML = '<div class="er-top"><h1>Menus and claims</h1></div><div class="pl-kinds">' + chips.map(([k, l, n]) => '<button type="button" class="pn-tab' + (pmChip === k ? ' on' : '') + '" data-pm-chip="' + k + '">' + l + (n ? '<span class="pn-n">' + n + '</span>' : '') + '</button>').join('') + '</div><div class="pm-list">' + rows + '</div>';
-  const qi = $('pm-q'); if (qi) qi.oninput = (ev) => { pmQ = ev.target.value; const pos = ev.target.selectionStart; pmDraw(); const n = $('pm-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* search */ } };
+  const qi = $('pm-q'); if (qi) qi.oninput = (ev) => { pmQ = ev.target.value; pmFind(pmQ.trim().toLowerCase()); const pos = ev.target.selectionStart; pmDraw(); const n = $('pm-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* search */ } };
   main.onclick = async (ev) => {
     const ch = ev.target.closest('[data-pm-chip]'); if (ch) { pmChip = ch.dataset.pmChip; pmSel = null; pmQ = ''; erSide(null, 'pm'); pmRender(); return; }
     const cl = ev.target.closest('[data-pm-claim]'); if (cl) { pmSel = 'c:' + cl.dataset.pmClaim; pmClaimSide(pmClaims.find((x) => x.id === cl.dataset.pmClaim)); pmMark(cl); return; }
-    const pl = ev.target.closest('[data-pm-place]'); if (pl) { pmSel = 'p:' + pl.dataset.pmPlace; pmSeg = 'menu'; pmPlaceSide(pmPlaces.find((x) => x.id === pl.dataset.pmPlace)); pmMark(pl); return; }
+    const pl = ev.target.closest('[data-pm-place]'); if (pl) { pmSel = 'p:' + pl.dataset.pmPlace; pmSeg = 'menu'; pmPlaceSide(pmPlaces.concat(pmFound).find((x) => x.id === pl.dataset.pmPlace)); pmMark(pl); return; }
     const pn = ev.target.closest('[data-pm-pin]'); if (pn) { pn.disabled = true; const r = await pmRpc('panel_place_change_act', { p_id: Number(pn.dataset.id), p_action: pn.dataset.pmPin }).catch(() => null);
       if (r && r.ok) { pmToast(pn.dataset.pmPin === 'approve' ? 'Pin moved' : 'Pin left where it was'); pmRender(); } else { pn.disabled = false; pn.textContent = 'Didn’t save. Try again.'; } }
   };
@@ -17628,7 +17647,9 @@ function pmMenuDraw(p, head, seg) {
 function pmForm(x, k) {
   return '<div class="pm-form" id="pm-form"><label class="pm-lbl" for="pm-n">Name</label><input id="pm-n" maxlength="60" value="' + escapeHtml(x.name || '') + '"><div class="r2"><span><label class="pm-lbl" for="pm-p">Price</label><input id="pm-p" maxlength="20" value="' + escapeHtml(x.price || '') + '" placeholder="RM 14"></span><span><label class="pm-lbl" for="pm-s">Section</label><input id="pm-s" maxlength="40" value="' + escapeHtml(x.section || '') + '"></span></div>'
     + (k[0] === 'Prices' || k[0] === 'Tickets' ? '<label class="pm-lbl" for="pm-d">' + (k[0] === 'Prices' ? 'How long' : 'When') + '</label><input id="pm-d" maxlength="20" value="' + escapeHtml(x.duration || '') + '">' : '')
-    + '<label class="pm-lbl" for="pm-l">One line</label><input id="pm-l" maxlength="90" value="' + escapeHtml(x.line || '') + '"><label class="pm-lbl" for="pm-ph">Photo link</label><input id="pm-ph" type="url" value="' + escapeHtml(/^https?:/.test(x.photo_path || '') ? x.photo_path : '') + '" placeholder="Paste a photo link (optional)">'
+    + '<label class="pm-lbl" for="pm-l">One line</label><input id="pm-l" maxlength="90" value="' + escapeHtml(x.line || '') + '"><label class="pm-lbl" for="pm-file">Photo (optional)</label>'
+    // W-477 (OPS-439): the server takes only a file in place-menus (<place id>/<file>), never a link, so the photo is uploaded here.
+    + '<div class="pm-phrow">' + (x.photo_path && !/^https?:/.test(x.photo_path) ? '<img alt="" src="' + escapeHtml(SUPABASE_URL + '/storage/v1/object/public/place-menus/' + x.photo_path) + '"><label class="pm-phx"><input type="checkbox" id="pm-phx"> Remove the photo</label>' : '') + '<input id="pm-file" type="file" accept="image/jpeg,image/png,image/webp"></div><p class="sub" id="pm-fmsg" aria-live="polite"></p>'
     + '<div class="pm-acts">' + (pmEdit !== 'new' ? '<button type="button" class="linkish" data-pm-up>Move up</button><button type="button" class="linkish" data-pm-rm>Remove</button>' : '') + '<button type="button" class="ghost" data-pm-cancel>Cancel</button><button type="button" class="primary" data-pm-ok>Done</button></div></div>';
 }
 function pmWire(p) {
@@ -17645,8 +17666,20 @@ function pmWire(p) {
     if (ev.target.closest('[data-pm-rm]')) { d.items.splice(pmEdit, 1); pmEdit = null; redraw(); return; }
     if (ev.target.closest('[data-pm-up]')) { if (pmEdit > 0) { const [x] = d.items.splice(pmEdit, 1); d.items.splice(pmEdit - 1, 0, x); pmEdit -= 1; } redraw(); return; }
     if (ev.target.closest('[data-pm-ok]')) { const v = (id) => ($(id) ? $(id).value.trim() : ''); const name = v('pm-n'); if (!name) { $('pm-n').focus(); return; }
-      const ph = v('pm-ph'), old = pmEdit === 'new' ? {} : d.items[pmEdit];
-      const x = Object.assign({}, old, { name, price: v('pm-p'), section: v('pm-s'), line: v('pm-l'), photo_path: ph && /^https:\/\//.test(ph) ? ph : (/^https?:/.test(old.photo_path || '') ? null : old.photo_path || null) }); if ($('pm-d')) x.duration = v('pm-d');
+      const old = pmEdit === 'new' ? {} : d.items[pmEdit];
+      let photo = /^https?:/.test(old.photo_path || '') || ($('pm-phx') && $('pm-phx').checked) ? null : old.photo_path || null;
+      const f = $('pm-file') && $('pm-file').files && $('pm-file').files[0];
+      if (f) {   // W-477: into place-menus/<place id>/ (admin INSERT policy, live 20 Dec)
+        if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { $('pm-fmsg').textContent = 'Use a JPG, PNG or WebP photo.'; return; }
+        if (f.size > 8e6) { $('pm-fmsg').textContent = 'That photo is over 8 MB. Use a smaller one.'; return; }
+        const ok = ev.target.closest('[data-pm-ok]'); ok.disabled = true; ok.textContent = 'Uploading…';
+        const path = p.id + '/dish-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.' + (f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg');
+        const { error } = await db.storage.from('place-menus').upload(path, f, { contentType: f.type, upsert: false });
+        ok.disabled = false; ok.textContent = 'Done';
+        if (error) { $('pm-fmsg').textContent = 'That photo didn’t upload. Try again.'; return; }
+        photo = path;
+      }
+      const x = Object.assign({}, old, { name, price: v('pm-p'), section: v('pm-s'), line: v('pm-l'), photo_path: photo }); if ($('pm-d')) x.duration = v('pm-d');
       if (pmEdit === 'new') d.items.push(x); else d.items[pmEdit] = x; pmEdit = null; redraw(); return; }
     const pr = ev.target.closest('[data-pm-prm]'); if (pr) { d.pages.splice(Number(pr.dataset.pmPrm), 1); redraw(); return; }
     if (ev.target.closest('[data-pm-padd]')) { const u = $('pm-purl').value.trim(); if (!/^https:\/\/\S+$/.test(u)) { $('pm-purl').focus(); return; } if (d.pages.length < 20) d.pages.push({ url: u }); redraw(); return; }
@@ -17654,7 +17687,7 @@ function pmWire(p) {
     if (pmEdit != null) { $('pm-msg').textContent = 'Finish the one you’re editing first.'; return; }
     const b = sv || hd; b.disabled = true; const was = b.textContent; b.textContent = 'Saving…';
     if ($('pm-link')) d.link = $('pm-link').value.trim() || null;
-    const body = { items: d.items.map((x) => { const y = { name: x.name, price: x.price || '', section: x.section || '', line: x.line || '', photo_path: x.photo_path || null }; if (x.id) y.id = x.id; if (x.duration != null) y.duration = x.duration; return y; }), pages: d.pages, link: d.link || undefined };
+    const body = { items: d.items.map((x) => { const y = { name: x.name, price: x.price || '', section: x.section || '', line: x.line || '', photo_path: x.photo_path || null }; if (x.id) y.id = x.id; if (x.duration != null) y.duration = x.duration; if (x.photo_credit) y.photo_credit = x.photo_credit; if (x.photo_source) y.photo_source = x.photo_source; return y; }), pages: d.pages, link: d.link || undefined };
     const r = await pmRpc('panel_place_highlights_save', { p_landmark_id: p.id, p_body: body, p_publish: true, p_hidden: hd ? !pmHl.hidden : null }).catch((e) => ({ error: e && e.message }));
     if (!r || r.error) { b.disabled = false; b.textContent = was; $('pm-msg').textContent = 'That didn’t save. ' + (r && typeof r.error === 'string' && r.error.length < 60 ? r.error + '. ' : '') + 'Try again.'; $('pm-msg').className = 'err'; return; }
     if (hd) pmHl.hidden = !pmHl.hidden; pmHl.published_at = new Date().toISOString();

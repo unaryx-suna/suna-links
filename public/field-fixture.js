@@ -48,7 +48,7 @@
   var T = {
     profiles: [{ id: ADMIN.id, username: 'fixture-admin', is_admin: true, is_creator: false },
       { id: id(800), username: 'fixture-creator', is_admin: false, is_creator: true, creator_since: iso(NOW - 10 * D), avatar_url: PIC }],
-    landmarks: [place(1), place(2, { cover_image_url: null, description: null }), place(3, { opening_hours: null }), place(4, { is_hidden: true, name: 'Hidden fixture place' }), place(5, { name: 'Merged fixture place', merged_into: id(1) })],
+    landmarks: [place(1), place(2, { cover_image_url: null, description: null }), place(3, { opening_hours: null }), place(4, { is_hidden: true, name: 'Hidden fixture place' }), place(5, { name: 'Merged fixture place', merged_into: id(1) }), place(6, { name: 'Village Park Restaurant', category: 'Culinary Spot' })],   // W-477: a food place outside the chip's first ids
     world_events: [event(1), event(2), event(3, { status: 'pending', name: 'Waiting fixture event' }), event(4, { status: 'cancelled', cancelled_at: iso(NOW - D) }),
       // Dex 7 Dec 23:4x: a listing missing info (no pin, no credit), far off, in the venue line's city.
       event(5, { status: 'pending', name: 'Fixture listing, no pin', latitude: null, longitude: null, image_url: PIC, image_credit: null, venue: 'Fixture Hall, Kuala Lumpur', start_time: iso(NOW + 60 * D), end_time: iso(NOW + 60 * D + 3 * H) })],
@@ -454,13 +454,14 @@
     var list = rows.slice();
     url.searchParams.forEach(function (v, k) {
       if (['select', 'order', 'limit', 'offset', 'or', 'and', 'on_conflict', 'columns'].indexOf(k) >= 0) return;
-      var m = /^(eq|is|in|neq)\.(.*)$/.exec(v); if (!m) return;
+      var m = /^(eq|is|in|neq|ilike)\.(.*)$/.exec(v); if (!m) return;
       var want = m[2];
       list = list.filter(function (r) {
         if (!(k in r)) return true;   // a filter on a column the fixture doesn't have: keep the row
         var have = r[k] == null ? 'null' : String(r[k]);
         if (m[1] === 'eq' || m[1] === 'is') return have === want;
         if (m[1] === 'neq') return have !== want;
+        if (m[1] === 'ilike') return table !== 'landmarks' || new RegExp('^' + want.split('%').map(function (x) { return x.replace(/\\(.)/g, '$1').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('.*') + '$', 'i').test(have);   // W-477: landmarks only (other tables keep every row, as their tests expect)
         return want.replace(/^\(|\)$/g, '').split(',').map(function (s) { return s.replace(/^"|"$/g, ''); }).indexOf(have) >= 0;
       });
     });
