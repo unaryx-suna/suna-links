@@ -374,6 +374,7 @@
      the place he searched for, it just wants opening rather than re-capturing. */
   .opt.known { border-color: rgba(246,203,148,.45); }
   .opt.known small { color: var(--sand); }
+  .opt.far { cursor: default; } .opt.far .linkish { margin-top: 6px; font-size: 16px; } .osm-hint { margin: 8px 0 0; }
   /* W-88: the server's far-city line after a hand-add. */
   .cityline { color: var(--sand); font-size: 14px; margin: 10px 0 0; }
   .note { font-size: 12px; color: var(--dim); margin: 8px 0 0; }
@@ -2183,7 +2184,7 @@
     <!-- Item 3. Outside <details> because a chip nobody opens is a chip nobody
          sees; tapping it opens More with the grid already filled in. Hidden
          entirely when OSM has nothing, which is most of the time. -->
-    <button class="qbar" id="osm-hours" type="button" hidden></button>
+    <p class="sub osm-hint" id="osm-hours" hidden><span id="osm-hours-t"></span> <button type="button" class="linkish" id="osm-hours-fill">Copy into the hours</button></p>
     </div>
 
     <div class="fg fg-hide">
@@ -5271,10 +5272,11 @@ async function offerOSMHours(lat, lon) {
       if (!raw) continue;
       const parsed = parseOSMHours(raw);
       if (!parsed) continue;                 // unmodellable: say nothing at all
+      // W-481 (OPS-441 (12)): a hint naming its source, never offered as the hours (OSM's are often out of date).
       const btn = $('osm-hours');
-      btn.textContent = 'OSM says ' + raw + ', use it';
+      $('osm-hours-t').textContent = 'OpenStreetMap lists ' + raw + '. It’s often out of date, so check with the place first.';
       btn.hidden = false;
-      btn.onclick = () => {
+      $('osm-hours-fill').onclick = () => {
         markTouched('hours');
         cap.hours = parsed;
         const more = document.querySelector('#pane-capture details');
@@ -6508,6 +6510,15 @@ function nameCentre() {
   return f ? { lat: f.lat, lon: f.lon } : null;
 }
 
+/** W-481: 'Subang Jaya, 120 m away' / 'Kuala Lumpur, 18.4 km away' / 'Kuala Lumpur, distance unknown'. Pure. */
+function knownPlaceWhere(r, cityList) {
+  const c = (cityList || []).find((x) => x.id === r.city_id);
+  const d = r.km == null ? 'distance unknown' : r.km < 1 ? Math.round(r.km * 1000) + ' m away' : r.km.toFixed(1) + ' km away';
+  return (c && c.name ? c.name + ', ' : '') + d;
+}
+/** W-481: only a match within about 300 m of the pin (or chosen city, or here) is offered as the same place. Pure. */
+function knownPlaceNear(r) { return r.km != null && r.km <= 0.3; }
+
 function renderNameResults(ours, theirs, q, stillLooking) {
   const box = $('name-results');
   box.innerHTML = '';
@@ -6518,16 +6529,29 @@ function renderNameResults(ours, theirs, q, stillLooking) {
     // In pick mode the row being reported is not a candidate for being its
     // own duplicate.
     if (picking && r.id === dupePickTarget.id) return;
+    // W-481 (OPS-441 (4)): branches and chains share names (the KL Kim Yong Gee was offered for the SS15 one), so each
+    // row says its city and distance, and only one within about 300 m opens on a tap. Further away it's a plain row
+    // with its own 'Open that one'.
+    const where = knownPlaceWhere(r, cities);
+    if (!picking && !knownPlaceNear(r)) {
+      const f = document.createElement('div');
+      f.className = 'opt far';
+      f.innerHTML = '<strong>Same name in Suna</strong>, ' + escapeHtml(r.name || 'Unnamed')
+        + '<small>' + escapeHtml(where) + '. A different place unless you know it’s this one.</small>'
+        + '<button type="button" class="linkish">Open that one</button>';
+      f.querySelector('button').onclick = () => { nameSearchSettled = r.name || q; clearNameResults(); openExisting(r.id).then(() => showExistingPlaceNote(r.name)); };
+      box.appendChild(f);
+      return;
+    }
     const b = document.createElement('button');
     b.className = 'opt';
-    const bits = [];
-    if (r.km != null) bits.push(r.km < 1 ? Math.round(r.km * 1000) + ' m away' : r.km.toFixed(1) + ' km away');
-    bits.push(r.cover_image_url ? 'has a cover' : 'no cover — worth a photo');
+    const bits = [where];
+    bits.push(r.cover_image_url ? 'has a cover' : 'no cover, worth a photo');
     // Kept, though it cannot fire today: the SELECT policy above filters every
     // hidden row out before this sees it. It is here so the label exists the
     // day that policy gains an owner branch, not as a claim that it shows.
     if (r.is_hidden) bits.push('unfinished');
-    b.innerHTML = (picking ? '<strong>Report as the same place</strong>, ' : '<strong>Already in Suna</strong>, ')
+    b.innerHTML = (picking ? '<strong>Report as the same place</strong>, ' : '<strong>Already in Suna</strong>, open it instead: ')
       + escapeHtml(r.name || 'Unnamed')
       + '<small>' + escapeHtml(bits.join(', ')) + '</small>';
     b.onclick = () => {
@@ -6561,7 +6585,7 @@ function renderNameResults(ours, theirs, q, stillLooking) {
   } else if (stillLooking) {
     nameResultsNote(ours.length ? 'Also checking Apple Maps…' : 'Checking Apple Maps…');
   } else if (!box.children.length) {
-    nameResultsNote('Nothing by that name yet — carry on and this becomes a new place.');
+    nameResultsNote('Nothing by that name yet. Carry on and this becomes a new place.');
   } else {
     nameResultsNote('');
   }
@@ -7480,6 +7504,14 @@ function rowMissing(r) {
 const NO_HIDDEN_RPC = 'The server can’t open hidden places yet (W-370 update pending).';
 /** A missing server function, so the Panel says that instead of a code. */
 function rpcMissing(error) { return !!error && (error.code === 'PGRST202' || /could not find the function|does not exist/i.test(String(error.message || ''))); }
+/** W-482: what the Panel writes itself once admin-add-place has made the row: the hours source, and the pin's own
+ *  source when it isn't 'verified' (the function stamps manual_entry_verified on every row). Pure; null when nothing. */
+function afterAddPatch(row) {
+  const p = {};
+  if (row.hours_source_ref) p.hours_source_ref = row.hours_source_ref;
+  if (row.coordinate_source && row.coordinate_source !== 'manual_entry_verified') { p.coordinate_source = row.coordinate_source; p.coordinate_verified_at = null; }
+  return Object.keys(p).length ? p : null;
+}
 // W-370 logic end
 
 // W-88 logic begin: pure, tested in add-place.test.mjs.
@@ -7681,12 +7713,15 @@ async function uploadOne(item) {
     }
   } else {
     // W-370 (4): admin-add-place doesn't take the hours source yet, so it's written here once the row exists.
-    if (row.hours_source_ref && !made.existing) {
+    // W-482 (OPS-441 (5)): nor the coordinate source: its manual mode stamps every row manual_entry_verified, so a
+    // typed, linked or searched pin is put back to what the form said (FOR DEX: accept it in the manual body).
+    const fix = afterAddPatch(row);
+    if (fix && !made.existing) {
       const res = row.is_hidden
-        ? await db.rpc('panel_finish_hidden_place', { p_id: row.id, p_patch: { hours_source_ref: row.hours_source_ref } })
-        : await db.from('landmarks').update({ hours_source_ref: row.hours_source_ref }).eq('id', row.id).select('id,hours_source_ref');
+        ? await db.rpc('panel_finish_hidden_place', { p_id: row.id, p_patch: fix })
+        : await db.from('landmarks').update(fix).eq('id', row.id).select('id');
       const ok = !res.error && (row.is_hidden ? !!(res.data && res.data.ok) : !!(res.data && res.data.length));
-      if (!ok) made.note = 'saved, but not its hours source (' + ((res.error && res.error.message) || 'the place wasn’t updated') + '). Add it again.';
+      if (!ok) made.note = 'saved, but not its ' + (fix.hours_source_ref ? 'hours source' : 'pin source') + ' (' + ((res.error && res.error.message) || 'the place wasn’t updated') + '). ' + (fix.hours_source_ref ? 'Add it again.' : 'Open it and save again.');
       else if (row.is_hidden && res.data.live) made.liveNow = true;
     }
     if (row.is_hidden && !made.liveNow) made.stillHidden = rowMissing(row);
