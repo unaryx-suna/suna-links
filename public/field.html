@@ -3483,7 +3483,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v182';
+const BUILD = 'field-v183';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -17682,13 +17682,13 @@ function pmParseList(text, section = '') {
     if (c.length === 1) { sec = c[0].slice(0, 40); continue; }
     const [s1, n, pr] = c.length >= 3 ? [c[0], c[1], c[2]] : [sec, c[0], c[1]];
     if (!n) continue;
-    out.push({ section: String(s1 || '').slice(0, 40), name: n.slice(0, 80), price: String(pr || '').slice(0, 20) });
+    out.push({ section: String(s1 || '').slice(0, 40), name: n.slice(0, 60), price: String(pr || '').slice(0, 20) });
   }
   return out;
 }
 /** W-480: the rows Save sends: trimmed, named, at most 150. Pure. */
 function pmListBody(list) {
-  return (list || []).map((r) => ({ section: String(r.section || '').trim(), name: String(r.name || '').trim(), price: String(r.price || '').trim() })).filter((r) => r.name).slice(0, 150);
+  return (list || []).map((r) => ({ section: String(r.section || '').trim(), name: String(r.name || '').trim().slice(0, 60), price: String(r.price || '').trim() })).filter((r) => r.name).slice(0, 150);
 }
 /* PM-LOGIC-END */
 
@@ -17840,7 +17840,7 @@ function pmListHtml(list) {
   const n = list.length;
   return '<div class="pm-hd"><b>Price list</b><small>' + n + ' of 150</small></div><p class="sub pm-lsub">Every item with its price, no photos. Shows under Must try, and Ask Suna can answer from it.</p>'
     + (n ? '<div class="pm-lt" role="table" aria-label="Price list"><div class="pm-lr pm-lh" role="row"><span role="columnheader">Section</span><span role="columnheader">Name</span><span role="columnheader">Price</span><span></span></div>'
-      + list.map((r, i) => '<div class="pm-lr" role="row"><input type="text" data-pl-r="' + i + '" data-pl-f="section" maxlength="40" value="' + escapeHtml(r.section || '') + '" aria-label="Section, row ' + (i + 1) + '"><input type="text" data-pl-r="' + i + '" data-pl-f="name" maxlength="80" value="' + escapeHtml(r.name || '') + '" aria-label="Name, row ' + (i + 1) + '"><input type="text" data-pl-r="' + i + '" data-pl-f="price" maxlength="20" value="' + escapeHtml(r.price || '') + '" aria-label="Price, row ' + (i + 1) + '" placeholder="RM 14"><button type="button" class="linkish" data-pl-rm="' + i + '" aria-label="Remove row ' + (i + 1) + '">Remove</button></div>').join('') + '</div>' : '')
+      + list.map((r, i) => '<div class="pm-lr" role="row"><input type="text" data-pl-r="' + i + '" data-pl-f="section" maxlength="40" value="' + escapeHtml(r.section || '') + '" aria-label="Section, row ' + (i + 1) + '"><input type="text" data-pl-r="' + i + '" data-pl-f="name" maxlength="60" value="' + escapeHtml(r.name || '') + '" aria-label="Name, row ' + (i + 1) + '"><input type="text" data-pl-r="' + i + '" data-pl-f="price" maxlength="20" value="' + escapeHtml(r.price || '') + '" aria-label="Price, row ' + (i + 1) + '" placeholder="RM 14"><button type="button" class="linkish" data-pl-rm="' + i + '" aria-label="Remove row ' + (i + 1) + '">Remove</button></div>').join('') + '</div>' : '')
     + (n < 150 ? '<button type="button" class="pm-add" data-pl-add>Add a row</button>'
       + '<details class="pm-lpaste"><summary>Paste from a sheet</summary><label class="pm-lbl" for="pm-lpaste">One item per line: section, name and price in columns, or name and price. A line with only a word starts a section.</label><textarea id="pm-lpaste" rows="6" placeholder="Noodles\nSignature Sirloin Mee\tRM 38.90\nNavel Three Treasure Mee\tRM 34.90"></textarea><button type="button" class="ghost" data-pl-paste>Add these rows</button><p class="sub" id="pm-lmsg" aria-live="polite"></p></details>' : '<p class="sub">That’s the most a list takes.</p>');
 }

@@ -45,6 +45,7 @@ await t('W-480 words: a sheet paste becomes rows (tabs, a one-word line starts a
     { section: 'Drinks', name: 'Kopi O', price: 'RM 3.20' }, { section: 'Noodles', name: 'Teh tarik', price: 'RM 3.50' }, { section: 'Noodles', name: 'Ice lemon tea', price: 'RM 4' }]);
   assert.deepEqual(W.pmParseList('Bunamee Ayam Gepuk\t14.90', 'Bunamee'), [{ section: 'Bunamee', name: 'Bunamee Ayam Gepuk', price: '14.90' }]);
   assert.deepEqual(W.pmListBody([{ section: ' Rice ', name: ' Nasi lemak ', price: ' RM 12 ' }, { section: 'x', name: '  ', price: '1' }]), [{ section: 'Rice', name: 'Nasi lemak', price: 'RM 12' }]);
+  assert.equal(W.pmListBody([{ name: 'x'.repeat(70) }])[0].name.length, 60, 'the server takes names up to 60');
   assert.equal(W.pmListBody(Array.from({ length: 200 }, (_, i) => ({ name: 'n' + i }))).length, 150);
 });
 let chromium = null;
