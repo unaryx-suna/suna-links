@@ -3497,7 +3497,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v184';
+const BUILD = 'field-v185';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -19159,7 +19159,7 @@ function qtSheet() {
 }
 async function erOverview() {
   const { data: o, error } = await db.rpc('earn_overview'); if (error) throw error;
-  if (!pnShowTest()) await erDropTest(o);   // P-001 (10)
+  if (!pnShowTest() && !o.test_free) await erDropTest(o);   // P-001 (10); panel-2012-earn-hide-testers.sql already leaves tests out ('test_free')
   erCounts(o);
   const capLine = o.paused ? erCapLine(await db.rpc('earn_settings').then((r) => r.data, () => null)) : '';   // W-467
   const pct = o.monthly_budget_sen ? Math.min(100, Math.round(100 * o.budget_used_sen / o.monthly_budget_sen)) : 0;
@@ -19605,7 +19605,7 @@ async function erReport() {
   await pnLoadTesters();   // P-001 (10): QA venues and testers off the report, and what testers earned off the spend
   const allM = r.members || [], v = pnHideTest(r.venues || [], pnTestVenue), m = pnHideTest(allM, (x) => pnTestUser({ id: x.user_id })); await erHandles(m.map((x) => x.user_id));
   const testSen = allM.filter((x) => !m.includes(x)).reduce((a, x) => a + (Number(x.earned_sen) || 0), 0);
-  const scans = v.reduce((a, x) => a + (x.scans || 0), 0), inDrops = v.reduce((a, x) => a + (x.scans_in_drops || 0), 0), cap = r.cap_sen, spent = Math.max(0, (r.spent_sen || 0) - testSen);
+  const scans = v.reduce((a, x) => a + (x.scans || 0), 0), inDrops = v.reduce((a, x) => a + (x.scans_in_drops || 0), 0), cap = r.cap_sen, spent = r.test_free ? (r.spent_sen || 0) : Math.max(0, (r.spent_sen || 0) - testSen);   // with test_free the spend is what the cap counts, testers included
   const pct = cap ? Math.min(100, (spent / cap) * 100) : 0, soft = cap && r.soft_cap_sen != null ? Math.min(100, (r.soft_cap_sen / cap) * 100) : null;
   const right = r.paused && r.paused_by === 'pilot_cap' ? erCapLine({ paused: true, paused_by: 'pilot_cap', pilot_cap_sen: cap }) : cap != null ? 'Pauses at ' + erRMk(cap) : 'No cap';
   const tile = (b, l) => '<div class="card er-rt"><b>' + escapeHtml(b) + '</b><small>' + escapeHtml(l) + '</small></div>';
