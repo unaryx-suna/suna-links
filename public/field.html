@@ -602,11 +602,26 @@
   .wt-detail details.wt-fixme[open] { margin: 14px 0 24px; }   /* OD-web-W315-18: room under the map, so the footer never sits on it */
   .wt-wrow > .wt-dp { grid-column: 1 / -1; } .wt-dp input { width: 100%; }
   .wt-foot p { flex: 1 1 200px; margin: 0; color: var(--muted); font-size: 13.5px; }
+  .wt-foot.wt-lfoot p { flex-basis: 100%; } .wt-foot.wt-lfoot [data-wt-do="approve"] { margin-left: auto; }   /* P-001 (2): the line on top, Turn down / Fix it myself / Approve on one row */
+  @media (max-width: 600px) { .wt-foot.wt-lfoot .wt-btn { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; } .wt-when .wt-wrow2 { grid-template-columns: auto minmax(0, 1fr) minmax(0, 6.6em); gap: 8px; } .wt-when .wt-wrow2 .wt-dp { padding: 0 10px; } .wt-when .wt-wrow2 select { padding: 0 6px; } }
   .wt-nofm { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
   .wt-edit { display: grid; gap: 10px; margin: 16px 0 0; }
   @media (min-width: 900px) { .wt-edit { grid-template-columns: 1fr 1fr; } .wt-edit .wt-saved { grid-column: 1 / -1; } }
   .wt-wrow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: center; } .wt-wrow > #wt-day { grid-column: 1 / -1; } .wt-wrow input { min-width: 0; }   /* the date on its own line, start to end under it: fits 390 */ .wt-wrow > span { color: var(--muted); }
   .wt-when, .wt-pinbox { grid-column: 1 / -1; } .wt-pinbox { display: grid; gap: 8px; } .wt-pinl { color: var(--muted); font-size: 13px; }
+  /* P-001 (5): Starts and Ends, each a date and a time. The date's words are the visible layer; the native field sits on top,
+     invisible, so its own text is never drawn over them (it read 'Fri' over '4'). */
+  .wt-wrow2 { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 9.5em); gap: 8px 10px; align-items: center; }
+  .wt-wl { color: var(--muted); font-size: 14px; min-width: 3.2em; }
+  .wt-wrow2 .wt-dp { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); }
+  .wt-wrow2 .wt-dp-t { position: static; transform: none; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wt-wrow2 .wt-dp input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; border: 0; cursor: pointer; }
+  .wt-wrow2 .wt-dp:focus-within { outline: 2px solid var(--sel, #fff); outline-offset: 1px; }
+  .wt-wrow2 select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: inherit; font-size: 16px; width: 100%; }
+  .wt-photo-st { margin: 8px 0 0; font-size: 14px; } .wt-photo-st:empty { display: none; } .wt-photo-st.bad { color: var(--danger, #FF8A80); }
+  .wt-drop.busy { opacity: .6; pointer-events: none; }
+  .pn-testsw { margin: 12px 0 4px; } .pn-testsw small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
+  .ib-item.fyi .ib-t span { color: var(--muted); }
   .wt-livemap { width: 100%; height: 220px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
   .wt-mv { margin-left: 6px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #B3A6FF; font: 600 14px inherit; cursor: pointer; }
   .wt-map { width: 100%; height: 180px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); } .wt-pinst { margin: 0; color: var(--muted); font-size: 13.5px; }
@@ -2537,19 +2552,17 @@
     <h2 class="ib-h" id="ib-fyi-h" hidden>For your information</h2><div class="card ib-sec" id="ib-fyi" hidden></div>
     <div id="ib-list" hidden></div>
     <p class="sub" id="ib-note" hidden></p>
-    <label class="ib-test"><span>Show test payments</span><input type="checkbox" role="switch" id="ib-test"></label>
   </div>
 
   <!-- ════ Waiting on you (W-315, Brian 22:18; panel-gaps/6-one-queue.png + 7-needs-you-and-ai.png) ════════
-       Needs you (the sidebar badge counts only these) and AI can fix. Nothing goes live without Approve. Admin only. -->
+       One list (P-001 (3): no AI group until the AI fix is live). Nothing goes live without Approve. Admin only. -->
   <div class="wrap" id="pane-wait" hidden>
     <h1>Waiting on you</h1>
-    <p class="wt-sub">Only what needs your call. The rest AI can fix first.</p>
+    <p class="wt-sub">Only what needs your call.</p>
     <div class="rp-chips wt-chips" id="wt-chips"></div>
     <div class="wt-cols" id="wt-cols">
       <div class="wt-list">
         <div class="wt-box"><div class="wt-h"><span class="wt-hl">Needs you <span class="n" id="wt-n-need">0</span></span><span class="r">oldest first</span></div><div id="wt-need"></div></div>
-        <div class="wt-box" style="margin-top:16px"><div class="wt-h">AI can fix <span class="n" id="wt-n-ai">0</span><button type="button" class="r" id="wt-sendall" disabled title="Send to AI needs the panel-ai server piece">Send all</button></div><div id="wt-ai"></div></div>
         <p class="sub" id="wt-note" hidden></p>
       </div>
       <div class="wt-detail" id="wt-detail" hidden></div>
@@ -2891,6 +2904,7 @@
     <button class="opt" id="menu-orders" hidden>Orders <span class="badge zero" id="orders-count">0</span><small>One-off packages: due today first</small></button>
     <button class="opt" id="menu-payments" hidden>Payments <span class="badge zero" id="payments-count">0</span><small>Tickets waiting to be marked paid</small></button>
     <button class="opt" id="menu-door" hidden>Door<small>Scan tickets in at a Suna event</small></button>
+    <label class="ib-test pn-testsw" id="menu-test" hidden><span>Show test data<small>QA accounts, venues and events</small></span><input type="checkbox" role="switch" id="pn-test"></label>
     <button class="opt" id="menu-signout">Sign out</button>
     <p class="note" style="margin-top:14px">
       Build <span id="build-stamp" class="build">…</span>
@@ -3483,7 +3497,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v183';
+const BUILD = 'field-v184';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -10954,7 +10968,7 @@ async function loadEventList(force) {
           .order('start_time', { ascending: true }).limit(300),
       ]);
       if (error) throw new Error(error.message);
-      evRows = evMerge(data || [], (pend && !pend.error && pend.data) || []);
+      evRows = pnHideTest(evMerge(data || [], (pend && !pend.error && pend.data) || []), pnTestEvent);   // P-001 (10)
       note.hidden = true;
       renderEventList();
     } catch (err) {
@@ -12129,7 +12143,7 @@ async function loadCreators() {
   const { data, error } = await db.from('profiles').select(CR_COLS)
     .eq('is_creator', true).order('creator_since', { ascending: false, nullsFirst: false }).limit(200);
   if (error) { listFail(note, 'creators', () => loadCreators()); return; }
-  crCurrent = data || [];
+  await pnLoadTesters(); crCurrent = pnHideTest(data || [], pnTestUser);   // P-001 (10)
   note.hidden = crCurrent.length > 0;
   note.textContent = crCurrent.length ? '' : 'Nobody has the tag yet.';
   renderCreatorRows($('cr-current'), crCurrent);
@@ -12750,6 +12764,7 @@ async function loadProfile() {
   $('menu-addplace').hidden = !profile.is_admin;
   $('menu-claims').hidden = !profile.is_admin;
   $('menu-review').hidden = !profile.is_admin; $('menu-pmenu').hidden = !profile.is_admin;   // W-465
+  $('menu-test').hidden = !profile.is_admin; $('pn-test').checked = pnShowTest();   // P-001 (10)
   $('menu-payments').hidden = !profile.is_admin;
   $('menu-orders').hidden = !profile.is_admin;
   $('menu-inbox').hidden = !profile.is_admin;
@@ -13110,29 +13125,73 @@ const IB_MEANS = {
   subscription_cancelled: { label: 'Plan cancelled', need: false, do: () => 'Nothing to do. Their plan runs to the end of what they paid.' },
   event_live: { label: 'Event live', need: false, do: () => 'Nothing to do. We emailed them.' },
   claim_approved: { label: 'Claim approved', need: false, do: () => 'Nothing to do.' },
+  place_reported: { label: 'Reported place', need: false, do: () => 'Decide it in Waiting on you, under Reported.' },
+  post_reported: { label: 'Reported post', need: false, do: () => 'Decide it in Waiting on you, under Reported.' },
 };
 function ibMeans(it) { return IB_MEANS[it.kind] || { label: String(it.kind || 'Update').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()), need: false, do: () => 'Nothing to do.' }; }
+/* P-001 (8): an inbox row by its real name. 'user:booak55' / 'User booak55' is a reported person (@booak55); 'Post 3df2e650' is
+   the post's place and poster, read in loadInbox (ibPosts). Pure on ibPosts. */
+let ibPosts = new Map();
+const ibUser = (it) => { const m = it.kind === 'place_reported' && /^user[:\s]+(.+)$/i.exec(String(it.title || '').trim()); return m ? m[1].trim().replace(/^@/, '') : ''; };
+function ibTitle(it) {
+  const u = ibUser(it); if (u) return '@' + u;
+  if (it.kind === 'post_reported') { const p = ibPosts.get((it.detail || {}).post); return p ? (p.place || 'A post') + (p.username ? ' by @' + p.username : '') : 'A post'; }
+  return it.title || '';
+}
+function ibLabel(it) { return ibUser(it) ? 'Reported user' : ibMeans(it).label; }
+function ibTest(it) {
+  if (it.test) return true;
+  const u = ibUser(it); if (u && pnTestUser({ username: u })) return true;
+  const p = it.kind === 'post_reported' ? ibPosts.get((it.detail || {}).post) : null;
+  return Boolean(p && pnTestUser({ id: p.user_id, username: p.username }));
+}
 function ibItem(it) {
-  const m = ibMeans(it), d = it.detail || {};
-  return '<div class="ib-item' + (it.test ? ' test' : '') + '"><span class="ib-dot" aria-label="Unread"></span><span class="ib-t"><small>' + clEsc(m.label) + (it.test ? ', TEST' : '') + '</small><b>' + clEsc(it.title || '') + '</b><span>' + clEsc(m.do(d)) + '</span></span>'
-    + '<span class="ib-age">' + ibAgo(it.created_at) + '</span><button type="button" class="' + (m.need ? 'primary' : 'ghost') + ' ib-act" data-ib-' + (m.need ? 'open' : 'done') + '="' + clEsc(it.id) + '">' + (m.need ? 'Open' : 'Done') + '</button></div>';
+  const m = ibMeans(it), d = it.detail || {}, t = ibTest(it);
+  // P-001 (8): information rows carry no button and no 'Nothing to do.'; one Mark all read clears them.
+  const said = String(m.do(d) || '').replace(/^Nothing to do\.\s*/, '');
+  return '<div class="ib-item' + (t ? ' test' : '') + (m.need ? '' : ' fyi') + '"><span class="ib-dot" aria-label="Unread"></span><span class="ib-t"><small>' + clEsc(ibLabel(it)) + (t ? ', test' : '') + '</small><b>' + clEsc(ibTitle(it)) + '</b>' + (said ? '<span>' + clEsc(said) + '</span>' : '') + '</span>'
+    + '<span class="ib-age">' + ibAgo(it.created_at) + '</span>' + (m.need ? '<button type="button" class="primary ib-act" data-ib-open="' + clEsc(it.id) + '">Open</button>' : '') + '</div>';
 }
 /* ORDERS-LOGIC-END */
 
 /* W315-LOGIC-START */
+/* P-001 (10), Brian 20 Dec: test data is hidden from every list, count and total unless 'Show test data' (Account and build) is on.
+   Never deleted: the app QA runs need it. The rule: a person is test when profiles.is_tester is set, their username is
+   suna_qa / sunaqa1 (any sunaqa or suna_qa with digits) or their email is demo@travelmug.app; a staff row when its name has
+   the word QA or test; a venue or an event when its name has the word QA or test ('[QA] Suna test venue', 'QA ticket test')
+   or it is marked is_test. Rows about a test person (reports they sent, posts they made) are test too. */
+const PN_TEST_NAME = /^(suna_?qa\d*|sunaqa\d*)$/i, PN_TEST_MAIL = /^demo@travelmug\.app$/i;
+let pnTesters = { ids: new Set(), names: new Set() };
+function pnShowTest() { try { return localStorage.getItem('suna-panel-show-test') === '1'; } catch (e) { return false; } }
+const pnTestWords = (s) => /(^|[^a-z0-9])(qa|test)([^a-z0-9]|$)/i.test(String(s || ''));
+function pnTestUser(u) {
+  u = u || {}; const n = String(u.username || '').replace(/^@/, '').replace(/^user:/i, '').trim();
+  return u.is_tester === true || (u.id != null && pnTesters.ids.has(u.id)) || PN_TEST_NAME.test(n) || (n !== '' && pnTesters.names.has(n.toLowerCase())) || PN_TEST_MAIL.test(String(u.email || ''));
+}
+function pnTestEvent(e) { e = e || {}; return e.is_test === true || pnTestWords(e.name); }
+function pnTestVenue(v) { v = v || {}; return v.is_test === true || pnTestWords(v.name); }
+function pnTestStaff(p) { p = p || {}; return pnTestWords(p.name) || PN_TEST_MAIL.test(String(p.email || '')); }
+/** Tester ids and usernames, read once (profiles.is_tester). A failed read leaves the name rule. */
+let pnTestersP = null;
+function pnLoadTesters() {
+  if (!pnTestersP) pnTestersP = Promise.resolve().then(() => db.from('profiles').select('id,username,is_tester').eq('is_tester', true).limit(1000))
+    .then((r) => { const d = ((r && r.data) || []).filter((x) => x.is_tester === true); /* the flag itself, never only the filter */ pnTesters = { ids: new Set(d.map((x) => x.id)), names: new Set(d.map((x) => String(x.username || '').toLowerCase()).filter(Boolean)) }; }, () => {});
+  return pnTestersP;
+}
+/** Drop test rows unless the switch is on. Pure but for the switch. */
+function pnHideTest(rows, isTest) { return pnShowTest() ? (rows || []) : (rows || []).filter((r) => !isTest(r)); }
 /* W-410 (WALKIN-1012): how people get in. world_events.entry_type; '' is Not sure (null). */
 const TM_ENTRY = [['walk_in', 'Walk in'], ['free_rsvp', 'Free, RSVP'], ['paid', 'Paid'], ['', 'Not sure']];
 function tmEntryLabel(v) { return v === 'walk_in' ? 'Walk in' : v === 'free_rsvp' ? 'Free, RSVP' : ''; }
 /* ── W-315 (Brian 22:18): Waiting on you ─────────────────────────────────────────────────────────────
-   Two parts. NEEDS YOU (the badge counts only these): listings that are ready (Approve / Turn down with a
-   reason), claims, and the server reads still to connect (reported posts and people, organiser edits).
-   AI CAN FIX: listings missing a photo, price, credit or pin, or sharing a photo with another listing;
-   reported places; the older place flags; feedback to sort. Send to AI stays disabled until panel-ai is
-   deployed (STATUS 25 Nov 23:5x); nothing here calls a model. A decision waits 6 s with Undo before it is
+   P-001 (Brian 20 Dec): ONE list, Needs you, oldest first, and the badge counts it all: listings (Approve / Turn down with a
+   reason; a listing missing only its photo can be approved, any other gap says what to add), claims, orders, organiser
+   edits, reported posts, people and places, place checks. No AI group and no AI button until the AI fix is live; nothing
+   here calls a model. Feedback is sorted in Home > Feedback. Test rows only with 'Show test data' on. A decision waits 6 s with Undo before it is
    written (approving sends the submitter "Your event is live", which can't be taken back). */
 let wtItems = [], wtSel = null, wtPending = null, wtBusy = false, wtFilter = 'all';
 // The chips (6-one-queue.png): every row belongs to one group.
-const WT_GROUPS = [['all', 'All'], ['evasks', 'Event asks'], ['listings', 'Listings'], ['edits', 'Edits'], ['claims', 'Claims'], ['reported', 'Reported'], ['orders', 'Orders'], ['feedback', 'Feedback'], ['test', 'TEST']];   // W-413 (1): TEST last, only when there are some
+const WT_GROUPS = [['all', 'All'], ['evasks', 'Event asks'], ['listings', 'Listings'], ['edits', 'Edits'], ['claims', 'Claims'], ['reported', 'Reported'], ['orders', 'Orders'], ['test', 'Test']];   // P-001 (9): Feedback lives in its own Home tab   // W-413 (1): TEST last, only when there are some
 const wtGroup = (it) => (it.test ? 'test' : it.kind === 'evask' ? 'evasks' : it.kind === 'ready' || it.kind === 'fix' ? 'listings' : it.kind === 'claim' ? 'claims' : it.kind === 'edit' ? 'edits' : it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? 'reported' : it.kind === 'order' ? 'orders' : it.kind === 'feedback' ? 'feedback' : 'other');
 const WT_OUR_MOVE = ['paid', 'details_in', 'changes', 'approved'];
 const WT_DAY = 86400000;
@@ -13201,6 +13260,15 @@ function wtMissing(e, dupOf) {
   if (dupOf) m.push(['dup', 'Same photo as ' + dupOf]);
   return m;
 }
+/** P-001 (2), (3): one plain line for what a listing lacks; a listing whose only gap is its photo can be approved (the
+ *  apps show the no-photo tile, as they do for places). Pure. */
+const wtPhotoOnly = (miss) => Boolean(miss && miss.length) && miss.every((m) => m[0] === 'photo');
+function wtMissLine(miss) {
+  if (wtPhotoOnly(miss)) return 'No photo. Add one, or approve without it.';
+  const words = (miss || []).map((m) => m[1]).join(', ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
+  const need = (miss || []).filter((m) => m[0] === 'pin' || m[0] === 'price').map((m) => m[0]);
+  return words + '. ' + (need.length ? 'Add the ' + need.join(' and ') + ', then approve.' : 'Fix it, then approve.');
+}
 const WT_PLAN = {
   photo: ['Photo', "Find one on the organiser's own page or Instagram, with the credit"],
   price: ['Price', "Find it on the organiser's page, or mark it Free"],
@@ -13217,6 +13285,7 @@ async function loadWait(render) {
   if (wtBusy) return; wtBusy = true;
   const note = $('wt-note');
   try {
+    await pnLoadTesters();   // P-001 (10)
     const nowIso = new Date().toISOString();
     // OD-web-Q8-8 / Q8-9: organiser edits and reported posts, through the admin-only panel_waiting_reads()
     // (claude/sql/20261129030000). Until that function exists the rest of the queue still loads.
@@ -13263,8 +13332,11 @@ async function loadWait(render) {
       const dupUrl = twins.length ? e.image_url : null;
       const same = twinOf(e);
       const where = [wtWhen(e), e.venue].filter(Boolean).join(', ');
-      if (!miss.length) items.push({ key: 'ev:' + e.id, part: 'need', kind: 'ready', label: same ? 'Possible duplicate' : 'Listing', title: e.name, sub: same ? 'Possible duplicate of ' + same.name + (same.status === 'approved' ? ' (live)' : ' (in review)') : where, at: e.created_at, thumb: e.image_url, e, same });
-      else items.push({ key: 'ev:' + e.id, part: 'ai', kind: 'fix', label: 'Missing info', title: e.name, sub: miss.map((m) => m[1]).join(', ').replace(/^./, (c) => c.toUpperCase()), at: e.created_at, thumb: e.image_url, e, miss, dupUrl, same });
+      const test = pnTestEvent(e);   // P-001 (10)
+      if (!miss.length) items.push({ key: 'ev:' + e.id, part: 'need', kind: 'ready', label: same ? 'Possible duplicate' : 'Listing', title: e.name, sub: same ? 'Possible duplicate of ' + same.name + (same.status === 'approved' ? ' (live)' : ' (in review)') : where, at: e.created_at, thumb: e.image_url, e, same, test });
+      // P-001 (2), (3): everything but a photo is ready to approve; any other gap is still Needs you, with one plain line.
+      else if (wtPhotoOnly(miss)) items.push({ key: 'ev:' + e.id, part: 'need', kind: 'ready', label: 'Listing', title: e.name, sub: wtMissLine(miss), at: e.created_at, thumb: null, e, miss, dupUrl, same, test });
+      else items.push({ key: 'ev:' + e.id, part: 'need', kind: 'fix', label: 'Missing info', title: e.name, sub: wtMissLine(miss), at: e.created_at, thumb: e.image_url, e, miss, dupUrl, same, test });
     }
     for (const c of (typeof clRows !== 'undefined' ? clRows : [])) {
       items.push({ key: 'cl:' + c.id, part: 'need', kind: 'claim', label: 'Claim', title: (c.event && c.event.name) || 'Claim', sub: c.domain_match ? 'Email matches the website' : (c.role ? 'Says they are the ' + String(c.role) : 'Organiser claim'), at: c.created_at, c });
@@ -13274,14 +13346,17 @@ async function loadWait(render) {
     }
     for (const x of wtServerItems(reads)) items.push(x);
     for (const x of wtTeamItems) items.push(x);   // W-423
-    for (const r of rp.data || []) { const who = /^user:/i.test(r.landmark_name || ''); items.push({ key: 'rp:' + r.id, part: 'ai', kind: 'place', label: who ? 'Reported user' : 'Reported place', title: who ? 'A user' : (r.landmark_name || 'A place'), sub: wtWord(r.issue_type || 'Something is wrong'), at: r.created_at, r, test: testers.has(r.user_id) }); }   // W-413 (1), (5)
+    // P-001 (7): a reported person by @username (landmark_name 'user:<username>'), under Reported with the rest; a report from a tester is test.
+    for (const r of rp.data || []) { const uname = (/^user:\s*(.+)$/i.exec(String(r.landmark_name || '').trim()) || [])[1] || ''; const who = Boolean(uname) || /^user:/i.test(r.landmark_name || ''); items.push({ key: 'rp:' + r.id, part: 'need', kind: 'place', label: who ? 'Reported user' : 'Reported place', title: who ? (uname ? '@' + uname : 'A user') : (r.landmark_name || 'A place'), sub: wtWord(r.issue_type || 'Something is wrong'), at: r.created_at, r, uname, test: testers.has(r.user_id) || pnTesters.ids.has(r.user_id) }); }   // W-413 (1), (5)
     // Dex 20:3x: nor one whose place was merged (merged_into set); the place it points to is the one that counts.
     // W-417 (4): a check whose place is gone (no landmark: a saved place deleted months ago) never shows. (3): titled by its place, never the raw suspected_problem.
-    for (const f of fl.data || []) { const pl = flPlaces.get(f.place_id); if (!pl || pl.merged_into) continue; items.push({ key: 'fl:' + f.id, part: 'ai', kind: 'flag', label: 'Place check', title: pl.name || wtFlagLines(f, '')[0], sub: wtFlagWhy(f, pl.name), at: f.created_at, f, pl }); }
-    for (const f of fb.data || []) items.push({ key: 'fb:' + f.id, part: 'ai', kind: 'feedback', label: 'Feedback to sort', title: String(f.body || '').slice(0, 80) || 'Feedback', sub: wtWord(f.kind), at: f.created_at, fb: f });
+    for (const f of fl.data || []) { const pl = flPlaces.get(f.place_id); if (!pl || pl.merged_into) continue; items.push({ key: 'fl:' + f.id, part: 'need', kind: 'flag', label: 'Place check', title: pl.name || wtFlagLines(f, '')[0], sub: wtFlagWhy(f, pl.name), at: f.created_at, f, pl }); }
+    // P-001 (9): feedback is sorted in Home > Feedback, not here.
     items.sort((a, b) => Date.parse(a.at || 0) - Date.parse(b.at || 0));
     // A decision still in its Undo window stays off the list, whichever read lands first.
-    return wtPending ? items.filter((x) => x.key !== wtPending.it.key) : items;
+    // P-001 (10): test rows exist only while 'Show test data' is on (then under the Test chip).
+    const kept = pnShowTest() ? items : items.filter((x) => !x.test);
+    return wtPending ? kept.filter((x) => x.key !== wtPending.it.key) : kept;
     };
     const draw = (late) => {
       wtItems = build(reads);
@@ -13317,7 +13392,7 @@ function wtRowHTML(it, now) {
   const red = it.part === 'need' && now - Date.parse(it.at || 0) > WT_DAY;
   const th = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="" loading="lazy">' : (it.kind === 'fix' || it.kind === 'ready' ? '<svg viewBox="0 0 24 24" width="22" height="22" aria-label="No photo"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' :   /* OD-web-W315-19: a photo glyph, letters only for non-listings */ escapeHtml(String(it.title || '?').trim().charAt(0).toUpperCase()));
   const quick = it.kind === 'ready' ? '<span class="wt-btns"><button type="button" class="wt-btn" data-wt-do="down" data-wt="' + escapeHtml(it.key) + '">Turn down</button><button type="button" class="wt-btn w" data-wt-do="approve" data-wt="' + escapeHtml(it.key) + '"' + (it.e.latitude == null ? ' disabled title="No pin yet"' : '') + '>Approve</button></span>' : '';
-  const ai = '';   // W315-7: no Send to AI in the rows while it's off; the pane's footer has it and says why
+  const ai = '';   // W315-7, P-001 (3): no AI buttons anywhere while the AI fix is off
   return '<div class="wt-row' + (wtSel === it.key ? ' on' : '') + '" role="button" tabindex="0" data-wt="' + escapeHtml(it.key) + '"><span class="wt-th">' + th + '</span>'
     + '<span class="wt-tx"><small' + (it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? ' class="grey"' : '') + '>' + escapeHtml(it.label) + '</small><b>' + escapeHtml(it.title) + '</b><span>' + escapeHtml(it.sub || '') + '</span></span>'
     + '<span class="wt-end"><span class="wt-age' + (red ? ' red' : '') + '">' + escapeHtml(wtAge(it.at, now)) + '</span>' + quick + ai + '</span></div>';
@@ -13328,13 +13403,15 @@ function renderWait(keepDetail) {
   if (wtFilter === 'test' && !counts.test) wtFilter = 'all';
   $('wt-chips').innerHTML = WT_GROUPS.filter(([k]) => (k !== 'test' || counts.test) && (k !== 'evasks' || counts.evasks)) /* W-443: Event asks only when there are some */.map(([k, l]) => '<button type="button" data-wtf="' + k + '" aria-pressed="' + (wtFilter === k) + '">' + l + '<em>' + counts[k] + '</em></button>').join('');
   const shown = wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === wtFilter));   // W-413 (1): tests only under TEST
-  const need = shown.filter((x) => x.part === 'need'), ai = shown.filter((x) => x.part === 'ai');
-  $('wt-n-need').textContent = String(need.length); $('wt-n-ai').textContent = String(ai.length);
+  const need = shown, ai = [];   // P-001 (3): one list
+  $('wt-n-need').textContent = String(need.length);
   // Reported posts and people, and organiser edits, need a server read (STATUS 25 Nov): shown, never counted.
   // W-314 OD-web-W315-4: no build note posing as a task; one grey line until the server read lands.
   const gap = '';   // PQA-5: no 'show here soon' placeholder
-  $('wt-need').innerHTML = (need.length ? need.map((x) => wtRowHTML(x, now)).join('') : '<div class="wt-row" style="cursor:default"><span class="wt-tx"><b>Nothing needs you</b><span>New listings and claims land here.</span></span></div>') + (['all', 'edits', 'reported'].includes(wtFilter) ? gap : '');
-  $('wt-ai').innerHTML = ai.length ? ai.map((x) => wtRowHTML(x, now)).join('') : '<div class="wt-row" style="cursor:default"><span class="wt-tx"><b>Nothing to fix</b></span></div>';
+  // P-001 (4): 'Nothing needs you' only when the whole list is empty; an empty chip says so in its own words.
+  const empty = wtFilter === 'all' ? '<div class="wt-row wt-empty" style="cursor:default"><span class="wt-tx"><b>Nothing needs you</b><span>New listings and claims land here.</span></span></div>'
+    : '<div class="wt-row wt-empty" style="cursor:default"><span class="wt-tx"><b>Nothing here</b><span>Pick All to see the rest.</span></span></div>';
+  $('wt-need').innerHTML = (need.length ? need.map((x) => wtRowHTML(x, now)).join('') : empty) + (['all', 'edits', 'reported'].includes(wtFilter) ? gap : '');
   if (wtSel && !wtItems.some((x) => x.key === wtSel)) wtSel = null;
   if (wtSel && !shown.some((x) => x.key === wtSel)) wtSel = null;
   if (!wtSel && DK.matches) { const first = need[0] || ai[0]; if (first) wtSel = first.key; }
@@ -13455,7 +13532,7 @@ function wtDetail() {
   $('wt-cols').classList.toggle('open', Boolean(it) && !DK.matches);
   for (const r of document.querySelectorAll('#pane-wait .wt-row[data-wt]')) r.classList.toggle('on', r.dataset.wt === wtSel);
   if (!it) { box.hidden = true; box.replaceChildren(); return; }
-  const list = wtItems.filter((x) => x.part === it.part && (wtFilter === 'all' || wtGroup(x) === wtFilter)), i = list.indexOf(it);
+  const list = wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === wtFilter)), i = list.indexOf(it);
   if (it.kind === 'post' || it.kind === 'place' || it.kind === 'flag') { wtReportDetail(it, box, list, i); return; }   // W-413 (2)
   if (it.kind === 'earn_ic' || it.kind === 'earn_place') { erDetail(it, box, list, i); return; }   // W-428
   if (it.kind === 'evask') { eaDetail(it, box, list, i); return; }   // W-443
@@ -13470,24 +13547,24 @@ function wtDetail() {
   const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span' + (m[0] === 'dup' ? ' class="dup"' : '') + '>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';   // OD-web-W412-7: 'Same photo as' is the grey label
   const facts = e ? [wtWhen(e), e.venue, e.latitude != null ? 'Pin set' : 'No pin', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : '', tmEntryLabel(e.entry_type), e.organiser && e.organiser.name ? 'By ' + e.organiser.name : ''].filter(Boolean).join(', ')
     : it.f ? 'Flagged ' + wtAge(it.at, Date.now()) + ' ago' : it.fb ? String(it.fb.body || '') : it.r ? 'Reported ' + wtAge(it.at, Date.now()) + ' ago' : it.sub;
-  const planKeys = it.miss ? it.miss.map((m) => m[0]) : it.kind === 'place' || it.kind === 'flag' ? ['place'] : it.kind === 'feedback' ? ['feedback'] : [];
-  const plan = planKeys.length ? '<p class="sub" style="margin:18px 0 6px">What AI will do</p><dl class="wt-plan">' + planKeys.map((k) => '<div><dt>' + escapeHtml(WT_PLAN[k][0]) + '</dt><dd>' + escapeHtml(WT_PLAN[k][1]) + '</dd></div>').join('')
-    + '<div><dt>Then</dt><dd>It comes back to Needs you, ready to approve</dd></div></dl><p class="sub" style="margin-top:8px">If it can\'t find it, it tells you why and this stays here.</p>' : '';
+  // P-001 (3): no AI plan and no AI button until the AI fix is live; the listing says what's missing in one line.
+  const k = escapeHtml(it.key), fixBtn = '<button type="button" class="wt-btn" data-wt-fixme>Fix it myself</button>';
+  const blocked = it.kind === 'fix' && it.miss ? it.miss.filter((m) => m[0] === 'pin' || m[0] === 'price').map((m) => m[0]) : [];
   let actions = '';
-  if (it.kind === 'ready') actions = '<p>Nothing goes live without your Approve.</p><button type="button" class="wt-btn" data-wt-do="down" data-wt="' + escapeHtml(it.key) + '">Turn down</button><button type="button" class="wt-btn w" data-wt-do="approve" data-wt="' + escapeHtml(it.key) + '"' + (e.latitude == null ? ' disabled title="No pin yet"' : '') + '>Approve</button>';
+  if (it.kind === 'ready' || it.kind === 'fix') actions = '<p>' + escapeHtml(it.miss ? wtMissLine(it.miss) : 'Nothing goes live without your Approve.') + '</p><button type="button" class="wt-btn" data-wt-do="down" data-wt="' + k + '">Turn down</button>' + fixBtn
+    + '<button type="button" class="wt-btn w" data-wt-do="approve" data-wt="' + k + '"' + (e.latitude == null || blocked.length ? ' disabled title="Add the ' + (blocked.join(' and ') || 'pin') + ' first"' : '') + '>Approve</button>';
   else if (it.kind === 'claim') actions = '<p>Claims are decided in Claims, with the proof.</p><button type="button" class="wt-btn w" data-wt-go="claims">Open in Claims</button>';
   else if (it.kind === 'edit') actions = '<p>The organiser changed ' + escapeHtml(it.sub || 'their event') + '. Check it against the live listing.</p><a class="wt-btn w" href="https://app.unaryx.com/e/' + escapeHtml(it.x.ref_id) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Open the event ↗</a>';
   else if (it.kind === 'post') actions = '<p>Reported ' + it.x.reports + (it.x.reports === 1 ? ' time' : ' times') + ': ' + escapeHtml(it.x.detail || '') + '. Hiding a post from the Panel comes next; until then tell Dex the post id ' + escapeHtml(String(it.x.id).slice(0, 8)) + '.</p>';
   else if (it.kind === 'order') actions = '<p>Its checklist and the organiser\'s messages are in Orders.</p><button type="button" class="wt-btn w" data-wt-go="orders">Open in Orders</button>';
-  else if (it.kind === 'feedback') actions = '<p>Nothing goes live without your Approve.</p><button type="button" class="wt-btn" data-wt-do="sorted" data-wt="' + escapeHtml(it.key) + '">Mark sorted</button><button type="button" class="wt-btn w" disabled title="Send to AI needs the panel-ai server piece">Send to AI</button><p class="wt-soon">Send to AI turns on soon. Fix it yourself for now.</p>';
-  // Dex 7 Dec 23:4x (1): every listing can be turned down with its reason, complete or not (no credit or pin needed).
-  else actions = '<p>Nothing goes live without your Approve.</p>' + (e ? '<button type="button" class="wt-btn" data-wt-do="down" data-wt="' + escapeHtml(it.key) + '">Turn down</button>' : '') + (e && planKeys.length ? '<button type="button" class="wt-btn" data-wt-fixme>Fix it myself</button>' : '<button type="button" class="wt-btn" data-wt-go="' + (it.kind === 'fix' ? 'events' : 'review') + '">Fix it myself</button>') + '<button type="button" class="wt-btn w" disabled title="Send to AI needs the panel-ai server piece">Send to AI</button><p class="wt-soon">Send to AI turns on soon. Fix it yourself for now.</p>';
+  else actions = '<button type="button" class="wt-btn" data-wt-go="review">Fix it myself</button>';
   box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
-    + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + (e.shows_children ? '<span class="sc-kept">Kept off the website</span>' : '') + '<input type="file" accept="image/*" id="wt-photo" hidden></label>' : '') + '<div><p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p><h2>' + escapeHtml(it.title) + '</h2>' + miss + '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p></div></div>'
+    + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + (e.shows_children ? '<span class="sc-kept">Kept off the website</span>' : '') + '<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" id="wt-photo" hidden></label>' : '') + '<div><p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p><h2>' + escapeHtml(it.title) + '</h2>' + miss + '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p></div></div>'
     + (e && it.thumb ? scRowHTML(e.shows_children) : '')   // W412-5: under the poster, above the details
-    + (it.same ? '<p class="wt-dup">Possible duplicate of <b>' + escapeHtml(it.same.name) + '</b>' + (it.same.status === 'approved' ? ' (live)' : ' (in review)') + '. <a href="https://app.unaryx.com/e/' + escapeHtml(it.same.id) + '" target="_blank" rel="noopener">Open that one ↗</a> <a href="https://app.unaryx.com/e/' + escapeHtml(it.e.id) + '" target="_blank" rel="noopener">Open this one ↗</a></p>' : '') + (e && plan ? plan + '<details class="wt-fixme" id="wt-fixme"><summary>Fix it myself</summary>' + wtEditHTML(it) + '</details>' : (e ? wtEditHTML(it) : '') + plan) + '<div id="wt-why-box" hidden><textarea class="wt-why" id="wt-why" placeholder="Why it isn\'t listed (the organiser sees this)"></textarea><div class="wt-btns" style="margin-top:8px"><button type="button" class="wt-btn" data-wt-cancel>Cancel</button><button type="button" class="wt-btn w" data-wt-do="down-go" data-wt="' + escapeHtml(it.key) + '">Turn down</button></div></div>'
-    + '<div class="wt-foot">' + actions + '</div>';
+    + (it.same ? '<p class="wt-dup">Possible duplicate of <b>' + escapeHtml(it.same.name) + '</b>' + (it.same.status === 'approved' ? ' (live)' : ' (in review)') + '. <a href="https://app.unaryx.com/e/' + escapeHtml(it.same.id) + '" target="_blank" rel="noopener">Open that one ↗</a> <a href="https://app.unaryx.com/e/' + escapeHtml(it.e.id) + '" target="_blank" rel="noopener">Open this one ↗</a></p>' : '') + (e ? '<p class="wt-saved wt-photo-st" id="wt-photo-st" role="status"></p><details class="wt-fixme" id="wt-fixme"><summary>Fix it myself</summary>' + wtEditHTML(it) + '</details>' : '') + '<div id="wt-why-box" hidden><textarea class="wt-why" id="wt-why" placeholder="Why it isn\'t listed (the organiser sees this)"></textarea><div class="wt-btns" style="margin-top:8px"><button type="button" class="wt-btn" data-wt-cancel>Cancel</button><button type="button" class="wt-btn w" data-wt-do="down-go" data-wt="' + escapeHtml(it.key) + '">Turn down</button></div></div>'
+    + '<div class="wt-foot' + (it.kind === 'ready' || it.kind === 'fix' ? ' wt-lfoot' : '') + '">' + actions + '</div>';
   box.hidden = false;
+  wtMountMaps(box);   // P-001 (6)
 }
 /** W-315 (6-one-queue.png, desktop listing open): fix a listing in place. Each field saves as it changes,
  *  only while the listing is still pending; a listing that becomes complete moves up to Needs you. */
@@ -13507,19 +13584,52 @@ function wtCityFor(e, list = (typeof cities !== 'undefined' ? cities : []), here
   const kl = (list || []).find((c) => c && /^kuala lumpur$/i.test(String(c.name || '').trim()));
   return ok(kl) ? kl : null;
 }
+/* P-001 (6): Fix it myself drew Apple's static dark snapshot with no labels (parks and water as green and blue blocks),
+   even in the light theme. Now the live MapKit map, as Move the pin and the pin checks use, in the Panel's scheme with
+   labels; the snapshot stays as the fallback when MapKit can't load. */
+function wtMapSlot(lat, lng, pin, alt) {
+  const la = Number(lat).toFixed(5), ln = Number(lng).toFixed(5);
+  return '<div class="wt-livemap wt-mapslot" data-wt-map="' + la + ',' + ln + ',' + (pin ? 1 : 0) + '" role="img" aria-label="' + escapeHtml(alt) + '"></div>';
+}
+const pnMapScheme = () => (document.documentElement.classList.contains('pnl') ? mapkit.Map.ColorSchemes.Light : mapkit.Map.ColorSchemes.Dark);
+async function wtMountMaps(root) {
+  const slots = [...(root || document).querySelectorAll('[data-wt-map]')]; if (!slots.length) return;
+  const still = () => slots.filter((h) => h.isConnected && !h._map);
+  try {
+    // MapKit that never answers (a refused token, no network) falls back after 6 s instead of leaving an empty box.
+    await Promise.race([initMapkit(), new Promise((_, no) => setTimeout(() => no(new Error('map timeout')), 6000))]);
+    if (typeof mapkit === 'undefined' || typeof mapkit.Map !== 'function') throw new Error('map library');
+    for (const host of still()) {
+      const [lat, lng, pin] = host.dataset.wtMap.split(',').map(Number);
+      const at = new mapkit.Coordinate(lat, lng);
+      const map = new mapkit.Map(host, { center: at, colorScheme: pnMapScheme(), showsPointsOfInterest: true, isRotationEnabled: false, showsCompass: mapkit.FeatureVisibility.Hidden });
+      map.region = new mapkit.CoordinateRegion(at, pin ? new mapkit.CoordinateSpan(0.008, 0.008) : new mapkit.CoordinateSpan(0.3, 0.3));
+      if (pin) { const a = new mapkit.MarkerAnnotation(at, { color: '#5A44C8', glyphColor: '#FFFFFF' }); map.addAnnotation(a); host._pin = a; }
+      host._map = map;
+    }
+  } catch (err) {
+    for (const host of still()) {
+      const [lat, lng, pin] = host.dataset.wtMap.split(',');
+      const im = document.createElement('img'); im.className = 'wt-map'; im.alt = host.getAttribute('aria-label') || '';
+      im.src = '/api/map?lat=' + lat + '&lng=' + lng + '&w=560&h=180' + (pin === '1' ? '' : '&pin=0'); im.onerror = () => { im.hidden = true; };
+      host.replaceWith(im);
+    }
+  }
+}
 function wtEditHTML(it) {
   const e = it.e, v = (x) => escapeHtml(x == null ? '' : String(x));
   const pin = e.latitude != null && e.longitude != null ? Number(e.latitude).toFixed(5) + ', ' + Number(e.longitude).toFixed(5) : '';
-  const tz = wtTz(e), a = e.start_time ? wtLocal(e.start_time, tz) : { day: '', hm: '' }, b = e.end_time ? wtLocal(e.end_time, tz) : { hm: '' };
-  // W315-6: When, as frame 6 (date, start to end), in the event's own city time.
-  // OD-web-W315-17: the list form's look: 'Sat 30 Jan 2027' over the date field, and 15-minute time lists ('Add end time' when empty).
-  const when = '<label class="wt-when"><span>When</span><span class="wt-wrow"><span class="wt-dp"><input type="date" id="wt-day" value="' + v(a.day) + '" aria-label="Date"><span class="wt-dp-t' + (a.day ? '' : ' empty') + '" id="wt-day-t">' + escapeHtml(a.day ? wtDayLong(a.day) : 'Pick a date') + '</span></span>'
-    + '<select id="wt-t1" aria-label="Starts">' + wtClockOptions(a.hm, 'Start time') + '</select><span>to</span><select id="wt-t2" aria-label="Ends">' + wtClockOptions(b.hm, 'Add end time') + '</select></span></label>';
+  const tz = wtTz(e), a = e.start_time ? wtLocal(e.start_time, tz) : { day: '', hm: '' }, b = e.end_time ? wtLocal(e.end_time, tz) : { day: '', hm: '' };
+  // W315-6: When, in the event's own city time. P-001 (5): a start date and an end date, so a run (Fri 4 Dec to Fri 12 Feb)
+  // saves as a run, not one day. The date's words sit on a button over a hidden native field, never drawn over its text.
+  const dp = (id, day, lab) => '<span class="wt-dp"><span class="wt-dp-t' + (day ? '' : ' empty') + '" id="' + id + '-t">' + escapeHtml(day ? wtDayLong(day) : 'Pick a date') + '</span><input type="date" id="' + id + '" value="' + v(day) + '" aria-label="' + lab + '"></span>';
+  const when = '<div class="wt-when"><span>When</span><span class="wt-wrow2"><span class="wt-wl">Starts</span>' + dp('wt-day', a.day, 'Start date') + '<select id="wt-t1" aria-label="Start time">' + wtClockOptions(a.hm, 'Start time') + '</select>'
+    + '<span class="wt-wl">Ends</span>' + dp('wt-day2', b.day || '', 'End date') + '<select id="wt-t2" aria-label="End time">' + wtClockOptions(b.hm, 'Add end time') + '</select></span></div>';
   // W315-5: a map with the pin and the paste-a-link field; raw coordinates only behind 'Enter coordinates'.
   // Dex 7 Dec 23:4x (2): no pin yet, the map still draws the listing's city (no pin on it) instead of nothing.
   const town = pin ? null : wtCityFor(e);
-  const map = pin ? '<img class="wt-map" alt="The pin on a map" src="/api/map?lat=' + Number(e.latitude).toFixed(5) + '&lng=' + Number(e.longitude).toFixed(5) + '&w=560&h=180" onerror="this.hidden=true">'
-    : town ? '<img class="wt-map" alt="' + escapeHtml(town.name) + ' on a map, no pin yet" src="/api/map?lat=' + Number(town.latitude).toFixed(5) + '&lng=' + Number(town.longitude).toFixed(5) + '&w=560&h=180&pin=0" onerror="this.hidden=true">' : '';
+  // P-001 (6): the live map the rest of the Panel uses (labels, the Panel's own light or dark), mounted by wtMountMaps.
+  const map = pin ? wtMapSlot(e.latitude, e.longitude, true, 'The pin on a map') : town ? wtMapSlot(town.latitude, town.longitude, false, town.name + ' on a map, no pin yet') : '';
   const pinF = '<div class="wt-pinbox"><span class="wt-pinl">Pin</span>' + map + '<p class="wt-pinst">' + (pin ? 'Pin set. <button type="button" class="wt-mv" data-wt-movepin>Move the pin</button>' : 'No pin yet.') + '</p>'
     + '<input id="wt-pin" value="" placeholder="Paste a Google Maps link" aria-label="Paste a Google Maps link">'
     + '<details class="wt-xy"><summary>Enter coordinates</summary><input id="wt-pinxy" value="' + v(pin) + '" placeholder="lat, lng" aria-label="Coordinates"></details></div>';
@@ -13549,14 +13659,16 @@ async function wtSave(it, patch) {
   if (note) note.textContent = 'Saved';
   return true;
 }
-/** After an edit: the missing list again; complete -> Needs you (ready), else stays in AI can fix. */
+/** After an edit: the missing list again; complete or photo-only -> ready (Approve), else fix. */
 function wtRecheck(it) {
   const miss = wtMissing(it.e, null).concat((it.miss || []).filter((m) => m[0] === 'dup' && it.e.image_url === it.dupUrl));
-  const was = it.part;
-  if (!miss.length) { it.part = 'need'; it.kind = 'ready'; it.label = 'Listing'; it.miss = null; it.sub = [wtWhen(it.e), it.e.venue].filter(Boolean).join(', '); }
-  else { it.part = 'ai'; it.kind = 'fix'; it.label = 'Missing info'; it.miss = miss; it.sub = miss.map((m) => m[1]).join(', ').replace(/^./, (c) => c.toUpperCase()); }
+  const was = it.kind;
+  it.part = 'need';   // P-001 (3): one list
+  if (!miss.length) { it.kind = 'ready'; it.label = 'Listing'; it.miss = null; it.sub = [wtWhen(it.e), it.e.venue].filter(Boolean).join(', '); }
+  else if (wtPhotoOnly(miss)) { it.kind = 'ready'; it.label = 'Listing'; it.miss = miss; it.sub = wtMissLine(miss); }
+  else { it.kind = 'fix'; it.label = 'Missing info'; it.miss = miss; it.sub = wtMissLine(miss); }
   it.thumb = it.e.image_url || it.thumb;
-  if (was !== it.part) renderWait(); else { const r = document.querySelector('#pane-wait .wt-row[data-wt="' + CSS.escape(it.key) + '"]'); if (r) r.outerHTML = wtRowHTML(it, Date.now()); }
+  if (was !== it.kind) renderWait(); else { const r = document.querySelector('#pane-wait .wt-row[data-wt="' + CSS.escape(it.key) + '"]'); if (r) r.outerHTML = wtRowHTML(it, Date.now()); }
   const n = wtItems.filter((x) => x.part === 'need' && !x.test).length; $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
 }
 let wtTyping = null;
@@ -13569,13 +13681,17 @@ async function wtMovePin(btn) {
   try {
     await initMapkit();
     if (typeof mapkit.Map !== 'function') throw new Error('map library');
-    const host = document.createElement('div'); host.className = 'wt-livemap';
-    const old = box.querySelector('.wt-map'); if (old) old.replaceWith(host); else box.insertBefore(host, box.querySelector('.wt-pinst'));
     const at = new mapkit.Coordinate(Number(tgt.latitude), Number(tgt.longitude));
-    const map = new mapkit.Map(host, { center: at, colorScheme: mapkit.Map.ColorSchemes.Dark, showsPointsOfInterest: false, isRotationEnabled: false });
-    map.region = new mapkit.CoordinateRegion(at, new mapkit.CoordinateSpan(0.006, 0.006));
-    const pinA = new mapkit.MarkerAnnotation(at, { color: '#FFFFFF', glyphColor: '#140F2E', draggable: true, title: (it.e ? it.e.venue : tgt.name) || '' });
-    map.addAnnotation(pinA);
+    let host = box.querySelector('[data-wt-map]'), map = host && host._map, pinA = host && host._pin;   // P-001 (6): the map already on screen
+    if (!map) {
+      host = document.createElement('div'); host.className = 'wt-livemap';
+      const old = box.querySelector('.wt-map'); if (old) old.replaceWith(host); else box.insertBefore(host, box.querySelector('.wt-pinst'));
+      map = new mapkit.Map(host, { center: at, colorScheme: pnMapScheme(), showsPointsOfInterest: true, isRotationEnabled: false });
+      map.region = new mapkit.CoordinateRegion(at, new mapkit.CoordinateSpan(0.006, 0.006));
+    }
+    if (pinA) map.removeAnnotation(pinA);
+    pinA = new mapkit.MarkerAnnotation(at, { color: '#5A44C8', glyphColor: '#FFFFFF', draggable: true, title: (it.e ? it.e.venue : tgt.name) || '' });
+    map.addAnnotation(pinA); if (host) host._pin = pinA;
     pinA.addEventListener('drag-end', async () => {
       const c = pinA.coordinate, patch = { latitude: Number(c.latitude.toFixed(6)), longitude: Number(c.longitude.toFixed(6)) };
       if (await save(patch)) { const xy = $('wt-pinxy') || $('wt-pl-pinxy'); if (xy) xy.value = patch.latitude.toFixed(5) + ', ' + patch.longitude.toFixed(5); if (note) note.textContent = 'Pin moved and saved.'; }
@@ -13586,15 +13702,22 @@ async function wtMovePin(btn) {
     if (note) note.textContent = "The map didn't open. Paste a Google Maps link instead.";
   }
 }
-/** W315-6: the When field's patch: start and end in the event's zone; an end before the start is the next day. */
-function wtWhenPatch(it) {
-  const day = $('wt-day').value, t1 = $('wt-t1').value, t2 = $('wt-t2').value, tz = wtTz(it.e);
-  if (!day || !t1) { $('wt-saved').textContent = 'Pick a date and a start time.'; return null; }
+/** P-001 (5): start and end, each its own date, in the event's zone. No end date: the start date. An end before the start on
+ *  the same date is the next morning; an end date before the start date is refused, never saved. Pure but for `say`. */
+function wtWhenFrom(day, t1, day2, t2, tz, say) {
+  if (!day || !t1) { say('Pick a start date and time.'); return null; }
   const start = wtIso(day, t1, tz); if (!start) return null;
-  let end = t2 ? wtIso(day, t2, tz) : null;
-  if (end && Date.parse(end) <= Date.parse(start)) end = new Date(Date.parse(end) + 86400000).toISOString();
-  return end ? { start_time: start, end_time: end } : { start_time: start };
+  if (day2 && day2 < day) { say('The end date is before the start.'); return null; }
+  if (!t2) return day2 && day2 !== day ? (say('Pick an end time.'), null) : { start_time: start };
+  let end = wtIso(day2 || day, t2, tz); if (!end) return null;
+  if (Date.parse(end) <= Date.parse(start)) { if ((day2 || day) !== day) { say('The end is before the start.'); return null; } end = new Date(Date.parse(end) + 86400000).toISOString(); }
+  return { start_time: start, end_time: end };
 }
+/** W315-6: the When field's patch: start and end in the event's zone. */
+function wtWhenPatch(it) {
+  return wtWhenFrom($('wt-day').value, $('wt-t1').value, ($('wt-day2') || {}).value || '', $('wt-t2').value, wtTz(it.e), (m) => { $('wt-saved').textContent = m; });
+}
+function wtDayText(inp) { const t = $(inp.id + '-t'); if (t) { t.textContent = inp.value ? wtDayLong(inp.value) : 'Pick a date'; t.classList.toggle('empty', !inp.value); } }
 function wtField(ev) {
   if (/^wt-pl-/.test(ev.target.id || '')) { wtPlaceField(ev); return; }   // W-417
   const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.e) return;
@@ -13602,24 +13725,53 @@ function wtField(ev) {
   if (id === 'wt-pt') { $('wt-pa').hidden = ev.target.value !== 'paid'; wtSave(it, { price_type: ev.target.value || null, price_amount: ev.target.value === 'paid' ? (Number($('wt-pa').value) || null) : null }); return; }
   if (id === 'wt-et') { wtSave(it, { entry_type: ev.target.value || null }); return; }   // W-410
   const map = { 'wt-pa': () => ({ price_amount: Number(ev.target.value) || null }), 'wt-cr': () => ({ image_credit: ev.target.value.trim() || null }), 'wt-cat': () => ({ category: ev.target.value.trim() || null }), 'wt-ven': () => ({ venue: ev.target.value.trim() || null }),
-    'wt-day': () => { const t = $('wt-day-t'); if (t) { t.textContent = ev.target.value ? wtDayLong(ev.target.value) : 'Pick a date'; t.classList.toggle('empty', !ev.target.value); } return wtWhenPatch(it); }, 'wt-t1': () => wtWhenPatch(it), 'wt-t2': () => wtWhenPatch(it),
+    'wt-day': () => { wtDayText(ev.target); return wtWhenPatch(it); }, 'wt-day2': () => { wtDayText(ev.target); return wtWhenPatch(it); }, 'wt-t1': () => wtWhenPatch(it), 'wt-t2': () => wtWhenPatch(it),
     'wt-pinxy': () => { const p = wtPinFrom(ev.target.value); if (!p) { $('wt-saved').textContent = ev.target.value.trim() ? "That isn't a pin: lat, lng" : ''; return null; } return p; },
     'wt-pin': () => { const p = wtPinFrom(ev.target.value); if (!p) { $('wt-saved').textContent = ev.target.value.trim() ? "That isn't a pin: paste a Google Maps link or lat, lng" : ''; return null; } return p; } };
   if (!map[id]) return;
   clearTimeout(wtTyping);
   wtTyping = setTimeout(() => { const patch = map[id](); if (patch) wtSave(it, patch); }, ev.type === 'change' ? 0 : 700);
 }
-async function wtPhoto(file) {
-  const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.e || !file) return;
-  if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '')) { $('wt-saved').textContent = 'That file is not a photo.'; return; }
+/* P-001 (1): the photo used to ride the field upload queue (one item at a time behind anything else waiting on that
+   browser, retried for up to 90 s, never rechecking the listing), so the card kept saying 'No photo' and nothing said why.
+   Now it uploads straight away and says what happened: 'Photo added', or why not. */
+const WT_PHOTO_MAX = 10 * 1024 * 1024;
+const WT_PHOTO_FAIL = 'Couldn’t upload. Try a JPG or PNG under 10 MB.';
+/** Whether a picked file can be a listing photo: '' if so, else the line to show. Pure. */
+function wtPhotoCheck(file) {
+  if (!file) return WT_PHOTO_FAIL;
+  const okType = /^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type || '') || (!file.type && /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || ''));
+  if (!okType || !(file.size > 0) || file.size > WT_PHOTO_MAX) return WT_PHOTO_FAIL;
+  return '';
+}
+async function wtPhoto(file, input) {
+  const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.e) return;
+  const st = $('wt-photo-st'), say = (m, bad) => { if (st) { st.textContent = m; st.classList.toggle('bad', Boolean(bad)); } };
+  if (input) input.value = '';   // the same file can be picked again after a failure
+  const no = wtPhotoCheck(file); if (no) { say(no, true); return; }
+  const pic = document.querySelector('#wt-detail .wt-drop'); if (pic) pic.classList.add('busy');
+  say('Uploading…');
   try {
-    $('wt-saved').textContent = 'Preparing…';
-    const { blob } = await evResize(file);
-    await queueCountryWork({ kind: 'event_photo', eventID: it.e.id, credit: (($('wt-cr') || {}).value || '').trim() || null, bytes: await blob.arrayBuffer() }, it.e.name || 'Event', crypto.randomUUID());
-    const url = URL.createObjectURL(blob);
-    const pic = document.querySelector('#wt-detail .wt-drop'); if (pic) { pic.replaceChildren(); const im = document.createElement('img'); im.src = url; im.alt = ''; pic.appendChild(im); }
-    $('wt-saved').textContent = 'Photo uploading; the listing keeps it when the upload lands.';
-  } catch (err) { $('wt-saved').textContent = (err && err.message) || 'Could not read that photo.'; }
+    let blob;
+    try { blob = (await evResize(file)).blob; } catch (err) { say(/pixels wide/.test(String(err && err.message)) ? err.message : WT_PHOTO_FAIL, true); return; }
+    const path = 'events/' + it.e.id + '-' + Date.now() + '.jpg';
+    const up = await db.storage.from('event-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) throw new Error(up.error.message);
+    const url = db.storage.from('event-photos').getPublicUrl(path).data.publicUrl;
+    const patch = { image_url: url, storage_path: path }, cr = (($('wt-cr') || {}).value || '').trim();
+    if (cr) patch.image_credit = cr;
+    const { data, error } = await db.from('world_events').update(patch).eq('id', it.e.id).eq('status', 'pending').select('id');
+    if (error) throw new Error(error.message);
+    if (!data || !data.length) { say('Not added: this listing was decided elsewhere.', true); return; }
+    Object.assign(it.e, patch); it.thumb = url;
+    if (pic) { pic.replaceChildren(); const im = document.createElement('img'); im.src = URL.createObjectURL(blob); im.alt = ''; pic.appendChild(im); const inp = document.createElement('input'); inp.type = 'file'; inp.id = 'wt-photo'; inp.hidden = true; inp.accept = 'image/jpeg,image/png,image/webp,image/heic,image/heif'; pic.appendChild(inp); }
+    wtRecheck(it); if (wtSel === it.key) wtDetail();
+    const shown = document.querySelector('#wt-detail .wt-drop img'); if (shown) shown.src = URL.createObjectURL(blob);   // the picked photo at once, whatever the CDN does
+    const st2 = $('wt-photo-st'); if (st2) { st2.textContent = 'Photo added'; st2.classList.remove('bad'); }
+  } catch (err) {
+    say(WT_PHOTO_FAIL, true);
+    try { console.warn('[wt-photo]', err && err.message); } catch (e) { /* none */ }
+  } finally { const p2 = document.querySelector('#wt-detail .wt-drop'); if (p2) p2.classList.remove('busy'); }
 }
 
 /** Approve / Turn down / Mark sorted: off the list now, written after the Undo window. */
@@ -13723,7 +13875,7 @@ function wtPinMap(f) {
 function wtPlaceEditHTML(l, withHours) {
   const v = (x) => escapeHtml(x == null ? '' : String(x));
   const pin = l.latitude != null && l.longitude != null ? Number(l.latitude).toFixed(5) + ', ' + Number(l.longitude).toFixed(5) : '';
-  const map = pin ? '<img class="wt-map" alt="The pin on a map" src="/api/map?lat=' + Number(l.latitude).toFixed(5) + '&lng=' + Number(l.longitude).toFixed(5) + '&w=560&h=180" onerror="this.hidden=true">' : '';
+  const map = pin ? wtMapSlot(l.latitude, l.longitude, true, 'The pin on a map') : '';   // P-001 (6)
   const wd = l.operating_hours && Array.isArray(l.operating_hours.weekdayDescriptions) ? l.operating_hours.weekdayDescriptions : [];
   return '<details class="wt-fixme" id="wt-fixme"><summary>Fix it myself</summary><div class="wt-edit">'
     + '<label><span>Name</span><input id="wt-pl-name" value="' + v(l.name) + '" autocomplete="off"></label>'
@@ -13761,7 +13913,7 @@ async function wtReportDetail(it, box, list, i) {
   const key = it.key, head = (sub) => '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
     + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(it.title) + '</h2>' + (sub ? '<p class="wt-rep-sub">' + escapeHtml(sub) + '</p>' : '');
   const foot = '<div class="wt-foot wt-rep-foot"><button type="button" class="wt-btn" data-wt-do="notok" data-wt="' + escapeHtml(key) + '">Not a problem</button><button type="button" class="wt-btn w" data-wt-do="fixed" data-wt="' + escapeHtml(key) + '">Fixed</button></div>';
-  const draw = (sub, body) => { if (wtSel !== key) return; box.innerHTML = head(sub) + '<div class="wt-rep">' + body + '</div>' + foot; box.hidden = false; };
+  const draw = (sub, body) => { if (wtSel !== key) return; box.innerHTML = head(sub) + '<div class="wt-rep">' + body + '</div>' + foot; box.hidden = false; wtMountMaps(box); };
   if (it.kind === 'post') {
     const x = it.x;
     draw('', wtRows([['Reason', wtWord(x.detail || 'No reason given')], ['Reported by', x.reports > 1 ? x.reports + ' people' : '1 person'], ['Reported', wtWhenLong(x.at)]]));
@@ -13786,7 +13938,8 @@ async function wtReportDetail(it, box, list, i) {
     it.place = l || null;
     const today = Array.isArray(wd) ? wd[(new Date(Date.now() + 8 * 3600000).getUTCDay() + 6) % 7] : null;
     const hours = /hour|open|clos/i.test(r.issue_type || '') && today ? String(today).replace(/^[A-Za-z]+:\s*/, '').replace(/ | /g, ' ').replace(/\s*[–-]\s*/, ' to ') : null;
-    draw(l ? wtArea(l.address) : '', wtRows([['Reason', wtWord(r.issue_type || 'Something is wrong')], hours ? ['Hours on Suna', hours] : null, ['Reported by', u && u.username ? '@' + u.username : 'Someone'], ['Reported', wtWhenLong(r.created_at)]])
+    const prof = user && it.uname ? '<a class="wt-rep-link" href="https://app.unaryx.com/u/' + encodeURIComponent(it.uname) + '" target="_blank" rel="noopener">Open @' + escapeHtml(it.uname) + '’s profile ↗</a>' : '';   // P-001 (7): opens in Suna on a phone
+    draw(l ? wtArea(l.address) : '', wtRows([['Reason', wtWord(r.issue_type || 'Something is wrong')], hours ? ['Hours on Suna', hours] : null, ['Reported by', u && u.username ? '@' + u.username : 'Someone'], ['Reported', wtWhenLong(r.created_at)]]) + prof
       + (user || !l ? '' : '<button type="button" class="wt-rep-link" data-wt-fixme>Fix it myself</button>' + wtPlaceEditHTML(l, /hour|open|clos/i.test(r.issue_type || ''))));   // W-417 (1)
     return;
   }
@@ -13854,7 +14007,8 @@ $('pane-wait').addEventListener('click', (ev) => {
   const row = ev.target.closest('.wt-row[data-wt]'); if (row) { wtSel = row.dataset.wt; wtDetail(); if (!DK.matches) window.scrollTo(0, 0); }
 });
 $('pane-wait').addEventListener('input', wtField);
-$('pane-wait').addEventListener('change', (ev) => { if (ev.target.id === 'wt-photo') wtPhoto(ev.target.files && ev.target.files[0]); else wtField(ev); });
+$('pane-wait').addEventListener('change', (ev) => { if (ev.target.id === 'wt-photo') wtPhoto(ev.target.files && ev.target.files[0], ev.target); else wtField(ev); });
+$('pane-wait').addEventListener('click', (ev) => { const d = ev.target.closest('.wt-dp input[type=date]'); if (d && typeof d.showPicker === 'function') { try { d.showPicker(); } catch (e) { /* not from this gesture */ } } });   // P-001 (5)
 $('pane-wait').addEventListener('dragover', (ev) => { if (ev.target.closest('.wt-drop')) ev.preventDefault(); });
 $('pane-wait').addEventListener('drop', (ev) => { const d = ev.target.closest('.wt-drop'); if (!d) return; ev.preventDefault(); wtPhoto(ev.dataTransfer.files && ev.dataTransfer.files[0]); });
 $('pane-wait').addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.wt-row[data-wt]')) { ev.preventDefault(); ev.target.click(); } });
@@ -13953,11 +14107,20 @@ function renderFeedback() {
   $('fbk-chips').innerHTML = [['open', 'To sort', open.length], ['all', 'All', fbkRows.length]]
     .map(([k, l, n]) => '<button type="button" data-fbk="' + k + '" aria-pressed="' + (fbkFilter === k) + '">' + l + '<em>' + n + '</em></button>').join('');
   const rows = fbkFilter === 'open' ? open : fbkRows;
-  $('fbk-table').innerHTML = rows.length ? '<table><thead><tr><th>Sent</th><th>Kind</th><th>What they said</th><th class="dk">Version</th></tr></thead><tbody>'
-    + rows.map((f) => '<tr><td>' + escapeHtml(new Date(f.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) + '</td><td>' + escapeHtml(f.kind || '') + '</td><td>' + escapeHtml(f.body || '') + '</td><td class="dk">' + escapeHtml(f.app_version || '') + '</td></tr>').join('') + '</tbody></table>'
+  $('fbk-table').innerHTML = rows.length ? '<table><thead><tr><th>Sent</th><th>Kind</th><th>What they said</th><th class="dk">Version</th><th></th></tr></thead><tbody>'
+    + rows.map((f) => '<tr><td>' + escapeHtml(new Date(f.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) + '</td><td>' + escapeHtml(f.kind || '') + '</td><td>' + escapeHtml(f.body || '') + '</td><td class="dk">' + escapeHtml(f.app_version || '') + '</td><td>' + (f.handled_at ? '<span class="sub">Sorted</span>' : '<button type="button" class="ghost fbk-sort" data-fbk-sort="' + escapeHtml(f.id) + '">Mark sorted</button>') + '</td></tr>').join('') + '</tbody></table>'
     : '<p class="sub" style="padding:16px;margin:0">' + (fbkFilter === 'open' ? 'Nothing to sort.' : 'No feedback yet.') + '</p>';
 }
 $('fbk-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-fbk]'); if (b) { fbkFilter = b.dataset.fbk; renderFeedback(); } });
+// P-001 (9): feedback is sorted here now (it left Waiting on you), with the same write the queue made.
+$('fbk-table').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-fbk-sort]'); if (!b) return; const f = fbkRows.find((x) => String(x.id) === b.dataset.fbkSort); if (!f) return;
+  b.disabled = true; b.textContent = 'Saving…';
+  const at = new Date().toISOString();
+  const r = await db.from('feedback').update({ status: 'sorted', handled_at: at, handled_by: (profile && profile.username) || 'panel' }).eq('id', f.id).select('id').then((x) => x, () => ({ error: 1 }));
+  if (r.error || !r.data || !r.data.length) { b.disabled = false; b.textContent = 'Didn’t save. Try again'; return; }
+  f.handled_at = at; renderFeedback();
+});
 let orRows = [];
 async function orCall(body) {
   const token = await amToken();
@@ -13996,15 +14159,24 @@ async function loadInbox(render) {
   try { out = await orCall({ action: 'inbox_list' }); }
   catch (e) { if (render) { $('ib-list').innerHTML = ''; $('ib-note').hidden = false; listFail($('ib-note'), 'the inbox', () => loadInbox(true)); } return; }
   ibRows = out.items || [];
+  await pnLoadTesters();   // P-001 (10)
+  const postIds = [...new Set(ibRows.filter((x) => x.kind === 'post_reported' && x.detail && x.detail.post).map((x) => x.detail.post))].filter((x) => !ibPosts.has(x));
+  if (postIds.length) {   // P-001 (8): the post's place and poster
+    const pq = await db.from('community_posts').select('id,username,user_id,landmark_id').in('id', postIds).then((r) => r.data || [], () => []);
+    const lids = [...new Set(pq.map((x) => x.landmark_id).filter(Boolean))];
+    const lq = lids.length ? await db.from('landmarks').select('id,name').in('id', lids).then((r) => r.data || [], () => []) : [];
+    const ln = new Map(lq.map((l) => [l.id, l.name]));
+    for (const x of pq) ibPosts.set(x.id, { username: x.username || '', user_id: x.user_id, place: ln.get(x.landmark_id) || '' });
+  }
   const n = ibCount();
   $('inbox-count').textContent = String(n); $('inbox-count').classList.toggle('zero', n === 0);
   if (typeof dkTab !== 'undefined' && dkTab === 'home' && typeof renderDkHome === 'function') renderDkHome();
   if (render) renderInbox();
 }
-function ibCount() { return ibRows.filter((x) => !x.read_at && !x.test && ibMeans(x).need).length; }   // W-446: only Needs you counts
+function ibCount() { return ibRows.filter((x) => !x.read_at && !ibTest(x) && ibMeans(x).need).length; }   // W-446: only Needs you counts
 function renderInbox() {
-  const showTest = $('ib-test').checked;
-  const open = ibRows.filter((x) => !x.read_at && (showTest || !x.test));
+  const showTest = pnShowTest();   // P-001 (10): the one switch, in Account and build
+  const open = ibRows.filter((x) => !x.read_at && (showTest || !ibTest(x)));
   const need = open.filter((x) => ibMeans(x).need), fyi = open.filter((x) => !ibMeans(x).need);
   $('ib-need-h').hidden = $('ib-need').hidden = !need.length; $('ib-need').innerHTML = need.map(ibItem).join('');
   $('ib-fyi-h').hidden = $('ib-fyi').hidden = !fyi.length; $('ib-fyi').innerHTML = fyi.map(ibItem).join('');
@@ -14019,9 +14191,9 @@ $('pane-inbox').addEventListener('click', (e) => {
   if (op) { const it = ibRows.find((x) => x.id === op.dataset.ibOpen); if (!it) return; read(it); renderInbox(); const go = ibMeans(it).go; if (go) switchTab(go); return; }
   const dn = e.target.closest('[data-ib-done]');
   if (dn) { const it = ibRows.find((x) => x.id === dn.dataset.ibDone); if (!it) return; const row = dn.closest('.ib-item'); row.classList.add('gone'); read(it); setTimeout(renderInbox, 220); return; }
-  if (e.target.closest('#ib-all-read')) { for (const it of ibRows.filter((x) => !x.read_at && !ibMeans(x).need && ($('ib-test').checked || !x.test))) read(it); renderInbox(); }   // the information items only
+  if (e.target.closest('#ib-all-read')) { for (const it of ibRows.filter((x) => !x.read_at && !ibMeans(x).need && (pnShowTest() || !ibTest(x)))) read(it); renderInbox(); }   // the information items only
 });
-$('ib-test').addEventListener('change', renderInbox);
+$('pn-test').addEventListener('change', (e) => { try { localStorage.setItem('suna-panel-show-test', e.target.checked ? '1' : '0'); } catch (err) { /* private mode */ } location.reload(); });   // P-001 (10)
 function orForm(id, action) {
   const slot = $('or-form-' + id);
   const o = orRows.find((x) => x.session_id === id); if (!o || !slot) return;
@@ -14221,15 +14393,15 @@ function rvWhen(iso) {
   const d = new Date(iso);
   return isNaN(d) ? 'never' : d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()];
 }
-/** One row's second line. */
+/** P-001 (14): where the hours came from, in words ('admin' read as an internal word). Pure. */
+const RV_HOURS = { admin: 'Hours from us', visitors: 'Hours from visitors', user: 'Hours from a visitor' };
+/** One row's second line, in plain words: 'Not checked yet. Hours from us. Missing: hours source, cover.' Pure. */
 function rvLine(p) {
   if (p.hidden) return hiddenLine(p.missing);   // W-370 (3)
   const miss = rvMissing(p);
-  return (p.saves || 0) + ((p.saves || 0) === 1 ? ' save' : ' saves')
-    + (p.itinStops ? ', ' + p.itinStops + ' in plans' : '') + (p.visits ? ', ' + p.visits + ' visits' : '')
-    + ', verified ' + rvWhen(p.last_verified_at)
-    + ', hours ' + (p.hours_source || '—')
-    + ', ' + (miss.length ? 'needs ' + miss.join(', ') : 'nothing missing');
+  const use = [(p.saves || 0) + ((p.saves || 0) === 1 ? ' save' : ' saves'), p.itinStops ? p.itinStops + ' in plans' : '', p.visits ? p.visits + ' visits' : ''].filter(Boolean).join(', ');
+  const hrs = p.hours_source ? (RV_HOURS[p.hours_source] || 'Hours from ' + p.hours_source) : (p.operating_hours ? 'Hours, source unknown' : 'No hours');
+  return use + '. ' + (p.last_verified_at ? 'Checked ' + rvWhen(p.last_verified_at) : 'Not checked yet') + '. ' + hrs + '. ' + (miss.length ? 'Missing: ' + miss.join(', ') + '.' : 'Nothing missing.');
 }
 /** Sort: most saves first, then never-verified before verified, then by name. */
 function rvSort(a, b) {
@@ -14278,35 +14450,34 @@ async function loadReview() {
   if (rvBusy) { rvAgain = true; return; }   // W-362 (g): don't drop a city picked while the first one loads
   rvBusy = true; rvAgain = false;
   const list = $('rv-list');
-  list.innerHTML = '<p class="sub">Loading…</p>';
+  // P-001 (14): KL took about 5 s on 'Loading…': every read ran one after another (pages of 1000, then a use-count call per 500
+  // places, then two reads per 150). Now: skeleton rows at once, the pages and the use counts in parallel, the first 50 drawn
+  // as soon as the ranking is known (it needs only the use counts), then tips, plans, events and hidden places fill in.
+  list.innerHTML = '<p class="sub rv-loading">Loading places</p>' + '<div class="pn-skel"></div>'.repeat(6);
+  $('rv-sub').textContent = '';
   $('rv-more').hidden = true;
   try {
     const cityId = $('rv-city').value;
-    let places = [];
-    for (let from = 0; from < 6000; from += 1000) {
-      const { data, error } = await db.from('landmarks')
-        .select('id,name,latitude,longitude,cover_image_url,cover_source,operating_hours,hours_source,hours_source_ref,hours_checked_at,description,last_verified_at,business_status,business_status_checked_at')
-        .eq('city_id', cityId).eq('is_hidden', false).order('name').range(from, from + 999);
-      if (error) throw error;
-      places = places.concat(data || []);
-      if (!data || data.length < 1000) break;
-    }
+    const cols = 'id,name,latitude,longitude,cover_image_url,cover_source,operating_hours,hours_source,hours_source_ref,hours_checked_at,description,last_verified_at,business_status,business_status_checked_at';
+    const page = (from) => db.from('landmarks').select(cols).eq('city_id', cityId).eq('is_hidden', false).order('name').range(from, from + 999)
+      .then((r) => { if (r.error) throw r.error; return r.data || []; });
+    // Four pages at once (KL is about 3,300 places: 0.75 s to the ranking, against 1.6 s a page at a time); more only if the fourth is full.
+    let places = (await Promise.all([0, 1000, 2000, 3000].map(page))).flat();
+    if (places.length === 4000) places = places.concat((await Promise.all([4000, 5000].map(page))).flat());
     const ids = places.map((p) => p.id);
     const use = new Map(), tips = new Map(), stops = new Set();
-    for (const c of rvChunks(ids, 500)) {
-      // W-214: counts only (saves, itinerary stops, visits), admin only, checked in the function.
-      const { data, error } = await db.rpc('admin_place_use_counts', { p_landmark_ids: c });
-      if (error) throw error;
-      for (const r of data || []) use.set(r.landmark_id, r);
-    }
-    for (const c of rvChunks(ids, 150)) {
-      const [h, s] = await Promise.all([
-        db.from('place_hints').select('landmark_id').eq('status', 'published').in('landmark_id', c),
-        db.from('public_itinerary_stops').select('landmark_id').in('landmark_id', c),
-      ]);
-      for (const r of (h.data || [])) tips.set(r.landmark_id, (tips.get(r.landmark_id) || 0) + 1);
-      for (const r of (s.data || [])) stops.add(r.landmark_id);
-    }
+    const hidP = db.rpc('panel_hidden_places', { p_limit: 1000 }).then((r) => r, (e) => ({ error: e }));   // started now, read later
+    // W-214: counts only (saves, itinerary stops, visits), admin only, checked in the function.
+    await Promise.all(rvChunks(ids, 500).map((c) => db.rpc('admin_place_use_counts', { p_landmark_ids: c }).then(({ data, error }) => { if (error) throw error; for (const r of data || []) use.set(r.landmark_id, r); })));
+    if ($('rv-city').value !== cityId) { rvAgain = true; return; }
+    const rowOf = (p) => ({ ...p, saves: (use.get(p.id) || {}).saves || 0, itinStops: (use.get(p.id) || {}).itinerary_stops || 0, visits: (use.get(p.id) || {}).visits || 0, tips: 0, inItinerary: false, eventVenue: false });
+    rvRows = places.map(rowOf).sort(rvSort);
+    renderReview(true);   // the first 50, most used first
+    const byId = new Map(rvRows.map((p) => [p.id, p]));
+    await Promise.all(rvChunks(ids, 150).map((c) => Promise.all([
+      db.from('place_hints').select('landmark_id').eq('status', 'published').in('landmark_id', c),
+      db.from('public_itinerary_stops').select('landmark_id').in('landmark_id', c),
+    ]).then(([h, st]) => { for (const r of (h.data || [])) tips.set(r.landmark_id, (tips.get(r.landmark_id) || 0) + 1); for (const r of (st.data || [])) stops.add(r.landmark_id); })));
     // Upcoming events in the city's box, then each place within RV_EVENT_M of one.
     let events = [];
     const lats = places.map((p) => p.latitude).filter((x) => x != null), lons = places.map((p) => p.longitude).filter((x) => x != null);
@@ -14317,18 +14488,18 @@ async function loadReview() {
         .gte('longitude', Math.min(...lons)).lte('longitude', Math.max(...lons)).limit(1000);
       events = (data || []).filter((e) => e.latitude != null);
     }
+    for (const p of byId.values()) {
+      p.tips = tips.get(p.id) || 0; p.inItinerary = stops.has(p.id);
+      p.eventVenue = p.latitude != null && events.some((e) => haversineKm(p.latitude, p.longitude, e.latitude, e.longitude) * 1000 <= RV_EVENT_M);
+    }
     // W-370 (3): this city's places hidden until they have a cover (RLS hides them from the select above).
-    const hid = await db.rpc('panel_hidden_places', { p_limit: 1000 });
+    const hid = await hidP;
     rvHiddenNote = hid.error ? (rpcMissing(hid.error) ? NO_HIDDEN_RPC : 'Couldn’t load hidden places: ' + hid.error.message) : null;
     const hidden = (hid.data || []).filter((h) => (h.missing || []).includes('cover') && (h.city_id === cityId || h.city_id == null))
       .map((h) => ({ ...h, hidden: true }));
     if ($('rv-city').value !== cityId) { rvAgain = true; return; }   // W-362 (g): another city was picked meanwhile
-    rvRows = hidden.concat(places.map((p) => ({
-      ...p, saves: (use.get(p.id) || {}).saves || 0, itinStops: (use.get(p.id) || {}).itinerary_stops || 0, visits: (use.get(p.id) || {}).visits || 0,
-      tips: tips.get(p.id) || 0, inItinerary: stops.has(p.id),
-      eventVenue: p.latitude != null && events.some((e) => haversineKm(p.latitude, p.longitude, e.latitude, e.longitude) * 1000 <= RV_EVENT_M),
-    }))).sort(rvSort);
-    renderReview(true);
+    rvRows = hidden.concat([...byId.values()]).sort(rvSort);
+    if (!document.querySelector('#rv-list .rv-card')) { const n = rvShown; renderReview(true); while (rvShown < n && !$('rv-more').hidden) renderReview(false); }   // a card she has open is left alone
   } catch (e) {
     list.innerHTML = '<p class="sub"></p>'; listFail(list.firstChild, 'places', () => openReview());
   } finally { rvBusy = false; if (rvAgain) { rvAgain = false; loadReview(); } }
@@ -15481,7 +15652,7 @@ async function tmLoadTeam0() {
     db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
   ]);
   if (st.error) throw st.error;
-  tmStaff = st.data || []; tmShifts = sh.data || []; tmEvents = ev.data || []; tmReqs = rq.data || [];
+  tmStaff = pnHideTest(st.data || [], pnTestStaff); tmShifts = sh.data || [];   // P-001 (10): 'Suna QA' and its tasks tmEvents = ev.data || []; tmReqs = rq.data || [];
   tmHours = {}; for (const h of hr.data || []) tmHours[h.staff_id] = h.worked_min || 0;
   await tmLoadOffice().catch(() => {});   // W-407
   // W-442: saved places and the names of events that shifts are at (admin only; staff never load this pane).
@@ -18587,6 +18758,19 @@ function erGo(tab) { erTab = tab; erVenueOpen = null; erSide(null); erRender(); 
 function erRender() { const f = { earn: erOverview, ecamp: erCampaigns, evenues: erVenues, emembers: erMembers, ecash: erCash, esettings: erSettings, ereport: erReport }[erTab]; if (f) f().catch(() => { $('er-main').innerHTML = '<p class="err">Couldn’t load. Try again.</p>'; }); }
 $('pane-earn').addEventListener('click', (ev) => { if (ev.target.closest('[data-er-x]')) { erSel = null; erSide(null); for (const r of document.querySelectorAll('#er-main tr.on')) r.classList.remove('on'); } });
 async function erCounts(o) { const set = (id, n) => { const b = $(id); if (b) { b.textContent = String(n); b.classList.toggle('zero', !n); } }; set('emembers-count', o.ic_to_check || 0); set('ecash-count', o.cashouts_to_pay || 0); }
+/* P-001 (10): earn_overview counts QA venues and testers (2 venues, 2 members, RM0.20 spent). Until the server leaves them out,
+   take them off here: open test venues, approved test members, and what the test members earned. */
+async function erDropTest(o) {
+  await pnLoadTesters(); const now = Date.now();
+  const [v, m] = await Promise.all([db.from('earn_venues').select('*').then((r) => r.data || [], () => []), db.rpc('earn_members_list', { p_status: null }).then((r) => r.data || [], () => [])]);
+  const tv = v.filter((x) => pnTestVenue(x) && erVenueState(x, [], now) === 'open').length;
+  const tm = m.filter((x) => pnTestUser({ id: x.user_id }));
+  o.venues_open = Math.max(0, (o.venues_open || 0) - tv);
+  o.members = Math.max(0, (o.members || 0) - tm.filter((x) => x.status === 'approved').length);
+  o.ic_to_check = Math.max(0, (o.ic_to_check || 0) - tm.filter((x) => x.status === 'checking').length);
+  o.budget_used_sen = Math.max(0, (o.budget_used_sen || 0) - tm.reduce((a, x) => a + (Number(x.earned_sen) || 0), 0));
+  return o;
+}
 /* Overview */
 /* W-436 (Dex 16 Dec 00:2x; Brian 'they must wait for me to activate in the Suna Panel'): the switch for event
    notifications (a friend is going, a friend recommends it, the ask to add a moment after an event). Off by default;
@@ -18726,9 +18910,29 @@ const plEventName = (r) => String(r.what || '').split(/\s\u00b7\s/)[0];
 /** Their own words: chats, forms, staff notes and claim messages; never our summary lines (organiser plan, event name). */
 const plSaid = (r) => { const d = r.details || {}; if (r.kind === 'organiser' || r.kind === 'partner') return ''; if (r.kind === 'event_submission') return ''; return String(d.chat || d.message || d.note || r.what || '').replace(/^\s*\u00b7\s*|\s*\u00b7\s*$/g, '').trim(); };
 function plWhen(t) { if (!t) return ''; const d = tmDay(Date.parse(t)), today = tmDay(Date.now()); return d === today ? 'Today ' + hrClock(Date.parse(t)) : d === tmAddDays(today, -1) ? 'Yesterday' : tmDayShort(d).replace(/^\w+ /, ''); }
+/* P-001 (12): one row per organisation. Rows with the same organisation (or, with no organisation, the same name; with neither,
+   the same email) fold into the newest, which carries every kind as a label (_kinds) and the folded rows (_also). Pure. */
+const plWho = (r) => r.org || r.name || String(r.email || '').split(',')[0].trim() || 'No name';
+function plOrgKey(r) {
+  const n = String(r.org || r.name || '').toLowerCase().replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  if (n) return 'n:' + n;
+  const e = String(r.email || '').split(',')[0].trim().toLowerCase();
+  return e ? 'e:' + e : 'k:' + plKey(r);
+}
+function plMerge(rows) {
+  const by = new Map(), out = [];
+  for (const r of rows || []) {
+    const k = plOrgKey(r), head = by.get(k);
+    if (!head) { const h = Object.assign({}, r, { _kinds: [r.kind], _also: [], _src: r }); by.set(k, h); out.push(h); continue; }
+    if (!head._kinds.includes(r.kind)) head._kinds.push(r.kind);
+    head._also.push(r);
+    for (const f of ['email', 'phone', 'city']) if (!head[f] && r[f]) head[f] = r[f];
+  }
+  return out;
+}
 function plShown() {
   const q = plQ.trim().toLowerCase();
-  const base = plKind === 'cleared' ? plRows.filter((r) => r.hidden_at) : plLive().filter((r) => plKind === 'all' || r.kind === plKind);
+  const base = plKind === 'cleared' ? plRows.filter((r) => r.hidden_at) : plMerge(plLive().filter((r) => plKind === 'all' || r.kind === plKind));
   return base.filter((r) => !q || [r.name, r.org, r.email, r.city].some((v) => String(v || '').toLowerCase().includes(q)))
     .sort((a, b) => plKind === 'cleared' ? String(b.hidden_at).localeCompare(String(a.hidden_at)) : String(b.created_at || '').localeCompare(String(a.created_at || '')));
 }
@@ -18746,7 +18950,7 @@ async function plPatch(r, patch) {
   return true;
 }
 function plRowHTML(r) {
-  const wa = plWa(r.phone), top = r.org || r.name || 'No name', sub = r.org && r.name ? r.name : '', on = plSel === plKey(r) ? ' on' : '';
+  const wa = plWa(r.phone), top = plWho(r), sub = r.org && r.name && r.org !== r.name ? r.name : '', on = plSel === plKey(r) ? ' on' : '';   // P-001 (12): no name shows the email
   const who = '<td><b>' + escapeHtml(top) + '</b>' + (sub ? '<small class="pl-sub">' + escapeHtml(sub) + '</small>' : '') + '</td>';
   const contact = '<td class="pl-contact">' + (r.email ? '<a href="mailto:' + escapeHtml(String(r.email).split(',')[0].trim()) + '"><span class="pl-full">' + escapeHtml(String(r.email).split(',')[0].trim()) + '</span><span class="pl-short">Email</span></a>' : '<span class="dim">No email</span>')
     + (wa ? '<a href="' + wa + '" target="_blank" rel="noopener"><span class="pl-full">' + escapeHtml(r.phone) + '</span><span class="pl-short">WhatsApp</span></a>' : '') + '</td>';
@@ -18754,7 +18958,7 @@ function plRowHTML(r) {
   if (plKind === 'cleared') return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td>' + plLbl(r.kind) + '</td><td>' + escapeHtml((PL_WHY.find((x) => x[0] === r.hidden_reason) || [0, 'Cleared'])[1]) + '</td><td class="hide-s">' + escapeHtml(plWhen(r.hidden_at)) + '</td><td><button type="button" class="ghost pl-clr" data-pl-back="' + escapeHtml(plKey(r)) + '">Bring back</button></td></tr>';
   if (plKind === 'organiser') return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + contact + '<td class="hide-s">' + escapeHtml(r.city || '') + '</td><td class="hide-s">' + (plEvents(r) != null ? plEvents(r) : '') + '</td><td>' + plSt(r.lead_status) + '</td>' + clear + '</tr>';
   if (plKind === 'event_submission') return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td class="hide-s pl-what">' + escapeHtml(plEventName(r)) + '</td>' + contact + '<td>' + plStateLbl(r) + '</td>' + clear + '</tr>';
-  return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td>' + plLbl(r.kind) + '</td>' + contact + '<td class="hide-s">' + escapeHtml(r.city || '') + '</td><td>' + (r.kind === 'event_submission' ? plStateLbl(r) : plSt(r.lead_status)) + '</td>' + clear + '</tr>';
+  return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td class="pl-kinds">' + (r._kinds || [r.kind]).map(plLbl).join(' ') + '</td>' + contact + '<td class="hide-s">' + escapeHtml(r.city || '') + '</td><td>' + (r.kind === 'event_submission' ? plStateLbl(r) : plSt(r.lead_status)) + '</td>' + clear + '</tr>';
 }
 function plHead() {
   if (plKind === 'cleared') return '<tr><th>Who</th><th>Kind</th><th>Why</th><th class="hide-s">Cleared</th><th></th></tr>';
@@ -18793,6 +18997,7 @@ async function plRender() {
 /** 'Clear <name>?' with why (Test, Not a lead, Duplicate, Done); it leaves the list with Undo for 6 s. */
 function plClearPop(btn, fromPanel) {
   const r = plRows.find((x) => plKey(x) === btn.dataset.plClear); if (!r) return;
+  const group = plMerge(plLive()).find((h) => plKey(h) === plKey(r)), all = [r].concat(group ? group._also : []);   // P-001 (12): the whole organisation
   const pop = $('pl-pop') || (() => { const d = document.createElement('div'); d.className = 'pl-pop'; d.id = 'pl-pop'; document.body.appendChild(d); return d; })();
   plClearFor = { r, why: r.kind === 'event_submission' || r.kind === 'event_claim' ? 'done' : 'not_a_lead' };
   const draw = () => { pop.innerHTML = '<b>Clear ' + escapeHtml(r.org || r.name || 'this lead') + '?</b><div class="er-chips2">' + PL_WHY.map(([k, l]) => '<button type="button" class="chip" data-pl-why="' + k + '" aria-pressed="' + (plClearFor.why === k) + '">' + l + '</button>').join('') + '</div><button type="button" class="primary" data-pl-go>Clear</button>'; };
@@ -18805,9 +19010,10 @@ function plClearPop(btn, fromPanel) {
     const w = ev.target.closest('[data-pl-why]'); if (w) { plClearFor.why = w.dataset.plWhy; draw(); return; }
     if (!ev.target.closest('[data-pl-go]')) return;
     const g = ev.target.closest('[data-pl-go]'); g.disabled = true;
-    if (!(await plPatch(r, { hidden: true, hidden_reason: plClearFor.why }))) { g.disabled = false; g.textContent = 'Didn’t save. Try again.'; return; }
+    const ok = await Promise.all(all.map((x) => plPatch(x, { hidden: true, hidden_reason: plClearFor.why })));
+    if (!ok[0]) { g.disabled = false; g.textContent = 'Didn’t save. Try again.'; return; }
     pop.hidden = true; if (plSel === plKey(r)) { plSel = null; erSide(null, 'pl'); }
-    plRender(); plToast('Cleared ' + (r.org || r.name || 'the lead'), async () => { if (await plPatch(r, { hidden: false })) plRender(); });
+    plRender(); plToast('Cleared ' + plWho(r), async () => { await Promise.all(all.map((x) => plPatch(x, { hidden: false }))); plRender(); });
   };
   setTimeout(() => document.addEventListener('click', function off(e) { if (!pop.contains(e.target)) { pop.hidden = true; document.removeEventListener('click', off); } }), 0);
 }
@@ -18832,7 +19038,7 @@ function plPanel() {
   const fields = [['Name', r.name], ['Role', r.role], ['Email', r.email], ['City', [r.city, r.country].filter(Boolean).join(', ')], ['Website', r.website], ['Social media', r.instagram], ['Came from', r.source], ['When', plWhen(r.created_at)]].filter(([, v]) => v);
   const said = plSaid(r);   // their own words only
   if (r.kind === 'event_submission' && plEventName(r)) fields.unshift(['Event', plEventName(r)]);
-  const sd = erSide(erSideHead(r.org || r.name || 'No name') + '<div class="pl-tags">' + plLbl(r.kind) + (r.kind === 'event_submission' ? plStateLbl(r) : plSt(r.lead_status)) + '</div>'
+  const sd = erSide(erSideHead(plWho(r)) + '<div class="pl-tags">' + (((plMerge(plLive()).find((h) => plKey(h) === plKey(r)) || {})._kinds) || [r.kind]).map(plLbl).join(' ') + (r.kind === 'event_submission' ? plStateLbl(r) : plSt(r.lead_status)) + '</div>'
     + '<div class="pl-acts">' + (r.email ? '<a class="primary pl-btn" href="mailto:' + escapeHtml(String(r.email).split(',')[0].trim()) + '">Email</a>' : '') + (wa ? '<a class="ghost pl-btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '<button class="ghost pl-btn" type="button" data-pl-copy>Copy all</button></div>'
     + '<h3 class="sec-h pl-sec">Details</h3><div class="lb-kv">' + fields.map(([k, v]) => '<span>' + k + '</span><b>' + escapeHtml(v) + '</b>').join('') + '</div>'
     + (said ? '<h3 class="sec-h pl-sec">What they said</h3><div class="er-card pl-said">' + escapeHtml(said) + '</div>' : '')
@@ -18952,7 +19158,9 @@ function qtSheet() {
   draw(); setTimeout(() => $('qt-sh-title') && $('qt-sh-title').focus(), 50);
 }
 async function erOverview() {
-  const { data: o, error } = await db.rpc('earn_overview'); if (error) throw error; erCounts(o);
+  const { data: o, error } = await db.rpc('earn_overview'); if (error) throw error;
+  if (!pnShowTest()) await erDropTest(o);   // P-001 (10)
+  erCounts(o);
   const capLine = o.paused ? erCapLine(await db.rpc('earn_settings').then((r) => r.data, () => null)) : '';   // W-467
   const pct = o.monthly_budget_sen ? Math.min(100, Math.round(100 * o.budget_used_sen / o.monthly_budget_sen)) : 0;
   const month = new Date(Date.now() + 8 * 3600000).toLocaleDateString('en-GB', { month: 'long', timeZone: 'UTC' });
@@ -19022,7 +19230,7 @@ function erCampaignForm(c, venues) {
 let erVenueRows = [];
 async function erVenues() {
   const now = Date.now();
-  const v = await db.from('earn_venues').select('*').order('created_at', { ascending: false }).then((r) => r.data || []);
+  const v = pnHideTest(await db.from('earn_venues').select('*').order('created_at', { ascending: false }).then((r) => r.data || []), pnTestVenue);   // P-001 (10)
   const scans = Object.fromEntries(await Promise.all(v.map((x) => db.rpc('earn_venue_scans', { p_venue: x.id }).then((r) => [x.id, r.data || []], () => [x.id, []]))));
   const cfg = await db.rpc('earn_settings').then((r) => r.data || {}, () => ({}));
   vrRows = await db.rpc('earn_venue_requests_list', { p_status: 'new' }).then((r) => (Array.isArray(r.data) ? r.data : []), () => []);   // W-476
@@ -19173,7 +19381,7 @@ function dpChange(ev) {
 /* Members */
 async function erMembers() {
   const { data, error } = await db.rpc('earn_members_list', { p_status: erMemberFilter }); if (error) throw error;
-  const rows = data || [], ic = erMemberFilter === 'checking'; await erHandles(rows.map((m) => m.user_id));
+  await pnLoadTesters(); const rows = pnHideTest(data || [], (m) => pnTestUser({ id: m.user_id })), ic = erMemberFilter === 'checking'; await erHandles(rows.map((m) => m.user_id));   // P-001 (10)
   $('er-main').innerHTML = '<div class="er-top"><h1>Members</h1></div><div class="er-chips2">' + [[null, 'All'], ['checking', 'IC to check'], ['approved', 'Joined'], ['not_approved', 'Not approved'], ['banned', 'Banned']].map(([k, l]) => '<button type="button" data-er-mf="' + (k || '') + '" aria-pressed="' + (erMemberFilter === k) + '">' + l + '</button>').join('') + '</div>'
     + (rows.length ? '<table class="er-tbl"><tr><th>Member</th>' + (ic ? '<th>Sent</th><th>Time left</th>' : '<th>Status</th><th class="hide-s">Joined</th><th>Earned</th><th class="hide-s">Scans</th>') + '</tr>' + rows.map((m) => '<tr class="go' + (erSel === m.user_id ? ' on' : '') + '" data-er-m="' + escapeHtml(m.user_id) + '"><td><b>' + escapeHtml(erWho(m.user_id)) + '</b></td>'
       + (ic ? '<td>' + escapeHtml(erT(m.submitted_at)) + '</td><td>' + Math.max(0, 12 - Math.floor((Date.now() - Date.parse(m.submitted_at)) / 3600000)) + ' h</td>' : '<td>' + erSt(m.status, ER_MSTATE) + '</td><td class="hide-s">' + escapeHtml(erD(m.reviewed_at || m.submitted_at)) + '</td><td>' + (m.earned_sen ? erRM(m.earned_sen) : '') + '</td><td class="hide-s">' + (m.scans || '') + '</td>') + '</tr>').join('') + '</table>'
@@ -19394,8 +19602,10 @@ async function erSettings(note) {
 const ER_KIND = { welcome: 'Welcome', weekly: 'Weekly', referral: 'Friends', first: 'First scans', bonus: 'Later scans' };
 async function erReport() {
   const [{ data: r, error }, cfg] = await Promise.all([db.rpc('earn_pilot_report'), db.rpc('earn_settings').then((x) => x.data || {}, () => ({}))]); if (error) throw error;
-  const v = r.venues || [], m = r.members || []; await erHandles(m.map((x) => x.user_id));
-  const scans = v.reduce((a, x) => a + (x.scans || 0), 0), inDrops = v.reduce((a, x) => a + (x.scans_in_drops || 0), 0), cap = r.cap_sen, spent = r.spent_sen || 0;
+  await pnLoadTesters();   // P-001 (10): QA venues and testers off the report, and what testers earned off the spend
+  const allM = r.members || [], v = pnHideTest(r.venues || [], pnTestVenue), m = pnHideTest(allM, (x) => pnTestUser({ id: x.user_id })); await erHandles(m.map((x) => x.user_id));
+  const testSen = allM.filter((x) => !m.includes(x)).reduce((a, x) => a + (Number(x.earned_sen) || 0), 0);
+  const scans = v.reduce((a, x) => a + (x.scans || 0), 0), inDrops = v.reduce((a, x) => a + (x.scans_in_drops || 0), 0), cap = r.cap_sen, spent = Math.max(0, (r.spent_sen || 0) - testSen);
   const pct = cap ? Math.min(100, (spent / cap) * 100) : 0, soft = cap && r.soft_cap_sen != null ? Math.min(100, (r.soft_cap_sen / cap) * 100) : null;
   const right = r.paused && r.paused_by === 'pilot_cap' ? erCapLine({ paused: true, paused_by: 'pilot_cap', pilot_cap_sen: cap }) : cap != null ? 'Pauses at ' + erRMk(cap) : 'No cap';
   const tile = (b, l) => '<div class="card er-rt"><b>' + escapeHtml(b) + '</b><small>' + escapeHtml(l) + '</small></div>';
@@ -19572,7 +19782,7 @@ async function showStaffApp(me) {
 function dkHold(t, now) {
   const s = tkState(t, now);
   if (s === 'claimed') return ['ok', 'Says paid ' + tkAgo(t.claimed_paid_at, now)];
-  if (s === 'pending') return ['warn', Math.max(0, Math.round((Date.parse(t.expires_at) - now) / 60000)) + ' min'];
+  if (s === 'pending') { const left = Date.parse(t.expires_at); return isNaN(left) ? ['warn', 'Waiting'] : ['warn', Math.max(0, Math.round((left - now) / 60000)) + ' min']; }   // P-001: no 'NaN min' when a hold has no end
   if (s === 'paid') return ['ok', 'Paid' + (t.paid_via ? ', ' + t.paid_via : '')];
   return ['red', t.status === 'refunded' ? 'Refunded' : t.status === 'cancelled' ? 'Released' : 'Expired'];
 }
@@ -20067,7 +20277,7 @@ function scDraw(err) {
     + '<section class="sc2-box sc2-ed"><h2>' + escapeHtml(scSel === 'new' ? 'New campaign' : c.title) + '</h2><div class="sc2-grid">'
     + f('sc2-t', 'Title', c.title, 'Scan and Earn')
     + '<div class="sc2-f"><span>Shows</span><span class="sc2-dates"><input type="date" id="sc2-s" value="' + scDay(c.starts_at) + '" aria-label="First day"><span>to</span><input type="date" id="sc2-e" value="' + scDay(c.ends_at) + '" aria-label="Last day"></span></div>'
-    + f('sc2-k', 'Key line', c.key_line, 'RM3 for your first venue') + f('sc2-l', 'Goes to', c.link, 'unaryx.com/kl/scan-and-earn') + f('sc2-b', 'Button', c.button_text, 'See how it works')
+    + f('sc2-k', 'Key line', c.key_line, 'Scan the code at the venue and earn') + f('sc2-l', 'Goes to', c.link, 'unaryx.com/kl/scan-and-earn') + f('sc2-b', 'Button', c.button_text, 'See how it works')
     + '<div class="sc2-f"><span>Photo</span><span class="sc2-ph"><span class="sc2-pn" id="sc2-pn">' + escapeHtml(pn) + '</span><label class="ghost sm sc2-chg">Change<input type="file" id="sc2-file" accept="image/jpeg,image/png,image/webp" hidden></label></span></div>'
     + '</div></section><div class="sc2-acts">' + (scSel !== 'new' ? '<button type="button" class="ghost" data-sc-del>' + (scDelArm ? 'Delete it for good' : 'Delete') + '</button>' : '') + '<button type="button" class="primary" data-sc-save>Save</button></div>'
     + '<p class="err" id="sc2-msg"' + (err ? '' : ' hidden') + '>' + escapeHtml(err || '') + '</p>';
@@ -20147,7 +20357,8 @@ async function bzLoad() {
   try { const { data, error } = await db.rpc('panel_business'); if (error) throw error; bzData = data || {}; bzRender(); }
   catch (e) { $('bz-main').innerHTML = '<p class="err">We couldn’t load the business numbers. <button class="linkish" type="button" id="bz-retry">Try again</button></p>'; $('bz-retry').onclick = bzLoad; }
 }
-const bzNum = (k) => { const f = ((bzData || {}).feed || {})[k]; const v = f && f.value != null && String(f.value).trim() !== '' ? Number(f.value) : NaN; return Number.isFinite(v) ? v : null; };
+// P-001 (11): a money figure only when its row says MYR (Penny's payroll_monthly read 8.9 'months', drawn as RM9).
+const bzNum = (k, unit) => { const f = ((bzData || {}).feed || {})[k]; if (unit && f && f.unit && String(f.unit).toUpperCase() !== unit) return null; const v = f && f.value != null && String(f.value).trim() !== '' ? Number(f.value) : NaN; return Number.isFinite(v) ? v : null; };
 const bzRM = (v) => 'RM' + Math.round(Number(v)).toLocaleString('en-US');
 function bzDay(iso) { const t = Date.parse(String(iso).length === 10 ? iso + 'T00:00:00+08:00' : iso); if (!Number.isFinite(t)) return ''; const k = tmKL(t); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][k.wd] + ' ' + k.d + ' ' + TM_MON[k.m].slice(0, 3); }
 /** A marketing line's label from Penny's status words: [label, kind] (ok = green, bad = red, '' = grey). */
@@ -20172,10 +20383,10 @@ function bzRender() {
   const stale = Number.isFinite(newest) && Date.now() - newest > 8 * 86400000;
   const upd = Number.isFinite(newest) ? '<span class="bz-upd' + (stale ? ' bad' : '') + '">Updated ' + E(bzDay(new Date(newest).toISOString())) + ' by Penny</span>' : '';
   const tile = (label, val, sub) => val == null ? '' : '<div class="card bz-tile"><span>' + E(label) + '</span><b>' + E(val) + '</b>' + (sub ? '<small>' + E(sub) + '</small>' : '') + '</div>';
-  const cash = bzNum('cash_total'), mb = bzNum('cash_maybank'), aw = bzNum('cash_airwallex');
+  const cash = bzNum('cash_total', 'MYR'), mb = bzNum('cash_maybank', 'MYR'), aw = bzNum('cash_airwallex', 'MYR');
   const months = (v) => v == null ? null : (Math.round(v * 10) / 10) + (v === 1 ? ' month' : ' months');
   const tiles = [tile('Cash', cash == null ? null : bzRM(cash), mb != null && aw != null ? 'Maybank ' + bzRM(mb) + ' and Airwallex ' + bzRM(aw) : ''),
-    tile('Monthly burn', bzNum('burn_monthly') == null ? null : bzRM(bzNum('burn_monthly'))), tile('Runway', months(bzNum('runway_months'))),
+    tile('Monthly burn', bzNum('burn_monthly', 'MYR') == null ? null : bzRM(bzNum('burn_monthly', 'MYR'))), tile('Runway', months(bzNum('runway_months'))),
     tile('Runway with Lock Savings', months(bzNum('runway_months_with_lock')))].join('');
   // Goals: users (live from PostHog when the sync has it), paid partners (live), revenue this month (live).
   const mau = bzNum('mau_live') != null ? bzNum('mau_live') : bzNum('mau_current'), mauT = bzNum('mau_target');
@@ -20199,7 +20410,7 @@ function bzRender() {
   // Payroll and dues (roles and totals, no names).
   const row = (k, v) => v == null || v === '' ? '' : '<div class="bz-row"><span>' + E(k) + '</span><b>' + E(v) + '</b></div>';
   const dateOf = (k) => { const f = feed[k]; return f && f.value ? bzDay(f.value) : ''; };
-  const pay = [row('People', bzNum('headcount') == null ? null : String(bzNum('headcount'))), row('Payroll a month', bzNum('payroll_monthly') == null ? null : bzRM(bzNum('payroll_monthly'))),
+  const pay = [row('People', bzNum('headcount') == null ? null : String(bzNum('headcount'))), row('Payroll a month', bzNum('payroll_monthly', 'MYR') == null ? (bzNum('payroll_monthly') == null ? null : 'Check the sheet') : bzRM(bzNum('payroll_monthly', 'MYR'))),
     row('Next pay day', dateOf('next_pay_date')), row('EPF, SOCSO, EIS and PCB due', dateOf('next_statutory_due'))].join('');
   const payHTML = pay ? '<section class="bz-sec"><h2>Payroll and dues</h2><div class="card bz-list">' + pay + '</div></section>' : '';
   // Marketing: Penny's lines with their status as a label (over budget red).
@@ -20209,7 +20420,7 @@ function bzRender() {
       + '<td><span class="bz-tag ' + kind + '" title="' + E(m.status || '') + '">' + E(lab) + '</span></td></tr>'; }).join('');
   const mkHTML = mk.length ? '<section class="bz-sec"><h2>Marketing</h2><div class="card bz-tblw"><table class="dk-tbl bz-tbl"><thead><tr><th>Line</th><th>Budget</th><th>Spent</th><th>Left</th><th>Target</th><th>Status</th></tr></thead><tbody>' + mkRows + '</tbody></table></div></section>' : '';
   // Owed to you.
-  const owed = [row('Company costs you paid', bzNum('owed_to_brian') == null ? null : bzRM(bzNum('owed_to_brian'))), row('Director’s loans', bzNum('director_loans_total') == null ? null : bzRM(bzNum('director_loans_total')))].join('');
+  const owed = [row('Company costs you paid', bzNum('owed_to_brian', 'MYR') == null ? null : bzRM(bzNum('owed_to_brian', 'MYR'))), row('Director’s loans', bzNum('director_loans_total', 'MYR') == null ? null : bzRM(bzNum('director_loans_total', 'MYR')))].join('');
   const owedHTML = owed ? '<section class="bz-sec bz-half"><h2>Owed to you</h2><div class="card bz-list">' + owed + (sheet ? '<a class="ghost bz-sheet" href="' + E(sheet) + '" target="_blank" rel="noopener">See the list</a>' : '') + '</div></section>' : '';
   box.innerHTML = (upd ? '<div class="bz-head">' + upd + '</div>' : '')   // the page heading is the shell's (one heading on screen)
     + (tiles ? '<div class="bz-tiles">' + tiles + '</div>' : '')
@@ -20238,7 +20449,7 @@ async function snLoad() {
   pnSkel('sn-main');
   try {
     const { data, error } = await db.rpc('panel_hosted_events', { p_include_past: true }); if (error) throw error;
-    snRows = Array.isArray(data) ? data : []; snLoaded = true;
+    snRows = pnHideTest(Array.isArray(data) ? data : [], pnTestEvent); snLoaded = true;   // P-001 (10)
     const m = SN_PATH.exec(location.pathname);
     if (m && snRows.some((e) => e.id === m[1])) { if (m[2]) snEditOpen(m[1]); else await snShow(m[1]); return; }
     snRender();
@@ -20361,7 +20572,7 @@ async function snSave(publish) {
   if (publish && data && data.status === 'approved') snConfetti();
   snEdit = null; erSide(null, 'sn'); await snShow(data.id);
 }
-async function snReload() { try { const { data } = await db.rpc('panel_hosted_events', { p_include_past: true }); if (Array.isArray(data)) snRows = data; } catch (e) { /* keep what we have */ } }
+async function snReload() { try { const { data } = await db.rpc('panel_hosted_events', { p_include_past: true }); if (Array.isArray(data)) snRows = pnHideTest(data, pnTestEvent); } catch (e) { /* keep what we have */ } }
 function snShake() { const s = document.querySelector('#sn-side .sn-top, #sn-side .sn-f.bad'); if (!s || matchMedia('(prefers-reduced-motion: reduce)').matches) return; s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); }
 function snConfetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

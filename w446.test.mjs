@@ -29,11 +29,10 @@ else {
       assert.equal(await p.textContent('#ib-need-h'), 'Needs you');
       assert.deepEqual(await p.$$eval('#ib-need .ib-item', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim())), ['New listing Waiting fixture event Approve or turn it down in Waiting on you. 40m Open']);
       assert.deepEqual(await p.$$eval('#ib-fyi .ib-item b', (els) => els.map((e) => e.textContent)), ['Lantern Studio’s Paper lanterns workshop is live', 'Priya Nair now runs Bangsar Makers Market’s page']);
-      assert.match(await p.textContent('#ib-fyi'), /Nothing to do\. We emailed them\./);
+      assert.match(await p.textContent('#ib-fyi'), /We emailed them\./); assert.doesNotMatch(await p.textContent('#ib-fyi'), /Nothing to do/);   // P-001 (8)
       assert.equal(await p.textContent('#inbox-count'), '1', 'only Needs you counts');
       if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}-${theme}-inbox.png`, fullPage: w < 600 });
-      await p.click('#ib-fyi [data-ib-done]'); await p.waitForTimeout(400);
-      assert.equal(await p.locator('#ib-fyi .ib-item').count(), 1);
+      assert.equal(await p.locator('#ib-fyi [data-ib-done]').count(), 0, 'P-001 (8): no Done per row; one Mark all read');
       assert.equal(await p.textContent('#pn-act'), 'Mark all read', 'top right, on the heading line'); assert.equal(await p.isVisible('#ib-all-read'), false);
       await p.click('#pn-act'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#ib-fyi'), false); assert.equal(await p.isVisible('#pn-act'), false);

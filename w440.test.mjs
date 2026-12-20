@@ -29,7 +29,7 @@ else {
 
   const path = () => p.evaluate(() => location.pathname);
   await t('sidebar: Leads after Home with the New count (grey); /panel/leads opens the page with one heading', async () => {
-    assert.match(await p.locator('#dk-side').innerText(), /Home\s*8\s*Business\s*Leads\s*5\s*Places/, 'New leads: tests and cleared ones never count');
+    assert.match(await p.locator('#dk-side').innerText(), /Home\s*10\s*Business\s*Leads\s*5\s*Places/, 'New leads: tests and cleared ones never count');
     await p.locator('[data-pn-page="leads"]').click(); await p.waitForTimeout(700);
     assert.equal(await path(), '/panel/leads'); assert.equal(await p.locator('#pn-h1').innerText(), 'Leads');
     assert.equal(await p.locator('#pn-tabs .pn-tab').count(), 0, 'one tab: no page tabs');
