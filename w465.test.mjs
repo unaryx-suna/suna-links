@@ -28,6 +28,16 @@ await t('markup: Places has Menus and claims after Review; no middot in the new 
   assert.doesNotMatch(cut('/* ── W-465 (Ops - Design 19 Dec', '/* ── W-440 (Brian approved'), /·/);
   assert.match(html, /\$\('menu-pmenu'\)\.hidden = !profile\.is_admin;/);
 });
+await t('W-483 words: sort ignores leading punctuation; punctuation names spotted; where = city then the address\'s first part', () => {
+  const W = new Function(cut('/* PM-LOGIC-START */', '/* PM-LOGIC-END */') + '\nreturn { pmSortKey, pmPunct, pmWhere };')();
+  assert.deepEqual([':pluck', 'Bunamee', '_u_n_n_i_e_store', 'apple'].sort((a, b) => W.pmSortKey(a).localeCompare(W.pmSortKey(b))), ['apple', 'Bunamee', ':pluck', '_u_n_n_i_e_store']);
+  assert.equal(W.pmPunct(':Dash'), true); assert.equal(W.pmPunct('Bunamee'), false); assert.equal(W.pmPunct('金鏞记'), false); assert.equal(W.pmPunct('7-Eleven'), false);
+  const C = [{ id: 'sj', name: 'Subang Jaya' }];
+  assert.equal(W.pmWhere({ city_id: 'sj', address: '37 Jalan SS 15/8A, Subang Jaya' }, C), 'Subang Jaya, 37 Jalan SS 15/8A');
+  assert.equal(W.pmWhere({ city_id: 'sj', address: 'Subang Jaya' }, C), 'Subang Jaya');
+  assert.equal(W.pmWhere({ city_id: null, address: 'Jalan Sultan, KL' }, C), 'Jalan Sultan');
+  assert.equal(W.pmWhere({}, C), '');
+});
 let chromium = null;
 try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ }
 if (!chromium) console.log('  skip the browser checks: no Playwright');
@@ -162,6 +172,28 @@ else {
     const P = up.map((u) => ({ path: u.replace('place-menus/', '') }));
     assert.deepEqual(pages, [P[0], P[1], { url: 'https://example.test/menu-1.jpg' }, { path: `${id}/scan-1.jpg` }, P[2]]);
     for (const g of pages) if (g.path) assert.match(g.path, /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/, 'the shape place_highlights_clean takes');
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  for (const theme of ['dark', 'light']) await t(`W-483 Panel ${theme} 390: rows say city and address; a city filter when the list spans cities; ':Dash' left out of the browse, found by a search; sorted ignoring punctuation`, async () => {
+    const { ctx, p, errs } = await panel(theme, 390);
+    await p.evaluate(() => { location.hash = ''; }); 
+    await p.click('[data-pm-chip="food_drink"]').catch(async () => { await p.evaluate(() => switchTab('pmenu')); await p.waitForTimeout(500); await p.click('[data-pm-chip="food_drink"]'); });
+    await p.waitForTimeout(400);
+    await p.evaluate(() => { cities.push({ id: 'sj-test', name: 'Subang Jaya' }); pmPlaces.push({ id: 'd1', name: ':Dash', category: 'Cafe' }, { id: 'b1', name: 'Bunamee', category: 'Restaurant', city_id: 'sj-test', address: '37 Jalan SS 15/8A, Subang Jaya' }, { id: 'k1', name: 'Kim Yong Gee', category: 'Restaurant', city_id: 'sj-test', address: 'Jalan SS 15/4' }); pmDraw(); });
+    const txt = await p.innerText('#pm-main .pm-list');
+    assert.match(txt, /Bunamee\s*Restaurant\. Subang Jaya, 37 Jalan SS 15\/8A/);
+    assert.match(txt, /Fixture place 1\s*[^\n]*Kuala Lumpur/);
+    assert.doesNotMatch(txt, /:Dash/);
+    const names = await p.$$eval('#pm-main .pm-row b', (a) => a.map((x) => x.textContent));
+    assert.deepEqual(names, [...names].sort((a, b) => a.replace(/^[^\p{L}\p{N}]+/u, '').toLowerCase().localeCompare(b.replace(/^[^\p{L}\p{N}]+/u, '').toLowerCase())));
+    assert.deepEqual(await p.$$eval('#pm-city option', (a) => a.map((x) => x.textContent)), ['Every city', 'Kuala Lumpur', 'Subang Jaya']);
+    assert.ok(await p.$eval('#pm-city', (e) => parseFloat(getComputedStyle(e).fontSize) >= 16), 'select 16px');
+    await p.selectOption('#pm-city', 'sj-test'); await p.waitForTimeout(100);
+    assert.deepEqual(await p.$$eval('#pm-main .pm-row b', (a) => a.map((x) => x.textContent)), ['Bunamee', 'Kim Yong Gee']);
+    await p.selectOption('#pm-city', ''); await p.fill('#pm-q', 'dash'); await p.waitForTimeout(100);
+    assert.match(await p.innerText('#pm-main .pm-list'), /:Dash/);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no sideways scroll');
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/w483-${theme}-390.png` });
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();

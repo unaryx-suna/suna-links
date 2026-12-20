@@ -1694,6 +1694,7 @@
   .pn-theme button[aria-pressed="true"] { background: #5A44C8; color: #fff; }
   /* W-440 Leads */
   .pl-kinds { display: flex; gap: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; } .pl-kinds::-webkit-scrollbar { display: none; }
+  .pm-bar { justify-content: flex-start; } .pm-bar select { width: auto; max-width: 240px; min-height: 44px; font-size: 16px; }
   .pl-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; } .pl-bar input[type=search] { max-width: 360px; }
   .pl-tests { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; white-space: nowrap; } .pl-tests input { width: 20px; height: 20px; accent-color: #2E7D4F; }
   .pl-sub { display: block; color: var(--muted); font-size: 12.5px; } .pl-contact a { display: block; color: #C9BFFF; text-decoration: none; font-size: 13px; } .pl-what { max-width: 280px; white-space: normal !important; }
@@ -17598,8 +17599,18 @@ function pmChange(g) {
   if (g.field === 'location') return 'Pin moved ' + (g.metres != null ? g.metres + ' m' : '');
   return F[g.field] || g.field;
 }
+/** W-483 (OPS-441 (6)): the name a list sorts by: leading punctuation and spaces left out (':Dash' sorts as 'dash'). */
+function pmSortKey(name) { return String(name || '').replace(/^[^\p{L}\p{N}]+/u, '').toLowerCase(); }
+/** W-483: a name starting with punctuation (':pluck', '_u_n_n_i_e_store'). Kept out of a browsed list, found by a search. */
+function pmPunct(name) { return /^[^\p{L}\p{N}]/u.test(String(name || '').trim()); }
+/** W-483: where a place is, to tell branches apart: 'Subang Jaya, 37 Jalan SS 15/8A' (city, then the address's first part). */
+function pmWhere(p, cityList) {
+  const c = (cityList || []).find((x) => x.id === p.city_id), a = String(p.address || '').split(',')[0].trim();
+  return [c && c.name, a && (!c || a.toLowerCase() !== String(c.name).toLowerCase()) ? a : ''].filter(Boolean).join(', ');
+}
 /* PM-LOGIC-END */
 
+let pmCity = '';   // W-483: the city filter ('' = every city)
 let pmChip = null, pmCounts = null, pmClaims = [], pmPlaces = [], pmPins = [], pmQ = '', pmSel = null, pmSeg = 'menu', pmHl = null, pmEdit = null;
 // W-477 (Dex 20 Dec 11:5x): the chip lists load 500 places at most, so a typed name also asks landmarks itself: any visible
 // place can be picked by name (Ops typed 'Village Park' and got nothing). pmFound holds the answer for pmFoundQ.
@@ -17611,7 +17622,7 @@ function pmFind(q) {
   pmFinding = true;
   const seq = ++pmFindSeq;
   pmFindT = setTimeout(async () => {
-    const { data } = await db.from('landmarks').select('id,name,category,address,cover_image_url')
+    const { data } = await db.from('landmarks').select('id,name,category,address,cover_image_url,city_id')
       .ilike('name', crLike(q)).eq('is_hidden', false).is('merged_into', null).order('name').limit(30);
     if (seq !== pmFindSeq) return;
     pmFound = data || []; pmFoundQ = q; pmFinding = false;
@@ -17632,8 +17643,8 @@ async function pmLoad() {
   else {
     const ids = ((await pmRpc('panel_place_chip_ids', { p_chip: pmChip, p_limit: 500 })) || []).map((x) => (typeof x === 'string' ? x : Object.values(x)[0]));
     const rows = [];
-    for (let i = 0; i < ids.length; i += 150) { const { data } = await db.from('landmarks').select('id,name,category,address,cover_image_url').in('id', ids.slice(i, i + 150)); rows.push(...(data || [])); }
-    pmPlaces = rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    for (let i = 0; i < ids.length; i += 150) { const { data } = await db.from('landmarks').select('id,name,category,address,cover_image_url,city_id').in('id', ids.slice(i, i + 150)); rows.push(...(data || [])); }
+    pmPlaces = rows.sort((a, b) => pmSortKey(a.name).localeCompare(pmSortKey(b.name)));   // W-483
   }
 }
 async function pmRender() {
@@ -17649,15 +17660,21 @@ function pmDraw() {
   if (pmChip === 'claims') rows = pmClaims.length ? pmClaims.map((x) => '<button type="button" class="pm-row' + (pmSel === 'c:' + x.id ? ' on' : '') + '" data-pm-claim="' + escapeHtml(x.id) + '"><span class="pm-av">' + escapeHtml(String(x.place || '?')[0]) + '</span><span class="pm-t"><b>' + escapeHtml(x.place) + '</b><small>' + escapeHtml(pmClaimSub(x, plWhen(x.created_at))) + '</small></span>' + (x.other_claims ? '<span class="er-st wait">' + pmPlural(x.other_claims + 1, 'claim', 'claims') + '</span>' : '') + '</button>').join('') : '<p class="sub">No claims waiting.</p>';
   else if (pmChip === 'pins') rows = pmPins.length ? pmPins.map((g) => '<div class="pm-row pm-pin"><span class="pm-av">' + escapeHtml(String(g.place || '?')[0]) + '</span><span class="pm-t"><b>' + escapeHtml(g.place) + '</b><small>' + escapeHtml(pmChange(g) + (g.actor ? ' by ' + g.actor : '') + '. ' + plWhen(g.created_at)) + '</small></span>'
       + (g.after && g.after.lat != null ? '<a class="linkish" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + g.after.lat + ',' + g.after.lng + '">See the new pin</a>' : '') + '<button type="button" class="ghost" data-pm-pin="decline" data-id="' + g.id + '">Decline</button><button type="button" class="primary" data-pm-pin="approve" data-id="' + g.id + '">Approve</button></div>').join('') : '<p class="sub">No pin moves waiting.</p>';
-  else { const list = pmPlaces.filter((p) => !q || String(p.name).toLowerCase().includes(q) || String(p.address || '').toLowerCase().includes(q));
-    if (q && pmFoundQ === q) { const seen = new Set(list.map((p) => p.id)); pmFound.forEach((p) => { if (!seen.has(p.id)) { seen.add(p.id); list.push(p); } }); }   // W-477
-    rows = '<div class="pl-bar"><input id="pm-q" type="search" placeholder="Search a place" value="' + escapeHtml(pmQ) + '" autocomplete="off"></div>'
-      + (list.length ? list.slice(0, 200).map((p) => '<button type="button" class="pm-row' + (pmSel === 'p:' + p.id ? ' on' : '') + '" data-pm-place="' + escapeHtml(p.id) + '"><span class="pm-av">' + escapeHtml(String(p.name || '?')[0]) + '</span><span class="pm-t"><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml(pmChip === 'no_menu_yet' ? 'No menu yet' : (p.category || '')) + '</small></span></button>').join('')
+  else { const list = pmPlaces.filter((p) => (q ? String(p.name).toLowerCase().includes(q) || String(p.address || '').toLowerCase().includes(q) : !pmPunct(p.name)) && (!pmCity || p.city_id === pmCity));
+    if (q && pmFoundQ === q) { const seen = new Set(list.map((p) => p.id)); pmFound.forEach((p) => { if (!seen.has(p.id) && (!pmCity || p.city_id === pmCity)) { seen.add(p.id); list.push(p); } }); }   // W-477
+    list.sort((a, b) => pmSortKey(a.name).localeCompare(pmSortKey(b.name)));
+    // W-483: a city filter from the cities this list has, most places first
+    const per = new Map(); pmPlaces.forEach((p) => { if (p.city_id) per.set(p.city_id, (per.get(p.city_id) || 0) + 1); });
+    const cityOpts = [...per].map(([id, n]) => [id, (cities.find((c) => c.id === id) || {}).name, n]).filter((x) => x[1]).sort((a, b) => b[2] - a[2] || String(a[1]).localeCompare(String(b[1])));
+    rows = '<div class="pl-bar pm-bar"><input id="pm-q" type="search" placeholder="Search a place" value="' + escapeHtml(pmQ) + '" autocomplete="off">'
+      + (cityOpts.length > 1 ? '<select id="pm-city" aria-label="City"><option value="">Every city</option>' + cityOpts.map(([id, name]) => '<option value="' + escapeHtml(id) + '"' + (pmCity === id ? ' selected' : '') + '>' + escapeHtml(name) + '</option>').join('') + '</select>' : '') + '</div>'
+      + (list.length ? list.slice(0, 200).map((p) => { const w = pmWhere(p, cities); return '<button type="button" class="pm-row' + (pmSel === 'p:' + p.id ? ' on' : '') + '" data-pm-place="' + escapeHtml(p.id) + '"><span class="pm-av">' + escapeHtml(String(pmSortKey(p.name) || '?')[0].toUpperCase()) + '</span><span class="pm-t"><b>' + escapeHtml(p.name) + '</b><small>' + escapeHtml([pmChip === 'no_menu_yet' ? 'No menu yet' : (p.category || ''), w].filter(Boolean).join('. ')) + '</small></span></button>'; }).join('')
         + (list.length > 200 ? '<p class="sub">Showing 200 of ' + list.length + '. Search to narrow it.</p>' : '') : '<p class="sub">' + (q ? (pmFinding ? 'Searching every place…' : 'No place matches that.') : 'Nothing here.') + '</p>'); }
   main.innerHTML = '<div class="er-top"><h1>Menus and claims</h1></div><div class="pl-kinds">' + chips.map(([k, l, n]) => '<button type="button" class="pn-tab' + (pmChip === k ? ' on' : '') + '" data-pm-chip="' + k + '">' + l + (n ? '<span class="pn-n">' + n + '</span>' : '') + '</button>').join('') + '</div><div class="pm-list">' + rows + '</div>';
+  const cs = $('pm-city'); if (cs) cs.onchange = () => { pmCity = cs.value; pmDraw(); };   // W-483
   const qi = $('pm-q'); if (qi) qi.oninput = (ev) => { pmQ = ev.target.value; pmFind(pmQ.trim().toLowerCase()); const pos = ev.target.selectionStart; pmDraw(); const n = $('pm-q'); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) { /* search */ } };
   main.onclick = async (ev) => {
-    const ch = ev.target.closest('[data-pm-chip]'); if (ch) { pmChip = ch.dataset.pmChip; pmSel = null; pmQ = ''; erSide(null, 'pm'); pmRender(); return; }
+    const ch = ev.target.closest('[data-pm-chip]'); if (ch) { pmChip = ch.dataset.pmChip; pmSel = null; pmQ = ''; pmCity = ''; erSide(null, 'pm'); pmRender(); return; }
     const cl = ev.target.closest('[data-pm-claim]'); if (cl) { pmSel = 'c:' + cl.dataset.pmClaim; pmClaimSide(pmClaims.find((x) => x.id === cl.dataset.pmClaim)); pmMark(cl); return; }
     const pl = ev.target.closest('[data-pm-place]'); if (pl) { pmSel = 'p:' + pl.dataset.pmPlace; pmSeg = 'menu'; pmPlaceSide(pmPlaces.concat(pmFound).find((x) => x.id === pl.dataset.pmPlace)); pmMark(pl); return; }
     const pn = ev.target.closest('[data-pm-pin]'); if (pn) { pn.disabled = true; const r = await pmRpc('panel_place_change_act', { p_id: Number(pn.dataset.id), p_action: pn.dataset.pmPin }).catch(() => null);
@@ -20279,7 +20296,7 @@ async function fdSearch(raw) {
     db.from('world_events').select('id,name,start_time,status').ilike('name', '%' + q + '%').in('status', ['approved', 'pending']).order('start_time', { ascending: false }).limit(4).then((r) => r.data || [], () => []),
   ]);
   const out = [];
-  for (const p of places) out.push({ g: 'Places', k: 'place', id: p.id, t: p.name, s: p.is_hidden ? 'Hidden, waiting for a check' : (p.category || '') });
+  for (const p of places) out.push({ g: 'Places', k: 'place', id: p.id, t: p.name, s: p.is_hidden ? 'Hidden, waiting for a check' : [p.category, (cities.find((c) => c.id === p.city_id) || {}).name].filter(Boolean).join(', ') });   // W-483 (OPS-441 (11)): the city tells branches apart
   for (const p of staff) out.push({ g: 'People', k: 'staff', id: p.id, t: p.name, s: 'Team' });
   for (const l of (plRows || []).filter((l) => !l.hidden_at && has(l.name, l.org, l.email)).slice(0, 3)) out.push({ g: 'People', k: 'lead', id: l.kind + '-' + l.id, t: l.org || l.name || l.email, s: 'Lead' + (l.name && l.org ? ', ' + l.name : '') });
   for (const o of orRows.filter((o) => has(o.email, o.name, orWho(o), (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(' '))).slice(0, 3)) out.push({ g: 'Orders', k: 'order', id: o.session_id, t: (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(', ') || 'Order', s: orWho(o) || o.email || '' });
