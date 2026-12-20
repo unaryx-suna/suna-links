@@ -1,4 +1,4 @@
-// W-479 (OPS-441): the web place page shows the place's menu as the app does (Figma 3897-8246 frames 12, 13, 16; Brian
+// W-479 (OPS-441), now W-486 Menu v2 (Figma 3968-8246, Brian approved 20 Dec 20:29). Was: the web place page shows the place's menu as the app does (Figma 3897-8246 frames 12, 13, 16; Brian
 // approved 19 Dec): a Must try strip (square photo, name, price), then 'Full menu, N pages' opening a full-screen page
 // viewer ('N of M', swipe, 'Prices may change.'). From get_place_highlights (anon); no menu, a hidden one or a failed
 // read leaves the page as before. `node w479.test.mjs` (browser part with PLAYWRIGHT=<dir with node_modules/playwright>).
@@ -28,45 +28,53 @@ const render = async () => { let body = ''; await handler({ url: `/place/${ID}`,
 let bad = 0;
 const t = async (name, fn) => { try { await fn(); console.log('  ok   ' + name); } catch (e) { bad++; console.log('  FAIL ' + name + '\n       ' + e.message); } };
 
-await t("Bunamee: 'Menu' with 'Updated 20 Dec', Must try strip (photo, name, price), 'Full menu, 3 pages' row and the viewer", async () => {
+await t("W-486 Bunamee: 'Menu', a row of the 4 dishes that have photos (photo, name, price), 'Full menu' button and the viewer; no Must try, no date", async () => {
   const h = await render();
-  assert.match(h, /<h2 id="mn-h">Menu <small>Updated 20 Dec<\/small><\/h2><p class="mn-k">Must try<\/p>/);
-  assert.equal((h.match(/class="pc mn-it"/g) || []).length, 5);
-  assert.match(h, /<div class="n">Bunamee Ayam Gepuk<\/div><div class="m">RM 14\.90<\/div>/);
-  assert.ok(h.includes(`render/image/public/place-menus/${ID}/dish-mxvia93c3sb4.jpg?width=320`), 'dish photo resized');
-  assert.match(h, /<div class="im"><\/div><div class="n">Signature Sirloin Mee/, 'a dish with no photo keeps an empty tile');
-  assert.match(h, /<b>Full menu<\/b><small>3 pages<\/small><\/span><span class="mn-go">Open<\/span>/);
-  assert.match(h, /<span class="mv-n" aria-live="polite">1 of 3<\/span>/);
-  assert.equal((h.match(/<figure class="mv-pg">/g) || []).length, 3);
-  assert.match(h, /Swipe for the next page\. Prices may change\./);
+  const sec = h.slice(h.indexOf('<section class="mn"'), h.indexOf('</section>', h.indexOf('<section class="mn"')));
+  assert.match(sec, /<h2 id="mn-h">Menu<\/h2><div class="mn-row">/);
+  assert.doesNotMatch(sec, /Must try|Updated|mn-k/);
+  const withPhoto = BUNAMEE.items.filter((x) => x.photo_path).length;
+  assert.equal((sec.match(/class="mn-it"/g) || []).length, withPhoto);
+  assert.doesNotMatch(sec, /Signature Sirloin Mee/, 'a dish with no photo is left out');
+  assert.match(sec, /data-mi="0" aria-haspopup="dialog" aria-label="Bunamee Ayam Gepuk, RM 14\.90"><span class="im"><img [^>]*><\/span><span class="n">Bunamee Ayam Gepuk<\/span><span class="m">RM 14\.90<\/span>/);
+  assert.ok(sec.includes(`render/image/public/place-menus/${ID}/dish-mxvia93c3sb4.jpg?width=400`), 'dish photo resized');
+  assert.match(sec, /<button type="button" class="mn-full" data-mv-open aria-haspopup="dialog">Full menu<\/button>/);
+  assert.match(sec, /<span class="mv-n" aria-live="polite">1 of 3<\/span>/);
+  assert.equal((sec.match(/<figure class="mv-pg">/g) || []).length, 3);
+  assert.match(sec, /<dialog class="mi"[\s\S]*data-mi-full>Full menu<\/button><a class="mi-d" href="https:\/\/www\.google\.com\/maps[^"]*"[^>]*>Directions<\/a>/);
+  const data = JSON.parse(sec.match(/<script type="application\/json" id="mi-data">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(data.length, withPhoto); assert.deepEqual(Object.keys(data[0]), ['n', 'p', 'i']); assert.equal(data[0].p, 'RM 14.90');
   assert.ok(h.indexOf('Good to know') < h.indexOf('id="mn-h"'), 'after the info');
-  assert.match(h, /\.mv-track\{/); assert.match(h, /showModal/);
-  assert.doesNotMatch(h.slice(h.indexOf('<section class="mn"'), h.indexOf('</section>', h.indexOf('<section class="mn"'))), /·/, 'no middot in the menu');
+  assert.match(h, /\.mi-im\{/); assert.match(h, /showModal/);
+  assert.doesNotMatch(sec, /·|—/, 'no middot or em dash');
 });
-await t('no menu (null), an empty one, or a failed read: no section, no viewer CSS or script', async () => {
-  for (const [m, st] of [[null, 200], [{ kind: 'menu', items: [], pages: [] }, 200], [BUNAMEE, 500]]) {
+await t('W-486: no menu (null), an empty one, items without photos and no pages, or a failed read: no section, no CSS or script', async () => {
+  for (const [m, st] of [[null, 200], [{ kind: 'menu', items: [], pages: [] }, 200], [{ kind: 'menu', items: [{ name: 'Kopi', price: 'RM 2' }], pages: [] }, 200], [BUNAMEE, 500]]) {
     menu = m; menuStatus = st; const h = await render();
     assert.doesNotMatch(h, /class="mn"|\.mv-track|showModal/);
   }
   menu = BUNAMEE; menuStatus = 200;
 });
-await t("kinds: Best sellers, Prices ('Price list'), Tickets; one page says '1 page' and no 'Swipe'", async () => {
-  assert.match(menuBlock({ kind: 'best_sellers', items: [{ name: 'Tote' }], pages: [] }), /<h2 id="mn-h">Best sellers<\/h2>/);
+await t("W-486: no product photos: only the Full menu button (no row, no sheet); shops are 'Products' and get no button without photo pages", async () => {
+  const only = menuBlock({ kind: 'menu', items: [{ name: 'Kopi' }], pages: [{ path: P('a.jpg'), type: 'photo' }] });
+  assert.match(only, /<h2 id="mn-h">Menu<\/h2><button type="button" class="mn-full" data-mv-open/); assert.doesNotMatch(only, /mn-row|dialog class="mi"/);
+  const shop = menuBlock({ kind: 'best_sellers', items: [{ name: 'Tote', price: 'RM75', photo_path: P('t.jpg') }], pages: [] }, '', 'https://www.google.com/maps/x');
+  assert.match(shop, /<h2 id="mn-h">Products<\/h2><div class="mn-row">/); assert.doesNotMatch(shop, /mn-full|data-mi-full/);
+  assert.match(shop, /<div class="mi-bt"><a class="mi-d"/, 'sheet keeps Directions only');
+  assert.equal(menuBlock({ kind: 'best_sellers', items: [{ name: 'Tote' }], pages: [{ url: 'https://x.test/c', type: 'link' }] }), '', 'a shop with only a link and no photos: hidden');
   const pr = menuBlock({ kind: 'prices', items: [], pages: [{ path: P('a.jpg'), type: 'photo' }] });
-  assert.match(pr, /<h2 id="mn-h">Prices<\/h2><button/); assert.match(pr, /<b>Price list<\/b><small>1 page<\/small>/); assert.match(pr, /<p class="mv-ft">Prices may change\.<\/p>/);
-  assert.match(menuBlock({ kind: 'tickets', items: [{ name: 'Adult', price: 'RM 30' }] }), /Tickets/);
+  assert.match(pr, /<h2 id="mn-h">Prices<\/h2><button[^>]*>Price list<\/button>/); assert.match(pr, /<p class="mv-ft">Prices may change\.<\/p>/);
+  assert.match(menuBlock({ kind: 'tickets', items: [{ name: 'Adult', price: 'RM 30', photo_path: P('a.jpg') }] }), /<h2 id="mn-h">Tickets<\/h2>/);
 });
-await t('a PDF or a link among the pages: each opens on its own (no viewer), PDF tile, link shows its site', async () => {
-  const h = menuBlock({ kind: 'menu', items: [], pages: [{ path: P('m.pdf'), type: 'pdf' }, { url: 'https://www.bunamee.com/menu', type: 'link' }] });
-  assert.doesNotMatch(h, /dialog|data-mv-open/);
-  assert.match(h, /<span class="mn-th"><span>PDF<\/span><\/span><span class="mn-tx"><b>Full menu, page 1<\/b><small>PDF<\/small>/);
-  assert.match(h, /href="https:\/\/www\.bunamee\.com\/menu"[^>]*>[\s\S]*<small>bunamee\.com<\/small>/);
-  assert.ok(h.includes(`href="${menuImg(P('m.pdf'), 0)}"`));
-  assert.match(h, /Prices may change\./);
+await t('W-486: a menu whose pages are only a PDF or a link: Full menu opens the first one; no pin: the sheet has no Directions', async () => {
+  const h = menuBlock({ kind: 'menu', items: [{ name: 'Kopi', photo_path: P('k.jpg') }], pages: [{ path: P('m.pdf'), type: 'pdf' }, { url: 'https://www.bunamee.com/menu', type: 'link' }] });
+  assert.doesNotMatch(h, /dialog class="mv"|data-mv-open/);
+  assert.ok(h.includes(`<a class="mn-full" href="${menuImg(P('m.pdf'), 0)}" target="_blank" rel="noopener">Full menu</a>`));
+  assert.match(h, /data-mi-full>Full menu<\/button><\/div>/); assert.doesNotMatch(h, /class="mi-d"/);
 });
-await t('escaping: a dish name with markup stays text', async () => {
-  const h = menuBlock({ kind: 'menu', items: [{ name: '<img src=x onerror=alert(1)>', price: '"RM 1"' }] });
-  assert.doesNotMatch(h, /<img src=x/); assert.match(h, /&lt;img src=x/);
+await t('escaping: a dish name with markup stays text, in the card and in the sheet data', async () => {
+  const h = menuBlock({ kind: 'menu', items: [{ name: '<img src=x onerror=alert(1)></script>', price: '"RM 1"', photo_path: P('a.jpg') }] });
+  assert.doesNotMatch(h, /<img src=x/); assert.match(h, /&lt;img src=x/); assert.doesNotMatch(h, /<\/script><\/script>|alert\(1\)><\/script>/);
 });
 
 let chromium;
@@ -76,24 +84,28 @@ else {
   const html = await render();
   const b = await chromium.launch();
   const SHOTS = process.env.SHOTS;
-  for (const width of [360, 1440]) await t(`${width} px: strip squares fit, no sideways page scroll; Open shows the viewer full screen, '2 of 3' after a swipe, arrow keys, Close`, async () => {
+  for (const width of [390, 1440]) await t(`W-486 ${width} px: square cards (${width >= 900 ? 190 : 150}), names in 2 lines, no sideways page scroll; a card opens the sheet (photo, name, price, Full menu, Directions); Full menu opens the viewer`, async () => {
     const pg = await b.newPage({ viewport: { width, height: 860 } });
     await pg.route('**/*', (r) => { const u = r.request().url(); if (u.includes('/place/')) return r.fulfill({ status: 200, contentType: 'text/html', body: html }); if (u.includes('supabase.co/storage')) return r.continue(); return r.abort(); });
     await pg.goto(`https://app.unaryx.com/place/${ID}`, { waitUntil: 'load' });
-    await pg.locator('#mn-h').scrollIntoViewIfNeeded(); await pg.waitForTimeout(1200);
-    const g = await pg.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); return { im: r('.mn-it .im'), row: r('.mn-row'), sw: document.documentElement.scrollWidth, vw: innerWidth, go: getComputedStyle(document.querySelector('.mn-go')).fontSize }; });
-    assert.ok(Math.abs(g.im.width - g.im.height) < 1, 'square photo'); assert.ok(g.sw <= g.vw, 'no sideways scroll'); assert.ok(g.row.height >= 44, 'row tap target');
-    if (SHOTS) await pg.locator('section.mn').screenshot({ path: `${SHOTS}/w479-${width}-section.png` });
-    await pg.click('[data-mv-open]'); await pg.waitForTimeout(400);
-    const v = await pg.evaluate(() => { const d = document.querySelector('dialog.mv'), r = d.getBoundingClientRect(); return { open: d.open, w: r.width, h: r.height, n: d.querySelector('.mv-n').textContent }; });
-    assert.ok(v.open); assert.equal(v.n, '1 of 3'); assert.ok(v.w >= width - 1 && v.h >= 859, 'full screen');
-    await pg.waitForTimeout(1500);
-    if (SHOTS) await pg.screenshot({ path: `${SHOTS}/w479-${width}-viewer.png` });
-    await pg.evaluate(() => { const t = document.querySelector('.mv-track'); t.scrollLeft = t.clientWidth; }); await pg.waitForTimeout(300);
-    assert.equal(await pg.textContent('.mv-n'), '2 of 3');
-    await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(700); assert.equal(await pg.textContent('.mv-n'), '3 of 3');
-    await pg.click('[data-mv-close]'); assert.equal(await pg.evaluate(() => document.querySelector('dialog.mv').open), false);
-    await pg.click('[data-mv-open]'); await pg.keyboard.press('Escape'); assert.equal(await pg.evaluate(() => document.querySelector('dialog.mv').open), false);
+    await pg.locator('#mn-h').scrollIntoViewIfNeeded(); await pg.waitForTimeout(1500);
+    const g = await pg.evaluate(() => { const r = (q) => document.querySelector(q).getBoundingClientRect(); const n = getComputedStyle(document.querySelector('.mn-it .n')); return { im: r('.mn-it .im'), btn: r('.mn-full'), sec: r('section.mn'), sw: document.documentElement.scrollWidth, vw: innerWidth, lh: parseFloat(n.lineHeight), nh: r('.mn-it .n').height, pfs: parseFloat(getComputedStyle(document.querySelector('.mn-it .m')).fontSize) }; });
+    assert.ok(Math.abs(g.im.width - g.im.height) < 1, 'square photo'); assert.equal(Math.round(g.im.width), width >= 900 ? 190 : 150);
+    assert.ok(g.sw <= g.vw, 'no sideways scroll'); assert.ok(g.nh <= g.lh * 2 + 1, 'name at most 2 lines'); assert.equal(g.pfs, 17);
+    assert.ok(g.btn.height >= 44, 'button tap target');
+    if (width < 900) assert.ok(Math.abs(g.btn.width - (g.sec.width)) < 40, 'full width on a phone'); else assert.ok(g.btn.width < 200, 'its own width on the web');
+    if (SHOTS) await pg.locator('section.mn').screenshot({ path: `${SHOTS}/w486-${width}-section.png` });
+    await pg.click('[data-mi="1"]'); await pg.waitForTimeout(900);
+    const sh = await pg.evaluate(() => { const d = document.querySelector('dialog.mi'); return { open: d.open, n: d.querySelector('#mi-n').textContent, p: d.querySelector('.mi-p').textContent, src: d.querySelector('.mi-im').src }; });
+    assert.ok(sh.open); assert.equal(sh.n, BUNAMEE.items.filter((x) => x.photo_path)[1].name); assert.match(sh.src, /width=800/);
+    if (SHOTS) await pg.screenshot({ path: `${SHOTS}/w486-${width}-sheet.png` });
+    await pg.click('[data-mi-full]'); await pg.waitForTimeout(500);
+    assert.equal(await pg.evaluate(() => document.querySelector('dialog.mi').open), false);
+    assert.equal(await pg.evaluate(() => document.querySelector('dialog.mv').open), true); assert.equal(await pg.textContent('.mv-n'), '1 of 3');
+    await pg.keyboard.press('ArrowRight'); await pg.waitForTimeout(700); assert.equal(await pg.textContent('.mv-n'), '2 of 3');
+    await pg.click('[data-mv-close]');
+    await pg.click('[data-mi="0"]'); await pg.waitForTimeout(200); await pg.keyboard.press('Escape'); assert.equal(await pg.evaluate(() => document.querySelector('dialog.mi').open), false);
+    await pg.click('.mn-full'); assert.equal(await pg.evaluate(() => document.querySelector('dialog.mv').open), true);
     await pg.close();
   });
   await b.close();

@@ -354,7 +354,7 @@ ${body}
 </div>
 ${PAGE_SCRIPT}
 ${body.includes('data-slides') ? `<script>${MEDIA_JS}</script>` : ''}
-${body.includes('data-mv-open') ? `<script>${MENU_JS}</script>` : ''}
+${body.includes('data-mv-open') || body.includes('data-mi=') ? `<script>${MENU_JS}</script>` : ''}
 <script src="/android.js" data-from="${android}"></script>
 </body>
 </html>`;

@@ -8,7 +8,7 @@ import { LEGAL, LEGAL_CSS } from './_legal.js';   // W-447
 // zone, and only when we know that zone; otherwise the week's hours show
 // without a verdict.
 
-import { directions, saveInSuna, hasPin } from './_maps.js';
+import { directions, saveInSuna, hasPin, googleMapsURL } from './_maps.js';
 import { heroSlides } from './_placemedia.js';
 
 export const esc = (v) => String(v ?? '')
@@ -297,43 +297,57 @@ export function menuImg(path, w) {
   const clean = String(path || '').split('/').map(encodeURIComponent).join('/');
   return w ? `${MENU_BASE}/render/image/public/place-menus/${clean}?width=${w}&quality=75` : `${MENU_BASE}/object/public/place-menus/${clean}`;
 }
-/** 'Updated 20 Dec' in the place's own time zone. */
-function updatedLabel(iso, tz) {
-  const t = Date.parse(iso || ''); if (!t) return '';
-  try { return `Updated ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: tz || 'Asia/Kuala_Lumpur' }).format(t)}`; } catch { return ''; }
-}
-/** The menu section: the Must try strip, then 'Full menu, N pages' opening the page viewer. '' when there's nothing to show. */
-export function menuBlock(h, tz) {
+/**
+ * W-486 Menu v2 (Figma 3968-8246, Brian approved 20 Dec 20:29): only a sideways row of products that have a photo
+ * (photo, name, price), in the order set in the Panel. A tap opens a sheet: big photo, name, price, Full menu and
+ * Directions. Under the row an outlined 'Full menu' opens the photographed pages (the W-479 viewer). No product photos:
+ * just the button. Neither: no section. Shops (best_sellers) are titled Products and get no button without photo pages.
+ * `dirHref` is the place's Google Maps link ('' without a pin). '' when there's nothing to show.
+ */
+export function menuBlock(h, tz, dirHref = '') {
   if (!h || typeof h !== 'object') return '';
-  const items = (Array.isArray(h.items) ? h.items : []).filter((x) => x && String(x.name || '').trim()).slice(0, 8);
+  const items = (Array.isArray(h.items) ? h.items : []).filter((x) => x && String(x.name || '').trim() && x.photo_path).slice(0, 8);
   const pages = (Array.isArray(h.pages) ? h.pages : []).filter((g) => g && (g.path || /^https:\/\//.test(g.url || ''))).slice(0, 20);
-  if (!items.length && !pages.length) return '';
-  const title = MENU_TITLE[h.kind] || 'Menu', upd = updatedLabel(h.updated_at, tz);
-  const strip = items.length ? `<div class="scroll mn-strip">${items.map((x) => `<div class="pc mn-it"><div class="im">${x.photo_path ? `<img src="${esc(menuImg(x.photo_path, 320))}" alt="${esc(x.name)}" width="150" height="150" loading="lazy" decoding="async">` : ''}</div><div class="n">${esc(x.name)}</div>${x.price ? `<div class="m">${esc(x.price)}</div>` : ''}</div>`).join('')}</div>` : '';
-  const photos = pages.filter((g) => g.path && g.type !== 'pdf');
-  const n = pages.length, label = h.kind === 'prices' ? 'Price list' : 'Full menu', count = `${n} ${n === 1 ? 'page' : 'pages'}`;
-  let row = '';
-  if (n && photos.length === n) {   // all photos: the viewer
-    row = `<button type="button" class="mn-row" data-mv-open aria-haspopup="dialog"><span class="mn-th"><img src="${esc(menuImg(photos[0].path, 160))}" alt="" width="52" height="64" loading="lazy" decoding="async"></span><span class="mn-tx"><b>${label}</b><small>${count}</small></span><span class="mn-go">Open</span></button>`
-      + `<dialog class="mv" aria-label="${label}"><div class="mv-top"><button type="button" class="mv-x" data-mv-close aria-label="Close">✕</button><span class="mv-n" aria-live="polite">1 of ${n}</span><span></span></div>`
-      + `<div class="mv-track" tabindex="0">${photos.map((g, i) => `<figure class="mv-pg"><img src="${esc(menuImg(g.path, 1280))}" data-full="${esc(menuImg(g.path, 0))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${label}, page ${i + 1} of ${n}" loading="lazy" decoding="async"></figure>`).join('')}</div>`
-      + `<p class="mv-ft">${n > 1 ? 'Swipe for the next page. ' : ''}Prices may change.</p></dialog>`;
-  } else if (n) {   // a PDF or a link among them: each opens on its own
-    row = `<div class="mn-list">${pages.map((g, i) => { const u = g.path ? menuImg(g.path, 0) : g.url; const pdf = g.type === 'pdf' || /\.pdf$/i.test(g.path || g.url || ''); return `<a class="mn-row" href="${esc(u)}" target="_blank" rel="noopener"><span class="mn-th">${!pdf && g.path ? `<img src="${esc(menuImg(g.path, 160))}" alt="" width="52" height="64" loading="lazy" decoding="async">` : `<span>${pdf ? 'PDF' : 'Page'}</span>`}</span><span class="mn-tx"><b>${n > 1 ? `${label}, page ${i + 1}` : label}</b><small>${pdf ? 'PDF' : g.path ? 'Photo' : esc(String(g.url).replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</small></span><span class="mn-go">Open ↗</span></a>`; }).join('')}</div><p class="mn-note">Prices may change.</p>`;
-  }
-  return `<section class="mn" aria-labelledby="mn-h"><h2 id="mn-h">${esc(title)}${upd ? ` <small>${esc(upd)}</small>` : ''}</h2>${items.length && n ? '<p class="mn-k">Must try</p>' : ''}${strip}${row}</section>`;
+  const shop = h.kind === 'best_sellers';
+  const title = shop ? 'Products' : (MENU_TITLE[h.kind] || 'Menu'), label = h.kind === 'prices' ? 'Price list' : 'Full menu';
+  const photos = pages.filter((g) => g.path && g.type !== 'pdf' && !/\.pdf$/i.test(g.path));
+  // the button: the viewer over the photographed pages; for a menu with only a PDF or a link, that opens on its own
+  const other = !photos.length && !shop ? pages[0] : null;
+  if (!items.length && !photos.length && !other) return '';
+  const n = photos.length;
+  const btn = n ? `<button type="button" class="mn-full" data-mv-open aria-haspopup="dialog">${label}</button>`
+    : other ? `<a class="mn-full" href="${esc(other.path ? menuImg(other.path, 0) : other.url)}" target="_blank" rel="noopener">${label}</a>` : '';
+  const viewer = n ? `<dialog class="mv" aria-label="${label}"><div class="mv-top"><button type="button" class="mv-x" data-mv-close aria-label="Close">✕</button><span class="mv-n" aria-live="polite">1 of ${n}</span><span></span></div>`
+    + `<div class="mv-track" tabindex="0">${photos.map((g, i) => `<figure class="mv-pg"><img src="${esc(menuImg(g.path, 1280))}" data-full="${esc(menuImg(g.path, 0))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${label}, page ${i + 1} of ${n}" loading="lazy" decoding="async"></figure>`).join('')}</div>`
+    + `<p class="mv-ft">${n > 1 ? 'Swipe for the next page. ' : ''}Prices may change.</p></dialog>` : '';
+  const row = items.length ? `<div class="mn-row">${items.map((x, i) => `<button type="button" class="mn-it" data-mi="${i}" aria-haspopup="dialog" aria-label="${esc(x.price ? `${x.name}, ${x.price}` : x.name)}"><span class="im"><img src="${esc(menuImg(x.photo_path, 400))}" alt="" width="150" height="150" loading="lazy" decoding="async"></span><span class="n">${esc(x.name)}</span>${x.price ? `<span class="m">${esc(x.price)}</span>` : ''}</button>`).join('')}</div>` : '';
+  // one sheet, filled from the tapped card
+  const sheet = items.length ? `<dialog class="mi" aria-labelledby="mi-n"><div class="mi-in"><button type="button" class="mi-grab" data-mi-close aria-label="Close"></button><img class="mi-im" alt="" width="354" height="354"><div class="mi-hd"><b id="mi-n"></b><span class="mi-p"></span></div><div class="mi-bt">${n || other ? `<button type="button" class="mi-o" data-mi-full>${label}</button>` : ''}${dirHref ? `<a class="mi-d" href="${esc(dirHref)}" target="_blank" rel="noopener">Directions</a>` : ''}</div></div></dialog>`
+    + `<script type="application/json" id="mi-data">${JSON.stringify(items.map((x) => ({ n: String(x.name).trim(), p: String(x.price || '').trim(), i: menuImg(x.photo_path, 800) }))).replace(/</g, '\\u003c')}</script>` : '';
+  return `<section class="mn" aria-labelledby="mn-h"><h2 id="mn-h">${esc(title)}</h2>${row}${btn}${viewer}${sheet}</section>`;
 }
 export const MENU_CSS = `
-.mn-k{font-size:13px;font-weight:800;color:var(--muted);margin:-4px 0 10px;text-transform:uppercase;letter-spacing:.06em}
-.mn-it .im{height:150px}
-.mn-it .im:empty{background:var(--surface2)}
-.mn-row{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
-.mn-list .mn-row{margin-top:10px}
-.mn-th{width:52px;height:64px;flex:none;border-radius:8px;overflow:hidden;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--muted)}
-.mn-th img{width:100%;height:100%;object-fit:cover;display:block}
-.mn-tx{flex:1;display:flex;flex-direction:column;gap:2px}.mn-tx b{font-size:16px}.mn-tx small{font-size:14px;color:var(--muted)}
-.mn-go{font-weight:800;font-size:15px;color:var(--sand)}
-.mn-note{font-size:13px;color:var(--muted);margin:8px 2px 0}
+.mn h2{font-size:22px;font-weight:800}
+.mn-row{display:flex;gap:12px;overflow-x:auto;margin:12px -16px 0 0;padding-right:16px;scrollbar-width:none}
+.mn-row::-webkit-scrollbar{display:none}
+.mn-it{width:150px;flex:none;display:flex;flex-direction:column;align-items:flex-start;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.mn-it .im{width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--surface2)}
+.mn-it .im img{width:100%;height:100%;object-fit:cover;display:block}
+.mn-it .n{font-weight:700;font-size:15px;line-height:18.75px;margin-top:8px;height:38px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mn-it .m{font-weight:800;font-size:17px;margin-top:2px}
+.mn-full{display:flex;align-items:center;justify-content:center;width:100%;min-height:47px;margin-top:16px;padding:13px 26px;border:1px solid var(--text);border-radius:26px;background:none;color:var(--text);font:inherit;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer}
+@media (min-width:900px){.mn h2{font-size:34px}.mn-row{gap:18px;margin-top:18px}.mn-it{width:190px}.mn-full{width:auto;display:inline-flex;margin-top:26px}}
+.mi{width:100%;max-width:560px;margin:auto auto 0;padding:0;border:0;border-radius:28px 28px 0 0;background:var(--sheet);color:var(--text);max-height:94vh}
+.mi::backdrop{background:rgba(0,0,0,.55)}
+.mi-in{display:flex;flex-direction:column;padding:14px 18px max(30px,env(safe-area-inset-bottom))}
+.mi-grab{align-self:center;width:44px;height:5px;border-radius:3px;border:0;padding:0;background:var(--line);cursor:pointer}
+.mi-im{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:20px;margin-top:14px;background:var(--surface2)}
+.mi-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:14px}
+.mi-hd b{font-size:24px;font-weight:800;line-height:1.2}.mi-p{font-size:22px;font-weight:800;white-space:nowrap}
+.mi-bt{display:flex;gap:10px;margin-top:20px}.mi-bt:empty{display:none}
+.mi-bt>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:49px;padding:14px;border-radius:24px;font:inherit;font-size:16px;font-weight:800;text-decoration:none;cursor:pointer}
+.mi-o{border:1px solid var(--text);background:none;color:var(--text)}
+.mi-d{border:0;background:var(--text);color:var(--ink)}
 .mv{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff}
 .mv::backdrop{background:#000}
 .mv[open]{display:flex;flex-direction:column}
@@ -347,11 +361,19 @@ export const MENU_CSS = `
 .mv-pg img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
 .mv-ft{text-align:center;font-size:14px;color:rgba(255,255,255,.72);margin:0;padding:12px 16px max(14px,env(safe-area-inset-bottom))}
 `;
-export const MENU_JS = `(function(){var d=document.querySelector('dialog.mv');if(!d)return;var t=d.querySelector('.mv-track'),n=d.querySelector('.mv-n'),all=t.children.length;
-document.querySelector('[data-mv-open]').addEventListener('click',function(){d.showModal();t.scrollLeft=0;n.textContent='1 of '+all;t.focus();});
+export const MENU_JS = `(function(){var d=document.querySelector('dialog.mv'),t,n,all;
+function openMv(){if(!d)return;d.showModal();t.scrollLeft=0;n.textContent='1 of '+all;t.focus();}
+if(d){t=d.querySelector('.mv-track');n=d.querySelector('.mv-n');all=t.children.length;
+var o=document.querySelector('[data-mv-open]');if(o)o.addEventListener('click',openMv);
 d.querySelector('[data-mv-close]').addEventListener('click',function(){d.close();});
 t.addEventListener('scroll',function(){var i=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));n.textContent=(Math.min(all,i+1))+' of '+all;},{passive:true});
-t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();t.scrollBy({left:(e.key==='ArrowRight'?1:-1)*t.clientWidth,behavior:'smooth'});}});})();`;
+t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();t.scrollBy({left:(e.key==='ArrowRight'?1:-1)*t.clientWidth,behavior:'smooth'});}});}
+var s=document.querySelector('dialog.mi'),j=document.getElementById('mi-data');if(!s||!j)return;var it=JSON.parse(j.textContent);
+document.querySelectorAll('[data-mi]').forEach(function(b){b.addEventListener('click',function(){var x=it[+b.dataset.mi];if(!x)return;
+s.querySelector('.mi-im').src=x.i;s.querySelector('#mi-n').textContent=x.n;s.querySelector('.mi-p').textContent=x.p;s.showModal();});});
+s.querySelector('[data-mi-close]').addEventListener('click',function(){s.close();});
+s.addEventListener('click',function(e){if(e.target===s)s.close();});
+var f=s.querySelector('[data-mi-full]');if(f)f.addEventListener('click',function(){s.close();if(d)openMv();else{var a=document.querySelector('a.mn-full');if(a)window.open(a.href,'_blank','noopener');}});})();`;
 
 export function placeBody(d) {
   const p = d.place;
@@ -389,7 +411,7 @@ ${tipsHigh ? '' : tips}
 ${d.offer ? `<p class="offer">${esc(d.offer)}</p>` : ''}
 ${d.booking ? `<p class="book"><a href="${esc(d.booking)}" target="_blank" rel="sponsored noopener">Book tickets ↗</a><small>Affiliate link: we may earn a commission.</small></p>` : ''}
 ${good ? `<h2>Good to know</h2><div class="card">${good}</div>` : ''}
-${menuBlock(d.menu, d.tz)}
+${menuBlock(d.menu, d.tz, hasPin(p.latitude, p.longitude) ? googleMapsURL(p.latitude, p.longitude) : '')}
 ${lede.length > 140 ? `<p class="body">${esc(lede)}</p>` : ''}
 ${d.events.length ? `<h2>On near here <small>this month</small></h2>${eventsCard(d.events, d.tz)}` : ''}
 ${d.walks.length ? `<h2>A short walk away</h2><div class="scroll">${d.walks.map((w) => `<a class="pc" href="/place/${esc(w.id)}"><div class="im">${img(w.cover, '', w.name, 320)}</div><div class="n">${esc(w.name)}</div><div class="m">${esc([categoryWords(w.category), away(w.km)].filter(Boolean).join(' · '))}</div></a>`).join('')}</div>` : ''}
