@@ -48,6 +48,20 @@ await t("W-486 Bunamee: 'Menu', a row of the 4 dishes that have photos (photo, n
   assert.match(h, /\.mi-im\{/); assert.match(h, /showModal/);
   assert.doesNotMatch(sec, /·|—/, 'no middot or em dash');
 });
+await t("W486-3: the hours chip shows start and end ('Open 10am to 10pm'), never 'until'; overnight spans and 24 hours too", async () => {
+  const { hoursInfo } = await import('./api/_placepage.js');
+  const day = (d, oh, ch, cd = d) => ({ open: { day: d, hour: oh, minute: 0 }, close: { day: cd, hour: ch, minute: 0 } });
+  const tz = 'Asia/Kuala_Lumpur';
+  const wed3pm = Date.parse('2026-12-23T15:00:00+08:00');
+  const a = hoursInfo({ periods: [0, 1, 2, 3, 4, 5, 6].map((d) => day(d, 10, 22)) }, tz, wed3pm);
+  assert.equal(a.open, true); assert.equal(a.chip, 'Open 10am to 10pm');
+  const late = hoursInfo({ periods: [0, 1, 2, 3, 4, 5, 6].map((d) => day(d, 18, 2, (d + 1) % 7)) }, tz, Date.parse('2026-12-24T01:00:00+08:00'));
+  assert.equal(late.open, true); assert.equal(late.chip, 'Open 6pm to 2am');
+  assert.equal(hoursInfo({ periods: [{ open: { day: 0, hour: 0, minute: 0 } }] }, tz, wed3pm).chip, 'Open 24 hours');
+  assert.equal(hoursInfo({ periods: [day(3, 18, 22)] }, tz, wed3pm).chip, 'Closed now');
+  assert.doesNotMatch(a.chip + late.chip, /until|now/i);
+});
+
 await t("W486 follow-ups: prices 'RM14.90' (no space); 'Restaurant' kicker reads '<category> in <city>' with no caps or middot; Save in Suna is white with ink text; no middot anywhere in the page body", async () => {
   const P = await import('./api/_placepage.js');
   assert.equal(P.rmPrice('RM 14.90'), 'RM14.90'); assert.equal(P.rmPrice('rm  3'), 'RM3'); assert.equal(P.rmPrice('RM3.50'), 'RM3.50'); assert.equal(P.rmPrice('From RM 5'), 'From RM 5'); assert.equal(P.rmPrice(null), '');

@@ -101,7 +101,7 @@ export function hoursInfo(oh, tz, now = Date.now()) {
         let e = p.close.day * 1440 + p.close.hour * 60 + (p.close.minute || 0);
         if (e <= s) e += 7 * 1440;
         for (const shift of [0, -7 * 1440]) {
-          if (t >= s + shift && t < e + shift) { open = true; const em = e % 1440; chip = `Open now until ${clock(Math.floor(em / 60), em % 60)}`; }
+          if (t >= s + shift && t < e + shift) { open = true; const sm = s % 1440, em = e % 1440; chip = `Open ${clock(Math.floor(sm / 60), sm % 60)} to ${clock(Math.floor(em / 60), em % 60)}`; }
         }
       }
       if (!open) {
