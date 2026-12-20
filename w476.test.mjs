@@ -8,11 +8,11 @@ import { createRequire } from 'node:module';
 let bad = 0; const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w476');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
-await t('markup: Campaigns is its own page after Scan and Earn, admin only; build field-v178 in both files', () => {
+await t('markup: Campaigns is its own page after Scan and Earn, admin only; build in step in both files', () => {
   const a = html.indexOf("['earn', 'Scan and Earn', 'earn',"), b = html.indexOf("['campaigns', 'Campaigns', 'campaigns', [['sitec', 'Home page spot', 'home']]]"), c = html.indexOf("['explore', 'Explore Malaysia', 'explore',");
   assert.ok(a > 0 && b > a && c > b, 'after Scan and Earn, before Explore');
   assert.match(html, /\$\('menu-sitec'\)\.hidden = !profile\.is_admin;/); assert.match(html, /\$\('menu-sitec'\)\.hidden = !\(profile && profile\.is_admin\);/);
-  assert.match(html, /const BUILD = 'field-v178'/); assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v178'/);
+  const bv = html.match(/const BUILD = '(field-v\d+)'/)[1]; assert.ok(Number(bv.slice(7)) >= 178); assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), new RegExp(`CACHE_VERSION = '${bv}'`));
   const blk = html.slice(html.indexOf('/* ── W-476 (Ops - Design frame 4D'), html.indexOf('async function bzLoad() {'));
   assert.doesNotMatch(blk, /·/); assert.ok(blk.length > 2000);
 });
