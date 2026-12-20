@@ -374,6 +374,7 @@
      the place he searched for, it just wants opening rather than re-capturing. */
   .opt.known { border-color: rgba(246,203,148,.45); }
   .opt.known small { color: var(--sand); }
+  .hint-eg { margin: 0 0 8px; padding-left: 18px; color: var(--dim); font-size: 14px; } .hint-eg li + li { margin-top: 4px; }
   .opt.far { cursor: default; } .opt.far .linkish { margin-top: 6px; font-size: 16px; } .osm-hint { margin: 8px 0 0; }
   /* W-88: the server's far-city line after a hand-add. */
   .cityline { color: var(--sand); font-size: 14px; margin: 10px 0 0; }
@@ -10334,10 +10335,12 @@ async function loadHintStarters() {
   const seeds = HINT_SEEDS[hintKind] || [];
   let bodies = seeds.slice(0, 3);
 
-  if (!bodies.length && navigator.onLine) {
+  // W-484 (OPS-441 (7)): examples come only from places of the same category ('Leave the tripod behind' showed for a
+  // noodle shop); no category yet, or none written, and there are no examples.
+  if (!bodies.length && navigator.onLine && cap.category) {
     try {
       const { data } = await db.from('place_hints')
-        .select('body').eq('kind', hintKind).eq('status', 'published').limit(60);
+        .select('body,landmarks!inner(category)').eq('kind', hintKind).eq('status', 'published').eq('landmarks.category', cap.category).limit(60);
       bodies = (data || []).map((h) => h.body).filter(Boolean)
         // Shortest first: a long hint read as a template invites a long hint,
         // and the CHECK stops at 200 characters.
@@ -10351,23 +10354,14 @@ async function loadHintStarters() {
   const lead = document.createElement('p');
   lead.className = 'note';
   lead.style.margin = '0 0 6px';
-  lead.textContent = seeds.length ? 'Nothing written yet for this kind. A start:'
-                                  : 'Tap one to start from it:';
+  lead.textContent = seeds.length ? 'Nothing written yet for this kind. For example:'
+                                  : 'For example, at other ' + cap.category.toLowerCase() + ' places:';
   box.appendChild(lead);
-
-  bodies.forEach((body) => {
-    const b = document.createElement('button');
-    b.className = 'opt';
-    b.style.padding = '10px 12px';
-    b.style.fontSize = '13px';
-    b.textContent = body;
-    b.onclick = () => {
-      $('hint-body').value = body.slice(0, HINT_MAX);
-      $('hint-count').textContent = $('hint-body').value.length + '/' + HINT_MAX;
-      $('hint-body').focus();
-    };
-    box.appendChild(b);
-  });
+  // W-484: examples to read, not to tap: one tap used to drop a stranger's tip into the box.
+  const ul = document.createElement('ul');
+  ul.className = 'hint-eg';
+  bodies.forEach((body) => { const li = document.createElement('li'); li.textContent = body; ul.appendChild(li); });
+  box.appendChild(ul);
 }
 
 $('hint-body').addEventListener('input', () => {
@@ -10413,7 +10407,7 @@ $('btn-add-hint').onclick = async () => {
   const route = hintRoute(!!cap.onServer, await placeInQueue(cap.id));
   if (route === 'hold') {
     cap.pendingHints = (cap.pendingHints || []).concat([row]);
-    hintNote('Tip added. It saves with the place.'); clearBody(); return;
+    hintNote('Tip added. It saves with the place.'); clearBody(); renderPendingHints(); return;
   }
   if (route === 'queue' || !navigator.onLine) {
     await queueCountryWork({ kind: 'place_hint', code: null, row }, cap.name.trim() || 'Unnamed place');
@@ -10469,6 +10463,7 @@ async function loadPlaceHints() {
     return d;
   };
   shown.forEach((h) => list.appendChild(card(h, 'remove')));
+  renderPendingHints();   // W-484
   if (removed.length) {
     const fold = document.createElement('details');
     const sum = document.createElement('summary'); sum.textContent = 'Removed (' + removed.length + ')';
@@ -10476,6 +10471,25 @@ async function loadPlaceHints() {
     removed.forEach((h) => fold.appendChild(card(h, 'restore')));
     list.appendChild(fold);
   }
+}
+
+/** W-484 (OPS-441 (7)): tips added before the place is saved, listed so they can be read and removed before Save. */
+function renderPendingHints() {
+  const list = $('hint-list');
+  for (const x of list.querySelectorAll('.hint-pending')) x.remove();
+  (cap.pendingHints || []).forEach((h, i) => {
+    const label = (HINT_KINDS.find((k) => k.kind === h.kind) || {}).label || h.kind;
+    const d = document.createElement('div');
+    d.className = 'item hint-pending';
+    const t = document.createElement('h3'); t.textContent = label + ' (saves with the place)';
+    const p = document.createElement('p'); p.textContent = h.body;
+    const x = document.createElement('button');
+    x.type = 'button'; x.className = 'linkish'; x.textContent = 'Remove';
+    x.setAttribute('aria-label', 'Remove the tip: ' + h.body.slice(0, 40));
+    x.onclick = () => { cap.pendingHints.splice(i, 1); renderPendingHints(); hintNote('Removed.'); };
+    d.append(t, p, x);
+    list.appendChild(d);
+  });
 }
 
 function hintError(msg) { $('hint-error').textContent = msg; $('hint-error').hidden = false; }
@@ -12529,6 +12543,7 @@ function renderCategories() {
       // Once he has chosen, it is his choice and not Apple's suggestion.
       categoryHint('');
       renderSaveState();
+      loadHintStarters();   // W-484: examples follow the category
     };
     box.appendChild(b);
   });

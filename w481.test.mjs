@@ -39,4 +39,29 @@ t("W-481 (12): OpenStreetMap hours are a hint naming the source, with 'Copy into
   assert.match(H, /'OpenStreetMap lists ' \+ raw \+ '\. It’s often out of date, so check with the place first\.'/);
   assert.doesNotMatch(H, /OSM says/);
 });
+t('W-484: tip examples only from the same category, as a list to read (no button that fills the box); none without a category', () => {
+  const f = fn('loadHintStarters');
+  assert.match(f, /navigator\.onLine && cap\.category\)/);
+  assert.match(f, /select\('body,landmarks!inner\(category\)'\)[\s\S]*\.eq\('landmarks\.category', cap\.category\)/);
+  assert.doesNotMatch(f, /createElement\('button'\)|hint-body'\)\.value = /);
+  assert.match(f, /'For example, at other ' \+ cap\.category\.toLowerCase\(\) \+ ' places:'/);
+  assert.match(H, /renderSaveState\(\);\s*loadHintStarters\(\);   \/\/ W-484: examples follow the category/);
+});
+t('W-484: tips added before Save are listed with Remove; Remove takes it out of what Save queues', () => {
+  const f = fn('renderPendingHints');
+  assert.match(f, /cap\.pendingHints \|\| \[\]\)\.forEach/); assert.match(f, /' \(saves with the place\)'/); assert.match(f, /cap\.pendingHints\.splice\(i, 1\); renderPendingHints\(\)/);
+  assert.match(H, /hintNote\('Tip added\. It saves with the place\.'\); clearBody\(\); renderPendingHints\(\); return;/);
+  // run it on a tiny DOM stand-in
+  const made = []; const el = (tag) => { const o = { tag, children: [], className: '', textContent: '', attrs: {}, append(...c) { this.children.push(...c); }, appendChild(c) { this.children.push(c); }, setAttribute(k, v) { this.attrs[k] = v; }, remove() { list.children = list.children.filter((x) => x !== o); } }; made.push(o); return o; };
+  const list = { children: [], querySelectorAll() { return this.children.filter((x) => x.className.includes('hint-pending')); }, appendChild(c) { this.children.push(c); } };
+  const cap = { pendingHints: [{ kind: 'order', body: 'Get the ayam gepuk' }, { kind: 'order', body: 'Cash only' }] };
+  const notes = [];
+  const run = new Function('cap', '$', 'document', 'HINT_KINDS', 'hintNote', fn('renderPendingHints') + '\nreturn renderPendingHints;')(cap, () => list, { createElement: el }, [{ kind: 'order', label: 'What to order' }], (m) => notes.push(m));
+  run();
+  assert.deepEqual(list.children.map((d) => d.children[1].textContent), ['Get the ayam gepuk', 'Cash only']);
+  assert.equal(list.children[0].children[0].textContent, 'What to order (saves with the place)');
+  list.children[0].children[2].onclick();
+  assert.deepEqual(cap.pendingHints.map((h) => h.body), ['Cash only']);
+  assert.deepEqual(list.children.map((d) => d.children[1].textContent), ['Cash only']); assert.deepEqual(notes, ['Removed.']);
+});
 console.log(bad ? `\n✗ ${bad} failed` : '\nall passed'); process.exit(bad ? 1 : 0);
