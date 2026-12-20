@@ -1474,7 +1474,8 @@
   @media (max-width: 700px) { .es-grid { grid-template-columns: 1fr; } }
   .es-card { padding: 16px 18px; } .es-card h2, .er-bud h2, .er-r2 h2, .dp-cols h2, #er-main section.card > h2 { font-size: 16px; font-weight: 800; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   .es-r { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); min-height: 46px; } .es-r:last-child { border-bottom: 0; }
-  .es-r label { margin: 0; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .es-r label, .es-r .es-lab { margin: 0; font-size: 14px; color: var(--muted); font-weight: 600; }
+  #er-main .es-in.es-note { width: auto; white-space: nowrap; border: 1px solid var(--line); color: var(--text); }
   #er-main .es-in { width: 120px; flex: none; padding: 9px 12px; font-size: 16px; font-weight: 700; text-align: right; border-radius: 10px; }
   .es-btn { background: var(--card); color: var(--text); border: 1px solid var(--line); cursor: pointer; font-family: inherit; }
   .es-r .er-date { width: 190px; flex: none; } #er-main #es-id_ai_model { width: 200px; font-size: 16px; }
@@ -1611,7 +1612,7 @@
   .sc2-row img { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
   .sc2-rt { flex: 1; min-width: 0; } .sc2-rt b { display: block; font-size: 16px; } .sc2-rt small { display: block; color: var(--muted); font-size: 14px; }
   .sc2-row .sc-sw[aria-checked="true"] { background: #2E5B3B; }
-  html.pnl .sc2-row .sc-sw[aria-checked="false"] { background: #C9C6D3; }   /* off switch shows on white */
+  html.pnl .sc-sw:not([aria-checked="true"]) { background: #C9C6D3; }   /* W-476/W-477: an off switch shows on white */
   .sc2-add { margin-top: 14px; }
   .sc2-prev { padding: 16px; border-radius: 14px; background: #0F1110; }
   .sc2-card { display: flex; min-height: 123px; overflow: hidden; border-radius: 14px; background: #22402A; border: 1px solid rgba(246,203,148,.22); }
@@ -19105,17 +19106,20 @@ const ER_SET = [['monthly_budget_sen', 'Monthly budget', 'Earning pauses when it
 /* W-471 (Ops - Design frame 10, Brian 19 Dec 19:28; contract claude/earn2/EARN-PILOT-CONTRACT.md): every Scan and Earn
    setting in grouped cards with one Save. Kinds: rm (sen), n (count), km, m, min, h, on (switch), at (date and time),
    emails, model. Ranges copy earn_update_settings so a refusal names the field. */
+// W-477 (Ops - Design 20 Dec, Brian approved 12:23, Figma 3963:8635): the RM5 welcome gift replaces the first and second venue
+// steps; Cash out, Friends and Saved scans follow it. 'note' is a fixed line, never saved.
 const ER_GROUPS = [
-  ['Welcome', [['welcome_first_sen', 'First venue', 'rm'], ['welcome_second_sen', 'Second venue', 'rm'], ['welcome_days', 'Days to scan the second', 'n']]],
+  ['Welcome', [['welcome_gift_sen', 'Welcome gift', 'rm'], ['_lands', 'Lands', 'note', 'When the ID passes']]],
+  ['Cash out', [['cashout_min_sen', 'Least to cash out', 'rm'], ['monthly_budget_sen', 'Monthly budget', 'rm']]],
+  ['Friends', [['referral_sen', 'Friend reward', 'rm'], ['referral_max', 'Friends per person', 'n']]],
+  ['Saved scans', [['saved_scan_hours', 'A saved scan counts for', 'h']]],
   ['Weekly', [['weekly_sen', 'Reward', 'rm'], ['weekly_venues', 'Venues in a week', 'n'], ['weekly_max_weeks', 'Weeks per person', 'n']]],
-  ['Friends', [['referral_sen', 'Reward', 'rm'], ['referral_max', 'Friends per person', 'n']]],
   ['Caps', [['soft_cap_sen', 'Weekly and friends stop at', 'rm'], ['pilot_cap_sen', 'Everything pauses at', 'rm'], ['bonus_sen', 'Later scans', 'rm'], ['pilot_start', 'Pilot starts', 'at']]],
   ['Drop pushes', [['drop_push_on', 'On', 'on'], ['drop_push_km', 'Within', 'km'], ['drop_push_day_max', 'A day', 'n'], ['drop_push_week_max', 'A week', 'n']]],
   ['ID checks', [['id_ai_check', 'Auto check', 'on'], ['id_ai_model', 'Read by', 'model'], ['ic_review_hours', 'Checked within', 'h'], ['review_emails', 'Emails', 'emails']]],
-  ['First scans', [['first_sen', 'First to log gets', 'rm'], ['claim_minutes', 'Held for', 'min'], ['scan_radius_m', 'How close', 'm'], ['daily_scan_cap', 'Scans a day', 'n']]],
-  ['Money', [['monthly_budget_sen', 'Monthly budget', 'rm'], ['cashout_min_sen', 'Cash out from', 'rm']]]];
+  ['First scans', [['first_sen', 'First to log gets', 'rm'], ['claim_minutes', 'Held for', 'min'], ['scan_radius_m', 'How close', 'm'], ['daily_scan_cap', 'Scans a day', 'n']]]];
 const ER_RANGE = { monthly_budget_sen: [0, 10000000], first_sen: [0, 100000], bonus_sen: [0, 100000], daily_scan_cap: [1, 100], scan_radius_m: [25, 2000], claim_minutes: [10, 1440],
-  cashout_min_sen: [100, 100000], ic_review_hours: [1, 72], pilot_cap_sen: [0, 10000000], soft_cap_sen: [0, 10000000], welcome_first_sen: [0, 100000], welcome_second_sen: [0, 100000],
+  cashout_min_sen: [100, 100000], ic_review_hours: [1, 72], pilot_cap_sen: [0, 10000000], soft_cap_sen: [0, 10000000], welcome_first_sen: [0, 100000], welcome_second_sen: [0, 100000], welcome_gift_sen: [0, 100000], saved_scan_hours: [1, 168],
   welcome_days: [1, 60], weekly_sen: [0, 100000], weekly_venues: [2, 20], weekly_max_weeks: [1, 52], referral_sen: [0, 100000], referral_max: [1, 100], drop_push_km: [1, 30],
   drop_push_day_max: [1, 10], drop_push_week_max: [1, 30] };
 const ER_NULLABLE = ['monthly_budget_sen', 'pilot_cap_sen', 'soft_cap_sen', 'welcome_first_sen', 'welcome_second_sen', 'weekly_sen', 'referral_sen', 'pilot_start'];   // empty = off
@@ -19161,8 +19165,9 @@ function erSetErr(msg) {
 async function erSettings(note) {
   const { data: c, error } = await db.rpc('earn_settings'); if (error) throw error;
   const atVal = (v) => { if (!v) return ''; const t = Date.parse(v); return isNaN(t) ? '' : new Date(t + 8 * 3600000).toISOString().slice(0, 16); };
-  const box = ([k, l, t]) => {
+  const box = ([k, l, t, fixed]) => {
     const id = 'es-' + k, lab = '<label for="' + id + '">' + escapeHtml(l) + '</label>';
+    if (t === 'note') return '<div class="es-r"><span class="es-lab">' + escapeHtml(l) + '</span><span class="es-in es-note">' + escapeHtml(fixed || '') + '</span></div>';
     if (t === 'on') return '<div class="es-r">' + lab + '<button type="button" class="sc-sw" role="switch" id="' + id + '" data-es-sw aria-checked="' + (c[k] === true) + '"></button></div>';
     if (t === 'at') return '<div class="es-r">' + lab + erDateHTML(id, atVal(c[k]), 'at', 'Not set') + '</div>';
     if (t === 'emails') { const n = (c[k] || []).length; return '<div class="es-r">' + lab + '<button type="button" class="es-in es-btn" data-es-mails>' + (n ? n + (n === 1 ? ' person' : ' people') : 'Nobody') + '</button></div>'
@@ -19180,6 +19185,7 @@ async function erSettings(note) {
     if (!ev.target.closest('#es-save')) return;
     const p = {};
     for (const [, rows] of ER_GROUPS) for (const [k, , t] of rows) {
+      if (t === 'note') continue;
       const el = $('es-' + k); let v;
       if (t === 'on') v = el.getAttribute('aria-checked') === 'true';
       else if (t === 'at') v = el.value ? el.value + ':00+08:00' : null;
