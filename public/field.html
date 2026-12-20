@@ -10504,7 +10504,7 @@ async function loadPlaceHints() {
     return d;
   };
   shown.forEach((h) => list.appendChild(card(h, 'remove')));
-  renderPendingHints();   // W-484
+  if (typeof renderPendingHints === 'function') renderPendingHints();   // W-484 (w357 runs this function on its own)
   if (removed.length) {
     const fold = document.createElement('details');
     const sum = document.createElement('summary'); sum.textContent = 'Removed (' + removed.length + ')';
