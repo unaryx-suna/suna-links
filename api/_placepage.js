@@ -92,7 +92,7 @@ export function hoursInfo(oh, tz, now = Date.now()) {
   if (tz && periods.length) {
     const { day, mins } = localNow(now, tz);
     const t = day * 1440 + mins;
-    if (allDay) { open = true; chip = 'Open now · 24 hours'; }
+    if (allDay) { open = true; chip = 'Open 24 hours'; }
     else {
       open = false;
       for (const p of periods) {
@@ -101,7 +101,7 @@ export function hoursInfo(oh, tz, now = Date.now()) {
         let e = p.close.day * 1440 + p.close.hour * 60 + (p.close.minute || 0);
         if (e <= s) e += 7 * 1440;
         for (const shift of [0, -7 * 1440]) {
-          if (t >= s + shift && t < e + shift) { open = true; const em = e % 1440; chip = `Open now · until ${clock(Math.floor(em / 60), em % 60)}`; }
+          if (t >= s + shift && t < e + shift) { open = true; const em = e % 1440; chip = `Open now until ${clock(Math.floor(em / 60), em % 60)}`; }
         }
       }
       if (!open) {
@@ -160,13 +160,13 @@ a{color:inherit}
 .top.solid{position:relative}
 .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:20px;color:var(--text);text-decoration:none}
 .brand img{height:24px;width:auto}
-.pill{background:var(--sand);color:#1d1408;font-weight:700;font-size:15px;border-radius:999px;padding:9px 16px;text-decoration:none}
+.pill{background:#fff;color:var(--ink);font-weight:700;font-size:15px;border-radius:999px;padding:9px 16px;text-decoration:none}
 .hero{height:440px;position:relative;background:var(--surface2);overflow:hidden}
 .hero img.hi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero .rep{position:absolute;z-index:2;top:12px;right:12px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:600}   /* W-314 OD-web-Q9-2 */
+.hero .rep{position:absolute;z-index:2;top:66px;right:12px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:600}   /* W-314 OD-web-Q9-2 */
 .hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,17,16,.55) 0%,rgba(15,17,16,0) 22%,rgba(15,17,16,0) 45%,rgba(15,17,16,.9) 82%,var(--ink) 100%)}
 .hero .in{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
-.kick{font-size:13px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--sand);margin:0}
+.kick{font-size:15px;font-weight:700;color:var(--sand);margin:0}
 h1{font-size:34px;line-height:1.05;font-weight:800;margin:8px 0;letter-spacing:-.3px;overflow-wrap:anywhere}
 .lede{font-size:16px;color:#d9d5cc;line-height:1.4;margin:0}
 .pad{padding:0 16px}
@@ -176,7 +176,7 @@ h1{font-size:34px;line-height:1.05;font-weight:800;margin:8px 0;letter-spacing:-
 .dot.off{background:#6b716c}
 .btns{display:flex;gap:10px;margin-top:16px}
 .btn{flex:1;min-height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
-.btn.p,.save-suna{background:var(--sand);color:#1d1408;flex:1.35}
+.btn.p,.save-suna{background:#fff;color:var(--ink);flex:1.35}
 .btn.s,.btn-outline{border:1px solid #3a403c;color:var(--text);background:none}
 .hint{font-size:13.5px;color:var(--muted);margin:10px 0 0;line-height:1.4;display:flex;gap:8px;align-items:flex-start}
 .hint svg{flex:none;margin-top:1px}
@@ -225,6 +225,7 @@ p.body{font-size:16px;line-height:1.5;color:#dcd8cf;margin:18px 0 0}
 .foot{padding:28px 16px 34px;color:var(--muted);font-size:13px;line-height:1.6;border-top:1px solid var(--line);margin-top:34px}
 .foot b{color:var(--text)}
 .foot a{color:var(--muted);text-decoration:none}
+.foot nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}
 ${LEGAL_CSS}
 .center{padding:34px 18px 0;text-align:center}
 .big{font-size:28px;font-weight:800;line-height:1.08;margin:18px 0 0}
@@ -261,7 +262,7 @@ export function appCard(store, heading) {
     <a class="and" href="https://play.google.com/store/apps/details?id=com.unaryx.suna&amp;referrer=utm_source%3Dsuna%26utm_campaign%3Dapp-place" target="_blank" rel="noopener">On Android? Get Suna on Google Play</a></div>`;
 }
 
-export const FOOT = '<footer class="foot"><b>Suna</b> · things to do near you<br><a href="https://unaryx.com/events">What\'s on</a> · <a href="https://unaryx.com/events/list">Organisers</a> · <a href="https://unaryx.com/organisers/partner">Partners</a> · <a href="https://unaryx.com/">unaryx.com</a></footer>' + LEGAL;   // W-447 (and the partner page's own address, not the /partners 301)
+export const FOOT = '<footer class="foot"><b>Suna</b>, things to do near you<nav><a href="https://unaryx.com/events">What\'s on</a><a href="https://unaryx.com/events/list">Organisers</a><a href="https://unaryx.com/organisers/partner">Partners</a><a href="https://unaryx.com/">unaryx.com</a></nav></footer>' + LEGAL;   // W-447 (and the partner page's own address, not the /partners 301)
 
 function eventsCard(events, tz) {
   if (!events.length) return '';
@@ -285,7 +286,7 @@ export const categoryWords = (c) => CATEGORY_WORDS[c] || String(c || '');
 export function tipsBlock(tips) {
   const list = (tips || []).map((t) => ({ body: String((t && t.body) || '').trim().replace(/\s+/g, ' '), by: String((t && t.attribution) || '').trim() })).filter((t) => t.body);
   if (!list.length) return '';
-  const by = [...new Set(list.map((t) => t.by).filter(Boolean))].join(' · ');
+  const by = [...new Set(list.map((t) => t.by).filter(Boolean))].join(', ');
   return `<section class="tips" aria-label="${list.length > 1 ? 'Tips' : 'Tip'}"><p class="kick">${list.length > 1 ? 'Tips' : 'Tip'}</p><ul>${list.map((t) => `<li>${esc(t.body)}</li>`).join('')}</ul>${by ? `<small>${esc(by)}</small>` : ''}</section>`;
 }
 
@@ -304,6 +305,8 @@ export function menuImg(path, w) {
  * just the button. Neither: no section. Shops (best_sellers) are titled Products and get no button without photo pages.
  * `dirHref` is the place's Google Maps link ('' without a pin). '' when there's nothing to show.
  */
+/** W-486: prices as the frame writes them, 'RM14.90' (a space after RM is dropped). */
+export const rmPrice = (v) => String(v || '').trim().replace(/^RM\s+/i, 'RM');
 export function menuBlock(h, tz, dirHref = '') {
   if (!h || typeof h !== 'object') return '';
   const items = (Array.isArray(h.items) ? h.items : []).filter((x) => x && String(x.name || '').trim() && x.photo_path).slice(0, 8);
@@ -320,10 +323,10 @@ export function menuBlock(h, tz, dirHref = '') {
   const viewer = n ? `<dialog class="mv" aria-label="${label}"><div class="mv-top"><button type="button" class="mv-x" data-mv-close aria-label="Close">✕</button><span class="mv-n" aria-live="polite">1 of ${n}</span><span></span></div>`
     + `<div class="mv-track" tabindex="0">${photos.map((g, i) => `<figure class="mv-pg"><img src="${esc(menuImg(g.path, 1280))}" data-full="${esc(menuImg(g.path, 0))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${label}, page ${i + 1} of ${n}" loading="lazy" decoding="async"></figure>`).join('')}</div>`
     + `<p class="mv-ft">${n > 1 ? 'Swipe for the next page. ' : ''}Prices may change.</p></dialog>` : '';
-  const row = items.length ? `<div class="mn-row">${items.map((x, i) => `<button type="button" class="mn-it" data-mi="${i}" aria-haspopup="dialog" aria-label="${esc(x.price ? `${x.name}, ${x.price}` : x.name)}"><span class="im"><img src="${esc(menuImg(x.photo_path, 400))}" alt="" width="150" height="150" loading="lazy" decoding="async"></span><span class="n">${esc(x.name)}</span>${x.price ? `<span class="m">${esc(x.price)}</span>` : ''}</button>`).join('')}</div>` : '';
+  const row = items.length ? `<div class="mn-row">${items.map((x, i) => `<button type="button" class="mn-it" data-mi="${i}" aria-haspopup="dialog" aria-label="${esc(x.price ? `${x.name}, ${rmPrice(x.price)}` : x.name)}"><span class="im"><img src="${esc(menuImg(x.photo_path, 400))}" alt="" width="150" height="150" loading="lazy" decoding="async"></span><span class="n">${esc(x.name)}</span>${x.price ? `<span class="m">${esc(rmPrice(x.price))}</span>` : ''}</button>`).join('')}</div>` : '';
   // one sheet, filled from the tapped card
   const sheet = items.length ? `<dialog class="mi" aria-labelledby="mi-n"><div class="mi-in"><button type="button" class="mi-grab" data-mi-close aria-label="Close"></button><img class="mi-im" alt="" width="354" height="354"><div class="mi-hd"><b id="mi-n"></b><span class="mi-p"></span></div><div class="mi-bt">${n || other ? `<button type="button" class="mi-o" data-mi-full>${label}</button>` : ''}${dirHref ? `<a class="mi-d" href="${esc(dirHref)}" target="_blank" rel="noopener">Directions</a>` : ''}</div></div></dialog>`
-    + `<script type="application/json" id="mi-data">${JSON.stringify(items.map((x) => ({ n: String(x.name).trim(), p: String(x.price || '').trim(), i: menuImg(x.photo_path, 800) }))).replace(/</g, '\\u003c')}</script>` : '';
+    + `<script type="application/json" id="mi-data">${JSON.stringify(items.map((x) => ({ n: String(x.name).trim(), p: rmPrice(x.price), i: menuImg(x.photo_path, 800) }))).replace(/</g, '\\u003c')}</script>` : '';
   return `<section class="mn" aria-labelledby="mn-h"><h2 id="mn-h">${esc(title)}</h2>${row}${btn}${viewer}${sheet}</section>`;
 }
 export const MENU_CSS = `
@@ -377,7 +380,8 @@ var f=s.querySelector('[data-mi-full]');if(f)f.addEventListener('click',function
 
 export function placeBody(d) {
   const p = d.place;
-  const kicker = [categoryWords(p.category), d.cityName].filter(Boolean).join(' · ');
+  // W486-1: no caps label, no middot: 'Food in Subang Jaya'
+  const cat = categoryWords(p.category), kicker = cat && d.cityName ? `${cat} in ${d.cityName}` : (cat || d.cityName || '');
   const lede = String(p.description || '').trim();
   const nearest = d.walks[0];
   const chips = [
@@ -414,7 +418,7 @@ ${good ? `<h2>Good to know</h2><div class="card">${good}</div>` : ''}
 ${menuBlock(d.menu, d.tz, hasPin(p.latitude, p.longitude) ? googleMapsURL(p.latitude, p.longitude) : '')}
 ${lede.length > 140 ? `<p class="body">${esc(lede)}</p>` : ''}
 ${d.events.length ? `<h2>On near here <small>this month</small></h2>${eventsCard(d.events, d.tz)}` : ''}
-${d.walks.length ? `<h2>A short walk away</h2><div class="scroll">${d.walks.map((w) => `<a class="pc" href="/place/${esc(w.id)}"><div class="im">${img(w.cover, '', w.name, 320)}</div><div class="n">${esc(w.name)}</div><div class="m">${esc([categoryWords(w.category), away(w.km)].filter(Boolean).join(' · '))}</div></a>`).join('')}</div>` : ''}
+${d.walks.length ? `<h2>A short walk away</h2><div class="scroll">${d.walks.map((w) => `<a class="pc" href="/place/${esc(w.id)}"><div class="im">${img(w.cover, '', w.name, 320)}</div><div class="n">${esc(w.name)}</div><div class="m">${esc([categoryWords(w.category), away(w.km)].filter(Boolean).join(', '))}</div></a>`).join('')}</div>` : ''}
 ${appCard(d.store, 'Find more like this, near you')}
 </div>
 </main>

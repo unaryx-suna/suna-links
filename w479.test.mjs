@@ -36,17 +36,27 @@ await t("W-486 Bunamee: 'Menu', a row of the 4 dishes that have photos (photo, n
   const withPhoto = BUNAMEE.items.filter((x) => x.photo_path).length;
   assert.equal((sec.match(/class="mn-it"/g) || []).length, withPhoto);
   assert.doesNotMatch(sec, /Signature Sirloin Mee/, 'a dish with no photo is left out');
-  assert.match(sec, /data-mi="0" aria-haspopup="dialog" aria-label="Bunamee Ayam Gepuk, RM 14\.90"><span class="im"><img [^>]*><\/span><span class="n">Bunamee Ayam Gepuk<\/span><span class="m">RM 14\.90<\/span>/);
+  assert.match(sec, /data-mi="0" aria-haspopup="dialog" aria-label="Bunamee Ayam Gepuk, RM14\.90"><span class="im"><img [^>]*><\/span><span class="n">Bunamee Ayam Gepuk<\/span><span class="m">RM14\.90<\/span>/);
   assert.ok(sec.includes(`render/image/public/place-menus/${ID}/dish-mxvia93c3sb4.jpg?width=400`), 'dish photo resized');
   assert.match(sec, /<button type="button" class="mn-full" data-mv-open aria-haspopup="dialog">Full menu<\/button>/);
   assert.match(sec, /<span class="mv-n" aria-live="polite">1 of 3<\/span>/);
   assert.equal((sec.match(/<figure class="mv-pg">/g) || []).length, 3);
   assert.match(sec, /<dialog class="mi"[\s\S]*data-mi-full>Full menu<\/button><a class="mi-d" href="https:\/\/www\.google\.com\/maps[^"]*"[^>]*>Directions<\/a>/);
   const data = JSON.parse(sec.match(/<script type="application\/json" id="mi-data">([\s\S]*?)<\/script>/)[1]);
-  assert.equal(data.length, withPhoto); assert.deepEqual(Object.keys(data[0]), ['n', 'p', 'i']); assert.equal(data[0].p, 'RM 14.90');
+  assert.equal(data.length, withPhoto); assert.deepEqual(Object.keys(data[0]), ['n', 'p', 'i']); assert.equal(data[0].p, 'RM14.90');
   assert.ok(h.indexOf('Good to know') < h.indexOf('id="mn-h"'), 'after the info');
   assert.match(h, /\.mi-im\{/); assert.match(h, /showModal/);
   assert.doesNotMatch(sec, /·|—/, 'no middot or em dash');
+});
+await t("W486 follow-ups: prices 'RM14.90' (no space); 'Restaurant' kicker reads '<category> in <city>' with no caps or middot; Save in Suna is white with ink text; no middot anywhere in the page body", async () => {
+  const P = await import('./api/_placepage.js');
+  assert.equal(P.rmPrice('RM 14.90'), 'RM14.90'); assert.equal(P.rmPrice('rm  3'), 'RM3'); assert.equal(P.rmPrice('RM3.50'), 'RM3.50'); assert.equal(P.rmPrice('From RM 5'), 'From RM 5'); assert.equal(P.rmPrice(null), '');
+  const h = await render();
+  assert.match(h, /<p class="kick">Restaurant( in [^<·]+)?<\/p><h1>/);
+  assert.match(h, /\.kick\{font-size:15px;font-weight:700;color:var\(--sand\);margin:0\}/); assert.doesNotMatch(h, /\.kick\{[^}]*uppercase/);
+  assert.match(h, /\.btn\.p,\.save-suna\{background:#fff;color:var\(--ink\)/);
+  const body = h.slice(h.indexOf('<body'), h.lastIndexOf('</body>')).replace(/<script[\s\S]*?<\/script>/g, '');
+  assert.doesNotMatch(body, /·/, 'no middot in the page');
 });
 await t('W-486: no menu (null), an empty one, items without photos and no pages, or a failed read: no section, no CSS or script', async () => {
   for (const [m, st] of [[null, 200], [{ kind: 'menu', items: [], pages: [] }, 200], [{ kind: 'menu', items: [{ name: 'Kopi', price: 'RM 2' }], pages: [] }, 200], [BUNAMEE, 500]]) {
