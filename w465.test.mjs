@@ -196,6 +196,28 @@ else {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/w483-${theme}-390.png` });
     assert.deepEqual(errs, []); await ctx.close();
   });
+  for (const theme of ['dark', 'light']) await t(`W-485 Panel ${theme} 390: 'Photographed at the venue' credits the place (no link, '(formerly …)' left out); after Save, 'Open it' and 'Add its menu' (waits while uploading)`, async () => {
+    const { ctx, p, errs } = await panel(theme, 390);
+    await p.evaluate(() => { switchTab('capture'); cap.name = 'Bunamee (formerly Kim Yong Gee)'; window.__cr = askCredit({ what: 'Cover' }); });
+    await p.click('#cr-venue');
+    assert.equal(await p.textContent('#cr-venue-note'), 'Their own menu, poster or sign, photographed at the place. Credited to Bunamee. No link needed.');
+    assert.equal(await p.isHidden('#cr-other-box'), true); assert.equal(await p.getAttribute('#cr-venue', 'aria-pressed'), 'true'); assert.equal(await p.getAttribute('#cr-mine', 'aria-pressed'), 'false');
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/w485-${theme}-credit.png` });
+    await p.click('#cr-save');
+    assert.deepEqual(await p.evaluate(() => window.__cr), { source: 'business', ref: 'business:photographed at the venue', photographer: 'Bunamee' });
+    // reopening a venue-credited cover starts on the venue chip
+    await p.evaluate(() => { window.__cr = askCredit({ start: { source: 'business', ref: 'business:photographed at the venue', photographer: 'Bunamee' } }); });
+    assert.equal(await p.getAttribute('#cr-venue', 'aria-pressed'), 'true'); await p.click('#cr-close');
+    // after Save
+    await p.evaluate(() => { showSavedNext({ id: '00000000-0000-4000-8000-000000000001', name: 'Fixture place 1', category: 'Restaurant' }); window.__q = true; window.placeInQueue = async () => window.__q; });
+    assert.equal(await p.isVisible('#saved-open'), true); assert.equal(await p.isVisible('#saved-menu'), true);
+    await p.click('#saved-menu'); await p.waitForTimeout(200);
+    assert.equal(await p.textContent('#saved-next-note'), 'Still uploading. Try again in a moment.');
+    await p.evaluate(() => { window.__q = false; }); await p.click('#saved-menu'); await p.waitForTimeout(900);
+    assert.equal(await p.isHidden('#pane-pmenu'), false, 'Menus and claims open');
+    assert.match(await p.innerText('#pm-side'), /Menu\s*Changes/);
+    assert.deepEqual(errs, []); await ctx.close();
+  });
   await browser.close(); srv.close();
 }
 console.log(bad ? `\n✗ ${bad} failed` : '\nall passed'); process.exit(bad ? 1 : 0);

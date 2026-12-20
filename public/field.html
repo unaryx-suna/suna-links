@@ -374,6 +374,8 @@
      the place he searched for, it just wants opening rather than re-capturing. */
   .opt.known { border-color: rgba(246,203,148,.45); }
   .opt.known small { color: var(--sand); }
+  #credit-sheet .chips { flex-wrap: wrap; overflow: visible; }
+  .saved-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0 0; } .saved-next .linkish { font-size: 16px; font-weight: 700; } .saved-next .note { flex-basis: 100%; margin: 0; }
   .hint-eg { margin: 0 0 8px; padding-left: 18px; color: var(--dim); font-size: 14px; } .hint-eg li + li { margin-top: 4px; }
   .opt.far { cursor: default; } .opt.far .linkish { margin-top: 6px; font-size: 16px; } .osm-hint { margin: 8px 0 0; }
   /* W-88: the server's far-city line after a hand-add. */
@@ -2048,6 +2050,8 @@
     <!-- Item 6 — shown after a save, so the next place on the same walk is one
          tap rather than a cold form. -->
     <button class="qbar" id="another-nearby" type="button" hidden>Saved. Add another nearby →</button>
+    <!-- W-485 (OPS-441 (9)): the place just saved, one tap away. -->
+    <p class="saved-next" id="saved-next" hidden><button type="button" class="linkish" id="saved-open">Open it</button><button type="button" class="linkish" id="saved-menu">Add its menu</button><span class="note" id="saved-next-note" aria-live="polite"></span></p>
 
     <!-- §1 — shoot first. Standing in front of a place, the photograph is the
          thing you have and the name is the thing you are least sure how to
@@ -2739,7 +2743,9 @@
       <div class="chips" style="margin:4px 0 12px">
         <button class="chip" id="cr-mine" aria-pressed="true">Mine</button>
         <button class="chip" id="cr-other" aria-pressed="false">Someone else&rsquo;s</button>
+        <button class="chip" id="cr-venue" aria-pressed="false">Photographed at the venue</button>
       </div>
+      <p class="note" id="cr-venue-note" style="margin:0 0 10px" hidden></p>
       <p class="note" id="cr-mine-note" style="margin:0 0 10px"></p>
       <div id="cr-other-box" hidden>
         <label for="cr-commons">Paste a Wikimedia Commons link</label>
@@ -3471,7 +3477,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v180';
+const BUILD = 'field-v181';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -7060,6 +7066,7 @@ async function doSave() {
       renderCity();
     }
     offerAnotherNearby(lastLat, lastLon);
+    showSavedNext({ id: queuedRow.id, name: savedName, category: queuedRow.category || '' });   // W-485
     if (savedHidden) {
       const p = $('save-cityline'); p.textContent = savedName + ' is saved, but hidden. ' + hiddenLine(savedMissing); p.hidden = false;
       $('another-nearby').textContent = 'Saved, hidden. Add another nearby →';
@@ -7070,6 +7077,23 @@ async function doSave() {
     showSaveError(e.message || 'Could not save that locally.');
   }
 }
+
+/** W-485 (OPS-441 (9)): after Save, 'Open it' (back into the form) and 'Add its menu' (Menus and claims, its Menu), once
+ *  the upload has landed; until then it says so and nudges the queue. */
+let savedNext = null;
+function showSavedNext(p) {
+  savedNext = p && p.id ? p : null;
+  $('saved-next').hidden = !savedNext; $('saved-next-note').textContent = '';
+}
+async function savedNextGo(kind) {
+  const p = savedNext; if (!p) return;
+  if (await placeInQueue(p.id)) { $('saved-next-note').textContent = 'Still uploading. Try again in a moment.'; drainQueue(); return; }
+  $('saved-next').hidden = true;
+  if (kind === 'open') { await openExisting(p.id); return; }
+  switchTab('pmenu'); pmSeg = 'menu'; pmSel = 'p:' + p.id; await pmPlaceSide(p);
+}
+$('saved-open').onclick = () => savedNextGo('open');
+$('saved-menu').onclick = () => savedNextGo('menu');
 
 function showSaveError(msg) { $('save-error').textContent = msg; $('save-error').hidden = false; }
 
@@ -9009,6 +9033,7 @@ function applyRunChrome() {
   $('f-name').readOnly = photoMode();
   $('run-bar').hidden = !runActive();
   $('another-nearby').hidden = true;
+  $('saved-next').hidden = true;   // W-485
   renderLeaveEditing();
   renderRunCount();
   renderSaveState();
@@ -10075,6 +10100,7 @@ function crSetLicence(lic) {
 function crMine(on) {
   $('cr-mine').setAttribute('aria-pressed', String(on));
   $('cr-other').setAttribute('aria-pressed', String(!on));
+  $('cr-venue').setAttribute('aria-pressed', 'false'); $('cr-venue-note').hidden = true;
   $('cr-other-box').hidden = on;
   $('cr-mine-note').hidden = !on;
   crValidate();
@@ -10086,6 +10112,16 @@ function crValidate() {
   $('cr-save').disabled = false;
   return true;
 }
+/** W-485 (OPS-441 (8)): the venue's own menu, poster or sign, photographed there: credited to the place, no link needed. */
+function crVenue() {
+  for (const [id, on] of [['cr-mine', false], ['cr-other', false], ['cr-venue', true]]) $(id).setAttribute('aria-pressed', String(on));
+  $('cr-other-box').hidden = true; $('cr-mine-note').hidden = true;
+  $('cr-venue-note').textContent = 'Their own menu, poster or sign, photographed at the place. Credited to ' + venueCreditName() + '. No link needed.';
+  $('cr-venue-note').hidden = false;
+  crValidate();
+}
+/** The name a venue photo is credited to: the place's name, without a '(formerly …)' tail. Pure on cap. */
+function venueCreditName() { return String((cap && cap.name) || '').replace(/\s*\((formerly|previously)[^)]*\)\s*$/i, '').trim() || 'the place'; }
 function crNote(id, msg, bad) { const el = $(id); el.textContent = msg || ''; el.hidden = !msg; el.className = 'note' + (bad ? ' err' : ''); }
 
 /** The provenance the sheet says, in the three columns' shape (plus the Commons image when one was pasted). */
@@ -10095,6 +10131,8 @@ function refLicence(ref) { const r = String(ref || ''); return r.includes(' · '
 function provText(p) { return [p && p.photographer, p && refLicence(p.ref)].filter(Boolean).join(', '); }
 function crProvenance() {
   if ($('cr-mine').getAttribute('aria-pressed') === 'true') return ownProvenance();
+  // W-485: cover_source 'business' (a venue's own image; the place page says 'Photo: <place>'), ref marks how it came.
+  if ($('cr-venue').getAttribute('aria-pressed') === 'true') return { source: 'business', ref: 'business:photographed at the venue', photographer: venueCreditName() };
   const author = $('cr-author').value.trim(), licence = crLicence(), link = $('cr-source').value.trim();
   if (crState && crState.commons && (crState.commons.author === author || !author)) {
     return { source: 'commons', ref: 'commons:' + crState.commons.file + ' · ' + licence, photographer: author || null, image: crState.commons.image };
@@ -10114,7 +10152,9 @@ function askCredit({ what = '', start = null, needLicence = false } = {}) {
     for (const id of ['cr-commons', 'cr-author', 'cr-source', 'cr-licence-other']) $(id).value = '';
     crSetLicence('');
     crNote('cr-commons-note', ''); crNote('cr-note', '');
-    if (start && start.source && start.source !== 'user') {
+    $('cr-venue').hidden = needLicence;
+    if (start && start.source === 'business' && String(start.ref || '').startsWith('business:photographed')) crVenue();
+    else if (start && start.source && start.source !== 'user') {
       $('cr-author').value = start.photographer || '';
       const lic = String(start.ref || '').split(' · ').pop();
       crSetLicence(start.ref && start.ref.includes(' · ') ? lic : '');
@@ -10132,6 +10172,7 @@ function crFinish(result) {
 }
 $('cr-mine').onclick = () => crMine(true);
 $('cr-other').onclick = () => crMine(false);
+$('cr-venue').onclick = () => crVenue();   // W-485
 $('cr-close').onclick = () => crFinish(null);
 for (const id of ['cr-author', 'cr-licence-other', 'cr-source']) $(id).addEventListener('input', crValidate);
 // W-370 (4): a credit (who, or a licence) with no source link: say the link is needed (Save stays on: Brian 29 Nov).
