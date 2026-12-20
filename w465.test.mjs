@@ -86,7 +86,7 @@ else {
     await p.fill('#pm-purl', 'https://example.test/menu-2.pdf'); await p.click('[data-pm-padd]');
     await p.waitForTimeout(300);   // B465-12: a page shows its picture (or a Page tile when it won't load); a PDF is a PDF tile
     assert.deepEqual(await p.$$eval('#pm-side .pm-pg .pm-pth', (a) => a.map((x) => x.tagName === 'IMG' ? 'img' : x.textContent)), ['Page', 'PDF']);
-    assert.match(await p.innerText('#pm-side .pm-pages'), /1\s*Page\s*Open page 1\s*Remove\s*2\s*PDF\s*Open the PDF\s*Remove/);
+    assert.match(await p.innerText('#pm-side .pm-pages'), /1\s*Page\s*Open page 1\s*Remove\s*⋮⋮\s*2\s*PDF\s*Open the PDF\s*Up\s*Remove\s*Add page photos\s*Up to 18 more\. JPG, PNG, WebP or PDF\./);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-1440-menu.png` });
     assert.deepEqual(await p.evaluate(low, '#pm-side'), []);
     await p.click('[data-pm-save]'); await p.waitForTimeout(300);
@@ -141,6 +141,27 @@ else {
     const sv = (await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_highlights_save').map((x) => x[1]);
     assert.equal(sv[0].p_body.items[0].photo_path, up[0].replace('place-menus/', ''));
     assert.match(sv[0].p_body.items[0].photo_path, /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/, 'the shape place_highlights_clean takes');
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  await t('W-478 (OPS-441): Add page photos uploads several at once into place-menus/<place id>/ and saves {path}; a pasted signed place-menus link saves as its path; Up and drag reorder', async () => {
+    const { ctx, p, errs } = await go('dark', 1440);
+    await p.evaluate(() => { window.__up = []; const f = window.fetch; window.fetch = function (i, init) { const u = String((i && i.url) || i); if (/storage\/v1\/object\/place-menus\//.test(u)) window.__up.push(u.replace(/^.*object\//, '')); return f.apply(this, arguments); }; });
+    await p.click('[data-pm-chip="food_drink"]'); await p.waitForTimeout(400);
+    await p.click('[data-pm-place]'); await p.waitForTimeout(300);
+    const pic = new URL('./public/cp/coin-face.png', import.meta.url).pathname;
+    await p.setInputFiles('#pm-pfiles', [pic, pic, pic]); await p.waitForTimeout(900);
+    const up = await p.evaluate(() => window.__up); assert.equal(up.length, 3); for (const u of up) assert.match(u, /^place-menus\/[0-9a-f-]{36}\/page-[a-z0-9]+\.png$/);
+    assert.equal(await p.innerText('#pm-pmsg'), '3 pages added. Save to put them live.');
+    assert.equal(await p.locator('#pm-side .pm-pg[data-pm-pi]').count(), 4);
+    const id = up[0].split('/')[1];
+    await p.fill('#pm-purl', `https://voogrbonwmvfwtgzzrxc.supabase.co/storage/v1/object/sign/place-menus/${id}/scan-1.jpg?token=abc`); await p.click('[data-pm-padd]');
+    await p.click('[data-pm-pup="4"]');   // the pasted page moves above the third upload
+    await p.dragAndDrop('[data-pm-pi="0"]', '[data-pm-pi="2"]');   // the old link page moves to third
+    await p.click('[data-pm-save]'); await p.waitForTimeout(300);
+    const pages = (await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_highlights_save').pop()[1].p_body.pages;
+    const P = up.map((u) => ({ path: u.replace('place-menus/', '') }));
+    assert.deepEqual(pages, [P[0], P[1], { url: 'https://example.test/menu-1.jpg' }, { path: `${id}/scan-1.jpg` }, P[2]]);
+    for (const g of pages) if (g.path) assert.match(g.path, /^[0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80}$/, 'the shape place_highlights_clean takes');
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();

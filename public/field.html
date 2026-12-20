@@ -976,6 +976,9 @@
   .pm-it { display: flex; gap: 12px; align-items: center; padding: 8px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 14px; } .pm-it img, .pm-ph { flex: none; width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: var(--line); } .pm-pr { font-weight: 800; }
   .pm-add { width: 100%; min-height: 46px; border: 1.5px dashed var(--line); border-radius: 14px; background: none; color: var(--sel, #C9BFFF); font: 800 15px/1 inherit; font-family: inherit; cursor: pointer; }
   html.pna:not(.pnl) .pm-add { color: #C9BFFF; border-color: rgba(255,255,255,.25); }
+  .pm-pg.drag { opacity: .45; } .pm-pg[draggable="true"] { cursor: grab; } .pm-grip { color: var(--muted); font-size: 14px; letter-spacing: -2px; } .pm-hid { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .pm-pupl { flex-wrap: wrap; } .pm-pbtn { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 20px; cursor: pointer; font-weight: 800; } .pm-pupl small { color: var(--muted); font-size: 14px; }
+  .pm-pupl:focus-within .pm-pbtn { outline: 2px solid #5A44C8; outline-offset: 2px; }
   .pm-pages { display: grid; gap: 8px; } .pm-pg { display: flex; gap: 10px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; } .pm-pg > span:first-child { min-width: 20px; font-weight: 800; color: var(--muted); }
   .pm-pth { width: 40px; height: 52px; flex: none; border-radius: 8px; object-fit: cover; border: 1px solid var(--line); background: var(--card2, rgba(127,127,127,.12)); } .pm-pth.pdf { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: var(--muted); } .pm-pg > a.linkish { margin-right: auto; }
   .pm-padd input { flex: 1; } .pm-padd .ghost { width: auto; min-height: 38px; padding: 0 14px; }
@@ -17688,7 +17691,9 @@ function pmMenuDraw(p, head, seg) {
     + (pmEdit == null && d.items.length < 8 ? '<button type="button" class="pm-add" data-pm-add>Add a ' + k[2] + '</button>' : '')
     + (h.kind === 'menu' || h.kind === 'prices' ? '<div class="pm-hd"><b>' + (h.kind === 'menu' ? 'Full menu' : 'Price list') + '</b><small>' + pmPlural(d.pages.length, 'page', 'pages') + '</small></div><div class="pm-pages">' + d.pages.map((g, i) => { const u = g.url || SUPABASE_URL + '/storage/v1/object/public/place-menus/' + g.path, pdf = /\.pdf$/i.test(g.url || g.path || '');
       // B465-12: each page shows what it is; a PDF, or a picture that will not load, is a plain tile
-      return '<span class="pm-pg"><span>' + (i + 1) + '</span>' + (pdf ? '<span class="pm-pth pdf" aria-hidden="true">PDF</span>' : '<img class="pm-pth" alt="" loading="lazy" src="' + escapeHtml(u) + '" onerror="this.outerHTML=\'<span class=&quot;pm-pth pdf&quot; aria-hidden=&quot;true&quot;>Page</span>\'">') + '<a class="linkish" target="_blank" rel="noopener" href="' + escapeHtml(u) + '">' + escapeHtml(pdf ? 'Open the PDF' : 'Open page ' + (i + 1)) + '</a><button type="button" class="linkish" data-pm-prm="' + i + '" aria-label="Remove page ' + (i + 1) + '">Remove</button></span>'; }).join('')
+      return '<span class="pm-pg" draggable="true" data-pm-pi="' + i + '"><span class="pm-grip" aria-hidden="true">⋮⋮</span><span>' + (i + 1) + '</span>' + (pdf ? '<span class="pm-pth pdf" aria-hidden="true">PDF</span>' : '<img class="pm-pth" alt="" loading="lazy" src="' + escapeHtml(u) + '" onerror="this.outerHTML=\'<span class=&quot;pm-pth pdf&quot; aria-hidden=&quot;true&quot;>Page</span>\'">') + '<a class="linkish" target="_blank" rel="noopener" href="' + escapeHtml(u) + '">' + escapeHtml(pdf ? 'Open the PDF' : 'Open page ' + (i + 1)) + '</a>' + (i ? '<button type="button" class="linkish" data-pm-pup="' + i + '" aria-label="Move page ' + (i + 1) + ' up">Up</button>' : '') + '<button type="button" class="linkish" data-pm-prm="' + i + '" aria-label="Remove page ' + (i + 1) + '">Remove</button></span>'; }).join('')
+      // W-478 (OPS-441): several page photos at once into place-menus/<place id>/, saved as {path}; drag or Up to reorder
+      + (d.pages.length < 20 ? '<span class="pm-pg pm-pupl"><label class="ghost pm-pbtn" for="pm-pfiles">Add page photos</label><input id="pm-pfiles" type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" class="pm-hid"><small id="pm-pmsg" aria-live="polite">Up to ' + (20 - d.pages.length) + ' more. JPG, PNG, WebP or PDF.</small></span>' : '')
       + '<span class="pm-pg pm-padd"><input id="pm-purl" type="url" placeholder="Add or paste a link" aria-label="Add or paste a link to a menu page"><button type="button" class="ghost" data-pm-padd>Add</button></span></div>' : '')
     + (h.kind === 'best_sellers' ? '<label class="pm-lbl" for="pm-link">Online shop</label><input id="pm-link" type="url" value="' + escapeHtml(d.link || '') + '" placeholder="https://">' : '')
     + '<p class="sub">' + (h.published_at ? 'Live since ' + plWhen(h.published_at) + (who ? '. Owned by ' + escapeHtml(who) : '') + '. ' : who ? 'Owned by ' + escapeHtml(who) + '. ' : '') + 'Edits here show on Suna' + (who ? ' and on their page' : '') + '.</p>'
@@ -17732,18 +17737,46 @@ function pmWire(p) {
       const x = Object.assign({}, old, { name, price: v('pm-p'), section: v('pm-s'), line: v('pm-l'), photo_path: photo }); if ($('pm-d')) x.duration = v('pm-d');
       if (pmEdit === 'new') d.items.push(x); else d.items[pmEdit] = x; pmEdit = null; redraw(); return; }
     const pr = ev.target.closest('[data-pm-prm]'); if (pr) { d.pages.splice(Number(pr.dataset.pmPrm), 1); redraw(); return; }
-    if (ev.target.closest('[data-pm-padd]')) { const u = $('pm-purl').value.trim(); if (!/^https:\/\/\S+$/.test(u)) { $('pm-purl').focus(); return; } if (d.pages.length < 20) d.pages.push({ url: u }); redraw(); return; }
+    if (ev.target.closest('[data-pm-padd]')) { const u = $('pm-purl').value.trim(); if (!/^https:\/\/\S+$/.test(u)) { $('pm-purl').focus(); return; } if (d.pages.length < 20) d.pages.push(pmPageOf(u)); redraw(); return; }
+    const pu = ev.target.closest('[data-pm-pup]'); if (pu) { const i = Number(pu.dataset.pmPup); const [x] = d.pages.splice(i, 1); d.pages.splice(i - 1, 0, x); redraw(); const b = document.querySelector('[data-pm-pup="' + (i - 1) + '"]') || document.querySelector('[data-pm-pi="0"] a'); if (b) b.focus(); return; }
     const sv = ev.target.closest('[data-pm-save]'), hd = ev.target.closest('[data-pm-hide]'); if (!sv && !hd) return;
     if (pmEdit != null) { $('pm-msg').textContent = 'Finish the one you’re editing first.'; return; }
     const b = sv || hd; b.disabled = true; const was = b.textContent; b.textContent = 'Saving…';
     if ($('pm-link')) d.link = $('pm-link').value.trim() || null;
-    const body = { items: d.items.map((x) => { const y = { name: x.name, price: x.price || '', section: x.section || '', line: x.line || '', photo_path: x.photo_path || null }; if (x.id) y.id = x.id; if (x.duration != null) y.duration = x.duration; if (x.photo_credit) y.photo_credit = x.photo_credit; if (x.photo_source) y.photo_source = x.photo_source; return y; }), pages: d.pages, link: d.link || undefined };
+    const body = { items: d.items.map((x) => { const y = { name: x.name, price: x.price || '', section: x.section || '', line: x.line || '', photo_path: x.photo_path || null }; if (x.id) y.id = x.id; if (x.duration != null) y.duration = x.duration; if (x.photo_credit) y.photo_credit = x.photo_credit; if (x.photo_source) y.photo_source = x.photo_source; return y; }), pages: d.pages.map((g) => (g.path ? { path: g.path } : { url: g.url })), link: d.link || undefined };
     const r = await pmRpc('panel_place_highlights_save', { p_landmark_id: p.id, p_body: body, p_publish: true, p_hidden: hd ? !pmHl.hidden : null }).catch((e) => ({ error: e && e.message }));
     if (!r || r.error) { b.disabled = false; b.textContent = was; $('pm-msg').textContent = 'That didn’t save. ' + (r && typeof r.error === 'string' && r.error.length < 60 ? r.error + '. ' : '') + 'Try again.'; $('pm-msg').className = 'err'; return; }
     if (hd) pmHl.hidden = !pmHl.hidden; pmHl.published_at = new Date().toISOString();
     redraw(); $('pm-msg').textContent = hd ? (pmHl.hidden ? 'Hidden.' : 'Showing again.') : 'Saved. It’s live on Suna.'; $('pm-msg').className = 'sub ok';
     if (pmChip === 'no_menu_yet' && body.items.length + body.pages.length) { pmCounts.no_menu_yet = Math.max(0, (pmCounts.no_menu_yet || 1) - 1); }
   };
+  sd.onchange = async (ev) => {   // W-478: page photos, several at once
+    if (!pmHl || ev.target.id !== 'pm-pfiles') return; const d = pmHl.draft, inp = ev.target, msg = $('pm-pmsg');
+    const files = [...(inp.files || [])], room = 20 - d.pages.length;
+    const bad = files.find((f) => !/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(f.type) || f.size > 15e6);
+    if (bad) { msg.textContent = bad.size > 15e6 ? bad.name + ' is over 15 MB. Use a smaller one.' : bad.name + ' isn’t a JPG, PNG, WebP or PDF.'; inp.value = ''; return; }
+    const go = files.slice(0, room); let done = 0, failed = 0; inp.disabled = true;
+    for (const f of go) {
+      msg.textContent = 'Uploading ' + (done + failed + 1) + ' of ' + go.length + '…';
+      const ext = f.type === 'application/pdf' ? 'pdf' : f.type === 'image/png' ? 'png' : f.type === 'image/webp' ? 'webp' : 'jpg';
+      const path = p.id + '/page-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.' + ext;
+      const { error } = await db.storage.from('place-menus').upload(path, f, { contentType: f.type, upsert: false });
+      if (error) failed++; else { d.pages.push({ path, type: ext === 'pdf' ? 'pdf' : 'photo' }); done++; }
+    }
+    redraw();
+    const m = $('pm-pmsg') || $('pm-msg'); if (m) m.textContent = ((done ? pmPlural(done, 'page', 'pages') + ' added. Save to put them live.' : '') + (failed ? ' ' + failed + ' didn’t upload. Try those again.' : '') + (files.length > go.length ? ' Only 20 pages fit, so ' + (files.length - go.length) + ' were left out.' : '')).trim();
+  };
+  let dragFrom = null;
+  sd.ondragstart = (ev) => { const g = ev.target.closest && ev.target.closest('[data-pm-pi]'); if (!g) return; dragFrom = Number(g.dataset.pmPi); g.classList.add('drag'); ev.dataTransfer.effectAllowed = 'move'; try { ev.dataTransfer.setData('text/plain', String(dragFrom)); } catch (e) { /* */ } };
+  sd.ondragover = (ev) => { if (dragFrom == null) return; const g = ev.target.closest && ev.target.closest('[data-pm-pi]'); if (g) { ev.preventDefault(); ev.dataTransfer.dropEffect = 'move'; } };
+  sd.ondrop = (ev) => { if (dragFrom == null || !pmHl) return; const g = ev.target.closest && ev.target.closest('[data-pm-pi]'); if (!g) return; ev.preventDefault();
+    const to = Number(g.dataset.pmPi), d = pmHl.draft; if (to !== dragFrom) { const [x] = d.pages.splice(dragFrom, 1); d.pages.splice(to, 0, x); } dragFrom = null; redraw(); };
+  sd.ondragend = () => { dragFrom = null; for (const x of sd.querySelectorAll('.pm-pg.drag')) x.classList.remove('drag'); };
+}
+/** W-478: a pasted place-menus link (public, signed or private) is our own file, so it saves as {path}; anything else stays a link. Pure. */
+function pmPageOf(u) {
+  const m = /^https:\/\/voogrbonwmvfwtgzzrxc\.supabase\.co\/storage\/v1\/object\/(?:public|sign|authenticated)\/place-menus\/([0-9a-f-]{36}\/[A-Za-z0-9._-]{1,80})(?:\?.*)?$/.exec(String(u || '').trim());
+  return m ? { path: m[1], type: /\.pdf$/i.test(m[1]) ? 'pdf' : 'photo' } : { url: String(u).trim() };
 }
 /* ── W-424 (Brian 14 Dec: 'they need a way to upload their documents for each item on the checklist') ──
    ID and bank documents. Private bucket 'staff-docs', path <staff_id>/<item>/<uuid>.<ext>; staff see their own file names and
