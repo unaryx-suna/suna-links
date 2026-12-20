@@ -90,6 +90,7 @@ else {
     assert.ok(await p.evaluate(() => { const v = document.querySelector('.vr'), c = document.querySelector('.er-chips2'); return v.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING; }), 'before the venue chips');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-vreq-${theme}-${w}.png`, fullPage: true });
     assert.deepEqual(await p.evaluate(low, '.vr'), []);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.vr-a > *')].every((e) => e.getBoundingClientRect().right <= document.querySelector('.vr').getBoundingClientRect().right + 1)), 'buttons inside the card, no sideways scroll');
     assert.deepEqual(errs, []); await ctx.close();
   });
   await t('Venue requests: Set up opens Add a venue with the place picked, Open the venue marks it set up with the new venue; Dismiss marks dismissed', async () => {

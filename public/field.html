@@ -1611,6 +1611,7 @@
   .sc2-row img { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
   .sc2-rt { flex: 1; min-width: 0; } .sc2-rt b { display: block; font-size: 16px; } .sc2-rt small { display: block; color: var(--muted); font-size: 14px; }
   .sc2-row .sc-sw[aria-checked="true"] { background: #2E5B3B; }
+  html.pnl .sc2-row .sc-sw[aria-checked="false"] { background: #C9C6D3; }   /* off switch shows on white */
   .sc2-add { margin-top: 14px; }
   .sc2-prev { padding: 16px; border-radius: 14px; background: #0F1110; }
   .sc2-card { display: flex; min-height: 123px; overflow: hidden; border-radius: 14px; background: #22402A; border: 1px solid rgba(246,203,148,.22); }
@@ -1623,17 +1624,25 @@
   .sc2-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
   .sc2-f { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 53px; border-top: 1px solid var(--line); }
   .sc2-f > span:first-child { color: var(--muted); font-size: 15px; }
-  .sc2-f input:not([type=file]) { min-width: 220px; max-width: 60%; margin: 0; padding: 7px 12px; border-radius: 10px; font-weight: 700; }
+  .sc2-f input:not([type=file]) { width: auto; min-width: 220px; max-width: 60%; margin: 0; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(127,127,127,.08); color: var(--text); font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1.3; min-height: 36px; }
+  .sc2-f input:not([type=file]):focus { outline: 2px solid #5A44C8; outline-offset: 1px; }
   .sc2-dates { display: flex; align-items: center; gap: 8px; } .sc2-dates input { min-width: 0 !important; width: 150px; }
   .sc2-ph { display: flex; align-items: center; gap: 10px; } .sc2-pn { min-width: 160px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
   .sc2-chg { cursor: pointer; }
   .sc2-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
-  @media (max-width: 900px) { .sc2-top, .sc2-grid { grid-template-columns: 1fr; } .sc2-f input:not([type=file]) { min-width: 0; max-width: 62%; } .sc2-dates input { width: 120px; } }
+  .sc2-acts > button { width: auto; flex: none; min-height: 43px; padding: 0 22px; border-radius: 22px; }
+  .sc2-chg { display: inline-flex; align-items: center; min-height: 33px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; font-weight: 800; font-size: 14px; }
+  .sc2-add { width: auto; padding: 0 16px; min-height: 37px; border-radius: 20px; }
+  .sc2-row img { background: #22402A; }
+  @media (max-width: 900px) { .sc2-top, .sc2-grid { grid-template-columns: minmax(0, 1fr); } .sc2-f, .sc2-box { min-width: 0; } .sc2-f { flex-wrap: wrap; row-gap: 6px; padding: 8px 0; } .sc2-f input:not([type=file]) { min-width: 0; max-width: 62%; } .sc2-dates { width: 100%; } .sc2-dates input { flex: 1; width: auto !important; max-width: none !important; } .sc2-pn { min-width: 0; } .sc2-card img { width: 96px; } }
   .vr h2 { margin: 0 0 10px; font-size: 17px; }
   .vr-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
   .vr-tbl th { text-align: left; color: var(--muted); font-size: 13px; font-weight: 600; padding: 0 8px 8px 0; }
   .vr-tbl td { padding: 12px 8px 12px 0; border-top: 1px solid var(--line); }
   .vr-a { text-align: right; white-space: nowrap; } .vr-a > * + * { margin-left: 8px; }
+  .vr-a > a, .vr-a > button { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 34px; padding: 0 16px; border-radius: 17px; font-size: 14px; font-weight: 800; text-decoration: none; vertical-align: middle; }
+  .vr-a > a { border: 1px solid var(--line); color: var(--text); }
+  @media (max-width: 700px) { .vr-tbl th:nth-child(3), .vr-tbl td:nth-child(3), .vr-tbl th:nth-child(4), .vr-tbl td:nth-child(4) { display: none; } .vr-a { white-space: normal; } .vr-a > * { margin: 4px 0 0 6px; } }
   .vr-d p { margin: 0 0 10px; } .vr-d p small { display: block; color: var(--muted); font-size: 13px; }
   #pane-plead .er-top { display: none; }   /* W440-2: Export CSV is in the page heading */
   #pane-plead .er-cols.side .pl-tbl th:nth-child(3), #pane-plead .er-cols.side .pl-tbl td:nth-child(3), #pane-plead .er-cols.side .pl-tbl th:nth-child(4), #pane-plead .er-cols.side .pl-tbl td:nth-child(4), #pane-plead .er-cols.side .pl-tbl th:nth-child(5), #pane-plead .er-cols.side .pl-tbl td:nth-child(5), #pane-plead .er-cols.side .pl-tbl th:nth-child(7), #pane-plead .er-cols.side .pl-tbl td:nth-child(7) { display: none; }   /* W440-3: an open lead shows Who / Kind / Status */
