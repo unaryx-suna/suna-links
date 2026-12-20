@@ -289,6 +289,70 @@ export function tipsBlock(tips) {
   return `<section class="tips" aria-label="${list.length > 1 ? 'Tips' : 'Tip'}"><p class="kick">${list.length > 1 ? 'Tips' : 'Tip'}</p><ul>${list.map((t) => `<li>${esc(t.body)}</li>`).join('')}</ul>${by ? `<small>${esc(by)}</small>` : ''}</section>`;
 }
 
+// ---- W-479 (OPS-441): the place's menu, as the app shows it (Figma 3897-8246 frames 12, 13 and 16, Brian approved 19 Dec) ----
+const MENU_BASE = 'https://voogrbonwmvfwtgzzrxc.supabase.co/storage/v1';
+const MENU_TITLE = { menu: 'Menu', best_sellers: 'Best sellers', prices: 'Prices', tickets: 'Tickets' };
+/** A place-menus file, resized by Supabase (the original if `w` is 0). Paths are checked by place_highlights_clean. */
+export function menuImg(path, w) {
+  const clean = String(path || '').split('/').map(encodeURIComponent).join('/');
+  return w ? `${MENU_BASE}/render/image/public/place-menus/${clean}?width=${w}&quality=75` : `${MENU_BASE}/object/public/place-menus/${clean}`;
+}
+/** 'Updated 20 Dec' in the place's own time zone. */
+function updatedLabel(iso, tz) {
+  const t = Date.parse(iso || ''); if (!t) return '';
+  try { return `Updated ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: tz || 'Asia/Kuala_Lumpur' }).format(t)}`; } catch { return ''; }
+}
+/** The menu section: the Must try strip, then 'Full menu, N pages' opening the page viewer. '' when there's nothing to show. */
+export function menuBlock(h, tz) {
+  if (!h || typeof h !== 'object') return '';
+  const items = (Array.isArray(h.items) ? h.items : []).filter((x) => x && String(x.name || '').trim()).slice(0, 8);
+  const pages = (Array.isArray(h.pages) ? h.pages : []).filter((g) => g && (g.path || /^https:\/\//.test(g.url || ''))).slice(0, 20);
+  if (!items.length && !pages.length) return '';
+  const title = MENU_TITLE[h.kind] || 'Menu', upd = updatedLabel(h.updated_at, tz);
+  const strip = items.length ? `<div class="scroll mn-strip">${items.map((x) => `<div class="pc mn-it"><div class="im">${x.photo_path ? `<img src="${esc(menuImg(x.photo_path, 320))}" alt="${esc(x.name)}" width="150" height="150" loading="lazy" decoding="async">` : ''}</div><div class="n">${esc(x.name)}</div>${x.price ? `<div class="m">${esc(x.price)}</div>` : ''}</div>`).join('')}</div>` : '';
+  const photos = pages.filter((g) => g.path && g.type !== 'pdf');
+  const n = pages.length, label = h.kind === 'prices' ? 'Price list' : 'Full menu', count = `${n} ${n === 1 ? 'page' : 'pages'}`;
+  let row = '';
+  if (n && photos.length === n) {   // all photos: the viewer
+    row = `<button type="button" class="mn-row" data-mv-open aria-haspopup="dialog"><span class="mn-th"><img src="${esc(menuImg(photos[0].path, 160))}" alt="" width="52" height="64" loading="lazy" decoding="async"></span><span class="mn-tx"><b>${label}</b><small>${count}</small></span><span class="mn-go">Open</span></button>`
+      + `<dialog class="mv" aria-label="${label}"><div class="mv-top"><button type="button" class="mv-x" data-mv-close aria-label="Close">✕</button><span class="mv-n" aria-live="polite">1 of ${n}</span><span></span></div>`
+      + `<div class="mv-track" tabindex="0">${photos.map((g, i) => `<figure class="mv-pg"><img src="${esc(menuImg(g.path, 1280))}" data-full="${esc(menuImg(g.path, 0))}" onerror="this.onerror=null;this.src=this.dataset.full" alt="${label}, page ${i + 1} of ${n}" loading="lazy" decoding="async"></figure>`).join('')}</div>`
+      + `<p class="mv-ft">${n > 1 ? 'Swipe for the next page. ' : ''}Prices may change.</p></dialog>`;
+  } else if (n) {   // a PDF or a link among them: each opens on its own
+    row = `<div class="mn-list">${pages.map((g, i) => { const u = g.path ? menuImg(g.path, 0) : g.url; const pdf = g.type === 'pdf' || /\.pdf$/i.test(g.path || g.url || ''); return `<a class="mn-row" href="${esc(u)}" target="_blank" rel="noopener"><span class="mn-th">${!pdf && g.path ? `<img src="${esc(menuImg(g.path, 160))}" alt="" width="52" height="64" loading="lazy" decoding="async">` : `<span>${pdf ? 'PDF' : 'Page'}</span>`}</span><span class="mn-tx"><b>${n > 1 ? `${label}, page ${i + 1}` : label}</b><small>${pdf ? 'PDF' : g.path ? 'Photo' : esc(String(g.url).replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</small></span><span class="mn-go">Open ↗</span></a>`; }).join('')}</div><p class="mn-note">Prices may change.</p>`;
+  }
+  return `<section class="mn" aria-labelledby="mn-h"><h2 id="mn-h">${esc(title)}${upd ? ` <small>${esc(upd)}</small>` : ''}</h2>${items.length && n ? '<p class="mn-k">Must try</p>' : ''}${strip}${row}</section>`;
+}
+export const MENU_CSS = `
+.mn-k{font-size:13px;font-weight:800;color:var(--muted);margin:-4px 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.mn-it .im{height:150px}
+.mn-it .im:empty{background:var(--surface2)}
+.mn-row{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;color:inherit;font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.mn-list .mn-row{margin-top:10px}
+.mn-th{width:52px;height:64px;flex:none;border-radius:8px;overflow:hidden;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--muted)}
+.mn-th img{width:100%;height:100%;object-fit:cover;display:block}
+.mn-tx{flex:1;display:flex;flex-direction:column;gap:2px}.mn-tx b{font-size:16px}.mn-tx small{font-size:14px;color:var(--muted)}
+.mn-go{font-weight:800;font-size:15px;color:var(--sand)}
+.mn-note{font-size:13px;color:var(--muted);margin:8px 2px 0}
+.mv{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff}
+.mv::backdrop{background:#000}
+.mv[open]{display:flex;flex-direction:column}
+.mv-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top))}
+.mv-top>span:last-child{width:44px}
+.mv-x{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:18px;cursor:pointer}
+.mv-n{font-weight:800;font-size:15px}
+.mv-track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.mv-track::-webkit-scrollbar{display:none}
+.mv-pg{flex:none;width:100%;height:100%;margin:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:0 10px}
+.mv-pg img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
+.mv-ft{text-align:center;font-size:14px;color:rgba(255,255,255,.72);margin:0;padding:12px 16px max(14px,env(safe-area-inset-bottom))}
+`;
+export const MENU_JS = `(function(){var d=document.querySelector('dialog.mv');if(!d)return;var t=d.querySelector('.mv-track'),n=d.querySelector('.mv-n'),all=t.children.length;
+document.querySelector('[data-mv-open]').addEventListener('click',function(){d.showModal();t.scrollLeft=0;n.textContent='1 of '+all;t.focus();});
+d.querySelector('[data-mv-close]').addEventListener('click',function(){d.close();});
+t.addEventListener('scroll',function(){var i=Math.round(t.scrollLeft/Math.max(1,t.clientWidth));n.textContent=(Math.min(all,i+1))+' of '+all;},{passive:true});
+t.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();t.scrollBy({left:(e.key==='ArrowRight'?1:-1)*t.clientWidth,behavior:'smooth'});}});})();`;
+
 export function placeBody(d) {
   const p = d.place;
   const kicker = [categoryWords(p.category), d.cityName].filter(Boolean).join(' · ');
@@ -325,6 +389,7 @@ ${tipsHigh ? '' : tips}
 ${d.offer ? `<p class="offer">${esc(d.offer)}</p>` : ''}
 ${d.booking ? `<p class="book"><a href="${esc(d.booking)}" target="_blank" rel="sponsored noopener">Book tickets ↗</a><small>Affiliate link: we may earn a commission.</small></p>` : ''}
 ${good ? `<h2>Good to know</h2><div class="card">${good}</div>` : ''}
+${menuBlock(d.menu, d.tz)}
 ${lede.length > 140 ? `<p class="body">${esc(lede)}</p>` : ''}
 ${d.events.length ? `<h2>On near here <small>this month</small></h2>${eventsCard(d.events, d.tz)}` : ''}
 ${d.walks.length ? `<h2>A short walk away</h2><div class="scroll">${d.walks.map((w) => `<a class="pc" href="/place/${esc(w.id)}"><div class="im">${img(w.cover, '', w.name, 320)}</div><div class="n">${esc(w.name)}</div><div class="m">${esc([categoryWords(w.category), away(w.km)].filter(Boolean).join(' · '))}</div></a>`).join('')}</div>` : ''}

@@ -27,7 +27,7 @@
 import { segmentAfter, tailOf } from './_slug.js';
 import { appleCt } from './_clip.js';
 import { MAPS_HEAD, PAGE_SCRIPT, hasPin } from './_maps.js';
-import { CSS, HEAD_FONTS, esc, tzFor, hoursInfo, km, placeBody, missingBody } from './_placepage.js';
+import { CSS, HEAD_FONTS, esc, tzFor, hoursInfo, km, placeBody, missingBody, MENU_CSS, MENU_JS } from './_placepage.js';
 import { stockFor, isGooglePhoto } from './_stock.js';
 import { creditFor } from './_preview.js';
 import { fetchMedia, mediaLD, MEDIA_CSS, MEDIA_JS } from './_placemedia.js';
@@ -256,6 +256,19 @@ export const _bookingFor = bookingFor;
 export const _placeLD = placeLD;
 export const _cutWords = cutWords;
 
+/** W-479: the place's published menu, or null. A slow or failed read leaves the section out; the page never waits long. */
+async function menuFor(id) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_place_highlights`, {
+      method: 'POST', headers: { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_landmark_id: id }), signal: AbortSignal.timeout(2000),
+    });
+    const j = r.ok ? await r.json() : null;
+    return j && typeof j === 'object' && !Array.isArray(j) ? j : null;
+  } catch { return null; }
+}
+export const _menuFor = menuFor;
+
 // ---- W-197: what's around the place --------------------------------------
 const REST_HEADERS = { apikey: PUBLISHABLE_KEY, Authorization: `Bearer ${PUBLISHABLE_KEY}` };
 async function rest(path, ms = 2000) {
@@ -333,7 +346,7 @@ function page({ tags, body, android }) {
   ${tags}
   ${HEAD_FONTS}
   ${MAPS_HEAD}
-  <style>${CSS}${body.includes('data-slides') ? MEDIA_CSS : ''}</style>
+  <style>${CSS}${body.includes('data-slides') ? MEDIA_CSS : ''}${body.includes('class="mn"') ? MENU_CSS : ''}</style>
 </head>
 <body>
 <div class="wrap">
@@ -341,6 +354,7 @@ ${body}
 </div>
 ${PAGE_SCRIPT}
 ${body.includes('data-slides') ? `<script>${MEDIA_JS}</script>` : ''}
+${body.includes('data-mv-open') ? `<script>${MENU_JS}</script>` : ''}
 <script src="/android.js" data-from="${android}"></script>
 </body>
 </html>`;
@@ -460,18 +474,19 @@ export default async function handler(req, res) {
           latitude: place.latitude, longitude: place.longitude,
         });
         const pinned = hasPin(place.latitude, place.longitude);
-        const [ok, events, walks, tips, media] = await Promise.all([
+        const [ok, events, walks, tips, media, menu] = await Promise.all([
           imageResolves(candidate),
           pinned ? eventsNear(Number(place.latitude), Number(place.longitude), 1, now) : [],
           pinned ? walksNear(id, Number(place.latitude), Number(place.longitude)) : [],
           // W-223: this place's published tips: shown on the page, and counted by the index gate below.
           rest(`place_hints?landmark_id=eq.${encodeURIComponent(id)}&${PUBLISHED_TIPS}&select=body,attribution&order=id`),
           fetchMedia(rest, id),   // W-352: Ops's photos and video (I-790's columns); none until they exist
+          menuFor(id),   // W-479: the menu the owner or Ops put up (get_place_highlights, anon; null when hidden or none)
         ]);
         const ownCover = ok ? candidate : null;
         image = ownCover || (stock ? stock.url : null) || OG_FALLBACK;   // OD-web-Q9-10: every page has a preview image
         const tz = tzFor(place.city && place.city.country_code, place.longitude);
-        resolved = { place, ownCover, media, cityName, tz, events, walks, tips: Array.isArray(tips) ? tips : [], hours: hoursInfo(place.operating_hours, tz, now) };
+        resolved = { place, ownCover, media, menu, cityName, tz, events, walks, tips: Array.isArray(tips) ? tips : [], hours: hoursInfo(place.operating_hours, tz, now) };
 
         // Only a page with real content of its own asks to be indexed. This
         // mirrors the sitemap's gate, and it is the half that matters: the
@@ -527,7 +542,7 @@ export default async function handler(req, res) {
   if (resolved) {
     body = placeBody({
       place: resolved.place, cityName: resolved.cityName, tz: resolved.tz, hours: resolved.hours,
-      cover: resolved.ownCover || image, stock: !resolved.ownCover && Boolean(image), media: resolved.media, coverCredit: resolved.ownCover ? creditFor(resolved.place) : '', events: resolved.events, walks: resolved.walks, tips: resolved.tips,
+      cover: resolved.ownCover || image, stock: !resolved.ownCover && Boolean(image), media: resolved.media, coverCredit: resolved.ownCover ? creditFor(resolved.place) : '', events: resolved.events, walks: resolved.walks, tips: resolved.tips, menu: resolved.menu,
       store, scheme: `suna://place?id=${encodeURIComponent(id)}`, offer, booking, now,
     });
   } else {
