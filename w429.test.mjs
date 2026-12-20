@@ -115,7 +115,7 @@ else {
   await t('Settings (W-471 grouped cards): one Save sends what changed; terms version view-only', async () => {
     await go('esettings');
     const m = await p.locator('#er-main').innerText();
-    assert.match(m, /Welcome[\s\S]*Money\s*Monthly budget\s*Cash out from\s*Save\s*Terms\s*Version 1\.0, from Themis/);
+    assert.match(m, /Welcome[\s\S]*Cash out\s*Least to cash out\s*Monthly budget[\s\S]*First scans[\s\S]*Save\s*Terms\s*Version 1\.0, from Themis/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/settings-1440.png` });
     await p.locator('#es-daily_scan_cap').fill('6'); await p.locator('#es-save').click(); await p.waitForTimeout(400);
     assert.deepEqual((await calls('earn_update_settings'))[0], { p: { daily_scan_cap: 6 } });

@@ -39,7 +39,7 @@ else {
     const { ctx, p, errs } = await settings(theme, w); await p.evaluate(() => switchTab('esettings')); await p.waitForTimeout(600);
     const txt = await p.innerText('#er-main');   // W-471: grouped cards (the full check is in w471)
     assert.equal(await p.inputValue('#es-pilot_cap_sen'), 'RM1,000'); assert.equal(await p.inputValue('#es-cashout_min_sen'), 'RM10'); assert.equal(await p.inputValue('#es-bonus_sen'), ''); assert.equal(await p.inputValue('#es-ic_review_hours'), '12 hours');
-    assert.match(txt, /Everything pauses at[\s\S]*Monthly budget/);
+    assert.match(txt, /Monthly budget[\s\S]*Everything pauses at/);
     assert.deepEqual(await p.evaluate(low, '#er-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-settings.png`, fullPage: w < 600 });
     assert.deepEqual(errs, []); await ctx.close();
