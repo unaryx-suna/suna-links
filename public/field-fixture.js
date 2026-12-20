@@ -501,6 +501,25 @@
         if (m[1] === 'staff_payday_calc') return json(nx);
         RPC.panel_pay_settings_get = { mode: pb.p_mode, day_of_month: pb.p_day || RPC.panel_pay_settings_get.day_of_month, anchor: pb.p_anchor || null, updated_at: new Date().toISOString(), next: nx };
         return json(RPC.panel_pay_settings_get); }
+      // W-476: the site's campaigns (Panel > Campaigns) and Scan and Earn venue requests, with state.
+      if (/^campaign_(list|save|set_active|archive)$/.test(m[1]) || /^earn_venue_request(s_list|_mark)$/.test(m[1])) {
+        var cb = {}; try { cb = JSON.parse(init && init.body) || {}; } catch (e) { cb = {}; }
+        var CP = window.__camps = window.__camps || [
+          { id: id(4761), slot: 'home', title: 'Scan and Earn', key_line: 'RM3 for your first venue', button_text: 'See how it works', link: 'unaryx.com/kl/scan-and-earn', photo_url: null, starts_at: '2027-01-05T00:00:00+08:00', ends_at: '2027-02-28T23:59:59+08:00', active: true, archived_at: null },
+          { id: id(4762), slot: 'home', title: 'Chinese New Year 2027', key_line: 'Open houses and lion dances', button_text: 'See what\u2019s on', link: '/events/kuala-lumpur', photo_url: null, starts_at: '2027-02-10T00:00:00+08:00', ends_at: '2027-02-24T23:59:59+08:00', active: false, archived_at: null }];
+        var VR = window.__vreqs = window.__vreqs || [
+          { id: id(4771), status: 'new', created_at: new Date(NOW - 50 * 60000).toISOString(), landmark_id: id(4781), place_name: 'Kopi Pagi Bangsar', place_address: '12 Jalan Telawi 3, 59100 Kuala Lumpur', lat: 3.1319, lng: 101.6706, contact_name: 'Mei Ling Tan', whatsapp: '012 345 6789', email: 'hello@kopipagi.my', busy_hours: ['weekday_afternoon'] },
+          { id: id(4772), status: 'new', created_at: new Date(NOW - 26 * H).toISOString(), landmark_id: null, place_name: 'Roti Bakar Kampung', place_address: '5 Jalan Kampung Baru, 50300', lat: null, lng: null, contact_name: 'Hafiz Rahman', whatsapp: '+60 13 222 3344', email: 'hafiz@example.test', busy_hours: ['weekend'] }];
+        if (m[1] === 'campaign_list') return json(CP.filter(function (c) { return !c.archived_at; }));
+        if (m[1] === 'campaign_set_active') { CP.forEach(function (c) { if (cb.p_on && c.id !== cb.p_id) c.active = false; if (c.id === cb.p_id) c.active = !!cb.p_on; }); return json(null); }
+        if (m[1] === 'campaign_archive') { CP.forEach(function (c) { if (c.id === cb.p_id) { c.archived_at = new Date().toISOString(); c.active = false; } }); return json(null); }
+        if (m[1] === 'campaign_save') { var pp = cb.p || {}, row = pp.id ? CP.find(function (c) { return c.id === pp.id; }) : null;
+          if (!row) { row = { id: id(4790 + CP.length), slot: 'home', active: false, archived_at: null }; CP.push(row); }
+          ['title', 'key_line', 'button_text', 'link', 'photo_url', 'starts_at', 'ends_at'].forEach(function (k) { if (k in pp) row[k] = pp[k] === '' ? null : pp[k]; });
+          return json(row); }
+        if (m[1] === 'earn_venue_requests_list') return json(VR.filter(function (r) { return cb.p_status == null || r.status === cb.p_status; }));
+        if (m[1] === 'earn_venue_request_mark') { VR.forEach(function (r) { if (r.id === cb.p_id) { r.status = cb.p_status; r.venue_id = cb.p_venue || null; } }); return json({ id: cb.p_id, status: cb.p_status }); }
+      }
       if (m[1] in RPC) return json(RPC[m[1]]);
       log(raw, 'RPC'); return json(null);
     }

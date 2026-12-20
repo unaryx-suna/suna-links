@@ -1183,7 +1183,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-sitec, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
@@ -1600,6 +1600,41 @@
   @media (max-width: 600px) { #pane-team .qt { display: none; } }
   .qt-sh input { margin-top: 6px; } .qt-lab { margin: 12px 0 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
 
+  /* W-476 Campaigns (frame 4D) and Venue requests (6E) */
+  #sc2-main { max-width: 992px; }
+  .sc2-top { display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px; }
+  .sc2-box { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+  .sc2-box h2 { margin: 0 0 10px; font: 800 17px/1.2 var(--display, inherit); }
+  .sc2-row { display: flex; align-items: center; gap: 14px; padding: 12px 10px; border-top: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
+  .sc2-list .sc2-row:first-child { border-top: 0; }
+  .sc2-row.on { background: rgba(201,191,255,.08); }
+  .sc2-row img { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+  .sc2-rt { flex: 1; min-width: 0; } .sc2-rt b { display: block; font-size: 16px; } .sc2-rt small { display: block; color: var(--muted); font-size: 14px; }
+  .sc2-row .sc-sw[aria-checked="true"] { background: #2E5B3B; }
+  .sc2-add { margin-top: 14px; }
+  .sc2-prev { padding: 16px; border-radius: 14px; background: #0F1110; }
+  .sc2-card { display: flex; min-height: 123px; overflow: hidden; border-radius: 14px; background: #22402A; border: 1px solid rgba(246,203,148,.22); }
+  .sc2-card img { flex: none; width: 130px; object-fit: cover; object-position: 50% 40%; }
+  .sc2-card div { padding: 18px; display: flex; flex-direction: column; align-items: flex-start; }
+  #sc2-main .sc2-card b { color: #FFF9D5 !important; font: 700 22px/1.15 var(--display, inherit); }
+  #sc2-main .sc2-card small { margin-top: 3px; color: #BFE0B4 !important; font: 800 13px/1.2 var(--display, inherit); }
+  #sc2-main .sc2-card span { margin-top: 12px; padding: 7px 12px; border-radius: 16px; background: #fff; color: #140F2E !important; font: 800 12px/1 var(--display, inherit); }
+  .sc2-ed { margin-top: 16px; }
+  .sc2-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .sc2-f { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 53px; border-top: 1px solid var(--line); }
+  .sc2-f > span:first-child { color: var(--muted); font-size: 15px; }
+  .sc2-f input:not([type=file]) { min-width: 220px; max-width: 60%; margin: 0; padding: 7px 12px; border-radius: 10px; font-weight: 700; }
+  .sc2-dates { display: flex; align-items: center; gap: 8px; } .sc2-dates input { min-width: 0 !important; width: 150px; }
+  .sc2-ph { display: flex; align-items: center; gap: 10px; } .sc2-pn { min-width: 160px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+  .sc2-chg { cursor: pointer; }
+  .sc2-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  @media (max-width: 900px) { .sc2-top, .sc2-grid { grid-template-columns: 1fr; } .sc2-f input:not([type=file]) { min-width: 0; max-width: 62%; } .sc2-dates input { width: 120px; } }
+  .vr h2 { margin: 0 0 10px; font-size: 17px; }
+  .vr-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .vr-tbl th { text-align: left; color: var(--muted); font-size: 13px; font-weight: 600; padding: 0 8px 8px 0; }
+  .vr-tbl td { padding: 12px 8px 12px 0; border-top: 1px solid var(--line); }
+  .vr-a { text-align: right; white-space: nowrap; } .vr-a > * + * { margin-left: 8px; }
+  .vr-d p { margin: 0 0 10px; } .vr-d p small { display: block; color: var(--muted); font-size: 13px; }
   #pane-plead .er-top { display: none; }   /* W440-2: Export CSV is in the page heading */
   #pane-plead .er-cols.side .pl-tbl th:nth-child(3), #pane-plead .er-cols.side .pl-tbl td:nth-child(3), #pane-plead .er-cols.side .pl-tbl th:nth-child(4), #pane-plead .er-cols.side .pl-tbl td:nth-child(4), #pane-plead .er-cols.side .pl-tbl th:nth-child(5), #pane-plead .er-cols.side .pl-tbl td:nth-child(5), #pane-plead .er-cols.side .pl-tbl th:nth-child(7), #pane-plead .er-cols.side .pl-tbl td:nth-child(7) { display: none; }   /* W440-3: an open lead shows Who / Kind / Status */
   #pane-plead .pl-tests input[type="checkbox"] { flex: none; min-width: 44px; min-height: 26px; max-width: 44px; accent-color: auto; }
@@ -1762,8 +1797,8 @@
   .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: #C9BFFF; } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
 
   /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): one spacing rule for the Team pages and the staff app ── */
-  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
-  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-suna { padding-left: 32px; padding-right: 32px; } }
+  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-sitec, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-sitec, #pane-suna { padding-left: 32px; padding-right: 32px; } }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
   #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }   /* lists; grids (people, board) use gap */
@@ -2361,6 +2396,7 @@
   <!-- W-438 (Brian approved 16 Dec 09:00; claude/design/staff-leaderboard-1612/staff-leaderboard.png): Team > Leaderboard -->
   <!-- W-440 (Brian approved 16 Dec 13:00; leads-and-broadcast.png frames 1-3): Leads -->
   <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>
+  <div class="wrap" id="pane-sitec" hidden><div id="sc2-main"></div></div>
   <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
   <div class="wrap" id="pane-pmenu" hidden><div class="er-cols"><div id="pm-main"></div><aside class="er-side" id="pm-side" hidden></aside></div></div>   <!-- W-465 Places > Menus and claims (admin only) -->
   <div class="wrap" id="pane-plead" hidden><div class="er-cols"><div id="pl-main"></div><aside class="er-side" id="pl-side" hidden></aside></div></div>
@@ -2795,6 +2831,7 @@
     <button class="opt" id="menu-xentries" hidden>Explore entries <span class="badge zero" id="x-entries-count">0</span><small>Every entry sent, with its flags</small></button>
     <button class="opt" id="menu-xjudging" hidden>Explore judging <span class="badge zero" id="x-judging-count">0</span><small>Entries left for you to score</small></button>
     <button class="opt" id="menu-xpayouts" hidden>Explore payouts<small>The winner’s checks and receipt</small></button>
+    <button class="opt" id="menu-sitec" hidden>Campaigns<small>The home page spot on unaryx.com</small></button>
     <button class="opt" id="menu-biz" hidden>Business<small>Cash, runway, goals and what waits on you</small></button>
     <button class="opt" id="menu-pay" hidden>Pay<small>When the team is paid</small></button>
     <button class="opt" id="menu-plead" hidden>Leads<small>Everyone who reached us, with their details</small></button>
@@ -3418,7 +3455,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v177';
+const BUILD = 'field-v178';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8146,7 +8183,7 @@ function openMenu() {
   $('menu-team').hidden = !(profile && profile.is_admin);
   $('menu-shifts').hidden = !(profile && profile.is_admin);
   $('menu-photos').hidden = !(profile && profile.is_admin);
-  $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-biz').hidden = !(profile && profile.is_admin); $('menu-pay').hidden = !(profile && profile.is_admin);
+  $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-biz').hidden = !(profile && profile.is_admin); $('menu-sitec').hidden = !(profile && profile.is_admin); $('menu-pay').hidden = !(profile && profile.is_admin);
   $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-suna').hidden = !(profile && profile.is_admin);
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !(profile && profile.is_admin);   // EXPLORE-1
   $('menu-leads').hidden = !(profile && profile.is_admin); for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).hidden = !(profile && profile.is_admin);
@@ -8187,6 +8224,7 @@ $('menu-photos').onclick = () => { closeMenu(); switchTab('photos'); };
 $('menu-links').onclick = () => { closeMenu(); switchTab('links'); };
 $('menu-lboard').onclick = () => { closeMenu(); switchTab('lboard'); };
 $('menu-biz').onclick = () => { closeMenu(); switchTab('biz'); };   // W-444
+$('menu-sitec').onclick = () => { closeMenu(); switchTab('sitec'); };   // W-476
 $('menu-pay').onclick = () => { closeMenu(); switchTab('pay'); };   // W-456
 $('menu-suna').onclick = () => { closeMenu(); switchTab('suna'); };   // HOST-1612
 for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).onclick = () => { closeMenu(); switchTab(t); };   // EXPLORE-1
@@ -8203,6 +8241,7 @@ function switchTab(which) {
     $('pane-' + t).hidden = t !== (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which) ? 'explore' : ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'].includes(which) ? 'earn' : which);   // W-429: six entries, one pane   // EXPLORE-1: four entries, one pane
   }
   $('pane-biz').hidden = which !== 'biz';   // W-444 Business
+  $('pane-sitec').hidden = which !== 'sitec';   // W-476 Campaigns
   $('pane-pay').hidden = which !== 'pay';   // W-456 Team > Pay
   $('pane-pmenu').hidden = which !== 'pmenu';   // W-465 Places > Menus and claims
   $('pane-suna').hidden = which !== 'suna';   // HOST-1612 Suna events
@@ -8239,6 +8278,7 @@ function switchTab(which) {
   if (which === 'lboard') lbRender();   // W-438
   if (which === 'plead') plRender();   // W-440
   if (which === 'biz') bzLoad();   // W-444
+  if (which === 'sitec') scLoad();   // W-476
   if (which === 'pay') pyLoad();   // W-456
   if (which === 'pmenu') pmRender();   // W-465
   if (which === 'suna') snLoad();   // HOST-1612
@@ -12609,7 +12649,7 @@ async function loadProfile() {
   $('menu-team').hidden = !profile.is_admin;
   $('menu-shifts').hidden = !profile.is_admin;
   $('menu-photos').hidden = !profile.is_admin;
-  $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-biz').hidden = !profile.is_admin; $('menu-pay').hidden = !profile.is_admin;
+  $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-biz').hidden = !profile.is_admin; $('menu-sitec').hidden = !profile.is_admin; $('menu-pay').hidden = !profile.is_admin;
   $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-suna').hidden = !profile.is_admin;
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !profile.is_admin;   // EXPLORE-1
   $('menu-leads').hidden = !profile.is_admin; for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).hidden = !profile.is_admin;
@@ -18788,11 +18828,13 @@ async function erVenues() {
   const v = await db.from('earn_venues').select('*').order('created_at', { ascending: false }).then((r) => r.data || []);
   const scans = Object.fromEntries(await Promise.all(v.map((x) => db.rpc('earn_venue_scans', { p_venue: x.id }).then((r) => [x.id, r.data || []], () => [x.id, []]))));
   const cfg = await db.rpc('earn_settings').then((r) => r.data || {}, () => ({}));
+  vrRows = await db.rpc('earn_venue_requests_list', { p_status: 'new' }).then((r) => (Array.isArray(r.data) ? r.data : []), () => []);   // W-476
   erVenueRows = v.map((x) => ({ ...x, scans: scans[x.id], state: erVenueState(x, scans[x.id], now) }));
   await erHandles(Object.values(scans).flat().map((y) => y.user_id));
   const shown = erVenueRows.filter((x) => erVenueFilter === 'all' || x.state === erVenueFilter);
   const amt = (x) => erRM(x.first_sen != null ? x.first_sen : cfg.first_sen) + ' / ' + erRM(x.bonus_sen != null ? x.bonus_sen : cfg.bonus_sen);
   $('er-main').innerHTML = '<div class="er-top"><h1>Venues</h1><button class="primary" type="button" data-er-addv>Add a venue</button></div>'
+    + vrHTML()
     + '<div class="er-chips2">' + [['all', 'All'], ['open', 'Open'], ['claimed', 'Claimed'], ['scheduled', 'Scheduled'], ['ended', 'Ended']].map(([k, l]) => '<button type="button" data-er-vf="' + k + '" aria-pressed="' + (erVenueFilter === k) + '">' + l + '</button>').join('') + '</div>'
     + (shown.length ? '<table class="er-tbl"><tr><th>Venue</th><th>Status</th><th class="hide-s">First / later</th><th>Scans</th><th class="hide-s">First by</th><th class="hide-s">Ends</th></tr>' + shown.map((x) => { const f = (x.scans || []).find((y) => y.is_first);
       return '<tr class="go" data-er-venue="' + escapeHtml(x.id) + '"><td><b>' + escapeHtml(x.name) + '</b></td><td>' + erSt(x.state) + '</td><td class="hide-s">' + escapeHtml(amt(x)) + '</td><td>' + ((x.scans || []).length || '') + '</td><td class="hide-s">' + (f ? escapeHtml(erWho(f.user_id)) : x.state === 'open' ? 'Not claimed' : '') + '</td><td class="hide-s">' + escapeHtml(x.state === 'scheduled' ? 'Starts ' + erT(x.opens_at) : x.state === 'ended' ? 'Ended ' + erD(x.closes_at) : erT(x.closes_at)) + '</td></tr>'; }).join('') + '</table>'
@@ -18800,13 +18842,16 @@ async function erVenues() {
   $('er-main').onclick = (ev) => {
     const f = ev.target.closest('[data-er-vf]'); if (f) { erVenueFilter = f.dataset.erVf; erVenues(); return; }
     if (ev.target.closest('[data-er-addv]')) { erAddVenue(); return; }
+    if (ev.target.closest('.vr-a a')) return;   // W-476: WhatsApp opens its own tab
+    const vs = ev.target.closest('[data-vr-set]'); if (vs) { erAddVenue(null, vrRows.find((x) => x.id === vs.dataset.vrSet)); return; }
+    const vq = ev.target.closest('[data-vr]'); if (vq) { const q = vrRows.find((x) => x.id === vq.dataset.vr); if (q) vrSide(q); return; }
     const r = ev.target.closest('[data-er-venue]'); if (r) erVenuePage(r.dataset.erVenue);
   };
 }
-function erAddVenue(v) {
+function erAddVenue(v, req) {   // W-476: req, a venue request to set up (its place, if on Suna, is picked)
   const dt = (iso) => iso ? new Date(Date.parse(iso) + 8 * 3600000).toISOString().slice(0, 16) : '';
-  let pick = v ? { id: v.landmark_id, name: v.name, lat: v.lat, lng: v.lng } : null;
-  const sd = erSide(erSideHead(v ? 'Edit ' + v.name : 'Add a venue') + '<div class="er-f"><label for="ev-q">Venue</label><input id="ev-q" autocomplete="off" placeholder="Search Suna places" value="' + escapeHtml(v ? v.name : '') + '"><div class="er-picks" id="ev-picks" hidden></div><p class="hint">Pick a place already in Suna. Not there? Add it first.</p>'
+  let pick = v ? { id: v.landmark_id, name: v.name, lat: v.lat, lng: v.lng } : req && req.landmark_id && isFinite(req.lat) && isFinite(req.lng) ? { id: req.landmark_id, name: req.place_name, lat: Number(req.lat), lng: Number(req.lng) } : null;
+  const sd = erSide(erSideHead(v ? 'Edit ' + v.name : req ? 'Set up ' + (req.place_name || 'the venue') : 'Add a venue', req ? escapeHtml((req.contact_name || 'Someone') + ' asked ' + vrWhen(req.created_at).replace(/^(Today|Yesterday)/, (d) => d.toLowerCase()) + (req.landmark_id ? '' : '. Typed in: ' + (req.place_address || ''))) : undefined) + '<div class="er-f"><label for="ev-q">Venue</label><input id="ev-q" autocomplete="off" placeholder="Search Suna places" value="' + escapeHtml(v ? v.name : req ? req.place_name || '' : '') + '"><div class="er-picks" id="ev-picks" hidden></div><p class="hint">Pick a place already in Suna. Not there? Add it first.</p>'
     + '<div class="two"><div><label for="ev-first">First to log gets</label><input id="ev-first" value="' + (v && v.first_sen != null ? erRM(v.first_sen) : 'RM1.00') + '"></div><div><label for="ev-bonus">Everyone after gets</label><input id="ev-bonus" value="' + (v && v.bonus_sen != null ? erRM(v.bonus_sen) : 'RM0.10') + '"></div></div>'
     + '<div class="two"><div><label for="ev-start">Starts</label>' + erDateHTML('ev-start', dt(v && v.opens_at), 'dt', 'Now') + '</div><div><label for="ev-end">Ends</label>' + erDateHTML('ev-end', dt(v && v.closes_at), 'dt', 'No end') + '</div></div>'
     + '<label for="ev-max">Most scans</label><input id="ev-max" inputmode="numeric" placeholder="No limit" value="' + (v && v.max_scans ? v.max_scans : '') + '"><p class="hint">Earning at this venue stops after this many scans.</p>'
@@ -18828,8 +18873,9 @@ function erAddVenue(v) {
     const row = { landmark_id: pick.id, name: pick.name, lat: pick.lat, lng: pick.lng, first_sen: first, bonus_sen: bonus, max_scans: max, notify_nearby: $('ev-notify').getAttribute('aria-checked') === 'true',
       opens_at: g('ev-start') ? g('ev-start') + ':00+08:00' : null, closes_at: g('ev-end') ? g('ev-end') + ':00+08:00' : null, active: b.dataset.evSave === 'open' };
     b.disabled = true;
-    const r = v ? await db.from('earn_venues').update(row).eq('id', v.id) : await db.from('earn_venues').insert({ ...row, code: Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('') });
+    const r = v ? await db.from('earn_venues').update(row).eq('id', v.id) : await db.from('earn_venues').insert({ ...row, code: Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('') }).select('id').single();
     if (r.error) { b.disabled = false; msg.hidden = false; msg.textContent = 'Didn’t save. Try again.'; return; }
+    if (req && r.data && r.data.id) await db.rpc('earn_venue_request_mark', { p_id: req.id, p_status: 'set_up', p_venue: r.data.id }).then(() => {}, () => {});   // W-476
     erSide(null); if (v) erVenuePage(v.id); else erVenues();
   };
 }
@@ -19786,6 +19832,114 @@ async function pyPreview() {
    MVP per Penny: tiles, Goals, Waiting on you (read-only, 'Open in the sheet'), Payroll and dues, Marketing, Owed to you. No 90-day
    line or spending bars yet. Real numbers only: a tile or row whose number isn't in the feed is left out, never shown as 0. */
 let bzData = null;
+/* ── W-476 (Ops - Design frame 4D, Brian 20 Dec 12:09): Campaigns > Home page spot. Dex's campaign_list / _save /
+   _set_active / _archive (board row opsdesign-dex-campaigns-venue-requests-2012). One on at a time (switching one on
+   turns the others off); the home page reads campaign_active('home') and caches 5 minutes. Delete archives. ── */
+let scRows = [], scSel = null, scPhoto = null, scDelArm = false;
+const SC_PHOTO = 'https://unaryx.com/assets/earn/se-hero-1.jpg';
+const SC_NEW = { title: '', key_line: '', button_text: 'See how it works', link: 'unaryx.com/kl/scan-and-earn', photo_url: '', starts_at: null, ends_at: null };
+/** '5 Jan to 28 Feb' in KL time. Pure. */
+function scDays(a, b) {
+  const d = (x) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short' }).format(new Date(x));
+  return a && b ? d(a) + ' to ' + d(b) : a ? 'From ' + d(a) : b ? 'Until ' + d(b) : 'No dates';
+}
+const scDay = (iso) => (iso ? new Date(Date.parse(iso) + 8 * 3600000).toISOString().slice(0, 10) : '');
+async function scLoad() {
+  const { data, error } = await db.rpc('campaign_list');
+  scRows = error ? [] : data || [];
+  if (scSel !== 'new' && !scRows.some((r) => r.id === scSel)) scSel = (scRows.find((r) => r.active) || scRows[0] || {}).id || 'new';
+  scPhoto = null; scDelArm = false;
+  scDraw(error ? 'Couldn’t load the campaigns. Try again.' : '');
+}
+function scCur() { return scSel === 'new' ? SC_NEW : scRows.find((r) => r.id === scSel) || SC_NEW; }
+function scDraw(err) {
+  const c = scCur(), live = scRows.find((r) => r.active), ph = (u) => escapeHtml(u || SC_PHOTO);
+  const row = (r) => '<div class="sc2-row' + (r.id === scSel ? ' on' : '') + '" data-sc-pick="' + escapeHtml(r.id) + '"><img alt="" src="' + ph(r.photo_url) + '"><span class="sc2-rt"><b>' + escapeHtml(r.title) + '</b><small>' + escapeHtml(scDays(r.starts_at, r.ends_at)) + '</small></span>'
+    + '<button type="button" class="sc-sw" role="switch" aria-checked="' + !!r.active + '" aria-label="Show ' + escapeHtml(r.title) + ' on the home page" data-sc-on="' + escapeHtml(r.id) + '"></button></div>';
+  const card = (x) => (x ? '<div class="sc2-prev"><div class="sc2-card"><img alt="" src="' + ph(x.photo_url) + '"><div><b>' + escapeHtml(x.title) + '</b>' + (x.key_line ? '<small>' + escapeHtml(x.key_line) + '</small>' : '') + '<span>' + escapeHtml(x.button_text || 'See how it works') + ' \u203a</span></div></div></div>'
+    : '<p class="sub">Nothing is on the home page now. Switch a campaign on to show it.</p>');
+  const f = (id, label, val, hint) => '<label class="sc2-f"><span>' + label + '</span><input id="' + id + '" value="' + escapeHtml(val || '') + '"' + (hint ? ' placeholder="' + hint + '"' : '') + '></label>';
+  const pn = scPhoto ? scPhoto.split('/').pop() : c.photo_url ? decodeURIComponent(String(c.photo_url).split('/').pop()) : 'None yet';
+  $('sc2-main').innerHTML = '<div class="sc2-top"><section class="sc2-box"><h2>Home page spot</h2><div class="sc2-list">' + (scRows.map(row).join('') || '<p class="sub">No campaigns yet.</p>') + '</div><button type="button" class="ghost sm sc2-add" data-sc-new>Add a campaign</button></section>'
+    + '<section class="sc2-box"><h2>Live on unaryx.com</h2>' + card(live) + '</section></div>'
+    + '<section class="sc2-box sc2-ed"><h2>' + escapeHtml(scSel === 'new' ? 'New campaign' : c.title) + '</h2><div class="sc2-grid">'
+    + f('sc2-t', 'Title', c.title, 'Scan and Earn')
+    + '<div class="sc2-f"><span>Shows</span><span class="sc2-dates"><input type="date" id="sc2-s" value="' + scDay(c.starts_at) + '" aria-label="First day"><span>to</span><input type="date" id="sc2-e" value="' + scDay(c.ends_at) + '" aria-label="Last day"></span></div>'
+    + f('sc2-k', 'Key line', c.key_line, 'RM3 for your first venue') + f('sc2-l', 'Goes to', c.link, 'unaryx.com/kl/scan-and-earn') + f('sc2-b', 'Button', c.button_text, 'See how it works')
+    + '<div class="sc2-f"><span>Photo</span><span class="sc2-ph"><span class="sc2-pn" id="sc2-pn">' + escapeHtml(pn) + '</span><label class="ghost sm sc2-chg">Change<input type="file" id="sc2-file" accept="image/jpeg,image/png,image/webp" hidden></label></span></div>'
+    + '</div></section><div class="sc2-acts">' + (scSel !== 'new' ? '<button type="button" class="ghost" data-sc-del>' + (scDelArm ? 'Delete it for good' : 'Delete') + '</button>' : '') + '<button type="button" class="primary" data-sc-save>Save</button></div>'
+    + '<p class="err" id="sc2-msg"' + (err ? '' : ' hidden') + '>' + escapeHtml(err || '') + '</p>';
+  const say = (t) => { const m = $('sc2-msg'); m.hidden = !t; m.textContent = t || ''; };
+  $('sc2-file').onchange = async (ev) => {
+    const file = ev.target.files && ev.target.files[0]; if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { say('Use a JPG, PNG or WebP photo.'); return; }
+    if (file.size > 8e6) { say('That photo is over 8 MB. Use a smaller one.'); return; }
+    $('sc2-pn').textContent = 'Uploading…';
+    const path = 'site-campaigns/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.' + (file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg');
+    const { error } = await db.storage.from('country-media').upload(path, file, { contentType: file.type, upsert: false });
+    if (error) { $('sc2-pn').textContent = pn; say('That photo didn’t upload. Try again.'); return; }
+    scPhoto = db.storage.from('country-media').getPublicUrl(path).data.publicUrl; $('sc2-pn').textContent = path.split('/').pop(); say('');
+  };
+  $('sc2-main').onclick = async (ev) => {
+    const on = ev.target.closest('[data-sc-on]');
+    if (on) { ev.stopPropagation(); const want = on.getAttribute('aria-checked') !== 'true'; on.disabled = true;
+      const { error } = await db.rpc('campaign_set_active', { p_id: on.dataset.scOn, p_on: want }); if (error) { on.disabled = false; say('Didn’t switch. Try again.'); return; } await scLoad(); return; }
+    const pick = ev.target.closest('[data-sc-pick]'); if (pick) { scSel = pick.dataset.scPick; scPhoto = null; scDelArm = false; scDraw(''); return; }
+    if (ev.target.closest('[data-sc-new]')) { scSel = 'new'; scPhoto = null; scDelArm = false; scDraw(''); $('sc2-t').focus(); return; }
+    if (ev.target.closest('[data-sc-del]')) {
+      if (!scDelArm) { scDelArm = true; ev.target.closest('[data-sc-del]').textContent = 'Delete it for good'; return; }
+      const { error } = await db.rpc('campaign_archive', { p_id: scSel }); if (error) { say('Didn’t delete. Try again.'); return; } scSel = null; await scLoad(); return; }
+    const sv = ev.target.closest('[data-sc-save]'); if (!sv) return;
+    const g = (id) => $(id).value.trim(), s = g('sc2-s'), e = g('sc2-e');
+    if (!g('sc2-t')) { say('Add a title.'); $('sc2-t').focus(); return; }
+    if (!g('sc2-l')) { say('Add where the button goes.'); $('sc2-l').focus(); return; }
+    if (s && e && e < s) { say('The last day is before the first.'); $('sc2-e').focus(); return; }
+    const p = { title: g('sc2-t'), key_line: g('sc2-k'), button_text: g('sc2-b'), link: g('sc2-l'), starts_at: s ? s + 'T00:00:00+08:00' : '', ends_at: e ? e + 'T23:59:59+08:00' : '' };
+    if (scPhoto) p.photo_url = scPhoto; else if (scSel === 'new') p.photo_url = '';
+    if (scSel !== 'new') p.id = scSel;
+    sv.disabled = true; const { data, error } = await db.rpc('campaign_save', { p }); sv.disabled = false;
+    if (error) { say('Didn’t save. Try again.'); return; }
+    if (data && data.id) scSel = data.id; await scLoad();
+  };
+}
+
+/* ── W-476 (Ops - Design frame 6E): Scan and Earn > Venues > Venue requests, from /kl/scan-and-earn/venues (Dex's
+   earn_venue_requests_list / _mark). WhatsApp opens a chat; Set up opens Add a venue with the place, and marks the
+   request set up with the new venue; a row opens its details with Dismiss. ── */
+const VR_BUSY = { weekday_morning: 'Weekday mornings', weekday_afternoon: 'Weekday afternoons', weekday_evening: 'Weekday evenings', weekend: 'Weekends' };
+let vrRows = [];
+/** 'Today, 11:42 AM', 'Yesterday, 4:10 PM', else '18 Dec, 9:05 AM', in KL time. Pure. */
+function vrWhen(iso, now = Date.now()) {
+  const kl = (t) => new Date(t + 8 * 3600000).toISOString().slice(0, 10), t = Date.parse(iso);
+  const tm = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Kuala_Lumpur', hour: 'numeric', minute: '2-digit' }).format(new Date(t)).replace(/\u202f/g, ' ');
+  const day = kl(t) === kl(now) ? 'Today' : kl(t) === kl(now - 86400000) ? 'Yesterday' : new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short' }).format(new Date(t));
+  return day + ', ' + tm;
+}
+/** wa.me wants the number with its country code and digits only; a Malaysian 0… becomes 60…. Pure. */
+function vrWa(n) { let d = String(n || '').replace(/\D/g, ''); if (/^0/.test(d)) d = '60' + d.slice(1); return d ? 'https://wa.me/' + d : null; }
+const vrBusy = (b) => (b || []).map((k) => VR_BUSY[k] || k).join(', ');
+function vrHTML() {
+  if (!vrRows.length) return '';
+  return '<section class="er-card vr"><h2>Venue requests</h2><table class="vr-tbl"><tr><th>Venue</th><th>Contact</th><th class="hide-s">Busier</th><th class="hide-s">Sent</th><th></th></tr>'
+    + vrRows.map((r) => { const wa = vrWa(r.whatsapp);
+      return '<tr class="go" data-vr="' + escapeHtml(r.id) + '"><td><b>' + escapeHtml(r.place_name || '') + '</b></td><td>' + escapeHtml(r.contact_name || '') + '</td><td class="hide-s">' + escapeHtml(vrBusy(r.busy_hours) || 'Any time') + '</td><td class="hide-s">' + escapeHtml(vrWhen(r.created_at)) + '</td>'
+        + '<td class="vr-a">' + (wa ? '<a class="ghost sm" href="' + escapeHtml(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '<button type="button" class="primary sm" data-vr-set="' + escapeHtml(r.id) + '">Set up</button></td></tr>'; }).join('')
+    + '</table></section>';
+}
+function vrSide(r) {
+  const wa = vrWa(r.whatsapp);
+  const sd = erSide(erSideHead(r.place_name || 'Venue request', 'Sent ' + vrWhen(r.created_at)) + '<div class="er-f vr-d">'
+    + [['Address', r.place_address || '-'], ['On Suna', r.landmark_id ? 'Yes' : 'No, typed in'], ['Contact', r.contact_name], ['WhatsApp', r.whatsapp], ['Email', r.email], ['Busier', vrBusy(r.busy_hours) || 'Any time']].map(([k, v]) => '<p><small>' + k + '</small>' + escapeHtml(v || '') + '</p>').join('')
+    + '<div class="acts"><button class="ghost" type="button" data-vr-dis>Dismiss</button>' + (wa ? '<a class="ghost" href="' + escapeHtml(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '<button class="primary" type="button" data-vr-set="' + escapeHtml(r.id) + '">Set up</button></div><p class="err" id="vr-msg" hidden></p></div>');
+  sd.onclick = async (ev) => {
+    if (ev.target.closest('[data-vr-set]')) { erAddVenue(null, r); return; }
+    if (!ev.target.closest('[data-vr-dis]')) return;
+    const { error } = await db.rpc('earn_venue_request_mark', { p_id: r.id, p_status: 'dismissed' });
+    if (error) { const m = $('vr-msg'); m.hidden = false; m.textContent = 'Didn’t dismiss. Try again.'; return; }
+    erSide(null); erVenues();
+  };
+}
+
 async function bzLoad() {
   pnSkel('bz-main');
   try { const { data, error } = await db.rpc('panel_business'); if (error) throw error; bzData = data || {}; bzRender(); }
@@ -20096,6 +20250,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['events', 'Events', 'events', [['suna', 'Suna events', 'suna'] /* HOST-1612: Suna events first */, ['events', 'Event photos', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
   ['money', 'Money', 'money', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'payments'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Pilot report', 'pilot-report']]],
+  ['campaigns', 'Campaigns', 'campaigns', [['sitec', 'Home page spot', 'home']]],   // W-476: the site's campaign spots, after Scan and Earn (frame 4D)
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
