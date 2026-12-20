@@ -1,0 +1,42 @@
+// W-477: save the scan on this venue code page before Suna is installed (Dex's earn_save_scan, anon). A token stays on this
+// phone for the code; it rides into Suna with Get Suna (Play install referrer earn_token=) and 'I have Suna. Open it' (?t=).
+// The line under the venue says what happened. Saving pays nothing; the claim happens in Suna after joining.
+(function () {
+  var R = window.RM1; if (!R || !R.code) return;
+  var K = 'suna-earn-t-' + R.code, t = null;
+  try { t = localStorage.getItem(K); } catch (e) { /* private mode */ }
+  if (!t || !/^[A-Za-z0-9_-]{16,64}$/.test(t)) {
+    var b = new Uint8Array(18); (window.crypto || window.msCrypto).getRandomValues(b);
+    t = btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    try { localStorage.setItem(K, t); } catch (e) { /* the token still works for this visit */ }
+  }
+  var play = R.play + '&referrer=' + encodeURIComponent('earn_token=' + t + '&utm_source=rm1&utm_campaign=rm1');
+  if (R.android) ['get', 'get-top'].forEach(function (id) { var a = document.getElementById(id); if (a) a.href = play; });
+  var o = document.getElementById('open'); if (o) o.href = 'suna://rm1/' + encodeURIComponent(R.code) + '?t=' + encodeURIComponent(t);
+  var line = document.getElementById('sv-line'); if (!line) return;
+  var say = function (txt, cls) { line.textContent = txt; line.className = cls; };
+  var busy = false;
+  var call = function (lat, lng) {
+    return fetch(R.url + '/rest/v1/rpc/earn_save_scan', { method: 'POST', headers: { apikey: R.key, Authorization: 'Bearer ' + R.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_code: R.code, p_lat: lat, p_lng: lng, p_token: t, p_source: 'web' }) }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  };
+  var show = function (d) {
+    if (!d) return say('We couldn\u2019t save your scan. Tap to try again', 'sv-try');
+    if (d.result === 'saved' || d.result === 'claimed') return say('Your scan here is saved', 'sv-ok');
+    if (d.problem === 'too_far') return say('Your scan saves when you\u2019re here. Tap to try again', 'sv-try');
+    if (d.problem === 'busy') return say('Lots of scans right now. Tap to try again', 'sv-try');
+    if (d.problem === 'code_unknown') return say('This code isn\u2019t taking scans', 'sv-wait');
+    return say('We couldn\u2019t save your scan. Tap to try again', 'sv-try');
+  };
+  var locate = function () {
+    if (busy) return; busy = true; say('Saving your scan here', 'sv-wait');
+    if (!navigator.geolocation) { busy = false; return say('Your phone didn\u2019t share its location', 'sv-wait'); }
+    navigator.geolocation.getCurrentPosition(function (p) {
+      call(p.coords.latitude, p.coords.longitude).then(function (d) { busy = false; show(d); });
+    }, function () { busy = false; say('Allow location to save your scan. Tap to try again', 'sv-try'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  };
+  line.parentNode.parentNode.addEventListener('click', function () { if (line.className === 'sv-try') locate(); });
+  if (!window.matchMedia || !matchMedia('(pointer: coarse)').matches) { line.hidden = true; return; }   // a computer isn't at the venue
+  // a token saved earlier on this phone reads back without asking for the location again
+  call(null, null).then(function (d) { if (d && (d.result === 'saved' || d.result === 'claimed')) show(d); else locate(); });
+})();

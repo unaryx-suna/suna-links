@@ -23,23 +23,24 @@ const STATES = {
 };
 const visible = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
 
-await t("open: 'Scan this. Get RM1', the venue chip, three steps, App Store first on an iPhone (ct=rm1), 'I have Suna. Open it', 41 people", () => {
-  const h = render({ data: STATES.open, ua: IPHONE, link: `https://app.unaryx.com/rm1/${CODE}`, code: CODE });
-  assert.match(h, /<h1>Scan this\.<br>Get <span class="shim">RM1<\/span><\/h1>/);
-  assert.match(h, /<div class="where"><img src="[^"]+" alt="">Kopi Tepi Tasik <small>Bangsar<\/small><\/div>/);
-  assert.match(visible(h), /Get Suna\s+Free[\s\S]*Join Scan and Earn\s+18 and over[\s\S]*Scan again\s+Right here/);
-  assert.match(h, /<a href="https:\/\/apps\.apple\.com\/app\/id6759053765\?pt=128539200&ct=rm1&mt=8" rel="noopener"><img class="badge" src="\/rm1\/app-store\.svg"/);
-  assert.match(h, /On Android\? Google Play/); assert.match(h, /I have Suna\. Open it/);
-  assert.match(h, /<b>41 people<\/b><small>earned at venues this week<\/small>/);
+await t("open (W-477 v3): 'Join Scan and Earn and get RM5' from welcome_gift_sen, the venue card, the scan photo, Get Suna (App Store on an iPhone), 'I have Suna. Open it', How Scan and Earn works", () => {
+  const h = render({ data: { ...STATES.open, welcome_gift_sen: 500 }, ua: IPHONE, link: `https://app.unaryx.com/rm1/${CODE}`, code: CODE });
+  assert.match(h, /<h1 class="v3-h">Join Scan and Earn<br>and get <span>RM5<\/span><\/h1>/);
+  assert.match(h, /<div class="sv-card"><img src="[^"]+" alt=""><div><b>Kopi Tepi Tasik<\/b><small id="sv-line" class="sv-wait">Saving your scan here<\/small><\/div><\/div>/);
+  assert.match(h, /<img class="v3-ph" src="\/rm1\/scan\.jpg"/);
+  assert.match(h, /<a class="v3-b p" id="get" href="https:\/\/apps\.apple\.com\/app\/id6759053765\?pt=128539200&ct=rm1&mt=8" rel="noopener">Get Suna<\/a>/);
+  assert.match(h, /<a class="v3-b s" id="open" href="suna:\/\/rm1\/[^"]+">I have Suna\. Open it<\/a><a class="v3-how" href="https:\/\/unaryx\.com\/kl\/scan-and-earn">How Scan and Earn works<\/a>/);
+  assert.doesNotMatch(visible(h), /RM1|RM0\.10|people/);
+  assert.match(h, /<title>Join Scan and Earn and get RM5 · Suna<\/title>/);
+  assert.equal(render({ data: { ...STATES.open, welcome_gift_sen: 800 }, ua: IPHONE, code: CODE, link: 'x' }).includes('and get <span>RM8</span>'), true, 'amount from the server');
 });
 await t('never the code on screen; never who scanned', () => {
   for (const [k, d] of Object.entries(STATES)) { const h = render({ data: d, ua: IPHONE, link: `https://app.unaryx.com/rm1/${CODE}`, code: CODE }); assert.doesNotMatch(visible(h), new RegExp(CODE), k); }
 });
-await t('taken: Get RM0.10, Bonus, grey coin, Still RM1 near here with 3 venues and distances; Google Play first on Android', () => {
-  const h = render({ data: STATES.taken, ua: ANDROID, code: CODE, link: 'x' });
-  assert.match(h, /Get <span class="shim">RM0\.10<\/span>/); assert.match(h, /<em>Bonus<\/em>/); assert.match(h, /background:#E4E4E0">RM0\.10</);
-  assert.match(visible(h), /Still RM1 near here\s+RM1\s+Gudang Lama\s+400 m\s+RM1\s+Rumah Teh Sri\s+900 m\s+RM1\s+Dapur Senja\s+1\.2 km/);
-  assert.match(h, /play\.google\.com\/store\/apps\/details\?id=com\.unaryx\.suna&referrer=utm_source%3Drm1[^"]*" rel="noopener"><img class="badge" src="\/rm1\/google-play\.png"/); assert.match(h, /On iPhone\? App Store/);
+await t('taken: the same v3 page (the RM0.10 bonus is off); Google Play first on Android', () => {
+  const h = render({ data: { ...STATES.taken, welcome_gift_sen: 500 }, ua: ANDROID, code: CODE, link: 'x' });
+  assert.match(h, /Join Scan and Earn<br>and get <span>RM5<\/span>/); assert.doesNotMatch(visible(h), /RM0\.10|Bonus|Still RM1/);
+  assert.match(h, /id="get" href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.unaryx\.suna&referrer=utm_source%3Drm1[^"]*"/);
 });
 await t("retired: Pipi, 'This code has retired', 'RM1 is still near you'; off: 'on a break', the wallet card, the map, things to do still on", () => {
   const r = visible(render({ data: STATES.retired, ua: IPHONE, code: CODE, link: 'x' }));
@@ -51,10 +52,9 @@ await t("paused (earn_code_page's own state) shows the break page, never 'Get RM
   const h = visible(render({ data: { state: 'paused' }, ua: IPHONE, code: CODE, link: 'x' }));
   assert.match(h, /Scan and Earn is\s+on a break/); assert.doesNotMatch(h, /Get RM1/);
 });
-await t('before the read exists: the plain open state, no venue chip, no earners; earners under 10 hidden; only our storage images', () => {
+await t('before the read exists: the plain open state, no amount, no venue card; only our storage images', () => {
   const h = render({ data: null, ua: IPHONE, code: CODE, link: 'x' });
-  assert.match(h, /Get <span class="shim">RM1<\/span>/); assert.doesNotMatch(h, /class="where"/); assert.doesNotMatch(h, /people<\/b>/);
-  assert.doesNotMatch(render({ data: { ...STATES.open, earners_week: 9 }, ua: IPHONE, code: CODE, link: 'x' }), /people<\/b>/);
+  assert.match(h, /<h1 class="v3-h">Join Scan and Earn<\/h1>/); assert.doesNotMatch(h, /class="sv-card"/);
   assert.doesNotMatch(render({ data: { ...STATES.open, venue: { name: 'X', photo_url: 'https://evil.example/p.jpg' } }, ua: IPHONE, code: CODE, link: 'x' }), /evil\.example/);
 });
 await t('the handler: a code reads earn_code_page with the code; a malformed one is the retired page and reads nothing; noindex', async () => {
@@ -84,12 +84,13 @@ else {
     res.writeHead(200, { 'Content-Type': u.pathname.endsWith('.css') ? 'text/css' : u.pathname.endsWith('.svg') ? 'image/svg+xml' : u.pathname.endsWith('.png') ? 'image/png' : u.pathname.endsWith('.jpg') ? 'image/jpeg' : 'font/woff2' }); res.end(readFileSync(f)); });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
   const b = await chromium.launch(); const SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-  for (const w of [390, 1440]) await t(`${w}: every state renders without errors or sideways scroll; the laptop shows the stage on the right and the QR`, async () => {
+  for (const w of [390, 1440]) await t(`${w}: every state renders without errors or sideways scroll; the laptop shows the QR, the phone the buttons`, async () => {
     for (const k of Object.keys(STATES)) {
       const ctx = await b.newContext({ viewport: { width: w, height: 900 }, userAgent: w < 600 ? IPHONE : undefined }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
       await p.goto(`http://localhost:${srv.address().port}/state/${k}`); await p.waitForTimeout(1600);
       assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1), `${k} ${w}: no sideways scroll`);
-      if (w > 900 && ['open', 'taken', 'plain'].includes(k)) { assert.equal(await p.locator('.dqs').isVisible(), true, 'stage on the right'); assert.equal(await p.locator('.dq').isVisible(), true, 'QR'); assert.equal(await p.locator('.cta.mob').isVisible(), false); }
+      if (w > 900 && ['open', 'taken', 'plain'].includes(k)) { assert.equal(await p.locator('.dq').isVisible(), true, 'QR'); assert.equal(await p.locator('.v3-cta').isVisible(), false); }
+      if (w < 900 && ['open', 'taken'].includes(k)) assert.equal(await p.locator('.v3-cta').isVisible(), true);
       if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}-${k}.png`, fullPage: true });
       assert.deepEqual(errs, []); await ctx.close();
     }
