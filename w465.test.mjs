@@ -38,6 +38,15 @@ await t('W-483 words: sort ignores leading punctuation; punctuation names spotte
   assert.equal(W.pmWhere({ city_id: null, address: 'Jalan Sultan, KL' }, C), 'Jalan Sultan');
   assert.equal(W.pmWhere({}, C), '');
 });
+await t('W-480 words: a sheet paste becomes rows (tabs, a one-word line starts a section, two spaces before a price); Save sends named rows, 150 at most', () => {
+  const W = new Function(cut('/* PM-LOGIC-START */', '/* PM-LOGIC-END */') + '\nreturn { pmParseList, pmListBody };')();
+  assert.deepEqual(W.pmParseList('Noodles\nSignature Sirloin Mee\tRM 38.90\nNavel Three Treasure Mee\tRM 34.90\n\nDrinks\tKopi O\tRM 3.20\nTeh tarik    RM 3.50\nIce lemon tea RM 4\nJust a heading'), [
+    { section: 'Noodles', name: 'Signature Sirloin Mee', price: 'RM 38.90' }, { section: 'Noodles', name: 'Navel Three Treasure Mee', price: 'RM 34.90' },
+    { section: 'Drinks', name: 'Kopi O', price: 'RM 3.20' }, { section: 'Noodles', name: 'Teh tarik', price: 'RM 3.50' }, { section: 'Noodles', name: 'Ice lemon tea', price: 'RM 4' }]);
+  assert.deepEqual(W.pmParseList('Bunamee Ayam Gepuk\t14.90', 'Bunamee'), [{ section: 'Bunamee', name: 'Bunamee Ayam Gepuk', price: '14.90' }]);
+  assert.deepEqual(W.pmListBody([{ section: ' Rice ', name: ' Nasi lemak ', price: ' RM 12 ' }, { section: 'x', name: '  ', price: '1' }]), [{ section: 'Rice', name: 'Nasi lemak', price: 'RM 12' }]);
+  assert.equal(W.pmListBody(Array.from({ length: 200 }, (_, i) => ({ name: 'n' + i }))).length, 150);
+});
 let chromium = null;
 try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ }
 if (!chromium) console.log('  skip the browser checks: no Playwright');
@@ -216,6 +225,30 @@ else {
     await p.evaluate(() => { window.__q = false; }); await p.click('#saved-menu'); await p.waitForTimeout(900);
     assert.equal(await p.isHidden('#pane-pmenu'), false, 'Menus and claims open');
     assert.match(await p.innerText('#pm-side'), /Menu\s*Changes/);
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  for (const [theme, w] of [['dark', 1440], ['light', 390]]) await t(`W-480 Panel ${theme} ${w}: Price list: add a row, paste from a sheet, edit, remove; Save sends 'list'; a server without the list says so`, async () => {
+    const { ctx, p, errs } = await panel(theme, w);
+    await p.evaluate(() => switchTab('pmenu')); await p.waitForTimeout(400);
+    await p.click('[data-pm-chip="food_drink"]'); await p.waitForTimeout(400); await p.click('[data-pm-place]'); await p.waitForTimeout(300);
+    assert.match(await p.innerText('#pm-side'), /Price list\s*0 of 150/);
+    await p.click('.pm-lpaste summary');
+    await p.fill('#pm-lpaste', 'Noodles\nSignature Sirloin Mee\tRM 38.90\nNavel Three Treasure Mee\tRM 34.90\nDrinks\nKopi O\tRM 3.20');
+    await p.click('[data-pl-paste]');
+    assert.match(await p.innerText('#pm-side'), /Price list\s*3 of 150/);
+    assert.equal(await p.textContent('#pm-lmsg'), '3 rows added. Check them, then Save.'); assert.equal(await p.isVisible('#pm-lmsg'), true, 'the note is in view');
+    await p.click('[data-pl-add]'); await p.fill('[data-pl-r="3"][data-pl-f="name"]', 'Teh tarik'); await p.fill('[data-pl-r="3"][data-pl-f="price"]', 'RM 3.50');
+    await p.fill('[data-pl-r="0"][data-pl-f="price"]', 'RM 39.90');
+    await p.click('[data-pl-rm="1"]');
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/w480-${theme}-${w}.png`, fullPage: true });
+    const wide = await p.evaluate(() => [...document.querySelectorAll('#pm-side *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map((e) => e.tagName + '.' + e.className + ' ' + Math.round(e.getBoundingClientRect().right)).join(' | '));
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'no sideways scroll: ' + wide + ' sw ' + (await p.evaluate(() => document.documentElement.scrollWidth)));
+    assert.ok(await p.$eval('[data-pl-f="name"]', (e) => parseFloat(getComputedStyle(e).fontSize) >= 16), 'inputs 16px');
+    await p.click('[data-pm-save]'); await p.waitForTimeout(300);
+    const body = (await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'panel_place_highlights_save').pop()[1].p_body;
+    assert.deepEqual(body.list, [{ section: 'Noodles', name: 'Signature Sirloin Mee', price: 'RM 39.90' }, { section: 'Drinks', name: 'Kopi O', price: 'RM 3.20' }, { section: 'Drinks', name: 'Teh tarik', price: 'RM 3.50' }]);
+    assert.match(await p.textContent('#pm-msg'), /Saved, but not the price list: the server can’t keep it yet/);
+    assert.match(await p.innerText('#pm-side'), /Price list\s*3 of 150/, 'kept on screen');
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();
