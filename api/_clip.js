@@ -181,7 +181,7 @@ export function localISO(date, timeZone) {
 const fmtDate = (d, tz, y) => new Intl.DateTimeFormat('en-AU', { timeZone: tz, day: 'numeric', month: 'short', ...(y ? { year: 'numeric' } : {}) }).format(d);
 const fmtWeekday = (d, tz) => new Intl.DateTimeFormat('en-AU', { timeZone: tz, weekday: 'short' }).format(d);
 export const fmtTime = (d, tz) => new Intl.DateTimeFormat('en-AU', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true })
-  .format(d).replace(/\s/g, '').replace(':00', '').toLowerCase();   // OD-web-Q3-35: '2pm', one time format on the page
+  .format(d).replace(/\s/g, '').replace(':00', '').replace(/([ap])\.?m\.?$/i, (_, p) => ` ${p.toUpperCase()}M`);   // Ops - Design 21 Dec: '2 PM', '7:30 PM', as on unaryx.com and in the apps
 const sameLocalDay = (a, b, tz) => {
   const x = zoned(a, tz); const y = zoned(b, tz);
   return x.year === y.year && x.month === y.month && x.day === y.day;
@@ -354,8 +354,8 @@ export function eventLD(event, url) {
 // ---- W-48 (2): the rows and labels on Ops's cleaner /e/ and /c/ ----
 
 /**
- * The short orange label over an event: "On now, until 7pm", "Tonight,
- * 7:30pm", "Today, 10am", "Sat 17 Oct, 8pm", "From Sat 17 Oct". Shown in
+ * The short orange label over an event: "On now, 2 PM to 7 PM", "Tonight,
+ * 7:30 PM", "Today, 10 AM", "Sat 17 Oct, 8 PM", "From Sat 17 Oct". Shown in
  * small caps (an eyebrow), so it's written in sentence case here.
  */
 export function eyebrow(event, timeZone, now = new Date()) {
@@ -363,7 +363,8 @@ export function eyebrow(event, timeZone, now = new Date()) {
   const end = new Date(event.end_time);
   const tonight = endOfLocalDay(now, timeZone);
   if (start <= now) {
-    if (end <= tonight) return `On now, until ${fmtTime(end, timeZone)}`;
+    // Never 'until' (Ops - Design): a start and an end, or just the end when it began on an earlier day.
+    if (end <= tonight) return sameLocalDay(start, end, timeZone) ? `On now, ${fmtTime(start, timeZone)} to ${fmtTime(end, timeZone)}` : `On now, ends ${fmtTime(end, timeZone)}`;
     return 'On now';
   }
   const multiDay = event.recurrence_type === 'period' || !sameLocalDay(start, end, timeZone);

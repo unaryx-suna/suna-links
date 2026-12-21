@@ -25,6 +25,7 @@ import {
   eventsAround, footer, MARK,
 } from './_clip.js';
 import { directions, saveInSuna } from './_maps.js';
+import { ampm } from './_placepage.js';
 import { placeTitle, fitDescription } from './place.js';
 
 const ORIGIN = 'https://app.unaryx.com';
@@ -174,7 +175,7 @@ export function eventBody(e, now = new Date(), more = [], { ct = 'web-e' } = {})
       + dir('btn btn-outline');
   }
   // W-314 OD-web-Q3-22: one time format ('2pm to 8pm'); a one-day event's Hours only repeats When, so it goes.
-  const oneFmt = (t) => String(t || '').replace(/:00(?=\s*(am|pm))/gi, '').replace(/\s*[–—]\s*/g, ' to ');
+  const oneFmt = (t) => ampm(String(t || '').replace(/\s*[–—]\s*/g, ' to '));
   const oneDay = !e.recurrence_type || e.recurrence_type === 'once'
     ? new Date(e.start_time).toLocaleDateString('en-GB', { timeZone: tz }) === new Date(Date.parse(e.end_time) - 1).toLocaleDateString('en-GB', { timeZone: tz }) : false;
   const hours = oneDay ? '' : oneFmt(hoursFact(e, tz));
@@ -358,7 +359,7 @@ export default async function handler(req, res) {
   const canonical = (!eventState(e) && eventPageURL(e)) || own;
   const venue = (e.venue && String(e.venue).trim()) || (city && city.name) || '';
   // W-314 W-Q3-5: the preview reads 'Sun 29 Nov, 7:15pm to 10:30pm, SCG' (commas, 'to'; no middots or dashes).
-  const description = [String(whenText(e, tz) || '').replace(/ · /g, ', ').replace(/\s*[–—]\s*/g, ' to '), venue].filter(Boolean).join(', ');
+  const description = [ampm(String(whenText(e, tz) || '').replace(/ · /g, ', ').replace(/\s*[–—]\s*/g, ' to ')), venue].filter(Boolean).join(', ');
   send(res, page({
     // W-314 OD-web-Q9-10: 60 at most (the venue only when it fits); 70 to 160 for the description.
     title: placeTitle(e.name, venue),

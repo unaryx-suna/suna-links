@@ -186,15 +186,16 @@ await t('/c/: a hostile event name is escaped', async () => {
   assert.doesNotMatch(r.body, /<script>alert/);
   assert.match(r.body, /&lt;script&gt;/);
 });
-await t('eyebrow: on now until (closes today), on now, tonight, a later day, a run', async () => {
+await t('eyebrow: on now with start and end (closes today), never until, on now, tonight, a later day, a run', async () => {
   const { eyebrow } = await import('./api/_clip.js');
   const tz = 'Asia/Kuala_Lumpur';
   const n = new Date('2027-03-05T04:00:00Z'); // 12:00 in KL
-  assert.equal(eyebrow({ start_time: '2027-03-05T01:00:00Z', end_time: '2027-03-05T11:00:00Z' }, tz, n), 'On now, until 7pm');
+  assert.equal(eyebrow({ start_time: '2027-03-05T01:00:00Z', end_time: '2027-03-05T11:00:00Z' }, tz, n), 'On now, 9 AM to 7 PM');
+  assert.equal(eyebrow({ start_time: '2027-03-04T13:00:00Z', end_time: '2027-03-05T11:00:00Z' }, tz, n), 'On now, ends 7 PM');   // began yesterday
   assert.equal(eyebrow({ start_time: '2027-03-01T01:00:00Z', end_time: '2027-04-05T11:00:00Z', recurrence_type: 'period' }, tz, n), 'On now');
-  assert.equal(eyebrow({ start_time: '2027-03-05T11:30:00Z', end_time: '2027-03-05T14:00:00Z' }, tz, n), 'Tonight, 7:30pm');
-  assert.equal(eyebrow({ start_time: '2027-03-05T06:00:00Z', end_time: '2027-03-05T08:00:00Z' }, tz, n), 'Today, 2pm');
-  assert.equal(eyebrow({ start_time: '2027-03-06T12:00:00Z', end_time: '2027-03-06T14:00:00Z' }, tz, n), 'Sat 6 Mar, 8pm');
+  assert.equal(eyebrow({ start_time: '2027-03-05T11:30:00Z', end_time: '2027-03-05T14:00:00Z' }, tz, n), 'Tonight, 7:30 PM');
+  assert.equal(eyebrow({ start_time: '2027-03-05T06:00:00Z', end_time: '2027-03-05T08:00:00Z' }, tz, n), 'Today, 2 PM');
+  assert.equal(eyebrow({ start_time: '2027-03-06T12:00:00Z', end_time: '2027-03-06T14:00:00Z' }, tz, n), 'Sat 6 Mar, 8 PM');
   assert.equal(eyebrow({ start_time: '2027-03-06T02:00:00Z', end_time: '2027-03-20T10:00:00Z', recurrence_type: 'period' }, tz, n), 'From Sat 6 Mar');
 });
 await t('pickStep: 800 m beats 2 km beats the city; nothing → null', async () => {
@@ -221,8 +222,8 @@ await t('/e/: a paid event (Ops W1): Get tickets, then Directions | Save in Suna
   assert.equal(r.status, 200);
   assert.match(r.body, /<h1>Event 4444<\/h1>/);
   assert.match(r.body, /<p class="hero-sub">Taman Tun Park<\/p>/);
-  assert.match(r.body, /<span class="pill pill-now">Fri 5 Mar, 7:30pm<\/span><span class="pill">From RM35<\/span><\/div>/);   // W-314 OD-web-Q3-17: the lowest price, never a bare Paid
-  assert.match(r.body, /<dt>When<\/dt><dd>Fri 5 Mar 2027, 7:30pm to 10pm<\/dd>/);
+  assert.match(r.body, /<span class="pill pill-now">Fri 5 Mar, 7:30 PM<\/span><span class="pill">From RM35<\/span><\/div>/);   // W-314 OD-web-Q3-17: the lowest price, never a bare Paid
+  assert.match(r.body, /<dt>When<\/dt><dd>Fri 5 Mar 2027, 7:30 PM to 10 PM<\/dd>/);
   assert.match(r.body, /<dt>Where<\/dt><dd>Taman Tun Park, Kuala Lumpur<\/dd>/);
   assert.match(r.body, /<dt>Price<\/dt><dd>From RM35<\/dd>/);
   const actions = r.body.match(/<div class="actions">([\s\S]*?)<\/div><\/div><\/div><\/div>|<div class="actions">([\s\S]*?)<\/div>\n/)[0];
@@ -402,7 +403,7 @@ await t('W-48 the description\'s days and hours beat "daily" (now under Hours, O
   state.eventRow = ev(U(9), 0, RR);
   const r = await render(event, `/e/${U(9)}`);
   assert.match(r.body, /<dt>When<\/dt><dd>Until Mon 1 Nov 2027<\/dd>/);
-  assert.match(r.body, /<dt>Hours<\/dt><dd>Tue to Sat 11am to 7pm, Sun 11am to 5pm<\/dd>/);
+  assert.match(r.body, /<dt>Hours<\/dt><dd>Tue to Sat 11 AM to 7 PM, Sun 11 AM to 5 PM<\/dd>/);
   assert.doesNotMatch(r.body, /daily/);
   // No hours in the description: the stored daily times, as before.
   state.eventRow = ev(U(9), 0, { ...RR, description: 'A survey of his work.' });
@@ -459,13 +460,13 @@ await t('W-51 hours_text is read, and beats the description and the daily times 
   state.eventRow = ev(U(9), 0, { ...RR, hours_text: 'Tue–Sat 11am–7pm\nSun 11am–5pm · closed Mon' });
   const b = (await render(event, `/e/${U(9)}`)).body;
   assert(calls.some((u) => u.includes('/rest/v1/world_events') && u.includes('id=eq.') && /select=[^&]*hours_text/.test(u)), 'EVENT_SELECT reads hours_text');
-  assert.match(b, /<dt>Hours<\/dt><dd>Tue to Sat 11am to 7pm\nSun 11am to 5pm · closed Mon<\/dd>/);
+  assert.match(b, /<dt>Hours<\/dt><dd>Tue to Sat 11 AM to 7 PM\nSun 11 AM to 5 PM · closed Mon<\/dd>/);
   // The meta description is one line: its lines fold with commas.
-  assert.match(b, /<meta name="description" content="[^"]*, Tue to Sat 11am to 7pm, Sun 11am to 5pm, closed Mon/);   // W-314 W-Q3-5: commas and 'to'
+  assert.match(b, /<meta name="description" content="[^"]*, Tue to Sat 11 AM to 7 PM, Sun 11 AM to 5 PM, closed Mon/);   // W-314 W-Q3-5: commas and 'to'
   assert.doesNotMatch(b, /11:00–19:00/);
   // Blank hours_text is no hours_text: the description's hours, as before.
   state.eventRow = ev(U(9), 0, { ...RR, hours_text: '  ' });
-  assert.match((await render(event, `/e/${U(9)}`)).body, /<dt>Hours<\/dt><dd>Tue to Sat 11am to 7pm, Sun 11am to 5pm<\/dd>/);
+  assert.match((await render(event, `/e/${U(9)}`)).body, /<dt>Hours<\/dt><dd>Tue to Sat 11 AM to 7 PM, Sun 11 AM to 5 PM<\/dd>/);
   state.eventRow = ev(U(9), 0, { ...RR, description: 'A survey of his work.', hours_text: null });
   assert.match((await render(event, `/e/${U(9)}`)).body, /<dt>Hours<\/dt><dd>11:00 to 19:00 daily<\/dd>/);
 });

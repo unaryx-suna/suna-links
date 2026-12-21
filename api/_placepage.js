@@ -39,11 +39,15 @@ export function tzFor(country, lng) {
 const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** "7am", "4:30pm", "midnight". */
+/** Any '10:00 am', '7pm', '7:30 p.m.' in free text becomes '10 AM', '7 PM', '7:30 PM'. */
+export function ampm(t) {
+  return String(t || '').replace(/(\d)(:\d\d)?\s*([ap])\.?m\.?(?![a-z])/gi, (_, d, mm, p) => `${d}${mm && mm !== ':00' ? mm : ''} ${p.toUpperCase()}M`);
+}
 export function clock(h, m) {
-  if (h === 24 || (h === 0 && m === 0)) return 'midnight';
-  if (h === 12 && m === 0) return 'noon';
+  // Ops - Design 21 Dec: one time style everywhere, as on unaryx.com and in the apps:
+  // '10 AM', '10:30 PM', '12 PM' at noon, '12 AM' at midnight.
   const hh = (h % 12) || 12;
-  return `${hh}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
+  return `${hh}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h % 24 < 12 ? 'AM' : 'PM'}`;
 }
 
 /** The weekday (0 = Sunday) and minutes past midnight now, in `tz`. */
@@ -81,7 +85,7 @@ export function hoursInfo(oh, tz, now = Date.now()) {
   };
   const week = periods.length
     ? [1, 2, 3, 4, 5, 6, 0].map((d) => `${DAY[d]}: ${lineFor(d)}`)
-    : desc.map((s) => s.replace(/ | /g, ' ').replace(/ – /g, ' to '));
+    : desc.map((s) => ampm(s.replace(/ | /g, ' ').replace(/\s*[–—]\s*/g, ' to ')));
 
   // Every day the same? "Open daily, 7am to 5pm".
   const lines = [0, 1, 2, 3, 4, 5, 6].map(lineFor);
