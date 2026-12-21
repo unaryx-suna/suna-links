@@ -199,7 +199,7 @@ export function whenLine(event, timeZone, now = new Date()) {
   if (event.recurrence_type === 'weekly') {
     const days = Array.isArray(event.recurrence_days) && event.recurrence_days.length
       ? event.recurrence_days.join(', ') : 'weekly';
-    const tail = until ? ` until ${fmtDate(until, timeZone, crossesYear)}` : '';
+    const tail = until ? `, ends ${fmtWeekday(until, timeZone)} ${fmtDate(until, timeZone, crossesYear)}` : '';   // never 'until'
     return `${days}${tail}${daily ? `, ${daily}` : ''}`;
   }
   if (event.recurrence_type === 'period' || !sameLocalDay(start, end, timeZone)) {
@@ -238,7 +238,7 @@ export function whenText(event, timeZone, now = new Date()) {
   if (!hours) return whenLine(event, timeZone, now);
   const base = whenLine({ ...event, daily_start_time: null, daily_end_time: null }, timeZone, now);
   // A one-day event's line already carries its times; only a run gets the hours.
-  if (!(/ – | to |until|weekly|, /.test(base) || event.recurrence_type)) return base;
+  if (!(/ – | to |until|ends|weekly|, /.test(base) || event.recurrence_type)) return base;
   const day = base.split(', ')[0];
   // W-314 re-run: hours the organiser wrote with the date in them ('Sat 28 Nov, 2pm to 8pm') aren't dated twice.
   return String(hours).toLowerCase().startsWith(day.toLowerCase()) ? hours : `${day}, ${hours}`;
@@ -252,7 +252,7 @@ export function whenFact(event, timeZone, now = new Date()) {
   if (!run) return whenLine(event, timeZone, now);
   if (event.recurrence_type !== 'weekly' && start <= now) {
     const crossesYear = zoned(end, timeZone).year !== zoned(now, timeZone).year;
-    return `Until ${fmtWeekday(end, timeZone)} ${fmtDate(end, timeZone, crossesYear)}`;
+    return `Ends ${fmtWeekday(end, timeZone)} ${fmtDate(end, timeZone, crossesYear)}`;   // Ops - Design 21 Dec
   }
   return whenLine({ ...event, daily_start_time: null, daily_end_time: null }, timeZone, now);
 }

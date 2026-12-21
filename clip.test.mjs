@@ -402,7 +402,7 @@ await t('W-48 the description\'s days and hours beat "daily" (now under Hours, O
   assert.equal(m.hoursFromDescription('Doors at 7pm. A daily dose of jazz.'), null);
   state.eventRow = ev(U(9), 0, RR);
   const r = await render(event, `/e/${U(9)}`);
-  assert.match(r.body, /<dt>When<\/dt><dd>Until Mon 1 Nov 2027<\/dd>/);
+  assert.match(r.body, /<dt>When<\/dt><dd>Ends Mon 1 Nov 2027<\/dd>/);
   assert.match(r.body, /<dt>Hours<\/dt><dd>Tue to Sat 11 AM to 7 PM, Sun 11 AM to 5 PM<\/dd>/);
   assert.doesNotMatch(r.body, /daily/);
   // No hours in the description: the stored daily times, as before.

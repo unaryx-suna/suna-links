@@ -238,9 +238,10 @@ function offerLine(listing) {
   if (listing.offer_until) {
     const d = new Date(`${listing.offer_until}T00:00:00+08:00`);
     if (!Number.isNaN(d.getTime())) {
-      line += ` (until ${new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'long',
-      }).format(d)})`;
+      // Ops - Design 21 Dec: never 'until'; say when it ends, with the weekday ('ends Sat 3 January').
+      line += ` (ends ${new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', day: 'numeric', month: 'long',
+      }).format(d).replace(',', '')})`;
     }
   }
   return line;
