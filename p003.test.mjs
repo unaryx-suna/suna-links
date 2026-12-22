@@ -1,4 +1,4 @@
-// P-003 Staff expenses (Brian approved 22 Dec 11:14, Figma 3988:1098): transport only, and staff never see the limit.
+// P-003 Staff expenses (Brian approved 22 Dec 11:14, tickets 12:41, Figma 3994:1655): transport and tickets, tickets have no limit, and staff never see the limit.
 // Logic: amounts, what's missing, steps, used / over / left, groups, the CSV and the zip. Browser (fixture, light and dark,
 // 390 and 1440): Me lists her expenses, a new one needs a receipt, not approved can be changed or deleted; the admin page
 // approves, says no with a reason, changes the limit, marks paid, downloads the month. No limit call from a staff screen.
@@ -32,7 +32,7 @@ await t('states, steps, used, over and left', () => {
 });
 const zipDir = mkdtempSync(tmpdir() + '/p003-');
 await t('the CSV is safe to open and the zip opens with unzip', () => {
-  const csv = L.sxCsv([{ staff_id: 'a', what: '=HYPERLINK("x")', spent_on: '2026-12-01', amount_sen: 2450, status: 'approved' }], { a: 'Aina' }); assert.match(csv, /"'=HYPERLINK\(""x""\)"/); assert.match(csv, /"24\.50"/);
+  const csv = L.sxCsv([{ staff_id: 'a', kind: 'tickets', what: '=HYPERLINK("x")', spent_on: '2026-12-01', amount_sen: 2450, status: 'approved' }], { a: 'Aina' }); assert.match(csv, /"'=HYPERLINK\(""x""\)"/); assert.match(csv, /"24\.50"/); assert.match(csv, /"Aina","Tickets",/);
   writeFileSync(zipDir + '/a.zip', L.sxZip([['list.csv', Buffer.from(csv)], ['receipts/01-aïna.jpg', Buffer.from([1, 2, 3, 0, 255])]])); assert.match(execFileSync('unzip', ['-t', zipDir + '/a.zip']).toString(), /No errors detected/);
 });
 await t('staff never see the limit: no word or call for it in the staff part', () => {
@@ -65,13 +65,16 @@ else {
       const list = await p.innerText('#sx-me'); assert.match(list, /Grab to the Pavilion shoot\s*Mon 21 Dec\s*RM24\.50\s*Waiting/); assert.match(list, /Parking at Sunway[\s\S]*RM12\s*Paid 5 Dec/); assert.doesNotMatch(list, /Mei|Mid Valley/);
       assert.doesNotMatch(await p.innerText('#sm-me'), /limit|left this month|RM300/i); await shot(p, 'p003-me-' + tag);
       await p.click('#sx-me [data-sx-open]'); await p.waitForTimeout(250); assert.equal(await p.innerText('#sx-change'), 'Change'); await p.click('#sx-back2');
-      await p.click('#sx-new'); await p.waitForTimeout(150); assert.match(await p.innerText('#sx-hint'), /Approved expenses are paid with your pay/); await p.click('#sx-send'); assert.equal(await p.innerText('#sx-err'), 'Say what it was for.');
+      await p.click('#sx-new'); await p.waitForTimeout(150); assert.match(await p.innerText('#sx-hint'), /Approved expenses are paid with your pay/); assert.equal(await p.getAttribute('#sx-kind [data-sx-kind="transport"]', 'aria-pressed'), 'true', 'Transport is the default'); assert.equal((await p.innerText('#sx-kind')).replace(/\s+/g, ' ').trim(), 'Transport Tickets'); await p.click('#sx-send'); assert.equal(await p.innerText('#sx-err'), 'Say what it was for.');
       await p.fill('#sx-what', 'Grab to the Pavilion shoot'); await p.fill('#sx-amt', 'RM24.50'); await p.fill('#sx-day', '2026-12-21'); assert.equal(await p.innerText('#sx-day-t'), 'Mon 21 Dec');
       await p.click('#sx-send'); assert.equal(await p.innerText('#sx-err'), 'Add the receipt.');
       await p.setInputFiles('#sx-file', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); assert.match(await p.innerText('#sx-err'), /Use a photo/);
       await p.setInputFiles('#sx-cam', { name: 'r.svg.png', mimeType: 'image/png', buffer: await (async () => { const q = await ctx.newPage(); await q.setViewportSize({ width: 600, height: 800 }); await q.setContent('<style>body{margin:0}</style>' + RECEIPT); const b = await q.screenshot(); await q.close(); return b; })() }); await p.waitForTimeout(500);
       assert.ok(await p.$('#sx-pic img')); assert.equal(await p.isVisible('#sx-err'), false); await noOverflow(p); await shot(p, 'p003-new-' + tag);
       await p.click('#sx-send'); await p.waitForTimeout(700); assert.equal(await p.$$eval('#sx-me [data-sx-open]', (x) => x.length), 5);
+      await p.click('#sx-new'); await p.click('#sx-kind [data-sx-kind="tickets"]'); assert.equal(await p.getAttribute('#sx-kind [data-sx-kind="transport"]', 'aria-pressed'), 'false'); await p.fill('#sx-what', 'Tickets to the Bukit Bintang night market'); await p.fill('#sx-amt', 'RM40'); await p.fill('#sx-day', '2026-12-19');
+      await p.setInputFiles('#sx-file', { name: 't.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }); await p.waitForTimeout(200); await shot(p, 'p003-new-tickets-' + tag); await p.click('#sx-send'); await p.waitForTimeout(700); assert.match(await p.innerText('#sx-me'), /Tickets to the Bukit Bintang night market\s*Sat 19 Dec\s*RM40\s*Waiting/);
+      await p.locator('#sx-me [data-sx-open]', { hasText: 'Bukit Bintang' }).click(); await p.click('#sx-change'); assert.equal(await p.getAttribute('#sx-kind [data-sx-kind="tickets"]', 'aria-pressed'), 'true', 'Change keeps the kind'); await p.click('#sx-back1');
       await p.click('#sx-me [data-sx-open$="6004"]'); await p.waitForTimeout(400); assert.match(await p.innerText('#sx-one'), /Grab to Sunway Pyramid\s*Thu 17 Dec\s*RM21\.40\s*Approved\s*✓\s*Sent[\s\S]*✓\s*Approved by Brian[\s\S]*Paid with your pay\s*Tue 5 Jan/); assert.equal(await p.$('#sx-del'), null); await shot(p, 'p003-approved-' + tag);
       await p.click('#sx-back2'); await p.click('#sx-me [data-sx-open$="6003"]'); await p.waitForTimeout(300); assert.match(await p.innerText('#sx-one'), /Not approved\s*Brian\s*The receipt is for a different day/); await shot(p, 'p003-not-approved-' + tag);
       await p.click('#sx-change'); assert.equal(await p.inputValue('#sx-amt'), 'RM18'); await p.fill('#sx-amt', '19'); await p.click('#sx-send'); await p.waitForTimeout(600); assert.match(await p.innerText('#sx-me [data-sx-open$="6003"]'), /RM19\s*Waiting/);
@@ -80,17 +83,19 @@ else {
     });
     await t('admin ' + tag + ': totals, limit, No needs a reason, Approve, Mark paid, Download', async () => {
       const { ctx, p, errs } = await open('', theme, w);
-      assert.equal(await p.evaluate(() => $('expenses-count').textContent), '2', 'the waiting count before the page opens');
+      assert.equal(await p.evaluate(() => $('expenses-count').textContent), '3', 'the waiting count before the page opens');
       await p.evaluate(() => switchTab('expenses')); await p.waitForTimeout(900);
-      const all = await p.innerText('#sx-main'); assert.match(all, /paid with the next pay, on the 5th\./); assert.match(all, /Waiting\s*RM104\.50/); assert.match(all, /To pay on Tue 5 Jan\s*RM271\.40/); assert.match(all, /Monthly limit, each person\s*Change\s*RM300 for transport\. Only you see it\./);
+      const all = await p.innerText('#sx-main'); assert.match(all, /paid with the next pay, on the 5th\./); assert.match(all, /Waiting\s*RM144\.50/); assert.match(all, /To pay on Tue 5 Jan\s*RM271\.40/); assert.match(all, /Monthly limit, each person\s*Change\s*RM300 for transport\. Tickets have none\. Only you see it\./);
       assert.match(all, /RM45\.90 of RM300 used/); assert.match(all, /RM330 of RM300 used\s*RM30 over the limit/); assert.match(all, /Approved, paid on Tue 5 Jan/); assert.match(all, /Download December/);
+      assert.match(await p.innerText('[data-sx-row$="6007"]'), /night market\s*Tickets have no limit/); assert.equal((all.match(/Tickets have no limit/g) || []).length, 1); assert.match(await p.innerText('[data-sx-row$="6002"]'), /RM330 of RM300 used/, 'tickets never count towards the limit');
       if (w < 600) await shot(p, 'p003-admin-' + tag, true);
+      await p.click('[data-sx-row$="6007"] [data-sx="open"]'); await p.waitForTimeout(250); assert.match(await p.innerText('#sx-pane'), /Mei\. Sat 19 Dec\s*RM40\s*Tickets have no limit/); await shot(p, 'p003-admin-ticket-' + tag); await p.click('#sx-pane [data-sx="close"]');
       await p.click('[data-sx-row$="6001"] [data-sx="open"]'); await p.waitForTimeout(300); assert.match(await p.innerText('#sx-pane'), /Aina\. Mon 21 Dec\s*RM24\.50\s*Aina has RM254\.10 of RM300 left this month/); await noOverflow(p); await shot(p, w < 600 ? 'p003-admin-detail-' + tag : 'p003-admin-' + tag);
       await p.click('[data-sx="not"]'); assert.equal(await p.innerText('#sx-pane-err'), 'Tell Aina why first.'); await p.fill('#sx-why', 'Wrong day'); await p.click('[data-sx="not"]'); await p.waitForTimeout(600); assert.equal(await p.$('[data-sx-row$="6001"]'), null);
-      await p.click('[data-sx-row$="6002"] [data-sx="yes"]'); await p.waitForTimeout(600); assert.match(await p.innerText('[data-sx-row$="6002"]'), /Approved/); assert.equal(await p.evaluate(() => $('expenses-count').textContent), '0');
+      await p.click('[data-sx-row$="6002"] [data-sx="yes"]'); await p.waitForTimeout(600); assert.match(await p.innerText('[data-sx-row$="6002"]'), /Approved/); assert.equal(await p.evaluate(() => $('expenses-count').textContent), '1');
       await p.click('[data-sx-chip="not_approved"]'); assert.equal(await p.$$eval('.sx-ar', (x) => x.length), 2);
-      await p.click('[data-sx="lim"]'); assert.equal(await p.inputValue('#sx-lim-v'), 'RM300'); await shot(p, 'p003-limit-' + tag); await p.fill('#sx-lim-v', ''); await p.click('#sx-lim-f [type="submit"]'); await p.waitForTimeout(400); assert.match(await p.innerText('.sx-lim'), /No limit for transport\. Only you see it\./);
-      const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-sx="dl"]')]); assert.equal(dl.suggestedFilename(), 'suna-expenses-2026-12.zip'); const z = zipDir + '/' + tag + '.zip'; await dl.saveAs(z); const ls = execFileSync('unzip', ['-l', z]).toString(); assert.match(ls, /suna-expenses-2026-12\.csv/); assert.equal((ls.match(/receipts\//g) || []).length, 5);
+      await p.click('[data-sx="lim"]'); assert.equal(await p.inputValue('#sx-lim-v'), 'RM300'); await shot(p, 'p003-limit-' + tag); await p.fill('#sx-lim-v', ''); await p.click('#sx-lim-f [type="submit"]'); await p.waitForTimeout(400); assert.match(await p.innerText('.sx-lim'), /No limit for transport or tickets\. Only you see it\./);
+      const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-sx="dl"]')]); assert.equal(dl.suggestedFilename(), 'suna-expenses-2026-12.zip'); const z = zipDir + '/' + tag + '.zip'; await dl.saveAs(z); const ls = execFileSync('unzip', ['-l', z]).toString(); assert.match(ls, /suna-expenses-2026-12\.csv/); assert.equal((ls.match(/receipts\//g) || []).length, 6);
       await p.click('[data-sx="paid"]'); assert.match(await p.innerText('.sx-ask'), /Mark 3 approved expenses, RM351\.40, as paid today\? This can’t be undone\./); await shot(p, 'p003-mark-paid-' + tag); await p.click('[data-sx="paid-yes"]'); await p.waitForTimeout(600);
       await p.click('[data-sx-chip="paid"]'); assert.equal(await p.$$eval('.sx-ar', (x) => x.length), 4); assert.match(await p.innerText('[data-sx-row$="6002"]'), /Paid 22 Dec/); assert.equal(await p.$('[data-sx="paid"]'), null);
       assert.deepEqual(errs, []); await ctx.close();

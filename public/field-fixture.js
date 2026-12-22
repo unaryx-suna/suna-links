@@ -92,10 +92,11 @@
   T.staff_details = AS_STAFF ? [{ staff_id: AINA, full_name: 'AINA BINTI RAHMAN', phone: '012-345 6789', personal_email: null, addr_line1: null, addr_line2: null, postcode: null, city: null, state: null, race: null, race_other: null, ec_name: null, ec_relationship: null, ec_phone: null }] : [];   // W-425
   T.staff_docs = [{ staff_id: AINA, item: 'ic', choice: 'citizen', files: [{ path: AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg', name: 'ic-front.jpg', side: 'front', at: iso(NOW - H) }], sent_at: iso(NOW - H), checked_at: null },
     { staff_id: MEI, item: 'lindung', choice: 'opt_out', files: [], sent_at: iso(NOW - D), checked_at: null }];   // W-424; Dex 15:5x a choice-only item (Kevena's LINDUNG)
-  // P-003: staff expenses (transport), with state; Aina's receipt photo is drawn by the test, the limit answers admins only.
+  // P-003: staff expenses (transport and tickets), with state; Aina's receipt photo is drawn by the test, the limit answers admins only.
   T.staff_expenses = [
     { id: id(6001), staff_id: AINA, what: 'Grab to the Pavilion shoot', kind: 'transport', amount_sen: 2450, spent_on: addDay(TODAY, -1), receipt_path: AINA + '/0a0a0a0a-0000-4000-8000-000000000001.jpg', status: 'waiting', reason: null, decided_at: null, paid_on: null, created_at: iso(NOW - 20 * H) },
     { id: id(6002), staff_id: MEI, what: 'Grab to the Mid Valley pop-up', kind: 'transport', amount_sen: 8000, spent_on: addDay(TODAY, -2), receipt_path: MEI + '/0a0a0a0a-0000-4000-8000-000000000002.jpg', status: 'waiting', reason: null, decided_at: null, paid_on: null, created_at: iso(NOW - 2 * D) },
+    { id: id(6007), staff_id: MEI, what: 'Tickets to the Bukit Bintang night market', kind: 'tickets', amount_sen: 4000, spent_on: addDay(TODAY, -3), receipt_path: MEI + '/0a0a0a0a-0000-4000-8000-000000000007.jpg', status: 'waiting', reason: null, decided_at: null, paid_on: null, created_at: iso(NOW - 3 * D) },
     { id: id(6003), staff_id: AINA, what: 'Parking at Pavilion', kind: 'transport', amount_sen: 1800, spent_on: addDay(TODAY, -3), receipt_path: AINA + '/0a0a0a0a-0000-4000-8000-000000000003.jpg', status: 'not_approved', reason: 'The receipt is for a different day. Add the one from that day.', decided_at: iso(NOW - 2 * D), paid_on: null, created_at: iso(NOW - 3 * D) },
     { id: id(6004), staff_id: AINA, what: 'Grab to Sunway Pyramid', kind: 'transport', amount_sen: 2140, spent_on: addDay(TODAY, -5), receipt_path: AINA + '/0a0a0a0a-0000-4000-8000-000000000004.jpg', status: 'approved', reason: null, decided_at: iso(NOW - 4 * D), paid_on: null, created_at: iso(NOW - 5 * D) },
     { id: id(6005), staff_id: MEI, what: 'Train to Klang and back', kind: 'transport', amount_sen: 25000, spent_on: addDay(TODAY, -6), receipt_path: MEI + '/0a0a0a0a-0000-4000-8000-000000000005.pdf', status: 'approved', reason: null, decided_at: iso(NOW - 4 * D), paid_on: null, created_at: iso(NOW - 6 * D) },
@@ -106,16 +107,16 @@
     var rows = T.staff_expenses, one = rows.filter(function (r) { return r.id === b.p_id; })[0], now = new Date().toISOString();
     if (/limit|usage|decide|mark_paid/.test(name) && AS_STAFF) return new Response(JSON.stringify({ code: '42501', message: 'not allowed' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
     if (name === 'expense_send') { if (b.p_id && !(one && /^(waiting|not_approved)$/.test(one.status))) return json({ ok: false, reason: 'locked' });
-      if (!one) { one = { id: id(6100 + rows.length), staff_id: AINA, kind: 'transport', paid_on: null, created_at: now }; rows.unshift(one); }
-      one.what = b.p_what; one.amount_sen = b.p_amount_sen; one.spent_on = b.p_spent_on; one.receipt_path = b.p_receipt_path; one.status = 'waiting'; one.reason = null; one.decided_at = null; return json({ ok: true, id: one.id }); }
+      if (!one) { one = { id: id(6100 + rows.length), staff_id: AINA, paid_on: null, created_at: now }; rows.unshift(one); }
+      if (b.p_kind !== 'transport' && b.p_kind !== 'tickets') return json({ ok: false, reason: 'kind' }); one.kind = b.p_kind; one.what = b.p_what; one.amount_sen = b.p_amount_sen; one.spent_on = b.p_spent_on; one.receipt_path = b.p_receipt_path; one.status = 'waiting'; one.reason = null; one.decided_at = null; return json({ ok: true, id: one.id }); }
     if (name === 'expense_delete') { T.staff_expenses = rows.filter(function (r) { return r !== one; }); return json({ ok: !!one }); }
     if (name === 'expense_decide') { if (!b.p_approve && !String(b.p_reason || '').trim()) return json({ ok: false, reason: 'reason_needed' }); one.status = b.p_approve ? 'approved' : 'not_approved'; one.reason = b.p_approve ? null : b.p_reason; one.decided_at = now; return json({ ok: true }); }
     if (name === 'expense_mark_paid') { var n = 0; rows.forEach(function (r) { if (b.p_ids.indexOf(r.id) >= 0 && r.status === 'approved') { r.status = 'paid'; r.paid_on = b.p_paid_on || KLday(Date.now()); n++; } }); return json({ ok: true, paid: n }); }
     if (name === 'expense_limits_get') return json({ transport: XLIM });
     if (name === 'expense_limit_set') { XLIM = b.p_monthly_sen; return json({ ok: true }); }
     var mo = String(b.p_month || TODAY).slice(0, 7), by = {};
-    rows.forEach(function (r) { if (r.status !== 'not_approved' && r.spent_on.slice(0, 7) === mo) by[r.staff_id] = (by[r.staff_id] || 0) + r.amount_sen; });
-    return json(Object.keys(by).map(function (s) { return { staff_id: s, kind: 'transport', used_sen: by[s], limit_sen: XLIM, left_sen: XLIM == null ? null : XLIM - by[s] }; }));
+    rows.forEach(function (r) { if (r.status !== 'not_approved' && r.spent_on.slice(0, 7) === mo) { var k = r.staff_id + '|' + r.kind; by[k] = (by[k] || 0) + r.amount_sen; } });
+    return json(Object.keys(by).map(function (s) { var k = s.split('|'), lim = k[1] === 'transport' ? XLIM : null; return { staff_id: k[0], kind: k[1], used_sen: by[s], limit_sen: lim, left_sen: lim == null ? null : lim - by[s] }; }));
   }
   T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: AREAS_ON, claims: AREAS_ON, orders: AREAS_ON }];
   T.shifts = [];
