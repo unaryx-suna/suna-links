@@ -17,8 +17,8 @@ t('markup: an admin-only menu row with the due-today count, the Orders pane, on 
   assert.match(html, /\$\('menu-orders'\)\.hidden = !\(profile && profile\.is_admin\);/);
   assert.match(html, /\$\('menu-orders'\)\.hidden = !profile\.is_admin;/);
   assert.match(html, /if \(which === 'orders'\) \{ if \(orRows\.length\) renderOrders\(\); else pnSkel\('or-list'\); loadOrders\(true\); \}/);
-  assert.match(html, /const BUILD = 'field-v175';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v175'/);
+  assert.match(html, /const BUILD = 'field-v\d+';/);
+  assert.equal((readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8').match(/CACHE_VERSION = '([^']+)'/) || [])[1], (readFileSync(new URL('./public/field.html', import.meta.url), 'utf8').match(/const BUILD = '([^']+)'/) || [])[1]);
 });
 t('every action goes to oneoff-order with this session\'s token (the function checks is_admin); the badge is the server\'s due_today', () => {
   // W-308 Role A: through the Panel's own origin (oneoff-order's CORS answers unaryx.com only); the token goes as before.
@@ -74,11 +74,11 @@ t('W-308 DEX-142 G + W-446 (OD-web-PF-5): Inbox: Needs you (Open, counted) and F
   const a = L.ibItem({ id: 'x', kind: 'event_listed', title: 'QA <Night>', test: false, detail: { venue_pinned: false }, created_at: new Date(Date.now() - 9 * 60000).toISOString(), read_at: null });
   assert.match(a, /<small>New listing<\/small><b>QA &lt;Night&gt;<\/b><span>Approve or turn it down in Waiting on you\.<\/span><\/span><span class="ib-age">9m<\/span><button type="button" class="primary ib-act" data-ib-open="x">Open<\/button>/);
   const p = L.ibItem({ id: 'y', kind: 'partner_joined', title: 'qa', test: true, detail: {}, created_at: new Date().toISOString(), read_at: null });
-  assert.match(p, /class="ib-item test"[\s\S]*<small>Partner joined, TEST<\/small>[\s\S]*Nothing to do\. Their starter kit is on Orders\.[\s\S]*data-ib-done="y">Done<\/button>/);
+  assert.match(p, /class="ib-item test fyi"[\s\S]*<small>Partner joined, test<\/small>[\s\S]*<span>Their starter kit is on Orders\.<\/span>/); assert.doesNotMatch(p, /<button|Nothing to do/);   // P-001 (8): information rows have no button
   assert.equal(L.ibMeans({ kind: 'payment_received' }).need, true); assert.equal(L.ibMeans({ kind: 'partner_joined' }).need, false); assert.equal(L.ibMeans({ kind: 'mystery_kind' }).need, false);
   assert.equal(L.ibWaiting({ kind: 'extra_bought', read_at: null }), true);
   assert.match(html, /<div class="wrap" id="pane-inbox" hidden>/); assert.match(html, /orCall\(\{ action: 'inbox_read', id: it\.id \}\)/);
-  assert.match(html, /function ibCount\(\) \{ return ibRows\.filter\(\(x\) => !x\.read_at && !x\.test && ibMeans\(x\)\.need\)\.length; \}/);
+  assert.match(html, /function ibCount\(\) \{ return ibRows\.filter\(\(x\) => !x\.read_at && !ibTest\(x\) && ibMeans\(x\)\.need\)\.length; \}/);
 });
 t('W-308 DEX-142 I2/I3: Ask for details again: Logo and Event details ticked, Delivery address not; Send to their email; Details in reads "Asked again HH:MM"; ask_details through the forwarder', () => {
   const o = { ...O, step: 'paid', checklist: [], needs_you: { missing: ['Your logo'], asked_at: '2026-11-24T04:30:00Z' } };

@@ -162,7 +162,7 @@ await t("(3) Review places lists hidden places under 'Hidden: needs a cover', an
   const ctx = {}; vm.runInNewContext([logic(), fn('rvUse'), fn('rvMissing'), fn('rvWhen'), fn('rvWave'), fn('rvLine')].join('\n'), ctx);
   const p = { hidden: true, missing: ['cover'], name: 'Bar Lira' };
   assert.equal(ctx.rvWave(p), 5); assert.equal(ctx.rvLine(p), 'Hidden until it has a cover photo.');
-  assert.match(H, /const hid = await db\.rpc\('panel_hidden_places', \{ p_limit: 1000 \}\);/);
+  assert.match(H, /const hidP = db\.rpc\('panel_hidden_places', \{ p_limit: 1000 \}\)/); assert.match(H, /const hid = await hidP;/);   // P-001 (14): started with the first read
   assert.match(H, /\.filter\(\(h\) => \(h\.missing \|\| \[\]\)\.includes\('cover'\)/);
   assert.match(H, /if \(p\.hidden\) \{ switchTab\('capture'\); openExisting\(p\.id\); return; \}/);
   assert.match(H, /const counts = \[1, 2, 3, 4, 5\]/);
@@ -323,9 +323,9 @@ await t("W-371 no newer session: signed out with 'You were signed out because th
   assert.match(H, /bar\.textContent = signedOutElsewhere \? SIGNED_OUT_ELSEWHERE : SIGNED_OUT_MESSAGE;/);
   assert.match(H, /if \(refreshUsedToken && await recoverNewerSession\(\)\) return true;/);
 });
-await t('field-v175 (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
-  assert.match(H, /const BUILD = 'field-v175';/);
-  assert.match(readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8'), /CACHE_VERSION = 'field-v175'/);
+await t('the versions agree (field.html BUILD and field-sw.js CACHE_VERSION)', () => {
+  assert.match(H, /const BUILD = 'field-v\d+';/);
+  assert.equal((readFileSync(new URL('./public/field-sw.js', import.meta.url), 'utf8').match(/CACHE_VERSION = '([^']+)'/) || [])[1], (readFileSync(new URL('./public/field.html', import.meta.url), 'utf8').match(/const BUILD = '([^']+)'/) || [])[1]);
 });
 
 if (bad) { console.log(`\n${bad} failed`); process.exit(1); }
