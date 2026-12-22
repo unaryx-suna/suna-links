@@ -32,7 +32,7 @@ await t('states, steps, used, over and left', () => {
 });
 const zipDir = mkdtempSync(tmpdir() + '/p003-');
 await t('the CSV is safe to open and the zip opens with unzip', () => {
-  const csv = L.sxCsv([{ staff_id: 'a', kind: 'tickets', what: '=HYPERLINK("x")', spent_on: '2026-12-01', amount_sen: 2450, status: 'approved' }], { a: 'Aina' }); assert.match(csv, /"'=HYPERLINK\(""x""\)"/); assert.match(csv, /"24\.50"/); assert.match(csv, /"Aina","Tickets",/);
+  const csv = L.sxCsv([{ staff_id: 'a', kind: 'ticket', what: '=HYPERLINK("x")', spent_on: '2026-12-01', amount_sen: 2450, status: 'approved' }], { a: 'Aina' }); assert.match(csv, /"'=HYPERLINK\(""x""\)"/); assert.match(csv, /"24\.50"/); assert.match(csv, /"Aina","Tickets",/);
   writeFileSync(zipDir + '/a.zip', L.sxZip([['list.csv', Buffer.from(csv)], ['receipts/01-aïna.jpg', Buffer.from([1, 2, 3, 0, 255])]])); assert.match(execFileSync('unzip', ['-t', zipDir + '/a.zip']).toString(), /No errors detected/);
 });
 await t('staff never see the limit: no word or call for it in the staff part', () => {
@@ -72,9 +72,9 @@ else {
       await p.setInputFiles('#sx-cam', { name: 'r.svg.png', mimeType: 'image/png', buffer: await (async () => { const q = await ctx.newPage(); await q.setViewportSize({ width: 600, height: 800 }); await q.setContent('<style>body{margin:0}</style>' + RECEIPT); const b = await q.screenshot(); await q.close(); return b; })() }); await p.waitForTimeout(500);
       assert.ok(await p.$('#sx-pic img')); assert.equal(await p.isVisible('#sx-err'), false); await noOverflow(p); await shot(p, 'p003-new-' + tag);
       await p.click('#sx-send'); await p.waitForTimeout(700); assert.equal(await p.$$eval('#sx-me [data-sx-open]', (x) => x.length), 5);
-      await p.click('#sx-new'); await p.click('#sx-kind [data-sx-kind="tickets"]'); assert.equal(await p.getAttribute('#sx-kind [data-sx-kind="transport"]', 'aria-pressed'), 'false'); await p.fill('#sx-what', 'Tickets to the Bukit Bintang night market'); await p.fill('#sx-amt', 'RM40'); await p.fill('#sx-day', '2026-12-19');
+      await p.click('#sx-new'); await p.click('#sx-kind [data-sx-kind="ticket"]'); assert.equal(await p.getAttribute('#sx-kind [data-sx-kind="transport"]', 'aria-pressed'), 'false'); await p.fill('#sx-what', 'Tickets to the Bukit Bintang night market'); await p.fill('#sx-amt', 'RM40'); await p.fill('#sx-day', '2026-12-19');
       await p.setInputFiles('#sx-file', { name: 't.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }); await p.waitForTimeout(200); await shot(p, 'p003-new-tickets-' + tag); await p.click('#sx-send'); await p.waitForTimeout(700); assert.match(await p.innerText('#sx-me'), /Tickets to the Bukit Bintang night market\s*Sat 19 Dec\s*RM40\s*Waiting/);
-      await p.locator('#sx-me [data-sx-open]', { hasText: 'Bukit Bintang' }).click(); await p.click('#sx-change'); assert.equal(await p.getAttribute('#sx-kind [data-sx-kind="tickets"]', 'aria-pressed'), 'true', 'Change keeps the kind'); await p.click('#sx-back1');
+      await p.locator('#sx-me [data-sx-open]', { hasText: 'Bukit Bintang' }).click(); await p.click('#sx-change'); assert.equal(await p.getAttribute('#sx-kind [data-sx-kind="ticket"]', 'aria-pressed'), 'true', 'Change keeps the kind'); await p.click('#sx-back1');
       await p.click('#sx-me [data-sx-open$="6004"]'); await p.waitForTimeout(400); assert.match(await p.innerText('#sx-one'), /Grab to Sunway Pyramid\s*Thu 17 Dec\s*RM21\.40\s*Approved\s*✓\s*Sent[\s\S]*✓\s*Approved by Brian[\s\S]*Paid with your pay\s*Tue 5 Jan/); assert.equal(await p.$('#sx-del'), null); await shot(p, 'p003-approved-' + tag);
       await p.click('#sx-back2'); await p.click('#sx-me [data-sx-open$="6003"]'); await p.waitForTimeout(300); assert.match(await p.innerText('#sx-one'), /Not approved\s*Brian\s*The receipt is for a different day/); await shot(p, 'p003-not-approved-' + tag);
       await p.click('#sx-change'); assert.equal(await p.inputValue('#sx-amt'), 'RM18'); await p.fill('#sx-amt', '19'); await p.click('#sx-send'); await p.waitForTimeout(600); assert.match(await p.innerText('#sx-me [data-sx-open$="6003"]'), /RM19\s*Waiting/);
