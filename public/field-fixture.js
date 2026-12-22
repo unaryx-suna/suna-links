@@ -92,6 +92,31 @@
   T.staff_details = AS_STAFF ? [{ staff_id: AINA, full_name: 'AINA BINTI RAHMAN', phone: '012-345 6789', personal_email: null, addr_line1: null, addr_line2: null, postcode: null, city: null, state: null, race: null, race_other: null, ec_name: null, ec_relationship: null, ec_phone: null }] : [];   // W-425
   T.staff_docs = [{ staff_id: AINA, item: 'ic', choice: 'citizen', files: [{ path: AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg', name: 'ic-front.jpg', side: 'front', at: iso(NOW - H) }], sent_at: iso(NOW - H), checked_at: null },
     { staff_id: MEI, item: 'lindung', choice: 'opt_out', files: [], sent_at: iso(NOW - D), checked_at: null }];   // W-424; Dex 15:5x a choice-only item (Kevena's LINDUNG)
+  // P-003: staff expenses (transport), with state; Aina's receipt photo is drawn by the test, the limit answers admins only.
+  T.staff_expenses = [
+    { id: id(6001), staff_id: AINA, what: 'Grab to the Pavilion shoot', kind: 'transport', amount_sen: 2450, spent_on: addDay(TODAY, -1), receipt_path: AINA + '/0a0a0a0a-0000-4000-8000-000000000001.jpg', status: 'waiting', reason: null, decided_at: null, paid_on: null, created_at: iso(NOW - 20 * H) },
+    { id: id(6002), staff_id: MEI, what: 'Grab to the Mid Valley pop-up', kind: 'transport', amount_sen: 8000, spent_on: addDay(TODAY, -2), receipt_path: MEI + '/0a0a0a0a-0000-4000-8000-000000000002.jpg', status: 'waiting', reason: null, decided_at: null, paid_on: null, created_at: iso(NOW - 2 * D) },
+    { id: id(6003), staff_id: AINA, what: 'Parking at Pavilion', kind: 'transport', amount_sen: 1800, spent_on: addDay(TODAY, -3), receipt_path: AINA + '/0a0a0a0a-0000-4000-8000-000000000003.jpg', status: 'not_approved', reason: 'The receipt is for a different day. Add the one from that day.', decided_at: iso(NOW - 2 * D), paid_on: null, created_at: iso(NOW - 3 * D) },
+    { id: id(6004), staff_id: AINA, what: 'Grab to Sunway Pyramid', kind: 'transport', amount_sen: 2140, spent_on: addDay(TODAY, -5), receipt_path: AINA + '/0a0a0a0a-0000-4000-8000-000000000004.jpg', status: 'approved', reason: null, decided_at: iso(NOW - 4 * D), paid_on: null, created_at: iso(NOW - 5 * D) },
+    { id: id(6005), staff_id: MEI, what: 'Train to Klang and back', kind: 'transport', amount_sen: 25000, spent_on: addDay(TODAY, -6), receipt_path: MEI + '/0a0a0a0a-0000-4000-8000-000000000005.pdf', status: 'approved', reason: null, decided_at: iso(NOW - 4 * D), paid_on: null, created_at: iso(NOW - 6 * D) },
+    { id: id(6006), staff_id: AINA, what: 'Parking at Sunway', kind: 'transport', amount_sen: 1200, spent_on: addDay(TODAY, -40), receipt_path: AINA + '/0a0a0a0a-0000-4000-8000-000000000006.jpg', status: 'paid', reason: null, decided_at: iso(NOW - 38 * D), paid_on: addDay(TODAY, -17), created_at: iso(NOW - 40 * D) }];
+  var XLIM = 30000;
+  function expenseRpc(name, b) {
+    window.__xeCalls = (window.__xeCalls || []).concat(name);
+    var rows = T.staff_expenses, one = rows.filter(function (r) { return r.id === b.p_id; })[0], now = new Date().toISOString();
+    if (/limit|usage|decide|mark_paid/.test(name) && AS_STAFF) return new Response(JSON.stringify({ code: '42501', message: 'not allowed' }), { status: 403, headers: { 'Content-Type': 'application/json' } });
+    if (name === 'expense_send') { if (b.p_id && !(one && /^(waiting|not_approved)$/.test(one.status))) return json({ ok: false, reason: 'locked' });
+      if (!one) { one = { id: id(6100 + rows.length), staff_id: AINA, kind: 'transport', paid_on: null, created_at: now }; rows.unshift(one); }
+      one.what = b.p_what; one.amount_sen = b.p_amount_sen; one.spent_on = b.p_spent_on; one.receipt_path = b.p_receipt_path; one.status = 'waiting'; one.reason = null; one.decided_at = null; return json({ ok: true, id: one.id }); }
+    if (name === 'expense_delete') { T.staff_expenses = rows.filter(function (r) { return r !== one; }); return json({ ok: !!one }); }
+    if (name === 'expense_decide') { if (!b.p_approve && !String(b.p_reason || '').trim()) return json({ ok: false, reason: 'reason_needed' }); one.status = b.p_approve ? 'approved' : 'not_approved'; one.reason = b.p_approve ? null : b.p_reason; one.decided_at = now; return json({ ok: true }); }
+    if (name === 'expense_mark_paid') { var n = 0; rows.forEach(function (r) { if (b.p_ids.indexOf(r.id) >= 0 && r.status === 'approved') { r.status = 'paid'; r.paid_on = b.p_paid_on || KLday(Date.now()); n++; } }); return json({ ok: true, paid: n }); }
+    if (name === 'expense_limits_get') return json({ transport: XLIM });
+    if (name === 'expense_limit_set') { XLIM = b.p_monthly_sen; return json({ ok: true }); }
+    var mo = String(b.p_month || TODAY).slice(0, 7), by = {};
+    rows.forEach(function (r) { if (r.status !== 'not_approved' && r.spent_on.slice(0, 7) === mo) by[r.staff_id] = (by[r.staff_id] || 0) + r.amount_sen; });
+    return json(Object.keys(by).map(function (s) { return { staff_id: s, kind: 'transport', used_sen: by[s], limit_sen: XLIM, left_sen: XLIM == null ? null : XLIM - by[s] }; }));
+  }
   T.staff_access = [{ staff_id: AINA, events: true, leads: true, finish: true, event_photos: AREAS_ON, claims: AREAS_ON, orders: AREAS_ON }];
   T.shifts = [];
   for (var i = -7; i < 14; i++) {
@@ -550,6 +575,7 @@
         if (m[1] === 'earn_venue_requests_list') return json(VR.filter(function (r) { return cb.p_status == null || r.status === cb.p_status; }));
         if (m[1] === 'earn_venue_request_mark') { VR.forEach(function (r) { if (r.id === cb.p_id) { r.status = cb.p_status; r.venue_id = cb.p_venue || null; } }); return json({ id: cb.p_id, status: cb.p_status }); }
       }
+      if (/^expense_(send|delete|decide|mark_paid|limits_get|limit_set|usage)$/.test(m[1])) { var xe = {}; try { xe = JSON.parse(init && init.body) || {}; } catch (e) { xe = {}; } return expenseRpc(m[1], xe); }   // P-003
       if (m[1] in RPC) return json(RPC[m[1]]);
       log(raw, 'RPC'); return json(null);
     }
@@ -569,6 +595,8 @@
     if (/^\/auth\/v1\/logout/.test(p)) return new Response(null, { status: 204 });
     if (p === '/storage/v1/object/sign/explore-entries') { var xb = null; try { xb = JSON.parse(init && init.body); } catch (e) { xb = {}; } return json(((xb && xb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/explore-entries/' + x + '?token=fixture', error: null }; })); }
     if (p === '/storage/v1/object/sign/staff-uploads') { var sb = null; try { sb = JSON.parse(init && init.body); } catch (e) { sb = {}; } return json(((sb && sb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/staff-uploads/' + x + '?token=fixture', error: null }; })); }   // W-402
+    if (p === '/storage/v1/object/sign/staff-receipts') { var rb = null; try { rb = JSON.parse(init && init.body); } catch (e) { rb = {}; } return json(((rb && rb.paths) || []).map(function (x) { return { path: x, signedURL: '/object/sign/staff-receipts/' + x + '?token=fixture', error: null }; })); }   // P-003
+    if (p.indexOf('/storage/v1/object/sign/staff-receipts/') === 0) return new Response('fixture receipt', { status: 200 });
     if (p.indexOf('/storage/v1/object/sign/objective-proofs/') === 0) return json({ signedURL: p.replace('/storage/v1', '') + '?token=fixture' });   // W-463
     if (/^\/storage\/v1\/object\/sign\//.test(p)) return json({ signedURL: PIC });
     if (/^\/storage\/v1\/object\/list\//.test(p)) return json([]);

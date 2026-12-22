@@ -1981,6 +1981,46 @@
   @media (max-width: 760px) { :where(html.pna) :is(.hr-row > .hr-s) { font-size: 14px; } }
   @media (max-width: 600px) { :where(html.pna) :is(.er-tbl td:nth-child(n+3)), :where(html.pna) :is(#pane-plead .pl-tbl td:nth-child(7)) { font-size: 14px; } }
   /* W445-FLOOR-END */
+  /* ── P-003 Staff expenses (Figma 3988:1098, Brian approved 22 Dec 11:14): transport only; the limit is the admins' alone ── */
+  :root { --sx-row: #2E2E38; --sx-w-b: #2F2B4D; --sx-w-t: #C9BFFF; --sx-a-b: #1F4A2A; --sx-a-t: #A9E3B4; --sx-p-b: #2C2C2C; --sx-p-t: #D6D6D6; --sx-n-b: #4A1F20; --sx-n-t: #FF9D96; --sx-over: #F5B971; --sx-tick-b: #A9E3B4; --sx-tick-t: #10331A; --sx-paper: #D9D3C7; }
+  html.pnl { --sx-row: #EFEBFF; --sx-w-b: #EFEBFF; --sx-w-t: #4A37B0; --sx-a-b: #DFF3E1; --sx-a-t: #1F5A2B; --sx-p-b: #ECECEA; --sx-p-t: #545867; --sx-n-b: #FDE8E6; --sx-n-t: #B42328; --sx-over: #8A5200; --sx-tick-b: #1F5A2B; --sx-tick-t: #fff; }
+  @media (prefers-color-scheme: light) { html.staff { --sx-w-b: #EFEBFF; --sx-w-t: #4A37B0; --sx-a-b: #DFF3E1; --sx-a-t: #1F5A2B; --sx-p-b: #ECECEA; --sx-p-t: #545867; --sx-n-b: #FDE8E6; --sx-n-t: #B42328; --sx-tick-b: #1F5A2B; --sx-tick-t: #fff; } }
+  .sx-pill { display: inline-block; padding: 4px 10px; border-radius: 8px; font-size: 13px; line-height: 16px; font-weight: 700; white-space: nowrap; }
+  .sx-pill.waiting { background: var(--sx-w-b); color: var(--sx-w-t); } .sx-pill.approved { background: var(--sx-a-b); color: var(--sx-a-t); } .sx-pill.paid { background: var(--sx-p-b); color: var(--sx-p-t); } .sx-pill.not_approved { background: var(--sx-n-b); color: var(--sx-n-t); }
+  .sx-th { flex: none; width: 44px; height: 44px; border-radius: 10px; overflow: hidden; background: var(--sx-paper); color: #3B3F4C; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; }
+  .sx-th img, .sx-big img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .sx-btn { width: auto; min-height: 44px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 700; box-shadow: none; }
+  #staff-app .sx-btn { width: 100%; } button.ghost.sx-btn { background: none; border: 1px solid #8A8A8A; } html.pnl button.ghost.sx-btn { background: none; border-color: #140F2E; }
+  @media (prefers-color-scheme: light) { html.staff button.ghost.sx-btn { background: none; border-color: #140F2E; } }
+  .sx-h { margin: 22px 0 10px; color: var(--text); font-size: 18px; line-height: 23px; font-weight: 800; }
+  .sx-list { padding: 0 15px 15px; } .sx-list .sx-btn { margin-top: 12px; }
+  .sx-r { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+  .sx-r > span:nth-child(2) { flex: 1; min-width: 0; } .sx-r b { display: block; font-size: 15px; line-height: 19px; font-weight: 700; overflow-wrap: anywhere; } .sx-r small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
+  .sx-r .e { text-align: right; } .sx-r .e b { margin-bottom: 4px; white-space: nowrap; }
+  .sx-form label, .sx-form .sx-lb { display: block; margin: 16px 0 8px; color: var(--text); font-size: 14px; font-weight: 700; } .sx-form h1, #sm-expense h1 { margin-top: 10px; }
+  .sx-date { position: relative; } .sx-date span { display: flex; align-items: center; min-height: 49px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 16px; } .sx-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .sx-date:focus-within span { outline: 2px solid #7B66E3; outline-offset: 1px; }
+  .sx-rc { display: flex; gap: 10px; } .sx-rc .pic { width: 96px; height: 120px; border-radius: 12px; overflow: hidden; background: var(--sx-paper); color: #3B3F4C; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; } .sx-rc .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .sx-rc .pic.none { background: none; border: 1px dashed var(--muted); } .sx-rc .bs { display: grid; gap: 8px; align-content: start; } .sx-form .sx-rc label { display: flex; align-items: center; justify-content: center; margin: 0; min-height: 44px; padding: 0 17px; border-radius: 999px; border: 1px solid #8A8A8A; cursor: pointer; }
+  @media (prefers-color-scheme: light) { html.staff .sx-form .sx-rc label { border-color: #140F2E; } } .sx-rc label:focus-within { outline: 2px solid #7B66E3; outline-offset: 2px; } .sx-rc input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .sx-form .sx-btn { margin-top: 22px; } .sx-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 14px; } .sx-sum b { font-size: 29px; line-height: 36px; font-weight: 800; }
+  #sm-expense h1 { font-size: 24px; overflow-wrap: anywhere; } #sm-expense .sub { margin: 8px 0 0; } #sm-expense .sx-btn { margin-top: 10px; }
+  .sx-steps { padding: 17px; display: grid; gap: 18px; } .sx-steps > div { display: flex; gap: 12px; align-items: flex-start; } .sx-steps i { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--sx-tick-b); color: var(--sx-tick-t); font-weight: 800; font-size: 12px; line-height: 22px; text-align: center; font-style: normal; } .sx-steps i.off { width: 3px; height: 22px; margin: 0 9.5px; border-radius: 2px; background: var(--muted); opacity: .6; }
+  .sx-steps b { display: block; font-size: 14.5px; line-height: 18px; } .sx-steps .off + span b { color: var(--muted); } .sx-steps small { display: block; color: var(--muted); font-size: 13px; }
+  .sx-big { display: flex; align-items: center; justify-content: center; width: 100%; height: 190px; margin-top: 10px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--sx-paper); color: #3B3F4C; font-weight: 800; text-decoration: none; }
+  html.staff a.sx-big, a.sx-big { color: #3B3F4C; } .sx-why { padding: 17px; } .sx-why b { display: block; font-size: 14.5px; } .sx-why p { margin: 4px 0 0; color: var(--muted); font-size: 15px; line-height: 22px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #pane-expenses { padding-left: 20px; padding-right: 20px; } @media (min-width: 900px) { #app > #pane-expenses { max-width: none; padding-left: 32px; padding-right: 0; } }
+  .sx-grid { display: block; } .sx-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; } .sx-top .sub { margin: 6px 0 14px; font-size: 15px; } .sx-top .r { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sx-chips { display: flex; gap: 8px; flex-wrap: wrap; } .sx-chips .chip { height: auto; min-height: 44px; padding: 0 15px; font-size: 14.5px; border-radius: 999px; background: none; border: 1px solid var(--line); } .sx-chips .chip[aria-pressed="true"] { background: #fff; color: #140F2E; border-color: #fff; } html.pnl .sx-chips .chip { border-color: #D6D6D2; background: none; } html.pnl .sx-chips .chip[aria-pressed="true"] { background: #140F2E; color: #fff; border-color: #140F2E; }
+  .sx-tiles { display: flex; gap: 14px; flex-wrap: wrap; margin: 16px 0; } .sx-tiles .card { padding: 15px 16px; border-radius: 16px; } .sx-tiles small { display: block; color: var(--muted); font-size: 14px; } .sx-tiles b { font-weight: 800; } .sx-tiles .n { display: block; font-size: 22px; line-height: 27px; }
+  .sx-lim .t { display: flex; align-items: center; justify-content: space-between; gap: 11px; } .sx-lim p { margin: 8px 0 0; color: var(--muted); font-size: 14.5px; } .sx-lim .sx-btn { min-height: 32px; padding: 0 15px; font-size: 13.5px; } .sx-lim form { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; } .sx-lim form input { width: 110px; min-height: 40px; padding: 0 12px; }
+  .sx-ar { display: grid; grid-template-columns: 44px 70px minmax(0, 1fr) 100px 90px 170px; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 14px; cursor: pointer; } .sx-ar.on { background: var(--sx-row); } .sx-ar b { font-weight: 700; font-size: 15.5px; overflow-wrap: anywhere; } .sx-ar small { display: block; color: var(--muted); font-size: 14px; } .sx-ar small.over, .sx-pane .over { color: var(--sx-over); font-weight: 700; } .sx-ar .d { color: var(--muted); font-size: 15px; } .sx-ar .a { display: flex; gap: 8px; } .sx-ar .sx-btn { min-height: 36px; padding: 0 16px; font-size: 14.5px; }
+  .sx-ar .w { background: none; border: 0; padding: 0; color: inherit; text-align: left; font: inherit; cursor: pointer; } .sx-gh { margin: 18px 16px 6px; color: var(--muted); font-size: 15px; }
+  .sx-pane[hidden] { display: none; } .sx-pane h2 { margin: 0; font-size: 21px; line-height: 26px; font-weight: 800; overflow-wrap: anywhere; } .sx-pane .t { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; } .sx-pane .t button { flex: none; width: auto; min-height: 44px; margin-top: -9px; padding: 0; background: none; border: 0; color: var(--muted); font-size: 16px; font-weight: 500; } .sx-pane p { margin: 4px 0 0; color: var(--muted); font-size: 15px; } .sx-pane .amt { display: block; margin-top: 12px; font-size: 29px; line-height: 36px; font-weight: 800; } .sx-pane .sx-big { height: 280px; margin: 14px 0; } .sx-pane label { margin: 0 0 8px; color: var(--text); font-size: 14.5px; font-weight: 700; } .sx-pane .sx-acts { display: flex; gap: 10px; margin-top: 14px; }
+  .sx-ask { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; padding: 12px 16px; } .sx-ask p { flex: 1 1 260px; margin: 0; }
+  @media (min-width: 1200px) { .sx-grid.has { display: grid; grid-template-columns: minmax(0, 1fr) 380px; } .sx-grid.has .sx-main { padding-right: 30px; } .sx-pane { border-left: 1px solid var(--line); padding: 0 24px 40px; min-height: calc(100vh - 140px); } } @media (min-width: 900px) { .sx-main { padding-right: 32px; } }
+  @media (max-width: 1199px) { .sx-pane { position: fixed; inset: 0; z-index: 40; overflow: auto; background: var(--ink); padding: calc(20px + env(safe-area-inset-top, 0px)) 20px 40px; } }
+  @media (max-width: 899px) { .sx-top .r, .sx-lim { width: 100%; } .sx-top .r .sx-btn { flex: 1 1 auto; padding: 0 14px; white-space: nowrap; } .sx-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; } .sx-chips .chip { flex: none; } .sx-tiles { gap: 10px; } .sx-tiles .card:not(.sx-lim) { flex: 1; }
+    .sx-ar { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 12px; padding: 14px 0; border-radius: 0; border-bottom: 1px solid var(--line); align-items: start; } .sx-ar.on { background: none; } .sx-ar .sx-th { grid-row: 1 / 4; } .sx-ar .p { grid-column: 2; grid-row: 1; } .sx-ar .m { grid-column: 3; grid-row: 1; text-align: right; } .sx-ar .w { grid-column: 2 / 4; grid-row: 2; } .sx-ar .w b { font-weight: 600; } .sx-ar .d { grid-column: 2 / 4; grid-row: 3; font-size: 14px; } .sx-ar .a { grid-column: 2 / 4; grid-row: 4; margin-top: 8px; } .sx-ar .sx-btn { min-height: 44px; } .sx-gh { margin-left: 0; } }
 </style>
 </head>
 <body>
@@ -2438,6 +2478,7 @@
   <!-- W-440 (Brian approved 16 Dec 13:00; leads-and-broadcast.png frames 1-3): Leads -->
   <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>
   <div class="wrap" id="pane-sitec" hidden><div id="sc2-main"></div></div>
+  <div class="wrap" id="pane-expenses" hidden><div class="sx-grid" id="sx-grid"><div class="sx-main" id="sx-main"></div><aside class="sx-pane" id="sx-pane" aria-label="Expense" hidden></aside></div></div>   <!-- P-003 Team > Expenses (admin only) -->
   <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
   <div class="wrap" id="pane-pmenu" hidden><div class="er-cols"><div id="pm-main"></div><aside class="er-side" id="pm-side" hidden></aside></div></div>   <!-- W-465 Places > Menus and claims (admin only) -->
   <div class="wrap" id="pane-plead" hidden><div class="er-cols"><div id="pl-main"></div><aside class="er-side" id="pl-side" hidden></aside></div></div>
@@ -2874,6 +2915,7 @@
     <button class="opt" id="menu-xpayouts" hidden>Explore payouts<small>The winner’s checks and receipt</small></button>
     <button class="opt" id="menu-sitec" hidden>Campaigns<small>The home page spot on unaryx.com</small></button>
     <button class="opt" id="menu-biz" hidden>Business<small>Cash, runway, goals and what waits on you</small></button>
+    <button class="opt" id="menu-expenses" hidden>Expenses <span class="badge zero" id="expenses-count">0</span><small>Transport the team paid for</small></button>
     <button class="opt" id="menu-pay" hidden>Pay<small>When the team is paid</small></button>
     <button class="opt" id="menu-plead" hidden>Leads<small>Everyone who reached us, with their details</small></button>
     <button class="opt" id="menu-lboard" hidden>Leaderboard<small>Whose link brought the most sign-ups</small></button>
@@ -3321,6 +3363,8 @@
   <section id="sm-me" hidden>
     <div class="sm-top"><h1>Me</h1></div>
     <div class="card sa-who"><span class="sa-av" id="sa-av"></span><span><b id="sm-me-name"></b><small>Host</small></span></div>
+    <!-- P-003 (Figma 3988:1098, L1): her own expenses; never a limit or what's left -->
+    <h2 class="sx-h">Expenses</h2><div class="card sx-list" id="sx-me"></div>
     <!-- W-456 Staff Payday (staff-payday.png): the payday card, the bank card (last 4 only), then Hours / Documents / My details -->
     <div id="pay-me" hidden></div>
     <div class="pay-rows" id="pay-rows"></div>
@@ -3356,6 +3400,16 @@
     <div id="sm-me-hours" hidden></div>   <!-- W-456: Hours is a row under the bank card now -->
     <button class="ghost" type="button" id="sm-signout" style="width:100%;min-height:48px;margin-top:28px">Sign out</button>
   </section>
+  <section id="sm-expnew" hidden>   <!-- P-003 L2 -->
+    <button class="sm-back" type="button" id="sx-back1">‹ Me</button>
+    <form id="sx-form" class="sx-form" novalidate><h1 id="sx-form-h">New expense</h1>
+      <label for="sx-what">What was it for?</label><input type="text" id="sx-what" maxlength="200" autocomplete="off">
+      <label for="sx-amt">Amount</label><input type="text" id="sx-amt" inputmode="decimal" autocomplete="off" placeholder="RM">
+      <label for="sx-day">Date</label><div class="sx-date"><input type="date" id="sx-day"><span id="sx-day-t" aria-hidden="true"></span></div>
+      <p class="sx-lb">Receipt</p><div class="sx-rc"><div class="pic none" id="sx-pic"></div><div class="bs"><label>Take a photo<input type="file" id="sx-cam" accept="image/*" capture="environment"></label><label>Choose<input type="file" id="sx-file" accept="image/jpeg,image/png,image/heic,image/heif,application/pdf,.heic,.heif"></label></div></div>
+      <p class="err" id="sx-err" role="alert" hidden></p><button class="primary sx-btn" type="submit" id="sx-send">Send to Brian</button></form>
+  </section>
+  <section id="sm-expense" hidden><button class="sm-back" type="button" id="sx-back2">‹ Me</button><div id="sx-one"></div></section>   <!-- P-003 L3, L4 -->
   <section id="sm-leading" hidden>
     <button class="sm-back" type="button" data-sa-back>‹ Me</button>
     <div class="lb lb-staff" id="lb-staff">
@@ -3497,7 +3551,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v185';
+const BUILD = 'field-v186';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8277,7 +8331,7 @@ function openMenu() {
   $('menu-team').hidden = !(profile && profile.is_admin);
   $('menu-shifts').hidden = !(profile && profile.is_admin);
   $('menu-photos').hidden = !(profile && profile.is_admin);
-  $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-biz').hidden = !(profile && profile.is_admin); $('menu-sitec').hidden = !(profile && profile.is_admin); $('menu-pay').hidden = !(profile && profile.is_admin);
+  $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-biz').hidden = !(profile && profile.is_admin); $('menu-sitec').hidden = !(profile && profile.is_admin); $('menu-pay').hidden = $('menu-expenses').hidden = !(profile && profile.is_admin);
   $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-suna').hidden = !(profile && profile.is_admin);
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !(profile && profile.is_admin);   // EXPLORE-1
   $('menu-leads').hidden = !(profile && profile.is_admin); for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).hidden = !(profile && profile.is_admin);
@@ -8320,6 +8374,7 @@ $('menu-lboard').onclick = () => { closeMenu(); switchTab('lboard'); };
 $('menu-biz').onclick = () => { closeMenu(); switchTab('biz'); };   // W-444
 $('menu-sitec').onclick = () => { closeMenu(); switchTab('sitec'); };   // W-476
 $('menu-pay').onclick = () => { closeMenu(); switchTab('pay'); };   // W-456
+$('menu-expenses').onclick = () => { closeMenu(); switchTab('expenses'); };   // P-003
 $('menu-suna').onclick = () => { closeMenu(); switchTab('suna'); };   // HOST-1612
 for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).onclick = () => { closeMenu(); switchTab(t); };   // EXPLORE-1
 $('menu-leads').onclick = () => { closeMenu(); switchTab('leads'); };
@@ -8337,6 +8392,7 @@ function switchTab(which) {
   $('pane-biz').hidden = which !== 'biz';   // W-444 Business
   $('pane-sitec').hidden = which !== 'sitec';   // W-476 Campaigns
   $('pane-pay').hidden = which !== 'pay';   // W-456 Team > Pay
+  $('pane-expenses').hidden = which !== 'expenses';   // P-003 Team > Expenses
   $('pane-pmenu').hidden = which !== 'pmenu';   // W-465 Places > Menus and claims
   $('pane-suna').hidden = which !== 'suna';   // HOST-1612 Suna events
   $('tab-capture').setAttribute('aria-selected', String(which === 'home'));
@@ -8374,6 +8430,7 @@ function switchTab(which) {
   if (which === 'biz') bzLoad();   // W-444
   if (which === 'sitec') scLoad();   // W-476
   if (which === 'pay') pyLoad();   // W-456
+  if (which === 'expenses') sxLoad();   // P-003
   if (which === 'pmenu') pmRender();   // W-465
   if (which === 'suna') snLoad();   // HOST-1612
   if (which === 'leads') tmShowLeads();
@@ -8405,7 +8462,7 @@ const SIDE_GROUPS = [
   ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets'], ['feedback', 'Feedback']]],
   ['Tools', [['capture', 'Add a place'], ['addplace', 'Google Maps link'], ['queue', 'Upload queue'], ['door', 'Door']]],
 ];
-const HOME_COUNT = { xentries: 'x-entries-count', xjudging: 'x-judging-count', shifts: 'shifts-count', photos: 'photos-count', leads: 'leads-count', emembers: 'emembers-count', ecash: 'ecash-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
+const HOME_COUNT = { expenses: 'expenses-count', xentries: 'x-entries-count', xjudging: 'x-judging-count', shifts: 'shifts-count', photos: 'photos-count', leads: 'leads-count', emembers: 'emembers-count', ecash: 'ecash-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
 /** W-288: the feature row is a toggle (the purple switch shows aria-pressed), no star glyph. */
 function featuredHTML() {
   return '<span>Feature on its Welcome to screen<small>Fills the Top Places block. Added after the place uploads.</small></span><i class="tog" aria-hidden="true"></i>';
@@ -12775,7 +12832,7 @@ async function loadProfile() {
   $('menu-team').hidden = !profile.is_admin;
   $('menu-shifts').hidden = !profile.is_admin;
   $('menu-photos').hidden = !profile.is_admin;
-  $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-biz').hidden = !profile.is_admin; $('menu-sitec').hidden = !profile.is_admin; $('menu-pay').hidden = !profile.is_admin;
+  $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-biz').hidden = !profile.is_admin; $('menu-sitec').hidden = !profile.is_admin; $('menu-pay').hidden = $('menu-expenses').hidden = !profile.is_admin;
   $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-suna').hidden = !profile.is_admin;
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !profile.is_admin;   // EXPLORE-1
   $('menu-leads').hidden = !profile.is_admin; for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).hidden = !profile.is_admin;
@@ -13431,6 +13488,7 @@ function pnBadges() {
   if (!plLoaded && pnTab !== 'plead') plLoad().catch(() => {});   // W-440: the sidebar's New leads count
   if (Date.now() - tmTeamAt > 60000) tmLoadTeam().catch(() => {});   // W-402: the Shifts requests badge (not again when the page just read it)
   tmLoadTasks(false).catch(() => {});   // W-402: the Photos from events badge
+  if (pnTab !== 'expenses') sxFetch().catch(() => {});   // P-003: the Expenses waiting count
   countCredits().catch(() => {});   // W-355: the Needs a credit badge
   loadTickets(null).catch(() => {});
   loadInbox(false).catch(() => {});    // W-308 G: the unread badge
@@ -17405,12 +17463,13 @@ async function smLoad() {
 }
 function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin) + ' this week'; }   // PQA-7: the pill says what it counts (this week's worked time)
 function smRender() {
-  for (const t of ['today', 'ask', 'events', 'tasks', 'task', 'me', 'lead', 'leading', 'finish', 'photos', 'claims', 'orders']) $('sm-' + t).hidden = t !== smTab;
-  const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? smFrom : ['lead', 'leading', 'finish', 'photos', 'claims', 'orders'].includes(smTab) ? 'me' : smTab;   // W-416: the areas live under Me
+  for (const t of ['today', 'ask', 'events', 'tasks', 'task', 'me', 'lead', 'leading', 'finish', 'photos', 'claims', 'orders', 'expnew', 'expense']) $('sm-' + t).hidden = t !== smTab;
+  const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? smFrom : ['lead', 'leading', 'finish', 'photos', 'claims', 'orders', 'expnew', 'expense'].includes(smTab) ? 'me' : smTab;   // W-416: the areas live under Me
   for (const b of document.querySelectorAll('#sm-tabs button')) b.setAttribute('aria-selected', String(b.dataset.sm === tab));
   smChip();
   if (smTab === 'today') smRenderToday();
   if (smTab === 'me') { smRenderMe(); smRenderLeads(); saRenderMe(); }
+  if (smTab === 'expnew') sxFormDraw(); if (smTab === 'expense') sxOneDraw();   // P-003
   if (smTab === 'leading') smRenderLink();
   if (['finish', 'photos', 'claims', 'orders'].includes(smTab)) saShow(smTab);
   if (smTab === 'lead') smRenderLeadForm();
@@ -19748,6 +19807,7 @@ function smRenderMe() {
   smRenderMyLink(); if (!smRenderMe.guided) { smRenderMe.guided = true; smRenderGuide(); }
   const box = $('sm-me-hours'); box.replaceChildren();
   // W-426b: one row that opens Hours (staff-hours-profile.png)
+  sxMe();   // P-003
   payRowsDraw(); payMeLoad();   // W-456: Hours is the first of the three rows under the bank card
   if (box) return;
   const rows = tmHoursRows(smShifts, smEvents);
@@ -20655,6 +20715,227 @@ function fdBuild() {
   const bar = document.querySelector('#app .topbar'); if (bar) bar.appendChild(fb);
 }
 
+/* ── P-003 Staff expenses (Brian approved 22 Dec 11:14; Figma 3988:1098) ─────────────────────────────────────────────
+   Server: dex-2212-staff-expenses.sql. Transport only. Staff: Me > Expenses (their own rows and receipts). Admin: Team >
+   Expenses. The monthly limit is the admins' alone: expense_limits_get / expense_limit_set / expense_usage are never
+   called from a staff screen (the server refuses them there too). */
+/* SX-LOGIC-START */
+const SX_STATE = { waiting: 'Waiting', approved: 'Approved', paid: 'Paid', not_approved: 'Not approved' };
+const SX_MIME = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', heif: 'image/heif', pdf: 'application/pdf' };
+const SX_WHY = { what: 'Say what it was for.', amount: 'Add the amount, like 24.50.', date: 'Pick a date in the last 180 days.', receipt: 'Add the receipt.', locked: 'Brian has already approved this one.' };
+/** 'RM24.50' / '24.5' / '1,200' to sen, or null. Pure. */
+function sxSen(text) { const m = String(text || '').replace(/[\s,]/g, '').replace(/^rm/i, '').match(/^(\d{1,6})(?:\.(\d{1,2}))?$/); if (!m) return null; const v = Number(m[1]) * 100 + Number((m[2] || '').padEnd(2, '0')); return v > 0 && v <= 10000000 ? v : null; }
+/** The pill's words: 'Paid 5 Jan' carries its date. Pure. */
+function sxState(r) { return r.status === 'paid' && r.paid_on ? 'Paid ' + payDateLine(r.paid_on).slice(4) : SX_STATE[r.status] || r.status; }
+/** A receipt's file type from its type, then its name; '' when it isn't a photo or a PDF. Pure. */
+function sxExt(type, name) { const t = Object.keys(SX_MIME).find((k) => SX_MIME[k] === String(type || '').toLowerCase()); if (t) return t; const e = String(name || '').toLowerCase().split('.').pop(); return !type && SX_MIME[e] ? e : ''; }
+/** The first thing missing on the form, or ''. Pure. */
+function sxCheck(d, today) { return !String(d.what || '').trim() ? 'what' : sxSen(d.amount) == null ? 'amount' : !/^\d{4}-\d{2}-\d{2}$/.test(d.day || '') || d.day > today || payDiff(today, d.day) > 180 ? 'date' : !d.file && !d.path ? 'receipt' : ''; }
+/** The detail's steps: [words, date, done]. Pure. */
+function sxSteps(r, payday) { const kl = (s) => (s ? payDateLine(new Date(Date.parse(s) + 8 * 3600000).toISOString()) : ''); const ok = r.status === 'approved' || r.status === 'paid';
+  return [['Sent', kl(r.created_at), true], [ok ? 'Approved by Brian' : 'Waiting for Brian', ok ? kl(r.decided_at) : '', ok], ['Paid with your pay', r.status === 'paid' ? payDateLine(r.paid_on) : ok && payday ? payDateLine(payday) : '', r.status === 'paid']]; }
+/** One person's month against the limit, for admins: { used, over }. Pure. */
+function sxUsed(u) { if (!u) return { used: '', over: '' }; const lim = u.limit_sen; return { used: lim == null ? payRM(u.used_sen) + ' used' : payRM(u.used_sen) + ' of ' + payRM(lim) + ' used', over: lim != null && u.left_sen < 0 ? payRM(-u.left_sen) + ' over the limit' : '' }; }
+/** The side panel's line. Pure. */
+function sxLeft(name, u, limit, month, thisMonth) { const when = month === thisMonth ? 'this month' : 'in ' + PAY_MONTH[Number(month.slice(5, 7)) - 1];
+  if (limit == null) return u ? name + ' has used ' + payRM(u.used_sen) + ' ' + when : ''; const left = u ? u.left_sen : limit;
+  return left < 0 ? name + ' is ' + payRM(-left) + ' over the limit ' + when : left === 0 ? name + ' has used all of ' + payRM(limit) + ' ' + when : name + ' has ' + payRM(left) + ' of ' + payRM(limit) + ' left ' + when; }
+/** Which rows a chip shows: Waiting also lists what's approved and to be paid (the frame). Pure. */
+function sxGroups(rows, chip) { const by = (s) => rows.filter((r) => r.status === s); return chip === 'waiting' ? [['', by('waiting')], ['approved', by('approved')]] : chip === 'all' ? [['', rows]] : [['', by(chip)]]; }
+const sxSum = (rows) => rows.reduce((n, r) => n + Number(r.amount_sen || 0), 0);
+/** One CSV cell; a leading = + - @ can't run as a formula. Pure. */
+function sxCell(v) { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+function sxCsv(rows, names) { return [['Person', 'What', 'Spent on', 'Amount RM', 'State', 'Paid on', 'Reason', 'Receipt'], ...rows.map((r) => [names[r.staff_id] || '', r.what, r.spent_on, (r.amount_sen / 100).toFixed(2), SX_STATE[r.status], r.paid_on || '', r.reason || '', r.file || ''])].map((x) => x.map(sxCell).join(',')).join('\r\n') + '\r\n'; }
+function sxSlug(s) { return String(s || '').normalize('NFKD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 40) || 'receipt'; }
+/** A plain .zip (stored, no compression: receipts are JPGs already). files: [[name, Uint8Array]]. Pure. */
+function sxZip(files) {
+  const tbl = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+  const crc = (b) => { let c = 0xFFFFFFFF; for (const x of b) c = tbl[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const out = [], dir = []; let at = 0, dirLen = 0; const enc = new TextEncoder();
+  for (const [name, data] of files) {
+    const n = enc.encode(name), c = crc(data), h = new DataView(new ArrayBuffer(30)), d = new DataView(new ArrayBuffer(46));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(12, 33, true); h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, n.length, true);
+    d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x0800, true); d.setUint16(14, 33, true); d.setUint32(16, c, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, n.length, true); d.setUint32(42, at, true);
+    out.push(new Uint8Array(h.buffer), n, data); dir.push(new Uint8Array(d.buffer), n); at += 30 + n.length + data.length; dirLen += 46 + n.length;
+  }
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, dirLen, true); e.setUint32(16, at, true);
+  const all = [...out, ...dir, new Uint8Array(e.buffer)], z = new Uint8Array(all.reduce((s, x) => s + x.length, 0)); let p = 0; for (const x of all) { z.set(x, p); p += x.length; } return z;
+}
+/* SX-LOGIC-END */
+const SX_BUCKET = 'staff-receipts', SX_MAX = 10 * 1024 * 1024;
+let sxUrls = {};
+/** Signed links for receipts this person may open (their own, or everyone's for an admin), kept 50 minutes. */
+async function sxSign(rows) {
+  const now = Date.now(), need = [...new Set(rows.map((r) => r.receipt_path))].filter((p) => p && !(sxUrls[p] && sxUrls[p].until > now)); if (!need.length) return;
+  const { data } = await db.storage.from(SX_BUCKET).createSignedUrls(need, 3600).then((r) => r, () => ({ data: null }));
+  for (const x of data || []) if (x && x.signedUrl && !x.error) sxUrls[x.path] = { url: x.signedUrl, until: now + 3000000 };
+}
+const sxUrl = (r) => (sxUrls[r.receipt_path] || {}).url || '';
+const sxIsPic = (path) => /\.(jpe?g|png)$/i.test(path || '');
+function sxPic(r, tag, cls) { const u = sxUrl(r), pic = u && sxIsPic(r.receipt_path), inner = pic ? '<img src="' + tmEsc(u) + '" alt="' + (tag === 'a' ? 'Receipt' : '') + '" data-sx-img>' : /\.pdf$/i.test(r.receipt_path) ? 'PDF' : 'Receipt';
+  return tag === 'a' ? '<a class="' + cls + '"' + (u ? ' href="' + tmEsc(u) + '" target="_blank" rel="noopener"' : '') + '>' + inner + '</a>' : '<span class="' + cls + '">' + inner + '</span>'; }
+document.addEventListener('error', (e) => { const i = e.target; if (i && i.matches && i.matches('img[data-sx-img]')) i.replaceWith('Receipt'); }, true);
+/** A photo becomes a JPG up to 2000 px (iPhone HEIC too, where the browser can read it), so Brian can open it anywhere. */
+async function sxShrink(file) {
+  if (!/^image\//.test(file.type || '') && !/\.(heic|heif)$/i.test(file.name || '')) return file;
+  const u = URL.createObjectURL(file);
+  try { const im = new Image(); im.src = u; await im.decode(); const k = Math.min(1, 2000 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.86)); return b || file; } catch (e) { return file; } finally { URL.revokeObjectURL(u); }
+}
+/* Staff: Me > Expenses */
+let sxMine = null, sxMineErr = false, sxOne = null, sxD = null;
+async function sxLoadMine() {
+  const { data, error } = await db.from('staff_expenses').select('id,what,amount_sen,spent_on,receipt_path,status,reason,decided_at,paid_on,created_at').eq('staff_id', tmMe.id).order('spent_on', { ascending: false }).order('created_at', { ascending: false });
+  sxMineErr = !!error; if (!error) { sxMine = data || []; await sxSign(sxMine); }
+}
+function sxMeDraw() {
+  const box = $('sx-me'); if (!box) return;
+  if (!sxMine && !sxMineErr) { box.innerHTML = '<div class="pn-skel" style="margin-top:15px"></div>'; return; }
+  box.innerHTML = (sxMineErr ? '<p class="err" style="margin:15px 0 0">We couldn’t load your expenses. <button class="linkish" type="button" data-sx-again>Try again</button></p>' : '')
+    + (sxMine || []).map((r) => '<button type="button" class="sx-r" data-sx-open="' + tmEsc(r.id) + '">' + sxPic(r, 'span', 'sx-th') + '<span><b>' + tmEsc(r.what) + '</b><small>' + payDateLine(r.spent_on) + '</small></span><span class="e"><b>' + payRM(r.amount_sen) + '</b><span class="sx-pill ' + r.status + '">' + tmEsc(sxState(r)) + '</span></span></button>').join('')
+    + '<button type="button" class="ghost sx-btn" id="sx-new">New expense</button>';
+}
+function sxMe() { sxMeDraw(); sxLoadMine().then(sxMeDraw).catch(() => { sxMineErr = true; sxMeDraw(); }); }
+$('sx-me').onclick = (e) => {
+  if (e.target.closest('[data-sx-again]')) { sxMineErr = false; sxMe(); return; }
+  if (e.target.closest('#sx-new')) { sxD = { what: '', amount: '', day: tmDay(Date.now()) }; smTab = 'expnew'; smRender(); return; }
+  const b = e.target.closest('[data-sx-open]'); if (b) { sxOne = b.dataset.sxOpen; smTab = 'expense'; smRender(); }
+};
+function sxFormDraw() {
+  const d = sxD || (sxD = { what: '', amount: '', day: tmDay(Date.now()) }), today = tmDay(Date.now());
+  $('sx-form-h').textContent = d.id ? 'Change expense' : 'New expense'; $('sx-what').value = d.what; $('sx-amt').value = d.amount; $('sx-day').max = today; $('sx-day').min = tmAddDays(today, -180); $('sx-day').value = d.day; $('sx-day-t').textContent = payDateLine(d.day); $('sx-err').hidden = true; $('sx-send').disabled = false; $('sx-send').textContent = 'Send to Brian'; sxFormPic();
+}
+function sxFormPic() {
+  const d = sxD, p = $('sx-pic'); p.replaceChildren(); p.classList.remove('none');
+  const src = d.file ? (/^image\/(jpeg|png)/.test(d.file.type) ? (d.prev = d.prev || URL.createObjectURL(d.file)) : '') : d.path && sxIsPic(d.path) ? (sxUrls[d.path] || {}).url : '';
+  if (src) { const i = document.createElement('img'); i.src = src; i.alt = 'Your receipt'; p.appendChild(i); } else if (d.file || d.path) p.textContent = /pdf/i.test(d.file ? d.file.type || d.file.name : d.path) ? 'PDF' : 'Photo added'; else p.classList.add('none');
+}
+function sxSay(t) { const m = $('sx-err'); m.hidden = !t; m.textContent = t || ''; }
+$('sx-what').oninput = (e) => { sxD.what = e.target.value; }; $('sx-amt').oninput = (e) => { sxD.amount = e.target.value; };
+$('sx-day').onchange = (e) => { if (e.target.value) { sxD.day = e.target.value; $('sx-day-t').textContent = payDateLine(sxD.day); } };
+$('sx-day').onclick = (e) => { try { e.target.showPicker(); } catch (x) { /* the browser opens it itself */ } };
+for (const i of ['sx-cam', 'sx-file']) $(i).onchange = async (e) => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !sxD) return; const d = sxD;
+  if (!sxExt(f.type, f.name)) { sxSay('Use a photo (JPG, PNG or HEIC) or a PDF.'); return; }
+  const b = await sxShrink(f); if (b.size > SX_MAX) { sxSay('That file is over 10 MB. Try a photo of it.'); return; }
+  if (d.prev) URL.revokeObjectURL(d.prev); d.prev = null; d.sent = null; d.file = b; d.ext = b === f ? sxExt(f.type, f.name) : 'jpg'; if (sxD === d) { sxSay(''); sxFormPic(); }
+};
+$('sx-form').onsubmit = async (e) => {
+  e.preventDefault(); const d = sxD, btn = $('sx-send'), miss = sxCheck(d, tmDay(Date.now())); if (miss) { sxSay(SX_WHY[miss]); return; }
+  sxSay(''); btn.disabled = true; btn.textContent = 'Sending…';
+  const fail = (t) => { btn.disabled = false; btn.textContent = 'Send to Brian'; sxSay(t); };
+  if (d.file && !d.sent) { const path = tmMe.id + '/' + crypto.randomUUID() + '.' + d.ext;   // kept for a second try, so a retry never uploads twice
+    const { error } = await db.storage.from(SX_BUCKET).upload(path, d.file, { contentType: SX_MIME[d.ext], upsert: false }).then((r) => r, () => ({ error: true })); if (error) { fail('The receipt didn’t upload. Try again.'); return; } d.sent = path; }
+  const { data, error } = await db.rpc('expense_send', { p_what: d.what.trim(), p_amount_sen: sxSen(d.amount), p_spent_on: d.day, p_receipt_path: d.sent || d.path, p_id: d.id || null }).then((r) => r, () => ({ error: true }));
+  if (error || !data || !data.ok) { fail((data && SX_WHY[data.reason]) || 'Didn’t send. Try again.'); return; }
+  if (d.prev) URL.revokeObjectURL(d.prev); sxD = null; await sxLoadMine().catch(() => {}); smTab = 'me'; smRender();
+};
+function sxOneDraw() {
+  const r = (sxMine || []).find((x) => x.id === sxOne), box = $('sx-one'); if (!r) { smTab = 'me'; smRender(); return; }
+  const can = r.status === 'not_approved' || r.status === 'waiting';
+  box.innerHTML = '<h1>' + tmEsc(r.what) + '</h1><p class="sub">' + payDateLine(r.spent_on) + '</p><div class="sx-sum"><b>' + payRM(r.amount_sen) + '</b><span class="sx-pill ' + r.status + '">' + tmEsc(sxState(r)) + '</span></div>'
+    + (r.status === 'not_approved' ? '<div class="card sx-why"><b>Brian</b><p>' + tmEsc(r.reason || '') + '</p></div>'
+      : '<div class="card sx-steps">' + sxSteps(r, payMe && payMe.payday).map(([w, d, on]) => '<div><i' + (on ? '>✓' : ' class="off">') + '</i><span><b>' + w + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span></div>').join('') + '</div>' + sxPic(r, 'a', 'sx-big'))
+    + (can ? '<div style="height:12px"></div><button type="button" class="' + (r.status === 'waiting' ? 'ghost' : 'primary') + ' sx-btn" id="sx-change">Change and send again</button><button type="button" class="ghost sx-btn" id="sx-del">Delete</button><p class="err" id="sx-one-err" hidden></p>' : '');
+}
+$('sx-one').onclick = async (e) => {
+  const r = (sxMine || []).find((x) => x.id === sxOne); if (!r) return;
+  if (e.target.closest('#sx-change')) { sxD = { id: r.id, what: r.what, amount: payRM(r.amount_sen), day: r.spent_on, path: r.receipt_path }; smTab = 'expnew'; smRender(); return; }
+  const del = e.target.closest('#sx-del'); if (!del) return;
+  if (!del.dataset.sure) { del.dataset.sure = '1'; del.textContent = 'Tap again to delete'; setTimeout(() => { if (del.isConnected && !del.disabled) { delete del.dataset.sure; del.textContent = 'Delete'; } }, 4000); return; }
+  del.disabled = true; const { data, error } = await db.rpc('expense_delete', { p_id: r.id }).then((x) => x, () => ({ error: true }));
+  if (error || !data || !data.ok) { del.disabled = false; delete del.dataset.sure; del.textContent = 'Delete'; $('sx-one-err').hidden = false; $('sx-one-err').textContent = 'Didn’t delete. Try again.'; return; }
+  sxMine = sxMine.filter((x) => x.id !== r.id); smTab = 'me'; smRender();
+};
+for (const b of ['sx-back1', 'sx-back2']) $(b).onclick = () => { smTab = 'me'; smRender(); };
+
+/* Admin: Team > Expenses */
+let sxA = { rows: null, names: {}, test: new Set(), use: {}, limit: undefined, pay: null, chip: 'waiting', open: null, ask: false, lim: false, err: '', busy: false };
+const sxMonth = (d) => String(d).slice(0, 7), sxNow = () => tmDay(Date.now());
+const sxRows = () => (sxA.rows || []).filter((r) => pnShowTest() || !sxA.test.has(r.staff_id));
+function sxBadge() { const n = sxRows().filter((r) => r.status === 'waiting').length, c = $('expenses-count'); c.textContent = String(n); c.classList.toggle('zero', !n); }
+async function sxFetch() {
+  const [ex, st] = await Promise.all([db.from('staff_expenses').select('id,staff_id,what,amount_sen,spent_on,receipt_path,status,reason,decided_at,paid_on,created_at').order('spent_on', { ascending: false }).order('created_at', { ascending: false }).limit(1000), db.from('staff').select('id,name,email')]);
+  if (ex.error || st.error) throw ex.error || st.error;
+  sxA.rows = ex.data || []; sxA.names = Object.fromEntries((st.data || []).map((s) => [s.id, s.name])); sxA.test = new Set((st.data || []).filter(pnTestStaff).map((s) => s.id)); sxBadge();
+}
+async function sxUsage() {
+  const months = [...new Set([sxMonth(sxNow()), ...sxA.rows.map((r) => sxMonth(r.spent_on))])]; const got = await Promise.all(months.map((m) => db.rpc('expense_usage', { p_month: m + '-01' })));
+  const use = {}; got.forEach((g, i) => { if (g.error) throw g.error; for (const u of g.data || []) use[u.staff_id + '|' + months[i]] = u; }); sxA.use = use;
+}
+async function sxLoad() {
+  if (!sxA.rows) $('sx-main').innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; else sxDraw();
+  try { const [, lim, pay] = await Promise.all([sxFetch(), db.rpc('expense_limits_get'), db.rpc('panel_pay_settings_get')]); if (lim.error) throw lim.error;
+    sxA.limit = lim.data && lim.data.transport != null ? lim.data.transport : null; sxA.pay = pay.error ? null : pay.data; await sxUsage(); sxDraw(); await sxSign(sxRows()); sxDraw();
+  } catch (e) { $('sx-pane').hidden = true; $('sx-grid').classList.remove('has'); $('sx-main').innerHTML = '<p class="err">We couldn’t load the expenses. <button class="linkish" type="button" data-sx="retry">Try again</button></p>'; }
+}
+const sxPayday = () => (sxA.pay && sxA.pay.next && sxA.pay.next.payday) || null;
+/** The month Download takes: the one the next pay covers (so on 3 January it is still December). */
+const sxDlMonth = () => sxMonth((sxA.pay && sxA.pay.next && sxA.pay.next.covers_to) || sxNow());
+function sxDraw() {
+  if (!sxA.rows) return; const rows = sxRows(), wait = rows.filter((r) => r.status === 'waiting'), app = rows.filter((r) => r.status === 'approved'), pd = sxPayday(), on = pd ? ' on ' + payDateLine(pd) : '', dl = sxDlMonth(), dlRows = rows.filter((r) => sxMonth(r.spent_on) === dl);
+  const p = sxA.pay, day = p && p.mode === 'set_date' && p.day_of_month, th = day ? day + (day % 100 > 10 && day % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][day % 10] || 'th') : '';
+  const row = (r) => { const u = sxUsed(r.status === 'not_approved' ? null : sxA.use[r.staff_id + '|' + sxMonth(r.spent_on)]);
+    return '<div class="sx-ar' + (sxA.open === r.id ? ' on' : '') + '" data-sx-row="' + tmEsc(r.id) + '">' + sxPic(r, 'span', 'sx-th') + '<b class="p">' + tmEsc(sxA.names[r.staff_id] || '') + '</b><button type="button" class="w" data-sx="open"><b>' + tmEsc(r.what) + '</b>' + (u.used ? '<small>' + u.used + '</small>' : '') + (u.over ? '<small class="over">' + u.over + '</small>' : '') + '</button><span class="d">' + payDateLine(r.spent_on) + '</span><b class="m">' + payRM(r.amount_sen) + '</b><span class="a">'
+      + (r.status === 'waiting' ? '<button type="button" class="ghost sx-btn" data-sx="no">No</button><button type="button" class="primary sx-btn" data-sx="yes"' + (sxA.busy ? ' disabled' : '') + '>Approve</button>' : '<span class="sx-pill ' + r.status + '">' + tmEsc(sxState(r)) + '</span>') + '</span></div>'; };
+  const groups = sxGroups(rows, sxA.chip).filter((g) => g[1].length), none = { waiting: 'Nothing waiting.', approved: 'Nothing approved to pay.', paid: 'Nothing paid yet.', not_approved: 'Nothing turned down.', all: 'No expenses yet. They show here when the team sends one.' }[sxA.chip];
+  const limTxt = sxA.limit == null ? 'No limit for transport. Only you see it.' : payRM(sxA.limit) + ' for transport. Only you see it.';
+  const keep = $('sx-lim-v') && sxA.lim ? $('sx-lim-v').value : null;
+  $('sx-main').innerHTML = '<div class="sx-top"><div><h1>Expenses</h1><p class="sub">Approved expenses are paid with the next pay' + (th ? ', on the ' + th : on ? ',' + on : '') + '.</p></div><div class="r">'
+    + (dlRows.length ? '<button type="button" class="ghost sx-btn" data-sx="dl">Download ' + PAY_MONTH[Number(dl.slice(5)) - 1] + '</button>' : '') + (app.length ? '<button type="button" class="primary sx-btn" data-sx="paid">Mark paid</button>' : '') + '</div></div>'
+    + (sxA.ask && app.length ? '<div class="card sx-ask" role="alertdialog" aria-label="Mark paid"><p>Mark ' + plural(app.length, 'approved expense') + ', ' + payRM(sxSum(app)) + ', as paid today? This can’t be undone.</p><button type="button" class="ghost sx-btn" data-sx="paid-no">Cancel</button><button type="button" class="primary sx-btn" data-sx="paid-yes"' + (sxA.busy ? ' disabled' : '') + '>Mark paid</button></div>' : '')
+    + (sxA.err ? '<p class="err" role="alert" style="margin:0 0 12px">' + tmEsc(sxA.err) + '</p>' : '')
+    + '<div class="sx-chips">' + [['waiting', 'Waiting'], ['approved', 'Approved'], ['paid', 'Paid'], ['not_approved', 'Not approved'], ['all', 'Everyone']].map(([k, l]) => '<button type="button" class="chip" data-sx-chip="' + k + '" aria-pressed="' + (sxA.chip === k) + '">' + l + '</button>').join('') + '</div>'
+    + '<div class="sx-tiles">' + (wait.length ? '<div class="card"><small>Waiting</small><b class="n">' + payRM(sxSum(wait)) + '</b></div>' : '') + (app.length ? '<div class="card"><small>To pay' + on + '</small><b class="n">' + payRM(sxSum(app)) + '</b></div>' : '')
+    + '<div class="card sx-lim"><div class="t"><b>Monthly limit, each person</b>' + (sxA.lim ? '' : '<button type="button" class="ghost sx-btn" data-sx="lim">Change</button>') + '</div>' + (sxA.lim ? '<form id="sx-lim-f"><input type="text" inputmode="decimal" id="sx-lim-v" aria-label="Monthly limit in RM" placeholder="No limit"><button type="submit" class="primary sx-btn">Save</button><button type="button" class="ghost sx-btn" data-sx="lim-no">Cancel</button></form><p id="sx-lim-m">For transport. Leave it empty for no limit.</p>' : '<p>' + limTxt + '</p>') + '</div></div>'
+    + (groups.length ? groups.map(([k, g]) => (k === 'approved' ? '<p class="sx-gh">Approved' + (pd ? ', paid' + on : '') + '</p>' : '') + g.map(row).join('')).join('') : '<p class="sub">' + none + '</p>');
+  if (sxA.lim) { $('sx-lim-v').value = keep != null ? keep : sxA.limit == null ? '' : payRM(sxA.limit); $('sx-lim-f').onsubmit = sxLimSave; }
+  sxPaneDraw();
+}
+function sxPaneDraw() {
+  const r = sxRows().find((x) => x.id === sxA.open), box = $('sx-pane'); box.hidden = !r; $('sx-grid').classList.toggle('has', !!r); if (!r) { box.replaceChildren(); return; }
+  const old = $('sx-why'), typed = old && old.dataset.id === r.id ? old.value : '', name = sxA.names[r.staff_id] || 'them', m = sxMonth(r.spent_on), u = sxA.use[r.staff_id + '|' + m], line = sxLeft(name, u, sxA.limit, m, sxMonth(sxNow())), over = u && u.left_sen != null && u.left_sen < 0;
+  box.innerHTML = '<div class="t"><h2>' + tmEsc(r.what) + '</h2><button type="button" data-sx="close">Close</button></div><p>' + tmEsc(name) + '. ' + payDateLine(r.spent_on) + '</p><b class="amt">' + payRM(r.amount_sen) + '</b>' + (line ? '<p' + (over ? ' class="over"' : '') + '>' + tmEsc(line) + '</p>' : '') + sxPic(r, 'a', 'sx-big')
+    + (r.status === 'paid' ? '<span class="sx-pill paid">' + tmEsc(sxState(r)) + '</span>' : (r.status === 'not_approved' && r.reason ? '<p style="margin:0 0 14px">You said: ' + tmEsc(r.reason) + '</p>' : '')
+      + (r.status === 'not_approved' ? '' : '<label for="sx-why">If you say no, tell ' + tmEsc(name) + ' why</label><textarea id="sx-why" data-id="' + tmEsc(r.id) + '" maxlength="500" placeholder="Optional for Approve"></textarea>') + '<p class="err" id="sx-pane-err" role="alert" hidden></p><div class="sx-acts">' + (r.status === 'not_approved' ? '' : '<button type="button" class="ghost sx-btn" data-sx="not">Not approved</button>') + (r.status === 'approved' ? '' : '<button type="button" class="primary sx-btn" data-sx="ok">Approve</button>') + '</div>');
+  if ($('sx-why')) $('sx-why').value = typed;
+}
+async function sxDecide(id, yes, why) {
+  if (sxA.busy) return; sxA.busy = true; sxA.err = '';
+  const { data, error } = await db.rpc('expense_decide', { p_id: id, p_approve: yes, p_reason: yes ? null : why }).then((r) => r, () => ({ error: true })); sxA.busy = false;
+  if (error || !data || !data.ok) { const t = 'Didn’t save. Try again.'; if (sxA.open === id && $('sx-pane-err')) { $('sx-pane-err').hidden = false; $('sx-pane-err').textContent = t; } else { sxA.err = t; sxDraw(); } return; }
+  if (sxA.open === id) sxA.open = null; await sxFetch().then(sxUsage).catch(() => {}); sxDraw();
+}
+async function sxLimSave(e) {
+  e.preventDefault(); const v = $('sx-lim-v').value.trim(), sen = v ? sxSen(v) : null; if (v && sen == null) { $('sx-lim-m').textContent = 'Type an amount, like 300.'; return; }
+  const { data, error } = await db.rpc('expense_limit_set', { p_kind: 'transport', p_monthly_sen: sen }).then((r) => r, () => ({ error: true })); if (error || !data || !data.ok) { $('sx-lim-m').textContent = 'Didn’t save. Try again.'; return; }
+  sxA.limit = sen; sxA.lim = false; await sxUsage().catch(() => {}); sxDraw();
+}
+async function sxDownload(btn) {
+  const m = sxDlMonth(), rows = sxRows().filter((r) => sxMonth(r.spent_on) === m).slice().reverse(), files = []; btn.disabled = true; btn.textContent = 'Getting the receipts…'; let missed = 0; await sxSign(rows);
+  for (let i = 0; i < rows.length; i++) { const r = rows[i], name = 'receipts/' + String(i + 1).padStart(2, '0') + '-' + sxSlug(sxA.names[r.staff_id]) + '-' + r.spent_on + '-' + sxSlug(r.what) + '.' + r.receipt_path.split('.').pop();
+    try { const g = await fetch(sxUrl(r)); if (!g.ok) throw 0; files.push([name, new Uint8Array(await g.arrayBuffer())]); rows[i] = { ...r, file: name }; } catch (e) { missed++; rows[i] = { ...r, file: 'missing' }; } }
+  const base = 'suna-expenses-' + m; files.unshift([base + '.csv', new TextEncoder().encode(String.fromCharCode(0xFEFF) + sxCsv(rows, sxA.names))]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([sxZip(files)], { type: 'application/zip' })); a.download = base + '.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  sxA.err = missed ? plural(missed, 'receipt') + ' didn’t download. The list says which.' : ''; sxDraw();
+}
+$('pane-expenses').addEventListener('click', async (e) => {
+  const chip = e.target.closest('[data-sx-chip]'); if (chip) { sxA.chip = chip.dataset.sxChip; sxA.open = null; sxDraw(); return; }
+  const b = e.target.closest('[data-sx]'), rw = e.target.closest('[data-sx-row]'), id = rw && rw.dataset.sxRow, act = b ? b.dataset.sx : rw ? 'open' : '';
+  if (act === 'retry') sxLoad();
+  else if (act === 'open') { sxA.open = id; sxDraw(); }
+  else if (act === 'no') { sxA.open = id; sxDraw(); $('sx-why').focus(); }
+  else if (act === 'yes') { b.disabled = true; sxDecide(id, true); }
+  else if (act === 'close') { sxA.open = null; sxDraw(); }
+  else if (act === 'ok') sxDecide(sxA.open, true);
+  else if (act === 'not') { const w = $('sx-why').value.trim(); if (!w) { $('sx-pane-err').hidden = false; $('sx-pane-err').textContent = 'Tell ' + (sxA.names[(sxRows().find((x) => x.id === sxA.open) || {}).staff_id] || 'them') + ' why first.'; $('sx-why').focus(); return; } sxDecide(sxA.open, false, w); }
+  else if (act === 'lim' || act === 'lim-no') { sxA.lim = act === 'lim'; sxDraw(); if (sxA.lim) $('sx-lim-v').focus(); }
+  else if (act === 'dl') sxDownload(b);
+  else if (act === 'paid' || act === 'paid-no') { sxA.ask = act === 'paid'; sxDraw(); }
+  else if (act === 'paid-yes') { if (sxA.busy) return; sxA.busy = true; b.disabled = true; const ids = sxRows().filter((r) => r.status === 'approved').map((r) => r.id);
+    const { data, error } = await db.rpc('expense_mark_paid', { p_ids: ids }).then((r) => r, () => ({ error: true })); sxA.busy = false; sxA.err = error || !data || !data.ok ? 'Didn’t save. Try again.' : ''; if (!sxA.err) sxA.ask = false; await sxFetch().then(sxUsage).catch(() => {}); sxDraw(); }
+});
+
 const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Waiting on you', 'waiting'], ['inbox', 'Inbox', 'inbox'], ['feedback', 'Feedback', 'feedback']]],
   ['business', 'Business', 'business', [['biz', 'Business', 'overview']]],   // W-444: second, admin only
@@ -20665,9 +20946,9 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Pilot report', 'pilot-report']]],
   ['campaigns', 'Campaigns', 'campaigns', [['sitec', 'Home page spot', 'home']]],   // W-476: the site's campaign spots, after Scan and Earn (frame 4D)
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
-  ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
+  ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['expenses', 'Expenses', 'expenses'] /* P-003 */, ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
-const PN_TITLES = new Set(['pilot report', 'waiting on you', 'inbox', 'feedback', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
+const PN_TITLES = new Set(['pilot report', 'waiting on you', 'inbox', 'feedback', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'expenses', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
 let pnPop = false, pnTab = null;
 const pnOn = () => !!(profile && profile.is_admin);
 const pnTabs = (p) => p[3].filter(([t]) => t === 'capture' || ($('menu-' + t) && !$('menu-' + t).hidden));
@@ -20687,9 +20968,9 @@ function pnHead(which) {
   if (!pnOn() || !p) { head.hidden = true; return; }
   head.hidden = false; fdBuild(); $('pn-h1').textContent = p[1]; document.title = p[1] + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
-  act.hidden = !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna'; act.textContent = which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
+  act.hidden = which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna'; act.textContent = which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; act2.textContent = 'Add a person'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
-  act2.hidden = !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task
+  act2.hidden = which === 'expenses' || !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task
   requestAnimationFrame(() => { const fb = $('pn-find-btn'), fd = $('pn-find'), a2 = $('pn-act2'); if (fb) fb.style.right = act.hidden || DK.matches ? '16px' : (act.offsetWidth + 24) + 'px';   // W-439c: Find left of the page's actions
     if (fd && DK.matches) fd.style.right = (32 + (act.hidden ? 0 : act.offsetWidth + 12) + (a2 && !a2.hidden ? a2.offsetWidth + 12 : 0)) + 'px';
     const tt = document.querySelector('#app.pn .pn-title'); if (tt) { let r = '';   // Ops W471-1: on phones the page name stops short of Find and the page's button
