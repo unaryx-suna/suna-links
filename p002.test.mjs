@@ -40,7 +40,8 @@ else {
       const shot = async (n) => { assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll'); if (SHOTS) await p.evaluate(() => scrollTo(0, 0)); if (SHOTS) await p.screenshot({ path: SHOTS + '/p002-' + n + '-' + tag + '.png', fullPage: true }); };
       const text = () => p.innerText(box), wait = () => p.waitForTimeout(350);
       const step = async (s, o) => { await p.evaluate(([s, o]) => { Object.assign(window.__p002Order, { step: s }, o || {}); return loadOrders(true); }, [s, o]); await wait(); };
-      assert.match(await text(), /Drafts[\s\S]*Photo 1\s*Not sent[\s\S]*0:15[\s\S]*Send drafts to Aina[\s\S]*Mark delivered[\s\S]*New ready-by date/); await shot('drafts');
+      assert.match(await text(), /Drafts[\s\S]*Photo 1\s*Not sent[\s\S]*0:15[\s\S]*Send drafts to Aina[\s\S]*Mark delivered[\s\S]*New ready-by date/); const bg = await p.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).map(Number)); assert.ok(theme === 'dark' ? bg[0] < 60 : bg[0] > 200, 'the ' + theme + ' screen');
+      if (desk) assert.equal(await p.$eval('#dk-or .cl-tag', (x) => x.className.trim()), 'cl-tag'); assert.equal(await p.$eval(box + ' [data-or-dr-rm]', (x) => getComputedStyle(x).textDecorationLine), 'none'); await shot('drafts');
       await p.click(box + ' [data-or="delivered"]'); assert.match(await text(), /Send the new drafts first/);
       await p.setInputFiles(box + ' .add input', [{ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }]); await wait(); assert.match(await text(), /notes\.txt: That file type/);
       await p.setInputFiles(box + ' .add input', [{ name: 'a.png', mimeType: 'image/png', buffer: png }, { name: 'b.jpg', mimeType: 'image/jpeg', buffer: png }]); await p.waitForTimeout(900);
