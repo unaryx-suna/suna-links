@@ -489,7 +489,12 @@
       event(30, { status: 'pending', name: 'Le Petit fixture wine tasting', image_url: null, price_type: 'paid', price_amount: 15, venue: '50 Tagore Lane, Singapore 787494', latitude: 1.3935, longitude: 103.8295,
         start_time: '2026-12-04T08:00:00.000Z', end_time: '2027-02-12T10:00:00.000Z', created_at: iso(NOW - 6 * D) }),
       event(31, { status: 'pending', name: 'Ikebana fixture workshop', image_url: null, price_type: null, created_at: iso(NOW - 6 * D) }),
-      event(32, { status: 'pending', name: 'QA ticket test (Android QA) - not a real event', image_url: PIC, created_at: iso(NOW - 2 * D) }));
+      event(32, { status: 'pending', name: 'QA ticket test (Android QA) - not a real event', image_url: PIC, created_at: iso(NOW - 2 * D) }),
+      // P-005: real cricket names with the word Test show and count; names that start with QA, and a tester's own listing, stay hidden
+      event(33, { status: 'pending', name: 'NRMA Insurance Pink Test Day 2 - Australia v New Zealand', image_url: PIC, created_at: iso(NOW - D) }),
+      event(34, { status: 'pending', name: 'NRMA Insurance Pink Test Day 3 - Australia v New Zealand', image_url: PIC, created_at: iso(NOW - D) }),
+      event(35, { status: 'pending', name: 'QA TEST 4 by Suna Ops - please ignore', image_url: PIC, created_at: iso(NOW - D) }),
+      event(36, { status: 'pending', name: 'Fixture listing by a tester', user_id: id(5001), image_url: PIC, created_at: iso(NOW - D) }));
     T.reports = [
       { id: id(5100), created_at: iso(NOW - 5 * H), landmark_id: null, issue_type: 'user_spam', landmark_name: 'user:fixture-person', status: null, user_id: id(5002) },
       { id: id(5101), created_at: iso(NOW - 4 * H), landmark_id: null, issue_type: 'user_spam', landmark_name: 'user:booak55', status: null, user_id: id(5001) }];

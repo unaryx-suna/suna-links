@@ -25,6 +25,12 @@ await t('test rule: testers, QA names, QA venues and events, QA staff; the switc
   assert.equal(L.pnTestEvent({ name: 'QA ticket test (Android QA) - not a real event' }), true); assert.equal(L.pnTestEvent({ name: 'Contest night' }), false);
   assert.equal(L.pnTestEvent({ name: 'Paid gig', is_test: true }), true);
   assert.equal(L.pnTestVenue({ name: '[QA] Suna test venue' }), true); assert.equal(L.pnTestVenue({ name: 'Kopi Kaki Collective' }), false);
+  // P-005 (OPS-452 C): 'test' alone never counts; a name that STARTS with '[QA' or 'QA ', a tester's own row, or is_test does
+  for (const n of ['NRMA Insurance Pink Test Day 2 - Australia v New Zealand', 'NRMA Insurance Pink Test Day 3 - Australia v New Zealand', 'Boxing Day Test, Day 2', 'Test match', 'Taste test', 'Tea and QA', 'QAnteen night']) assert.equal(L.pnTestEvent({ name: n }), false, n);
+  for (const n of ['QA TEST 4 by Suna Ops - please ignore', '[QA test] Claim test', 'qa night', ' [qa] x']) assert.equal(L.pnTestEvent({ name: n }), true, n);
+  assert.equal(L.pnTestEvent({ name: 'Paper lanterns', user_id: 'u1' }), true, 'a tester submitted it'); assert.equal(L.pnTestEvent({ name: 'Paper lanterns', organiser: { name: '[QA] Org' } }), true);
+  assert.equal(L.pnTestVenue({ name: 'Taste Test Kitchen' }), false); assert.equal(L.pnTestVenue({ name: 'Kopi', created_by: 'u1' }), true);
+  assert.equal(L.pnTestStaff({ id: 'u1', name: 'Brian' }), true, 'a tester account'); assert.equal(L.pnTestStaff({ name: 'Test Lee' }), false);
   assert.equal(L.pnTestStaff({ name: 'Suna QA' }), true); assert.equal(L.pnTestStaff({ name: 'Liyana Kim' }), false);
   assert.deepEqual(L.pnHideTest([{ name: 'QA x' }, { name: 'Real' }], L.pnTestEvent).map((x) => x.name), ['Real']);
   store['suna-panel-show-test'] = '1'; assert.equal(L.pnHideTest([{ name: 'QA x' }, { name: 'Real' }], L.pnTestEvent).length, 2);
@@ -123,6 +129,17 @@ else {
     assert.equal(await p.getAttribute('#wt-detail a[href*="/u/"]', 'href'), 'https://app.unaryx.com/u/fixture-person');
     await p.evaluate(() => { wtItems = []; renderWait(); }); assert.match(await p.innerText('#wt-need'), /^Nothing needs you/);
     await ctx.close();
+  });
+  for (const [w, theme] of [[390, 'light'], [390, 'dark'], [1440, 'light'], [1440, 'dark']]) await t(`P-005 ${w} ${theme}: both cricket days show under All, count in the badge and list in Events; QA rows and a tester's stay hidden`, async () => {
+    const { ctx, p, errs } = await panel(theme, w);
+    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
+    const need = await p.innerText('#wt-need');
+    assert.match(need, /Pink Test Day 2/); assert.match(need, /Pink Test Day 3/); assert.doesNotMatch(need, /QA TEST 4|QA ticket|by a tester/);
+    assert.equal(Number(await p.textContent('#wait-count')), await p.locator('#wt-need .wt-row[data-wt]').count(), 'the badge counts what shows');
+    await shot(p, `p005-home-${theme}-${w}`, w < 600);
+    await p.evaluate(() => switchTab('events')); await p.waitForTimeout(900); const ev = await p.evaluate(() => evRows.map((e) => e.name).join('|'));
+    assert.match(ev, /Pink Test Day 2/); assert.match(ev, /Pink Test Day 3/); assert.doesNotMatch(ev, /QA TEST 4|QA ticket|by a tester/);
+    assert.deepEqual(errs, []); await ctx.close();
   });
   await t('Show test data on: the Test chip and the QA rows come back', async () => {
     const { ctx, p } = await panel('dark', 1440, true);

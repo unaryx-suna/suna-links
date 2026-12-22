@@ -3576,7 +3576,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v189';
+const BUILD = 'field-v190';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -11050,7 +11050,7 @@ async function loadEventList(force) {
           .order('start_time', { ascending: true }).limit(300),
       ]);
       if (error) throw new Error(error.message);
-      evRows = pnHideTest(evMerge(data || [], (pend && !pend.error && pend.data) || []), pnTestEvent);   // P-001 (10)
+      await pnLoadTesters(); evRows = pnHideTest(evMerge(data || [], (pend && !pend.error && pend.data) || []), pnTestEvent);   // P-001 (10)
       note.hidden = true;
       renderEventList();
     } catch (err) {
@@ -11061,7 +11061,7 @@ async function loadEventList(force) {
   try { await evLoading; } finally { evLoading = null; }
 }
 
-const EV_SELECT = 'id,name,start_time,end_time,status,image_url,storage_path,image_credit,venue,latitude,longitude,gallery,organiser:organisers(name,plan)';
+const EV_SELECT = 'id,name,user_id,start_time,end_time,status,image_url,storage_path,image_credit,venue,latitude,longitude,gallery,organiser:organisers(name,plan)';
 /** Rows of `b` not already in `a`, added in start order. Pure. */
 function evMerge(a, b) {
   const seen = new Set(a.map((r) => r.id));
@@ -11081,7 +11081,7 @@ function evSearch() {
       const { data, error } = await db.from('world_events').select(EV_SELECT).gte('end_time', new Date().toISOString())
         .in('status', ['pending', 'approved']).ilike('name', pat).order('start_time', { ascending: true }).limit(50);
       if (error || !data || !data.length) return;
-      const before = evRows.length; evRows = evMerge(evRows, data);
+      await pnLoadTesters(); const before = evRows.length; evRows = evMerge(evRows, pnHideTest(data, pnTestEvent));   // P-005: a search follows the switch too
       if (evRows.length !== before) renderEventList();
     } catch (err) { /* the local list still shows */ }
   }, 300);
@@ -13280,20 +13280,20 @@ function ibItem(it) {
 /* W315-LOGIC-START */
 /* P-001 (10), Brian 20 Dec: test data is hidden from every list, count and total unless 'Show test data' (Account and build) is on.
    Never deleted: the app QA runs need it. The rule: a person is test when profiles.is_tester is set, their username is
-   suna_qa / sunaqa1 (any sunaqa or suna_qa with digits) or their email is demo@travelmug.app; a staff row when its name has
-   the word QA or test; a venue or an event when its name has the word QA or test ('[QA] Suna test venue', 'QA ticket test')
-   or it is marked is_test. Rows about a test person (reports they sent, posts they made) are test too. */
+   suna_qa / sunaqa1 (any sunaqa or suna_qa with digits) or their email is demo@travelmug.app; a staff row by the same, or the
+   test account's own name, 'Suna QA'; a venue or an event when it is marked is_test, a tester made it, or its name (or its
+   organiser's) STARTS with '[QA' or 'QA '. P-005: the word 'test' alone never counts ('Boxing Day Test', 'Taste test'). Rows about a test person (reports they sent, posts they made) are test too. */
 const PN_TEST_NAME = /^(suna_?qa\d*|sunaqa\d*)$/i, PN_TEST_MAIL = /^demo@travelmug\.app$/i;
 let pnTesters = { ids: new Set(), names: new Set() };
 function pnShowTest() { try { return localStorage.getItem('suna-panel-show-test') === '1'; } catch (e) { return false; } }
-const pnTestWords = (s) => /(^|[^a-z0-9])(qa|test)([^a-z0-9]|$)/i.test(String(s || ''));
+const pnTestWords = (s) => /^\s*(\[qa|qa\s)/i.test(String(s || ''));
 function pnTestUser(u) {
   u = u || {}; const n = String(u.username || '').replace(/^@/, '').replace(/^user:/i, '').trim();
   return u.is_tester === true || (u.id != null && pnTesters.ids.has(u.id)) || PN_TEST_NAME.test(n) || (n !== '' && pnTesters.names.has(n.toLowerCase())) || PN_TEST_MAIL.test(String(u.email || ''));
 }
-function pnTestEvent(e) { e = e || {}; return e.is_test === true || pnTestWords(e.name); }
-function pnTestVenue(v) { v = v || {}; return v.is_test === true || pnTestWords(v.name); }
-function pnTestStaff(p) { p = p || {}; return pnTestWords(p.name) || PN_TEST_MAIL.test(String(p.email || '')); }
+function pnTestEvent(e) { e = e || {}; return e.is_test === true || pnTestWords(e.name) || pnTestWords((e.organiser || {}).name) || (e.user_id != null && pnTesters.ids.has(e.user_id)); }
+function pnTestVenue(v) { v = v || {}; return v.is_test === true || pnTestWords(v.name) || (v.created_by != null && pnTesters.ids.has(v.created_by)); }
+function pnTestStaff(p) { p = p || {}; return pnTestUser({ id: p.id, email: p.email }) || pnTestWords(p.name) || /^suna qa\d*$/i.test(String(p.name || '').trim()); }
 /** Tester ids and usernames, read once (profiles.is_tester). A failed read leaves the name rule. */
 let pnTestersP = null;
 function pnLoadTesters() {
@@ -13420,7 +13420,7 @@ async function loadWait(render) {
       wtLoadTeam().catch(() => { /* W-423: before its SQL, nothing */ }),
     ];
     const [ev, live, rp, fl, fb] = await Promise.all([
-      db.from('world_events').select('id,name,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
+      db.from('world_events').select('id,name,user_id,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
         .eq('status', 'pending').gte('end_time', nowIso).order('created_at', { ascending: true }).limit(200),
       db.from('world_events').select('id,name,image_url,start_time,venue,status').in('status', ['pending', 'approved']).gte('end_time', nowIso).limit(1500),
       db.from('reports').select('id,created_at,landmark_id,issue_type,landmark_name,status,user_id')
@@ -15836,8 +15836,10 @@ async function tmLoadTeam0() {
     db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
   ]);
   if (st.error) throw st.error;
+  await pnLoadTesters();   // P-005
   tmStaff = pnHideTest(st.data || [], pnTestStaff); tmShifts = sh.data || [];   // P-001 (10): 'Suna QA' and its tasks
-  tmEvents = ev.data || []; tmReqs = rq.data || [];   // on its own line: P-001 (v184) left this inside the comment above, so everyone read Not in
+  const shown = new Set(tmStaff.map((s) => s.id)), ofShown = (x) => shown.has(x.staff_id);   // P-004: a test person's clock-ins and requests go with them
+  tmEvents = (ev.data || []).filter(ofShown); tmReqs = (rq.data || []).filter(ofShown);   // on its own line: P-001 (v184) left this inside the comment above, so everyone read Not in
   tmHours = {}; for (const h of hr.data || []) tmHours[h.staff_id] = h.worked_min || 0;
   await tmLoadOffice().catch(() => {});   // W-407
   // W-442: saved places and the names of events that shifts are at (admin only; staff never load this pane).
@@ -19417,7 +19419,7 @@ function erCampaignForm(c, venues) {
 let erVenueRows = [];
 async function erVenues() {
   const now = Date.now();
-  const v = pnHideTest(await db.from('earn_venues').select('*').order('created_at', { ascending: false }).then((r) => r.data || []), pnTestVenue);   // P-001 (10)
+  await pnLoadTesters(); const v = pnHideTest(await db.from('earn_venues').select('*').order('created_at', { ascending: false }).then((r) => r.data || []), pnTestVenue);   // P-001 (10)
   const scans = Object.fromEntries(await Promise.all(v.map((x) => db.rpc('earn_venue_scans', { p_venue: x.id }).then((r) => [x.id, r.data || []], () => [x.id, []]))));
   const cfg = await db.rpc('earn_settings').then((r) => r.data || {}, () => ({}));
   vrRows = await db.rpc('earn_venue_requests_list', { p_status: 'new' }).then((r) => (Array.isArray(r.data) ? r.data : []), () => []);   // W-476
@@ -20988,6 +20990,7 @@ function sxBadge() { const n = sxRows().filter((r) => r.status === 'waiting').le
 async function sxFetch() {
   const [ex, st] = await Promise.all([db.from('staff_expenses').select('id,staff_id,kind,what,amount_sen,spent_on,receipt_path,status,reason,decided_at,paid_on,created_at').order('spent_on', { ascending: false }).order('created_at', { ascending: false }).limit(1000), db.from('staff').select('id,name,email')]);
   if (ex.error || st.error) throw ex.error || st.error;
+  await pnLoadTesters();   // P-005: pnTestStaff goes by the tester list
   sxA.rows = ex.data || []; sxA.names = Object.fromEntries((st.data || []).map((s) => [s.id, s.name])); sxA.test = new Set((st.data || []).filter(pnTestStaff).map((s) => s.id)); sxBadge();
 }
 async function sxUsage() {
