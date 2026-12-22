@@ -3408,7 +3408,7 @@
       <label for="sx-amt">Amount</label><input type="text" id="sx-amt" inputmode="decimal" autocomplete="off" placeholder="RM">
       <label for="sx-day">Date</label><div class="sx-date"><input type="date" id="sx-day"><span id="sx-day-t" aria-hidden="true"></span></div>
       <p class="sx-lb">Receipt</p><div class="sx-rc"><div class="pic none" id="sx-pic"></div><div class="bs"><label>Take a photo<input type="file" id="sx-cam" accept="image/*" capture="environment"></label><label>Choose<input type="file" id="sx-file" accept="image/jpeg,image/png,image/heic,image/heif,application/pdf,.heic,.heif"></label></div></div>
-      <p class="err" id="sx-err" role="alert" hidden></p><button class="primary sx-btn" type="submit" id="sx-send">Send to Brian</button></form>
+      <p class="sub" id="sx-hint" style="margin:14px 0 0">Add a photo of the receipt. Approved expenses are paid with your pay.</p><p class="err" id="sx-err" role="alert" hidden></p><button class="primary sx-btn" type="submit" id="sx-send">Send to Brian</button></form>
   </section>
   <section id="sm-expense" hidden><button class="sm-back" type="button" id="sx-back2">‹ Me</button><div id="sx-one"></div></section>   <!-- P-003 L3, L4 -->
   <section id="sm-leading" hidden>
@@ -20837,7 +20837,7 @@ function sxOneDraw() {
   box.innerHTML = '<h1>' + tmEsc(r.what) + '</h1><p class="sub">' + payDateLine(r.spent_on) + '</p><div class="sx-sum"><b>' + payRM(r.amount_sen) + '</b><span class="sx-pill ' + r.status + '">' + tmEsc(sxState(r)) + '</span></div>'
     + (r.status === 'not_approved' ? '<div class="card sx-why"><b>Brian</b><p>' + tmEsc(r.reason || '') + '</p></div>'
       : '<div class="card sx-steps">' + sxSteps(r, payMe && payMe.payday).map(([w, d, on]) => '<div><i' + (on ? '>✓' : ' class="off">') + '</i><span><b>' + w + '</b>' + (d ? '<small>' + d + '</small>' : '') + '</span></div>').join('') + '</div>' + sxPic(r, 'a', 'sx-big'))
-    + (can ? '<div style="height:12px"></div><button type="button" class="' + (r.status === 'waiting' ? 'ghost' : 'primary') + ' sx-btn" id="sx-change">Change and send again</button><button type="button" class="ghost sx-btn" id="sx-del">Delete</button><p class="err" id="sx-one-err" hidden></p>' : '');
+    + (can ? '<div style="height:12px"></div><button type="button" class="' + (r.status === 'waiting' ? 'ghost' : 'primary') + ' sx-btn" id="sx-change">' + (r.status === 'waiting' ? 'Change' : 'Change and send again') + '</button><button type="button" class="ghost sx-btn" id="sx-del">Delete</button><p class="err" id="sx-one-err" hidden></p>' : '');
 }
 $('sx-one').onclick = async (e) => {
   const r = (sxMine || []).find((x) => x.id === sxOne); if (!r) return;

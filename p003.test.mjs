@@ -64,7 +64,8 @@ else {
       await p.click('#sm-tabs [data-sm="me"]'); await p.waitForTimeout(600);
       const list = await p.innerText('#sx-me'); assert.match(list, /Grab to the Pavilion shoot\s*Mon 21 Dec\s*RM24\.50\s*Waiting/); assert.match(list, /Parking at Sunway[\s\S]*RM12\s*Paid 5 Dec/); assert.doesNotMatch(list, /Mei|Mid Valley/);
       assert.doesNotMatch(await p.innerText('#sm-me'), /limit|left this month|RM300/i); await shot(p, 'p003-me-' + tag);
-      await p.click('#sx-new'); await p.waitForTimeout(150); await p.click('#sx-send'); assert.equal(await p.innerText('#sx-err'), 'Say what it was for.');
+      await p.click('#sx-me [data-sx-open]'); await p.waitForTimeout(250); assert.equal(await p.innerText('#sx-change'), 'Change'); await p.click('#sx-back2');
+      await p.click('#sx-new'); await p.waitForTimeout(150); assert.match(await p.innerText('#sx-hint'), /Approved expenses are paid with your pay/); await p.click('#sx-send'); assert.equal(await p.innerText('#sx-err'), 'Say what it was for.');
       await p.fill('#sx-what', 'Grab to the Pavilion shoot'); await p.fill('#sx-amt', 'RM24.50'); await p.fill('#sx-day', '2026-12-21'); assert.equal(await p.innerText('#sx-day-t'), 'Mon 21 Dec');
       await p.click('#sx-send'); assert.equal(await p.innerText('#sx-err'), 'Add the receipt.');
       await p.setInputFiles('#sx-file', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); assert.match(await p.innerText('#sx-err'), /Use a photo/);
