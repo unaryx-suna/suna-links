@@ -37,7 +37,7 @@ else {
       await p.addInitScript((th) => { window.__p002 = true; try { localStorage.setItem('suna-panel-theme', th); } catch (e) {} }, theme);
       await p.goto('http://localhost:' + srv.address().port + '/field?fixture=1'); await p.waitForTimeout(1200); await p.evaluate(() => switchTab('orders')); await p.waitForTimeout(600);
       if (!desk) { await p.click('[data-or-open]'); await p.waitForTimeout(200); }
-      const shot = async (n) => { assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll'); if (SHOTS) await p.screenshot({ path: SHOTS + '/p002-' + n + '-' + tag + '.png', fullPage: true }); };
+      const shot = async (n) => { assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll'); if (SHOTS) await p.evaluate(() => scrollTo(0, 0)); if (SHOTS) await p.screenshot({ path: SHOTS + '/p002-' + n + '-' + tag + '.png', fullPage: true }); };
       const text = () => p.innerText(box), wait = () => p.waitForTimeout(350);
       const step = async (s, o) => { await p.evaluate(([s, o]) => { Object.assign(window.__p002Order, { step: s }, o || {}); return loadOrders(true); }, [s, o]); await wait(); };
       assert.match(await text(), /Drafts[\s\S]*Photo 1\s*Not sent[\s\S]*0:15[\s\S]*Send drafts to Aina[\s\S]*Mark delivered[\s\S]*New ready-by date/); await shot('drafts');
