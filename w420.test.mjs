@@ -90,6 +90,22 @@ if (chromium) {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-clock-${w}.png` });
     assert.deepEqual(errs, []); await ctx.close();
   });
+  // 22 Dec: P-001 left the clock_events read inside a comment, so everyone read 'Not in' and the button only offered Clock in.
+  for (const w of [390, 1440]) await t(`${w}: someone who is in reads 'In since' and gets 'Clock out'; Team's line follows at once`, async () => {
+    const { ctx, p, errs } = await open('&state=in', w);
+    await p.clock.setFixedTime(new Date('2026-12-10T12:00:00+08:00'));
+    await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; });
+    await p.evaluate(() => switchTab('team')); await p.waitForTimeout(500);
+    await p.locator('.qt-card:has(.qt-name:text-is("Aina")) .qt-name').click(); await p.waitForTimeout(500);
+    assert.equal(await p.locator('#tp-clock-line').textContent(), 'In since 9:58 AM');
+    assert.equal(await p.locator('#tp-clock-btn').textContent(), 'Clock out for Aina');
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/clock-in-${w}.png` });
+    await p.locator('#tp-clock-btn').click(); await p.waitForTimeout(400);
+    const call = (await p.evaluate(() => window.__rpc)).find((x) => x[0] === 'staff_clock_admin');
+    assert.equal(call && call[1].p_kind, 'out');
+    assert.match(await p.locator('#tm-people').textContent(), /Clocked out 12 PM/);
+    assert.deepEqual(errs, []); await ctx.close();
+  });
   await browser.close(); srv.close();
 }
 console.log(bad ? `\n✗ ${bad} failed\n` : '\n✓ w420 checks pass\n');

@@ -3576,7 +3576,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v188';
+const BUILD = 'field-v189';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -15836,7 +15836,8 @@ async function tmLoadTeam0() {
     db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
   ]);
   if (st.error) throw st.error;
-  tmStaff = pnHideTest(st.data || [], pnTestStaff); tmShifts = sh.data || [];   // P-001 (10): 'Suna QA' and its tasks tmEvents = ev.data || []; tmReqs = rq.data || [];
+  tmStaff = pnHideTest(st.data || [], pnTestStaff); tmShifts = sh.data || [];   // P-001 (10): 'Suna QA' and its tasks
+  tmEvents = ev.data || []; tmReqs = rq.data || [];   // on its own line: P-001 (v184) left this inside the comment above, so everyone read Not in
   tmHours = {}; for (const h of hr.data || []) tmHours[h.staff_id] = h.worked_min || 0;
   await tmLoadOffice().catch(() => {});   // W-407
   // W-442: saved places and the names of events that shifts are at (admin only; staff never load this pane).
@@ -15915,7 +15916,8 @@ function tpClockDraw(p) {
     const msg = $('tp-clock-msg'); msg.hidden = false;
     if (error) { msg.textContent = /PGRST202|Could not find the function/i.test((error.code || '') + ' ' + (error.message || '')) ? 'Not switched on yet: needs Dex’s database update (W-420).' : 'Didn’t go through. Try again.'; btn.disabled = false; return; }
     if (!data || !data.ok) { msg.textContent = data && data.reason === 'already_in' ? first + ' is already clocked in.' : data && data.reason === 'not_in' ? first + ' isn’t clocked in.' : 'Didn’t go through. Try again.'; btn.disabled = false; return; }
-    tmEvents.push({ staff_id: p.id, kind: inNow ? 'out' : 'in', at: new Date().toISOString() });
+    const ts = tmPersonShift(p.id, tmDay(Date.now()));
+    tmEvents.push({ staff_id: p.id, shift_id: inNow ? last.shift_id : ts ? ts.id : null, kind: inNow ? 'out' : 'in', at: new Date().toISOString() });   // with its shift, so Team's line changes at once
     msg.textContent = (inNow ? 'Clocked out at ' : 'Clocked in at ') + tmClock(Date.now()) + ' by you';   // OD-web-W420-1
     if (typeof renderTeam === 'function') renderTeam();
     setTimeout(() => tpClockDraw(p), 1200);
