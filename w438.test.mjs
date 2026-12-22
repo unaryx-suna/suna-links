@@ -27,7 +27,7 @@ else {
   const go = async (k) => { await p.evaluate((x) => switchTab(x), k); await p.waitForTimeout(800); };
 
   await t('sidebar: Leaderboard under Team, after Shifts', async () => {
-    await go('lboard'); assert.match(await p.locator('#pn-tabs').innerText(), /People\s*Shifts(\s*\d+)?\s*Leaderboard/);   // W-439a: Team's tabs
+    await go('lboard'); assert.match(await p.locator('#pn-tabs').innerText(), /People\s*Shifts(\s*\d+)?\s*Expenses(\s*\d+)?\s*Leaderboard/);   // W-439a: Team's tabs
   });
   await t('This week: tiles, ranked table (QR / Link labels, Under 5, No opens yet, never a 0), the note, Copy all links', async () => {
     const m = await p.locator('#lb-main').innerText();
