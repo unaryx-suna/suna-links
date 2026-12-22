@@ -65,7 +65,7 @@ else {
     assert.match(await p.innerText('#pay-bank'), /^M\s*Maybank\s*•••• 8901\s*Checked\s*AINA BINTI RAHMAN\s*Wrong\? Ask Brian to fix it$/);
     assert.deepEqual(await p.$$eval('#pay-rows .pay-row b', (x) => x.map((e) => e.textContent)), ['Hours', 'Documents', 'My details']);
     const order = await p.evaluate(() => [...document.querySelectorAll('#sm-me > *')].filter((e) => !e.hidden && e.getBoundingClientRect().height).map((e) => e.id || e.className));
-    const w = order.findIndex((x) => /sa-who/.test(x)); assert.deepEqual(order.slice(w + 1, w + 3), ['pay-me', 'pay-rows'], 'the name, then the payday and bank, then the rows: ' + order.join(' | '));
+    const w = order.findIndex((x) => /sa-who/.test(x)); assert.deepEqual(order.slice(w + 1, w + 5), ['sx-h', 'sx-me', 'pay-me', 'pay-rows'], 'the name, then Expenses (P-003), then the payday and bank, then the rows: ' + order.join(' | '));
     assert.deepEqual(await p.evaluate(low, '#pay-me'), []); assert.deepEqual(await p.evaluate(low, '#pay-rows'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/me-390-${scheme}.png` });
     await p.click('#sm-hours-open'); await p.waitForTimeout(400); assert.equal(await p.isVisible('#sm-hours-page'), true, 'Hours opens');
