@@ -13168,7 +13168,7 @@ const OR_DR_ERR = { step: 'This order has moved on. Open it again.', no_drafts: 
   url: 'Paste a link that starts with https://', replaces: 'There’s already a new version waiting. Remove it first.', too_many: 'An order holds 40 drafts. Remove one first.', sent: 'That one is already sent.', changes_left: 'Add a new version of each draft they asked to change, or remove it.' };
 function orDraftTile(d, waiting) {
   const id = clEsc(d.id), pic = d.kind === 'photo' ? d.url : d.poster;
-  const st = d.status === 'change' ? (waiting ? ['', 'New version added'] : ['chg', 'Change asked']) : d.status === 'approved' ? ['ok', 'Approved'] : d.status === 'sent' ? ['', 'Sent'] : ['', 'Not sent'];
+  const st = d.status === 'change' ? (waiting ? ['', 'New version added'] : ['chg', 'Changes asked']) : d.status === 'approved' ? ['ok', 'Approved'] : d.status === 'sent' ? ['', 'Sent'] : ['', 'Not sent'];
   const can = d.status === 'new' || (d.status === 'change' && !waiting);
   return '<div class="d" data-draft="' + id + '"><a class="pic"' + (/^https:\/\/|^data:image\/|^\//.test(d.url || '') ? ' href="' + clEsc(d.url) + '" target="_blank" rel="noopener"' : '') + '>' + (pic ? '<img src="' + clEsc(pic) + '" alt="' + clEsc(d.name) + '">' : '<span class="w">' + (d.kind === 'link' ? 'Open the link' : 'Play the video') + '</span>')
     + (d.kind === 'video' && d.seconds != null ? '<span class="len">' + orLen(d.seconds) + '</span>' : '') + '</a><div class="t"><b>' + clEsc(d.name) + '</b><span class="' + st[0] + '">' + st[1] + '</span></div>'
