@@ -102,6 +102,35 @@
     { id: id(6005), staff_id: MEI, what: 'Train to Klang and back', kind: 'transport', amount_sen: 25000, spent_on: addDay(TODAY, -6), receipt_path: MEI + '/0a0a0a0a-0000-4000-8000-000000000005.pdf', status: 'approved', reason: null, decided_at: iso(NOW - 4 * D), paid_on: null, created_at: iso(NOW - 6 * D) },
     { id: id(6006), staff_id: AINA, what: 'Parking at Sunway', kind: 'transport', amount_sen: 1200, spent_on: addDay(TODAY, -40), receipt_path: AINA + '/0a0a0a0a-0000-4000-8000-000000000006.jpg', status: 'paid', reason: null, decided_at: iso(NOW - 38 * D), paid_on: addDay(TODAY, -17), created_at: iso(NOW - 40 * D) }];
   var XLIM = 30000;
+  /* P-002: one order with drafts, on only when a test sets window.__p002; mirrors oneoff-order's drafts.ts. */
+  var ORD = null;
+  function scene(k) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="440">' + (k
+    ? '<rect width="600" height="440" fill="#C9CED2"/><circle cx="300" cy="235" r="190" fill="#F4F1EA"/><ellipse cx="300" cy="280" rx="135" ry="95" fill="#D99A4E"/><circle cx="215" cy="130" r="58" fill="#B8541F"/><circle cx="375" cy="125" r="58" fill="#C9A227"/>'
+    : '<rect width="600" height="440" fill="#8FC1E8"/><rect y="330" width="600" height="110" fill="#6B7178"/><rect x="60" y="150" width="480" height="190" fill="#4FA8C4"/><rect x="225" y="95" width="150" height="245" fill="#6CC0D8"/><rect x="265" y="230" width="70" height="110" fill="#2B4550"/>') + '</svg>'); }
+  function orderDrafts(b) {
+    if (!ORD) ORD = { session_id: 'cs_test_p002fixture1', email: 'aina@example.test', contact_name: 'Aina Rahman', business: 'Central Market', country: 'MY', currency: 'myr', amount_total: 15000, livemode: true, step: 'details_in', created_at: iso(NOW - 2 * D),
+      items: [{ key: 'sponsored_post', qty: 1 }], event_date: null, ready_by: '2027-01-03', guarantee: false, rounds_used: 0, extra_rounds_paid: 0, round: { n: 1, of: 1 }, drafts_url: null, staff_note: '', change_note: null, checklist: [],
+      drafts: [{ id: id(7001), kind: 'photo', name: 'Photo 1', url: scene(0), poster: null, seconds: null, round: 1, status: 'new', change_text: null }, { id: id(7002), kind: 'video', name: 'Video 1', url: 'https://example.test/v.mp4', poster: scene(1), seconds: 15, round: 1, status: 'new', change_text: null }] };
+    window.__p002Order = ORD; (window.__p002Calls = window.__p002Calls || []).push(b);
+    var fresh = ORD.drafts.filter(function (d) { return d.status === 'new'; });
+    var swap = function () { var gone = fresh.map(function (d) { return d.replaces; }); ORD.drafts = ORD.drafts.filter(function (d) { return gone.indexOf(d.id) < 0; }); };
+    if (b.action === 'list') return json({ due_today: 0, overdue_tasks: 0, orders: [ORD] });
+    if (b.action === 'draft_add' || b.action === 'draft_link') {
+      var link = b.action === 'draft_link', video = /\.(mp4|mov)$/.test(b.path || ''), old = ORD.drafts.filter(function (d) { return d.id === b.replaces; })[0], word = link ? 'Link' : video ? 'Video' : 'Photo';
+      var at = old ? ORD.drafts.indexOf(old) + 1 : ORD.drafts.length;
+      ORD.drafts.splice(at, 0, { id: id(7100 + ORD.drafts.length + (window.__p002Calls.length * 10)), kind: word.toLowerCase(), name: old ? old.name : word + ' ' + (ORD.drafts.filter(function (d) { return d.name.indexOf(word) === 0; }).length + 1),
+        url: link ? b.url : video ? 'https://example.test/v.mp4' : scene(1), poster: b.poster_path ? scene(1) : null, seconds: b.seconds == null ? null : b.seconds, round: ORD.rounds_used + 1, status: 'new', change_text: null, replaces: b.replaces || null });
+      return json({ ok: true });
+    }
+    if (b.action === 'draft_remove') { ORD.drafts = ORD.drafts.filter(function (d) { return d.id !== b.id; }); return json({ ok: true }); }
+    if (b.action === 'drafts_send') {
+      if (!fresh.length) return json({ error: 'no_drafts' }, 409);
+      if (ORD.drafts.some(function (d) { return d.status === 'change' && !fresh.some(function (f) { return f.replaces === d.id; }); })) return json({ error: 'changes_left' }, 409);
+      swap(); fresh.forEach(function (d) { d.status = 'sent'; }); ORD.step = 'drafts_sent'; return json({ ok: true });
+    }
+    if (b.action === 'delivered') { swap(); ORD.drafts.forEach(function (d) { d.status = 'approved'; }); ORD.step = 'delivered'; return json({ ok: true, files: ORD.drafts.length }); }
+    return json({ ok: true, items: [] });
+  }
   function expenseRpc(name, b) {
     window.__xeCalls = (window.__xeCalls || []).concat(name);
     var rows = T.staff_expenses, one = rows.filter(function (r) { return r.id === b.p_id; })[0], now = new Date().toISOString();
@@ -601,9 +630,11 @@
     if (p.indexOf('/storage/v1/object/sign/objective-proofs/') === 0) return json({ signedURL: p.replace('/storage/v1', '') + '?token=fixture' });   // W-463
     if (/^\/storage\/v1\/object\/sign\//.test(p)) return json({ signedURL: PIC });
     if (/^\/storage\/v1\/object\/list\//.test(p)) return json([]);
+    if (window.__p002 && /^\/storage\/v1\/object\/order-drafts\//.test(p)) (window.__p002Puts = window.__p002Puts || []).push(p.split('/order-drafts/')[1]);   // P-002
     if (/^\/storage\/v1\//.test(p)) return json({ Key: p.replace(/^\/storage\/v1\/object\//, ''), Id: id(1300) });
     if (p === '/api/panel-order') {
       var ob = null; try { ob = JSON.parse(init && init.body); } catch (e) { ob = {}; }
+      if (ob && window.__p002 && !/^inbox/.test(ob.action)) return orderDrafts(ob);   // P-002
       if (ob && ob.action === 'inbox_list' && window.__p001Inbox) return json({ ok: true, items: window.__p001Inbox });   // P-001
       if (ob && ob.action === 'inbox_list') return json({ ok: true, items: [
         { id: id(1400), kind: 'event_listed', title: 'Waiting fixture event', created_at: iso(NOW - 40 * 60000), read_at: null, test: false },
