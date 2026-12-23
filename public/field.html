@@ -19517,7 +19517,7 @@ async function seAll() {
 }
 /** The campaign these screens belong to: the one they were opened from, else the live one, else the newest. */
 async function seFind() { if (!cmLoaded) await cmLoad(); const e = cmRows.filter((r) => r.kind === 'earn' && r.status !== 'deleted'), c = e.find((r) => r.id === seCamp) || e.find((r) => r.status === 'live') || e[0] || null; seCamp = c && c.id; return c; }
-const seBar = (t, tag, right, to) => '<div class="hm-bar pl-bar">' + cmB(to || 'data-se-camp', '‹ Back') + '<h2>' + hmE(t) + '</h2>' + (tag || '') + (right ? '<span class="hm-a">' + right + '</span>' : '') + '</div>';
+const seBar = (t, tag, right, to) => '<div class="hm-bar pl-bar">' + cmB(to || 'data-se-camp', 'Back') + '<h2>' + hmE(t) + '</h2>' + (tag || '') + (right ? '<span class="hm-a">' + right + '</span>' : '') + '</div>';
 function seTop(k, ph, menu, val, opts, count) {
   return '<div class="pl-top"><input type="search" id="se-q" data-se-q="' + k + '" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off" value="' + hmE(seQ[k]) + '"><div class="pl-fs"><div class="pl-f"><button type="button" class="hm-b' + (val ? ' go' : '') + '" data-se-menu aria-expanded="' + !!seMenu + '"><small>' + menu + '</small> ' + (opts.find((o) => o[0] === val) || opts[0])[1] + '<i></i></button>'
     + (seMenu ? '<div class="pl-menu">' + opts.map(([v, t]) => '<button type="button" data-se-pick="' + v + '" aria-pressed="' + (v === val) + '">' + t + '</button>').join('') + '</div>' : '') + '</div></div>' + (count ? '<span class="pl-n">' + count + '</span>' : '') + '</div>';
@@ -19782,7 +19782,7 @@ const ER_GROUPS = [
   ['Scanning', [['scan_radius_m', 'How close to the venue', 'm'], ['daily_scan_cap', 'Scans a day for each person', 'n'], ['claim_minutes', 'Time to send photos', 'min']]],
   ['Scans before joining', [['saved_scan_hours', 'Time to join after a scan', 'h']]],
   ['Weekly reward', [['weekly_sen', 'Reward', 'rm'], ['weekly_venues', 'Venues to scan in a week', 'n'], ['weekly_max_weeks', 'Times each person can earn it', 'n']]],
-  ['Friends', [['referral_max', 'Paid friends for each person', 'n']]],
+  ['Friends', [['referral_max', 'Friends each person is paid for', 'n']]],
   ['Live now notifications', [['drop_push_on', 'On', 'on'], ['drop_push_km', 'Sent to people within', 'km'], ['drop_push_day_max', 'Most in a day', 'n'], ['drop_push_week_max', 'Most in a week', 'n']]],
   ['ID checks', [['id_ai_check', 'AI reads the photo first', 'on'], ['ic_review_hours', 'People are told it takes', 'h'], ['review_emails', 'Who gets the emails', 'emails']]]];
 const ER_RANGE = { monthly_budget_sen: [0, 10000000], first_sen: [0, 100000], bonus_sen: [0, 100000], daily_scan_cap: [1, 100], scan_radius_m: [25, 2000], claim_minutes: [10, 1440],
@@ -21278,7 +21278,7 @@ function cmList() {
       : '<p class="hm-none">' + (cmQ || cmF.kind || cmF.st ? 'Nothing matches' : 'No campaigns yet') + '</p>')
     + (more.length && !cmQ && !cmF.st ? '<div class="cm-more">' + more.filter(([k]) => !cmF.kind || cmF.kind === k).map(([, t, tab, c]) => '<div class="hm-mini"><span>' + t + '</span>' + (c ? '<b>' + c + '</b>' : '') + cmB('data-cm-tab="' + tab + '" aria-label="Open ' + t + '"', 'Open') + '</div>').join('') + '</div>' : '');
 }
-const cmBar = (t, st, right, to) => '<div class="hm-bar pl-bar">' + cmB('data-cm-go="' + (to || '') + '"', to ? '‹ Back' : '‹ Campaigns') + '<h2>' + hmE(t) + '</h2>' + (st ? cmTag(st) : '') + (right ? '<span class="hm-a">' + right + '</span>' : '') + '</div>';
+const cmBar = (t, st, right, to) => '<div class="hm-bar pl-bar">' + cmB('data-cm-go="' + (to || '') + '"', to ? 'Back' : '‹ Campaigns') + '<h2>' + hmE(t) + '</h2>' + (st ? cmTag(st) : '') + (right ? '<span class="hm-a">' + right + '</span>' : '') + '</div>';
 const cmActs = (s) => (s === 'deleted' ? cmB('data-cm-back', 'Put it back') : (s === 'live' || s === 'coming' ? cmB('data-cm-end', 'End now') : '') + cmB('data-cm-del', 'Delete', 'no'));
 function cmCards() {
   $('cm-main').innerHTML = cmBar('New campaign') + '<div class="cm-cards">' + Object.entries(CM_KINDS).filter(([k]) => k !== 'notice' || wnReady !== false).map(([k, v]) => '<section class="cm-card"><div class="cm-pic ' + k + '" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>' + v[0] + '</h3><p>' + v[1] + '</p>' + cmB('data-cm-go="new/' + k + '" aria-label="Choose ' + v[0] + '"', 'Choose', 'go') + '</section>').join('') + '</div>';

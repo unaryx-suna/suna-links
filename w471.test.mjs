@@ -18,9 +18,9 @@ await t('logic: every earn_update_settings key is on a card; boxes show and read
   assert.deepEqual(L.erSetRead('welcome_first_sen', 'rm', 'RM3.50'), { v: 350 }); assert.deepEqual(L.erSetRead('pilot_cap_sen', 'rm', 'RM1,200'), { v: 120000 }); assert.deepEqual(L.erSetRead('pilot_cap_sen', 'rm', ''), { v: null });
   assert.deepEqual(L.erSetRead('bonus_sen', 'rm', ''), { v: 0 }); assert.deepEqual(L.erSetRead('bonus_sen', 'rm', 'Off'), { v: 0 }); assert.deepEqual(L.erSetRead('drop_push_km', 'km', '5 km'), { v: 5 }); assert.deepEqual(L.erSetRead('claim_minutes', 'min', '2 hours'), { v: 120 });
   assert.deepEqual(L.erSetRead('weekly_venues', 'n', ''), { err: 'Venues to scan in a week needs a number.' }); assert.deepEqual(L.erSetRead('weekly_venues', 'n', '1'), { err: 'Venues to scan in a week goes from 2 to 20.' });
-  assert.deepEqual(L.erSetRead('drop_push_km', 'km', '40'), { err: 'Sent to people within goes from 1 km to 30 km.' }); assert.deepEqual(L.erSetRead('referral_max', 'n', 'abc'), { err: 'Paid friends for each person needs a number.' });
+  assert.deepEqual(L.erSetRead('drop_push_km', 'km', '40'), { err: 'Sent to people within goes from 1 km to 30 km.' }); assert.deepEqual(L.erSetRead('referral_max', 'n', 'abc'), { err: 'Friends each person is paid for needs a number.' });
   assert.deepEqual(L.erEmails('a@x.my, b@y.com\nc@z.sg'), { v: ['a@x.my', 'b@y.com', 'c@z.sg'] }); assert.deepEqual(L.erEmails('nope'), { err: 'nope isn’t an email.' }); assert.deepEqual(L.erEmails(''), { v: [] });
-  assert.equal(L.erSetErr('setting_out_of_range: referral_max'), 'Paid friends for each person goes from 1 to 100.'); assert.equal(L.erSetErr('not_allowed'), 'Only admins can change these.');
+  assert.equal(L.erSetErr('setting_out_of_range: referral_max'), 'Friends each person is paid for goes from 1 to 100.'); assert.equal(L.erSetErr('not_allowed'), 'Only admins can change these.');
 });
 let chromium = null;
 try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ }
@@ -70,13 +70,13 @@ else {
     await p.click('#es-pilot_start [data-dtp="d"]'); await p.click('#es-pilot_start [data-dtp-no]'); await p.click('#es-save'); await p.waitForTimeout(600); assert.deepEqual((await rpcs(p, 'earn_update_settings')).pop().p, { pilot_start: null });
     await p.evaluate(() => { const f = window.fetch; window.fetch = function (i, init) { if (/rpc\/earn_update_settings$/.test(String((i && i.url) || i))) return Promise.resolve(new Response(JSON.stringify({ code: 'P0001', message: 'setting_out_of_range: referral_max' }), { status: 400, headers: { 'Content-Type': 'application/json' } })); return f.apply(this, arguments); }; });
     await p.fill('#es-referral_max', '7'); await p.click('#es-save'); await p.waitForTimeout(400);
-    assert.equal(await p.innerText('#es-msg'), 'Paid friends for each person goes from 1 to 100.');
+    assert.equal(await p.innerText('#es-msg'), 'Friends each person is paid for goes from 1 to 100.');
     assert.deepEqual(errs, []); await ctx.close();
   });
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Pilot report ${theme} ${w}: budget bar, four numbers, paid by kind, venues, people; 4.5:1`, async () => {
     const { ctx, p, errs } = await panel(theme, w); await p.evaluate(() => switchTab('ereport')); await p.waitForTimeout(800);
     const txt = await p.innerText('#er-main');
-    assert.match(txt, /^‹ Back\s*Report\s*From 1 Jan 2027\s*Pilot budget\s*RM420 spent\s*Pauses at RM1,000\s*64\s*New people approved\s*102\s*Scans\s*27%\s*Scans in drops\s*RM6\.56\s*Per new person\s*Paid by kind\s*Welcome\s*RM250\s*Weekly\s*RM90\s*Friends\s*RM48\s*First scans\s*RM32\s*Venues\s*(Venue\s*Scans\s*People\s*In drops\s*)?Kopi Kaki Collective\s*(Scans )?41\s*(People )?30\s*(In drops )?12\s*Merchant’s Lane\s*(Scans )?33\s*(People )?25\s*(In drops )?9\s*Tong Shin Hawker\s*(Scans )?28\s*(People )?22\s*(In drops )?7\s*People\s*/);
+    assert.match(txt, /^Back\s*Report\s*From 1 Jan 2027\s*Pilot budget\s*RM420 spent\s*Pauses at RM1,000\s*64\s*New people approved\s*102\s*Scans\s*27%\s*Scans in drops\s*RM6\.56\s*Per new person\s*Paid by kind\s*Welcome\s*RM250\s*Weekly\s*RM90\s*Friends\s*RM48\s*First scans\s*RM32\s*Venues\s*(Venue\s*Scans\s*People\s*In drops\s*)?Kopi Kaki Collective\s*(Scans )?41\s*(People )?30\s*(In drops )?12\s*Merchant’s Lane\s*(Scans )?33\s*(People )?25\s*(In drops )?9\s*Tong Shin Hawker\s*(Scans )?28\s*(People )?22\s*(In drops )?7\s*People\s*/);
     if (w < 600) assert.deepEqual(await p.evaluate(() => [...document.querySelector('.er-rtbl').rows[1].cells].slice(1).map((c) => getComputedStyle(c, '::before').content)), ['"Scans "', '"People "', '"In drops "'], 'labelled on phones');
     assert.equal(await p.$eval('.er-bar i', (e) => e.style.width), '42%');
     if (w < 600) { assert.equal(await p.evaluate(() => getComputedStyle(document.querySelectorAll('.er-rtbl')[1].rows[1].cells[2], '::before').content), '"ID: "', 'Ops W471-3');
