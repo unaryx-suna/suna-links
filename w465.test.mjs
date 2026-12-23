@@ -252,6 +252,18 @@ else {
     assert.match(await p.innerText('#pm-side'), /Price list\s*3 of 150/, 'kept on screen');
     assert.deepEqual(errs, []); await ctx.close();
   });
+  await t('Panel: a slow answer never lands on top of a newer tap: filters, places and a closed panel', async () => {
+    const { ctx, p, errs } = await go('dark', 1440);
+    await p.evaluate(() => { window.__slow = () => 0; const f = window.fetch; window.fetch = async function (i, init) { const m = /\/rpc\/([a-z0-9_]+)/.exec(String((i && i.url) || i)); let b = {}; try { b = JSON.parse(init && init.body) || {}; } catch (e) {} const ms = m ? window.__slow(m[1], b) : 0; const r = await f.apply(this, arguments); if (ms) await new Promise((ok) => setTimeout(ok, ms)); return r; }; });
+    await p.evaluate(() => { window.__slow = (n, b) => (n === 'panel_place_chip_ids' && b.p_chip === 'food_drink' ? 1200 : 0); });
+    await p.evaluate(() => { document.querySelector('[data-pm-chip="food_drink"]').click(); }); await p.waitForTimeout(300);
+    await p.evaluate(() => { pmChip = 'no_menu_yet'; pmRender(); }); await p.waitForTimeout(500); await p.evaluate(() => { document.querySelector('#pm-main .pm-list').dataset.mark = '1'; }); await p.waitForTimeout(1300); assert.equal(await p.locator('#pm-main .pm-list[data-mark]').count(), 1, 'the first filter came late and changed nothing'); assert.equal(await p.locator('[data-pm-chip].on').getAttribute('data-pm-chip'), 'no_menu_yet');
+    await p.evaluate(() => { window.__slow = () => 0; pmChip = 'food_drink'; return pmRender(); }); await p.waitForTimeout(300);
+    const ids = await p.evaluate(() => { const a = pmPlaces[0], b = Object.assign({}, a, { id: '00000000-0000-4000-8000-0000000000bb', name: 'Second place' }); window.__slow = (n, q) => (n === 'panel_place_highlights' && q.p_landmark_id === a.id ? 1000 : 0); pmSel = 'p:' + a.id; pmSeg = 'menu'; pmPlaceSide(a); pmSel = 'p:' + b.id; pmPlaceSide(b); return a.name; });
+    await p.waitForTimeout(1700); const side = await p.innerText('#pm-side'); assert.match(side, /Second place/); assert.ok(!side.includes(ids), 'the first place came late');
+    await p.evaluate(() => { const a = pmPlaces[0]; pmSel = 'p:' + a.id; pmPlaceSide(a); }); await p.click('#pm-side [data-er-x]'); await p.waitForTimeout(1500); assert.equal(await p.isHidden('#pm-side'), true, 'closed stays closed');
+    assert.deepEqual(errs, []); await ctx.close();
+  });
   await browser.close(); srv.close();
 }
 console.log(bad ? `\n✗ ${bad} failed` : '\nall passed'); process.exit(bad ? 1 : 0);
