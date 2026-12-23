@@ -61,6 +61,7 @@ else {
     await p.locator('[data-why="Photo blurry"]').click(); await p.locator('[data-er="no"]').click(); await p.waitForTimeout(400);
     const rv = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'earn_review_member')[1]; assert.match(rv.p_user, /2301$/); assert.equal(rv.p_approve, false); assert.equal(rv.p_reason, 'The photo of your IC is blurry. Take a new one in good light and send it again.', 'W-429: the message they get is the reason');
     await p.locator('.wt-row', { hasText: 'logged first' }).click(); await p.waitForTimeout(700);
+    assert.match(await p.innerText('#wt-detail'), /Approve to use these photos for this place/); assert.doesNotMatch(await p.innerText('#wt-detail'), /RM|pay|paid/i, 'I-876: the photo review says nothing about money');
     assert.equal(await p.locator('#er-media img').count(), 3); assert.equal(await p.locator('#er-media video').count(), 1);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/waiting-place-1440.png` });
     await p.locator('[data-er="yes"]').click(); await p.waitForTimeout(400);
