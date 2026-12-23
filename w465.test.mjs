@@ -104,6 +104,7 @@ else {
     assert.match(await p.innerText('#pm-side'), /Menu\s*Changes\s*Must try\s*2 of 8\s*Nasi lemak ayam\s*Rice\. Coconut rice, fried chicken, sambal\s*RM 12\s*Edit\s*Teh tarik\s*Drinks\s*RM 3\.50\s*Edit\s*Add a dish\s*Full menu\s*1 page[\s\S]*Live since [\s\S]*Owned by Nadia Rahman\. Edits here show on Suna and on their page\.\s*Hide menu\s*Save/);
     await p.click('[data-pm-add]'); await p.fill('#pm-n', 'Mee goreng udang'); await p.fill('#pm-p', 'RM 14'); await p.fill('#pm-s', 'Noodles'); await p.click('[data-pm-ok]');
     await p.fill('#pm-purl', 'https://example.test/menu-2.pdf'); await p.click('[data-pm-padd]');
+    await p.waitForFunction(() => !document.querySelector('#pm-side img.pm-pth'), null, { timeout: 15000 }).catch(() => {});   // the picture's web request can take a while to fail
     await p.waitForTimeout(300);   // B465-12: a page shows its picture (or a Page tile when it won't load); a PDF is a PDF tile
     assert.deepEqual(await p.$$eval('#pm-side .pm-pg .pm-pth', (a) => a.map((x) => x.tagName === 'IMG' ? 'img' : x.textContent)), ['Page', 'PDF']);
     assert.match(await p.innerText('#pm-side .pm-pages'), /1\s*Page\s*Open page 1\s*Remove\s*⋮⋮\s*2\s*PDF\s*Open the PDF\s*Up\s*Remove\s*Add page photos\s*Up to 18 more\. JPG, PNG, WebP or PDF\./);
