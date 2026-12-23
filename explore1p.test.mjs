@@ -98,7 +98,7 @@ else {
       const txt = await p.locator('#xp-table').textContent();
       for (const s of ['@nadia.wanders', 'New device', 'Started close', 'Poor GPS', 'New account', 'Attest failed', 'Staff', 'Not scored', 'Shortlist', 'Disqualified', '7 of 7']) assert.ok(txt.includes(s), s);
       assert.ok(!txt.includes('@yusof.rides'), 'not sent: not listed');
-      if (w > 900) assert.match(await p.locator('#pn-sec .on').textContent() + await p.locator('#pn-tabs').textContent(), /Explore Malaysia.*Rounds.*Entries.*Judging.*Payouts/s);   // W-439a: the page's tabs
+      if (w > 900) assert.match(await p.locator('#pn-h1').textContent() + await p.locator('#pn-tabs').textContent(), /Explore Malaysia.*Rounds.*Entries.*Judging.*Payouts/s);   // W-439a: the page's tabs
       await shot(p, `5a-entries-${w}`);
       await p.locator('#xp-chips [data-c="flagged"]').click(); assert.equal(await p.locator('#xp-table tbody tr').count(), 5);
       assert.deepEqual(errs, []); await ctx.close();

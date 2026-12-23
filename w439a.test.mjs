@@ -28,22 +28,22 @@ else {
 
   const path = () => p.evaluate(() => location.pathname);
   const visH1 = () => p.evaluate(() => [...document.querySelectorAll('h1')].filter((h) => { const r = h.getBoundingClientRect(); return r.width > 2 && r.height > 2 && h.getAttribute('aria-level') !== '2' && !h.closest('[hidden]'); }).map((h) => h.textContent.trim()));
-  await t('Home at /panel: one heading, tabs Priorities and Inbox (P-010); the sidebar is 6 items (P-006: Events, Money, Scan and Earn, Explore live in Campaigns), no group headings', async () => {
+  await t('Home at /panel: one heading, tabs Priorities and Inbox (P-010); the sidebar is 8 items (P-014: Scan and Earn and Explore open from Campaigns), no group headings', async () => {
     assert.equal(await path(), '/panel');
     assert.equal(await p.locator('#pn-h1').innerText(), 'Home');
     assert.match(await p.locator('#pn-tabs').innerText(), /^Priorities(\s*\d+)?\s*Inbox(\s*\d+)?$/);
     const side = await p.locator('#dk-side').innerText();
-    assert.match(side, /^Suna Panel\s*Home(\s*\d+)?\s*Business\s*Leads(\s*\d+)?\s*Places(\s*\d+)?\s*Campaigns(\s*\d+)?\s*Team(\s*\d+)?\s*Dark\s*Light\s*Account and build$/);
+    assert.match(side, /^Suna Panel\s*Home(\s*\d+)?\s*Business\s*Leads(\s*\d+)?\s*Events(\s*\d+)?\s*Payments(\s*\d+)?\s*Campaigns(\s*\d+)?\s*Places(\s*\d+)?\s*Team(\s*\d+)?\s*Dark\s*Light\s*Account and build$/);
     assert.equal(await p.locator('#dk-side h4').count(), 0, 'no group headings');
     assert.deepEqual(await visH1(), ['Home'], 'one h1 on screen');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/home-1440.png` });
   });
   await t('every tab has its own address: Earn RM1 > Venues is /panel/earn/venues; reload keeps it; Back goes to the overview', async () => {
-    await p.locator('[data-pn-page="campaigns"]').click(); await p.locator('[data-pn-sec="earn"]').click(); await p.waitForTimeout(700);
-    assert.equal(await path(), '/panel/earn'); assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Campaigns\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);
+    await p.locator('[data-pn-page="campaigns"]').click(); await p.evaluate(() => switchTab('earn')); await p.waitForTimeout(700);
+    assert.equal(await path(), '/panel/earn'); assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);
     await p.locator('[data-pn="evenues"]').click(); await p.waitForTimeout(700);
     assert.equal(await path(), '/panel/earn/venues'); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Venues');
-    assert.deepEqual(await visH1(), ['Campaigns']);
+    assert.deepEqual(await visH1(), ['Scan and Earn']);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/earn-venues-1440.png` });
     await p.reload(); await p.waitForTimeout(1500);
     assert.equal(await path(), '/panel/earn/venues'); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Venues'); assert.equal(await p.locator('#pane-earn').isVisible(), true);
@@ -66,13 +66,13 @@ else {
       assert.equal(await path(), first, page); assert.deepEqual(await visH1(), [h], page);
     }
   });
-  await t('phone: Menu opens a sheet with the 6 items; the page title in the bar; tabs scroll sideways; no sideways page scroll', async () => {
+  await t('phone: Menu opens a sheet with the 8 items; the page title in the bar; tabs scroll sideways; no sideways page scroll', async () => {
     await p.setViewportSize({ width: 390, height: 844 }); await p.goto(root + '/panel/earn/venues?fixture=1'); await p.waitForTimeout(1500);
-    assert.equal(await p.locator('#pn-title').innerText(), 'Campaigns');
+    assert.equal(await p.locator('#pn-title').innerText(), 'Scan and Earn');
     assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/earn-venues-390.png` });
     await p.locator('#btn-menu').click(); await p.waitForTimeout(300);
-    assert.match(await p.locator('#pn-sheet').innerText(), /Suna Panel\s*Home(\s*\d+)?\s*Business\s*Leads(\s*\d+)?\s*Places[\s\S]*Team(\s*\d+)?\s*Dark\s*Light\s*Account and build/);
+    assert.match(await p.locator('#pn-sheet').innerText(), /Suna Panel\s*Home(\s*\d+)?\s*Business\s*Leads(\s*\d+)?\s*Events(\s*\d+)?\s*Payments(\s*\d+)?\s*Campaigns(\s*\d+)?\s*Places(\s*\d+)?\s*Team(\s*\d+)?\s*Dark\s*Light\s*Account and build/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/menu-390.png` });
     await p.locator('#pn-sheet .pn-row', { hasText: 'Team' }).click(); await p.waitForTimeout(600);
     assert.equal(await path(), '/panel/team'); assert.equal(await p.locator('#pn-sheet').isVisible(), false);

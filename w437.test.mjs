@@ -29,7 +29,7 @@ else {
   await t('PQA-1 / PQA-2: under 600 px the Earn RM1 tables are stacked rows, no sideways scroll; Cash outs actions full width, Mark paid on the right', async () => {
     for (const w of [390, 360]) {
       await p.setViewportSize({ width: w, height: 844 });
-      for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash']) { await go(k); assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1), w + ' ' + k); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${k}-${w}.png`, fullPage: true }); }
+      for (const k of ['earn', 'evenues', 'emembers', 'ecash']) { await go(k); assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1), w + ' ' + k); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${k}-${w}.png`, fullPage: true }); }
       const [f, pd] = await Promise.all(['[data-ec-mark="fail"]', '[data-ec-mark="paid"]'].map((s) => p.locator(s).first().boundingBox()));
       assert.ok(f.x < pd.x && pd.x + pd.width <= w && f.width > 100 && pd.height >= 44, 'actions row ' + w);
     }
@@ -55,9 +55,8 @@ else {
     if (SHOTS) await p.locator('#pane-wait').screenshot({ path: `${SHOTS}/wait-labels-1440.png` });
     assert.match(html, /<div id="captcha"><\/div>/);
   });
-  await t('OD W437-1 / 3 / 4: No venues yet; the order row names what was ordered; extra time and Both agreed', async () => {
-    await go('ecamp'); assert.match(await p.locator('#er-main').innerText(), /No venues yet/);
-    await p.setViewportSize({ width: 390, height: 844 }); await go('ecamp'); assert.doesNotMatch(await p.locator('#er-main').innerText(), /Venues No venues yet/); await p.setViewportSize({ width: 1440, height: 900 });
+  await t('OD W437-3 / 4: the order row names what was ordered; extra time and Both agreed', async () => {
+    
     await goAll(); const w = await p.locator('#pane-wait').innerText();
     assert.doesNotMatch(w, /Order\s*Order\n/); assert.match(w, /Mei worked 5 PM to 5:10 PM on \d{1,2} Dec/); assert.doesNotMatch(w, /min over/);
   });

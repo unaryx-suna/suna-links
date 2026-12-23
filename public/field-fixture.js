@@ -502,6 +502,28 @@
     lead12(7, 'Batu Caves Night Market', ['organiser'], [], 'new', 168, { k: 'none', d: 7 }, { k: 'find' }),
     lead12(8, 'Imran', [], [['Imran', '', '']], 'new', 20, { k: 'none', d: 0 }, { k: 'hello' }, { from: 'met', city: null, history: [] }),
     lead12(9, 'Kopi Kaki', ['earn_venue'], [['Lina']], 'new', 500, { k: 'none', d: 20 }, { k: 'reply', to: 'earn_venue' })];
+  // P-014: the four kinds in one list, with state; the same rules as claude/sql/panel-2312-campaigns.sql.
+  var CAMPS = null, CNAME = {}, CGONE = {}; function campAll() {
+    CAMPS = CAMPS || [{ id: id(4761), title: 'Scan a venue. Earn RM1.', key_line: 'Three venues near you are live now', button_text: 'See how it works', link: 'https://unaryx.com/earn', photo_url: null, starts_at: at(addDay(TODAY, -22), '00:00'), ends_at: at(addDay(TODAY, 39), '23:59'), active: true },
+      { id: id(4762), title: 'Founders Night', key_line: null, button_text: 'See the night', link: 'https://unaryx.com/events', photo_url: null, starts_at: null, ends_at: null, active: false }];
+    var n = Date.now(), T4 = function (x) { return x ? Date.parse(x) : null; }, st = function (a, b) { return b && b <= n ? 'ended' : a && a > n ? 'coming' : 'live'; };
+    return (T.whats_happening || []).filter(function (r) { return !r.campaign_id && r.starts_at; }).map(function (r) { return ['notice', r, r.title, r.starts_at, r.ends_at, r.draft ? 'draft' : !r.active ? 'ended' : st(T4(r.starts_at), T4(r.ends_at))]; })
+      .concat(CAMPS.map(function (r) { return ['banner', r, r.title, r.starts_at, r.ends_at, T4(r.ends_at) && T4(r.ends_at) <= n ? 'ended' : !r.active ? 'draft' : st(T4(r.starts_at), T4(r.ends_at))]; }))
+      .concat((T.earn_campaigns || []).map(function (r) { return ['earn', r, r.name, r.starts_at, r.ends_at, r.status === 'scheduled' ? st(T4(r.starts_at), T4(r.ends_at)) : r.status]; }))
+      .concat((T.quests || []).filter(function (r) { return r.kind === 'competition'; }).map(function (r) { return ['explore', r, r.town_name, r.release_at, r.ends_at, r.published === false ? 'draft' : st(T4(r.release_at), T4(r.ends_at))]; }))
+      .map(function (x) { return { kind: x[0], r: x[1], title: x[2], starts: x[3], ends: x[4], status: CGONE[x[1].id] ? 'deleted' : x[5], was: x[5] }; }); }
+  function campRpc(fn, b) {
+    (window.__cm = window.__cm || []).push([fn, b]); if (window.__cmFail) return { message: window.__cmFail };
+    var all = campAll(), c = all.find(function (x) { return x.kind === b.p_kind && x.r.id === b.p_id; }), p = b.p || {}, r = c && c.r, k = b.p_kind;
+    if (fn === 'panel_campaigns_list') return all.map(function (x) { return { id: x.r.id, kind: x.kind, title: x.title, name: CNAME[x.r.id] || null, starts: x.starts, ends: x.ends, status: x.status, test: false }; }).sort(function (x, y) { var o = ['live', 'coming', 'draft', 'ended', 'deleted']; return o.indexOf(x.status) - o.indexOf(y.status); });
+    if (fn === 'panel_campaign_get') return c ? Object.assign({}, r, { kind: k, panel_name: CNAME[r.id] || null, status: c.status, joined: k === 'explore' ? (T.explore_entries || []).filter(function (e) { return e.quest_id === r.id; }).length : undefined, sent: k === 'explore' ? (T.explore_entries || []).filter(function (e) { return e.quest_id === r.id && e.submitted_at; }).length : undefined, venues: k === 'earn' ? (T.earn_venues || []).filter(function (v) { return v.campaign_id === r.id; }).map(function (v) { return v.id; }) : undefined }) : null;
+    if (fn === 'panel_campaign_delete') { CGONE[b.p_id] = !!b.p_on; return true; }
+    if (fn === 'panel_campaign_end') { var now = new Date().toISOString(); if (k === 'notice') { r.active = false; r.ends_at = now; } else if (c.status === 'live') r.ends_at = now; else if (k === 'banner') r.active = false; else if (k === 'earn') r.status = 'draft'; else r.published = false; return 'ended'; }
+    if (!r) { r = { id: id(4800 + all.length), active: false, status: 'draft', published: false, kind: k === 'explore' ? 'competition' : undefined }; (k === 'banner' ? CAMPS : k === 'earn' ? T.earn_campaigns : T.quests).push(r); }
+    if (k === 'explore' && p.live) return { message: 'needs_stops' };
+    for (var f in p) if (f !== 'name' && f !== 'live' && f !== 'venues') r[k === 'earn' && f === 'title' ? 'name' : f] = p[f] === '' ? null : p[f];
+    if (p.live != null) { if (k === 'banner') { if (p.live) CAMPS.forEach(function (o) { if (o !== r) o.active = false; }); r.active = p.live; } else if (k === 'earn') r.status = p.live ? 'scheduled' : 'draft'; else r.published = p.live; }
+    if ('name' in p) CNAME[r.id] = p.name || null; return r.id; }
   var LEADS_OUT = {}, leadList = function (r) { var c = Object.assign({}, r); c.n_people = r.people.length; delete c.notes; delete c.same; delete c.history; return c; };
   function leadsRpc(fn, b) {
     var p = b.p || {}, r = LEADS.find(function (x) { return x.id === (b.p_id || b.p_business || b.p_keep); });
@@ -639,6 +661,7 @@
     if ((m = /^\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(p))) {   // W-446: names with digits (panel_leads_v2)
       if (m[1] === 'staff_doc_check') { var cb = {}; try { cb = JSON.parse(init && init.body) || {}; } catch (e) { cb = {}; }   // Dex 15:5x: Mark checked sticks, so the count clears
         T.staff_docs.forEach(function (r) { if (r.staff_id === cb.p_staff && r.item === cb.p_item) r.checked_at = cb.p_checked ? new Date().toISOString() : null; }); }
+      if (/^panel_campaigns?_(list|get|save|end|delete)$/.test(m[1])) { var c14 = {}; try { c14 = JSON.parse(init && init.body) || {}; } catch (e) { c14 = {}; } var o14 = campRpc(m[1], c14); return o14 && o14.message ? json(o14, 400) : json(o14); }   // P-014
       if (/^panel_leads?_(list|page|save|person|join)$/.test(m[1])) { var l12 = {}; try { l12 = JSON.parse(init && init.body) || {}; } catch (e) { l12 = {}; } return json(leadsRpc(m[1], l12)); }   // P-012
       if (m[1] === 'staff_payday_calc' || m[1] === 'panel_pay_settings_save') { var pb = {}; try { pb = JSON.parse(init && init.body) || {}; } catch (e) { pb = {}; }   // W-456: answers follow the choice
         var nx = pb.p_mode === 'last_working' ? { payday: '2026-12-31', covers_from: '2026-12-01', covers_to: '2026-12-31' }
@@ -649,21 +672,11 @@
         RPC.panel_pay_settings_get = { mode: pb.p_mode, day_of_month: pb.p_day || RPC.panel_pay_settings_get.day_of_month, anchor: pb.p_anchor || null, updated_at: new Date().toISOString(), next: nx };
         return json(RPC.panel_pay_settings_get); }
       // W-476: the site's campaigns (Panel > Campaigns) and Scan and Earn venue requests, with state.
-      if (/^campaign_(list|save|set_active|archive)$/.test(m[1]) || /^earn_venue_request(s_list|_mark)$/.test(m[1])) {
+      if (/^earn_venue_request(s_list|_mark)$/.test(m[1])) {
         var cb = {}; try { cb = JSON.parse(init && init.body) || {}; } catch (e) { cb = {}; }
-        var CP = window.__camps = window.__camps || [
-          { id: id(4761), slot: 'home', title: 'Scan and Earn', key_line: 'RM3 for your first venue', button_text: 'See how it works', link: 'unaryx.com/kl/scan-and-earn', photo_url: null, starts_at: '2027-01-05T00:00:00+08:00', ends_at: '2027-02-28T23:59:59+08:00', active: true, archived_at: null },
-          { id: id(4762), slot: 'home', title: 'Chinese New Year 2027', key_line: 'Open houses and lion dances', button_text: 'See what\u2019s on', link: '/events/kuala-lumpur', photo_url: null, starts_at: '2027-02-10T00:00:00+08:00', ends_at: '2027-02-24T23:59:59+08:00', active: false, archived_at: null }];
         var VR = window.__vreqs = window.__vreqs || [
           { id: id(4771), status: 'new', created_at: new Date(NOW - 50 * 60000).toISOString(), landmark_id: id(4781), place_name: 'Kopi Pagi Bangsar', place_address: '12 Jalan Telawi 3, 59100 Kuala Lumpur', lat: 3.1319, lng: 101.6706, contact_name: 'Mei Ling Tan', whatsapp: '012 345 6789', email: 'hello@kopipagi.my', busy_hours: ['weekday_afternoon'] },
           { id: id(4772), status: 'new', created_at: new Date(NOW - 26 * H).toISOString(), landmark_id: null, place_name: 'Roti Bakar Kampung', place_address: '5 Jalan Kampung Baru, 50300', lat: null, lng: null, contact_name: 'Hafiz Rahman', whatsapp: '+60 13 222 3344', email: 'hafiz@example.test', busy_hours: ['weekend'] }];
-        if (m[1] === 'campaign_list') return json(CP.filter(function (c) { return !c.archived_at; }));
-        if (m[1] === 'campaign_set_active') { CP.forEach(function (c) { if (cb.p_on && c.id !== cb.p_id) c.active = false; if (c.id === cb.p_id) c.active = !!cb.p_on; }); return json(null); }
-        if (m[1] === 'campaign_archive') { CP.forEach(function (c) { if (c.id === cb.p_id) { c.archived_at = new Date().toISOString(); c.active = false; } }); return json(null); }
-        if (m[1] === 'campaign_save') { var pp = cb.p || {}, row = pp.id ? CP.find(function (c) { return c.id === pp.id; }) : null;
-          if (!row) { row = { id: id(4790 + CP.length), slot: 'home', active: false, archived_at: null }; CP.push(row); }
-          ['title', 'key_line', 'button_text', 'link', 'photo_url', 'starts_at', 'ends_at'].forEach(function (k) { if (k in pp) row[k] = pp[k] === '' ? null : pp[k]; });
-          return json(row); }
         if (m[1] === 'earn_venue_requests_list') return json(VR.filter(function (r) { return cb.p_status == null || r.status === cb.p_status; }));
         if (m[1] === 'earn_venue_request_mark') { VR.forEach(function (r) { if (r.id === cb.p_id) { r.status = cb.p_status; r.venue_id = cb.p_venue || null; } }); return json({ id: cb.p_id, status: cb.p_status }); }
       }

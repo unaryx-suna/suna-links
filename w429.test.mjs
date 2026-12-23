@@ -44,8 +44,8 @@ else {
   await t('sidebar: the Earn RM1 group above Team with counts on Members and Cash outs', async () => {
     await go('earn');
     const side = await p.locator('#dk-side').innerText();
-    assert.match(side, /Campaigns\s*\d+\s*Team/); assert.match(await p.locator('#pn-sec').innerText(), /Scan and Earn\s*5\s*Money/);   // P-006: a tab of Campaigns
-    assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Campaigns\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);   // W-439a: Earn RM1 is one page, its six entries are tabs
+    assert.match(side, /Campaigns\s*5\s*Places/); assert.match(await p.locator('#pn-sec').innerText(), /‹ Campaigns/);   // P-014: opened from Campaigns
+    assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);   // W-439a: Earn RM1 is one page, its six entries are tabs
   });
   await t('Overview: on with Pause for everyone, the budget, four counts, ending soon', async () => {
     const m = await p.locator('#er-main').innerText();
@@ -54,18 +54,6 @@ else {
     assert.match(m, /Ending soon\s*Venue\s*Ends\s*First\s*Scans\s*Kopi Kaki Collective[\s\S]*@aina\.k\s*2/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/overview-1440.png` });
     await p.locator('[data-er-sw="pause"]').click(); await p.waitForTimeout(300); assert.deepEqual((await calls('earn_set_paused'))[0], { p_paused: true });
-  });
-  await t('Campaigns: list; New campaign side panel with venues, notify, the together line; Schedule saves then schedules', async () => {
-    await go('ecamp');
-    const cm = await p.locator('#er-main').innerText(); assert.match(cm, /Campaigns\s*New campaign[\s\S]*Bangsar Friday drop\s*Scheduled[\s\S]*No venues yet/); assert.doesNotMatch(cm, /\t0\n|\s0$/, 'OD-web-W429-2: never Venues 0');
-    await p.locator('[data-er-newc]').click(); await p.waitForTimeout(300);
-    await p.locator('#ec-name').fill('Weekend markets'); await p.locator('#ec-start').fill('2026-12-19T18:00'); await p.locator('#ec-end').fill('2026-12-19T22:00');
-    assert.equal(await p.locator('#ec-start').evaluate((i) => i.parentNode.querySelector('.er-date-t').textContent), 'Sat 19 Dec 6:00 PM', 'OD-web-W429-1: a styled date');
-    for (const c of await p.locator('[data-ec-v]').all()) await c.check();
-    assert.match(await p.locator('#ec-line').textContent(), /^All 3 venues open together at 6 PM and close together at 10 PM\.$/);
-    if (SHOTS) await p.screenshot({ path: `${SHOTS}/campaign-new-1440.png` });
-    await p.locator('[data-ec-save="schedule"]').click(); await p.waitForTimeout(500);
-    assert.equal((await calls('earn_campaign_schedule'))[0].p_schedule, true);
   });
   await t('Venues: chips and table; Add a venue picks a Suna place; a venue page with QR code, Make a new code (two taps), scans', async () => {
     await go('evenues');

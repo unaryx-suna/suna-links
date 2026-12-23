@@ -1214,7 +1214,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-sitec, #app > #pane-whats, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-camp, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
@@ -1632,40 +1632,6 @@
   .qt-sh input { margin-top: 6px; } .qt-lab { margin: 12px 0 0; font-size: 12.5px; font-weight: 700; color: var(--muted); }
 
   /* W-476 Campaigns (frame 4D) and Venue requests (6E) */
-  #sc2-main { max-width: 992px; }
-  .sc2-top { display: grid; grid-template-columns: 1.08fr 1fr; gap: 16px; }
-  .sc2-box { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
-  .sc2-box h2 { margin: 0 0 10px; font: 800 17px/1.2 var(--display, inherit); }
-  .sc2-row { display: flex; align-items: center; gap: 14px; padding: 12px 10px; border-top: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
-  .sc2-list .sc2-row:first-child { border-top: 0; }
-  .sc2-row.on { background: rgba(201,191,255,.08); }
-  .sc2-row img { flex: none; width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
-  .sc2-rt { flex: 1; min-width: 0; } .sc2-rt b { display: block; font-size: 16px; } .sc2-rt small { display: block; color: var(--muted); font-size: 14px; }
-  .sc2-row .sc-sw[aria-checked="true"] { background: #2E5B3B; }
-  html.pnl .sc-sw:not([aria-checked="true"]) { background: #C9C6D3; }   /* W-476/W-477: an off switch shows on white */
-  .sc2-add { margin-top: 14px; }
-  .sc2-prev { padding: 16px; border-radius: 14px; background: #0F1110; }
-  .sc2-card { display: flex; min-height: 123px; overflow: hidden; border-radius: 14px; background: #22402A; border: 1px solid rgba(246,203,148,.22); }
-  .sc2-card img { flex: none; width: 130px; object-fit: cover; object-position: 50% 40%; }
-  .sc2-card div { padding: 18px; display: flex; flex-direction: column; align-items: flex-start; }
-  #sc2-main .sc2-card b { color: #FFF9D5 !important; font: 700 22px/1.15 var(--display, inherit); }
-  #sc2-main .sc2-card small { margin-top: 3px; color: #BFE0B4 !important; font: 800 13px/1.2 var(--display, inherit); }
-  #sc2-main .sc2-card span { margin-top: 12px; padding: 7px 12px; border-radius: 16px; background: #fff; color: #140F2E !important; font: 800 12px/1 var(--display, inherit); }
-  .sc2-ed { margin-top: 16px; }
-  .sc2-grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
-  .sc2-f { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 53px; border-top: 1px solid var(--line); }
-  .sc2-f > span:first-child { color: var(--muted); font-size: 15px; }
-  .sc2-f input:not([type=file]) { width: auto; min-width: 220px; max-width: 60%; margin: 0; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(127,127,127,.08); color: var(--text); font-family: inherit; font-weight: 700; font-size: 16px; line-height: 1.3; min-height: 36px; }
-  .sc2-f input:not([type=file]):focus { outline: 2px solid #5A44C8; outline-offset: 1px; }
-  .sc2-dates { display: flex; align-items: center; gap: 8px; } .sc2-dates input { min-width: 0 !important; width: 150px; }
-  .sc2-ph { display: flex; align-items: center; gap: 10px; } .sc2-pn { min-width: 160px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-  .sc2-chg { cursor: pointer; }
-  .sc2-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
-  .sc2-acts > button { width: auto; flex: none; min-height: 43px; padding: 0 22px; border-radius: 22px; }
-  .sc2-chg { display: inline-flex; align-items: center; min-height: 33px; padding: 0 14px; border: 1px solid var(--line); border-radius: 18px; font-weight: 800; font-size: 14px; }
-  .sc2-add { width: auto; padding: 0 16px; min-height: 37px; border-radius: 20px; }
-  .sc2-row img { background: #22402A; }
-  @media (max-width: 900px) { .sc2-top, .sc2-grid { grid-template-columns: minmax(0, 1fr); } .sc2-f, .sc2-box { min-width: 0; } .sc2-f { flex-wrap: wrap; row-gap: 6px; padding: 8px 0; } .sc2-f input:not([type=file]) { min-width: 0; max-width: 62%; } .sc2-dates { width: 100%; } .sc2-dates input { flex: 1; width: auto !important; max-width: none !important; } .sc2-pn { min-width: 0; } .sc2-card img { width: 96px; } }
   .vr h2 { margin: 0 0 10px; font-size: 17px; }
   .vr-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
   .vr-tbl th { text-align: left; color: var(--muted); font-size: 13px; font-weight: 600; padding: 0 8px 8px 0; }
@@ -1725,8 +1691,7 @@
   .wn-row.hd { border-top: 0; padding: 10px 16px; color: var(--muted); font-weight: 600; cursor: default; } .wn-row b { display: block; font-size: 15.5px; } .wn-row small { display: block; color: var(--muted); font-size: 14px; } .wn-row .num { text-align: right; font-weight: 700; } .wn-row.hd .num { font-weight: 600; } .wn-row .end { text-align: right; }
   button.wn-row:hover, button.wn-row.on { background: rgba(127,127,127,.10); } .wn-tag { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; } .wn-tag.live { border-color: #BFE0B4; color: #BFE0B4; } html.pnl .wn-tag.live { border-color: #2E5B3B; color: #2E5B3B; } .wn-tag.dim { color: var(--muted); }
   .wn-empty { padding: 32px 16px; text-align: center; color: var(--muted); }
-  .wn-back { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); } .wn-side { position: fixed; z-index: 61; top: 0; right: 0; bottom: 0; width: min(640px, 100%); display: flex; flex-direction: column; background: #1E1F1E; color: var(--text); border-left: 1px solid var(--line); } html.pnl .wn-side { background: #fff; } .wn-back[hidden], .wn-side[hidden] { display: none; }
-  .wn-bd { flex: 1; overflow-y: auto; padding: 22px 26px; } .wn-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .wn-hd h2 { margin: 6px 0 0; font-size: 24px; line-height: 1.2; } .wn-side .ghost, .wn-side .primary { width: auto; min-height: 44px; margin: 0; padding: 0 18px; border-radius: 999px; }
+  .cm-form > .wn-f:first-child, #wn-bd > .wn-f:first-child { margin-top: 0; } .wn-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .wn-hd h2 { margin: 6px 0 0; font-size: 24px; line-height: 1.2; } .wn-side .ghost, .wn-side .primary { width: auto; min-height: 44px; margin: 0; padding: 0 18px; border-radius: 999px; }
   .wn-st { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; color: var(--muted); font-size: 14px; } .wn-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 0; } .wn-tile { padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(127,127,127,.08); } .wn-tile b { display: block; font-size: 24px; } .wn-tile span { color: var(--muted); font-size: 14px; }
   .wn-f { display: block; margin: 16px 0 0; } .wn-f > span, .wn-lb { display: block; margin: 0 0 6px; color: var(--muted); font-size: 14px; font-weight: 600; } .wn-lb { margin-top: 18px; } .wn-f :is(input, select) { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box; margin: 0; } .wn-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
   .wn-f em, .wn-err { display: block; margin: 6px 0 0; color: #FF8A8E; font-style: normal; font-size: 14px; } html.pnl .wn-f em, html.pnl .wn-err { color: #C4282E; } .wn-side .wn-chips { margin: 0 0 6px; } .wn-n { margin: 0; color: var(--muted); font-size: 14px; min-height: 20px; }
@@ -1751,8 +1716,8 @@
   /* P-012 Leads */
   .c7 > div { grid-template-columns: 1.9fr 1.5fr .8fr 1.2fr 1.2fr 1.7fr 84px; } .pl-red { color: #FF8A8E; } html.pnl .pl-red { color: #B3261E; } .pl-ph { display: none; } .pl-ph, .pl-dk { font-style: normal; }
   .pl-t { border-color: currentColor; color: var(--muted); } .pl-t.new { color: #C9BFFF; } .pl-t.fol { color: #F0B37E; } .pl-t.pay { color: #A9DDB6; } html.pnl .pl-t { border-color: currentColor; color: #545867; } html.pnl .pl-t.new { color: #5A44C8; } html.pnl .pl-t.fol { color: #8A5200; } html.pnl .pl-t.pay { color: #2E5B3B; }
-  .pl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; } #pane-plead .pl-top input[type=search] { flex: 1 1 260px; width: auto; max-width: 340px; min-height: 44px; margin: 0; } .pl-fs { display: flex; flex-wrap: wrap; gap: 10px; } .pl-n { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
-  .pl-f { position: relative; } .pl-f .hm-b { gap: 6px; min-height: 44px; } #pane-plead .pl-f small { color: inherit; font-size: 14px; font-weight: 600; opacity: .85; } .pl-f .hm-b i { width: 7px; height: 7px; margin: -4px 0 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .pl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; } :is(#pane-plead, #pane-camp) .pl-top input[type=search] { flex: 1 1 260px; width: auto; max-width: 340px; min-height: 44px; margin: 0; } .pl-fs { display: flex; flex-wrap: wrap; gap: 10px; } .pl-n { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .pl-f { position: relative; } .pl-f .hm-b { gap: 6px; min-height: 44px; } :is(#pane-plead, #pane-camp) .pl-f small { color: inherit; font-size: 14px; font-weight: 600; opacity: .85; } .pl-f .hm-b i { width: 7px; height: 7px; margin: -4px 0 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .pl-menu { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; display: block; min-width: 220px; max-height: 340px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
   .pl-menu button { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: 600 15px/1.2 var(--font); text-align: left; box-shadow: none; } .pl-menu button:hover, .pl-menu button:focus-visible { background: rgba(127,127,127,.16); } .pl-menu button[aria-pressed="true"] { font-weight: 800; color: #C9BFFF; } html.pnl .pl-menu button[aria-pressed="true"] { color: #5A44C8; }
   .pl-bar .hm-a { margin-left: auto; } .pl-bar h2 { overflow-wrap: anywhere; font-size: 24px; line-height: 30px; } .hm-b.no { border-color: #FF8A8E; color: #FF8A8E; } html.pnl .hm-b.no { border-color: #B3261E; color: #B3261E; }
@@ -1768,7 +1733,7 @@
     #hm-pr, #hm-in, #hm-all, #hm-page { padding-top: 12px; } .hm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; } .hm-rest { grid-template-columns: minmax(0, 1fr); gap: 10px; } .hm-b { min-height: 44px; }
     .hm-th { display: none; } .hm-t > .hm-r { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 14px; } .hm-th + .hm-r { border-top: 0; }
     .hm-m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; grid-column: 1; min-width: 0; color: var(--muted); font-size: 14px; } .hm-m > span:empty { display: none; } .hm-m > span { white-space: normal; overflow-wrap: anywhere; } .hm-r > b, .hm-n { grid-column: 1; white-space: normal; overflow-wrap: anywhere; } .c3 .hm-r > .hm-n { margin: -8px 0; }
-    #pl-main { padding-top: 12px; } .pl-ph { display: inline; } .pl-dk { display: none; } .pl-cols { grid-template-columns: minmax(0, 1fr); gap: 0; } #pane-plead .pl-top input[type=search] { flex-basis: 100%; max-width: none; } .pl-fs { flex-wrap: wrap; } .pl-n { margin-left: 0; } .pl-bar { flex-wrap: wrap; } .pl-bar h2 { order: 3; flex: 1 0 100%; } .pl-p { flex-wrap: wrap; } .pl-line { flex-wrap: wrap; }
+    #pl-main { padding-top: 12px; } .pl-ph { display: inline; } .pl-dk { display: none; } .pl-cols { grid-template-columns: minmax(0, 1fr); gap: 0; } :is(#pane-plead, #pane-camp) .pl-top input[type=search] { flex-basis: 100%; max-width: none; } .pl-fs { flex-wrap: wrap; } .pl-n { margin-left: 0; } .pl-bar { flex-wrap: wrap; } .pl-bar h2 { order: 3; flex: 1 0 100%; } .pl-p { flex-wrap: wrap; } .pl-line { flex-wrap: wrap; }
     .pl-f:nth-child(even) .pl-menu { left: auto; right: 0; }
     .hm-a { grid-column: 2; grid-row: 1 / span 2; } .c3 .hm-a { grid-column: 1 / -1; grid-row: auto; margin-top: 8px; } .c3 .hm-a .hm-b { flex: 1; }
   }
@@ -1780,11 +1745,22 @@
   .dtp-pop button[aria-pressed="true"], .dtp-pop [aria-selected="true"] { background: #2E5B3B; color: #fff; } html.pnl .dtp-pop button[aria-pressed="true"], html.pnl .dtp-pop [aria-selected="true"] { background: #5A44C8; color: #fff; }
   @media (prefers-color-scheme: light) { html.staff .dtp-b[aria-expanded="true"] { border-color: #5A44C8; } html.staff .dtp-pop button[aria-pressed="true"], html.staff .dtp-pop [aria-selected="true"] { background: #5A44C8; color: #fff; } }   /* Ops - Design 23 Dec 19:45: forest is dark's colour */
   .dtp .dtp-pop.dtp-t { display: block; } .dtp-t { max-height: 240px; overflow-y: auto; padding: 6px; } .dtp-t button { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: 600 16px/1.2 var(--font); text-align: left; } .dtp-no { width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; font: 700 14px/1.2 var(--font); }
+  .c8 > div { grid-template-columns: minmax(0, 1.9fr) 122px 184px 128px 78px 228px; gap: 12px; } .c8 .hm-a { justify-content: flex-end; } .cm-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; margin: 18px 0 0; } .cm-more b { font-size: 15px; }
+  .cm-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .cm-card { display: flex; flex-direction: column; align-items: center; padding: 20px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); text-align: center; } .cm-card h3 { margin: 16px 0 2px; font-size: 18px; line-height: 24px; } .cm-card p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 19px; }
+  .cm-pic { display: grid; align-content: start; gap: 7px; width: 96px; height: 172px; padding: 14px 8px 8px; border: 1px solid var(--line); border-radius: 16px; } .cm-pic i { border-radius: 7px; background: rgba(127,127,127,.22); height: 26px; } .cm-pic i:first-child { height: 52px; background: #2E5B3B; } html.pnl .cm-pic i:first-child { background: #5A44C8; } .cm-pic.banner { width: min(210px, 100%); grid-template-columns: repeat(3, 1fr); } .cm-pic.banner i { height: 44px; } .cm-pic.banner i:first-child { grid-column: 1 / -1; height: 62px; } .cm-pic.earn i:first-child { justify-self: center; width: 52px; margin: 4px 0 6px; } .cm-pic.earn i:nth-child(n+2) { height: 20px; } .cm-pic.explore i:first-child { height: 88px; } .cm-pic.explore i:nth-child(n+2) { height: 10px; }
+  .cm-step { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 2px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); } html.pnl .cm-step { background: #fff; border-color: #D6D6D2; } .cm-step button { flex: none; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 9px; background: rgba(127,127,127,.16); color: var(--text); font: 700 20px/1 var(--font); box-shadow: none; } .cm-step i { font-style: normal; font-weight: 700; } .cm-step:has(input:disabled), .cm-form .wn-f > input:disabled { opacity: .6; } .wn-f .cm-step input { flex: 1; width: 0; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; font-weight: 700; }
+  .cm-ph { display: flex; align-items: center; gap: 12px; } .cm-ph img { width: 96px; height: 60px; border-radius: 12px; object-fit: cover; } .cm-ph .hm-b { min-height: 44px; cursor: pointer; margin: 0; } .cm-fix { margin: 0; min-height: 44px; display: flex; align-items: center; font-weight: 700; } .cm-note { margin: 12px 0 0; color: var(--muted); font-size: 14px; } .cm-ven { display: grid; gap: 2px; } .cm-ven label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 15px; color: var(--text); } .cm-ven input { width: 20px; height: 20px; margin: 0; } .cm-form .sn-sw { margin: 18px 0 0; }
+  .cm-dev { display: flex; gap: 8px; margin-left: auto; } .cm-dev .hm-b { margin: 0; } .cm-web { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #F5F5F2; color: #140F2E; } .cm-web.ph { width: 260px; margin: 0 auto; } #app .cm-web > small { display: block; padding: 9px 16px; background: #E6E6E0; color: #45415E; font-size: 14px; } .cm-hero { position: relative; background: #2B2622; display: flex; align-items: center; min-height: 230px; padding: 22px; } .cm-hero .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.45); } .cm-hero div { position: relative; min-width: 0; overflow-wrap: anywhere; } #app .cm-hero b { display: block; color: #fff; font-size: 26px; line-height: 31px; } #app .cm-hero p { margin: 6px 0 0; color: #fff; font-size: 15px; } #app .cm-hero span { display: inline-block; margin: 12px 0 0; padding: 10px 16px; border-radius: 999px; background: #fff; color: #140F2E; font-size: 14px; font-weight: 700; } .cm-rest { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px; } .cm-rest i { height: 64px; border-radius: 10px; background: #E6E6E0; } .cm-web.ph .cm-rest { grid-template-columns: 1fr; }
+  .cm-app { max-width: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .cm-app .top { display: block; width: 100%; height: 170px; object-fit: cover; background: rgba(127,127,127,.2); } .cm-app > div { padding: 14px 16px 16px; overflow-wrap: anywhere; } .cm-app b { font-size: 17px; } .cm-app p { margin: 2px 0 0; color: var(--muted); font-size: 14px; } .cm-app span { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-size: 14px; font-weight: 700; } .cm-app em { padding: 5px 10px; border-radius: 999px; background: #2E5B3B; color: #fff; font-style: normal; } html.pnl .cm-app em { background: #5A44C8; } .cm-earn { max-width: 340px; } #app .wn-card:not(.push) small, #app .wn-card:not(.push) p { color: #D5DBD6; } html.pnl .wn-side .sn-sw input:not(:checked), html.pnl .cm-form .sn-sw input:not(:checked) { background: #BDBDB8; }
+  .cm-box { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.6); } .cm-box > div { width: min(420px, 100%); padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #1E1F1E; color: var(--text); } html.pnl .cm-box > div { background: #fff; } .cm-box h3 { margin: 0; font-size: 19px; line-height: 25px; overflow-wrap: anywhere; } .cm-box p { margin: 4px 0 0; color: var(--muted); font-size: 15px; } .cm-box .hm-b { min-height: 44px; }
+  @media (max-width: 1199px) { .cm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 899px) { .c8 .hm-a { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; margin-top: 8px; } .cm-more { grid-template-columns: minmax(0, 1fr); } .wn-look { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 480px) { .cm-form .wn-2:has(.cm-step) { grid-template-columns: minmax(0, 1fr); } .cm-cards { gap: 12px; } .cm-card { padding: 14px 10px; } .cm-hero { min-height: 200px; } }
   .wn-hits { display: grid; gap: 6px; margin: 6px 0 0; } .wn-hits button { width: 100%; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--text); font: 600 14px/1.3 var(--font); text-align: left; }
   .wn-side .sn-sw { margin: 18px 0 0; } .wn-side .sn-sw b { font-size: 16px; color: var(--text); } .wn-side .sn-sw small { font-weight: 500; } .wn-look { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .wn-card { padding: 14px 16px; border-radius: 18px; background: #1D2B22; color: #fff; min-width: 0; overflow-wrap: anywhere; } html.pnl .wn-side .wn-card:not(.push) small { color: #fff; } .wn-card.push { background: rgba(127,127,127,.10); border: 1px solid var(--line); color: var(--text); } .wn-card b { display: block; font-size: 15.5px; } .wn-card small { display: block; font-size: 14px; opacity: .8; } .wn-card i { display: inline-block; margin: 10px 0 0; padding: 8px 12px; border-radius: 999px; background: #fff; color: #140F2E; font: 700 14px/1.2 var(--font); }
   .wn-log { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .wn-log span:last-child { color: var(--muted); flex: none; }
-  .wn-ft { border-top: 1px solid var(--line); padding: 14px 26px; } .wn-ft > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; } .wn-ft p { margin: 0 0 10px; } .wn-side .ghost.red { border-color: #FF8A8E; color: #FF8A8E; } html.pnl .wn-side .ghost.red { border-color: #C4282E; color: #C4282E; }
-  @media (max-width: 899px) { .wn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .wn-row.hd { display: none; } .wn-row:nth-child(2) { border-top: 0; } .wn-row > .num, .wn-row > .big { display: none; } .wn-row > span:nth-child(1) { grid-column: 1; grid-row: 1; } .wn-row > .end { grid-column: 2; grid-row: 1; } .wn-row > span:nth-child(2), .wn-row > span:nth-child(3) { grid-column: 1 / -1; color: var(--muted); } .wn-row > .big:not(:empty) { display: block; grid-column: 1 / -1; margin-top: 4px; } #pane-whats { padding-top: 16px; } .pn-tabs.sub { padding-bottom: 12px; } .wn-side { border-left: 0; } .wn-2.dates { grid-template-columns: minmax(0, 1fr); } .wn-bd { padding: 16px; } .wn-ft { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); } }
+  .wn-ft { margin: 18px 0 0; } .wn-ft > div .hm-b { min-height: 44px; } .wn-ft > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; } .wn-ft p { margin: 0 0 10px; } .wn-side .ghost.red { border-color: #FF8A8E; color: #FF8A8E; } html.pnl .wn-side .ghost.red { border-color: #C4282E; color: #C4282E; }
+  @media (max-width: 899px) { .wn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .wn-row.hd { display: none; } .wn-row:nth-child(2) { border-top: 0; } .wn-row > .num, .wn-row > .big { display: none; } .wn-row > span:nth-child(1) { grid-column: 1; grid-row: 1; } .wn-row > .end { grid-column: 2; grid-row: 1; } .wn-row > span:nth-child(2), .wn-row > span:nth-child(3) { grid-column: 1 / -1; color: var(--muted); } .wn-row > .big:not(:empty) { display: block; grid-column: 1 / -1; margin-top: 4px; } #pane-camp { padding-top: 16px; } .pn-tabs.sub { padding-bottom: 12px; } .wn-2.dates { grid-template-columns: minmax(0, 1fr); } }
   #app.pn #back-home, #app.pn #tab-capture { display: none; } .pn-title { display: none; } #app.pn .pn-title { display: block; flex: 1; text-align: center; font-weight: 800; font-size: 16px; }
   #app.pn #btn-menu { font-size: 0; width: auto; padding: 0 14px; border-radius: 999px; min-height: 44px; } #app.pn #btn-menu::after { content: 'Menu'; font-size: 14px; font-weight: 700; }
   .pn-sheet { width: 100%; background: #1A1C1B; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; align-self: flex-end; }
@@ -1884,8 +1860,8 @@
   .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: #C9BFFF; } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
 
   /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): one spacing rule for the Team pages and the staff app ── */
-  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-sitec, #pane-whats, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
-  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-sitec, #pane-whats, #pane-suna { padding-left: 32px; padding-right: 32px; } }
+  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-suna { padding-left: 32px; padding-right: 32px; } }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
   #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }   /* lists; grids (people, board) use gap */
@@ -2064,7 +2040,7 @@
   @media (max-width: 899px) { .sx-top .r, .sx-lim { width: 100%; } .sx-top .r .sx-btn { flex: 1 1 auto; padding: 0 14px; white-space: nowrap; } .sx-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; } .sx-chips.sx-kind { margin: 0; padding: 0; } .sx-chips .chip { flex: none; } .sx-tiles { gap: 10px; } .sx-tiles .card:not(.sx-lim) { flex: 1; }
     .sx-ar { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 12px; padding: 14px 0; border-radius: 0; border-bottom: 1px solid var(--line); align-items: start; } .sx-ar.on { background: none; } .sx-ar .sx-th { grid-row: 1 / 4; } .sx-ar .p { grid-column: 2; grid-row: 1; } .sx-ar .m { grid-column: 3; grid-row: 1; text-align: right; } .sx-ar .w { grid-column: 2 / 4; grid-row: 2; } .sx-ar .w b { font-weight: 600; } .sx-ar .d { grid-column: 2 / 4; grid-row: 3; font-size: 14px; } .sx-ar .a { grid-column: 2 / 4; grid-row: 4; margin-top: 8px; } .sx-ar .sx-btn { min-height: 44px; } .sx-gh { margin-left: 0; } }
   /* W445-FLOOR-START (generated by scripts/w445-type-floor.py; do not edit by hand) */
-  :where(html.pna) :is(.sub), :where(html.pna) :is(label), :where(html.pna) :is(.locline), :where(html.pna) :is(.locline .why), :where(html.pna) :is(.thumb .x), :where(html.pna) :is(.thumb .cov), :where(html.pna) :is(.thumb .rep), :where(html.pna) :is(.thumb .credit), :where(html.pna) :is(.addphoto), :where(html.pna) :is(.qbar), :where(html.pna) :is(.item .acts button), :where(html.pna) :is(.item .when), :where(html.pna) :is(.item .said), :where(html.pna) :is(.badge), :where(html.pna) :is(.or-step), :where(html.pna) :is(.or-test), :where(html.pna) :is(.ib-chips button), :where(html.pna) :is(.ib-row .ago), :where(html.pna) :is(.ib-k), :where(html.pna) :is(.ib-row small), :where(html.pna) :is(.or2 small), :where(html.pna) :is(.or2 .chip), :where(html.pna) :is(.od-org .ey), :where(html.pna) :is(.od-org .ln .k), :where(html.pna) :is(.od-ord small), :where(html.pna) :is(.od-h), :where(html.pna) :is(.od-ck em), :where(html.pna) :is(.od-sent i), :where(html.pna) :is(.od-dr .pic .len), :where(html.pna) :is(.od-dr .t), :where(html.pna) :is(.cl-tag), :where(html.pna) :is(.shoot small), :where(html.pna) :is(.updatebar), :where(html.pna) :is(.shotsrc), :where(html.pna) :is(.build), :where(html.pna) :is(.runbar), :where(html.pna) :is(.runbar button), :where(html.pna) :is(.savebar .why), :where(html.pna) :is(.opt small), :where(html.pna) :is(.evstate), :where(html.pna) :is(.crrow small), :where(html.pna) :is(.crtag), :where(html.pna) :is(.amlane), :where(html.pna) :is(.note), :where(html.pna) :is(.err), :where(html.pna) :is(.ok), :where(html.pna) :is(.item p), :where(html.pna) :is(.install), :where(html.pna) :is(.hday label), :where(html.pna) :is(.hperiod .dash), :where(html.pna) :is(.hinherit), :where(html.pna) :is(.hclosed), :where(html.pna) :is(.hinherit button), :where(html.pna) :is(.hadd), :where(html.pna) :is(.tag), :where(html.pna) :is(.home-h), :where(html.pna) :is(.home-t small), :where(html.pna) :is(.nophoto .row > button), :where(html.pna) :is(.am-lane), :where(html.pna) :is(.seg > *), :where(html.pna) :is(.pm-item .cr), :where(html.pna) :is(.nocredit), :where(html.pna) :is(.pm-item .acts button), :where(html.pna) :is(.pm-rm), :where(html.pna) :is(.evgal-item .evgal-rm), :where(html.pna) :is(.wt-h), :where(html.pna) :is(.wt-h .n), :where(html.pna) :is(.wt-tx small), :where(html.pna) :is(.wt-age), :where(html.pna) :is(.wt-soon), :where(html.pna) :is(.wt-pill), :where(html.pna) :is(.wt-rep-sub), :where(html.pna) :is(.wt-rep-av), :where(html.pna) :is(.wt-rep-dl div), :where(html.pna) :is(.wt-rep-link), :where(html.pna) :is(.wt-rep-map span), :where(html.pna) :is(.wt-detail .wt-tx small.wt-chip), :where(html.pna) :is(.sc-kept), :where(html.pna) :is(.wt-miss span), :where(html.pna) :is(.wt-foot p), :where(html.pna) :is(.wt-pinl), :where(html.pna) :is(.wt-pinst), :where(html.pna) :is(.wt-edit label > span:first-child), :where(html.pna) :is(.wt-saved), :where(html.pna) :is(.wt-ok), :where(html.pna) :is(.rp-table th), :where(html.pna) :is(.og-sec), :where(html.pna) :is(.og-st), :where(html.pna) :is(.rp-pill), :where(html.pna) :is(.ed-count), :where(html.pna) :is(.ed-note), :where(html.pna) :is(.ed-day > span:first-child), :where(html.pna) :is(.ed-day .ed-tg), :where(html.pna) :is(.ed-card small), :where(html.pna) :is(.ed-card .at), :where(html.pna) :is(.ed-card .pr), :where(html.pna) :is(.xp-l), :where(html.pna) :is(.xp-count small), :where(html.pna) :is(.xp-t), :where(html.pna) :is(.xp-t th), :where(html.pna) :is(.xp-av), :where(html.pna) :is(.xp-b), :where(html.pna) :is(.xp-win .xp-wt small), :where(html.pna) :is(.xp-foot), :where(html.pna) :is(.xp-ph figcaption), :where(html.pna) :is(.xp-sf figcaption), :where(html.pna) :is(.xp-side label), :where(html.pna) :is(.xp-sc button), :where(html.pna) :is(.xp-msg), :where(html.pna) :is(.xp-oj), :where(html.pna) :is(.tm-pill), :where(html.pna) :is(.tm-pt small), :where(html.pna) :is(.tm-wk), :where(html.pna) :is(.tm-fine), :where(html.pna) :is(.sh-wk), :where(html.pna) :is(.sh-head span), :where(html.pna) :is(.sh-cell .sh-pay), :where(html.pna) :is(.hr-s .hr-gap), :where(html.pna) :is(.py-todo), :where(html.pna) :is(.py-ev small), :where(html.pna) :is(.py-ev .acts .ghost), :where(html.pna) :is(.py-obh small), :where(html.pna) :is(.py-pill), :where(html.pna) :is(.py-obl small), :where(html.pna) :is(.py-shot), :where(html.pna) :is(.py-by), :where(html.pna) :is(.py-oba button), :where(html.pna) :is(.py-obr button), :where(html.pna) :is(.py-obf .ghost), :where(html.pna) :is(.pm-t small), :where(html.pna) :is(.pm-st), :where(html.pna) :is(.pm-hd small), :where(html.pna) :is(.pm-lh span), :where(html.pna) :is(.pm-pth.pdf), :where(html.pna) :is(.pm-lg small), :where(html.pna) :is(.pm-lg .ghost), :where(html.pna) :is(.ea-st), :where(html.pna) :is(.ob-pill), :where(html.pna) :is(.ob-row small), :where(html.pna) :is(.ob-rl .linkish), :where(html.pna) :is(.ob-form label), :where(html.pna) :is(.sh-cell small), :where(html.pna) :is(.sh-req small), :where(html.pna) :is(.tk-h span), :where(html.pna) :is(.tk-meta), :where(html.pna) :is(.tm-av.sm), :where(html.pna) :is(.ph-h small), :where(html.pna) :is(.ph-open), :where(html.pna) :is(.tk-tag), :where(html.pna) :is(.tk-rv), :where(html.pna) :is(.ph-acts button), :where(html.pna) :is(.st-add small), :where(html.pna) :is(.st-fine), :where(html.pna) :is(.lk-who small), :where(html.pna) :is(.lk-nums span small), :where(html.pna) :is(.lb-chips .chip), :where(html.pna) :is(.lb-t th), :where(html.pna) :is(.lb-r small), :where(html.pna) :is(.lb-r .none), :where(html.pna) :is(.lb-rank), :where(html.pna) :is(.lb-tag), :where(html.pna) :is(.lb-foot), :where(html.pna) :is(.sa-who small), :where(html.pna) :is(.sa-h), :where(html.pna) :is(.sa-row small), :where(html.pna) :is(.sa-l), :where(html.pna) :is(.sa-fine), :where(html.pna) :is(.sa-ev small), :where(html.pna) :is(.sa-ph.drive), :where(html.pna) :is(.sa-fix > small), :where(html.pna) :is(.lk-src), :where(html.pna) :is(.lk-add), :where(html.pna) :is(.lk-foot), :where(html.pna) :is(.sd-r small), :where(html.pna) :is(.sd-r .sd-act button), :where(html.pna) :is(.sd-tag), :where(html.pna) :is(.sd-only), :where(html.pna) :is(.md-r .v small), :where(html.pna) :is(.md-r button), :where(html.pna) :is(.md-form label), :where(html.pna) :is(.tp-pill), :where(html.pna) :is(.hr-tile small), :where(html.pna) :is(.hr-row.hr-head), :where(html.pna) :is(.hr-row small), :where(html.pna) :is(.er-fb), :where(html.pna) :is(.hr-pl), :where(html.pna) :is(.hr-note span), :where(html.pna) :is(.hr-ed), :where(html.pna) :is(.hr-chip), :where(html.pna) :is(.hr-acts button), :where(html.pna) :is(.hr-pop-head .linkish), :where(html.pna) :is(.hr-pop label), :where(html.pna) :is(.md-r .rd), :where(html.pna) :is(.hr-cards .hr-row > .hr-s), :where(html.pna) :is(.er-big small), :where(html.pna) :is(.er-tbl), :where(html.pna) :is(.er-tbl th), :where(html.pna) :is(.er-tbl td button), :where(html.pna) :is(.er-st), :where(html.pna) :is(.er-chips2 button), :where(html.pna) :is(.er-f label), :where(html.pna) :is(.er-f .hint), :where(html.pna) :is(.er-picks button), :where(html.pna) :is(.er-picks small), :where(html.pna) :is(.er-msgbox), :where(html.pna) :is(.er-msgbox small), :where(html.pna) :is(.er-qr .code), :where(html.pna) :is(.er-kv2), :where(html.pna) :is(.er-kv2 .lk), :where(html.pna) :is(.er-coming), :where(html.pna) :is(.er-sm), :where(html.pna) :is(.lb-who .sa-av), :where(html.pna) :is(.lb-src), :where(html.pna) :is(.lb-cards small), :where(html.pna) :is(.lb-note), :where(html.pna) :is(.lb-er span), :where(html.pna) :is(.lb-b small), :where(html.pna) :is(.lb-me-n small), :where(html.pna) :is(.qt-ch small), :where(html.pna) :is(.qt-ch .sa-av), :where(html.pna) :is(.qt-t small), :where(html.pna) :is(.qt-lab), :where(html.pna) :is(#sc2-main .sc2-card small), :where(html.pna) :is(#sc2-main .sc2-card span), :where(html.pna) :is(.vr-tbl th), :where(html.pna) :is(.vr-d p small), :where(html.pna) :is(html.pnl .or2 .chip), :where(html.pna) :is(html.pnl .od-org .ln .k), :where(html.pna) :is(html.pnl .od-ord small), :where(html.pna) :is(.er-photo), :where(html.pna) :is(.er-kv .lk), :where(html.pna) :is(.er-why), :where(html.pna) :is(.er-chips button), :where(html.pna) :is(.ce-day), :where(html.pna) :is(.ce-r small), :where(html.pna) :is(.ce-r button), :where(html.pna) :is(.ex-fields label), :where(html.pna) :is(.ex-raw), :where(html.pna) :is(.sd-msg), :where(html.pna) :is(.av-ev small), :where(html.pna) :is(.av-ev .r), :where(html.pna) :is(.av-ev .r button), :where(html.pna) :is(.av-sw small), :where(html.pna) :is(.av-st), :where(html.pna) :is(.sh-ev), :where(html.pna) :is(.sh-cell.wk), :where(html.pna) :is(.sh-cell.na), :where(html.pna) :is(.te-need), :where(html.pna) :is(.ld-t small), :where(html.pna) :is(.ld-b button), :where(html.pna) :is(.tk-more), :where(html.pna) :is(.of-t small), :where(html.pna) :is(.of-t span), :where(html.pna) :is(.pf-ours), :where(html.pna) :is(.of-live > span), :where(html.pna) :is(.sx-pill), :where(html.pna) :is(.sx-th), :where(html.pna) :is(.sx-r small), :where(html.pna) :is(.sx-rc .pic), :where(html.pna) :is(.sx-steps i), :where(html.pna) :is(.sx-steps small), :where(html.pna) :is(.sx-lim .sx-btn) { font-size: 14px; }
+  :where(html.pna) :is(.sub), :where(html.pna) :is(label), :where(html.pna) :is(.locline), :where(html.pna) :is(.locline .why), :where(html.pna) :is(.thumb .x), :where(html.pna) :is(.thumb .cov), :where(html.pna) :is(.thumb .rep), :where(html.pna) :is(.thumb .credit), :where(html.pna) :is(.addphoto), :where(html.pna) :is(.qbar), :where(html.pna) :is(.item .acts button), :where(html.pna) :is(.item .when), :where(html.pna) :is(.item .said), :where(html.pna) :is(.badge), :where(html.pna) :is(.or-step), :where(html.pna) :is(.or-test), :where(html.pna) :is(.ib-chips button), :where(html.pna) :is(.ib-row .ago), :where(html.pna) :is(.ib-k), :where(html.pna) :is(.ib-row small), :where(html.pna) :is(.or2 small), :where(html.pna) :is(.or2 .chip), :where(html.pna) :is(.od-org .ey), :where(html.pna) :is(.od-org .ln .k), :where(html.pna) :is(.od-ord small), :where(html.pna) :is(.od-h), :where(html.pna) :is(.od-ck em), :where(html.pna) :is(.od-sent i), :where(html.pna) :is(.od-dr .pic .len), :where(html.pna) :is(.od-dr .t), :where(html.pna) :is(.cl-tag), :where(html.pna) :is(.shoot small), :where(html.pna) :is(.updatebar), :where(html.pna) :is(.shotsrc), :where(html.pna) :is(.build), :where(html.pna) :is(.runbar), :where(html.pna) :is(.runbar button), :where(html.pna) :is(.savebar .why), :where(html.pna) :is(.opt small), :where(html.pna) :is(.evstate), :where(html.pna) :is(.crrow small), :where(html.pna) :is(.crtag), :where(html.pna) :is(.amlane), :where(html.pna) :is(.note), :where(html.pna) :is(.err), :where(html.pna) :is(.ok), :where(html.pna) :is(.item p), :where(html.pna) :is(.install), :where(html.pna) :is(.hday label), :where(html.pna) :is(.hperiod .dash), :where(html.pna) :is(.hinherit), :where(html.pna) :is(.hclosed), :where(html.pna) :is(.hinherit button), :where(html.pna) :is(.hadd), :where(html.pna) :is(.tag), :where(html.pna) :is(.home-h), :where(html.pna) :is(.home-t small), :where(html.pna) :is(.nophoto .row > button), :where(html.pna) :is(.am-lane), :where(html.pna) :is(.seg > *), :where(html.pna) :is(.pm-item .cr), :where(html.pna) :is(.nocredit), :where(html.pna) :is(.pm-item .acts button), :where(html.pna) :is(.pm-rm), :where(html.pna) :is(.evgal-item .evgal-rm), :where(html.pna) :is(.wt-h), :where(html.pna) :is(.wt-h .n), :where(html.pna) :is(.wt-tx small), :where(html.pna) :is(.wt-age), :where(html.pna) :is(.wt-soon), :where(html.pna) :is(.wt-pill), :where(html.pna) :is(.wt-rep-sub), :where(html.pna) :is(.wt-rep-av), :where(html.pna) :is(.wt-rep-dl div), :where(html.pna) :is(.wt-rep-link), :where(html.pna) :is(.wt-rep-map span), :where(html.pna) :is(.wt-detail .wt-tx small.wt-chip), :where(html.pna) :is(.sc-kept), :where(html.pna) :is(.wt-miss span), :where(html.pna) :is(.wt-foot p), :where(html.pna) :is(.wt-pinl), :where(html.pna) :is(.wt-pinst), :where(html.pna) :is(.wt-edit label > span:first-child), :where(html.pna) :is(.wt-saved), :where(html.pna) :is(.wt-ok), :where(html.pna) :is(.rp-table th), :where(html.pna) :is(.og-sec), :where(html.pna) :is(.og-st), :where(html.pna) :is(.rp-pill), :where(html.pna) :is(.ed-count), :where(html.pna) :is(.ed-note), :where(html.pna) :is(.ed-day > span:first-child), :where(html.pna) :is(.ed-day .ed-tg), :where(html.pna) :is(.ed-card small), :where(html.pna) :is(.ed-card .at), :where(html.pna) :is(.ed-card .pr), :where(html.pna) :is(.xp-l), :where(html.pna) :is(.xp-count small), :where(html.pna) :is(.xp-t), :where(html.pna) :is(.xp-t th), :where(html.pna) :is(.xp-av), :where(html.pna) :is(.xp-b), :where(html.pna) :is(.xp-win .xp-wt small), :where(html.pna) :is(.xp-foot), :where(html.pna) :is(.xp-ph figcaption), :where(html.pna) :is(.xp-sf figcaption), :where(html.pna) :is(.xp-side label), :where(html.pna) :is(.xp-sc button), :where(html.pna) :is(.xp-msg), :where(html.pna) :is(.xp-oj), :where(html.pna) :is(.tm-pill), :where(html.pna) :is(.tm-pt small), :where(html.pna) :is(.tm-wk), :where(html.pna) :is(.tm-fine), :where(html.pna) :is(.sh-wk), :where(html.pna) :is(.sh-head span), :where(html.pna) :is(.sh-cell .sh-pay), :where(html.pna) :is(.hr-s .hr-gap), :where(html.pna) :is(.py-todo), :where(html.pna) :is(.py-ev small), :where(html.pna) :is(.py-ev .acts .ghost), :where(html.pna) :is(.py-obh small), :where(html.pna) :is(.py-pill), :where(html.pna) :is(.py-obl small), :where(html.pna) :is(.py-shot), :where(html.pna) :is(.py-by), :where(html.pna) :is(.py-oba button), :where(html.pna) :is(.py-obr button), :where(html.pna) :is(.py-obf .ghost), :where(html.pna) :is(.pm-t small), :where(html.pna) :is(.pm-st), :where(html.pna) :is(.pm-hd small), :where(html.pna) :is(.pm-lh span), :where(html.pna) :is(.pm-pth.pdf), :where(html.pna) :is(.pm-lg small), :where(html.pna) :is(.pm-lg .ghost), :where(html.pna) :is(.ea-st), :where(html.pna) :is(.ob-pill), :where(html.pna) :is(.ob-row small), :where(html.pna) :is(.ob-rl .linkish), :where(html.pna) :is(.ob-form label), :where(html.pna) :is(.sh-cell small), :where(html.pna) :is(.sh-req small), :where(html.pna) :is(.tk-h span), :where(html.pna) :is(.tk-meta), :where(html.pna) :is(.tm-av.sm), :where(html.pna) :is(.ph-h small), :where(html.pna) :is(.ph-open), :where(html.pna) :is(.tk-tag), :where(html.pna) :is(.tk-rv), :where(html.pna) :is(.ph-acts button), :where(html.pna) :is(.st-add small), :where(html.pna) :is(.st-fine), :where(html.pna) :is(.lk-who small), :where(html.pna) :is(.lk-nums span small), :where(html.pna) :is(.lb-chips .chip), :where(html.pna) :is(.lb-t th), :where(html.pna) :is(.lb-r small), :where(html.pna) :is(.lb-r .none), :where(html.pna) :is(.lb-rank), :where(html.pna) :is(.lb-tag), :where(html.pna) :is(.lb-foot), :where(html.pna) :is(.sa-who small), :where(html.pna) :is(.sa-h), :where(html.pna) :is(.sa-row small), :where(html.pna) :is(.sa-l), :where(html.pna) :is(.sa-fine), :where(html.pna) :is(.sa-ev small), :where(html.pna) :is(.sa-ph.drive), :where(html.pna) :is(.sa-fix > small), :where(html.pna) :is(.lk-src), :where(html.pna) :is(.lk-add), :where(html.pna) :is(.lk-foot), :where(html.pna) :is(.sd-r small), :where(html.pna) :is(.sd-r .sd-act button), :where(html.pna) :is(.sd-tag), :where(html.pna) :is(.sd-only), :where(html.pna) :is(.md-r .v small), :where(html.pna) :is(.md-r button), :where(html.pna) :is(.md-form label), :where(html.pna) :is(.tp-pill), :where(html.pna) :is(.hr-tile small), :where(html.pna) :is(.hr-row.hr-head), :where(html.pna) :is(.hr-row small), :where(html.pna) :is(.er-fb), :where(html.pna) :is(.hr-pl), :where(html.pna) :is(.hr-note span), :where(html.pna) :is(.hr-ed), :where(html.pna) :is(.hr-chip), :where(html.pna) :is(.hr-acts button), :where(html.pna) :is(.hr-pop-head .linkish), :where(html.pna) :is(.hr-pop label), :where(html.pna) :is(.md-r .rd), :where(html.pna) :is(.hr-cards .hr-row > .hr-s), :where(html.pna) :is(.er-big small), :where(html.pna) :is(.er-tbl), :where(html.pna) :is(.er-tbl th), :where(html.pna) :is(.er-tbl td button), :where(html.pna) :is(.er-st), :where(html.pna) :is(.er-chips2 button), :where(html.pna) :is(.er-f label), :where(html.pna) :is(.er-f .hint), :where(html.pna) :is(.er-picks button), :where(html.pna) :is(.er-picks small), :where(html.pna) :is(.er-msgbox), :where(html.pna) :is(.er-msgbox small), :where(html.pna) :is(.er-qr .code), :where(html.pna) :is(.er-kv2), :where(html.pna) :is(.er-kv2 .lk), :where(html.pna) :is(.er-coming), :where(html.pna) :is(.er-sm), :where(html.pna) :is(.lb-who .sa-av), :where(html.pna) :is(.lb-src), :where(html.pna) :is(.lb-cards small), :where(html.pna) :is(.lb-note), :where(html.pna) :is(.lb-er span), :where(html.pna) :is(.lb-b small), :where(html.pna) :is(.lb-me-n small), :where(html.pna) :is(.qt-ch small), :where(html.pna) :is(.qt-ch .sa-av), :where(html.pna) :is(.qt-t small), :where(html.pna) :is(.qt-lab), :where(html.pna) :is(.vr-tbl th), :where(html.pna) :is(.vr-d p small), :where(html.pna) :is(html.pnl .or2 .chip), :where(html.pna) :is(html.pnl .od-org .ln .k), :where(html.pna) :is(html.pnl .od-ord small), :where(html.pna) :is(.er-photo), :where(html.pna) :is(.er-kv .lk), :where(html.pna) :is(.er-why), :where(html.pna) :is(.er-chips button), :where(html.pna) :is(.ce-day), :where(html.pna) :is(.ce-r small), :where(html.pna) :is(.ce-r button), :where(html.pna) :is(.ex-fields label), :where(html.pna) :is(.ex-raw), :where(html.pna) :is(.sd-msg), :where(html.pna) :is(.av-ev small), :where(html.pna) :is(.av-ev .r), :where(html.pna) :is(.av-ev .r button), :where(html.pna) :is(.av-sw small), :where(html.pna) :is(.av-st), :where(html.pna) :is(.sh-ev), :where(html.pna) :is(.sh-cell.wk), :where(html.pna) :is(.sh-cell.na), :where(html.pna) :is(.te-need), :where(html.pna) :is(.ld-t small), :where(html.pna) :is(.ld-b button), :where(html.pna) :is(.tk-more), :where(html.pna) :is(.of-t small), :where(html.pna) :is(.of-t span), :where(html.pna) :is(.pf-ours), :where(html.pna) :is(.of-live > span), :where(html.pna) :is(.sx-pill), :where(html.pna) :is(.sx-th), :where(html.pna) :is(.sx-r small), :where(html.pna) :is(.sx-rc .pic), :where(html.pna) :is(.sx-steps i), :where(html.pna) :is(.sx-steps small), :where(html.pna) :is(.sx-lim .sx-btn) { font-size: 14px; }
   @media (min-width: 900px) { :where(html.pna) :is(.dk-side .city), :where(html.pna) :is(.dk-side h4), :where(html.pna) :is(.dk-nav .n), :where(html.pna) :is(.dk-side .dk-foot .dk-nav), :where(html.pna) :is(.dk-stat span), :where(html.pna) :is(.dk-li small), :where(html.pna) :is(.dk-fin small), :where(html.pna) :is(.dk-fin button), :where(html.pna) :is(.dk-tbl th), :where(html.pna) :is(.dk-tbl .r button), :where(html.pna) :is(.dk-foot-note) { font-size: 14px; } }
   @media (max-width: 760px) { :where(html.pna) :is(.hr-row > .hr-s) { font-size: 14px; } }
   @media (max-width: 600px) { :where(html.pna) :is(.er-tbl td:nth-child(n+3)) { font-size: 14px; } }
@@ -2525,9 +2501,7 @@
   <!-- W-438 (Brian approved 16 Dec 09:00; claude/design/staff-leaderboard-1612/staff-leaderboard.png): Team > Leaderboard -->
   <!-- W-440 (Brian approved 16 Dec 13:00; leads-and-broadcast.png frames 1-3): Leads -->
   <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>
-  <div class="wrap" id="pane-whats" hidden><div id="wn-main"></div></div>
-  <div class="wn-back" id="wn-back" hidden></div><aside class="wn-side" id="wn-side" role="dialog" aria-modal="true" aria-labelledby="wn-h" hidden><div class="wn-bd" id="wn-bd"></div><div class="wn-ft" id="wn-ft"></div></aside>   <!-- P-006 What's happening -->
-  <div class="wrap" id="pane-sitec" hidden><div id="sc2-main"></div></div>
+  <div class="wrap" id="pane-camp" hidden><div id="cm-main"></div><div id="cm-notice" hidden><div id="cm-nbar"></div><div class="pl-cols"><section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card wn-side" id="wn-side"><div id="wn-bd"></div><div class="wn-ft" id="wn-ft"></div></div></section><div id="cm-nside"></div></div></div></div>   <!-- P-014 Campaigns; the App notice form (P-006) sits in its own page -->
   <div class="wrap" id="pane-expenses" hidden><div class="sx-grid" id="sx-grid"><div class="sx-main" id="sx-main"></div><aside class="sx-pane" id="sx-pane" aria-label="Expense" hidden></aside></div></div>   <!-- P-003 Team > Expenses (admin only) -->
   <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
   <div class="wrap" id="pane-pmenu" hidden><div class="er-cols"><div id="pm-main"></div><aside class="er-side" id="pm-side" hidden></aside></div></div>   <!-- W-465 Places > Menus and claims (admin only) -->
@@ -2954,7 +2928,7 @@
     <button class="opt" id="menu-xentries" hidden>Explore entries <span class="badge zero" id="x-entries-count">0</span><small>Every entry sent, with its flags</small></button>
     <button class="opt" id="menu-xjudging" hidden>Explore judging <span class="badge zero" id="x-judging-count">0</span><small>Entries left for you to score</small></button>
     <button class="opt" id="menu-xpayouts" hidden>Explore payouts<small>The winner’s checks and receipt</small></button>
-    <button class="opt" id="menu-sitec" hidden>Campaigns<small>The home page spot on unaryx.com</small></button>
+    <button class="opt" id="menu-sitec" hidden>Campaigns<small>In the app and on unaryx.com</small></button>
     <button class="opt" id="menu-biz" hidden>Business<small>Cash, runway, goals and what waits on you</small></button>
     <button class="opt" id="menu-expenses" hidden>Expenses <span class="badge zero" id="expenses-count">0</span><small>Transport and tickets the team paid for</small></button>
     <button class="opt" id="menu-pay" hidden>Pay<small>When the team is paid</small></button>
@@ -2962,7 +2936,6 @@
     <button class="opt" id="menu-lboard" hidden>Leaderboard<small>Whose link brought the most sign-ups</small></button>
     <button class="opt" id="menu-links" hidden>Links<small>Each person’s own link and what came of it</small></button>
     <button class="opt" id="menu-earn" hidden>Scan and Earn <span class="badge zero" id="earn-count">0</span><small>On or paused, budget, ending soon</small></button>
-    <button class="opt" id="menu-ecamp" hidden>Campaigns<small>Several venues at the same time</small></button>
     <button class="opt" id="menu-evenues" hidden>Venues<small>Where people scan and earn</small></button>
     <button class="opt" id="menu-emembers" hidden>Members <span class="badge zero" id="emembers-count">0</span><small>IC to check, joined, banned</small></button>
     <button class="opt" id="menu-ecash" hidden>Cash outs <span class="badge zero" id="ecash-count">0</span><small>Money to pay out</small></button>
@@ -3592,7 +3565,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v196';
+const BUILD = 'field-v197';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8386,7 +8359,7 @@ function openMenu() {
   $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-biz').hidden = !(profile && profile.is_admin); $('menu-sitec').hidden = !(profile && profile.is_admin); $('menu-pay').hidden = $('menu-expenses').hidden = !(profile && profile.is_admin);
   $('menu-links').hidden = !(profile && profile.is_admin); $('menu-lboard').hidden = !(profile && profile.is_admin); $('menu-plead').hidden = !(profile && profile.is_admin); $('menu-suna').hidden = !(profile && profile.is_admin);
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !(profile && profile.is_admin);   // EXPLORE-1
-  $('menu-leads').hidden = !(profile && profile.is_admin); for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).hidden = !(profile && profile.is_admin);
+  $('menu-leads').hidden = !(profile && profile.is_admin); for (const k of ['earn', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).hidden = !(profile && profile.is_admin);
   idbAll('queue').then((items) => {
     const failed = items.filter((i) => i.state === 'failed').length;
     $('menu-queue-sub').textContent = !items.length ? 'Nothing waiting'
@@ -8423,13 +8396,13 @@ $('menu-photos').onclick = () => { closeMenu(); switchTab('photos'); };
 $('menu-links').onclick = () => { closeMenu(); switchTab('links'); };
 $('menu-lboard').onclick = () => { closeMenu(); switchTab('lboard'); };
 $('menu-biz').onclick = () => { closeMenu(); switchTab('biz'); };   // W-444
-$('menu-sitec').onclick = () => { closeMenu(); switchTab('sitec'); };   // W-476
+$('menu-sitec').onclick = () => { closeMenu(); switchTab('camp'); };   // P-014
 $('menu-pay').onclick = () => { closeMenu(); switchTab('pay'); };   // W-456
 $('menu-expenses').onclick = () => { closeMenu(); switchTab('expenses'); };   // P-003
 $('menu-suna').onclick = () => { closeMenu(); switchTab('suna'); };   // HOST-1612
 for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).onclick = () => { closeMenu(); switchTab(t); };   // EXPLORE-1
 $('menu-leads').onclick = () => { closeMenu(); switchTab('leads'); };
-for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).onclick = () => { closeMenu(); switchTab(k); };
+for (const k of ['earn', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).onclick = () => { closeMenu(); switchTab(k); };
 $('menu-signout').onclick = () => { closeMenu(); signOut(); };
 
 /** W-314 OD-web-Q8-4: three grey rows while a list loads for the first time. */
@@ -8438,11 +8411,10 @@ function pnSkel(id) { const el = $(id); if (el && !el.children.length) el.innerH
 function switchTab(which) {
   // Only `capture` still has a button in the bar; the rest are menu entries.
   for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'team', 'shifts', 'photos', 'links', 'leads', 'earn', 'explore', 'lboard', 'plead']) {
-    $('pane-' + t).hidden = t !== (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which) ? 'explore' : ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'].includes(which) ? 'earn' : which);   // W-429: six entries, one pane   // EXPLORE-1: four entries, one pane
+    $('pane-' + t).hidden = t !== (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which) ? 'explore' : ['earn', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'].includes(which) ? 'earn' : which);   // W-429: six entries, one pane   // EXPLORE-1: four entries, one pane
   }
   $('pane-biz').hidden = which !== 'biz';   // W-444 Business
-  $('pane-whats').hidden = which !== 'whats'; if (which !== 'whats' && !$('wn-side').hidden) wnShut(true);   // P-006
-  $('pane-sitec').hidden = which !== 'sitec';   // W-476 Campaigns
+  $('pane-camp').hidden = which !== 'camp';   // P-014 Campaigns
   $('pane-pay').hidden = which !== 'pay';   // W-456 Team > Pay
   $('pane-expenses').hidden = which !== 'expenses';   // P-003 Team > Expenses
   $('pane-pmenu').hidden = which !== 'pmenu';   // W-465 Places > Menus and claims
@@ -8479,14 +8451,13 @@ function switchTab(which) {
   if (which === 'lboard') lbRender();   // W-438
   if (which === 'plead') plRender();   // W-440
   if (which === 'biz') bzLoad();   // W-444
-  if (which === 'whats') wnLoad();   // P-006
-  if (which === 'sitec') scLoad();   // W-476
+  if (which === 'camp') cmRender();   // P-014
   if (which === 'pay') pyLoad();   // W-456
   if (which === 'expenses') sxLoad();   // P-003
   if (which === 'pmenu') pmRender();   // W-465
   if (which === 'suna') snLoad();   // HOST-1612
   if (which === 'leads') tmShowLeads();
-  if (['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'].includes(which)) erGo(which);   // W-429
+  if (['earn', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'].includes(which)) erGo(which);   // W-429
   if (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which)) xpShow(which);   // EXPLORE-1
   // The quiet line hides itself on the Queue tab and comes back off it.
   refreshQueueBadge();
@@ -8497,7 +8468,7 @@ function switchTab(which) {
    rule lives in one place) and its count is the menu badge's. A count turns purple when > 0. */
 const HOME_GROUPS = [
   ['Home', [['wait', 'Priorities', 'What needs you, most important first']]],   // W-315: first; P-010
-  ['Scan and Earn', [['earn', 'Overview', 'On or paused, budget, ending soon'], ['ecamp', 'Campaigns', 'Several venues at the same time'], ['evenues', 'Venues', 'Where people scan and earn'], ['emembers', 'Members', 'IC to check, joined, banned'], ['ecash', 'Cash outs', 'Money to pay out'], ['esettings', 'Settings', 'Budget, amounts, limits'], ['ereport', 'Pilot report', 'Spent, scans, venues']]],   // W-429, W-471
+  ['Scan and Earn', [['earn', 'Overview', 'On or paused, budget, ending soon'], ['evenues', 'Venues', 'Where people scan and earn'], ['emembers', 'Members', 'IC to check, joined, banned'], ['ecash', 'Cash outs', 'Money to pay out'], ['esettings', 'Settings', 'Budget, amounts, limits'], ['ereport', 'Pilot report', 'Spent, scans, venues']]],   // W-429, W-471
   ['Explore Malaysia', [['xrounds', 'Rounds', 'The leaderboard and the payout'], ['xentries', 'Entries', 'Every entry sent, with its flags'], ['xjudging', 'Judging', 'Entries left for you to score'], ['xpayouts', 'Payouts', 'The winner’s checks and receipt']]],   // EXPLORE-1
   ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['lboard', 'Leaderboard', 'Whose link brought the most sign-ups'], ['photos', 'Photos from events', 'What the team shot, to review'], ['leads', 'Leads', 'Businesses the team met'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
   ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
@@ -8509,7 +8480,7 @@ const HOME_GROUPS = [
 ];
 const SIDE_GROUPS = [
   ['Explore Malaysia', [['xrounds', 'Rounds'], ['xentries', 'Entries'], ['xjudging', 'Judging'], ['xpayouts', 'Payouts']]],   // EXPLORE-1 (frame 5: first)
-  ['Scan and Earn', [['earn', 'Overview'], ['ecamp', 'Campaigns'], ['evenues', 'Venues'], ['emembers', 'Members'], ['ecash', 'Cash outs'], ['esettings', 'Settings'], ['ereport', 'Pilot report']]],   // W-429 (frame: above Team)
+  ['Scan and Earn', [['earn', 'Overview'], ['evenues', 'Venues'], ['emembers', 'Members'], ['ecash', 'Cash outs'], ['esettings', 'Settings'], ['ereport', 'Pilot report']]],   // W-429 (frame: above Team)
   ['Team', [['team', 'Team'], ['shifts', 'Shifts'], ['lboard', 'Leaderboard'], ['photos', 'Photos from events'], ['leads', 'Leads'], ['links', 'Links']]],   // W-402; W-438 Leaderboard after Shifts (frame)
   ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets']]],
   ['Tools', [['capture', 'Add a place'], ['addplace', 'Google Maps link'], ['queue', 'Upload queue'], ['door', 'Door']]],
@@ -12886,7 +12857,7 @@ async function loadProfile() {
   $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-biz').hidden = !profile.is_admin; $('menu-sitec').hidden = !profile.is_admin; $('menu-pay').hidden = $('menu-expenses').hidden = !profile.is_admin;
   $('menu-links').hidden = !profile.is_admin; $('menu-lboard').hidden = !profile.is_admin; $('menu-plead').hidden = !profile.is_admin; $('menu-suna').hidden = !profile.is_admin;
   for (const t of ['xrounds', 'xentries', 'xjudging', 'xpayouts']) $('menu-' + t).hidden = !profile.is_admin;   // EXPLORE-1
-  $('menu-leads').hidden = !profile.is_admin; for (const k of ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).hidden = !profile.is_admin;
+  $('menu-leads').hidden = !profile.is_admin; for (const k of ['earn', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport']) $('menu-' + k).hidden = !profile.is_admin;
   // W-439c: the sidebar counts load after the page's own data has started (the page first, its shape showing meanwhile).
   if (profile.is_admin) setTimeout(pnBadges, 350);
   if (!profile.username) {
@@ -15424,7 +15395,7 @@ const xpHandle = (h) => (String(h || '').startsWith('@') ? String(h) : '@' + (h 
 const xpInitial = (h) => (String(h || '').replace(/^@/, '')[0] || '?').toUpperCase();
 /* EXPLORE-LOGIC-END */
 
-let xpRounds = [], xpRound = null, xpEntries = [], xpScoresBy = {}, xpChecks = {}, xpRows = [], xpStops = [], xpTab = 'xrounds', xpChip = 'all', xpSel = null, xpPend = null;
+let xpWant = null, xpRounds = [], xpRound = null, xpEntries = [], xpScoresBy = {}, xpChecks = {}, xpRows = [], xpStops = [], xpTab = 'xrounds', xpChip = 'all', xpSel = null, xpPend = null;
 const XP_BUCKET = 'explore-entries';
 function xpMe() { return session && session.user ? session.user.id : null; }
 function xpNote(msg) { const n = $('xp-note'); n.hidden = !msg; n.textContent = msg || ''; }
@@ -15435,6 +15406,7 @@ async function xpLoad() {
     xpRounds = data || [];
   }
   if (!xpRounds.length) { xpRound = null; return; }
+  if (xpWant) { xpRound = xpRounds.find((r) => r.id === xpWant) || xpRound; xpWant = null; }   // P-014: opened from that round's page
   if (!xpRound || !xpRounds.some((r) => r.id === xpRound.id)) xpRound = xpRounds[0];
   const id = xpRound.id;
   const [en, st, bd] = await Promise.all([
@@ -19038,7 +19010,7 @@ function erDetail(it, box, list, i) {
   };
 }
 /* ── W-429 the Earn RM1 Panel (earn-rm1-panel.png + earn-rm1-panel-bans-campaigns.png, Brian approved 12:22; Dex's server v2) ── */
-const ER_TABS = ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'];
+const ER_TABS = ['earn', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'];
 /* ER2-LOGIC-START */
 /** Ringgit text → sen ('RM1.00', '0.10', '1') or null. Pure. */
 function erSen(t) { const m = String(t || '').replace(/rm/i, '').trim().match(/^(\d+)(?:\.(\d{1,2}))?$/); return m ? Number(m[1]) * 100 + Number((m[2] || '0').padEnd(2, '0')) : null; }
@@ -19085,7 +19057,7 @@ const erSt = (k, map) => { const x = (map || ER_STATE)[k] || [k, '']; return '<s
 function erSide(html, where) { const ids = { lb: ['lb-side', 'pane-lboard'], pm: ['pm-side', 'pane-pmenu'], sn: ['sn-side', 'pane-suna'] }[where] || ['er-side', 'pane-earn'], sd = $(ids[0]), cols = $(ids[1]).querySelector('.er-cols'); sd.oninput = sd.onchange = sd.onclick = null; if (!html) { sd.hidden = true; sd.replaceChildren(); cols.classList.remove('side'); return sd; } sd.innerHTML = html; sd.hidden = false; cols.classList.add('side'); return sd; }   // W-438: the Leaderboard uses the same side panel
 const erSideHead = (t, sub) => '<div class="er-shead"><div><h2>' + escapeHtml(t) + '</h2>' + (sub ? '<p class="sub" style="margin:4px 0 0">' + sub + '</p>' : '') + '</div><button class="linkish" type="button" data-er-x>Close</button></div>';
 function erGo(tab) { erTab = tab; erVenueOpen = null; erSide(null); erRender(); }
-function erRender() { const f = { earn: erOverview, ecamp: erCampaigns, evenues: erVenues, emembers: erMembers, ecash: erCash, esettings: erSettings, ereport: erReport }[erTab]; if (f) f().catch(() => { $('er-main').innerHTML = '<p class="err">Couldn’t load. Try again.</p>'; }); }
+function erRender() { const f = { earn: erOverview, evenues: erVenues, emembers: erMembers, ecash: erCash, esettings: erSettings, ereport: erReport }[erTab]; if (f) f().catch(() => { $('er-main').innerHTML = '<p class="err">Couldn’t load. Try again.</p>'; }); }
 $('pane-earn').addEventListener('click', (ev) => { if (ev.target.closest('[data-er-x]')) { erSel = null; erSide(null); for (const r of document.querySelectorAll('#er-main tr.on')) r.classList.remove('on'); } });
 async function erCounts(o) { const set = (id, n) => { const b = $(id); if (b) { b.textContent = String(n); b.classList.toggle('zero', !n); } }; set('emembers-count', o.ic_to_check || 0); set('ecash-count', o.cashouts_to_pay || 0); }
 /* P-001 (10): earn_overview counts QA venues and testers (2 venues, 2 members, RM0.20 spent). Until the server leaves them out,
@@ -19529,46 +19501,6 @@ async function erOverview() {
     const b = ev.target.closest('[data-er-sw]'); if (!b) return; b.disabled = true;
     const k = b.dataset.erSw, { error: e2 } = k === 'on' ? await db.rpc('earn_set_switch', { p_enabled: true }) : await db.rpc('earn_set_paused', { p_paused: k === 'pause' });
     if (e2) { b.disabled = false; $('er-sw-msg').hidden = false; $('er-sw-msg').textContent = erErr(e2.message); return; } erOverview();
-  };
-}
-/* Campaigns */
-async function erCampaigns() {
-  const [c, v] = await Promise.all([db.from('earn_campaigns').select('*').order('starts_at', { ascending: false }).then((r) => r.data || []), db.from('earn_venues').select('id,name,campaign_id,active,closes_at').order('name').then((r) => r.data || [])]);
-  const now = Date.now(), st = (x) => x.status === 'draft' ? 'draft' : Date.parse(x.ends_at) <= now ? 'ended' : Date.parse(x.starts_at) <= now ? 'open' : 'scheduled';
-  const CS = { draft: ['Draft', ''], scheduled: ['Scheduled', 'sched'], open: ['Live', 'open'], ended: ['Ended', ''] };
-  $('er-main').innerHTML = '<div class="er-top"><h1>Campaigns</h1><button class="primary" type="button" data-er-newc>New campaign</button></div>'
-    + (c.length ? '<table class="er-tbl"><tr><th>Campaign</th><th>Status</th><th>Starts</th><th>Ends</th><th>Venues</th></tr>' + c.map((x) => '<tr class="go" data-er-c="' + escapeHtml(x.id) + '"><td><b>' + escapeHtml(x.name) + '</b></td><td>' + erSt(st(x), CS) + '</td><td>' + escapeHtml(st(x) === 'open' ? 'Started ' + erT(x.starts_at) : erT(x.starts_at)) + '</td><td>' + escapeHtml(erT(x.ends_at)) + '</td><td>' + (v.filter((y) => y.campaign_id === x.id).length || '<span class="dim">No venues yet</span>') + '</td></tr>').join('') + '</table>'
-      : '<p class="sub">No campaigns yet. A campaign opens several venues at the same time.</p>');
-  $('er-main').onclick = (ev) => { if (ev.target.closest('[data-er-newc]')) { erCampaignForm(null, v); return; } const r = ev.target.closest('[data-er-c]'); if (r) erCampaignForm(c.find((x) => x.id === r.dataset.erC), v); };
-}
-function erCampaignForm(c, venues) {
-  const dt = (iso) => iso ? new Date(Date.parse(iso) + 8 * 3600000).toISOString().slice(0, 16) : '';
-  const mine = new Set(venues.filter((v) => c && v.campaign_id === c.id).map((v) => v.id));
-  const free = venues.filter((v) => !v.campaign_id || mine.has(v.id));
-  const sd = erSide(erSideHead(c ? c.name : 'New campaign') + '<div class="er-f"><label for="ec-name">Name, for you only</label><input id="ec-name" maxlength="80" value="' + escapeHtml(c ? c.name : '') + '">'
-    + '<div class="two"><div><label for="ec-start">Starts</label>' + erDateHTML('ec-start', dt(c && c.starts_at), 'dt', 'Pick a start') + '</div><div><label for="ec-end">Ends</label>' + erDateHTML('ec-end', dt(c && c.ends_at), 'dt', 'Pick an end') + '</div></div>'
-    + '<div class="two"><div><label for="ec-first">First to log gets</label><input id="ec-first" value="' + (c && c.first_sen != null ? erRM(c.first_sen) : 'RM1.00') + '"></div><div><label for="ec-bonus">Everyone after gets</label><input id="ec-bonus" value="' + (c && c.bonus_sen != null ? erRM(c.bonus_sen) : 'RM0.10') + '"></div></div>'
-    + '<label>Venues (<span id="ec-n">' + mine.size + '</span>)</label><div>' + (free.length ? free.map((v) => '<label class="chk"><input type="checkbox" data-ec-v="' + escapeHtml(v.id) + '"' + (mine.has(v.id) ? ' checked' : '') + '> ' + escapeHtml(v.name) + '</label>').join('') : '<p class="hint">Add venues first.</p>') + '</div>'
-    + '<div class="sw"><span>Tell members nearby when it starts</span><button type="button" class="sc-sw" role="switch" id="ec-notify" aria-checked="' + (c ? String(!!c.notify_nearby) : 'true') + '" aria-label="Tell members nearby"></button></div>'
-    + '<div class="acts"><button class="ghost" type="button" data-ec-save="draft">Save as draft</button><button class="primary" type="button" data-ec-save="schedule">Schedule</button></div>'
-    + '<p class="hint" id="ec-line"></p><p class="err" id="ec-msg" hidden></p></div>');
-  const line = () => { const n = sd.querySelectorAll('[data-ec-v]:checked').length, a = $('ec-start').value, b = $('ec-end').value; $('ec-n').textContent = String(n);
-    $('ec-line').textContent = n && a && b ? 'All ' + n + ' venues open together at ' + tmClock(Date.parse(a + ':00+08:00')) + ' and close together at ' + tmClock(Date.parse(b + ':00+08:00')) + '.' : ''; };
-  line(); sd.oninput = line; sd.onchange = line;
-  $('ec-notify').onclick = () => { const x = $('ec-notify'); x.setAttribute('aria-checked', String(x.getAttribute('aria-checked') !== 'true')); };
-  sd.onclick = async (ev) => {
-    const b = ev.target.closest('[data-ec-save]'); if (!b) return; const msg = $('ec-msg'), g = (id) => $(id).value.trim();
-    const row = { name: g('ec-name'), starts_at: g('ec-start') ? g('ec-start') + ':00+08:00' : null, ends_at: g('ec-end') ? g('ec-end') + ':00+08:00' : null, first_sen: erSen(g('ec-first')), bonus_sen: erSen(g('ec-bonus')), notify_nearby: $('ec-notify').getAttribute('aria-checked') === 'true' };
-    if (!row.name || !row.starts_at || !row.ends_at || row.first_sen == null || row.bonus_sen == null || Date.parse(row.ends_at) <= Date.parse(row.starts_at)) { msg.hidden = false; msg.textContent = 'Add a name, a start before the end, and both amounts.'; return; }
-    b.disabled = true;
-    let id = c && c.id, r;
-    if (id) r = await db.from('earn_campaigns').update(row).eq('id', id); else { r = await db.from('earn_campaigns').insert({ ...row, status: 'draft' }).select('id').single(); id = r.data && r.data.id; }
-    if (r.error || !id) { b.disabled = false; msg.hidden = false; msg.textContent = 'Didn’t save. Try again.'; return; }
-    const pick = [...sd.querySelectorAll('[data-ec-v]')].map((x) => [x.dataset.ecV, x.checked]);
-    await Promise.all(pick.map(([vid, on]) => db.from('earn_venues').update({ campaign_id: on ? id : null }).eq('id', vid).then((x) => x, () => null)));
-    const s2 = await db.rpc('earn_campaign_schedule', { p_campaign: id, p_schedule: b.dataset.ecSave === 'schedule' });
-    if (s2.error) { b.disabled = false; msg.hidden = false; msg.textContent = erErr(s2.error.message); return; }
-    erSide(null); erCampaigns();
   };
 }
 /* Venues */
@@ -20590,77 +20522,6 @@ async function pyPreview() {
    MVP per Penny: tiles, Goals, Waiting on you (read-only, 'Open in the sheet'), Payroll and dues, Marketing, Owed to you. No 90-day
    line or spending bars yet. Real numbers only: a tile or row whose number isn't in the feed is left out, never shown as 0. */
 let bzData = null;
-/* ── W-476 (Ops - Design frame 4D, Brian 20 Dec 12:09): Campaigns > Home page spot. Dex's campaign_list / _save /
-   _set_active / _archive (board row opsdesign-dex-campaigns-venue-requests-2012). One on at a time (switching one on
-   turns the others off); the home page reads campaign_active('home') and caches 5 minutes. Delete archives. ── */
-let scRows = [], scSel = null, scPhoto = null, scDelArm = false;
-const SC_PHOTO = 'https://unaryx.com/assets/earn/se-hero-1.jpg';
-const SC_NEW = { title: '', key_line: '', button_text: 'See how it works', link: 'unaryx.com/kl/scan-and-earn', photo_url: '', starts_at: null, ends_at: null };
-/** '5 Jan to 28 Feb' in KL time. Pure. */
-function scDays(a, b) {
-  const d = (x) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: 'numeric', month: 'short' }).format(new Date(x));
-  return a && b ? d(a) + ' to ' + d(b) : a ? 'From ' + d(a) : b ? 'Until ' + d(b) : 'No dates';
-}
-const scDay = (iso) => (iso ? new Date(Date.parse(iso) + 8 * 3600000).toISOString().slice(0, 10) : '');
-async function scLoad() {
-  const { data, error } = await db.rpc('campaign_list');
-  scRows = error ? [] : data || [];
-  if (scSel !== 'new' && !scRows.some((r) => r.id === scSel)) scSel = (scRows.find((r) => r.active) || scRows[0] || {}).id || 'new';
-  scPhoto = null; scDelArm = false;
-  scDraw(error ? 'Couldn’t load the campaigns. Try again.' : '');
-}
-function scCur() { return scSel === 'new' ? SC_NEW : scRows.find((r) => r.id === scSel) || SC_NEW; }
-function scDraw(err) {
-  const c = scCur(), live = scRows.find((r) => r.active), ph = (u) => escapeHtml(u || SC_PHOTO);
-  const row = (r) => '<div class="sc2-row' + (r.id === scSel ? ' on' : '') + '" data-sc-pick="' + escapeHtml(r.id) + '"><img alt="" src="' + ph(r.photo_url) + '"><span class="sc2-rt"><b>' + escapeHtml(r.title) + '</b><small>' + escapeHtml(scDays(r.starts_at, r.ends_at)) + '</small></span>'
-    + '<button type="button" class="sc-sw" role="switch" aria-checked="' + !!r.active + '" aria-label="Show ' + escapeHtml(r.title) + ' on the home page" data-sc-on="' + escapeHtml(r.id) + '"></button></div>';
-  const card = (x) => (x ? '<div class="sc2-prev"><div class="sc2-card"><img alt="" src="' + ph(x.photo_url) + '"><div><b>' + escapeHtml(x.title) + '</b>' + (x.key_line ? '<small>' + escapeHtml(x.key_line) + '</small>' : '') + '<span>' + escapeHtml(x.button_text || 'See how it works') + ' \u203a</span></div></div></div>'
-    : '<p class="sub">Nothing is on the home page now. Switch a campaign on to show it.</p>');
-  const f = (id, label, val, hint) => '<label class="sc2-f"><span>' + label + '</span><input id="' + id + '" value="' + escapeHtml(val || '') + '"' + (hint ? ' placeholder="' + hint + '"' : '') + '></label>';
-  const pn = scPhoto ? scPhoto.split('/').pop() : c.photo_url ? decodeURIComponent(String(c.photo_url).split('/').pop()) : 'None yet';
-  $('sc2-main').innerHTML = '<div class="sc2-top"><section class="sc2-box"><h2>Home page spot</h2><div class="sc2-list">' + (scRows.map(row).join('') || '<p class="sub">No campaigns yet.</p>') + '</div><button type="button" class="ghost sm sc2-add" data-sc-new>Add a campaign</button></section>'
-    + '<section class="sc2-box"><h2>Live on unaryx.com</h2>' + card(live) + '</section></div>'
-    + '<section class="sc2-box sc2-ed"><h2>' + escapeHtml(scSel === 'new' ? 'New campaign' : c.title) + '</h2><div class="sc2-grid">'
-    + f('sc2-t', 'Title', c.title, 'Scan and Earn')
-    + '<div class="sc2-f"><span>Shows</span><span class="sc2-dates"><input type="date" id="sc2-s" value="' + scDay(c.starts_at) + '" aria-label="First day"><span>to</span><input type="date" id="sc2-e" value="' + scDay(c.ends_at) + '" aria-label="Last day"></span></div>'
-    + f('sc2-k', 'Key line', c.key_line, 'Scan the code at the venue and earn') + f('sc2-l', 'Goes to', c.link, 'unaryx.com/kl/scan-and-earn') + f('sc2-b', 'Button', c.button_text, 'See how it works')
-    + '<div class="sc2-f"><span>Photo</span><span class="sc2-ph"><span class="sc2-pn" id="sc2-pn">' + escapeHtml(pn) + '</span><label class="ghost sm sc2-chg">Change<input type="file" id="sc2-file" accept="image/jpeg,image/png,image/webp" hidden></label></span></div>'
-    + '</div></section><div class="sc2-acts">' + (scSel !== 'new' ? '<button type="button" class="ghost" data-sc-del>' + (scDelArm ? 'Delete it for good' : 'Delete') + '</button>' : '') + '<button type="button" class="primary" data-sc-save>Save</button></div>'
-    + '<p class="err" id="sc2-msg"' + (err ? '' : ' hidden') + '>' + escapeHtml(err || '') + '</p>';
-  const say = (t) => { const m = $('sc2-msg'); m.hidden = !t; m.textContent = t || ''; };
-  $('sc2-file').onchange = async (ev) => {
-    const file = ev.target.files && ev.target.files[0]; if (!file) return;
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { say('Use a JPG, PNG or WebP photo.'); return; }
-    if (file.size > 8e6) { say('That photo is over 8 MB. Use a smaller one.'); return; }
-    $('sc2-pn').textContent = 'Uploading…';
-    const path = 'site-campaigns/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.' + (file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg');
-    const { error } = await db.storage.from('country-media').upload(path, file, { contentType: file.type, upsert: false });
-    if (error) { $('sc2-pn').textContent = pn; say('That photo didn’t upload. Try again.'); return; }
-    scPhoto = db.storage.from('country-media').getPublicUrl(path).data.publicUrl; $('sc2-pn').textContent = path.split('/').pop(); say('');
-  };
-  $('sc2-main').onclick = async (ev) => {
-    const on = ev.target.closest('[data-sc-on]');
-    if (on) { ev.stopPropagation(); const want = on.getAttribute('aria-checked') !== 'true'; on.disabled = true;
-      const { error } = await db.rpc('campaign_set_active', { p_id: on.dataset.scOn, p_on: want }); if (error) { on.disabled = false; say('Didn’t switch. Try again.'); return; } await scLoad(); return; }
-    const pick = ev.target.closest('[data-sc-pick]'); if (pick) { scSel = pick.dataset.scPick; scPhoto = null; scDelArm = false; scDraw(''); return; }
-    if (ev.target.closest('[data-sc-new]')) { scSel = 'new'; scPhoto = null; scDelArm = false; scDraw(''); $('sc2-t').focus(); return; }
-    if (ev.target.closest('[data-sc-del]')) {
-      if (!scDelArm) { scDelArm = true; ev.target.closest('[data-sc-del]').textContent = 'Delete it for good'; return; }
-      const { error } = await db.rpc('campaign_archive', { p_id: scSel }); if (error) { say('Didn’t delete. Try again.'); return; } scSel = null; await scLoad(); return; }
-    const sv = ev.target.closest('[data-sc-save]'); if (!sv) return;
-    const g = (id) => $(id).value.trim(), s = g('sc2-s'), e = g('sc2-e');
-    if (!g('sc2-t')) { say('Add a title.'); $('sc2-t').focus(); return; }
-    if (!g('sc2-l')) { say('Add where the button goes.'); $('sc2-l').focus(); return; }
-    if (s && e && e < s) { say('The last day is before the first.'); $('sc2-e').focus(); return; }
-    const p = { title: g('sc2-t'), key_line: g('sc2-k'), button_text: g('sc2-b'), link: g('sc2-l'), starts_at: s ? s + 'T00:00:00+08:00' : '', ends_at: e ? e + 'T23:59:59+08:00' : '' };
-    if (scPhoto) p.photo_url = scPhoto; else if (scSel === 'new') p.photo_url = '';
-    if (scSel !== 'new') p.id = scSel;
-    sv.disabled = true; const { data, error } = await db.rpc('campaign_save', { p }); sv.disabled = false;
-    if (error) { say('Didn’t save. Try again.'); return; }
-    if (data && data.id) scSel = data.id; await scLoad();
-  };
-}
-
 /* ── W-476 (Ops - Design frame 6E): Scan and Earn > Venues > Venue requests, from /kl/scan-and-earn/venues (Dex's
    earn_venue_requests_list / _mark). WhatsApp opens a chat; Set up opens Add a venue with the place, and marks the
    request set up with the new venue; a row opens its details with Dismiss. ── */
@@ -20842,7 +20703,7 @@ async function snShow(id) {
   const via = (v) => ({ card: 'Card', stripe: 'Card', duitnow: 'DuitNow', fpx: 'FPX', free: 'Free' })[String(v || '').toLowerCase()] || (v ? String(v) : '');
   const at = (iso) => { if (!iso) return ''; const k = tmKL(Date.parse(iso)); const h = k.h % 12 || 12; return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][k.wd] + ' ' + k.d + ' ' + TM_MON[k.m].slice(0, 3) + ' ' + h + ':' + String(k.min).padStart(2, '0') + ' ' + (k.h < 12 ? 'AM' : 'PM'); };
   tb.innerHTML = byBuyer.size ? '<table class="er-tbl"><tr><th>Name</th><th>Tickets</th><th>Paid by</th><th>When</th><th>Door</th></tr>' + [...byBuyer.values()].map((g) => '<tr><td><b>' + E(g.name) + '</b></td><td>' + g.n + '</td><td>' + E(via(g.via)) + '</td><td>' + E(at(g.at)) + '</td><td>' + (g.inn ? '<span class="tag ok">In' + (g.n > 1 ? ' ' + g.inn + ' of ' + g.n : '') + '</span>' : '<span class="sn-dim">Not yet</span>') + '</td></tr>').join('') + '</table>'
-    + '<p><button class="linkish" type="button" data-sn-orders>All orders in Money</button></p>' : '<p class="sub">No tickets yet.</p>';
+    + '<p><button class="linkish" type="button" data-sn-orders>All orders in Payments</button></p>' : '<p class="sub">No tickets yet.</p>';
 }
 /* New / Edit: the side sheet. */
 function snEditOpen(id) {
@@ -21269,7 +21130,7 @@ function dtpHours(hm) { const o = []; for (let i = 0; i < 48; i++) o.push(String
 function dtpMonth(ym) { const [y, m] = ym.split('-').map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; return [...Array(lead).fill(null), ...Array.from({ length: n }, (_, i) => ym + '-' + String(i + 1).padStart(2, '0'))]; }
 const dtpStep = (ym, by) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7); };
 /* P006-LOGIC-END */
-let wnRows = [], wnReady = null, wnChip = 'all', wnEd = null, wnPeople = null, wnAsk = '', wnDirty = false, wnSeq = 0;
+let wnRows = [], wnReady = null, wnEd = null, wnPeople = null, wnAsk = '', wnDirty = false, wnSeq = 0;
 /** One date and time field. o: label, empty (what no date reads), time (used when a first date is picked), min (earliest day), max (latest), only (a day with no time), must (can't be emptied), ro. */
 function dtpField(id, val, o) { return '<div class="dtp" role="group" id="' + id + '" aria-label="' + escapeHtml(o.label) + '" data-v="' + (val || '') + '" data-label="' + escapeHtml(o.label) + '" data-empty="' + escapeHtml(o.empty) + '" data-time="' + o.time + '" data-min="' + (o.min || '') + '" data-max="' + (o.max || '') + '"' + (o.only ? ' data-only="1"' : '') + (o.must ? ' data-must="1"' : '') + (o.ro ? ' data-ro="1"' : '') + '>' + dtpInner({ v: val || '', label: o.label, empty: o.empty, min: o.min || '', only: o.only, ro: o.ro }) + '</div>'; }
 function dtpInner(s) {
@@ -21295,35 +21156,20 @@ window.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') { if (dtpShut()) ev.stopPropagation(); return; }
   const a = document.activeElement, by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key]; if (!by || !a || !a.closest('.dtp-pop')) return; const list = [...a.closest('.dtp-pop').querySelectorAll('[data-dtp-day], [data-dtp-hm]')], i = list.indexOf(a), to = i >= 0 && list[i + (a.dataset.dtpHm ? Math.sign(by) : by)]; ev.preventDefault(); if (to && !to.disabled) to.focus();
 }, true);
-async function wnFetch() {
+async function wnFetch() {   // P-014: also says whether App notices can be made yet (I-846)
   const { data, error } = await db.from('whats_happening').select(WN_COLS).order('starts_at', { ascending: false }).limit(300).then((r) => r, () => ({ error: { code: 'net' } }));
   if (error) { if (/^(42703|42P01|PGRST20\d)$/.test(error.code || '')) wnReady = false; return false; }
   wnRows = data || []; wnReady = true; return true;
 }
-async function wnProbe() { if (wnReady != null) return; await wnFetch(); if (wnReady != null && pnOn()) { pnSide(); if (pnTab) pnHead(pnTab); } }
-async function wnLoad() {
-  if (!wnRows.length) pnSkel('wn-main'); const ok = await wnFetch();
-  if (wnReady === false) { if (pnTab === 'whats') switchTab('suna'); return; }
-  if (!ok) { $('wn-main').innerHTML = '<p class="err">Couldn’t load What’s happening. <button class="linkish" type="button" data-wn="retry">Try again</button></p>'; return; }
-  wnDraw();
-}
-function wnDraw() {
-  const now = Date.now(), E = escapeHtml, rows = wnRows.map((r) => ({ r, s: wnState(r, now) })), show = rows.filter((x) => wnChip === 'all' || x.s === wnChip), num = (v) => (Number(v) > 0 ? Number(v).toLocaleString('en-US') : '');
-  $('wn-main').innerHTML = '<div class="wn-chips">' + [['all', 'All'], ['live', 'Live'], ['coming', 'Coming'], ['ended', 'Ended'], ['draft', 'Drafts']].map(([k, n]) => '<button type="button" class="wn-chip" data-wn-chip="' + k + '" aria-pressed="' + (wnChip === k) + '">' + n + '</button>').join('') + '</div>'
-    + '<div class="wn-list"><div class="wn-row hd"><span>Item</span><span>Who sees it</span><span>Dates</span><span class="num">Saw it</span><span class="num">Tapped</span><span></span><span></span></div>'
-    + (show.map(({ r, s }) => '<button type="button" class="wn-row' + (wnEd && wnEd.id === r.id ? ' on' : '') + '" data-wn-open="' + E(r.id) + '"><span><b>' + E(r.title) + '</b>' + (r.line ? '<small>' + E(r.line) + '</small>' : '') + '</span><span>' + E(wnWho(r)) + '</span><span>' + E(wnDates(r, now)) + '</span><span class="num">' + num(r.saw_count) + '</span><span class="num">' + num(r.tapped_count) + '</span>'
-      + '<span class="big">' + (r.big ? '<span class="wn-tag">Something big</span>' : '') + '</span><span class="end"><span class="wn-tag ' + (s === 'live' ? 'live' : s === 'coming' ? '' : 'dim') + '">' + WN_STATE[s] + '</span></span></button>').join('')
-      || '<p class="wn-empty">' + (wnRows.length ? 'Nothing here.' : 'Nothing yet. Write the first one with New item.') + '</p>') + '</div>';
-}
-function wnOpen(id) {
+function wnOpen(id, nm) {
   const r = id ? wnRows.find((x) => x.id === id) : null; if (id && !r) return;
-  const base = r ? { ...r } : { id: null, title: '', line: '', button_text: '', button_target: '', starts_at: null, ends_at: null, country_code: null, city: null, audience: 'everyone', big: false, draft: true };
-  base.place = base.city ? 'city' : base.country_code || 'all';
+  const base = r ? { ...r } : { id: null, name: '', title: '', line: '', button_text: '', button_target: '', starts_at: null, ends_at: null, country_code: null, city: null, audience: 'everyone', big: false, draft: true };
+  base.name = base.name0 = nm || ''; base.place = base.city ? 'city' : base.country_code || 'all';
   const t = String(base.button_target || ''); base.at = !t ? '' : /^place:/.test(t) ? 'place' : /^event:/.test(t) ? 'event' : /^https?:/.test(t) ? 'link' : t; base.atName = '';
-  wnEd = base; wnPeople = null; wnAsk = ''; wnDirty = false; wnSheet(); wnDraw(); wnCount(); if (!id) $('wn-title').focus();
+  wnEd = base; wnPeople = null; wnAsk = ''; wnDirty = false; wnSheet(); wnCount();
   if (base.at === 'place' || base.at === 'event') db.from(base.at === 'place' ? 'landmarks' : 'world_events').select('id,name').eq('id', t.split(':')[1]).maybeSingle().then((x) => { if (wnEd === base && x.data) { base.atName = x.data.name; const q = $('wn-q'); if (q) q.value = base.atName; } }, () => {});
 }
-function wnShut(force) { if (wnDirty && !force) { wnAsk = 'shut'; wnFoot(); return; } wnEd = null; wnAsk = ''; $('wn-side').hidden = $('wn-back').hidden = true; if (wnReady) wnDraw(); }
+function wnShut(force) { if (wnDirty && !force) { wnAsk = 'shut'; wnFoot(); return; } wnEd = null; wnAsk = ''; cmGo(''); }
 /** The first day an end can fall on: today, or the start's day when that's later. */
 function wnEndMin(r) { const a = dtpNow().slice(0, 10), b = snKL(r.starts_at).slice(0, 10); return b > a ? b : a; }
 function wnSheet(errs = {}) {
@@ -21331,9 +21177,7 @@ function wnSheet(errs = {}) {
   const f = (k, label, input) => '<label class="wn-f"><span>' + label + '</span>' + input + er(k) + '</label>';
   const chip = (g, k, n, on) => '<button type="button" class="wn-chip" data-wn-' + g + '="' + k + '" aria-pressed="' + on + '"' + ro + '>' + n + '</button>';
   const opts = [['', 'Nothing'], ...WN_SCREENS, ['place', 'A place'], ['event', 'An event'], ['link', 'A unaryx.com link']]; if (r.at && !opts.some(([k]) => k === r.at)) opts.push([r.at, r.at.replace(/^screen:/, '').replace(/_/g, ' ')]);
-  $('wn-bd').innerHTML = '<div class="wn-hd"><h2 id="wn-h">' + E(r.id ? r.title : 'New item') + '</h2><button type="button" class="ghost" data-wn="close">Close</button></div>'
-    + (r.id ? '<p class="wn-st"><span class="wn-tag ' + (s === 'live' ? 'live' : '') + '">' + WN_STATE[s] + '</span>' + E(wnDates(r, now)) + '</p>' : '')
-    + (ran ? '<div class="wn-tiles">' + [[Number(r.saw_count) || 0, 'Saw it'], [Number(r.tapped_count) || 0, 'Tapped'], [wnPct(r), 'Tapped of those who saw']].filter(([v]) => v).map(([v, n]) => '<div class="wn-tile"><b>' + (typeof v === 'number' ? v.toLocaleString('en-US') : v) + '</b><span>' + n + '</span></div>').join('') + '</div>' : '')
+  $('wn-bd').innerHTML = f('', 'Name in the Panel', '<input type="text" id="wn-name" maxlength="80" placeholder="Same as the title" value="' + E(r.name || '') + '">')
     + f('title', 'Title', '<input type="text" id="wn-title" maxlength="80" value="' + E(r.title || '') + '"' + ro + '>') + f('line', 'Line', '<input type="text" id="wn-line" maxlength="160" value="' + E(r.line || '') + '"' + ro + '>')
     + '<div class="wn-2">' + f('button', 'Button', '<input type="text" id="wn-btn" maxlength="24" value="' + E(r.button_text || '') + '"' + ro + '>') + f('target', 'Button opens', '<select id="wn-at"' + ro + '>' + opts.map(([k, n]) => '<option value="' + E(k) + '"' + (k === r.at ? ' selected' : '') + '>' + E(n) + '</option>').join('') + '</select>') + '</div>'
     + (r.at === 'link' ? f('', 'Link', '<input type="url" id="wn-url" placeholder="https://unaryx.com/" value="' + E(/^https?:/.test(r.button_target || '') ? r.button_target : '') + '"' + ro + '>') : r.at === 'place' || r.at === 'event' ? f('', r.at === 'place' ? 'Which place' : 'Which event', '<input type="search" id="wn-q" autocomplete="off" placeholder="Search by name" value="' + E(r.atName || '') + '"' + ro + '>') + '<div class="wn-hits" id="wn-hits"></div>' : '')
@@ -21341,20 +21185,22 @@ function wnSheet(errs = {}) {
     + '<span class="wn-lb">Who sees it</span><div class="wn-chips">' + chip('place', 'all', 'Everyone', r.place === 'all') + chip('place', 'MY', 'Malaysia', r.place === 'MY') + chip('place', 'SG', 'Singapore', r.place === 'SG') + chip('place', 'city', 'A city', r.place === 'city') + chip('aud', 'earn', 'Scan and Earn members', r.audience === 'earn_members') + '</div>'
     + (r.place === 'city' ? f('city', 'City', '<select id="wn-city"' + ro + '><option value="">Pick a city</option>' + [...cities].sort((a, b) => String(a.name).localeCompare(b.name)).map((c) => '<option value="' + E(c.name) + '"' + (c.name === r.city ? ' selected' : '') + '>' + E(c.name) + '</option>').join('') + '</select>') : '') + '<p class="wn-n" id="wn-n"></p>'
     + '<label class="sn-sw"><span><b>Something big</b><small>' + (r.push_sent_at ? 'The push went out on ' + E(wnTime(r.push_sent_at)) : 'Pops up once on Home and sends a push') + '</small></span><input type="checkbox" role="switch" id="wn-big"' + (r.big ? ' checked' : '') + (r.push_sent_at || ro ? ' disabled' : '') + '></label>'
-    + '<span class="wn-lb">How it looks</span><div class="wn-look" id="wn-look"></div>'
-    + ((r.changes || []).length ? '<span class="wn-lb">Changes</span>' + r.changes.map((c) => '<div class="wn-log"><span>' + E([c.who, c.what].filter(Boolean).join(' ')) + '</span><span>' + (c.at ? E(wnTime(c.at)) : '') + '</span></div>').join('') : '');
-  $('wn-side').hidden = $('wn-back').hidden = false; wnLook(); wnFoot(); wnCountDraw();
+    ;
+  const num = (v) => Number(v).toLocaleString('en-US'), sec = (t, b) => '<section class="pl-s"><div class="hm-h"><h3>' + t + '</h3></div>' + b + '</section>';
+  $('cm-nside').innerHTML = sec('How it looks', '<div class="wn-look" id="wn-look"></div>')
+    + (ran && (Number(r.saw_count) || Number(r.tapped_count)) ? sec('Results', '<div class="pl-card pl-kv">' + [['Saw it', Number(r.saw_count) ? num(r.saw_count) : ''], ['Tapped', Number(r.tapped_count) ? num(r.tapped_count) + (wnPct(r) ? ' (' + wnPct(r) + ')' : '') : '']].filter((x) => x[1]).map((x) => '<p><span>' + x[0] + '</span><b>' + x[1] + '</b></p>').join('') + '</div>') : '')
+    + ((r.changes || []).length ? sec('Changes', '<div class="pl-card">' + r.changes.map((c) => '<div class="wn-log"><span>' + E([c.who, c.what].filter(Boolean).join(' ')) + '</span><span>' + (c.at ? E(wnTime(c.at)) : '') + '</span></div>').join('') + '</div>') : '');
+  wnLook(); wnFoot(); wnCountDraw();
 }
 function wnLook() { const r = wnEd, E = escapeHtml, tx = '<b>' + E(r.title || 'Title') + '</b>' + (r.line ? '<small>' + E(r.line) + '</small>' : '');
   $('wn-look').innerHTML = '<div class="wn-card">' + tx + (r.button_text ? '<i>' + E(r.button_text) + '</i>' : '') + '</div>' + (r.big ? '<div class="wn-card push"><small>Push</small>' + tx + '</div>' : ''); }
 const wnN = () => (wnPeople == null ? 'everyone who sees it' : wnPeople.toLocaleString('en-US') + (wnPeople === 1 ? ' person' : ' people'));
 function wnFoot(msg) {
-  const r = wnEd, now = Date.now(), s = r.id ? wnState(r, now) : 'draft', later = r.starts_at && Date.parse(r.starts_at) > now, b = (k, n, c) => '<button type="button" class="' + c + '" data-wn="' + k + '">' + n + '</button>', E = escapeHtml, go = s === 'live' || s === 'coming' ? 'Save changes' : later ? 'Schedule for ' + wnDay(r.starts_at) : 'Make it live';
+  const r = wnEd, now = Date.now(), s = r.id ? wnState(r, now) : 'draft', later = r.starts_at && Date.parse(r.starts_at) > now, b = (k, n, c) => '<button type="button" class="' + c + '" data-wn="' + k + '">' + n + '</button>', E = escapeHtml, go = s === 'live' || s === 'coming' ? 'Save' : later ? 'Schedule for ' + wnDay(r.starts_at) : 'Make it live';
   $('wn-ft').innerHTML = (msg ? '<p class="wn-err" role="alert">' + E(msg) + '</p>' : '')
-    + (wnAsk === 'big' ? '<p><b>This sends a push to ' + E(wnN()) + (later ? ' on ' + E(wnTime(r.starts_at)) : ' now') + '</b></p><div>' + b('no', 'Cancel', 'ghost') + b('yes', go, 'primary') + '</div>'
-      : wnAsk === 'end' ? '<p><b>End it now?</b> It leaves both apps at once.</p><div>' + b('no', 'Keep it', 'ghost') + b('end-yes', 'End now', 'ghost red') + '</div>'
-      : wnAsk === 'shut' ? '<p><b>Close without saving?</b></p><div>' + b('no', 'Keep writing', 'ghost') + b('shut-yes', 'Close', 'primary') + '</div>'
-      : s === 'ended' ? '<div>' + b('close', 'Close', 'ghost') + '</div>' : s === 'draft' ? '<div>' + b('draft', 'Save as draft', 'ghost') + b('go', go, 'primary') + '</div>' : '<div>' + b('end', 'End now', 'ghost red') + b('go', 'Save changes', 'primary') + '</div>');
+    + (wnAsk === 'big' ? '<p><b>This sends a push to ' + E(wnN()) + (later ? ' on ' + E(wnTime(r.starts_at)) : ' now') + '</b></p><div>' + b('no', 'Cancel', 'hm-b') + b('yes', go, 'hm-b go') + '</div>'
+      : wnAsk === 'shut' ? '<p><b>Leave without saving?</b></p><div>' + b('no', 'Keep writing', 'hm-b') + b('shut-yes', 'Leave', 'hm-b go') + '</div>'
+      : s === 'ended' ? '<div>' + b('close', 'Cancel', 'hm-b') + b('name', 'Save', 'hm-b go') + '</div>' : s === 'draft' ? '<div>' + b('close', 'Cancel', 'hm-b') + b('draft', 'Save draft', 'hm-b') + b('go', go, 'hm-b go') + '</div>' : '<div>' + b('close', 'Cancel', 'hm-b') + b('go', 'Save', 'hm-b go') + '</div>');
 }
 function wnCountDraw() { const n = $('wn-n'); if (n) n.textContent = wnPeople == null ? '' : wnN() + ' today'; }
 async function wnCount() {
@@ -21370,23 +21216,20 @@ async function wnSave(draft, sure) {
     country_code: r.place === 'MY' || r.place === 'SG' ? r.place : null, city: r.place === 'city' ? r.city : null, audience: r.audience || 'everyone', big: !!r.big, draft: !!draft };
   const { data, error } = await db.rpc('whats_happening_save', { p }).then((x) => x, () => ({ error: true }));
   if (error || (data && (data.error || data.ok === false))) { wnAsk = ''; wnFoot('Didn’t save. Try again.'); return; }
-  wnDirty = false; await wnFetch(); wnShut(true);
+  await wnName((data && data.id) || r.id);
 }
-async function wnEnd() {
-  for (const x of $('wn-ft').querySelectorAll('button')) x.disabled = true;
-  const { data, error } = await db.rpc('whats_happening_end', { p_id: wnEd.id }).then((x) => x, () => ({ error: true }));
-  if (error || (data && (data.error || data.ok === false))) { wnAsk = ''; wnFoot('Didn’t end. Try again.'); return; } wnDirty = false; await wnFetch(); wnShut(true);
+/** The Panel's own name is kept apart from what people see. */
+async function wnName(id) {
+  const r = wnEd; if (id && (r.name || '').trim() !== (r.name0 || '')) { const { error } = await db.rpc('panel_campaign_save', { p_kind: 'notice', p_id: id, p: { name: (r.name || '').trim() } }).then((x) => x, () => ({ error: true })); if (error) { r.id = id; wnFoot('The name in the Panel didn’t save. Try again.'); return; } }
+  wnDirty = false; cmLoaded = false; wnShut(true);
 }
-$('pane-whats').addEventListener('click', (ev) => { const c = ev.target.closest('[data-wn-chip]'), o = ev.target.closest('[data-wn-open]'); if (c) { wnChip = c.dataset.wnChip; wnDraw(); } else if (o) wnOpen(o.dataset.wnOpen); else if (ev.target.closest('[data-wn="retry"]')) wnLoad(); });
-$('wn-back').onclick = () => wnShut();
-document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && wnEd) wnShut(); });
 $('wn-side').addEventListener('click', (ev) => {
   const pl = ev.target.closest('[data-wn-place]'), au = ev.target.closest('[data-wn-aud]'), hit = ev.target.closest('[data-wn-hit]'), b = ev.target.closest('[data-wn]');
   if (pl) { wnEd.place = pl.dataset.wnPlace; if (wnEd.place !== 'city') wnEd.city = null; wnDirty = true; wnAsk = ''; wnSheet(); wnCount(); return; }
   if (au) { wnEd.audience = wnEd.audience === 'earn_members' ? 'everyone' : 'earn_members'; wnDirty = true; wnAsk = ''; wnSheet(); wnCount(); return; }
   if (hit) { wnEd.button_target = wnEd.at + ':' + hit.dataset.wnHit; wnEd.atName = hit.textContent; wnDirty = true; $('wn-q').value = wnEd.atName; $('wn-hits').replaceChildren(); return; }
   const k = b && b.dataset.wn; if (!k) return;
-  if (k === 'close') wnShut(); else if (k === 'shut-yes') wnShut(true); else if (k === 'no') { wnAsk = ''; wnFoot(); } else if (k === 'draft') wnSave(true); else if (k === 'go') wnSave(false); else if (k === 'yes') wnSave(false, true); else if (k === 'end') { wnAsk = 'end'; wnFoot(); } else if (k === 'end-yes') wnEnd();
+  if (k === 'close') wnShut(); else if (k === 'shut-yes') wnShut(true); else if (k === 'no') { wnAsk = ''; wnFoot(); } else if (k === 'draft') wnSave(true); else if (k === 'go') wnSave(false); else if (k === 'yes') wnSave(false, true); else if (k === 'name') wnName(wnEd.id);
 });
 $('wn-side').addEventListener('dtp', (ev) => {
   const r = wnEd, id = ev.target.id; if (!r) return; wnDirty = true; wnAsk = ''; const em = ev.target.parentNode.querySelector('em'); if (em) em.remove();
@@ -21395,7 +21238,7 @@ $('wn-side').addEventListener('dtp', (ev) => {
 let wnQT = null;
 $('wn-side').addEventListener('input', (ev) => {
   const r = wnEd, el = ev.target, id = el.id, v = el.value; if (!r) return; wnDirty = true; wnAsk = '';
-  if (id === 'wn-title') r.title = v; else if (id === 'wn-line') r.line = v; else if (id === 'wn-btn') r.button_text = v; else if (id === 'wn-url') r.button_target = v.trim(); else if (id === 'wn-big') r.big = el.checked;
+  if (id === 'wn-name') r.name = v; else if (id === 'wn-title') r.title = v; else if (id === 'wn-line') r.line = v; else if (id === 'wn-btn') r.button_text = v; else if (id === 'wn-url') r.button_target = v.trim(); else if (id === 'wn-big') r.big = el.checked;
   else if (id === 'wn-city') { r.city = v || null; wnCount(); } else if (id === 'wn-at') { r.at = v; r.atName = ''; r.button_target = /^screen:/.test(v) ? v : ''; wnSheet(); return; }
   else if (id === 'wn-q') { r.button_target = ''; clearTimeout(wnQT); const q = v.trim(), at = r.at; if (q.length < 2) { $('wn-hits').replaceChildren(); return; }
     wnQT = setTimeout(async () => { const rows = at === 'place' ? (await searchCatalogue(q).catch(() => [])).filter((x) => !x.is_hidden) : await db.from('world_events').select('id,name').eq('status', 'approved').gte('end_time', new Date().toISOString()).ilike('name', '%' + q.replace(/[%_\\,()]/g, ' ') + '%').limit(6).then((x) => x.data || [], () => []);
@@ -21403,39 +21246,236 @@ $('wn-side').addEventListener('input', (ev) => {
   wnLook(); wnFoot();
 });
 
+
+/* ── P-014 Campaigns (Ops - Design 23 Dec 17:15, Brian approved 16:59; claude/design/panel-home-2312/panel-campaigns.jpg). One list for the
+   four kinds; each opens on its own page: the form, how it looks, results. Server: claude/sql/panel-2312-campaigns.sql. Admin only. ── */
+const SC_PHOTO = 'https://unaryx.com/assets/earn/se-hero-1.jpg';   // what unaryx.com shows when a banner has no photo
+/* P014-LOGIC-START */
+const CM_KINDS = { notice: ['App notice', 'Home in the app'], banner: ['Website banner', 'Top of unaryx.com'], earn: ['Scan and Earn', 'Wallet and Home in the app'], explore: ['Explore Malaysia', 'Explore tab in the app'] };
+const CM_ST = { live: ['Live', 'pay'], coming: ['Coming', 'new'], ended: ['Ended', ''], draft: ['Draft', 'fol'], deleted: ['Deleted', ''] };
+const CM_STATES = ['Johor', 'Kedah', 'Kelantan', 'Kuala Lumpur', 'Labuan', 'Melaka', 'Negeri Sembilan', 'Pahang', 'Penang', 'Perak', 'Perlis', 'Putrajaya', 'Sabah', 'Sarawak', 'Selangor', 'Terengganu'];
+const cmName = (r) => r.name || (r.kind === 'explore' ? 'Explore Malaysia: ' + r.title : r.title);
+/** '30 Jan to 13 Feb', 'From 10 Dec', or nothing for a draft with no dates. */
+const cmDates = (a, b) => (a && b ? (wnDay(a) === wnDay(b) ? wnDay(a) : wnDay(a) + ' to ' + wnDay(b)) : a ? 'From ' + wnDay(a) : b ? 'Until ' + wnDay(b) : '');
+/** The rows for the search box and the two filters. Deleted ones show only when asked for. */
+function cmPick(rows, q, f) {
+  const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean);
+  return rows.filter((r) => (f.kind ? r.kind === f.kind : true) && (f.st ? r.status === f.st : r.status !== 'deleted') && words.every((w) => (cmName(r) + ' ' + r.title).toLowerCase().includes(w)));
+}
+/** Where a button goes: '' when empty, null when it isn't an address. 'unaryx.com/earn' gets its https. */
+function cmUrl(v) { v = String(v || '').trim(); if (!v) return ''; if (/^\/(?!\/)\S*$/.test(v)) return v; v = 'https://' + v.replace(/^https?:\/\//i, ''); return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+([/?#]\S*)?$/i.test(v) ? v : null; }
+/** 'RM3,000' as 3000; null when the prize is more than an amount. */
+const cmPrize = (t) => { const m = /^RM\s?(\d[\d,]*)$/.exec(String(t || '').trim()); return m ? Number(m[1].replace(/,/g, '')) : null; };
+const cmSen = (v) => (/^\d+(\.\d{1,2})?$/.test(String(v).trim()) ? Math.round(Number(v) * 100) : null);
+const cmClash = (rows, id, a, b) => rows.find((r) => r.kind === 'banner' && r.id !== id && (r.status === 'live' || r.status === 'coming') && (!b || !r.starts || Date.parse(r.starts) < Date.parse(b)) && (!a || !r.ends || Date.parse(r.ends) > Date.parse(a)));
+/** What stops a save: {field: words}. */
+function cmCheck(k, e, live, now) {
+  const x = {}, a = e.starts && Date.parse(e.starts.length > 10 ? e.starts + ':00+08:00' : e.starts + 'T00:00:00+08:00'), b = e.ends && Date.parse(e.ends.length > 10 ? e.ends + ':00+08:00' : e.ends + 'T23:59:59+08:00');
+  if (e.lock) return x;   // people joined: town, dates and prize can't change, so nothing here to check
+  if (k === 'explore') { if (!e.town.trim()) x.town = 'Add the town.'; if (e.lat == null) x.centre = 'Pick a place in the town, or paste its pin.'; } else if (e.title.trim().length < 2) x.title = 'Add a title.';
+  if (k !== 'banner') { if (!a) x.starts = 'Pick a start.'; if (!b) x.ends = 'Pick an end.'; }
+  if (a && b && b <= a) x.ends = 'The end is before the start.'; else if (live && b && b <= now) x.ends = 'That end has passed.';
+  if (k === 'banner') { const u = cmUrl(e.link); if (u === null) x.link = 'Use a web address, like unaryx.com/earn.'; else if (live && !u) x.link = 'Add where the button goes.'; }
+  if (k === 'earn') { if (cmSen(e.first) == null) x.first = 'Add an amount.'; if (cmSen(e.later) == null) x.later = 'Add an amount.'; }
+  return x;
+}
+/* P014-LOGIC-END */
+let cmRows = [], cmLoaded = false, cmQ = '', cmF = { kind: '', st: '' }, cmMenu = null, cmSub = '', cmCur = null, cmEd = null, cmDirty = false, cmAsk = '', cmDev = 'pc', cmBusy = false, cmVen = [];
+const cmPath = () => { const m = location.pathname.match(/^\/panel\/campaigns(?:\/(.*?))?\/?$/); return m ? decodeURIComponent(m[1] || '') : cmSub; };
+function cmGo(sub, how) {
+  cmSub = sub; cmMenu = null; cmCur = cmEd = null; cmDirty = false; cmAsk = '';
+  if (location.pathname.startsWith('/panel')) { const to = '/panel/campaigns' + (sub ? '/' + sub : '') + location.search; if (location.pathname + location.search !== to) history[how || 'pushState']({ pn: 'camp' }, '', to); }
+  if (pnTab === 'camp') { cmRender(); pnHead('camp'); window.scrollTo(0, 0); } else switchTab('camp');
+}
+const cmRpc = (n, a) => db.rpc(n, a).then((r) => r, () => ({ error: { message: 'net' } }));
+async function cmLoad() {
+  const [l] = await Promise.all([cmRpc('panel_campaigns_list'), wnFetch()]); if (l.error) return false;
+  cmRows = pnHideTest(l.data || [], (r) => r.test); cmLoaded = true; return true;
+}
+async function cmRender() {
+  const main = $('cm-main'); let sub = cmPath(); if (sub === 'whats-happening' || sub === 'home') { cmF = { kind: sub === 'home' ? 'banner' : 'notice', st: '' }; cmGo('', 'replaceState'); return; }   // the old tabs' addresses
+  cmSub = sub; $('cm-notice').hidden = true; main.hidden = false;
+  if (!cmLoaded) { main.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; const ok = await cmLoad(); if (pnTab !== 'camp' || cmPath() !== sub) return; if (!ok) { main.innerHTML = '<p class="err">Couldn’t load the campaigns. <button class="linkish" type="button" data-cm-retry>Try again</button></p>'; return; } }
+  if (!sub) { cmList(); return; } if (sub === 'new') { cmCards(); return; }
+  const n = sub.match(/^new\/(notice|banner|earn|explore)$/), m = sub.match(/^(notice|banner|earn|explore)-([0-9a-f-]{36})$/);
+  if (!n && !m) { cmGo('', 'replaceState'); return; } cmOpen(n ? n[1] : m[1], m ? m[2] : null);
+}
+const cmTag = (s) => '<span class="hm-tag pl-t ' + CM_ST[s][1] + '">' + CM_ST[s][0] + '</span>';
+const cmB = (a, l, x) => '<button type="button" class="hm-b' + (x ? ' ' + x : '') + '" ' + a + '>' + l + '</button>';
+function cmList() {
+  const rows = cmPick(cmRows, cmQ, cmF), n = rows.length, menus = [['kind', 'Kind', [['', 'All'], ...Object.entries(CM_KINDS).map(([k, v]) => [k, v[0]])]], ['st', 'Status', [['', 'All'], ...Object.entries(CM_ST).map(([k, v]) => [k, v[0]])]]];
+  const more = [['earn', 'Scan and Earn', 'earn', pnPageCount(PN_PAGES.find((p) => p[0] === 'earn'))], ['explore', 'Explore Malaysia', 'xrounds', 0]].filter(([k]) => !cmRows.some((r) => r.kind === k && r.status !== 'deleted'));
+  $('cm-main').innerHTML = '<div class="pl-top"><input type="search" id="cm-q" placeholder="Search campaigns" aria-label="Search campaigns" autocomplete="off" value="' + hmE(cmQ) + '"><div class="pl-fs">'
+    + menus.map(([k, l, opts]) => '<div class="pl-f"><button type="button" class="hm-b' + (cmF[k] ? ' go' : '') + '" data-cm-menu="' + k + '" aria-expanded="' + (cmMenu === k) + '"><small>' + l + '</small> ' + opts.find((o) => o[0] === cmF[k])[1] + '<i></i></button>' + (cmMenu === k ? '<div class="pl-menu">' + opts.map(([v, t]) => '<button type="button" data-cm-pick="' + k + '" data-v="' + v + '" aria-pressed="' + (v === cmF[k]) + '">' + t + '</button>').join('') + '</div>' : '') + '</div>').join('')
+    + '</div>' + (n ? '<span class="pl-n">' + n + (n === 1 ? ' campaign' : ' campaigns') + '</span>' : '') + '</div>'
+    + (n ? '<div class="hm-t c8"><div class="hm-th"><span>Name</span><span>Kind</span><span>Shows on</span><span>Dates</span><span>Status</span><span></span></div>' + rows.map((r) => '<div class="hm-r"><button type="button" class="hm-n" data-cm-open="' + r.kind + '-' + r.id + '">' + hmE(cmName(r)) + '</button><span class="hm-m"><span>' + CM_KINDS[r.kind][0] + '</span><span>' + CM_KINDS[r.kind][1] + '</span><span>' + cmDates(r.starts, r.ends) + '</span><span>' + cmTag(r.status) + '</span></span><span class="hm-a">'
+      + cmB('data-cm-open="' + r.kind + '-' + r.id + '" aria-label="Open ' + hmE(cmName(r)) + '"', 'Open') + (r.status === 'deleted' ? cmB('data-cm-back="' + r.id + '"', 'Put it back') : cmB('data-cm-edit="' + r.kind + '-' + r.id + '" aria-label="Edit ' + hmE(cmName(r)) + '"', 'Edit') + cmB('data-cm-del="' + r.id + '" aria-label="Delete ' + hmE(cmName(r)) + '"', 'Delete', 'no')) + '</span></div>').join('') + '</div>'
+      : '<p class="hm-none">' + (cmQ || cmF.kind || cmF.st ? 'Nothing matches' : 'No campaigns yet') + '</p>')
+    + (more.length && !cmQ && !cmF.st ? '<div class="cm-more">' + more.filter(([k]) => !cmF.kind || cmF.kind === k).map(([, t, tab, c]) => '<div class="hm-mini"><span>' + t + '</span>' + (c ? '<b>' + c + '</b>' : '') + cmB('data-cm-tab="' + tab + '" aria-label="Open ' + t + '"', 'Open') + '</div>').join('') + '</div>' : '');
+}
+const cmBar = (t, st, right, to) => '<div class="hm-bar pl-bar">' + cmB('data-cm-go="' + (to || '') + '"', to ? '‹ Back' : '‹ Campaigns') + '<h2>' + hmE(t) + '</h2>' + (st ? cmTag(st) : '') + (right ? '<span class="hm-a">' + right + '</span>' : '') + '</div>';
+const cmActs = (s) => (s === 'deleted' ? cmB('data-cm-back', 'Put it back') : (s === 'live' || s === 'coming' ? cmB('data-cm-end', 'End now') : '') + cmB('data-cm-del', 'Delete', 'no'));
+function cmCards() {
+  $('cm-main').innerHTML = cmBar('New campaign') + '<div class="cm-cards">' + Object.entries(CM_KINDS).filter(([k]) => k !== 'notice' || wnReady !== false).map(([k, v]) => '<section class="cm-card"><div class="cm-pic ' + k + '" aria-hidden="true"><i></i><i></i><i></i><i></i></div><h3>' + v[0] + '</h3><p>' + v[1] + '</p>' + cmB('data-cm-go="new/' + k + '" aria-label="Choose ' + v[0] + '"', 'Choose', 'go') + '</section>').join('') + '</div>';
+}
+const cmRow = () => { const m = cmSub.match(/^\w+-([0-9a-f-]{36})$/); return m ? cmRows.find((r) => r.id === m[1]) : null; };
+async function cmOpen(k, id) {
+  const main = $('cm-main'), sub = cmSub, row = id ? cmRow() : null; if (id && !row) { cmGo('', 'replaceState'); return; }
+  if (k === 'notice') {
+    if (wnReady === false || (id && !wnRows.some((r) => r.id === id))) { cmGo('', 'replaceState'); return; }
+    main.hidden = true; $('cm-notice').hidden = false; $('cm-nbar').innerHTML = cmBar(row ? cmName(row) : 'New app notice', row && row.status, row ? cmActs(row.status) : '', row ? '' : 'new'); const off = !!row && row.status === 'deleted'; $('wn-side').inert = off; $('wn-ft').hidden = off;
+    wnOpen(id, row && row.name); return;
+  }
+  main.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div>'; let c = { kind: k, status: 'new' };
+  const [g, v] = await Promise.all([id ? cmRpc('panel_campaign_get', { p_kind: k, p_id: id }) : { data: c }, k === 'earn' ? db.from('earn_venues').select('id,name,campaign_id').order('name').then((r) => r.data || [], () => []) : []]); if (pnTab !== 'camp' || cmSub !== sub) return;
+  if (g.error || !g.data) { main.innerHTML = cmBar(row ? cmName(row) : 'Campaign') + '<p class="err">Couldn’t load this campaign. <button class="linkish" type="button" data-cm-retry>Try again</button></p>'; return; }
+  c = cmCur = g.data; cmVen = pnHideTest(v, pnTestVenue).filter((x) => !x.campaign_id || x.campaign_id === id); cmDirty = false; cmAsk = '';
+  const day = (iso) => snKL(iso).slice(0, 10), sen = (s, d) => ((s == null ? d : s) / 100).toFixed(2);
+  cmEd = k === 'banner' ? { name: c.panel_name || '', title: c.title || '', line: c.key_line || '', button: id ? c.button_text || '' : 'See how it works', link: String(c.link || '').replace(/^https:\/\//, ''), starts: day(c.starts_at), ends: day(c.ends_at), photo: c.photo_url || '' }
+    : k === 'earn' ? { name: c.panel_name || '', title: c.name || '', line: c.line || '', starts: snKL(c.starts_at), ends: snKL(c.ends_at), first: sen(c.first_sen, 100), later: sen(c.bonus_sen, 10), tell: c.notify_nearby !== false, venues: new Set(c.venues || []) }
+    : { name: c.panel_name || '', town: c.town_name || '', state: c.state || '', lat: c.town_lat == null ? null : c.town_lat, lng: c.town_lng, centre: c.town_lat == null ? '' : Number(c.town_lat).toFixed(4) + ', ' + Number(c.town_lng).toFixed(4), starts: snKL(c.release_at), ends: snKL(c.ends_at), prize: cmPrize(c.prize_text) != null ? String(cmPrize(c.prize_text)) : c.prize_text || '', prizeText: !!c.prize_text && cmPrize(c.prize_text) == null, line: c.line || '', photo: c.photo_url || '' };
+  cmEd.lock = k === 'explore' && Number(c.joined) > 0; cmEd.s0 = cmEd.starts; cmEd.e0 = cmEd.ends; cmPage();
+}
+function cmPage(errs = {}) {
+  const c = cmCur, k = c.kind, e = cmEd, row = cmRow(), gone = c.status === 'deleted', lock = k === 'explore' && Number(c.joined) > 0, E = hmE, er = (f) => (errs[f] ? '<em>' + E(errs[f]) + '</em>' : ''), dis = (x) => (x ? ' disabled' : '');
+  const f = (n, label, max, o = {}) => '<label class="wn-f"><span>' + label + '</span><input type="text" id="cm-' + n + '" data-cm="' + n + '" maxlength="' + max + '" value="' + E(e[n]) + '"' + (o.ph ? ' placeholder="' + E(o.ph) + '"' : '') + dis(o.off) + '>' + er(n) + '</label>';
+  const step = (n, label, o) => '<div class="wn-f"><span id="cm-l-' + n + '">' + label + '</span><div class="cm-step"><button type="button" data-cm-step="' + n + '" data-by="-' + o.by + '" aria-label="Less, ' + label + '"' + dis(o.off) + '>−</button><i>RM</i><input type="text" inputmode="decimal" data-cm="' + n + '" data-num="' + o.num + '" aria-labelledby="cm-l-' + n + '" value="' + E(e[n]) + '"' + dis(o.off) + '><button type="button" data-cm-step="' + n + '" data-by="' + o.by + '" aria-label="More, ' + label + '"' + dis(o.off) + '>+</button></div>' + er(n) + '</div>';
+  const only = k === 'banner', now = dtpNow().slice(0, 10), date = (n, label, empty, time) => '<div class="wn-f"><span>' + label + '</span>' + dtpField('cm-' + n, e[n], { label, empty, time, only, must: !only, ro: lock, min: n === 'ends' ? (e.starts.slice(0, 10) > now ? e.starts.slice(0, 10) : now) : e.starts && e.starts.slice(0, 10) < now ? '' : now }) + er(n) + '</div>';
+  const dates = '<div class="wn-2 dates">' + date('starts', 'Starts', only ? 'No date' : 'Pick a start', '09:00') + date('ends', 'Ends', only ? 'No end date' : 'Pick an end', '21:00') + '</div>';
+  const photo = '<div class="wn-f"><span>Photo</span><div class="cm-ph">' + (e.photo ? '<img alt="" src="' + E(e.photo) + '">' : '') + '<label class="hm-b">' + (e.photo ? 'Change photo' : 'Add a photo') + '<input type="file" id="cm-file" accept="image/jpeg,image/png,image/webp" hidden></label></div>' + er('photo') + '</div>';
+  const name = f('name', 'Name in the Panel', 80, { ph: k === 'explore' ? 'Same as the town' : 'Same as the title' });
+  const form = k === 'banner' ? name + f('title', 'Title', 80) + f('line', 'Line', 200) + '<div class="wn-2">' + f('button', 'Button', 40) + f('link', 'Button opens', 300, { ph: 'unaryx.com/earn' }) + '</div>' + dates + photo
+    : k === 'earn' ? name + f('title', 'Title in the app', 80) + f('line', 'Line in the app', 160) + dates + '<div class="wn-2">' + step('first', 'First scan at a venue', { by: .5, num: 2 }) + step('later', 'Later scans', { by: .5, num: 2 }) + '</div>'
+      + '<label class="sn-sw"><span><b>Tell people nearby when it starts</b></span><input type="checkbox" role="switch" id="cm-tell"' + (e.tell ? ' checked' : '') + '></label>' + (cmVen.length ? '<span class="wn-lb">Venues</span><div class="cm-ven">' + cmVen.map((v) => '<label><input type="checkbox" data-cm-ven="' + E(v.id) + '"' + (e.venues.has(v.id) ? ' checked' : '') + '> ' + E(v.name) + '</label>').join('') + '</div>' : '')
+      : name + '<div class="wn-2">' + f('town', 'Town', 60, { off: lock }) + '<label class="wn-f"><span>State</span><select data-cm="state" id="cm-state"><option value="">Pick a state</option>' + CM_STATES.map((s) => '<option' + (s === e.state ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></label></div>'
+        + (lock ? '' : '<label class="wn-f"><span>Middle of the town</span><input type="search" id="cm-centre" data-cm="centre" autocomplete="off" placeholder="Search a place or paste a pin" value="' + E(e.centre) + '">' + er('centre') + '</label><div class="wn-hits" id="cm-hits"></div>') + dates
+        + '<div class="wn-2">' + (e.prizeText ? f('prize', 'Prize', 80, { off: lock }) : step('prize', 'Prize', { by: 50, num: 0, off: lock })) + '<div class="wn-f"><span>Winners</span><p class="cm-fix">1</p></div></div>' + (lock ? '<p class="cm-note">' + c.joined + (Number(c.joined) === 1 ? ' person has' : ' people have') + ' joined, so the town, dates and prize stay as they are</p>' : '') + f('line', 'Line in the app', 160) + photo;
+  const go = (t, tab, n) => '<div class="pl-p"><b>' + t + '</b><span class="hm-a">' + (n ? '<small>' + n + '</small>' : '') + cmB('data-cm-tab="' + tab + '" aria-label="Open ' + t + '"', 'Open') + '</span></div>', sec = (t, b, r) => '<section class="pl-s"><div class="hm-h"><h3>' + t + '</h3>' + (r || '') + '</div>' + b + '</section>';
+  const side = k === 'earn' ? sec('This campaign', '<div class="pl-card">' + go('Venues', 'evenues', e.venues.size) + go('Members', 'emembers', pnCount('emembers')) + go('Cash outs', 'ecash', pnCount('ecash')) + go('Settings', 'esettings') + go('Report', 'ereport') + '</div>')
+    : k === 'explore' && c.id ? sec('This round', '<div class="pl-card">' + go('Entries', 'xentries', c.sent) + go('Leaderboard', 'xrounds') + go('Judging', 'xjudging') + go('Payout', 'xpayouts') + '</div>') : '';
+  $('cm-main').innerHTML = cmBar(row ? cmName(row) : 'New ' + (k === 'banner' ? 'website banner' : k === 'earn' ? 'Scan and Earn campaign' : 'Explore Malaysia round'), row && c.status, row ? cmActs(c.status) : '', row ? '' : 'new')
+    + '<div class="pl-cols"><section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card cm-form"' + (gone ? ' inert' : '') + '>' + form + (gone ? '' : '<div class="wn-ft" id="cm-ft"></div>') + '</div></section><div>'
+    + sec('How it looks', '<div id="cm-look"></div>', k === 'banner' ? '<span class="cm-dev">' + [['pc', 'Computer'], ['ph', 'Phone']].map(([v, t]) => cmB('data-cm-dev="' + v + '" aria-pressed="' + (cmDev === v) + '"', t, cmDev === v ? 'go' : '')).join('') + '</span>' : '') + side + '</div></div>';
+  cmLook(); cmFoot();
+}
+function cmLook() {
+  const e = cmEd, k = cmCur.kind, E = hmE, box = $('cm-look'); if (!box) return; const img = (u, c) => (u ? '<img class="' + c + '" alt="" src="' + E(u) + '">' : '<i class="' + c + '"></i>');
+  if (k === 'banner') box.innerHTML = '<div class="cm-web ' + cmDev + '"><small>unaryx.com</small><div class="cm-hero">' + img(e.photo || SC_PHOTO, 'bg') + '<div><b>' + E(e.title || 'Title') + '</b>' + (e.line ? '<p>' + E(e.line) + '</p>' : '') + '<span>' + E(e.button || 'See how it works') + '</span></div></div><div class="cm-rest"><i></i><i></i><i></i></div></div>';
+  else if (k === 'earn') box.innerHTML = '<div class="wn-card cm-earn"><b>' + E(e.title || 'Title') + '</b><small>' + E(e.line || 'Scan and Earn venues are open near you') + '</small></div>';
+  else { const a = e.starts && Date.parse(e.starts + ':00+08:00'), b = e.ends && Date.parse(e.ends + ':00+08:00'), n = Date.now(), chip = !a ? '' : a > n ? 'Starts ' + dtpDay(e.starts.slice(0, 10)) : b > n ? 'Ends ' + dtpDay(e.ends.slice(0, 10)) : 'Ended'; const pr = e.prizeText ? e.prize : Number(e.prize) ? 'RM' + Number(e.prize).toLocaleString('en-US') : '';
+    box.innerHTML = '<div class="cm-app">' + img(e.photo, 'top') + '<div><b>' + E(e.town || 'Town') + '</b>' + (e.line ? '<p>' + E(e.line) + '</p>' : '') + (chip || pr ? '<span>' + (chip ? '<em>' + chip + '</em>' : '') + E(pr) + '</span>' : '') + '</div></div>'; }
+}
+function cmFoot(msg) {
+  const el = $('cm-ft'); if (!el) return; const s = cmCur.status, e = cmEd, k = cmCur.kind, iso = e.starts && Date.parse(e.starts.length > 10 ? e.starts + ':00+08:00' : e.starts + 'T00:00:00+08:00'), later = iso > Date.now(), on = s === 'live' || s === 'coming', again = s === 'ended' && e.ends > dtpNow().slice(0, e.ends.length), go = later ? 'Schedule for ' + wnDay(new Date(iso).toISOString()) : 'Make it live';
+  const other = k === 'banner' ? cmClash(cmRows, cmCur.id, cmIso('starts'), cmIso('ends')) : null;
+  el.innerHTML = (msg ? '<p class="wn-err" role="alert">' + hmE(msg) + '</p>' : '')
+    + (cmAsk === 'leave' ? '<p><b>Leave without saving?</b></p><div>' + cmB('data-cm-no', 'Keep writing') + cmB('data-cm-leave', 'Leave', 'go') + '</div>'
+      : cmAsk === 'swap' && other ? '<p><b>' + hmE(cmName(other)) + ' comes off the website</b></p><div>' + cmB('data-cm-no', 'Cancel') + cmB('data-cm-save="swap"', on ? 'Save' : go, 'go') + '</div>'
+      : '<div>' + cmB('data-cm-cancel', 'Cancel') + (k === 'explore' && !on && !again && !Number(cmCur.stops) ? cmB('data-cm-save="draft"', 'Save draft', 'go') : on || (s === 'ended' && !again) ? cmB('data-cm-save="keep"', 'Save', 'go') : cmB('data-cm-save="draft"', 'Save draft') + cmB('data-cm-save="live"', go, 'go')) + '</div>');
+}
+/** A date box as the server wants it: whole days for a banner, the minute for the rest. */
+const cmIso = (n) => { const v = cmEd[n]; return !v ? '' : v.length > 10 ? v + ':00+08:00' : v + (n === 'starts' ? 'T00:00:00+08:00' : 'T23:59:59+08:00'); };
+const CM_WHY = [[/needs_stops/, 'This round has no stops yet. Save it as a draft.'], [/needs_rules/, 'This round has no rules yet. Save it as a draft.'], [/rules_locked|has_entries/, 'People have joined, so the town, dates and prize stay as they are.'], [/end_first/, 'People have joined. End it first.'], [/deleted/, 'This campaign was deleted. Put it back first.']];
+const cmWhy = (er, d) => (CM_WHY.find(([re]) => re.test((er && er.message) || '')) || [0, d])[1];
+async function cmSave(how) {
+  if (cmBusy) return; const c = cmCur, k = c.kind, e = cmEd, live = how === 'live' || (how === 'swap' && !['live', 'coming'].includes(c.status)); if (live && k === 'banner' && !e.starts) e.starts = dtpNow().slice(0, 10);
+  const errs = cmCheck(k, e, live, Date.now()); if (Object.keys(errs).length) { cmAsk = ''; cmPage(errs); cmFoot('Check what’s marked above.'); const f = document.querySelector('#cm-main .wn-f em'); if (f) f.scrollIntoView({ block: 'center' }); return; }
+  if (k === 'banner' && how !== 'draft' && how !== 'swap' && (live || c.status !== 'ended') && cmClash(cmRows, c.id, cmIso('starts'), cmIso('ends'))) { cmAsk = 'swap'; cmFoot(); return; }
+  const p = { name: e.name.trim() }, when = (a, b) => { if (!c.id || e.starts !== e.s0) p[a] = cmIso('starts'); if (!c.id || e.ends !== e.e0) p[b] = cmIso('ends'); };
+  if (k === 'banner') { Object.assign(p, { title: e.title.trim(), key_line: e.line.trim(), button_text: e.button.trim(), link: cmUrl(e.link), photo_url: e.photo }); when('starts_at', 'ends_at'); }
+  else if (k === 'earn') { Object.assign(p, { title: e.title.trim(), line: e.line.trim(), first_sen: cmSen(e.first), bonus_sen: cmSen(e.later), notify_nearby: e.tell, venues: [...e.venues] }); when('starts_at', 'ends_at'); }
+  else { Object.assign(p, { state: e.state, line: e.line.trim(), photo_url: e.photo }); if (!(Number(c.joined) > 0)) { Object.assign(p, { town_name: e.town.trim(), town_lat: e.lat, town_lng: e.lng, prize_text: e.prizeText ? e.prize.trim() : Number(e.prize) ? 'RM' + Number(e.prize).toLocaleString('en-US') : '' }); when('release_at', 'ends_at'); } }
+  if (how === 'draft') p.live = false; else if (live || how === 'swap') p.live = true;
+  cmBusy = true; for (const b of $('cm-ft').querySelectorAll('button')) b.disabled = true;
+  const { error } = await cmRpc('panel_campaign_save', { p_kind: k, p_id: c.id || null, p }); cmBusy = false;
+  if (error) { cmAsk = ''; cmFoot(cmWhy(error, 'Didn’t save. Try again.')); return; } cmLoaded = false; xpRounds = []; cmGo(''); plToast('Saved');
+}
+/** One small box in the middle that asks once. */
+function cmBox(t, line, yes, run) {
+  const was = document.activeElement, d = document.createElement('div'); d.className = 'cm-box'; d.innerHTML = '<div role="dialog" aria-modal="true" aria-label="' + hmE(t) + '"><h3>' + hmE(t) + '</h3>' + (line ? '<p>' + hmE(line) + '</p>' : '') + '<p class="wn-err" role="alert" hidden></p><div class="pl-acts">' + cmB('data-no', 'Keep it') + cmB('data-yes', yes, 'no') + '</div></div>'; document.body.appendChild(d);
+  const shut = () => { d.remove(); if (was && was.isConnected) was.focus(); }; d.querySelector('[data-no]').focus();
+  d.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); shut(); } else if (ev.key === 'Tab') { const b = [...d.querySelectorAll('button')], i = b.indexOf(document.activeElement); ev.preventDefault(); b[(i + (ev.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } });
+  d.onclick = async (ev) => { if (ev.target === d || ev.target.closest('[data-no]')) { shut(); return; } const y = ev.target.closest('[data-yes]'); if (!y || y.disabled) return; y.disabled = true; const bad = await run(); if (bad) { y.disabled = false; const m = d.querySelector('.wn-err'); m.hidden = false; m.textContent = bad; } else d.remove(); };
+}
+const cmOff = (r) => (r.status === 'live' ? 'It leaves ' + (r.kind === 'banner' ? 'the website' : 'the app') + ' now' : '');
+async function cmPut(r, on) { const { error } = await cmRpc('panel_campaign_delete', { p_kind: r.kind, p_id: r.id, p_on: on }); if (!error) { cmLoaded = false; xpRounds = []; } return error; }
+function cmDelete(r) {
+  cmBox('Delete ' + (r.kind === 'explore' && !r.name ? r.title : cmName(r)) + '?', cmOff(r), 'Delete', async () => { const er = await cmPut(r, true); if (er) return cmWhy(er, 'Didn’t delete. Try again.');
+    cmGo(''); plToast('Deleted', async () => { if (await cmPut(r, false)) plToast('Didn’t come back. Try again.'); else if (pnTab === 'camp') cmRender(); }); return ''; });
+}
+function cmEndNow(r) {
+  cmBox('End ' + (r.kind === 'explore' && !r.name ? r.title : cmName(r)) + ' now?', r.status === 'live' ? cmOff(r) : r.kind === 'notice' ? 'It won’t start' : 'It goes back to a draft', 'End now', async () => { const { error } = await cmRpc('panel_campaign_end', { p_kind: r.kind, p_id: r.id }); if (error) return 'Didn’t end. Try again.'; cmLoaded = false; xpRounds = []; cmRender(); return ''; });
+}
+$('pane-camp').addEventListener('click', async (ev) => {
+  const el = ev.target.closest('button'); if (!el || el.disabled) return; const d = el.dataset, row = () => cmRows.find((r) => r.id === (d.cmDel || d.cmBack)) || cmRow();
+  if ('cmRetry' in d) { cmLoaded = cmLoaded && !!cmSub; cmRender(); return; }
+  if (d.cmMenu) { ev.stopPropagation(); cmMenu = cmMenu === d.cmMenu ? null : d.cmMenu; cmList(); const f = document.querySelector('#cm-main .pl-menu [aria-pressed="true"]') || document.querySelector('[data-cm-menu="' + d.cmMenu + '"]'); if (f) f.focus(); return; }
+  if (d.cmPick) { ev.stopPropagation(); cmF[d.cmPick] = d.v; cmMenu = null; cmList(); const f = document.querySelector('[data-cm-menu="' + d.cmPick + '"]'); if (f) f.focus(); return; }
+  if ('cmGo' in d) { if (cmDirty || (wnEd && wnDirty && !$('cm-notice').hidden)) { if (cmDirty) { cmAsk = 'leave'; cmFoot(); $('cm-ft').scrollIntoView({ block: 'nearest' }); } else wnShut(); return; } cmGo(d.cmGo); return; }
+  if (d.cmOpen) { cmGo(d.cmOpen); return; }
+  if (d.cmEdit) { cmGo(d.cmEdit); setTimeout(() => { const f = $('cm-name') || (!$('cm-notice').hidden && $('wn-name')); if (f) f.focus(); }, 400); return; }
+  if (d.cmTab) { if (cmCur && cmCur.kind === 'explore') { xpWant = cmCur.id; xpRounds = []; } switchTab(d.cmTab); return; }
+  if ('cmDel' in d) { cmDelete(row()); return; } if ('cmEnd' in d) { cmEndNow(row()); return; }
+  if ('cmBack' in d) { el.disabled = true; const er = await cmPut(row(), false); if (er) { el.disabled = false; plToast('Didn’t come back. Try again.'); } else cmRender(); return; }
+  if (d.cmDev) { cmDev = d.cmDev; for (const b of el.parentElement.children) { b.classList.toggle('go', b === el); b.setAttribute('aria-pressed', String(b === el)); } cmLook(); return; }
+  if (d.cmStep) { const f = document.querySelector('#cm-main input[data-cm="' + d.cmStep + '"]'), n = Number(f.dataset.num); f.value = Math.max(0, (Number(f.value) || 0) + Number(d.by)).toFixed(n); cmEd[d.cmStep] = f.value; cmDirty = true; cmLook(); return; }
+  if (d.cmHit) { const [la, ln] = d.cmHit.split(','); cmEd.lat = Number(la); cmEd.lng = Number(ln); cmEd.centre = $('cm-centre').value = el.textContent; cmDirty = true; $('cm-hits').replaceChildren(); return; }
+  if ('cmNo' in d) { cmAsk = ''; cmFoot(); } else if ('cmLeave' in d) cmGo(''); else if ('cmCancel' in d) { if (cmDirty) { cmAsk = 'leave'; cmFoot(); } else cmGo(''); } else if (d.cmSave) cmSave(d.cmSave);
+});
+let cmT = null;
+$('cm-main').addEventListener('input', (ev) => {
+  const el = ev.target; if (el.id === 'cm-q') { cmQ = el.value; const at = el.selectionStart; cmList(); const q = $('cm-q'); q.focus(); try { q.setSelectionRange(at, at); } catch (e) { /* search input */ } return; }
+  if (!cmEd || el.id === 'cm-file') return; cmDirty = true; cmAsk = ''; const em = el.closest('.wn-f') && el.closest('.wn-f').querySelector('em'); if (em) em.remove();
+  if (el.id === 'cm-tell') cmEd.tell = el.checked; else if (el.dataset.cmVen) cmEd.venues[el.checked ? 'add' : 'delete'](el.dataset.cmVen);
+  else if (el.dataset.cm === 'centre') { cmEd.lat = cmEd.lng = null; clearTimeout(cmT); const q = el.value.trim(), e = cmEd, box = $('cm-hits'), mine = () => cmEd === e && el.isConnected && el.value.trim() === q; if (q.length < 2) box.replaceChildren(); else if (/^https?:|^-?\d+\.\d+\s*,/i.test(q)) { box.innerHTML = '<small>Reading the pin…</small>'; pinFromPaste(q).then((pin) => { if (!mine()) return; if (pin) { e.lat = pin.lat; e.lng = pin.lon; } box.innerHTML = '<small>' + (pin ? 'Pin found' : 'That link has no pin') + '</small>'; }, () => { if (mine()) box.innerHTML = '<small>Couldn’t read that link. Try again.</small>'; }); }
+    else cmT = setTimeout(async () => { const rows = (await searchCatalogue(q).catch(() => [])).filter((x) => x.latitude != null); if (mine()) box.innerHTML = rows.slice(0, 6).map((x) => '<button type="button" data-cm-hit="' + x.latitude + ',' + x.longitude + '">' + hmE(x.name) + '</button>').join('') || '<small>Nothing found</small>'; }, 250); cmEd.centre = el.value; }
+  else if (el.dataset.cm) { if (el.dataset.num) { const v = el.value.replace(el.dataset.num === '0' ? /\D/g : /[^\d.]/g, ''); if (v !== el.value) el.value = v; } cmEd[el.dataset.cm] = el.value; }
+  cmLook(); cmFoot();
+});
+$('cm-main').addEventListener('dtp', (ev) => { if (!cmEd) return; const n = ev.target.id.slice(3), em = ev.target.parentNode.querySelector('em'); if (em) em.remove(); cmEd[n] = ev.detail; cmDirty = true; cmAsk = ''; if (n === 'starts') { const now = dtpNow().slice(0, 10), s = ev.detail.slice(0, 10); $('cm-ends').dataset.min = s > now ? s : now; } cmLook(); cmFoot(); });
+$('cm-main').addEventListener('change', async (ev) => {
+  if (ev.target.id !== 'cm-file') return; const f = ev.target.files && ev.target.files[0], e = cmEd; if (!f) return; const no = (t) => cmPage({ photo: t });
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { no('Use a JPG, PNG or WebP photo.'); return; } if (f.size > 8e6) { no('That photo is over 8 MB. Use a smaller one.'); return; }
+  ev.target.parentElement.firstChild.textContent = 'Uploading…'; const path = 'site-campaigns/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + '.' + f.type.split('/')[1].replace('jpeg', 'jpg');
+  const { error } = await db.storage.from('country-media').upload(path, f, { contentType: f.type, upsert: false }).then((r) => r, () => ({ error: true })); if (cmEd !== e) return; if (error) { no('That photo didn’t upload. Try again.'); return; }
+  e.photo = db.storage.from('country-media').getPublicUrl(path).data.publicUrl; cmDirty = true; cmPage();
+});
+document.addEventListener('click', (ev) => { if (cmMenu && !ev.target.closest('.pl-f')) { cmMenu = null; if (pnTab === 'camp' && !cmPath()) cmList(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && cmMenu && pnTab === 'camp') { const k = cmMenu; cmMenu = null; cmList(); const b = document.querySelector('[data-cm-menu="' + k + '"]'); if (b) b.focus(); } });
+
 const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Priorities', 'priorities'], ['inbox', 'Inbox', 'inbox']]],   // P-010
   ['business', 'Business', 'business', [['biz', 'Business', 'overview']]],   // W-444: second, admin only
   ['leads', 'Leads', 'leads', [['plead', 'Leads', 'all']]],   // W-440: third after Home and Business
-  ['places', 'Places', 'places', [['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
   ['events', 'Events', 'events', [['suna', 'Suna events', 'suna'] /* HOST-1612: Suna events first */, ['events', 'Event photos', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
-  ['money', 'Money', 'money', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'payments'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
-  ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Pilot report', 'pilot-report']]],
-  ['campaigns', 'Campaigns', 'campaigns', [['whats', 'What’s happening', 'whats-happening'], ['sitec', 'Home page spot', 'home']]],   // P-006; W-476: the site's campaign spots
+  ['money', 'Payments', 'payments', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'tickets'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
+  ['campaigns', 'Campaigns', 'campaigns', [['camp', 'Campaigns', 'all']]],   // P-014: one list; Scan and Earn's and Explore Malaysia's screens open from it
+  ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Pilot report', 'pilot-report']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
+  ['places', 'Places', 'places', [['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['expenses', 'Expenses', 'expenses'] /* P-003 */, ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
 const PN_TITLES = new Set(['pilot report', 'priorities', 'inbox', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'expenses', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
-/* P-006: the side menu is Home, Business, Leads, Places, Campaigns, Team. Campaigns holds these as its tabs, in this order; each keeps
-   its own tabs and its old address (/panel/events, /panel/earn, /panel/money …). [key, name, pages' key, its one pane] */
-const PN_CAMP = [['whats', 'What’s happening', 'campaigns', 'whats'], ['events', 'Events', 'events'], ['earn', 'Scan and Earn', 'earn'], ['money', 'Money', 'money'], ['explore', 'Explore Malaysia', 'explore'], ['sitec', 'Home page spot', 'campaigns', 'sitec']];
-const pnIsCamp = (p) => PN_CAMP.some((c) => c[2] === p[0]);
-const pnTop = () => PN_PAGES.filter((p) => p[0] === 'campaigns' || !pnIsCamp(p));   // campaigns sits before team in PN_PAGES
-const pnSecTabs = (c) => { const p = PN_PAGES.find((x) => x[0] === c[2]); return pnTabs(p).filter(([t]) => !c[3] || t === c[3]); };
-const pnSecs = () => PN_CAMP.filter((c) => pnSecTabs(c).length);
-const pnFirst = (p) => (p[0] === 'campaigns' && wnReady == null ? 'whats' : p[0] === 'campaigns' ? pnSecTabs(pnSecs()[0])[0][0] : pnTabs(p)[0][0]);
+/* P-014 (Brian approved 23 Dec 16:59): the side menu is Home, Business, Leads, Events, Payments, Campaigns, Places, Team. These two pages open
+   from Campaigns and keep their own tabs and addresses (/panel/earn, /panel/explore). */
+const PN_CAMP = ['earn', 'explore'];
+const pnIsCamp = (p) => PN_CAMP.includes(p[0]);
+const pnTop = () => PN_PAGES.filter((p) => !pnIsCamp(p));
+const pnFirst = (p) => pnTabs(p)[0][0];
 // Explore's number is every entry sent, not work waiting, so it stays on its own tab.
-const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') + pnCount('inbox') : p[0] === 'campaigns' ? pnSecs().filter((c) => c[0] !== 'explore').reduce((a, c) => a + pnSecTabs(c).reduce((x, [t]) => x + pnCount(t), 0), 0) : pnPageCount(p));
+const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') + pnCount('inbox') : p[0] === 'campaigns' ? pnPageCount(PN_PAGES.find((x) => x[0] === 'earn')) : pnPageCount(p));
 let pnPop = false, pnTab = null;
 const pnOn = () => !!(profile && profile.is_admin);
-const pnTabs = (p) => p[3].filter(([t]) => (t !== 'whats' || wnReady === true || (wnReady == null && pnTab === 'whats'))).filter(([t]) => t === 'capture' || t === 'whats' || ($('menu-' + t) && !$('menu-' + t).hidden));
+const pnTabs = (p) => p[3].filter(([t]) => t === 'capture' || t === 'camp' || ($('menu-' + t) && !$('menu-' + t).hidden));
 function pnPage(which) { for (const p of PN_PAGES) { const t = p[3].find((x) => x[0] === which); if (t) return [p, t]; } return [null, null]; }
-function pnPath(which) { const [p, t] = pnPage(which); if (!p) return null; const first = p[0] === 'campaigns' ? p[3][0] : pnTabs(p)[0]; return '/panel' + (p[2] ? '/' + p[2] : '') + (first && first[0] === which ? '' : '/' + t[2]); }
+function pnPath(which) { const [p, t] = pnPage(which); if (!p) return null; const first = pnTabs(p)[0]; return '/panel' + (p[2] ? '/' + p[2] : '') + (first && first[0] === which ? '' : '/' + t[2]); }
 function pnFromPath(path) {
   const parts = String(path).replace(/^\/panel\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'inbox' || parts[0] === 'feedback') return 'inbox';   // P-010: Home's second tab keeps its address; feedback lives in it
+  if (parts[0] === 'money') { parts[0] = 'payments'; if (parts[1] === 'payments') parts[1] = 'tickets'; }   // P-014: the old addresses
+  if (parts[0] === 'earn' && parts[1] === 'campaigns') { cmF = { kind: 'earn', st: '' }; return 'camp'; }
   const p = PN_PAGES.find((x) => x[2] === (parts[0] || '')) || PN_PAGES[0], tabs = pnTabs(p).length ? pnTabs(p) : p[3];
-  const t = parts[1] ? p[3].find((x) => x[2] === parts[1]) : null; return t && (t[0] !== 'whats' || wnReady !== false) ? t[0] : p[0] === 'campaigns' ? (wnReady === false ? pnFirst(p) : 'whats') : tabs[0][0];
+  const t = parts[1] ? p[3].find((x) => x[2] === parts[1]) : null; return t ? t[0] : tabs[0][0];
 }
 /** Old /field links (the emails' #claims, #payments, #door, #event=…) to the new address. */
 function pnFromHash(h) { return { '#claims': 'claims', '#payments': 'payments', '#door': 'door' }[h] || (/^#event=/.test(h) ? 'events' : null); }
@@ -21444,11 +21484,11 @@ const pnPageCount = (p) => pnTabs(p).reduce((a, [t]) => a + pnCount(t), 0);
 function pnHead(which) {
   const head = $('pn-head'), [p] = pnPage(which); $('app').classList.toggle('pn', pnOn()); document.documentElement.classList.toggle('pna', pnOn());   // W-445: the admin Panel's type floor and contrast scope
   if (!pnOn() || !p) { head.hidden = true; return; }
-  const camp = pnIsCamp(p), top = camp ? 'Campaigns' : p[1]; head.hidden = false; fdBuild(); $('pn-h1').textContent = top; document.title = top + ' · Suna Panel';
+  const camp = pnIsCamp(p), top = p[1]; head.hidden = false; fdBuild(); $('pn-h1').textContent = top; document.title = top + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
-  act.classList.toggle('hm-b', which === 'inbox' || which === 'plead'); act.classList.toggle('go', which === 'plead'); act.classList.toggle('primary', which !== 'inbox' && which !== 'plead');   // P-010: Mark all read is a quiet button
-  const plIn = which === 'plead' && !!plPath();   // P-012: a business's own page and Add a lead have their own buttons
-  act.hidden = plIn || which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'whats'; act.textContent = which === 'whats' ? (DK.matches ? 'New item' : '+ Item') : which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? (DK.matches ? 'Add a lead' : '+ Lead') : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
+  act.classList.toggle('hm-b', ['inbox', 'plead', 'camp'].includes(which)); act.classList.toggle('go', which === 'plead' || which === 'camp'); act.classList.toggle('primary', !['inbox', 'plead', 'camp'].includes(which));   // P-010: Mark all read is a quiet button
+  const plIn = (which === 'plead' && !!plPath()) || (which === 'camp' && !!cmPath());   // P-012: a business's own page and Add a lead have their own buttons
+  act.hidden = plIn || which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'camp'; act.textContent = which === 'camp' ? (DK.matches ? 'New campaign' : '+ New') : which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? (DK.matches ? 'Add a lead' : '+ Lead') : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab === 'plead') { plCsv(); return; } if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
   act2.textContent = p[0] === 'leads' ? 'Export' : 'Add a person'; act2.classList.toggle('hm-b', p[0] === 'leads'); act2.classList.toggle('ghost', p[0] !== 'leads'); act2.hidden = plIn || which === 'expenses' || !((p[0] === 'team' || p[0] === 'leads') && DK.matches);   // W439b-2: Add a person beside Add a task
   requestAnimationFrame(() => { const fb = $('pn-find-btn'), fd = $('pn-find'), a2 = $('pn-act2'); if (fb) fb.style.right = act.hidden || DK.matches ? '16px' : (act.offsetWidth + 24) + 'px';   // W-439c: Find left of the page's actions
@@ -21456,15 +21496,12 @@ function pnHead(which) {
     const tt = document.querySelector('#app.pn .pn-title'); if (tt) { let r = '';   // Ops W471-1: on phones the page name stops short of Find and the page's button
       if (!DK.matches) { const lefts = [fb, act].filter((e) => e && !e.hidden && e.offsetWidth).map((e) => e.getBoundingClientRect().left); if (lefts.length) { const tr = tt.parentElement.getBoundingClientRect().right - Math.min(...lefts) + 8; if (tr > 96) r = tr + 'px'; } }
       tt.style.right = r; tt.style.overflow = r ? 'hidden' : ''; tt.style.textOverflow = r ? 'ellipsis' : ''; tt.style.whiteSpace = r ? 'nowrap' : ''; } });
-  act.onclick = () => { if (which === 'whats') { wnOpen(null); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
+  act.onclick = () => { if (which === 'camp') { cmGo('new'); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
     if (p[0] === 'leads') { plGo('new'); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
-  if (camp && wnReady == null && which !== 'whats') wnProbe().catch(() => {});   // P-006: is What's happening live yet; asked only once Campaigns is open
-  const sec = $('pn-sec'); sec.replaceChildren(); sec.hidden = !camp; $('pn-tabs').classList.toggle('sub', camp);   // P-006
-  if (camp) for (const c of pnSecs()) { const ts = pnSecTabs(c), on = c[2] === p[0] && (!c[3] || c[3] === which), b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (on ? ' on' : ''); b.dataset.pnSec = c[0]; b.textContent = c[1];
-    const n = ts.reduce((a, [t]) => a + pnCount(t), 0); if (n > 0) { const x = document.createElement('span'); x.className = 'pn-n'; x.textContent = String(n); b.appendChild(x); }
-    if (on) b.setAttribute('aria-current', 'page'); b.onclick = () => switchTab(ts[0][0]); sec.appendChild(b); if (on && sec.scrollWidth > sec.clientWidth) sec.scrollLeft = Math.max(0, b.offsetLeft - sec.offsetLeft - 16); }
+  const sec = $('pn-sec'); sec.replaceChildren(); sec.hidden = !camp; $('pn-tabs').classList.toggle('sub', camp);
+  if (camp) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hm-b'; b.id = 'pn-camp'; b.textContent = '‹ Campaigns'; b.onclick = () => cmGo(''); sec.appendChild(b); }   // P-014
   const tabs = $('pn-tabs'); tabs.replaceChildren();
-  const shown = p[0] === 'campaigns' ? [] : pnTabs(p); tabs.hidden = camp && shown.length < 2;
+  const shown = pnTabs(p); tabs.hidden = camp && shown.length < 2;
   if (shown.length > 1) for (const [t, name] of shown) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (t === which ? ' on' : ''); b.dataset.pn = t; b.textContent = name;
     const n = pnCount(t); if (n > 0) { const c = document.createElement('span'); c.className = 'pn-n' + (p[0] === 'home' ? ' home' : ''); c.textContent = String(n); b.appendChild(c); }
@@ -21488,7 +21525,7 @@ function pnSide() {   // the desktop sidebar: 8 items, no headings; Home's count
   side.replaceChildren(); side.append(dkEl('div', 'brand', 'Suna Panel'), dkEl('div', 'city', ''));
   const [cur0] = pnPage(pnTab || 'wait'), cur = cur0 && pnIsCamp(cur0) ? ['campaigns'] : cur0;
   for (const p of pnTop()) {
-    if (p[0] !== 'campaigns' && !pnTabs(p).length) continue;
+    if (!pnTabs(p).length) continue;
     const b = dkEl('button', 'dk-nav' + (cur && cur[0] === p[0] ? ' on' : ''), p[1]); b.type = 'button'; b.dataset.pnPage = p[0];
     const n = pnTopCount(p); if (n > 0) b.appendChild(dkEl('span', 'n' + (p[0] === 'home' ? '' : ' grey'), String(n)));
     b.onclick = () => switchTab(pnFirst(p)); side.appendChild(b);
@@ -21502,7 +21539,7 @@ function pnSide() {   // the desktop sidebar: 8 items, no headings; Home's count
 function pnSheet() {   // phone: Menu opens a sheet with the 8 items
   const list = $('pn-sheet-list'); list.replaceChildren();
   for (const p of pnTop()) {
-    if (p[0] !== 'campaigns' && !pnTabs(p).length) continue;
+    if (!pnTabs(p).length) continue;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-row'; b.textContent = p[1];
     const n = pnTopCount(p); if (n > 0) { const c = document.createElement('span'); c.textContent = String(n); b.appendChild(c); }
     b.onclick = () => { $('pn-sheet').hidden = true; switchTab(pnFirst(p)); }; list.appendChild(b);
@@ -21518,6 +21555,9 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
   switchTab = function (which) {
     if (pnOn()) {
       if (which === 'plead' && pnTab === 'plead' && !pnPop && plPath()) { plGo(''); return; }   // P-012: the side menu goes back to the list
+      if (which === 'whats' || which === 'sitec' || which === 'ecamp') { cmF = { kind: { whats: 'notice', sitec: 'banner', ecamp: 'earn' }[which], st: '' }; which = 'camp'; }   // P-014: the old tabs
+      if (which === 'camp' && pnTab === 'camp' && !pnPop && cmPath()) { cmGo(''); return; }
+      if (which === 'camp' && pnTab !== 'camp') { cmSub = ''; cmMenu = null; cmCur = cmEd = null; cmDirty = false; cmLoaded = false; }
       if (which === 'plead' && pnTab !== 'plead') { plEd = plNote = plMenu = null; plBiz = null; }
       if (which === 'home') which = location.pathname.startsWith('/panel') ? pnFromPath(location.pathname) : (pnFromHash(location.hash) || 'wait');
     }
@@ -21525,7 +21565,7 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
     pnTab = which;   // W-440's New count preload moved into pnBadges (W-439c)
     pnHead(which); pnSide();
     if (which === 'events') erFromPath();   // W-442: /panel/events/<event>/team opens the results
-    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
+    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'camp' && /^\/panel\/campaigns\/./.test(location.pathname)) { /* a campaign's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
   };
   const rs = renderSide; renderSide = async function () { if (pnSide()) return; return rs(); };
   // Counts arrive after the page draws: when a *-count badge changes, the sidebar and the tabs redraw (once a frame).
