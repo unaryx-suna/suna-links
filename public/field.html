@@ -1030,7 +1030,7 @@
   .py-f { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; } .py-f label { color: var(--muted); font-weight: 700; font-size: 15px; } .py-f input { width: auto; min-width: 84px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-weight: 800; font-size: 16px; } html.pnl .py-f input { background: #fff; border-color: #D6D6D2; color: #140F2E; }
   .py-tiles { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 18px 0 0; } .py-tile { margin: 0; padding: 14px 18px; } .py-tile small { display: block; color: var(--muted); font-weight: 700; font-size: 14px; } .py-tile b { display: block; font-weight: 800; font-size: 20px; }
   .py-tiles .primary { width: auto; margin-left: auto; padding: 0 22px; } .py-note { color: var(--muted); font-weight: 700; font-size: 15px; margin: 16px 0 0; max-width: 720px; } .py-ok { color: #BFE0B4; font-weight: 700; margin: 10px 0 0; } html.pnl .py-ok { color: #406543; }
-  .oc { margin: 0 0 14px; } .oc .bz-row b { font-weight: 700; } .oc .oc-no { margin-left: 6px; color: #F0B37E; font-size: 14px; } html.pnl .oc .oc-no { color: #8A5200; } .oc .pl-acts { margin: 4px 0 12px; } #app .oc .hm-b { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; } .oc .bz-row a { color: #C9BFFF; } html.pnl .oc .bz-row a { color: #5A44C8; }
+  .oc { margin: 0 0 14px; } .oc .bz-row b { font-weight: 700; } .oc .oc-no { margin-left: 6px; color: #F0B37E; font-size: 14px; } html.pnl .oc .oc-no { color: #8A5200; } .oc .pl-acts { margin: 4px 0 12px; } #app .oc .hm-b { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; } .oc .pl-acts { flex-wrap: wrap; }
   /* P-008 Event changes */
   #oe-main { margin: 26px 0 0; } .oe { margin: 0 0 14px; } .oe .hm-tag { flex: none; } .oe-t { margin: 12px 0 0; } .oe-r { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 21px; } .oe-r span { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; } .oe-r > :first-child, .oe-r .was, .oe-r.hd { color: var(--muted); } .oe-r.hd { border-top: 0; padding: 0 0 6px; font-size: 14px; font-weight: 600; } .oe-r .now { font-weight: 700; } .oe-r i { display: none; }
   .oe-k { margin: 10px 0 0; color: #F0B37E; font-size: 15px; font-weight: 700; } html.pnl .oe-k { color: #8A5200; } #oe-main .oe-k.why { color: var(--text); } .oe .hm-b, #oe-main > .hm-b { min-height: 44px; text-decoration: none; }
@@ -1651,7 +1651,7 @@
   html.pnl .hr-chip.ok { background: #BFE0B4; color: #1F3A22; } html.pnl .hr-chip.red { background: #FBE4E5; color: #C4282E; }
   html.pnl .od-org { background: #fff; color: #140F2E; border: 1px solid #E4E4E0; } html.pnl .od-org .ln { border-top-color: #E4E4E0; } html.pnl .od-org .ln .k { letter-spacing: 0; font-size: 13px; font-weight: 700; color: #545867; opacity: 1; } html.pnl .od-org .cp { color: #5A44C8; }
   html.pnl .od-h { letter-spacing: 0; font-size: 14px; color: #140F2E; } html.pnl .od-ord small { letter-spacing: 0; font-size: 12px; color: #545867; }
-  html.pnl .dk-tbl th, html.pnl .rp-table th, html.pnl .xp-t th, html.pnl .wt-h, html.pnl .home-h, html.pnl .og-sec, html.pnl .dk-side h4, html.pnl .sm-k { text-transform: none; letter-spacing: 0; }
+  :is(html.pnl, html.pna) :is(.dk-tbl th, .rp-table th, .xp-t th, .wt-h, .home-h, .og-sec, .dk-side h4, .sm-k, .sm-ev-t small) { text-transform: none; letter-spacing: 0; }
 
   /* W441-5..8, W440-5 (Ops - Design 16:1x) */
   html.pnl .wt-th:not(:has(img)) { background: #EFEBFF; color: #4A37B0; border-radius: 50%; width: 40px; height: 40px; align-self: center; }
@@ -2618,7 +2618,7 @@
     <div id="hm-pr"></div>
     <p class="sub" id="wt-note" hidden></p>
     <div id="hm-all" hidden>
-      <div class="hm-bar"><button type="button" class="hm-b" data-hm-home id="hm-all-b">‹ Home</button><h2 id="hm-all-h"></h2></div>
+      <div class="hm-bar"><button type="button" class="hm-b" data-hm-home id="hm-all-b">Back</button><h2 id="hm-all-h"></h2></div>
       <div class="wt-cols" id="wt-cols">
         <div class="wt-list"><div class="wt-box"><div id="wt-need"></div></div></div>
         <div class="wt-detail" id="wt-detail" hidden></div>
@@ -13484,7 +13484,7 @@ function renderWait(keepDetail) {
   wtFilter = hmView.g;
   const need = wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === wtFilter)), ai = [], shown = need;   // W-413 (1): tests only under Test data
   if (!need.length && wtFilter !== 'all' && !wtBusy) { hmGo(null); return; }   // the last one is done: back to Home
-  $('hm-all-b').textContent = pnTab === 'inbox' ? '‹ Inbox' : '‹ Home';
+  $('hm-all-b').textContent = 'Back';
   $('hm-all-h').textContent = (WT_GROUPS.find((x) => x[0] === wtFilter) || ['', ''])[1] + (need.length ? ' ' + need.length : '');
   $('wt-need').innerHTML = need.length ? need.map((x) => wtRowHTML(x, now)).join('') : '<div class="wt-row wt-empty" style="cursor:default"><span class="wt-tx"><b>Nothing needs you</b></span></div>';
   if (wtSel && !wtItems.some((x) => x.key === wtSel)) wtSel = null;
@@ -13548,7 +13548,7 @@ let eaCounts = ['follows', 'downloads'], eaObj = null;
 async function eaDetail(it, box, list, i) {
   const r = it.r, who = eaWho(r), day = tmDay(Date.parse(r.starts_at)), attendOnSuna = r.kind === 'attend' && r.on_suna;
   eaCounts = ['follows', 'downloads'];
-  box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+  box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
     + (r.on_suna && r.event_image ? '<div class="ea-pic"><img src="' + escapeHtml(r.event_image) + '" alt="" onerror="this.parentNode.remove()"></div>' : '')
     + '<p class="ea-labs"><span class="ea-lab k">' + (r.kind === 'host' ? 'Host' : 'Attend') + '</span><span class="ea-lab">' + (r.on_suna ? 'On Suna' : 'Not on Suna yet') + '</span></p>'
     + '<h2 class="wt-rep-h">' + escapeHtml(r.title) + '</h2>'
@@ -13615,7 +13615,7 @@ function wtDetail() {
   if (it.kind === 'earn_ic' || it.kind === 'earn_place') { erDetail(it, box, list, i); return; }   // W-428
   if (it.kind === 'evask') { eaDetail(it, box, list, i); return; }   // W-443
   if (it.kind === 'teamev' || it.kind === 'teamprop' || it.kind === 'extra') {   // W-423: the line; Approve / Not approved for a proposal, else Shifts
-    box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+    box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
       + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(it.title) + '</h2>' + (it.sub ? '<p class="wt-rep-sub">' + escapeHtml(it.sub) + '</p>' : '')
       + '<div class="wt-foot wt-rep-foot">' + (it.kind === 'teamprop' || it.kind === 'extra' ? '<button type="button" class="wt-btn" data-wt-tp="no">Not approved</button><button type="button" class="wt-btn w" data-wt-tp="yes">Approve</button>' : '<button type="button" class="wt-btn w" data-wt-go="shifts">Open Shifts</button>') + '</div>';
     box.hidden = false; return;
@@ -13636,7 +13636,7 @@ function wtDetail() {
   else if (it.kind === 'post') actions = '<p>Reported ' + it.x.reports + (it.x.reports === 1 ? ' time' : ' times') + ': ' + escapeHtml(it.x.detail || '') + '. Hiding a post from the Panel comes next; until then tell Dex the post id ' + escapeHtml(String(it.x.id).slice(0, 8)) + '.</p>';
   else if (it.kind === 'order') actions = '<p>Its checklist and the organiser\'s messages are in Orders.</p><button type="button" class="wt-btn w" data-wt-go="orders">Open in Orders</button>';
   else actions = '<button type="button" class="wt-btn" data-wt-go="review">Fix it myself</button>';
-  box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+  box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
     + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + (e.shows_children ? '<span class="sc-kept">Kept off the website</span>' : '') + '<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" id="wt-photo" hidden></label>' : '') + '<div>' + (e ? '' : '<p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p>') + '<h2>' + escapeHtml(it.title) + '</h2>' + miss + (e ? facts : '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p>') + '</div></div>'
     + (e && e.organiser_id ? '<div id="wt-card"></div>' : '')
     + (e && it.thumb ? scRowHTML(e.shows_children) : '')   // W412-5: under the poster, above the details
@@ -14031,7 +14031,7 @@ function wtPlaceField(ev) {
   return true;
 }
 async function wtReportDetail(it, box, list, i) {
-  const key = it.key, head = (sub) => '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+  const key = it.key, head = (sub) => '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
     + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(hmAbout(it)) + '</h2>' + (sub ? '<p class="wt-rep-sub">' + escapeHtml(sub) + '</p>' : '');
   const foot = '<div class="wt-foot wt-rep-foot"><button type="button" class="wt-btn" data-wt-do="notok" data-wt="' + escapeHtml(key) + '">Not a problem</button><button type="button" class="wt-btn w" data-wt-do="fixed" data-wt="' + escapeHtml(key) + '">Fixed</button></div>';
   const hide = it.kind === 'post' ? '<button type="button" class="wt-btn hm-hide" data-wt-do="hide" data-wt="' + escapeHtml(key) + '">Hide the post</button>' : '';   // P-010: Brian can take it down
@@ -14183,10 +14183,10 @@ const OG_EV = { approved: 'Live', pending: 'In review', rejected: 'Not listed', 
 const ocHas = new Map();
 function ocHTML(c) {
   if (!c) return ''; const E = hmE, wa = plWa(c.phone), ig = String(c.instagram || '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, ''), site = /^https?:\/\/[^\s"'<>]+$/i.test(c.website || '') ? c.website : '';
-  const out = (url, t) => '<a href="' + E(url) + '" target="_blank" rel="noopener noreferrer">' + E(t) + '</a>';
-  const rows = [['Business', E(c.business)], ['Contact person', E(c.person)], ['Email', c.email ? E(c.email) + (c.confirmed === false ? ' <small class="oc-no">Not confirmed</small>' : '') : ''], ['WhatsApp', E(c.phone)], ['Instagram', /^[\w.]+$/.test(ig) ? out('https://instagram.com/' + ig, '@' + ig) : ''], ['Website', site ? out(site, site.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')) : ''], ['Events on Suna', c.events > 0 ? String(c.events) : '']].filter((r) => r[1]);
+  const out = (url, t) => '<a class="hm-b" href="' + E(url) + '" target="_blank" rel="noopener noreferrer">' + E(t) + '</a>';
+  const igOk = /^[\w.]+$/.test(ig), rows = [['Business', E(c.business)], ['Contact person', E(c.person)], ['Email', c.email ? E(c.email) + (c.confirmed === false ? ' <small class="oc-no">Not confirmed</small>' : '') : ''], ['WhatsApp', E(c.phone)], ['Instagram', igOk ? E('@' + ig) : ''], ['Website', site ? E(site.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')) : ''], ['Events on Suna', c.events > 0 ? String(c.events) : '']].filter((r) => r[1]);
   return '<h4 class="og-sec">Organiser</h4><div class="card bz-list oc">' + rows.map((r) => '<div class="bz-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('')
-    + (c.email || wa ? '<div class="pl-acts">' + (c.email ? '<a class="hm-b" href="mailto:' + E(encodeURIComponent(c.email).replace('%40', '@')) + '">Email</a>' : '') + (wa ? '<a class="hm-b" href="' + wa + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' : '') + '</div>' : '') + '</div>';
+    + (c.email || wa || igOk || site ? '<div class="pl-acts">' + (c.email ? '<a class="hm-b" href="mailto:' + E(encodeURIComponent(c.email).replace('%40', '@')) + '">Email</a>' : '') + (wa ? out(wa, 'WhatsApp') : '') + (igOk ? out('https://instagram.com/' + ig, 'Instagram') : '') + (site ? out(site, 'Website') : '') + '</div>' : '') + '</div>';
 }
 async function ocFill(el, id, name) {
   if (!el || !id) return; el.innerHTML = ocHTML(ocHas.get(id) || { business: name });   // the name at once, the rest when it's read
@@ -14199,7 +14199,7 @@ async function ogDetail() {
   const day = (iso) => { try { return new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
   const row = (k, v, dim) => '<div><dt>' + k + '</dt><dd' + (dim ? ' class="dim"' : '') + '>' + v + '</dd></div>';
 
-  box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-og-back>‹ Partners and organisers</button></div>'
+  box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-og-back>Back</button></div>'
     + '<h2 class="og-h">' + escapeHtml(o.name) + '</h2><p class="sub" style="margin:0 0 14px">' + escapeHtml([ogPlan(o).replace(/^./, (c) => c.toUpperCase()), o.city].filter(Boolean).join(', ')) + '</p>'
     + '<div id="og-card"></div><h4 class="og-sec">Plan and billing</h4><dl class="wt-plan">' + row('Plan', escapeHtml(o.is_listed === false ? 'Not listed' : ogPlan(o).replace(/^./, (c) => c.toUpperCase())))
     + row('Renews', o.plan === 'partner' && o.plan_until ? escapeHtml(day(o.plan_until)) : 'None')
@@ -14663,7 +14663,7 @@ async function oeLoad() {
 function oeDraw() {
   const el = $('oe-main'), E = hmE, list = oeMany ? oeAll : oeAll.slice(0, 10); el.hidden = !oeAll.length; if (!oeAll.length) return;
   el.innerHTML = '<h2 class="cl-h">Event changes</h2>' + list.map((x) => { const st = x.status === 'applied' && x.event_status === 'pending' ? ['In review', 'new'] : OE_ST[x.status] || OE_ST.applied, wait = x.status === 'pending', fresh = wait || x.status === 'turned_down', live = x.status === 'applied' || x.status === 'approved', kept = live ? oeKept(x.keep) : [];
-    return '<article class="pl-card oe" data-oe="' + E(x.id) + '"><div class="pl-line"><span><b>' + E(x.event) + '</b><small>' + E([x.organiser, x.by].filter(Boolean).join(' ')) + '</small><small>' + E(oeAt(x.at)) + '</small></span><span class="hm-tag pl-t ' + st[1] + '">' + st[0] + '</span></div><div class="oe-t"><div class="oe-r hd"><span></span><span>Before</span><span>' + (fresh ? 'New' : 'After') + '</span></div>'
+    return '<article class="pl-card oe" data-oe="' + E(x.id) + '"><div class="pl-line"><span><b>' + E(x.event) + '</b>' + [x.organiser, x.by].filter(Boolean).map((v) => '<small>' + E(v) + '</small>').join('') + '<small>' + E(oeAt(x.at)) + '</small></span><span class="hm-tag pl-t ' + st[1] + '">' + st[0] + '</span></div><div class="oe-t"><div class="oe-r hd"><span></span><span>Before</span><span>' + (fresh ? 'New' : 'After') + '</span></div>'
       + oeRows(x).map((r) => '<div class="oe-r"><span>' + r.label + '</span><span class="was">' + (r.was ? '<i>Before</i>' + E(r.was) : '') + '</span><span class="now">' + (r.was ? '<i>' + (fresh ? 'New' : 'After') + '</i>' : '') + E(r.now) + '</span></div>').join('') + '</div>' + (x.status === 'turned_down' && x.note ? '<p class="oe-k why">' + E(x.note) + '</p>' : '') + (wait && x.sold > 0 ? '<p class="oe-k">' + oeSold(x.sold) + '</p>' : '') + kept.map((k) => '<p class="oe-k">' + k + '</p>').join('')
       + '<div class="pl-acts"><a class="hm-b pl-left" href="https://app.unaryx.com/e/' + E(x.event_id) + '" target="_blank" rel="noopener noreferrer">Open the event</a>' + (wait ? cmB('data-oe-no', 'Turn down', 'no') + cmB('data-oe-yes', 'Approve', 'go') : live && x.can_undo ? cmB('data-oe-undo', 'Undo', 'no') : '') + '</div></article>'; }).join('')
     + (oeAll.length > list.length ? cmB('data-oe-more', 'Show all ' + oeAll.length) : '');
@@ -14680,6 +14680,8 @@ $('oe-main').addEventListener('click', async (ev) => {
     cmBox('Turn down this change?', '', 'Turn down', async () => { const v = $('oe-why').value.trim(); if (v.length < 3) return 'Add a reason.'; try { await clCall({ action: 'turn_down_edit', id: x.id, reason: v }); } catch (e) { return 'Didn’t turn down. Try again.'; } oeDone('Turned down'); return ''; });
     const w = document.createElement('label'); w.className = 'wn-f'; w.innerHTML = '<span>Reason</span><input type="text" id="oe-why" maxlength="300" autocomplete="off">'; [...document.querySelectorAll('.cm-box')].pop().querySelector('.wn-err').before(w); $('oe-why').focus();
   }
+  // I-879: nobody tells people with tickets that the date or place changed yet. Take this line out once that is live.
+  if (('oeUndo' in d || 'oeYes' in d) && x.sold > 0 && oeMoves(x)) { const w = document.createElement('p'); w.className = 'oe-k'; w.textContent = 'People with tickets aren’t told. Email them first'; [...document.querySelectorAll('.cm-box')].pop().querySelector('.wn-err').before(w); }
   if ('oeYes' in d) { const k = [...document.querySelectorAll('.cm-box')].pop(), y = k.querySelector('[data-yes]'); y.classList.replace('no', 'go'); k.querySelector('[data-no]').textContent = 'Not now'; }
 });
 let clRows = [], clApproved = [];
@@ -19025,7 +19027,7 @@ function erIsTransfer(x) { return /^(Sent to @|From @|Given up)/.test(String((x 
 const ER_IC_WHY = ['Photo blurry', 'Name doesn’t match', 'Under 18', 'Other'], ER_PLACE_WHY = ['Photos unclear', 'Wrong place', 'Other'];
 async function erSigned(bucket, path) { const { data } = await db.storage.from(bucket).createSignedUrl(path, 60).then((r) => r, () => ({ data: null })); return data && data.signedUrl; }
 function erDetail(it, box, list, i) {
-  const head = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>';
+  const head = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>';
   const why = (arr) => '<p class="er-why">If not approved, why</p><div class="er-chips" id="er-why">' + arr.map((w) => '<button type="button" data-why="' + escapeHtml(w) + '" aria-pressed="false">' + escapeHtml(w) + '</button>').join('') + '</div>';
   const acts = '<div class="er-acts"><button type="button" class="ghost" data-er="no">Not approved</button><button type="button" class="primary" data-er="yes">Approve</button></div><p class="err" id="er-msg" hidden></p>';
   if (it.kind === 'earn_ic') {
