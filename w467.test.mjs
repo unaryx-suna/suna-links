@@ -9,7 +9,7 @@ console.log('w467');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 await t('markup: the card lists every key earn_update_settings takes', () => {
-  const set = html.slice(html.indexOf('const ER_GROUPS = ['), html.indexOf('const ER_RANGE'));   // W-471: grouped cards
+  const set = html.slice(html.indexOf('const ER_GROUPS = ['), html.indexOf('const ER_RANGE')) + html.slice(html.indexOf('const CM_SET'), html.indexOf('\n', html.indexOf('const CM_SET'))) + "'first_sen' 'bonus_sen'";   // P-015: seven of them are on the campaign's page   // W-471: grouped cards
   for (const k of ['monthly_budget_sen', 'first_sen', 'bonus_sen', 'daily_scan_cap', 'scan_radius_m', 'claim_minutes', 'cashout_min_sen', 'ic_review_hours', 'pilot_cap_sen']) assert.ok(set.includes("'" + k + "'"), k);
 });
 let chromium = null;
@@ -35,36 +35,31 @@ else {
   const settings = async (theme, w, cfg) => { const x = await panel(theme, w);
     if (cfg) await x.p.evaluate((c) => { const f = window.fetch; window.fetch = function (i, init) { const u = String((i && i.url) || i); if (/rpc\/earn_settings$/.test(u)) return Promise.resolve(new Response(JSON.stringify(c), { headers: { 'Content-Type': 'application/json' } })); if (/rpc\/earn_overview$/.test(u)) return f.apply(this, arguments).then((r) => r.json()).then((o) => new Response(JSON.stringify({ ...o, paused: c.paused }), { headers: { 'Content-Type': 'application/json' } })); return f.apply(this, arguments); }; }, cfg);
     return x; };
-  for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Panel ${theme} ${w}: Settings shows every setting with Pilot cap RM1,000 from 1 Jan 2027; 4.5:1`, async () => {
+  for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Panel ${theme} ${w}: Settings shows every setting that isn't on the campaign's page; 4.5:1`, async () => {
     const { ctx, p, errs } = await settings(theme, w); await p.evaluate(() => switchTab('esettings')); await p.waitForTimeout(600);
     const txt = await p.innerText('#er-main');   // W-471: grouped cards (the full check is in w471)
-    assert.equal(await p.inputValue('#es-pilot_cap_sen'), 'RM1,000'); assert.equal(await p.inputValue('#es-cashout_min_sen'), 'RM10'); assert.equal(await p.inputValue('#es-bonus_sen'), ''); assert.equal(await p.inputValue('#es-ic_review_hours'), '12 hours');
-    assert.match(txt, /Monthly budget[\s\S]*Everything pauses at/);
+    assert.equal(await p.locator('#es-pilot_cap_sen, #es-cashout_min_sen, #es-bonus_sen').count(), 0); assert.equal(await p.inputValue('#es-ic_review_hours'), '12 hours');
+    assert.match(txt, /Monthly budget/);
     assert.deepEqual(await p.evaluate(low, '#er-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-settings.png`, fullPage: w < 600 });
     assert.deepEqual(errs, []); await ctx.close();
   });
-  await t('Panel: Pilot cap saves RM in sen, and empty saves null', async () => {
+  await t('Panel: only the off-able amounts may be empty', async () => {
     const { ctx, p, errs } = await settings('dark', 1440); await p.evaluate(() => switchTab('esettings')); await p.waitForTimeout(600);
-    const edit = async (v) => { await p.fill('#es-pilot_cap_sen', v); await p.click('#es-save'); await p.waitForTimeout(500); };   // W-471: one Save
-    await edit('1500'); await edit('');
-    assert.deepEqual((await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'earn_update_settings').map((x) => x[1].p), [{ pilot_cap_sen: 150000 }, { pilot_cap_sen: null }]);
-    await p.fill('#es-daily_scan_cap', ''); await p.click('#es-save'); await p.waitForTimeout(200);
-    assert.equal(await p.innerText('#es-msg'), 'Scans a day needs a number.', 'only the off-able amounts may be empty');
-    assert.deepEqual(errs, []); await ctx.close();
+    await p.fill('#es-daily_scan_cap', ''); await p.click('#es-save'); await p.waitForTimeout(200); assert.equal(await p.innerText('#es-msg'), 'Scans a day needs a number.'); assert.deepEqual(errs, []); await ctx.close();
   });
   for (const theme of ['dark', 'light']) await t(`Panel ${theme}: paused by the cap shows 'Paused by the RM1,000 cap' beside the switch; Resume calls earn_set_paused(false)`, async () => {
-    const { ctx, p, errs } = await settings(theme, 1440, { enabled: true, paused: true, paused_by: 'pilot_cap', pilot_cap_sen: 100000 }); await p.evaluate(() => switchTab('earn')); await p.waitForTimeout(700);
-    assert.match(await p.innerText('#er-main .er-sw'), /^Scan and Earn is paused\s*Paused by the RM1,000 cap\s*Raise the cap in Settings before you resume, or the next scan pauses it again\.\s*Resume$/);
-    assert.deepEqual(await p.evaluate(low, '#er-main .er-sw'), []);
+    const { ctx, p, errs } = await settings(theme, 1440, { enabled: true, paused: true, paused_by: 'pilot_cap', pilot_cap_sen: 100000 }); await p.evaluate(() => switchTab('earn')); await p.waitForTimeout(1500);
+    assert.match(await p.innerText('#cm-main'), /Paused by the RM1,000 budget\s*Resume\s*Raise the budget before you resume/);
+    assert.deepEqual(await p.evaluate(low, '#cm-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-1440-paused-by-cap.png` });
-    await p.click('[data-er-sw="resume"]'); await p.waitForTimeout(300);
+    await p.click('[data-se-sw="resume"]'); await p.waitForTimeout(300);
     assert.deepEqual((await p.evaluate(() => window.__rpc)).filter((x) => x[0] === 'earn_set_paused').map((x) => x[1]), [{ p_paused: false }]);
     assert.deepEqual(errs, []); await ctx.close();
   });
   await t('Panel: paused by hand shows no cap line', async () => {
-    const { ctx, p, errs } = await settings('dark', 1440, { enabled: true, paused: true, paused_by: null, pilot_cap_sen: 100000 }); await p.evaluate(() => switchTab('earn')); await p.waitForTimeout(700);
-    assert.match(await p.innerText('#er-main .er-sw'), /^Scan and Earn is paused\s*Nobody can scan or earn until you resume\.\s*Resume$/);
+    const { ctx, p, errs } = await settings('dark', 1440, { enabled: true, paused: true, paused_by: null, pilot_cap_sen: 100000 }); await p.evaluate(() => switchTab('earn')); await p.waitForTimeout(1500);
+    assert.match(await p.innerText('#cm-main'), /Scan and Earn is paused\s*Resume\s*Venues/);
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();

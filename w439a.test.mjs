@@ -38,17 +38,12 @@ else {
     assert.deepEqual(await visH1(), ['Home'], 'one h1 on screen');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/home-1440.png` });
   });
-  await t('every tab has its own address: Earn RM1 > Venues is /panel/earn/venues; reload keeps it; Back goes to the overview', async () => {
-    await p.locator('[data-pn-page="campaigns"]').click(); await p.evaluate(() => switchTab('earn')); await p.waitForTimeout(700);
-    assert.equal(await path(), '/panel/earn'); assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);
-    await p.locator('[data-pn="evenues"]').click(); await p.waitForTimeout(700);
-    assert.equal(await path(), '/panel/earn/venues'); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Venues');
-    assert.deepEqual(await visH1(), ['Scan and Earn']);
-    if (SHOTS) await p.screenshot({ path: `${SHOTS}/earn-venues-1440.png` });
-    await p.reload(); await p.waitForTimeout(1500);
-    assert.equal(await path(), '/panel/earn/venues'); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Venues'); assert.equal(await p.locator('#pane-earn').isVisible(), true);
-    await p.goBack(); await p.waitForTimeout(700);
-    assert.equal(await path(), '/panel/earn'); assert.equal(await p.locator('#pn-tabs .on').innerText(), 'Overview');
+  await t('Scan and Earn: Venues is /panel/earn/venues with no tabs; reload keeps it; Back goes to the campaign (P-015)', async () => {
+    await p.locator('[data-pn-page="campaigns"]').click(); await p.evaluate(() => switchTab('earn')); await p.waitForTimeout(1200);
+    const c = await path(); assert.match(c, /^\/panel\/campaigns\/earn-/); await p.locator('[data-se-go="evenues"]').click(); await p.waitForTimeout(900);
+    assert.equal(await path(), '/panel/earn/venues'); assert.equal(await p.locator('#pn-tabs').isVisible(), false); assert.deepEqual(await visH1(), ['Campaigns']);
+    await p.reload(); await p.waitForTimeout(1700); assert.equal(await path(), '/panel/earn/venues'); assert.equal(await p.locator('#pane-earn').isVisible(), true);
+    await p.goBack(); await p.waitForTimeout(900); assert.equal(await path(), c);
   });
   await t('a link opens the same view: /panel/team/leaderboard opens the Leaderboard alone; /panel/team/links is its own tab (W-446 OD-web-PF-10)', async () => {
     await p.goto(root + '/panel/team/leaderboard?fixture=1'); await p.waitForTimeout(1500);
@@ -68,7 +63,7 @@ else {
   });
   await t('phone: Menu opens a sheet with the 8 items; the page title in the bar; tabs scroll sideways; no sideways page scroll', async () => {
     await p.setViewportSize({ width: 390, height: 844 }); await p.goto(root + '/panel/earn/venues?fixture=1'); await p.waitForTimeout(1500);
-    assert.equal(await p.locator('#pn-title').innerText(), 'Scan and Earn');
+    assert.equal(await p.locator('#pn-title').innerText(), 'Campaigns');
     assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/earn-venues-390.png` });
     await p.locator('#btn-menu').click(); await p.waitForTimeout(300);

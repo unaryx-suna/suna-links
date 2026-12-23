@@ -29,19 +29,16 @@ else {
     await p.clock.install({ time: new Date('2026-12-17T14:00:00+08:00') }); await p.goto(base); await p.waitForTimeout(900); return { ctx, p, errs }; };
   await t('Members: Sam shows ID Passport, SG, Passport no., the foreign bank line and the RM line; History labels the transfer; Earned leaves it out', async () => {
     const { ctx, p, errs } = await open(1440); await p.evaluate(() => switchTab('emembers')); await p.waitForTimeout(600);
-    const rows = await p.$$eval('[data-er-m]', (r) => r.map((x) => x.textContent)); const i = rows.findIndex((x) => /sam/i.test(x)); assert.ok(i >= 0, 'Sam in the list: ' + rows.join(' | '));
-    await p.locator('[data-er-m]').nth(i).click(); await p.waitForTimeout(1500);
+    const rows = await p.$$eval('#er-main .hm-r', (r) => r.map((x) => x.textContent)); const i = rows.findIndex((x) => /sam/i.test(x)); assert.ok(i >= 0, 'Sam in the list: ' + rows.join(' | '));
+    await p.locator('#er-main .hm-r').nth(i).locator('[data-k="open"]').last().click(); await p.waitForTimeout(1500);
     const side = await p.evaluate(() => document.getElementById('er-side').textContent);
     assert.match(side, /IDPassport, SG/); assert.match(side, /Passport no\./); assert.match(side, /Foreign bank, SG, SWIFT DBSSSGSGPay in RM; fees come out of the amount\./);
     assert.match(side, /Transfer: Sent to @aina−RM2/); assert.match(side, /EarnedRM11\.60/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/1440-member-v3.png` }); assert.deepEqual(errs, []); await ctx.close();
   });
-  await t('Cash outs: Sam\'s row says Passport, SG and the foreign bank with the RM line; Jun Wei\'s doesn\'t', async () => {
-    const { ctx, p, errs } = await open(1440); await p.evaluate(() => switchTab('ecash')); await p.waitForTimeout(800);
-    const rows = await p.$$eval('#er-main .er-tbl tr', (r) => r.map((x) => x.textContent));
-    assert.ok(rows.some((r) => /sam/i.test(r) && /Passport, SG/.test(r) && /Foreign bank, SG, SWIFT DBSSSGSG/.test(r) && /Pay in RM/.test(r)), rows.join('\n'));
-    assert.ok(rows.some((r) => /jun/i.test(r) && !/Foreign bank/.test(r)));
-    if (SHOTS) await p.screenshot({ path: `${SHOTS}/1440-cashouts-v3.png` }); assert.deepEqual(errs, []); await ctx.close();
+  await t('Cash outs: Sam\'s page says Passport, SG and the foreign bank with the RM line; Jun Wei\'s doesn\'t', async () => {
+    const { ctx, p, errs } = await open(1440); await p.evaluate(() => switchTab('ecash')); await p.waitForTimeout(800); const side = async (n) => { await p.locator('#er-main .hm-r', { hasText: n }).locator('[data-ec="open"]').last().click(); await p.waitForTimeout(200); return p.textContent('#er-side'); };
+    const sam = await side('sam.lim'); assert.match(sam, /Passport, SG/); assert.match(sam, /Foreign bank, SG, SWIFT DBSSSGSG/); assert.match(sam, /Pay in RM/); assert.doesNotMatch(await side('jun.wei'), /Foreign bank/); assert.deepEqual(errs, []); await ctx.close();
   });
   await t('shift sheet: a picked event made elsewhere shows its host from staff_event_hosts', async () => {
     const { ctx, p, errs } = await open(1440); await p.evaluate(() => switchTab('shifts')); await p.waitForTimeout(500);

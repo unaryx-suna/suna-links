@@ -30,11 +30,11 @@ else {
     for (const w of [390, 360]) {
       await p.setViewportSize({ width: w, height: 844 });
       for (const k of ['earn', 'evenues', 'emembers', 'ecash']) { await go(k); assert.ok(await p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1), w + ' ' + k); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${k}-${w}.png`, fullPage: true }); }
-      const [f, pd] = await Promise.all(['[data-ec-mark="fail"]', '[data-ec-mark="paid"]'].map((s) => p.locator(s).first().boundingBox()));
-      assert.ok(f.x < pd.x && pd.x + pd.width <= w && f.width > 100 && pd.height >= 44, 'actions row ' + w);
+      const [f, pd] = await Promise.all(['[data-ec="fail"]', '[data-ec="paid"]'].map((s) => p.locator(s).first().boundingBox()));
+      assert.ok(pd.x < f.x && f.x + f.width <= w && f.height >= 44 && pd.height >= 44, 'actions row ' + w);   // P-015: Mark paid, Decline, Open
     }
     await p.setViewportSize({ width: 1440, height: 900 }); await go('ecash');
-    assert.equal(await p.locator('.er-tbl th').first().isVisible(), true, 'the table head stays at 1440');
+    assert.equal(await p.locator('#er-main .hm-th').first().isVisible(), true, 'the table head stays at 1440');
   });
   await t('PQA-3: 44 x 44 tap targets on phones; no empty category chip', async () => {
     await p.setViewportSize({ width: 390, height: 844 }); const small = [];

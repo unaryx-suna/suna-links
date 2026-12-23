@@ -37,7 +37,7 @@ else {
     const card = await p.innerText('.vr'); assert.match(card, /Venue requests/); assert.match(card, /Kopi Pagi Bangsar\s*Mei Ling Tan/); assert.match(card, /Roti Bakar Kampung\s*Hafiz Rahman/);
     if (w === 1440) { assert.match(card, /Weekday afternoons\s*Today, 1:10 PM/); assert.match(card, /Weekends\s*Yesterday, 12:00 PM/); }
     assert.deepEqual(await p.$$eval('.vr-a a', (a) => a.map((x) => x.getAttribute('href'))), ['https://wa.me/60123456789', 'https://wa.me/60132223344']);
-    assert.ok(await p.evaluate(() => { const v = document.querySelector('.vr'), c = document.querySelector('.er-chips2'); return v.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING; }), 'before the venue chips');
+    assert.ok(await p.evaluate(() => { const v = document.querySelector('.vr'), c = document.querySelector('#er-main .hm-t'); return v.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING; }), 'before the venue chips');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-vreq-${theme}-${w}.png`, fullPage: true });
     assert.deepEqual(await p.evaluate(low, '.vr'), []);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.vr-a > *')].every((e) => e.getBoundingClientRect().right <= document.querySelector('.vr').getBoundingClientRect().right + 1)), 'buttons inside the card, no sideways scroll');
@@ -45,10 +45,9 @@ else {
   });
   await t('Venue requests: Set up opens Add a venue with the place picked, Open the venue marks it set up with the new venue; Dismiss marks dismissed', async () => {
     const { ctx, p, errs } = await go('dark', 1440, 'evenues');
-    await p.click('[data-vr-set]'); await p.waitForTimeout(200);
-    assert.match(await p.innerText('#er-side'), /Set up Kopi Pagi Bangsar\s*Mei Ling Tan asked today, 1:10 PM/);
-    assert.equal(await p.inputValue('#ev-q'), 'Kopi Pagi Bangsar');
-    await p.click('[data-ev-save="open"]'); await p.waitForTimeout(500);
+    await p.click('[data-vr-set]'); await p.waitForTimeout(900);
+    assert.equal(await p.inputValue('#se-place'), 'Kopi Pagi Bangsar'); assert.equal(await p.inputValue('#se-contact'), 'Mei Ling Tan'); assert.equal(await p.inputValue('#se-phone'), '12 345 6789');
+    await p.click('[data-sv="live"]'); await p.waitForTimeout(1200);
     const mk = (await rpc(p, 'earn_venue_request_mark')).pop(); const req = await p.evaluate(() => window.__vreqs[0].id);
     assert.equal(mk.p_id, req); assert.equal(mk.p_status, 'set_up'); assert.match(mk.p_venue, /^[0-9a-f-]{36}$/);
     assert.doesNotMatch(await p.innerText('.vr'), /Kopi Pagi Bangsar/);
