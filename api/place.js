@@ -278,6 +278,31 @@ async function rest(path, ms = 2000) {
     return r.ok ? await r.json() : [];
   } catch { return []; }
 }
+
+/** W-501: a place waiting for review, by its exact id, through I-843's place_by_link (anon may call it). Shaped like
+ *  the landmarks read above, with `private` set. null when it's not there, not readable, or the function isn't live. */
+async function byLink(uuid) {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/place_by_link`, {
+      method: 'POST', headers: { ...REST_HEADERS, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_id: uuid }), signal: AbortSignal.timeout(2500),
+    });
+    if (!r.ok) return null;
+    const p = await r.json();
+    if (!p || typeof p !== 'object' || !p.id || !p.name) return null;
+    let country = null;
+    if (p.city_id) {
+      const c = await rest(`cities?id=eq.${encodeURIComponent(p.city_id)}&select=country_code&limit=1`);
+      country = (c && c[0] && c[0].country_code) || null;
+    }
+    return {
+      id: p.id, name: p.name, category: p.category || null, description: p.description || null, address: p.address || null,
+      cover_image_url: p.cover_image_url || null, photographer_name: p.photographer_name || null, cover_source: null,
+      city_id: p.city_id || null, latitude: p.latitude, longitude: p.longitude, operating_hours: p.operating_hours || null,
+      city: { country_code: country }, private: p.is_private_until_review === true,
+    };
+  } catch { return null; }
+}
 /** A bounding box `r` km round a point, as PostgREST filters on latitude/longitude. */
 function box(lat, lng, r) {
   const dLat = r / 111.32, dLng = r / (111.32 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
@@ -437,7 +462,11 @@ export default async function handler(req, res) {
         + `&select=id,name,category,description,address,cover_image_url,photographer_name,cover_source,city_id,latitude,longitude,operating_hours,city:cities(country_code)&limit=2`;
       const r = await fetch(url, { headers: REST_HEADERS, signal: AbortSignal.timeout(2500) });
       const rows = r.ok ? await r.json() : [];
-      const place = Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
+      let place = Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
+      // W-501 (with iOS I-843): a new place is private until Suna approves it, so the read above can't see it
+      // (RLS), but its shared link must open it. place_by_link(id) gives it by its exact id only: never a short id,
+      // a list or the sitemap. Until I-843 is applied the function isn't there and the link stays not found.
+      if (!place && ref.uuid) place = await byLink(ref.uuid);
       if (place && place.id) id = String(place.id).toLowerCase();
 
       if (place) {
@@ -452,7 +481,7 @@ export default async function handler(req, res) {
 
         // W-412 (d): a verified KL / Singapore place moved to unaryx.com: 301 there. '?action=…' (Save in Suna from
         // the new page, when the app isn't installed) stays here so it isn't sent back in a loop.
-        if (!/[?&]action=/.test(req.url || '')) {
+        if (!place.private && !/[?&]action=/.test(req.url || '')) {
           const to = await unaryxPlaceURL(place, cityName).catch(() => null);
           if (to) { res.statusCode = 301; res.setHeader('Location', to); res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=3600'); res.end(); return; }
         }
@@ -494,6 +523,7 @@ export default async function handler(req, res) {
         // sitemap merely omits a thin page, whereas a crawler that reaches one
         // by following a link will index it unless the page says otherwise.
         indexable = hasRealContent({ description: text }, undefined, resolved.tips); // W-217 (3) + W-223: the sitemap's own gate, with the tips the page prints
+        if (place.private) indexable = false;   // W-501: waiting for review: shown, never indexed
       }
     } catch {
       // Fall through to the not-found page: a place page must never 500.
