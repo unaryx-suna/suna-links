@@ -1204,7 +1204,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-camp, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-camp, #app > #pane-newp, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
@@ -1751,6 +1751,18 @@
   .wn-log { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .wn-log span:last-child { color: var(--muted); flex: none; }
   .wn-ft { margin: 18px 0 0; } .wn-ft > div .hm-b { min-height: 44px; } .wn-ft > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; } .wn-ft p { margin: 0 0 10px; } .wn-side .ghost.red { border-color: #FF8A8E; color: #FF8A8E; } html.pnl .wn-side .ghost.red { border-color: #C4282E; color: #C4282E; }
   @media (max-width: 899px) { .wn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .wn-row.hd { display: none; } .wn-row:nth-child(2) { border-top: 0; } .wn-row > .num, .wn-row > .big { display: none; } .wn-row > span:nth-child(1) { grid-column: 1; grid-row: 1; } .wn-row > .end { grid-column: 2; grid-row: 1; } .wn-row > span:nth-child(2), .wn-row > span:nth-child(3) { grid-column: 1 / -1; color: var(--muted); } .wn-row > .big:not(:empty) { display: block; grid-column: 1 / -1; margin-top: 4px; } #pane-camp, #pane-biz { padding-top: 16px; } .pn-tabs.sub { padding-bottom: 12px; } .wn-2.dates { grid-template-columns: minmax(0, 1fr); } }
+  /* P-007 Places people add: the waiting list, a place's own page, why it isn't approved */
+  .np-tbl { border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow: hidden; } .np-row { display: grid; grid-template-columns: 64px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 70px minmax(0, 1.3fr) 84px; gap: 14px; align-items: center; padding: 11px 16px; border-top: 1px solid var(--line); font-size: 14px; } .np-row.hd { border-top: 0; color: var(--muted); font-weight: 600; } .np-row.not { grid-template-columns: 64px minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) 70px; }
+  .np-row > * { min-width: 0; overflow-wrap: anywhere; } .np-row b { font-size: 15.5px; } .np-pic { display: block; width: 64px; height: 48px; border-radius: 10px; object-fit: cover; background: rgba(127,127,127,.2); } .np-dim { color: var(--muted); }
+  .np-tag { display: inline-block; padding: 4px 10px; border: 1px solid #F0C27A; border-radius: 999px; color: #F0C27A; font-size: 14px; font-weight: 700; line-height: 1.25; } html.pnl .np-tag { border-color: #8A5300; color: #8A5300; } #pane-newp .ghost, #pane-newp .primary { width: auto; min-height: 44px; margin: 0; padding: 0 16px; border-radius: 999px; }
+  .np-note { margin: 0 0 14px; font-weight: 700; } .np-hd { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 18px; } .np-hd h1 { margin: 0; font-size: 30px; line-height: 1.2; } .np-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 24px; align-items: start; }
+  .np-big { display: block; width: 100%; height: 320px; border-radius: 18px; object-fit: cover; background: rgba(127,127,127,.2); } .np-map { height: 320px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: rgba(127,127,127,.12); } .np-map img { width: 100%; height: 100%; object-fit: cover; }
+  .np-kv { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .np-kv b { font-size: 14px; overflow-wrap: anywhere; } .np-kv span { color: var(--muted); } .np-side h2 { margin: 16px 0 4px; font-size: 16px; } .np-near { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, .6fr) 60px auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .np-near .np-pic { width: 56px; height: 42px; }
+  .np-acts { display: flex; justify-content: flex-end; gap: 10px; margin: 20px 0 0; } #pane-newp .np-red { border-color: #FF8A8E; color: #FF8A8E; } html.pnl #pane-newp .np-red { border-color: #C4282E; color: #C4282E; } #pane-newp .np-ok { background: #2E5B3B; color: #fff; } html.pnl #pane-newp .np-ok { background: #5A44C8; }
+  .np-why { margin: 20px 0 0; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .np-why h2 { margin: 0 0 10px; font-size: 16px; } .np-rs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; } .np-rs.m { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); } .np-r { width: 100%; min-height: 44px; margin: 0; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--text); font: 700 14px/1.25 var(--font); text-align: left; cursor: pointer; }
+  .np-r[aria-pressed="true"] { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl .np-r[aria-pressed="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; } .np-r:disabled { opacity: .55; cursor: default; } .np-why p { margin: 12px 0 6px; color: var(--muted); font-size: 14px; } .np-err { color: #FF8A8E; margin: 12px 0 0; font-size: 14px; } html.pnl .np-err { color: #C4282E; }
+  @media (max-width: 899px) { .np-row.hd { display: none; } .np-row, .np-row.not { grid-template-columns: 64px minmax(0, 1fr) auto; gap: 4px 12px; } .np-row:nth-child(2) { border-top: 0; } .np-row .np-pic { grid-row: 1 / span 3; } .np-row > * { grid-column: 2; } .np-row > .np-pic { grid-column: 1; } .np-row > .np-go { grid-column: 3; grid-row: 1 / span 2; } .np-row > span:empty:not(.np-pic) { display: none; }
+    .np-two { grid-template-columns: minmax(0, 1fr); gap: 16px; } .np-big, .np-map { height: 220px; } .np-hd h1 { font-size: 24px; } .np-near { grid-template-columns: 56px minmax(0, 1fr) auto; } .np-near > .k { display: none; } .np-near > .m { grid-column: 2; grid-row: 2; color: var(--muted); } .np-near > .np-pic, .np-near > button { grid-row: 1 / span 2; } .np-near > button { grid-column: 3; } .np-rs { grid-template-columns: minmax(0, 1fr); } .np-acts > * { flex: 1; } #pane-newp { padding-top: 16px; } }
   #app.pn #back-home, #app.pn #tab-capture { display: none; } .pn-title { display: none; } #app.pn .pn-title { display: block; flex: 1; text-align: center; font-weight: 800; font-size: 16px; }
   #app.pn #btn-menu { font-size: 0; width: auto; padding: 0 14px; border-radius: 999px; min-height: 44px; } #app.pn #btn-menu::after { content: 'Menu'; font-size: 14px; font-weight: 700; }
   .pn-sheet { width: 100%; background: #1A1C1B; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; align-self: flex-end; }
@@ -1850,8 +1862,8 @@
   .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: #C9BFFF; } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
 
   /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): one spacing rule for the Team pages and the staff app ── */
-  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
-  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-suna { padding-left: 32px; padding-right: 32px; } }
+  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-suna { padding-left: 32px; padding-right: 32px; } }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
   #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }   /* lists; grids (people, board) use gap */
@@ -2491,6 +2503,7 @@
   <!-- W-438 (Brian approved 16 Dec 09:00; claude/design/staff-leaderboard-1612/staff-leaderboard.png): Team > Leaderboard -->
   <!-- W-440 (Brian approved 16 Dec 13:00; leads-and-broadcast.png frames 1-3): Leads -->
   <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>
+  <div class="wrap" id="pane-newp" hidden><div id="np-main"></div></div>   <!-- P-007 places people add: waiting, and not approved -->
   <div class="wrap" id="pane-camp" hidden><div id="cm-main"></div><div id="cm-notice" hidden><div id="cm-nbar"></div><div class="pl-cols"><section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card wn-side" id="wn-side"><div id="wn-bd"></div><div class="wn-ft" id="wn-ft"></div></div></section><div id="cm-nside"></div></div></div></div>   <!-- P-014 Campaigns; the App notice form (P-006) sits in its own page -->
   <div class="wrap" id="pane-expenses" hidden><div class="sx-grid" id="sx-grid"><div class="sx-main" id="sx-main"></div><aside class="sx-pane" id="sx-pane" aria-label="Expense" hidden></aside></div></div>   <!-- P-003 Team > Expenses (admin only) -->
   <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
@@ -2918,6 +2931,8 @@
     <button class="opt" id="menu-xentries" hidden>Explore entries <span class="badge zero" id="x-entries-count">0</span><small>Every entry sent, with its flags</small></button>
     <button class="opt" id="menu-xjudging" hidden>Explore judging <span class="badge zero" id="x-judging-count">0</span><small>Entries left for you to score</small></button>
     <button class="opt" id="menu-xpayouts" hidden>Explore payouts<small>The winner’s checks and receipt</small></button>
+    <button class="opt" id="menu-newp" hidden>Waiting on you <span class="badge zero" id="newp-count">0</span><small>Places people added</small></button>
+    <button class="opt" id="menu-notp" hidden>Not approved<small>Places we said no to, and why</small></button>
     <button class="opt" id="menu-sitec" hidden>Campaigns<small>In the app and on unaryx.com</small></button>
     <button class="opt" id="menu-biz" hidden>Business<small>Cash, runway, goals and what waits on you</small></button>
     <button class="opt" id="menu-expenses" hidden>Expenses <span class="badge zero" id="expenses-count">0</span><small>Transport and tickets the team paid for</small></button>
@@ -8386,6 +8401,7 @@ $('menu-photos').onclick = () => { closeMenu(); switchTab('photos'); };
 $('menu-links').onclick = () => { closeMenu(); switchTab('links'); };
 $('menu-lboard').onclick = () => { closeMenu(); switchTab('lboard'); };
 $('menu-biz').onclick = () => { closeMenu(); switchTab('biz'); };   // W-444
+for (const t of ['newp', 'notp']) $('menu-' + t).onclick = () => { closeMenu(); switchTab(t); };   // P-007
 $('menu-sitec').onclick = () => { closeMenu(); switchTab('camp'); };   // P-014
 $('menu-pay').onclick = () => { closeMenu(); switchTab('pay'); };   // W-456
 $('menu-expenses').onclick = () => { closeMenu(); switchTab('expenses'); };   // P-003
@@ -8404,6 +8420,7 @@ function switchTab(which) {
     $('pane-' + t).hidden = t !== (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which) ? 'explore' : ['earn', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'].includes(which) ? 'earn' : which);   // W-429: six entries, one pane   // EXPLORE-1: four entries, one pane
   }
   $('pane-biz').hidden = which !== 'biz';   // W-444 Business
+  $('pane-newp').hidden = which !== 'newp' && which !== 'notp'; if (which !== 'newp') $('np-main').replaceChildren();   // P-007
   $('pane-camp').hidden = which !== 'camp';   // P-014 Campaigns
   $('pane-pay').hidden = which !== 'pay';   // W-456 Team > Pay
   $('pane-expenses').hidden = which !== 'expenses';   // P-003 Team > Expenses
@@ -8441,6 +8458,7 @@ function switchTab(which) {
   if (which === 'lboard') lbRender();   // W-438
   if (which === 'plead') plRender();   // W-440
   if (which === 'biz') bzLoad();   // W-444
+  if (which === 'newp' || which === 'notp') setTimeout(() => { if (pnTab === which) npLoad(which); }, 0);   // P-007: after the address is set
   if (which === 'camp') cmRender();   // P-014
   if (which === 'pay') pyLoad();   // W-456
   if (which === 'expenses') sxLoad();   // P-003
@@ -8475,7 +8493,7 @@ const SIDE_GROUPS = [
   ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets']]],
   ['Tools', [['capture', 'Add a place'], ['addplace', 'Google Maps link'], ['queue', 'Upload queue'], ['door', 'Door']]],
 ];
-const HOME_COUNT = { expenses: 'expenses-count', xentries: 'x-entries-count', xjudging: 'x-judging-count', shifts: 'shifts-count', photos: 'photos-count', leads: 'leads-count', emembers: 'emembers-count', ecash: 'ecash-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
+const HOME_COUNT = { expenses: 'expenses-count', xentries: 'x-entries-count', xjudging: 'x-judging-count', shifts: 'shifts-count', photos: 'photos-count', leads: 'leads-count', emembers: 'emembers-count', ecash: 'ecash-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count', newp: 'newp-count' };
 /** W-288: the feature row is a toggle (the purple switch shows aria-pressed), no star glyph. */
 function featuredHTML() {
   return '<span>Feature on its Welcome to screen<small>Fills the Top Places block. Added after the place uploads.</small></span><i class="tog" aria-hidden="true"></i>';
@@ -13503,6 +13521,7 @@ function pnBadges() {
   if (pnTab !== 'expenses') sxFetch().catch(() => {});   // P-003: the Expenses waiting count
   countCredits().catch(() => {});   // W-355: the Needs a credit badge
   loadTickets(null).catch(() => {});
+  npProbe().catch(() => {});   // P-007: the places waiting, once I-843 is live
   if (pnTab !== 'earn') (async () => { const { data: o, error } = await db.rpc('earn_overview'); if (error || !o) return; if (!pnShowTest() && !o.test_free) await erDropTest(o); erCounts(o); pnSide(); if (pnTab && pnIsCamp(pnPage(pnTab)[0] || [])) pnHead(pnTab); })().catch(() => {});   // P-006: Scan and Earn's counts are in the Campaigns number from the start
   loadInbox().catch(() => {});    // W-308 G; P-010: what's paid and what went wrong
   hmLoad().catch(() => {});   // P-010: requests, feedback, what's been read
@@ -21401,6 +21420,97 @@ $('cm-main').addEventListener('change', async (ev) => {
 document.addEventListener('click', (ev) => { if (cmMenu && !ev.target.closest('.pl-f')) { cmMenu = null; if (pnTab === 'camp' && !cmPath()) cmList(); } });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && cmMenu && pnTab === 'camp') { const k = cmMenu; cmMenu = null; cmList(); const b = document.querySelector('[data-cm-menu="' + k + '"]'); if (b) b.focus(); } });
 
+/* ── P-007 Places people add (Brian approved 23 Dec 13:53; claude/design/panel-added-places-2312). Admin only. Server = iOS I-843:
+   panel_new_place_detail(p_id) = the waiting places with similar ones nearby; landmark_review(p_id, p_approve, p_reason, p_existing)
+   decides and tells the adder. Until it's live the read says so and Places stays as it was. ── */
+/* P007-LOGIC-START */
+const NP_REASONS = ['Already on Suna', 'Can\'t find it', 'Not a place to visit', 'Closed for good', 'Photo isn\'t the place'];   // the server's exact words
+const NP_PATH = /^\/panel\/places\/waiting\/([0-9a-f-]{36})$/;
+const npKind = (kind, her) => { const k = String(kind || '').replace(/_/g, ' ').trim(), h = String(her || '').trim(); return h || (k ? k[0].toUpperCase() + k.slice(1) : ''); };
+const npFar = (m) => (Number(m) >= 1000 ? '1 km' : Math.round(Number(m) || 0) + ' m');
+/** The nearby place the row looks like: the closest name, the nearer one when two tie. */
+const npLike = (r) => (r.nearby || []).slice().sort((a, b) => Number(b.similarity) - Number(a.similarity) || a.metres - b.metres)[0] || null;
+const npWho = (r) => String(r.added_by_username || '').replace(/^@/, '') || 'the person';
+/** What a decision sends, or null while something is missing. */
+function npSend(id, why, match) { if (!NP_REASONS.includes(why)) return null; if (why === NP_REASONS[0]) return match ? { p_id: id, p_approve: false, p_reason: why, p_existing: match } : null; return { p_id: id, p_approve: false, p_reason: why, p_existing: null }; }
+/* P007-LOGIC-END */
+let npRows = [], npNot = null, npReady = null, npOpen = null, npWhy = null, npMatch = null, npAsk = false, npNote = '', npErr = '', npLive = {}, npBusy = false;
+const npTests = (r) => !pnShowTest() && (pnTestUser({ id: r.added_by, username: r.added_by_username }) || pnTestWords(r.name));
+async function npFetch() {
+  await pnLoadTesters().catch(() => {});
+  const { data, error } = await db.rpc('panel_new_place_detail', { p_id: null }).then((r) => r, () => ({ error: { code: 'net' } }));
+  if (error) { if (/^(PGRST20\d|42883)$/.test(error.code || '')) npReady = false; return false; }
+  npRows = (data || []).filter((r) => !npTests(r)); npReady = true; const b = $('newp-count'); b.textContent = String(npRows.length); b.classList.toggle('zero', !npRows.length); return true;
+}
+function npShell() { if (!pnOn()) return; pnSide(); if (pnTab && (pnPage(pnTab)[0] || [])[0] === 'places') pnHead(pnTab); }
+async function npProbe() { if (npReady === false) return; await npFetch(); npShell(); }
+async function npLoad(which) {
+  const m = NP_PATH.exec(location.pathname); npOpen = which === 'newp' && m ? m[1] : null; npAsk = false; npErr = ''; if (npReady !== true) { $('np-main').replaceChildren(); pnSkel('np-main'); } else npDraw(which);
+  const ok = await npFetch(); if (pnTab !== which) return;
+  if (npReady === false) { switchTab('review'); return; }
+  if (!ok) { $('np-main').innerHTML = '<p class="err">Couldn’t load these places. <button class="linkish" type="button" data-np="retry">Try again</button></p>'; return; }
+  if (which === 'notp') await npLoadNot(); if (pnTab !== which) return; npShell(); npDraw(which); if (npOpen) npExtras();
+}
+async function npLoadNot() {
+  const { data, error } = await db.from('landmark_reviews').select('landmark_id,decision,reason,existing_landmark_id,reviewed_at').in('decision', ['not_approved', 'duplicate']).order('reviewed_at', { ascending: false }).limit(200);
+  if (error) { npNot = null; return; } const rows = data || [], ids = [...new Set(rows.flatMap((r) => [r.landmark_id, r.existing_landmark_id]).filter(Boolean))], by = new Map();
+  for (let i = 0; i < ids.length; i += 80) { const q = await db.from('landmarks').select('id,name,category,cover_image_url,city_id,submitted_by').in('id', ids.slice(i, i + 80)); if (q.error) { npNot = null; return; } for (const l of q.data || []) by.set(l.id, l); }
+  npNot = rows.map((r) => ({ r, l: by.get(r.landmark_id), x: by.get(r.existing_landmark_id) })).filter((o) => o.l && !npTests({ added_by: o.l.submitted_by, name: o.l.name }));
+}
+const npPic = (u, c) => (/^https?:|^data:image\//.test(u || '') ? '<img class="' + c + '" alt="" loading="lazy" src="' + escapeHtml(u) + '">' : '<span class="' + c + '"></span>');
+function npDraw(which) {
+  const E = escapeHtml, box = $('np-main'), one = npOpen && npRows.find((r) => r.id === npOpen); $('pn-head').hidden = !!one;
+  if (npOpen && one) { npPage(one); return; }
+  const note = (npNote ? '<p class="np-note" role="status">' + E(npNote) + '</p>' : '') + (npOpen ? '<p class="np-note" role="status">That place isn’t waiting any more.</p>' : '');
+  if (which === 'notp') {
+    box.innerHTML = npNot == null ? '<p class="err">Couldn’t load these places. <button class="linkish" type="button" data-np="retry">Try again</button></p>'
+      : !npNot.length ? '<div class="np-tbl"><p class="wn-empty">Nothing here.</p></div>' : '<div class="np-tbl"><div class="np-row not hd"><span></span><span>Place</span><span>Kind</span><span>Area</span><span>Why</span><span>When</span></div>' + npNot.map(({ r, l, x }) => '<div class="np-row not">' + npPic(l.cover_image_url, 'np-pic') + '<b>' + E(l.name) + '</b><span>' + E(npKind(l.category)) + '</span><span>' + E((cities.find((c) => c.id === l.city_id) || {}).name || '') + '</span><span>' + E((r.reason || '').replace(/'/g, '’') + (x ? ': ' + x.name : '')) + '</span><span class="np-dim">' + (r.reviewed_at ? E(wnDay(r.reviewed_at)) : '') + '</span></div>').join('') + '</div>';
+    return; }
+  box.innerHTML = note + (npRows.length ? '<div class="np-tbl"><div class="np-row hd"><span></span><span>Place</span><span>Kind</span><span>Area</span><span>Added by</span><span>Added</span><span></span><span></span></div>' + npRows.map((r) => { const k = npLike(r);
+    return '<div class="np-row">' + npPic(r.photo_url, 'np-pic') + '<b>' + E(r.name) + '</b><span>' + E(npKind(r.kind, r.her_words)) + '</span><span>' + E(r.area || '') + '</span><span>' + E(npWho(r)) + '</span><span class="np-dim">' + E(wnDay(r.added_at)) + '</span><span>' + (k ? '<span class="np-tag">Looks like ' + E(k.name) + '</span>' : '') + '</span><button type="button" class="ghost np-go" data-np-open="' + E(r.id) + '" aria-label="Open ' + E(r.name) + '">Open</button></div>'; }).join('') + '</div>'
+    : '<div class="np-tbl"><p class="wn-empty">Nothing waiting on you.</p></div>');
+}
+function npPage(r) {
+  const E = escapeHtml, near = r.nearby || [], kv = [['Kind', npKind(r.kind, r.her_words)], ['Address', r.address], ['Area', r.area], ['Added by', npWho(r)], ['Added', wnTime(r.added_at).replace(', ', ' ')]].filter(([, v]) => v), old = $('np-map');
+  $('np-main').innerHTML = '<div class="np-hd"><button type="button" class="ghost" data-np="back">Back</button><h1>' + E(r.name) + '</h1><span class="np-tag">Waiting on you</span></div>'
+    + '<div class="np-two"><div>' + npPic(r.photo_url, 'np-big') + kv.map(([k, v]) => '<div class="np-kv"><span>' + k + '</span><b>' + E(v) + '</b></div>').join('') + '</div><div class="np-side"><div class="np-map" id="np-map" role="img" aria-label="' + E(r.name) + ' on a map"></div>'
+    + '<h2>Similar places nearby</h2>' + (near.map((n) => { const l = npLive[n.id] || {}; return '<div class="np-near">' + npPic(l.cover_image_url, 'np-pic') + '<b>' + E(n.name) + '</b><span class="k">' + E(npKind(l.category)) + '</span><span class="m">' + npFar(n.metres) + '</span><button type="button" class="ghost" data-np-same="' + E(n.id) + '" aria-label="Same place as ' + E(n.name) + '">Same place</button></div>'; }).join('') || '<p class="sub">None within 1 km.</p>') + '</div></div>'
+    + (npAsk ? '<section class="np-why" id="np-why"><h2>Why isn’t it approved?</h2><div class="np-rs">' + NP_REASONS.map((w, i) => '<button type="button" class="np-r" data-np-why="' + i + '" aria-pressed="' + (npWhy === w) + '"' + (i === 0 && !near.length ? ' disabled title="No similar place nearby"' : '') + '>' + E(w.replace(/'/g, '’')) + '</button>').join('') + '</div>'
+      + (npWhy === NP_REASONS[0] ? '<p>Which one is it?</p><div class="np-rs m">' + near.map((n) => '<button type="button" class="np-r" data-np-match="' + E(n.id) + '" aria-pressed="' + (npMatch === n.id) + '">' + E(n.name) + ', ' + npFar(n.metres) + '</button>').join('') + '</div>' : '')
+      + (npErr ? '<p class="np-err" role="alert">' + E(npErr) + '</p>' : '') + '<div class="np-acts"><button type="button" class="ghost" data-np="cancel">Cancel</button><button type="button" class="ghost np-red" data-np="tell"' + (npSend(r.id, npWhy, npMatch) && !npBusy ? '' : ' disabled') + '>Tell ' + E(npWho(r)) + '</button></div></section>'
+      : (npErr ? '<p class="np-err" role="alert">' + E(npErr) + '</p>' : '') + '<div class="np-acts"><button type="button" class="ghost np-red" data-np="no">Not approved</button><button type="button" class="primary np-ok" data-np="yes"' + (npBusy ? ' disabled' : '') + '>Approve</button></div>');
+  if (old && old.dataset.for === r.id) $('np-map').replaceWith(old); else $('np-map').dataset.for = r.id;   // the map stays put when only the choice changes
+}
+/** The similar places' photo, kind and pin, then the map. */
+async function npExtras() {
+  const r = npRows.find((x) => x.id === npOpen); if (!r) return; const ids = (r.nearby || []).map((n) => n.id).filter((x) => !npLive[x]);
+  if (ids.length) { const q = await db.from('landmarks').select('id,name,category,cover_image_url,latitude,longitude').in('id', ids).then((x) => x, () => ({})); for (const l of q.data || []) npLive[l.id] = l; if (npOpen !== r.id) return; npPage(r); }
+  const host = $('np-map'); if (!host || host._map || r.latitude == null || r.longitude == null) return;
+  try {
+    await Promise.race([initMapkit(), new Promise((_, no) => setTimeout(() => no(new Error('map timeout')), 6000))]); if (typeof mapkit.Map !== 'function') throw new Error('map library'); if (!host.isConnected) return;
+    const at = new mapkit.Coordinate(Number(r.latitude), Number(r.longitude)), light = document.documentElement.classList.contains('pnl'), map = new mapkit.Map(host, { center: at, colorScheme: pnMapScheme(), showsPointsOfInterest: true, isRotationEnabled: false, showsCompass: mapkit.FeatureVisibility.Hidden });
+    const pins = (r.nearby || []).map((n) => npLive[n.id]).filter((l) => l && l.latitude != null), span = Math.max(0.004, ...pins.map((l) => 2.6 * Math.max(Math.abs(l.latitude - r.latitude), Math.abs(l.longitude - r.longitude)))); map.region = new mapkit.CoordinateRegion(at, new mapkit.CoordinateSpan(span, span));
+    for (const l of pins) map.addAnnotation(new mapkit.MarkerAnnotation(new mapkit.Coordinate(Number(l.latitude), Number(l.longitude)), { color: '#7A7F87', glyphColor: '#FFFFFF', title: l.name }));
+    map.addAnnotation(new mapkit.MarkerAnnotation(at, { color: light ? '#5A44C8' : '#2E5B3B', glyphColor: '#FFFFFF', title: r.name })); host._map = map;
+  } catch (e) { if (host.isConnected) { const im = document.createElement('img'); im.alt = ''; im.src = '/api/map?lat=' + Number(r.latitude).toFixed(5) + '&lng=' + Number(r.longitude).toFixed(5) + '&w=640&h=320'; im.onerror = () => im.remove(); host.replaceChildren(im); } }
+}
+function npGo(id) { npOpen = id; npAsk = false; npWhy = npMatch = null; npErr = ''; if (id) npNote = ''; history.pushState(null, '', '/panel/places/waiting' + (id ? '/' + id : '') + location.search); if (!id) pnHead('newp'); npDraw('newp'); window.scrollTo(0, 0); if (id) npExtras(); }
+async function npDecide(args, r, done) {
+  if (npBusy) return; npBusy = true; npErr = ''; npPage(r);
+  const { error } = await db.rpc('landmark_review', args).then((x) => x, () => ({ error: true })); npBusy = false;
+  if (error) { npErr = 'Didn’t save. Try again.'; if (npOpen === r.id && pnTab === 'newp') npPage(r); return; }
+  npRows = npRows.filter((x) => x.id !== r.id); npNote = done; await npFetch(); npShell(); if (npOpen === r.id && pnTab === 'newp') npGo(null);
+}
+$('pane-newp').addEventListener('click', (ev) => {
+  const q = (s) => ev.target.closest(s), r = npRows.find((x) => x.id === npOpen), o = q('[data-np-open]'), same = q('[data-np-same]'), why = q('[data-np-why]'), mt = q('[data-np-match]'), b = q('[data-np]');
+  if (o) { npGo(o.dataset.npOpen); return; } const k = b && b.dataset.np; if (k === 'retry') { npLoad(pnTab); return; } if (k === 'back') { npGo(null); return; } if (!r || npBusy) return;
+  if (same) { npAsk = true; npWhy = NP_REASONS[0]; npMatch = same.dataset.npSame; } else if (why) { npWhy = NP_REASONS[Number(why.dataset.npWhy)]; npMatch = npWhy === NP_REASONS[0] && (r.nearby || []).length === 1 ? r.nearby[0].id : null; } else if (mt) npMatch = mt.dataset.npMatch;
+  else if (k === 'no') { npAsk = true; npWhy = npMatch = null; } else if (k === 'cancel') { npAsk = false; npWhy = npMatch = null; }
+  else if (k === 'yes') { npDecide({ p_id: r.id, p_approve: true, p_reason: null, p_existing: null }, r, r.name + ' is on Suna. We told ' + npWho(r) + '.'); return; }
+  else if (k === 'tell') { const a = npSend(r.id, npWhy, npMatch); if (a) npDecide(a, r, r.name + ' wasn’t added. We told ' + npWho(r) + '.'); return; } else return;
+  npErr = ''; npPage(r); if (same || k === 'no') $('np-why').scrollIntoView({ block: 'nearest' });
+});
+
 const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Priorities', 'priorities'], ['inbox', 'Inbox', 'inbox']]],   // P-010
   ['business', 'Business', 'business', [['biz', 'Business', 'overview']]],   // W-444: second, admin only
@@ -21410,21 +21520,24 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['campaigns', 'Campaigns', 'campaigns', [['camp', 'Campaigns', 'all']]],   // P-014: one list; Scan and Earn's and Explore Malaysia's screens open from it
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Pilot report', 'pilot-report']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
-  ['places', 'Places', 'places', [['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
+  ['places', 'Places', 'places', [['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome'], ['newp', 'Waiting on you', 'waiting'], ['notp', 'Not approved', 'not-approved'] /* P-007 */]],
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['expenses', 'Expenses', 'expenses'] /* P-003 */, ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
 const PN_TITLES = new Set(['pilot report', 'priorities', 'inbox', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'expenses', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
 /* P-014 (Brian approved 23 Dec 16:59): the side menu is Home, Business, Leads, Events, Payments, Campaigns, Places, Team. These two pages open
    from Campaigns and keep their own tabs and addresses (/panel/earn, /panel/explore). */
 const PN_CAMP = ['earn', 'explore'];
+/* P-007: Places has two rows once people's places can wait: All places (today's tabs under it), Waiting on you, Not approved. */
+const NP_TABS = ['newp', 'notp'];
+const PN_PLACES = [['allp', 'All places', 'review'], ['newp', 'Waiting on you', 'newp'], ['notp', 'Not approved', 'notp']];
 const pnIsCamp = (p) => PN_CAMP.includes(p[0]);
 const pnTop = () => PN_PAGES.filter((p) => !pnIsCamp(p));
 const pnFirst = (p) => pnTabs(p)[0][0];
 // Explore's number is every entry sent, not work waiting, so it stays on its own tab.
-const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') + pnCount('inbox') : p[0] === 'campaigns' ? pnPageCount(PN_PAGES.find((x) => x[0] === 'earn')) : pnPageCount(p));
+const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') + pnCount('inbox') : p[0] === 'campaigns' ? pnPageCount(PN_PAGES.find((x) => x[0] === 'earn')) : p[0] === 'places' && npReady === true ? pnCount('newp') : pnPageCount(p));
 let pnPop = false, pnTab = null;
 const pnOn = () => !!(profile && profile.is_admin);
-const pnTabs = (p) => p[3].filter(([t]) => t === 'capture' || t === 'camp' || ($('menu-' + t) && !$('menu-' + t).hidden));
+const pnTabs = (p) => p[3].filter(([t]) => (NP_TABS.includes(t) ? npReady === true || (npReady == null && pnTab === t) : t === 'capture' || t === 'camp' || ($('menu-' + t) && !$('menu-' + t).hidden)));
 function pnPage(which) { for (const p of PN_PAGES) { const t = p[3].find((x) => x[0] === which); if (t) return [p, t]; } return [null, null]; }
 function pnPath(which) { const [p, t] = pnPage(which); if (!p) return null; const first = pnTabs(p)[0]; return '/panel' + (p[2] ? '/' + p[2] : '') + (first && first[0] === which ? '' : '/' + t[2]); }
 function pnFromPath(path) {
@@ -21433,7 +21546,7 @@ function pnFromPath(path) {
   if (parts[0] === 'money') { parts[0] = 'payments'; if (parts[1] === 'payments') parts[1] = 'tickets'; }   // P-014: the old addresses
   if (parts[0] === 'earn' && parts[1] === 'campaigns') { cmF = { kind: 'earn', st: '' }; return 'camp'; }
   const p = PN_PAGES.find((x) => x[2] === (parts[0] || '')) || PN_PAGES[0], tabs = pnTabs(p).length ? pnTabs(p) : p[3];
-  const t = parts[1] ? p[3].find((x) => x[2] === parts[1]) : null; return t ? t[0] : tabs[0][0];
+  const t = parts[1] ? p[3].find((x) => x[2] === parts[1]) : null; return t && (!NP_TABS.includes(t[0]) || npReady !== false) ? t[0] : tabs[0][0];
 }
 /** Old /field links (the emails' #claims, #payments, #door, #event=…) to the new address. */
 function pnFromHash(h) { return { '#claims': 'claims', '#payments': 'payments', '#door': 'door' }[h] || (/^#event=/.test(h) ? 'events' : null); }
@@ -21442,7 +21555,8 @@ const pnPageCount = (p) => pnTabs(p).reduce((a, [t]) => a + pnCount(t), 0);
 function pnHead(which) {
   const head = $('pn-head'), [p] = pnPage(which); $('app').classList.toggle('pn', pnOn()); document.documentElement.classList.toggle('pna', pnOn());   // W-445: the admin Panel's type floor and contrast scope
   if (!pnOn() || !p) { head.hidden = true; return; }
-  const camp = pnIsCamp(p), top = p[1]; head.hidden = false; fdBuild(); $('pn-h1').textContent = top; document.title = top + ' · Suna Panel';
+  const camp = pnIsCamp(p), top = p[1]; head.hidden = which === 'newp' && !!npOpen && npRows.some((r) => r.id === npOpen);   // P-007: a place's own page has its own heading
+  fdBuild(); $('pn-h1').textContent = top; document.title = top + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
   act.classList.toggle('hm-b', ['inbox', 'plead', 'camp'].includes(which)); act.classList.toggle('go', which === 'plead' || which === 'camp'); act.classList.toggle('primary', !['inbox', 'plead', 'camp'].includes(which));   // P-010: Mark all read is a quiet button
   const plIn = (which === 'plead' && !!plPath()) || (which === 'camp' && !!cmPath());   // P-012: a business's own page and Add a lead have their own buttons
@@ -21456,10 +21570,11 @@ function pnHead(which) {
       tt.style.right = r; tt.style.overflow = r ? 'hidden' : ''; tt.style.textOverflow = r ? 'ellipsis' : ''; tt.style.whiteSpace = r ? 'nowrap' : ''; } });
   act.onclick = () => { if (which === 'camp') { cmGo('new'); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
     if (p[0] === 'leads') { plGo('new'); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
-  const sec = $('pn-sec'); sec.replaceChildren(); sec.hidden = !camp; $('pn-tabs').classList.toggle('sub', camp);
+  const sec = $('pn-sec'); sec.replaceChildren(); const pls = p[0] === 'places' && npReady === true; sec.hidden = !camp && !pls; $('pn-tabs').classList.toggle('sub', camp || pls);
   if (camp) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hm-b'; b.id = 'pn-camp'; b.textContent = '‹ Campaigns'; b.onclick = () => cmGo(''); sec.appendChild(b); }   // P-014
+  if (pls) for (const [k, l, to] of PN_PLACES) { const on = NP_TABS.includes(which) ? k === which : k === 'allp', b = document.createElement('button'), n = k === 'newp' ? pnCount('newp') : 0; b.type = 'button'; b.className = 'pn-tab' + (on ? ' on' : ''); b.dataset.pnSec = k; b.textContent = l; if (n > 0) { const x = document.createElement('span'); x.className = 'pn-n'; x.textContent = String(n); b.appendChild(x); } if (on) b.setAttribute('aria-current', 'page'); b.onclick = () => switchTab(to); sec.appendChild(b); }   // P-007
   const tabs = $('pn-tabs'); tabs.replaceChildren();
-  const shown = pnTabs(p); tabs.hidden = camp && shown.length < 2;
+  const shown = NP_TABS.includes(which) ? [] : pnTabs(p).filter(([t]) => !NP_TABS.includes(t)); tabs.hidden = (camp || pls) && shown.length < 2;
   if (shown.length > 1) for (const [t, name] of shown) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (t === which ? ' on' : ''); b.dataset.pn = t; b.textContent = name;
     const n = pnCount(t); if (n > 0) { const c = document.createElement('span'); c.className = 'pn-n' + (p[0] === 'home' ? ' home' : ''); c.textContent = String(n); b.appendChild(c); }
@@ -21523,7 +21638,7 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
     pnTab = which;   // W-440's New count preload moved into pnBadges (W-439c)
     pnHead(which); pnSide();
     if (which === 'events') erFromPath();   // W-442: /panel/events/<event>/team opens the results
-    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'camp' && /^\/panel\/campaigns\/./.test(location.pathname)) { /* a campaign's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
+    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'newp' && NP_PATH.test(location.pathname)) { /* P-007: a place's own address stays */ } else if (which === 'camp' && /^\/panel\/campaigns\/./.test(location.pathname)) { /* a campaign's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
   };
   const rs = renderSide; renderSide = async function () { if (pnSide()) return; return rs(); };
   // Counts arrive after the page draws: when a *-count badge changes, the sidebar and the tabs redraw (once a frame).
