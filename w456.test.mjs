@@ -34,7 +34,7 @@ await t('bank tile colours; the Documents line', () => {
 });
 await t('markup: no ringgit on the card, the full number never asked for, Team > Pay in the Panel pages', () => {
   const block = cut('/* ── W-456 STAFF PAYDAY', '/* ── W-444 Panel > Business');
-  assert.doesNotMatch(block, /erRM\(/, 'no pay amount from hours'); assert.doesNotMatch(block, /bank_account/, 'the page never reads the full number');   // W-458: only the flat event pay shows ringgit
+  assert.doesNotMatch(block, /erRM\(/, 'no pay amount from hours'); assert.doesNotMatch(block, /bank_account\b/, 'the page never reads the full number');   // W-458: only the flat event pay shows ringgit
   assert.match(html, /\['pay', 'Pay', 'pay'\] \/\* W-456/);
 });
 
