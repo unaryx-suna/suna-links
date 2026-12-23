@@ -31,7 +31,7 @@ else {
   const id = '6111', calls = (p) => p.evaluate(() => window.__np || []), LIST = '/panel/places/waiting';
   await t('Places people add opens from More, with its two tabs; old addresses open', async () => {
     const { ctx, p } = await panel('dark', 1440, '/panel/places');
-    await p.waitForTimeout(500); assert.match(await p.innerText('[data-pn-page="places"]'), /Places\s*4$/); await p.locator('[data-pz-tab="newp"]').click(); await p.waitForTimeout(700); assert.equal(await at(p), LIST); assert.deepEqual(await p.$$eval('#pn-tabs .pn-tab', (e) => e.map((x) => x.firstChild.textContent)), ['Waiting on you', 'Not approved']); await shot(p, 'waiting-tabs-dark-1440');
+    await p.waitForTimeout(500); assert.match(await p.innerText('[data-pn-page="places"]'), /Places\s*4$/); await p.locator('[data-pz-tab="newp"]').click(); await p.waitForTimeout(700); assert.equal(await at(p), LIST); assert.deepEqual(await p.$$eval('#pn-tabs .pn-tab', (e) => e.map((x) => x.firstChild.textContent)), ['Waiting on you', 'Not approved']); assert.match(await p.innerText('#pn-sec'), /^Back\s*Places people add$/); await shot(p, 'waiting-tabs-dark-1440');
     await p.locator('#pn-tabs [data-pn="notp"]').click(); await p.waitForTimeout(700); assert.equal(await at(p), '/panel/places/not-approved'); const n = await p.innerText('#np-main'); assert.match(n, /Kopi Corner[\s\S]*Already on Suna: Central Market/); assert.match(n, /My own balcony[\s\S]*Not a place to visit/); await shot(p, 'not-approved-dark-1440'); await ctx.close();
     const x = await panel('dark', 1440, '/panel/places/menus'); assert.equal(await at(x.p), '/panel/places/menus'); assert.equal(await x.p.locator('#pane-pmenu').isVisible(), true); await x.ctx.close();
   });
