@@ -18270,22 +18270,25 @@ const pmCall = async (body) => {
   const j = await res.json().catch(() => ({})); if (!res.ok || j.error) throw new Error(j.message || j.error || 'place-owner ' + res.status); return j;
 };
 const pmRpc = (n, a) => db.rpc(n, a || {}).then((r) => (r.error ? Promise.reject(r.error) : r.data));
-async function pmLoad() {
-  pmCounts = await pmRpc('panel_place_chip_counts');
-  if (!pmChip) pmChip = pmCounts.claims ? 'claims' : pmCounts.pin_checks ? 'pins' : 'food_drink';
-  if (pmChip === 'claims') pmClaims = await pmRpc('panel_place_claims', { p_status: 'open' }) || [];
-  else if (pmChip === 'pins') pmPins = await pmRpc('panel_place_change_log', { p_landmark_id: null }) || [];
+/* Only the newest load is drawn: a slower answer for the filter or the place tapped before never lands on top of this one. */
+let pmLoadN = 0, pmSideN = 0;
+async function pmLoad(n) {
+  const old = () => n !== pmLoadN, counts = await pmRpc('panel_place_chip_counts'); if (old()) return false;
+  pmCounts = counts; if (!pmChip) pmChip = pmCounts.claims ? 'claims' : pmCounts.pin_checks ? 'pins' : 'food_drink';
+  if (pmChip === 'claims') { const r = await pmRpc('panel_place_claims', { p_status: 'open' }) || []; if (old()) return false; pmClaims = r; }
+  else if (pmChip === 'pins') { const r = await pmRpc('panel_place_change_log', { p_landmark_id: null }) || []; if (old()) return false; pmPins = r; }
   else {
     const ids = ((await pmRpc('panel_place_chip_ids', { p_chip: pmChip, p_limit: 500 })) || []).map((x) => (typeof x === 'string' ? x : Object.values(x)[0]));
     const rows = [];
-    for (let i = 0; i < ids.length; i += 150) { const { data } = await db.from('landmarks').select('id,name,category,address,cover_image_url,city_id').in('id', ids.slice(i, i + 150)); rows.push(...(data || [])); }
+    for (let i = 0; i < ids.length; i += 150) { const { data, error } = await db.from('landmarks').select('id,name,category,address,cover_image_url,city_id').in('id', ids.slice(i, i + 150)); if (error) throw error; rows.push(...(data || [])); }
+    if (old()) return false;
     pmPlaces = rows.sort((a, b) => pmSortKey(a.name).localeCompare(pmSortKey(b.name)));   // W-483
   }
 }
 async function pmRender() {
   const main = $('pm-main');
   main.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div>';
-  try { await pmLoad(); } catch (e) { main.innerHTML = '<p class="err">Couldn’t load places. Try again.</p>'; return; }
+  const n = ++pmLoadN; try { if (await pmLoad(n) === false) return; } catch (e) { if (n !== pmLoadN) return; main.innerHTML = '<p class="err">Couldn’t load places. Try again.</p>'; return; }
   pmDraw();
 }
 function pmDraw() {
@@ -18354,15 +18357,16 @@ function pmClaimSide(c) {
 }
 /** A place: Menu (our team adds or fixes it) and Changes (with Undo). */
 async function pmPlaceSide(p) {
-  if (!p) return;
+  if (!p) return; const n = ++pmSideN, old = () => n !== pmSideN || pmSel == null;
   const head = erSideHead(p.name, escapeHtml(p.category || ''));
   const seg = '<div class="pm-seg" role="tablist">' + [['menu', 'Menu'], ['changes', 'Changes']].map(([k, l]) => '<button type="button" role="tab" data-pm-seg="' + k + '" aria-selected="' + (pmSeg === k) + '">' + l + '</button>').join('') + '</div>';
   let sd = erSide(head + seg + '<div class="pn-skel"></div>', 'pm');
+  sd.onclick = (ev) => { if (ev.target.closest('[data-er-x]')) { pmSel = null; erSide(null, 'pm'); for (const x of $('pm-main').querySelectorAll('.pm-row.on')) x.classList.remove('on'); return; } const sg = ev.target.closest('[data-pm-seg]'); if (sg) { pmSeg = sg.dataset.pmSeg; pmPlaceSide(p); } };   // Close and the tabs work while it loads
   if (pmSeg === 'changes') {
-    const log = await pmRpc('panel_place_change_log', { p_landmark_id: p.id, p_limit: 100 }).catch(() => null);
+    const log = await pmRpc('panel_place_change_log', { p_landmark_id: p.id, p_limit: 100 }).catch(() => null); if (old()) return;
     sd = erSide(head + seg + (log == null ? '<p class="err">Couldn’t load the changes.</p>' : log.length ? '<div class="pm-log">' + log.map((g) => '<div class="pm-lg"><span><b>' + escapeHtml(pmChange(g)) + '</b><small>' + escapeHtml((g.actor_kind === 'owner' ? (g.actor || 'The owner') : 'Our team') + '. ' + plWhen(g.created_at) + (g.status === 'pending' ? '. Waiting for a check' : g.status === 'declined' ? '. Declined' : g.status === 'undone' ? '. Undone' : '')) + '</small></span>' + (g.can_undo ? '<button type="button" class="ghost" data-pm-undo="' + g.id + '">Undo</button>' : '') + '</div>').join('') + '</div>' : '<p class="sub">No changes yet.</p>'), 'pm');
   } else {
-    pmHl = await pmRpc('panel_place_highlights', { p_landmark_id: p.id }).catch(() => null);
+    const hl = await pmRpc('panel_place_highlights', { p_landmark_id: p.id }).catch(() => null); if (old()) return; pmHl = hl;
     if (!pmHl) { erSide(head + seg + '<p class="err">Couldn’t load the menu.</p>', 'pm'); return pmWire(p); }
     pmHl.draft = pmHl.draft || { items: [], pages: [] }; pmHl.draft.items = pmHl.draft.items || []; pmHl.draft.pages = pmHl.draft.pages || []; pmHl.draft.list = Array.isArray(pmHl.draft.list) ? pmHl.draft.list : []; pmEdit = null;
     pmMenuDraw(p, head, seg);
