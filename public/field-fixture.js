@@ -93,6 +93,16 @@
   T.staff_docs = [{ staff_id: AINA, item: 'ic', choice: 'citizen', files: [{ path: AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg', name: 'ic-front.jpg', side: 'front', at: iso(NOW - H) }], sent_at: iso(NOW - H), checked_at: null },
     { staff_id: MEI, item: 'lindung', choice: 'opt_out', files: [], sent_at: iso(NOW - D), checked_at: null }];   // W-424; Dex 15:5x a choice-only item (Kevena's LINDUNG)
   // P-003: staff expenses (transport and tickets), with state; Aina's receipt photo is drawn by the test, the limit answers admins only.
+  // P-006 What's happening (I-846's names); the frame's four rows and a draft, dates kept around today
+  var wday = function (n, h) { var d = new Date(NOW + 8 * H + n * 24 * H).toISOString().slice(0, 10); return new Date(d + 'T' + h + ':00+08:00').toISOString(); };
+  var wrow = function (n, o) { var r = { id: id(6000 + n), kind: 'now', active: true, created_at: wday(-23, '18:22'), button_text: 'Have a look', button_target: 'screen:discover', country_code: null, city: null, audience: 'everyone', big: false, draft: false, push_sent_at: null, saw_count: 0, tapped_count: 0, changes: [] }; for (var k in o) r[k] = o[k]; return r; };
+  T.whats_happening = /[?&]nowhats=1/.test(location.search) ? null : [
+    wrow(1, { title: 'Earn RM1 at 3 venues near you', line: 'Be first to scan and log the place.', button_text: 'See venues', button_target: 'screen:scan_and_earn', audience: 'earn_members', city: 'Kuala Lumpur', starts_at: wday(-22, '09:00'), ends_at: wday(39, '23:00'), saw_count: 312, tapped_count: 48,
+      changes: [{ who: 'Brian', what: 'changed the line', at: wday(-3, '16:10') }, { who: 'Brian', what: 'made it live', at: wday(-22, '09:00') }, { who: 'Brian', what: 'wrote it', at: wday(-23, '18:22') }] }),
+    wrow(2, { title: 'Plan a trip in 5 steps', line: 'Pick places, dates and pace.', button_text: 'Plan a trip', button_target: 'screen:plan_a_trip', starts_at: wday(-30, '09:00'), ends_at: null, saw_count: 1904, tapped_count: 221 }),
+    wrow(3, { title: 'Explore Malaysia starts 30 Jan', line: 'A new town to explore every round.', kind: 'coming', button_text: 'See the rounds', button_target: 'screen:explore_malaysia', country_code: 'MY', big: true, starts_at: wday(31, '09:00'), ends_at: wday(38, '23:00') }),
+    wrow(4, { title: 'Christmas markets this week', line: 'Five markets near you.', city: 'Kuala Lumpur', big: true, push_sent_at: wday(-9, '09:00'), starts_at: wday(-9, '09:00'), ends_at: wday(-2, '23:00'), saw_count: 2310, tapped_count: 407 }),
+    wrow(5, { title: 'Night markets in January', line: '', draft: true, starts_at: wday(12, '09:00'), ends_at: null })];
   T.staff_expenses = [
     { id: id(6001), staff_id: AINA, what: 'Grab to the Pavilion shoot', kind: 'transport', amount_sen: 2450, spent_on: addDay(TODAY, -1), receipt_path: AINA + '/0a0a0a0a-0000-4000-8000-000000000001.jpg', status: 'waiting', reason: null, decided_at: null, paid_on: null, created_at: iso(NOW - 20 * H) },
     { id: id(6002), staff_id: MEI, what: 'Grab to the Mid Valley pop-up', kind: 'transport', amount_sen: 8000, spent_on: addDay(TODAY, -2), receipt_path: MEI + '/0a0a0a0a-0000-4000-8000-000000000002.jpg', status: 'waiting', reason: null, decided_at: null, paid_on: null, created_at: iso(NOW - 2 * D) },
@@ -534,6 +544,7 @@
   function rest(url, init, table) {
     var method = (init && init.method || 'GET').toUpperCase();
     var rows = T[table];
+    if (rows === null) return json({ code: '42703', message: 'column whats_happening.button_text does not exist' }, 400);   // P-006: before I-846 is live
     if (!rows) { log(url.href, 'TABLE'); rows = []; }
     if (method === 'POST' || method === 'PATCH' || method === 'PUT') {
       var b = null; try { b = JSON.parse(init.body); } catch (e) { b = {}; }
@@ -611,6 +622,11 @@
         if (m[1] === 'earn_venue_request_mark') { VR.forEach(function (r) { if (r.id === cb.p_id) { r.status = cb.p_status; r.venue_id = cb.p_venue || null; } }); return json({ id: cb.p_id, status: cb.p_status }); }
       }
       if (/^expense_(send|delete|decide|mark_paid|limits_get|limit_set|usage)$/.test(m[1])) { var xe = {}; try { xe = JSON.parse(init && init.body) || {}; } catch (e) { xe = {}; } return expenseRpc(m[1], xe); }   // P-003
+      if (/^whats_happening_(audience|save|end)$/.test(m[1])) { var wb = {}; try { wb = JSON.parse(init && init.body) || {}; } catch (e) { wb = {}; }   // P-006
+        (window.__wn = window.__wn || []).push([m[1], wb]);
+        if (m[1] === 'whats_happening_audience') return json(wb.p_audience === 'earn_members' ? 312 : wb.p_city ? 640 : wb.p_country_code === 'SG' ? 85 : wb.p_country_code === 'MY' ? 1120 : 1240);
+        if (m[1] === 'whats_happening_end') { T.whats_happening.forEach(function (r) { if (r.id === wb.p_id) { r.active = false; r.ends_at = new Date().toISOString(); } }); return json({ ok: true }); }
+        var wp = wb.p || {}, wr = T.whats_happening.find(function (r) { return r.id === wp.id; }); if (!wr) { wr = wrow(10 + T.whats_happening.length, {}); wp.id = wr.id; T.whats_happening.push(wr); } for (var wk in wp) wr[wk] = wp[wk]; return json({ ok: true, id: wr.id }); }
       if (m[1] in RPC) return json(RPC[m[1]]);
       log(raw, 'RPC'); return json(null);
     }

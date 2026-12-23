@@ -1232,7 +1232,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-sitec, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-sitec, #app > #pane-whats, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
@@ -1758,6 +1758,26 @@
   #app.pn .pn-dup { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   #app.pn .er-top > :not(h1):first-of-type { margin-left: auto; }
   .dk-side .n.grey { background: #2A2C2B; color: var(--muted); }
+  /* P-006 Campaigns: the sections as tabs, a section's own tabs as small pills under them; What's happening (list, editor, live item) */
+  .pn-tabs.sub { gap: 8px; border-bottom: 0; padding: 12px 0 2px; margin-bottom: 0; } .pn-tabs.sub .pn-tab { min-height: 44px; padding: 0 14px; align-items: center; border: 1px solid var(--line); border-radius: 999px; color: var(--text); }
+  .pn-tabs.sub .pn-tab.on { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } .pn-tabs.sub .pn-tab.on .pn-n { color: #fff; } html.pnl .pn-tabs.sub .pn-tab { background: #fff; color: #140F2E; border-color: #D6D6D2; } html.pnl .pn-tabs.sub .pn-tab.on { background: #5A44C8; border-color: #5A44C8; color: #fff; }
+  #pn-sec[hidden], #pn-tabs[hidden] { display: none; }
+  .wn-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; } .wn-chip { width: auto; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); font: 700 14px/1 var(--font); cursor: pointer; }
+  .wn-chip[aria-pressed="true"] { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl .wn-chip { background: #fff; border-color: #D6D6D2; color: #140F2E; } html.pnl .wn-chip[aria-pressed="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; }
+  .wn-list { border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow: hidden; } .wn-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) 150px 70px 70px 130px 90px; gap: 14px; align-items: center; width: 100%; margin: 0; padding: 14px 16px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font: 500 14px/1.35 var(--font); text-align: left; cursor: pointer; }
+  .wn-row.hd { border-top: 0; padding: 10px 16px; color: var(--muted); font-weight: 600; cursor: default; } .wn-row b { display: block; font-size: 15.5px; } .wn-row small { display: block; color: var(--muted); font-size: 14px; } .wn-row .num { text-align: right; font-weight: 700; } .wn-row.hd .num { font-weight: 600; } .wn-row .end { text-align: right; }
+  button.wn-row:hover, button.wn-row.on { background: rgba(127,127,127,.10); } .wn-tag { display: inline-block; padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; } .wn-tag.live { border-color: #BFE0B4; color: #BFE0B4; } html.pnl .wn-tag.live { border-color: #2E5B3B; color: #2E5B3B; } .wn-tag.dim { color: var(--muted); }
+  .wn-empty { padding: 32px 16px; text-align: center; color: var(--muted); }
+  .wn-back { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.55); } .wn-side { position: fixed; z-index: 61; top: 0; right: 0; bottom: 0; width: min(640px, 100%); display: flex; flex-direction: column; background: #1E1F1E; color: var(--text); border-left: 1px solid var(--line); } html.pnl .wn-side { background: #fff; } .wn-back[hidden], .wn-side[hidden] { display: none; }
+  .wn-bd { flex: 1; overflow-y: auto; padding: 22px 26px; } .wn-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .wn-hd h2 { margin: 6px 0 0; font-size: 24px; line-height: 1.2; } .wn-side .ghost, .wn-side .primary { width: auto; min-height: 44px; margin: 0; padding: 0 18px; border-radius: 999px; }
+  .wn-st { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; color: var(--muted); font-size: 14px; } .wn-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 0; } .wn-tile { padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(127,127,127,.08); } .wn-tile b { display: block; font-size: 24px; } .wn-tile span { color: var(--muted); font-size: 14px; }
+  .wn-f { display: block; margin: 16px 0 0; } .wn-f > span, .wn-lb { display: block; margin: 0 0 6px; color: var(--muted); font-size: 14px; font-weight: 600; } .wn-lb { margin-top: 18px; } .wn-f :is(input, select) { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box; margin: 0; } .wn-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
+  .wn-f em, .wn-err { display: block; margin: 6px 0 0; color: #FF8A8E; font-style: normal; font-size: 14px; } html.pnl .wn-f em, html.pnl .wn-err { color: #C4282E; } .wn-side .wn-chips { margin: 0 0 6px; } .wn-n { margin: 0; color: var(--muted); font-size: 14px; min-height: 20px; }
+  .wn-hits { display: grid; gap: 6px; margin: 6px 0 0; } .wn-hits button { width: 100%; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--text); font: 600 14px/1.3 var(--font); text-align: left; }
+  .wn-side .sn-sw { margin: 18px 0 0; } .wn-side .sn-sw b { font-size: 16px; color: var(--text); } .wn-side .sn-sw small { font-weight: 500; } .wn-look { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .wn-card { padding: 14px 16px; border-radius: 18px; background: #1D2B22; color: #fff; min-width: 0; overflow-wrap: anywhere; } .wn-card.push { background: rgba(127,127,127,.10); border: 1px solid var(--line); color: var(--text); } .wn-card b { display: block; font-size: 15.5px; } .wn-card small { display: block; font-size: 14px; opacity: .8; } .wn-card i { display: inline-block; margin: 10px 0 0; padding: 8px 12px; border-radius: 999px; background: #fff; color: #140F2E; font: 700 14px/1.2 var(--font); }
+  .wn-log { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .wn-log span:last-child { color: var(--muted); flex: none; }
+  .wn-ft { border-top: 1px solid var(--line); padding: 14px 26px; } .wn-ft > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; } .wn-ft p { margin: 0 0 10px; } .wn-side .ghost.red { border-color: #FF8A8E; color: #FF8A8E; } html.pnl .wn-side .ghost.red { border-color: #C4282E; color: #C4282E; }
+  @media (max-width: 899px) { .wn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .wn-row.hd { display: none; } .wn-row:nth-child(2) { border-top: 0; } .wn-row > .num, .wn-row > .big { display: none; } .wn-row > span:nth-child(1) { grid-column: 1; grid-row: 1; } .wn-row > .end { grid-column: 2; grid-row: 1; } .wn-row > span:nth-child(2), .wn-row > span:nth-child(3) { grid-column: 1 / -1; color: var(--muted); } .wn-row > .big:not(:empty) { display: block; grid-column: 1 / -1; margin-top: 4px; } #pane-whats { padding-top: 16px; } .pn-tabs.sub { padding-bottom: 12px; } .wn-side { border-left: 0; } .wn-2.dates { grid-template-columns: minmax(0, 1fr); } .wn-bd { padding: 16px; } .wn-ft { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); } }
   #app.pn #back-home, #app.pn #tab-capture { display: none; } .pn-title { display: none; } #app.pn .pn-title { display: block; flex: 1; text-align: center; font-weight: 800; font-size: 16px; }
   #app.pn #btn-menu { font-size: 0; width: auto; padding: 0 14px; border-radius: 999px; min-height: 44px; } #app.pn #btn-menu::after { content: 'Menu'; font-size: 14px; font-weight: 700; }
   .pn-sheet { width: 100%; background: #1A1C1B; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; align-self: flex-end; }
@@ -1857,8 +1877,8 @@
   .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: #C9BFFF; } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
 
   /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): one spacing rule for the Team pages and the staff app ── */
-  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-sitec, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
-  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-sitec, #pane-suna { padding-left: 32px; padding-right: 32px; } }
+  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-sitec, #pane-whats, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-sitec, #pane-whats, #pane-suna { padding-left: 32px; padding-right: 32px; } }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
   #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }   /* lists; grids (people, board) use gap */
@@ -2094,7 +2114,7 @@
     </div>
   </div>
   <!-- W-439a (Brian approved 16 Dec 10:45; claude/design/panel-pages-1612/panel-pages.png): an admin page's one heading and its tabs -->
-  <header class="wrap pn-head" id="pn-head" hidden><h1 id="pn-h1"></h1><nav class="pn-tabs" id="pn-tabs" aria-label="Tabs"></nav></header>
+  <header class="wrap pn-head" id="pn-head" hidden><h1 id="pn-h1"></h1><nav class="pn-tabs" id="pn-sec" aria-label="Campaigns" hidden></nav><nav class="pn-tabs" id="pn-tabs" aria-label="Tabs"></nav></header>
   <div class="sheet" id="pn-sheet" hidden><div class="pn-sheet" role="dialog" aria-label="Suna Panel"><b class="pn-sheet-h">Suna Panel</b><div id="pn-sheet-list"></div></div></div>
 
   <!-- §1 — the stamp lives in the menu now, so a DISAGREEMENT has to announce
@@ -2501,6 +2521,8 @@
   <!-- W-438 (Brian approved 16 Dec 09:00; claude/design/staff-leaderboard-1612/staff-leaderboard.png): Team > Leaderboard -->
   <!-- W-440 (Brian approved 16 Dec 13:00; leads-and-broadcast.png frames 1-3): Leads -->
   <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>
+  <div class="wrap" id="pane-whats" hidden><div id="wn-main"></div></div>
+  <div class="wn-back" id="wn-back" hidden></div><aside class="wn-side" id="wn-side" role="dialog" aria-modal="true" aria-labelledby="wn-h" hidden><div class="wn-bd" id="wn-bd"></div><div class="wn-ft" id="wn-ft"></div></aside>   <!-- P-006 What's happening -->
   <div class="wrap" id="pane-sitec" hidden><div id="sc2-main"></div></div>
   <div class="wrap" id="pane-expenses" hidden><div class="sx-grid" id="sx-grid"><div class="sx-main" id="sx-main"></div><aside class="sx-pane" id="sx-pane" aria-label="Expense" hidden></aside></div></div>   <!-- P-003 Team > Expenses (admin only) -->
   <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
@@ -3576,7 +3598,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v190';
+const BUILD = 'field-v191';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8415,6 +8437,7 @@ function switchTab(which) {
     $('pane-' + t).hidden = t !== (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which) ? 'explore' : ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'].includes(which) ? 'earn' : which);   // W-429: six entries, one pane   // EXPLORE-1: four entries, one pane
   }
   $('pane-biz').hidden = which !== 'biz';   // W-444 Business
+  $('pane-whats').hidden = which !== 'whats'; if (which !== 'whats' && !$('wn-side').hidden) wnShut(true);   // P-006
   $('pane-sitec').hidden = which !== 'sitec';   // W-476 Campaigns
   $('pane-pay').hidden = which !== 'pay';   // W-456 Team > Pay
   $('pane-expenses').hidden = which !== 'expenses';   // P-003 Team > Expenses
@@ -8453,6 +8476,7 @@ function switchTab(which) {
   if (which === 'lboard') lbRender();   // W-438
   if (which === 'plead') plRender();   // W-440
   if (which === 'biz') bzLoad();   // W-444
+  if (which === 'whats') wnLoad();   // P-006
   if (which === 'sitec') scLoad();   // W-476
   if (which === 'pay') pyLoad();   // W-456
   if (which === 'expenses') sxLoad();   // P-003
@@ -13557,6 +13581,8 @@ function pnBadges() {
   if (pnTab !== 'expenses') sxFetch().catch(() => {});   // P-003: the Expenses waiting count
   countCredits().catch(() => {});   // W-355: the Needs a credit badge
   loadTickets(null).catch(() => {});
+  wnProbe().catch(() => {});   // P-006: is What's happening live yet
+  if (pnTab !== 'earn') (async () => { const { data: o, error } = await db.rpc('earn_overview'); if (error || !o) return; if (!pnShowTest() && !o.test_free) await erDropTest(o); erCounts(o); pnSide(); if (pnTab && pnIsCamp(pnPage(pnTab)[0] || [])) pnHead(pnTab); })().catch(() => {});   // P-006: Scan and Earn's counts are in the Campaigns number from the start
   loadInbox(false).catch(() => {});    // W-308 G: the unread badge
   loadWait(false).catch(() => {});     // W-315: the Needs you badge (and W-202 claims, W-284 orders)
 }
@@ -21070,6 +21096,134 @@ $('pane-expenses').addEventListener('click', async (e) => {
     const { data, error } = await db.rpc('expense_mark_paid', { p_ids: ids }).then((r) => r, () => ({ error: true })); sxA.busy = false; sxA.err = error || !data || !data.ok ? 'Didn’t save. Try again.' : ''; if (!sxA.err) sxA.ask = false; await sxFetch().then(sxUsage).catch(() => {}); sxDraw(); }
 });
 
+/* ── P-006 Campaigns > What's happening (Brian approved 23 Dec 01:05; Figma 4055:1098). Admin only. The cards both apps show under
+   What's happening: list, editor, live item. Server = iOS I-846 (whats_happening with button_text … draft, and the functions
+   whats_happening_audience / _save / _end); until it's live the read says so and the tab stays out of the Panel. ── */
+/* P006-LOGIC-START */
+const WN_COLS = 'id,kind,title,line,starts_at,ends_at,active,created_at,button_text,button_target,country_code,city,audience,big,draft,push_sent_at,saw_count,tapped_count,changes';
+const WN_SCREENS = [['screen:explore_malaysia', 'Explore Malaysia'], ['screen:scan_and_earn', 'Scan and Earn'], ['screen:plan_a_trip', 'Plan a trip'], ['screen:events', 'Events'], ['screen:discover', 'Discover']];
+const WN_COUNTRY = { MY: 'Malaysia', SG: 'Singapore' };
+const WN_STATE = { live: 'Live', coming: 'Coming', ended: 'Ended', draft: 'Draft' };
+const wnK = (iso) => { const d = new Date(Date.parse(iso) + 8 * 3600000); return { wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()], d: d.getUTCDate(), m: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()], h: d.getUTCHours(), n: d.getUTCMinutes() }; };
+const wnDay = (iso) => { const k = wnK(iso); return k.d + ' ' + k.m; };
+const wnTime = (iso) => { const k = wnK(iso); return wnDay(iso) + ', ' + (k.h % 12 || 12) + (k.n ? ':' + String(k.n).padStart(2, '0') : '') + ' ' + (k.h < 12 ? 'AM' : 'PM'); };
+function wnState(r, now) { if (r.draft) return 'draft'; if (r.active === false || (r.ends_at && Date.parse(r.ends_at) <= now)) return 'ended'; return Date.parse(r.starts_at) > now ? 'coming' : 'live'; }
+function wnDates(r, now) { return r.ends_at ? wnDay(r.starts_at) + ' to ' + wnDay(r.ends_at) : Date.parse(r.starts_at) > now ? 'From ' + wnDay(r.starts_at) : 'No end date'; }
+function wnWho(r) { const at = r.city || WN_COUNTRY[r.country_code] || ''; return r.audience === 'earn_members' ? 'Scan and Earn members' + (at ? ', ' + at : '') : 'Everyone' + (at ? ' in ' + at : ''); }
+const wnPct = (r) => (Number(r.saw_count) > 0 ? Math.round(100 * (Number(r.tapped_count) || 0) / Number(r.saw_count)) + ' %' : '');
+const wnLink = (v) => /^https:\/\/([a-z0-9-]+\.)*unaryx\.com(\/|$)/i.test(String(v || ''));
+/** What stops a save: {field: words}. A draft needs only a title. */
+function wnCheck(r, draft, now = Date.now()) {
+  const e = {}; if (!String(r.title || '').trim()) e.title = 'Add a title.'; if (draft) return e;
+  if (r.ends_at && Date.parse(r.ends_at) <= Date.parse(r.starts_at || 0)) e.ends = 'The end is before the start.'; else if (r.ends_at && Date.parse(r.ends_at) <= now) e.ends = 'That end has passed.';
+  if (r.button_text && !r.button_target) e.target = 'Pick what the button opens.'; if (!r.button_text && r.button_target) e.button = 'Add the button’s words.';
+  if (r.at === 'link' && r.button_target && !wnLink(r.button_target)) e.target = 'Use a unaryx.com link that starts with https://.';
+  if (r.place === 'city' && !r.city) e.city = 'Pick a city.'; return e;
+}
+/* P006-LOGIC-END */
+let wnRows = [], wnReady = null, wnChip = 'all', wnEd = null, wnPeople = null, wnAsk = '', wnDirty = false, wnSeq = 0;
+async function wnFetch() {
+  const { data, error } = await db.from('whats_happening').select(WN_COLS).order('starts_at', { ascending: false }).limit(300).then((r) => r, () => ({ error: { code: 'net' } }));
+  if (error) { if (/^(42703|42P01|PGRST20\d)$/.test(error.code || '')) wnReady = false; return false; }
+  wnRows = data || []; wnReady = true; return true;
+}
+async function wnProbe() { if (wnReady != null) return; await wnFetch(); if (wnReady != null && pnOn()) { pnSide(); if (pnTab) pnHead(pnTab); } }
+async function wnLoad() {
+  if (!wnRows.length) pnSkel('wn-main'); const ok = await wnFetch();
+  if (wnReady === false) { if (pnTab === 'whats') switchTab('suna'); return; }
+  if (!ok) { $('wn-main').innerHTML = '<p class="err">Couldn’t load What’s happening. <button class="linkish" type="button" data-wn="retry">Try again</button></p>'; return; }
+  wnDraw();
+}
+function wnDraw() {
+  const now = Date.now(), E = escapeHtml, rows = wnRows.map((r) => ({ r, s: wnState(r, now) })), show = rows.filter((x) => wnChip === 'all' || x.s === wnChip), num = (v) => (Number(v) > 0 ? Number(v).toLocaleString('en-US') : '');
+  $('wn-main').innerHTML = '<div class="wn-chips">' + [['all', 'All'], ['live', 'Live'], ['coming', 'Coming'], ['ended', 'Ended'], ['draft', 'Drafts']].map(([k, n]) => '<button type="button" class="wn-chip" data-wn-chip="' + k + '" aria-pressed="' + (wnChip === k) + '">' + n + '</button>').join('') + '</div>'
+    + '<div class="wn-list"><div class="wn-row hd"><span>Item</span><span>Who sees it</span><span>Dates</span><span class="num">Saw it</span><span class="num">Tapped</span><span></span><span></span></div>'
+    + (show.map(({ r, s }) => '<button type="button" class="wn-row' + (wnEd && wnEd.id === r.id ? ' on' : '') + '" data-wn-open="' + E(r.id) + '"><span><b>' + E(r.title) + '</b>' + (r.line ? '<small>' + E(r.line) + '</small>' : '') + '</span><span>' + E(wnWho(r)) + '</span><span>' + E(wnDates(r, now)) + '</span><span class="num">' + num(r.saw_count) + '</span><span class="num">' + num(r.tapped_count) + '</span>'
+      + '<span class="big">' + (r.big ? '<span class="wn-tag">Something big</span>' : '') + '</span><span class="end"><span class="wn-tag ' + (s === 'live' ? 'live' : s === 'coming' ? '' : 'dim') + '">' + WN_STATE[s] + '</span></span></button>').join('')
+      || '<p class="wn-empty">' + (wnRows.length ? 'Nothing here.' : 'Nothing yet. Write the first one with New item.') + '</p>') + '</div>';
+}
+function wnOpen(id) {
+  const r = id ? wnRows.find((x) => x.id === id) : null; if (id && !r) return;
+  const base = r ? { ...r } : { id: null, title: '', line: '', button_text: '', button_target: '', starts_at: null, ends_at: null, country_code: null, city: null, audience: 'everyone', big: false, draft: true };
+  base.place = base.city ? 'city' : base.country_code || 'all';
+  const t = String(base.button_target || ''); base.at = !t ? '' : /^place:/.test(t) ? 'place' : /^event:/.test(t) ? 'event' : /^https?:/.test(t) ? 'link' : t; base.atName = '';
+  wnEd = base; wnPeople = null; wnAsk = ''; wnDirty = false; wnSheet(); wnDraw(); wnCount(); if (!id) $('wn-title').focus();
+  if (base.at === 'place' || base.at === 'event') db.from(base.at === 'place' ? 'landmarks' : 'world_events').select('id,name').eq('id', t.split(':')[1]).maybeSingle().then((x) => { if (wnEd === base && x.data) { base.atName = x.data.name; const q = $('wn-q'); if (q) q.value = base.atName; } }, () => {});
+}
+function wnShut(force) { if (wnDirty && !force) { wnAsk = 'shut'; wnFoot(); return; } wnEd = null; wnAsk = ''; $('wn-side').hidden = $('wn-back').hidden = true; if (wnReady) wnDraw(); }
+function wnSheet(errs = {}) {
+  const r = wnEd, E = escapeHtml, now = Date.now(), s = r.id ? wnState(r, now) : 'new', ran = s === 'live' || s === 'ended', er = (k) => (errs[k] ? '<em>' + E(errs[k]) + '</em>' : ''), ro = s === 'ended' ? ' disabled' : '';
+  const f = (k, label, input) => '<label class="wn-f"><span>' + label + '</span>' + input + er(k) + '</label>';
+  const chip = (g, k, n, on) => '<button type="button" class="wn-chip" data-wn-' + g + '="' + k + '" aria-pressed="' + on + '"' + ro + '>' + n + '</button>';
+  const opts = [['', 'Nothing'], ...WN_SCREENS, ['place', 'A place'], ['event', 'An event'], ['link', 'A unaryx.com link']]; if (r.at && !opts.some(([k]) => k === r.at)) opts.push([r.at, r.at.replace(/^screen:/, '').replace(/_/g, ' ')]);
+  $('wn-bd').innerHTML = '<div class="wn-hd"><h2 id="wn-h">' + E(r.id ? r.title : 'New item') + '</h2><button type="button" class="ghost" data-wn="close">Close</button></div>'
+    + (r.id ? '<p class="wn-st"><span class="wn-tag ' + (s === 'live' ? 'live' : '') + '">' + WN_STATE[s] + '</span>' + E(wnDates(r, now)) + '</p>' : '')
+    + (ran ? '<div class="wn-tiles">' + [[Number(r.saw_count) || 0, 'Saw it'], [Number(r.tapped_count) || 0, 'Tapped'], [wnPct(r), 'Tapped of those who saw']].filter(([v]) => v).map(([v, n]) => '<div class="wn-tile"><b>' + (typeof v === 'number' ? v.toLocaleString('en-US') : v) + '</b><span>' + n + '</span></div>').join('') + '</div>' : '')
+    + f('title', 'Title', '<input type="text" id="wn-title" maxlength="80" value="' + E(r.title || '') + '"' + ro + '>') + f('line', 'Line', '<input type="text" id="wn-line" maxlength="160" value="' + E(r.line || '') + '"' + ro + '>')
+    + '<div class="wn-2">' + f('button', 'Button', '<input type="text" id="wn-btn" maxlength="24" value="' + E(r.button_text || '') + '"' + ro + '>') + f('target', 'Button opens', '<select id="wn-at"' + ro + '>' + opts.map(([k, n]) => '<option value="' + E(k) + '"' + (k === r.at ? ' selected' : '') + '>' + E(n) + '</option>').join('') + '</select>') + '</div>'
+    + (r.at === 'link' ? f('', 'Link', '<input type="url" id="wn-url" placeholder="https://unaryx.com/" value="' + E(/^https?:/.test(r.button_target || '') ? r.button_target : '') + '"' + ro + '>') : r.at === 'place' || r.at === 'event' ? f('', r.at === 'place' ? 'Which place' : 'Which event', '<input type="search" id="wn-q" autocomplete="off" placeholder="Search by name" value="' + E(r.atName || '') + '"' + ro + '>') + '<div class="wn-hits" id="wn-hits"></div>' : '')
+    + '<div class="wn-2 dates">' + f('starts', 'Starts', '<input type="datetime-local" id="wn-from" value="' + E(snKL(r.starts_at)) + '"' + ro + '>') + f('ends', 'Ends', '<input type="datetime-local" id="wn-to" value="' + E(snKL(r.ends_at)) + '"' + ro + '>') + '</div>'
+    + '<span class="wn-lb">Who sees it</span><div class="wn-chips">' + chip('place', 'all', 'Everyone', r.place === 'all') + chip('place', 'MY', 'Malaysia', r.place === 'MY') + chip('place', 'SG', 'Singapore', r.place === 'SG') + chip('place', 'city', 'A city', r.place === 'city') + chip('aud', 'earn', 'Scan and Earn members', r.audience === 'earn_members') + '</div>'
+    + (r.place === 'city' ? f('city', 'City', '<select id="wn-city"' + ro + '><option value="">Pick a city</option>' + [...cities].sort((a, b) => String(a.name).localeCompare(b.name)).map((c) => '<option value="' + E(c.name) + '"' + (c.name === r.city ? ' selected' : '') + '>' + E(c.name) + '</option>').join('') + '</select>') : '') + '<p class="wn-n" id="wn-n"></p>'
+    + '<label class="sn-sw"><span><b>Something big</b><small>' + (r.push_sent_at ? 'The push went out ' + E(wnTime(r.push_sent_at)) : 'Pops up once on Home and sends a push') + '</small></span><input type="checkbox" role="switch" id="wn-big"' + (r.big ? ' checked' : '') + (r.push_sent_at || ro ? ' disabled' : '') + '></label>'
+    + '<span class="wn-lb">How it looks</span><div class="wn-look" id="wn-look"></div>'
+    + ((r.changes || []).length ? '<span class="wn-lb">Changes</span>' + r.changes.map((c) => '<div class="wn-log"><span>' + E([c.who, c.what].filter(Boolean).join(' ')) + '</span><span>' + (c.at ? E(wnTime(c.at)) : '') + '</span></div>').join('') : '');
+  $('wn-side').hidden = $('wn-back').hidden = false; wnLook(); wnFoot(); wnCountDraw();
+}
+function wnLook() { const r = wnEd, E = escapeHtml, tx = '<b>' + E(r.title || 'Title') + '</b>' + (r.line ? '<small>' + E(r.line) + '</small>' : '');
+  $('wn-look').innerHTML = '<div class="wn-card">' + tx + (r.button_text ? '<i>' + E(r.button_text) + '</i>' : '') + '</div>' + (r.big ? '<div class="wn-card push"><small>Push</small>' + tx + '</div>' : ''); }
+const wnN = () => (wnPeople == null ? 'everyone who sees it' : wnPeople.toLocaleString('en-US') + (wnPeople === 1 ? ' person' : ' people'));
+function wnFoot(msg) {
+  const r = wnEd, now = Date.now(), s = r.id ? wnState(r, now) : 'draft', later = r.starts_at && Date.parse(r.starts_at) > now, b = (k, n, c) => '<button type="button" class="' + c + '" data-wn="' + k + '">' + n + '</button>', E = escapeHtml, go = s === 'live' || s === 'coming' ? 'Save changes' : later ? 'Schedule for ' + wnDay(r.starts_at) : 'Make it live';
+  $('wn-ft').innerHTML = (msg ? '<p class="wn-err" role="alert">' + E(msg) + '</p>' : '')
+    + (wnAsk === 'big' ? '<p><b>This sends a push to ' + E(wnN()) + '.</b> ' + (later ? 'It goes ' + E(wnTime(r.starts_at)) : 'It goes now') + ' and can’t be taken back.</p><div>' + b('no', 'Cancel', 'ghost') + b('yes', go, 'primary') + '</div>'
+      : wnAsk === 'end' ? '<p><b>End it now?</b> It leaves both apps at once.</p><div>' + b('no', 'Keep it', 'ghost') + b('end-yes', 'End now', 'ghost red') + '</div>'
+      : wnAsk === 'shut' ? '<p><b>Close without saving?</b></p><div>' + b('no', 'Keep writing', 'ghost') + b('shut-yes', 'Close', 'primary') + '</div>'
+      : s === 'ended' ? '<div>' + b('close', 'Close', 'ghost') + '</div>' : s === 'draft' ? '<div>' + b('draft', 'Save as draft', 'ghost') + b('go', go, 'primary') + '</div>' : '<div>' + b('end', 'End now', 'ghost red') + b('go', 'Save changes', 'primary') + '</div>');
+}
+function wnCountDraw() { const n = $('wn-n'); if (n) n.textContent = wnPeople == null ? '' : wnN() + ' today'; }
+async function wnCount() {
+  const r = wnEd, seq = ++wnSeq; wnPeople = null; wnCountDraw(); if (r.place === 'city' && !r.city) return;
+  const { data, error } = await db.rpc('whats_happening_audience', { p_country_code: r.place === 'MY' || r.place === 'SG' ? r.place : null, p_city: r.place === 'city' ? r.city : null, p_audience: r.audience }).then((x) => x, () => ({ error: true }));
+  if (seq !== wnSeq || error) return; const v = data && typeof data === 'object' ? data.people : data; if (v == null || !Number.isFinite(Number(v))) return; wnPeople = Number(v); wnCountDraw(); if (wnAsk === 'big') wnFoot();
+}
+async function wnSave(draft, sure) {
+  const r = wnEd, errs = wnCheck(r, draft); if (Object.keys(errs).length) { wnAsk = ''; wnSheet(errs); wnFoot('Check what’s marked above.'); return; }
+  if (!draft && r.big && !r.push_sent_at && !sure) { wnAsk = 'big'; wnFoot(); return; }
+  for (const x of $('wn-ft').querySelectorAll('button')) x.disabled = true;
+  const start = r.starts_at || new Date().toISOString(), p = { id: r.id, kind: Date.parse(start) > Date.now() ? 'coming' : 'now', title: r.title.trim(), line: (r.line || '').trim() || null, button_text: (r.button_text || '').trim() || null, button_target: r.button_target || null, starts_at: start, ends_at: r.ends_at || null,
+    country_code: r.place === 'MY' || r.place === 'SG' ? r.place : null, city: r.place === 'city' ? r.city : null, audience: r.audience || 'everyone', big: !!r.big, draft: !!draft };
+  const { data, error } = await db.rpc('whats_happening_save', { p }).then((x) => x, () => ({ error: true }));
+  if (error || (data && (data.error || data.ok === false))) { wnAsk = ''; wnFoot('Didn’t save. Try again.'); return; }
+  wnDirty = false; await wnFetch(); wnShut(true);
+}
+async function wnEnd() {
+  for (const x of $('wn-ft').querySelectorAll('button')) x.disabled = true;
+  const { data, error } = await db.rpc('whats_happening_end', { p_id: wnEd.id }).then((x) => x, () => ({ error: true }));
+  if (error || (data && (data.error || data.ok === false))) { wnAsk = ''; wnFoot('Didn’t end. Try again.'); return; } wnDirty = false; await wnFetch(); wnShut(true);
+}
+$('pane-whats').addEventListener('click', (ev) => { const c = ev.target.closest('[data-wn-chip]'), o = ev.target.closest('[data-wn-open]'); if (c) { wnChip = c.dataset.wnChip; wnDraw(); } else if (o) wnOpen(o.dataset.wnOpen); else if (ev.target.closest('[data-wn="retry"]')) wnLoad(); });
+$('wn-back').onclick = () => wnShut();
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && wnEd) wnShut(); });
+$('wn-side').addEventListener('click', (ev) => {
+  const pl = ev.target.closest('[data-wn-place]'), au = ev.target.closest('[data-wn-aud]'), hit = ev.target.closest('[data-wn-hit]'), b = ev.target.closest('[data-wn]');
+  if (pl) { wnEd.place = pl.dataset.wnPlace; if (wnEd.place !== 'city') wnEd.city = null; wnDirty = true; wnAsk = ''; wnSheet(); wnCount(); return; }
+  if (au) { wnEd.audience = wnEd.audience === 'earn_members' ? 'everyone' : 'earn_members'; wnDirty = true; wnAsk = ''; wnSheet(); wnCount(); return; }
+  if (hit) { wnEd.button_target = wnEd.at + ':' + hit.dataset.wnHit; wnEd.atName = hit.textContent; wnDirty = true; $('wn-q').value = wnEd.atName; $('wn-hits').replaceChildren(); return; }
+  const k = b && b.dataset.wn; if (!k) return;
+  if (k === 'close') wnShut(); else if (k === 'shut-yes') wnShut(true); else if (k === 'no') { wnAsk = ''; wnFoot(); } else if (k === 'draft') wnSave(true); else if (k === 'go') wnSave(false); else if (k === 'yes') wnSave(false, true); else if (k === 'end') { wnAsk = 'end'; wnFoot(); } else if (k === 'end-yes') wnEnd();
+});
+let wnQT = null;
+$('wn-side').addEventListener('input', (ev) => {
+  const r = wnEd, el = ev.target, id = el.id, v = el.value; if (!r) return; wnDirty = true; wnAsk = '';
+  if (id === 'wn-title') r.title = v; else if (id === 'wn-line') r.line = v; else if (id === 'wn-btn') r.button_text = v; else if (id === 'wn-url') r.button_target = v.trim(); else if (id === 'wn-from') r.starts_at = snISO(v); else if (id === 'wn-to') r.ends_at = snISO(v); else if (id === 'wn-big') r.big = el.checked;
+  else if (id === 'wn-city') { r.city = v || null; wnCount(); } else if (id === 'wn-at') { r.at = v; r.atName = ''; r.button_target = /^screen:/.test(v) ? v : ''; wnSheet(); return; }
+  else if (id === 'wn-q') { r.button_target = ''; clearTimeout(wnQT); const q = v.trim(), at = r.at; if (q.length < 2) { $('wn-hits').replaceChildren(); return; }
+    wnQT = setTimeout(async () => { const rows = at === 'place' ? (await searchCatalogue(q).catch(() => [])).filter((x) => !x.is_hidden) : await db.from('world_events').select('id,name').eq('status', 'approved').gte('end_time', new Date().toISOString()).ilike('name', '%' + q.replace(/[%_\\,()]/g, ' ') + '%').limit(6).then((x) => x.data || [], () => []);
+      if (wnEd === r && r.at === at && $('wn-hits')) $('wn-hits').innerHTML = rows.slice(0, 6).map((x) => '<button type="button" data-wn-hit="' + escapeHtml(x.id) + '">' + escapeHtml(x.name) + '</button>').join('') || '<small>Nothing found.</small>'; }, 250); }
+  wnLook(); wnFoot();
+});
+
 const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Waiting on you', 'waiting'], ['inbox', 'Inbox', 'inbox'], ['feedback', 'Feedback', 'feedback']]],
   ['business', 'Business', 'business', [['biz', 'Business', 'overview']]],   // W-444: second, admin only
@@ -21078,20 +21232,30 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['events', 'Events', 'events', [['suna', 'Suna events', 'suna'] /* HOST-1612: Suna events first */, ['events', 'Event photos', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
   ['money', 'Money', 'money', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'payments'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['ecamp', 'Campaigns', 'campaigns'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Pilot report', 'pilot-report']]],
-  ['campaigns', 'Campaigns', 'campaigns', [['sitec', 'Home page spot', 'home']]],   // W-476: the site's campaign spots, after Scan and Earn (frame 4D)
+  ['campaigns', 'Campaigns', 'campaigns', [['whats', 'What’s happening', 'whats-happening'], ['sitec', 'Home page spot', 'home']]],   // P-006; W-476: the site's campaign spots
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['expenses', 'Expenses', 'expenses'] /* P-003 */, ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
 const PN_TITLES = new Set(['pilot report', 'waiting on you', 'inbox', 'feedback', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'expenses', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
+/* P-006: the side menu is Home, Business, Leads, Places, Campaigns, Team. Campaigns holds these as its tabs, in this order; each keeps
+   its own tabs and its old address (/panel/events, /panel/earn, /panel/money …). [key, name, pages' key, its one pane] */
+const PN_CAMP = [['whats', 'What’s happening', 'campaigns', 'whats'], ['events', 'Events', 'events'], ['earn', 'Scan and Earn', 'earn'], ['money', 'Money', 'money'], ['explore', 'Explore Malaysia', 'explore'], ['sitec', 'Home page spot', 'campaigns', 'sitec']];
+const pnIsCamp = (p) => PN_CAMP.some((c) => c[2] === p[0]);
+const pnTop = () => PN_PAGES.filter((p) => p[0] === 'campaigns' || !pnIsCamp(p));   // campaigns sits before team in PN_PAGES
+const pnSecTabs = (c) => { const p = PN_PAGES.find((x) => x[0] === c[2]); return pnTabs(p).filter(([t]) => !c[3] || t === c[3]); };
+const pnSecs = () => PN_CAMP.filter((c) => pnSecTabs(c).length);
+const pnFirst = (p) => (p[0] === 'campaigns' ? pnSecTabs(pnSecs()[0])[0][0] : pnTabs(p)[0][0]);
+// Explore's number is every entry sent, not work waiting, so it stays on its own tab.
+const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') : p[0] === 'campaigns' ? pnSecs().filter((c) => c[0] !== 'explore').reduce((a, c) => a + pnSecTabs(c).reduce((x, [t]) => x + pnCount(t), 0), 0) : pnPageCount(p));
 let pnPop = false, pnTab = null;
 const pnOn = () => !!(profile && profile.is_admin);
-const pnTabs = (p) => p[3].filter(([t]) => t === 'capture' || ($('menu-' + t) && !$('menu-' + t).hidden));
+const pnTabs = (p) => p[3].filter(([t]) => (t !== 'whats' || wnReady === true || (wnReady == null && pnTab === 'whats'))).filter(([t]) => t === 'capture' || t === 'whats' || ($('menu-' + t) && !$('menu-' + t).hidden));
 function pnPage(which) { for (const p of PN_PAGES) { const t = p[3].find((x) => x[0] === which); if (t) return [p, t]; } return [null, null]; }
-function pnPath(which) { const [p, t] = pnPage(which); if (!p) return null; const first = pnTabs(p)[0]; return '/panel' + (p[2] ? '/' + p[2] : '') + (first && first[0] === which ? '' : '/' + t[2]); }
+function pnPath(which) { const [p, t] = pnPage(which); if (!p) return null; const first = p[0] === 'campaigns' ? p[3][0] : pnTabs(p)[0]; return '/panel' + (p[2] ? '/' + p[2] : '') + (first && first[0] === which ? '' : '/' + t[2]); }
 function pnFromPath(path) {
   const parts = String(path).replace(/^\/panel\/?/, '').split('/').filter(Boolean);
   const p = PN_PAGES.find((x) => x[2] === (parts[0] || '')) || PN_PAGES[0], tabs = pnTabs(p).length ? pnTabs(p) : p[3];
-  const t = parts[1] ? p[3].find((x) => x[2] === parts[1]) : null; return (t || tabs[0])[0];
+  const t = parts[1] ? p[3].find((x) => x[2] === parts[1]) : null; return t && (t[0] !== 'whats' || wnReady !== false) ? t[0] : p[0] === 'campaigns' ? (wnReady === false ? pnFirst(p) : 'whats') : tabs[0][0];
 }
 /** Old /field links (the emails' #claims, #payments, #door, #event=…) to the new address. */
 function pnFromHash(h) { return { '#claims': 'claims', '#payments': 'payments', '#door': 'door' }[h] || (/^#event=/.test(h) ? 'events' : null); }
@@ -21100,9 +21264,9 @@ const pnPageCount = (p) => pnTabs(p).reduce((a, [t]) => a + pnCount(t), 0);
 function pnHead(which) {
   const head = $('pn-head'), [p] = pnPage(which); $('app').classList.toggle('pn', pnOn()); document.documentElement.classList.toggle('pna', pnOn());   // W-445: the admin Panel's type floor and contrast scope
   if (!pnOn() || !p) { head.hidden = true; return; }
-  head.hidden = false; fdBuild(); $('pn-h1').textContent = p[1]; document.title = p[1] + ' · Suna Panel';
+  const camp = pnIsCamp(p), top = camp ? 'Campaigns' : p[1]; head.hidden = false; fdBuild(); $('pn-h1').textContent = top; document.title = top + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
-  act.hidden = which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna'; act.textContent = which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
+  act.hidden = which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'whats'; act.textContent = which === 'whats' ? (DK.matches ? 'New item' : '+ Item') : which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; act2.textContent = 'Add a person'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
   act2.hidden = which === 'expenses' || !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task
   requestAnimationFrame(() => { const fb = $('pn-find-btn'), fd = $('pn-find'), a2 = $('pn-act2'); if (fb) fb.style.right = act.hidden || DK.matches ? '16px' : (act.offsetWidth + 24) + 'px';   // W-439c: Find left of the page's actions
@@ -21110,17 +21274,21 @@ function pnHead(which) {
     const tt = document.querySelector('#app.pn .pn-title'); if (tt) { let r = '';   // Ops W471-1: on phones the page name stops short of Find and the page's button
       if (!DK.matches) { const lefts = [fb, act].filter((e) => e && !e.hidden && e.offsetWidth).map((e) => e.getBoundingClientRect().left); if (lefts.length) { const tr = tt.parentElement.getBoundingClientRect().right - Math.min(...lefts) + 8; if (tr > 96) r = tr + 'px'; } }
       tt.style.right = r; tt.style.overflow = r ? 'hidden' : ''; tt.style.textOverflow = r ? 'ellipsis' : ''; tt.style.whiteSpace = r ? 'nowrap' : ''; } });
-  act.onclick = () => { if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
+  act.onclick = () => { if (which === 'whats') { wnOpen(null); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
     if (p[0] === 'leads') { plCsv(plShown()); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
+  const sec = $('pn-sec'); sec.replaceChildren(); sec.hidden = !camp; $('pn-tabs').classList.toggle('sub', camp);   // P-006
+  if (camp) for (const c of pnSecs()) { const ts = pnSecTabs(c), on = c[2] === p[0] && (!c[3] || c[3] === which), b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (on ? ' on' : ''); b.dataset.pnSec = c[0]; b.textContent = c[1];
+    const n = ts.reduce((a, [t]) => a + pnCount(t), 0); if (n > 0) { const x = document.createElement('span'); x.className = 'pn-n'; x.textContent = String(n); b.appendChild(x); }
+    if (on) b.setAttribute('aria-current', 'page'); b.onclick = () => switchTab(ts[0][0]); sec.appendChild(b); if (on && sec.scrollWidth > sec.clientWidth) sec.scrollLeft = Math.max(0, b.offsetLeft - sec.offsetLeft - 16); }
   const tabs = $('pn-tabs'); tabs.replaceChildren();
-  const shown = pnTabs(p);
+  const shown = p[0] === 'campaigns' ? [] : pnTabs(p); tabs.hidden = camp && shown.length < 2;
   if (shown.length > 1) for (const [t, name] of shown) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (t === which ? ' on' : ''); b.dataset.pn = t; b.textContent = name;
     const n = pnCount(t); if (n > 0) { const c = document.createElement('span'); c.className = 'pn-n' + (p[0] === 'home' ? ' home' : ''); c.textContent = String(n); b.appendChild(c); }
     if (t === which) b.setAttribute('aria-current', 'page');
     b.onclick = () => switchTab(t); tabs.appendChild(b);
   }
-  const tl = $('pn-title'); if (tl) tl.textContent = p[1];
+  const tl = $('pn-title'); if (tl) tl.textContent = top;
   pnDemote();
 }
 /** One h1 per page: a pane's own title says the same as the tab, so it stays for screen readers as a level-2 heading and is hidden on screen. */
@@ -21135,12 +21303,12 @@ new MutationObserver(() => { if (pnOn() && !$('app').hidden) pnDemote(); }).obse
 function pnSide() {   // the desktop sidebar: 8 items, no headings; Home's count purple (needs you), the rest grey
   const side = $('dk-side'); if (!side || !pnOn()) return false;
   side.replaceChildren(); side.append(dkEl('div', 'brand', 'Suna Panel'), dkEl('div', 'city', ''));
-  const [cur] = pnPage(pnTab || 'wait');
-  for (const p of PN_PAGES) {
-    if (!pnTabs(p).length) continue;
+  const [cur0] = pnPage(pnTab || 'wait'), cur = cur0 && pnIsCamp(cur0) ? ['campaigns'] : cur0;
+  for (const p of pnTop()) {
+    if (p[0] !== 'campaigns' && !pnTabs(p).length) continue;
     const b = dkEl('button', 'dk-nav' + (cur && cur[0] === p[0] ? ' on' : ''), p[1]); b.type = 'button'; b.dataset.pnPage = p[0];
-    const n = p[0] === 'home' ? pnCount('wait') : pnPageCount(p); if (n > 0) b.appendChild(dkEl('span', 'n' + (p[0] === 'home' ? '' : ' grey'), String(n)));
-    b.onclick = () => switchTab(pnTabs(p)[0][0]); side.appendChild(b);
+    const n = pnTopCount(p); if (n > 0) b.appendChild(dkEl('span', 'n' + (p[0] === 'home' ? '' : ' grey'), String(n)));
+    b.onclick = () => switchTab(pnFirst(p)); side.appendChild(b);
   }
   const foot = dkEl('div', 'dk-foot');
   if (window.__pnStaff) { const st = dkEl('a', 'dk-nav', 'Open the staff app'); st.href = '/field?staff=1'; foot.appendChild(st); }
@@ -21150,11 +21318,11 @@ function pnSide() {   // the desktop sidebar: 8 items, no headings; Home's count
 }
 function pnSheet() {   // phone: Menu opens a sheet with the 8 items
   const list = $('pn-sheet-list'); list.replaceChildren();
-  for (const p of PN_PAGES) {
-    if (!pnTabs(p).length) continue;
+  for (const p of pnTop()) {
+    if (p[0] !== 'campaigns' && !pnTabs(p).length) continue;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-row'; b.textContent = p[1];
-    const n = p[0] === 'home' ? pnCount('wait') : pnPageCount(p); if (n > 0) { const c = document.createElement('span'); c.textContent = String(n); b.appendChild(c); }
-    b.onclick = () => { $('pn-sheet').hidden = true; switchTab(pnTabs(p)[0][0]); }; list.appendChild(b);
+    const n = pnTopCount(p); if (n > 0) { const c = document.createElement('span'); c.textContent = String(n); b.appendChild(c); }
+    b.onclick = () => { $('pn-sheet').hidden = true; switchTab(pnFirst(p)); }; list.appendChild(b);
   }
   if (window.__pnStaff) { const a = document.createElement('a'); a.className = 'pn-row'; a.href = '/field?staff=1'; a.textContent = 'Open the staff app'; list.appendChild(a); }
   list.appendChild(pnThemeEl());   // W-445
