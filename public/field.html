@@ -19712,7 +19712,7 @@ function erBan(m, checkedSen) {
   const WHY = ['Fake photos', 'More than one account', 'Scanned away from the venue', 'Other'];
   const sd = erSide(erSideHead('Remove ' + erWho(m.user_id, erFirst(m.full_name)), 'They can’t scan or earn again. The account stays; only Scan and Earn closes.') + '<div class="er-f"><label>Why</label><div class="er-chips" id="eb-why">' + WHY.map((w) => '<button type="button" data-why="' + escapeHtml(w) + '" aria-pressed="false">' + escapeHtml(w) + '</button>').join('') + '</div>'
     + '<label for="eb-note">Note, for you only</label><input id="eb-note" maxlength="300">'
-    + '<label>Their money</label><p class="hint" id="eb-pay">Nothing is paid. Their balance is cancelled.</p>'
+    + '<label>Their money</label><p class="hint" id="eb-pay">' + (Number((seWal || {})[m.user_id]) ? erRM(Number(seWal[m.user_id])) + ' in this wallet is cancelled' : 'Nothing is paid') + '</p>'
     + '<div class="er-msgbox"><small>They get this</small><b>You’ve been removed from Scan and Earn</b><span id="eb-msg-t">Pick why.</span></div>'
     + '<button class="danger" type="button" id="eb-go" style="width:auto;padding:0 18px">Remove</button><p class="err" id="eb-msg" hidden></p></div>');
   let why = null; const pay = () => false;   // Dex 17:5x (Brian 14:4x): banned means disqualified; the server never pays on a ban
