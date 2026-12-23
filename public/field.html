@@ -2042,7 +2042,6 @@
   .sx-r > span:nth-child(2) { flex: 1; min-width: 0; } .sx-r b { display: block; font-size: 15px; line-height: 19px; font-weight: 700; overflow-wrap: anywhere; } .sx-r small { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
   .sx-r .e { text-align: right; } .sx-r .e b { margin-bottom: 4px; white-space: nowrap; }
   .sx-form label, .sx-form .sx-lb { display: block; margin: 16px 0 8px; color: var(--text); font-size: 14px; font-weight: 700; } .sx-form h1, #sm-expense h1 { margin-top: 10px; }
-  .sx-date { position: relative; } .sx-date span { display: flex; align-items: center; min-height: 49px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-size: 16px; } .sx-date input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .sx-date:focus-within span { outline: 2px solid #7B66E3; outline-offset: 1px; }
   .sx-rc { display: flex; gap: 10px; } .sx-rc .pic { width: 96px; height: 120px; border-radius: 12px; overflow: hidden; background: var(--sx-paper); color: #3B3F4C; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; } .sx-rc .pic img { width: 100%; height: 100%; object-fit: cover; }
   .sx-rc .pic.none { background: none; border: 1px dashed var(--muted); } .sx-rc .bs { display: grid; gap: 8px; align-content: start; } .sx-form .sx-rc label { display: flex; align-items: center; justify-content: center; margin: 0; min-height: 44px; padding: 0 17px; border-radius: 999px; border: 1px solid #8A8A8A; cursor: pointer; }
   @media (prefers-color-scheme: light) { html.staff .sx-form .sx-rc label { border-color: #140F2E; } } .sx-rc label:focus-within { outline: 2px solid #7B66E3; outline-offset: 2px; } .sx-rc input { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -3460,7 +3459,7 @@
       <p class="sx-lb" id="sx-kind-l">Kind</p><div class="sx-chips sx-kind" id="sx-kind" role="group" aria-labelledby="sx-kind-l"><button type="button" class="chip" data-sx-kind="transport" aria-pressed="true">Transport</button><button type="button" class="chip" data-sx-kind="ticket" aria-pressed="false">Tickets</button></div>
       <label for="sx-what">What was it for?</label><input type="text" id="sx-what" maxlength="200" autocomplete="off">
       <label for="sx-amt">Amount</label><input type="text" id="sx-amt" inputmode="decimal" autocomplete="off" placeholder="RM">
-      <label for="sx-day">Date</label><div class="sx-date"><input type="date" id="sx-day"><span id="sx-day-t" aria-hidden="true"></span></div>
+      <p class="sx-lb">Date</p><div id="sx-day"></div>
       <p class="sx-lb">Receipt</p><div class="sx-rc"><div class="pic none" id="sx-pic"></div><div class="bs"><label>Take a photo<input type="file" id="sx-cam" accept="image/*" capture="environment"></label><label>Choose<input type="file" id="sx-file" accept="image/jpeg,image/png,image/heic,image/heif,application/pdf,.heic,.heif"></label></div></div>
       <p class="sub" id="sx-hint" style="margin:14px 0 0">Add a photo of the receipt. Approved expenses are paid with your pay.</p><p class="err" id="sx-err" role="alert" hidden></p><button class="primary sx-btn" type="submit" id="sx-send">Send to Brian</button></form>
   </section>
@@ -21021,7 +21020,7 @@ $('sx-me').onclick = (e) => {
 };
 function sxFormDraw() {
   const d = sxD || (sxD = { kind: 'transport', what: '', amount: '', day: tmDay(Date.now()) }), today = tmDay(Date.now());
-  $('sx-form-h').textContent = d.id ? 'Change expense' : 'New expense'; $('sx-what').value = d.what; $('sx-amt').value = d.amount; $('sx-day').max = today; $('sx-day').min = tmAddDays(today, -180); $('sx-day').value = d.day; $('sx-day-t').textContent = payDateLine(d.day); $('sx-err').hidden = true; $('sx-send').disabled = false; $('sx-send').textContent = 'Send to Brian'; sxKindDraw(); sxFormPic();
+  $('sx-form-h').textContent = d.id ? 'Change expense' : 'New expense'; $('sx-what').value = d.what; $('sx-amt').value = d.amount; $('sx-day').innerHTML = dtpField('sx-date', d.day, { label: 'Date', empty: 'Pick a date', min: tmAddDays(today, -180), max: today, only: true, must: true }); $('sx-err').hidden = true; $('sx-send').disabled = false; $('sx-send').textContent = 'Send to Brian'; sxKindDraw(); sxFormPic();
 }
 function sxKindDraw() { for (const b of $('sx-kind').children) b.setAttribute('aria-pressed', String(b.dataset.sxKind === sxD.kind)); }
 $('sx-kind').onclick = (e) => { const b = e.target.closest('[data-sx-kind]'); if (b && sxD) { sxD.kind = b.dataset.sxKind; sxKindDraw(); } };
@@ -21032,8 +21031,7 @@ function sxFormPic() {
 }
 function sxSay(t) { const m = $('sx-err'); m.hidden = !t; m.textContent = t || ''; }
 $('sx-what').oninput = (e) => { sxD.what = e.target.value; }; $('sx-amt').oninput = (e) => { sxD.amount = e.target.value; };
-$('sx-day').onchange = (e) => { if (e.target.value) { sxD.day = e.target.value; $('sx-day-t').textContent = payDateLine(sxD.day); } };
-$('sx-day').onclick = (e) => { try { e.target.showPicker(); } catch (x) { /* the browser opens it itself */ } };
+$('sx-day').addEventListener('dtp', (e) => { if (e.detail) sxD.day = e.detail; });
 for (const i of ['sx-cam', 'sx-file']) $(i).onchange = async (e) => {
   const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f || !sxD) return; const d = sxD;
   if (!sxExt(f.type, f.name)) { sxSay('Use a photo (JPG, PNG or HEIC) or a PDF.'); return; }
@@ -21195,24 +21193,24 @@ function dtpMonth(ym) { const [y, m] = ym.split('-').map(Number), n = new Date(D
 const dtpStep = (ym, by) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7); };
 /* P006-LOGIC-END */
 let wnRows = [], wnReady = null, wnChip = 'all', wnEd = null, wnPeople = null, wnAsk = '', wnDirty = false, wnSeq = 0;
-/** One date and time field. o: label, empty (what no date reads), time (used when a first date is picked), min (earliest day), ro. */
-function dtpField(id, val, o) { return '<div class="dtp" role="group" id="' + id + '" aria-label="' + escapeHtml(o.label) + '" data-v="' + (val || '') + '" data-label="' + escapeHtml(o.label) + '" data-empty="' + escapeHtml(o.empty) + '" data-time="' + o.time + '" data-min="' + (o.min || '') + '"' + (o.ro ? ' data-ro="1"' : '') + '>' + dtpInner({ v: val || '', label: o.label, empty: o.empty, min: o.min || '', ro: o.ro }) + '</div>'; }
+/** One date and time field. o: label, empty (what no date reads), time (used when a first date is picked), min (earliest day), max (latest), only (a day with no time), must (can't be emptied), ro. */
+function dtpField(id, val, o) { return '<div class="dtp" role="group" id="' + id + '" aria-label="' + escapeHtml(o.label) + '" data-v="' + (val || '') + '" data-label="' + escapeHtml(o.label) + '" data-empty="' + escapeHtml(o.empty) + '" data-time="' + o.time + '" data-min="' + (o.min || '') + '" data-max="' + (o.max || '') + '"' + (o.only ? ' data-only="1"' : '') + (o.must ? ' data-must="1"' : '') + (o.ro ? ' data-ro="1"' : '') + '>' + dtpInner({ v: val || '', label: o.label, empty: o.empty, min: o.min || '', only: o.only, ro: o.ro }) + '</div>'; }
 function dtpInner(s) {
   const E = escapeHtml, day = s.v.slice(0, 10), hm = s.v.slice(11, 16), ro = s.ro ? ' disabled' : '', btn = (k, t, none) => '<button type="button" class="dtp-b' + (none ? ' none' : '') + '" data-dtp="' + k + '" aria-expanded="' + (s.open === k) + '" aria-label="' + E(s.label + (k === 'd' ? ' date, ' : ' time, ') + t) + '"' + ro + '>' + E(t) + '</button>';
   let pop = '';
   if (s.open === 'd') { const ym = s.mon, min = s.min, today = dtpNow().slice(0, 10);
-    pop = '<div class="dtp-pop"><div class="dtp-m"><button type="button" data-dtp-mon="-1" aria-label="Month before"' + (min && ym <= min.slice(0, 7) ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + DTP_MON[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4) + '</span><button type="button" data-dtp-mon="1" aria-label="Next month">›</button></div><div class="dtp-g">'
-      + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => '<span aria-hidden="true">' + x + '</span>').join('') + dtpMonth(ym).map((d) => (d ? '<button type="button" data-dtp-day="' + d + '" aria-label="' + dtpDay(d) + '" aria-pressed="' + (d === day) + '"' + (d === today ? ' class="now"' : '') + (min && d < min ? ' disabled' : '') + '>' + Number(d.slice(8)) + '</button>' : '<i></i>')).join('') + '</div>' + (day ? '<button type="button" class="dtp-no" data-dtp-no>' + E(s.empty) + '</button>' : '') + '</div>'; }
+    pop = '<div class="dtp-pop"><div class="dtp-m"><button type="button" data-dtp-mon="-1" aria-label="Month before"' + (min && ym <= min.slice(0, 7) ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + DTP_MON[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4) + '</span><button type="button" data-dtp-mon="1" aria-label="Next month"' + (s.max && ym >= s.max.slice(0, 7) ? ' disabled' : '') + '>›</button></div><div class="dtp-g">'
+      + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => '<span aria-hidden="true">' + x + '</span>').join('') + dtpMonth(ym).map((d) => (d ? '<button type="button" data-dtp-day="' + d + '" aria-label="' + dtpDay(d) + '" aria-pressed="' + (d === day) + '"' + (d === today ? ' class="now"' : '') + ((min && d < min) || (s.max && d > s.max) ? ' disabled' : '') + '>' + Number(d.slice(8)) + '</button>' : '<i></i>')).join('') + '</div>' + (day && !s.must ? '<button type="button" class="dtp-no" data-dtp-no>' + E(s.empty) + '</button>' : '') + '</div>'; }
   else if (s.open === 't') pop = '<div class="dtp-pop dtp-t" role="listbox" aria-label="' + E(s.label) + ' time">' + dtpHours(hm).map((x) => '<button type="button" role="option" data-dtp-hm="' + x + '" aria-selected="' + (x === hm) + '">' + dtpHour(x) + '</button>').join('') + '</div>';
-  return '<div class="dtp-r' + (day ? '' : ' one') + '">' + btn('d', day ? dtpDay(day) : s.empty, !day) + (day ? btn('t', dtpHour(hm)) : '') + '</div>' + pop;
+  return '<div class="dtp-r' + (day && !s.only ? '' : ' one') + '">' + btn('d', day ? dtpDay(day) : s.empty, !day) + (day && !s.only ? btn('t', dtpHour(hm)) : '') + '</div>' + pop;
 }
-function dtpDraw(el, focus) { const s = el.dataset; el.innerHTML = dtpInner({ v: s.v, label: s.label, empty: s.empty, min: s.min, ro: s.ro, open: s.open, mon: s.mon }); const l = el.querySelector('.dtp-t'), on = l && (l.querySelector('[aria-selected="true"]') || l.firstChild); if (on) l.scrollTop = on.offsetTop - l.offsetTop - 90; const f = focus && el.querySelector(focus); if (f) f.focus({ preventScroll: true }); if (s.open && focus !== false) { const p = el.querySelector('.dtp-pop'); if (p) p.scrollIntoView({ block: 'nearest' }); } }
+function dtpDraw(el, focus) { const s = el.dataset; el.innerHTML = dtpInner({ v: s.v, label: s.label, empty: s.empty, min: s.min, max: s.max, only: s.only, must: s.must, ro: s.ro, open: s.open, mon: s.mon }); const l = el.querySelector('.dtp-t'), on = l && (l.querySelector('[aria-selected="true"]') || l.firstChild); if (on) l.scrollTop = on.offsetTop - l.offsetTop - 90; const f = focus && el.querySelector(focus); if (f) f.focus({ preventScroll: true }); if (s.open && focus !== false) { const p = el.querySelector('.dtp-pop'); if (p) p.scrollIntoView({ block: 'nearest' }); } }
 function dtpShut(but) { let n = 0; for (const x of document.querySelectorAll('.dtp[data-open]')) if (x !== but && x.dataset.open) { const k = x.dataset.open; x.dataset.open = ''; dtpDraw(x, x.contains(document.activeElement) ? '[data-dtp="' + k + '"]' : false); n++; } return n; }
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest('.dtp'), b = el && ev.target.closest('button'); dtpShut(el); if (!b || b.disabled) return; const s = el.dataset, set = (v, f) => { s.v = v; s.open = ''; dtpDraw(el, f); el.dispatchEvent(new CustomEvent('dtp', { bubbles: true, detail: v })); };
   if (b.dataset.dtp) { const k = b.dataset.dtp; s.open = s.open === k ? '' : k; if (k === 'd') { const d = s.v.slice(0, 7), m = s.min.slice(0, 7); s.mon = d || m || dtpNow().slice(0, 7); } dtpDraw(el, '[data-dtp="' + k + '"]'); }
   else if (b.dataset.dtpMon) { s.mon = dtpStep(s.mon, Number(b.dataset.dtpMon)); dtpDraw(el, '[data-dtp-mon="' + b.dataset.dtpMon + '"]:not(:disabled)'); }
-  else if (b.dataset.dtpDay) set(b.dataset.dtpDay + 'T' + (s.v.slice(11, 16) || s.time), '[data-dtp="d"]');
+  else if (b.dataset.dtpDay) set(b.dataset.dtpDay + (s.only ? '' : 'T' + (s.v.slice(11, 16) || s.time)), '[data-dtp="d"]');
   else if (b.dataset.dtpHm) set(s.v.slice(0, 11) + b.dataset.dtpHm, '[data-dtp="t"]');
   else if ('dtpNo' in b.dataset) set('', '[data-dtp="d"]');
 });
@@ -21276,7 +21274,7 @@ const wnN = () => (wnPeople == null ? 'everyone who sees it' : wnPeople.toLocale
 function wnFoot(msg) {
   const r = wnEd, now = Date.now(), s = r.id ? wnState(r, now) : 'draft', later = r.starts_at && Date.parse(r.starts_at) > now, b = (k, n, c) => '<button type="button" class="' + c + '" data-wn="' + k + '">' + n + '</button>', E = escapeHtml, go = s === 'live' || s === 'coming' ? 'Save changes' : later ? 'Schedule for ' + wnDay(r.starts_at) : 'Make it live';
   $('wn-ft').innerHTML = (msg ? '<p class="wn-err" role="alert">' + E(msg) + '</p>' : '')
-    + (wnAsk === 'big' ? '<p><b>This sends a push to ' + E(wnN()) + '.</b> ' + (later ? 'It goes on ' + E(wnTime(r.starts_at)) : 'It goes now') + ' and can’t be taken back.</p><div>' + b('no', 'Cancel', 'ghost') + b('yes', go, 'primary') + '</div>'
+    + (wnAsk === 'big' ? '<p><b>This sends a push to ' + E(wnN()) + (later ? ' on ' + E(wnTime(r.starts_at)) : ' now') + '</b></p><div>' + b('no', 'Cancel', 'ghost') + b('yes', go, 'primary') + '</div>'
       : wnAsk === 'end' ? '<p><b>End it now?</b> It leaves both apps at once.</p><div>' + b('no', 'Keep it', 'ghost') + b('end-yes', 'End now', 'ghost red') + '</div>'
       : wnAsk === 'shut' ? '<p><b>Close without saving?</b></p><div>' + b('no', 'Keep writing', 'ghost') + b('shut-yes', 'Close', 'primary') + '</div>'
       : s === 'ended' ? '<div>' + b('close', 'Close', 'ghost') + '</div>' : s === 'draft' ? '<div>' + b('draft', 'Save as draft', 'ghost') + b('go', go, 'primary') + '</div>' : '<div>' + b('end', 'End now', 'ghost red') + b('go', 'Save changes', 'primary') + '</div>');
