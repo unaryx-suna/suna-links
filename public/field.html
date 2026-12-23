@@ -13323,9 +13323,9 @@ function wtAge(at, now) {
 }
 /** OD-web-W315-17: 'Sat 30 Jan 2027' for a 'YYYY-MM-DD'. */
 function wtDayLong(day) { const d = new Date(day + 'T12:00:00Z'); return isNaN(d) ? day : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', ''); }
-/** A 15-minute time list, '7:00 pm', with an empty first choice; a stored time off the grid is kept as a choice. */
+/** A 15-minute time list, '7:00 PM', with an empty first choice; a stored time off the grid is kept as a choice. */
 function wtClockOptions(hm, empty) {
-  const lab = (h, m) => ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'am' : 'pm');
+  const lab = (h, m) => ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM');
   const opts = [];
   for (let i = 0; i < 96; i++) { const h = Math.floor(i / 4), m = (i % 4) * 15; opts.push([String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'), lab(h, m)]); }
   if (hm && !opts.some((o) => o[0] === hm)) { const [h, m] = hm.split(':').map(Number); opts.push([hm, lab(h, m)]); opts.sort((x, y) => (x[0] < y[0] ? -1 : 1)); }
@@ -13355,7 +13355,7 @@ function wtWhen(e) {
   try {
     const tz = wtTz(e);
     const dayOf = (d) => d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
-    const clock = (d) => d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }).replace(':00', '').replace(/\s*([ap])m$/i, ' $1m').toLowerCase();   // W315-9: '6 pm'
+    const clock = (d) => d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }).replace(':00', '').replace(/\s*([ap])m$/i, (m, x) => ' ' + x.toUpperCase() + 'M');   // '6 PM' (Ops - Design 23 Dec 21:55: AM and PM in capitals)
     const a = new Date(e.start_time); if (isNaN(a)) return '';
     const b = e.end_time ? new Date(e.end_time) : null;
     const end = !b || isNaN(b) || b <= a ? '' : ' to ' + (dayOf(b) === dayOf(a) ? '' : dayOf(b) + ', ') + clock(b);   // W315-6: '6 pm to 10 pm'
@@ -13508,7 +13508,7 @@ function wtRowHTML(it, now) {
   const quick = it.kind === 'ready' ? '<span class="wt-btns"><button type="button" class="wt-btn" data-wt-do="down" data-wt="' + escapeHtml(it.key) + '">Turn down</button><button type="button" class="wt-btn w" data-wt-do="approve" data-wt="' + escapeHtml(it.key) + '"' + (it.e.latitude == null ? ' disabled title="No pin yet"' : '') + '>Approve</button></span>' : '';
   const ai = '';   // W315-7, P-001 (3): no AI buttons anywhere while the AI fix is off
   return '<div class="wt-row' + (wtSel === it.key ? ' on' : '') + '" role="button" tabindex="0" data-wt="' + escapeHtml(it.key) + '"><span class="wt-th">' + th + '</span>'
-    + '<span class="wt-tx"><small' + (it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? ' class="grey"' : '') + '>' + escapeHtml(it.label) + '</small><b>' + escapeHtml(hmAbout(it)) + '</b><span>' + escapeHtml(it.sub || '') + '</span></span>'
+    + '<span class="wt-tx">' + (it.kind === 'ready' || it.kind === 'fix' ? '' : '<small' + (it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? ' class="grey"' : '') + '>' + escapeHtml(it.label) + '</small>') + '<b>' + escapeHtml(hmAbout(it)) + '</b><span>' + escapeHtml(it.sub || '') + '</span></span>'
     + '<span class="wt-end"><span class="wt-age' + (red ? ' red' : '') + '">' + escapeHtml(wtAge(it.at, now)) + '</span>' + quick + ai + '</span></div>';
 }
 function renderWait(keepDetail) {
@@ -13656,7 +13656,7 @@ function wtDetail() {
   const e = it.e;
   const pic = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="">' : 'No photo yet';
   const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span' + (m[0] === 'dup' ? ' class="dup"' : '') + '>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';   // OD-web-W412-7: 'Same photo as' is the grey label
-  const facts = e ? wtRows([['When', wtWhen(e).replace(/ ([ap])m\b/g, (m, x) => ' ' + x.toUpperCase() + 'M')], ['Where', e.venue], ['Pin', e.latitude != null ? 'Set' : 'Not set'], ['Price', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : ''], ['Entry', tmEntryLabel(e.entry_type)], ['By', e.organiser && e.organiser.name]])
+  const facts = e ? wtRows([['When', wtWhen(e)], ['Where', e.venue], ['Pin', e.latitude != null ? 'Set' : 'Not set'], ['Price', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : ''], ['Entry', tmEntryLabel(e.entry_type)], ['By', e.organiser && e.organiser.name]])
     : it.f ? 'Flagged ' + wtAge(it.at, Date.now()) + ' ago' : it.r ? 'Reported ' + wtAge(it.at, Date.now()) + ' ago' : it.sub;
   // P-001 (3): no AI plan and no AI button until the AI fix is live; the listing says what's missing in one line.
   const k = escapeHtml(it.key), fixBtn = '<button type="button" class="wt-btn" data-wt-fixme>Fix it myself</button>';

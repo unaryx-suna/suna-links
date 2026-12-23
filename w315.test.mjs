@@ -27,7 +27,7 @@ t('a ready listing row: Turn down and Approve; Approve disabled without a pin; r
   const it = { key: 'ev:1', part: 'need', kind: 'ready', label: 'Listing', title: 'Huat! Vibes', sub: 'Wed 13 Jan, Central Market', at: '2026-11-24T00:00:00Z', thumb: null, e: { latitude: null } };
   const h = L.wtRowHTML(it, now);
   assert.match(h, /data-wt-do="down"[^>]*>Turn down<\/button><button type="button" class="wt-btn w" data-wt-do="approve" data-wt="ev:1" disabled title="No pin yet">Approve<\/button>/);
-  assert.match(h, /<span class="wt-age red">2 days<\/span>/);
+  assert.match(h, /<span class="wt-age red">2 days<\/span>/); assert.doesNotMatch(h, /Listing/, 'no label over the name');
 });
 t('an AI row: no Send to AI in the row while panel-ai is off (OD-web-W315-7); a name is escaped', () => {
   const h = L.wtRowHTML({ key: 'ev:2', part: 'ai', kind: 'fix', label: 'Listing, missing info', title: '<b>Gather</b>', sub: 'No photo, no price', at: '2026-11-25T00:00:00Z', e: {} }, now);
@@ -96,17 +96,17 @@ t('DX-3: a pending listing with the same name as another upcoming one on the sam
   assert.match(html, /label: same \? 'Possible duplicate' : 'Listing'/);   // PQA-6: one short label
   assert.match(html, /Open that one ↗<\/a> <a href="https:\/\/app\.unaryx\.com\/e\/' \+ escapeHtml\(it\.e\.id\)/);
 });
-t('W315-9: rows read as words: 6 pm, Ready by 7 Dec, codes capitalised', () => {
-  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:00:00Z' }), 'Wed 13 Jan, 6 pm');
-  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:30:00Z' }), 'Wed 13 Jan, 6:30 pm');
+t('W315-9: rows read as words: 6 PM, Ready by 7 Dec, codes capitalised', () => {
+  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:00:00Z' }), 'Wed 13 Jan, 6 PM');
+  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:30:00Z' }), 'Wed 13 Jan, 6:30 PM');
   assert.equal(L.wtDay('2026-12-07'), '7 Dec');
   assert.equal(L.wtWord('wrong_hours'), 'Wrong hours');
   assert.equal(L.wtWord(''), '');
 });
 
 t('W315-6: the line gives start to end; local time round-trips in KL and in Sydney summer time', () => {
-  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:00:00Z', end_time: '2027-01-13T14:00:00Z' }), 'Wed 13 Jan, 6 pm to 10 pm');
-  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:00:00Z', end_time: '2027-01-14T18:00:00Z' }), 'Wed 13 Jan, 6 pm to Fri 15 Jan, 2 am');
+  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:00:00Z', end_time: '2027-01-13T14:00:00Z' }), 'Wed 13 Jan, 6 PM to 10 PM');
+  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:00:00Z', end_time: '2027-01-14T18:00:00Z' }), 'Wed 13 Jan, 6 PM to Fri 15 Jan, 2 AM');
   assert.equal(L.wtIso('2027-01-13', '18:00', 'Asia/Kuala_Lumpur'), '2027-01-13T10:00:00.000Z');
   assert.equal(L.wtIso('2027-01-13', '18:00', 'Australia/Sydney'), '2027-01-13T07:00:00.000Z');
   assert.deepEqual(L.wtLocal('2027-01-13T07:00:00Z', 'Australia/Sydney'), { day: '2027-01-13', hm: '18:00' });
@@ -115,9 +115,9 @@ t('W315-6: the line gives start to end; local time round-trips in KL and in Sydn
 t('W315-17: When reads like the list form: Sat 30 Jan 2027; 15-minute lists; Add end time; an off-grid time kept', () => {
   assert.equal(L.wtDayLong('2027-01-30'), 'Sat 30 Jan 2027');
   const o = L.wtClockOptions('', 'Add end time');
-  assert.match(o, /^<option value="">Add end time<\/option><option value="00:00">12:00 am<\/option>/);
+  assert.match(o, /^<option value="">Add end time<\/option><option value="00:00">12:00 AM<\/option>/);
   assert.equal((o.match(/<option /g) || []).length, 97);
-  assert.match(L.wtClockOptions('18:10', 'Start time'), /<option value="18:10" selected>6:10 pm<\/option>/);
+  assert.match(L.wtClockOptions('18:10', 'Start time'), /<option value="18:10" selected>6:10 PM<\/option>/);
 });
 
 console.log(bad ? `\n✗ ${bad} failed` : '\nall passed');
