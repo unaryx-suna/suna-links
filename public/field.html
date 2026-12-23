@@ -3555,7 +3555,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v198';
+const BUILD = 'field-v199';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -21221,7 +21221,7 @@ function cmUrl(v) { v = String(v || '').trim(); if (!v) return ''; if (/^\/(?!\/
 /** 'RM3,000' as 3000; null when the prize is more than an amount. */
 const cmPrize = (t) => { const m = /^RM\s?(\d[\d,]*)$/.exec(String(t || '').trim()); return m ? Number(m[1].replace(/,/g, '')) : null; };
 const cmSen = (v) => (/^\d+(\.\d{1,2})?$/.test(String(v).trim()) ? Math.round(Number(v) * 100) : null);
-const cmClash = (rows, id, a, b) => rows.find((r) => r.kind === 'banner' && r.id !== id && (r.status === 'live' || r.status === 'coming') && (!b || !r.starts || Date.parse(r.starts) < Date.parse(b)) && (!a || !r.ends || Date.parse(r.ends) > Date.parse(a)));
+const cmClash = (rows, id, a, b) => rows.filter((r) => r.kind === 'banner' && r.id !== id && (r.status === 'live' || r.status === 'coming') && (!b || !r.starts || Date.parse(r.starts) < Date.parse(b)) && (!a || !r.ends || Date.parse(r.ends) > Date.parse(a)));
 /** What stops a save: {field: words}. */
 function cmCheck(k, e, live, now) {
   const x = {}, a = e.starts && Date.parse(e.starts.length > 10 ? e.starts + ':00+08:00' : e.starts + 'T00:00:00+08:00'), b = e.ends && Date.parse(e.ends.length > 10 ? e.ends + ':00+08:00' : e.ends + 'T23:59:59+08:00');
@@ -21321,10 +21321,10 @@ function cmLook() {
 }
 function cmFoot(msg) {
   const el = $('cm-ft'); if (!el) return; const s = cmCur.status, e = cmEd, k = cmCur.kind, iso = e.starts && Date.parse(e.starts.length > 10 ? e.starts + ':00+08:00' : e.starts + 'T00:00:00+08:00'), later = iso > Date.now(), on = s === 'live' || s === 'coming', again = s === 'ended' && e.ends > dtpNow().slice(0, e.ends.length), go = later ? 'Schedule for ' + wnDay(new Date(iso).toISOString()) : 'Make it live';
-  const other = k === 'banner' ? cmClash(cmRows, cmCur.id, cmIso('starts'), cmIso('ends')) : null;
+  const other = k === 'banner' ? cmClash(cmRows, cmCur.id, cmIso('starts'), cmIso('ends')).map(cmName) : [];
   el.innerHTML = (msg ? '<p class="wn-err" role="alert">' + hmE(msg) + '</p>' : '')
     + (cmAsk === 'leave' ? '<p><b>Leave without saving?</b></p><div>' + cmB('data-cm-no', 'Keep writing') + cmB('data-cm-leave', 'Leave', 'go') + '</div>'
-      : cmAsk === 'swap' && other ? '<p><b>' + hmE(cmName(other)) + ' comes off the website</b></p><div>' + cmB('data-cm-no', 'Cancel') + cmB('data-cm-save="swap"', on ? 'Save' : go, 'go') + '</div>'
+      : cmAsk === 'swap' && other.length ? '<p><b>' + hmE(other.length > 1 ? other.slice(0, -1).join(', ') + ' and ' + other[other.length - 1] : other[0]) + (other.length > 1 ? ' go' : ' goes') + ' back to Draft</b></p><div>' + cmB('data-cm-no', 'Cancel') + cmB('data-cm-save="swap"', on ? 'Save' : go, 'go') + '</div>'
       : '<div>' + cmB('data-cm-cancel', 'Cancel') + (k === 'explore' && !on && !again && !Number(cmCur.stops) ? cmB('data-cm-save="draft"', 'Save draft', 'go') : on || (s === 'ended' && !again) ? cmB('data-cm-save="keep"', 'Save', 'go') : cmB('data-cm-save="draft"', 'Save draft') + cmB('data-cm-save="live"', go, 'go')) + '</div>');
 }
 /** A date box as the server wants it: whole days for a banner, the minute for the rest. */
@@ -21334,7 +21334,7 @@ const cmWhy = (er, d) => (CM_WHY.find(([re]) => re.test((er && er.message) || ''
 async function cmSave(how) {
   if (cmBusy) return; const c = cmCur, k = c.kind, e = cmEd, live = how === 'live' || (how === 'swap' && !['live', 'coming'].includes(c.status)); if (live && k === 'banner' && !e.starts) e.starts = dtpNow().slice(0, 10);
   const errs = cmCheck(k, e, live, Date.now()); if (Object.keys(errs).length) { cmAsk = ''; cmPage(errs); cmFoot('Check what’s marked above.'); const f = document.querySelector('#cm-main .wn-f em'); if (f) f.scrollIntoView({ block: 'center' }); return; }
-  if (k === 'banner' && how !== 'draft' && how !== 'swap' && (live || c.status !== 'ended') && cmClash(cmRows, c.id, cmIso('starts'), cmIso('ends'))) { cmAsk = 'swap'; cmFoot(); return; }
+  if (k === 'banner' && how !== 'draft' && how !== 'swap' && (live || c.status !== 'ended') && cmClash(cmRows, c.id, cmIso('starts'), cmIso('ends')).length) { cmAsk = 'swap'; cmFoot(); return; }
   const p = { name: e.name.trim() }, when = (a, b) => { if (!c.id || e.starts !== e.s0) p[a] = cmIso('starts'); if (!c.id || e.ends !== e.e0) p[b] = cmIso('ends'); };
   if (k === 'banner') { Object.assign(p, { title: e.title.trim(), key_line: e.line.trim(), button_text: e.button.trim(), link: cmUrl(e.link), photo_url: e.photo }); when('starts_at', 'ends_at'); }
   else if (k === 'earn') { Object.assign(p, { title: e.title.trim(), line: e.line.trim(), first_sen: cmSen(e.first), bonus_sen: cmSen(e.later), notify_nearby: e.tell, venues: [...e.venues] }); when('starts_at', 'ends_at'); }
@@ -21353,12 +21353,16 @@ function cmBox(t, line, yes, run) {
 }
 const cmOff = (r) => (r.status === 'live' ? 'It leaves ' + (r.kind === 'banner' ? 'the website' : 'the app') + ' now' : '');
 async function cmPut(r, on) { const { error } = await cmRpc('panel_campaign_delete', { p_kind: r.kind, p_id: r.id, p_on: on }); if (!error) { cmLoaded = false; xpRounds = []; } return error; }
+const cmJoin = (n) => (n === 1 ? '1 person has joined' : Number(n).toLocaleString('en-US') + ' people have joined');
 function cmDelete(r) {
-  cmBox('Delete ' + (r.kind === 'explore' && !r.name ? r.title : cmName(r)) + '?', cmOff(r), 'Delete', async () => { const er = await cmPut(r, true); if (er) return cmWhy(er, 'Didn’t delete. Try again.');
+  cmBox('Delete ' + (r.kind === 'explore' && !r.name ? r.title : cmName(r)) + '?', r.joined > 0 && r.status === 'ended' ? cmJoin(r.joined) + '. They keep it in the app.' : cmOff(r), 'Delete', async () => { const er = await cmPut(r, true); if (er) return cmWhy(er, 'Didn’t delete. Try again.');
     cmGo(''); plToast('Deleted', async () => { if (await cmPut(r, false)) plToast('Didn’t come back. Try again.'); else if (pnTab === 'camp') cmRender(); }); return ''; });
 }
 function cmEndNow(r) {
-  cmBox('End ' + (r.kind === 'explore' && !r.name ? r.title : cmName(r)) + ' now?', r.status === 'live' ? cmOff(r) : r.kind === 'notice' ? 'It won’t start' : 'It goes back to a draft', 'End now', async () => { const { error } = await cmRpc('panel_campaign_end', { p_kind: r.kind, p_id: r.id }); if (error) return 'Didn’t end. Try again.'; cmLoaded = false; xpRounds = []; cmRender(); return ''; });
+  const said = (n) => cmJoin(n) + '. They can’t send photos after this.', n = r.kind === 'explore' ? Number(r.joined) || 0 : 0; let yes = n > 0 && r.status === 'live';   // yes: the box has said how many joined
+  cmBox('End ' + (r.kind === 'explore' && !r.name ? r.title : cmName(r)) + ' now?', yes ? said(n) : r.status === 'live' ? cmOff(r) : r.kind === 'notice' ? 'It won’t start' : 'It goes back to a draft', 'End now', async () => {
+    const { error } = await cmRpc('panel_campaign_end', { p_kind: r.kind, p_id: r.id, ...(r.kind === 'explore' ? { p_yes: yes } : {}) }), j = error && /joined_(\d+)/.exec(error.message || '');
+    if (j) { r.joined = Number(j[1]); yes = true; return said(r.joined) + ' Press End now again.'; } if (error) return /has_entries/.test(error.message || '') ? 'People have joined, so it can’t go back to a draft.' : 'Didn’t end. Try again.'; cmLoaded = false; xpRounds = []; cmRender(); return ''; });
 }
 $('pane-camp').addEventListener('click', async (ev) => {
   const el = ev.target.closest('button'); if (!el || el.disabled) return; const d = el.dataset, row = () => cmRows.find((r) => r.id === (d.cmDel || d.cmBack)) || cmRow();
