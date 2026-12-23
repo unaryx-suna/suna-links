@@ -45,7 +45,7 @@ else {
   };
   await t('1440: Waiting on you has the IC row and the place row; the IC detail as drawn; Show; a reason before Not approved; Approve', async () => {
     const { ctx, p, errs } = await open(1440);
-    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1400);
+    await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(1400);
     const pane = await p.locator('#pane-wait').innerText(); assert.doesNotMatch(pane, /Invalid Date/, 'a row with no date shows no age');
     assert.match(pane, /Scan and Earn IC\s*Nadia wants to join\s*Sent 2 h ago, 10 h left/i); assert.match(pane, /Scan and Earn place\s*Kopi Kaki Collective, logged first\s*3 photos, 1 video/i);
     await p.locator('.wt-row', { hasText: 'Nadia wants to join' }).click(); await p.waitForTimeout(700);

@@ -96,7 +96,7 @@ else {
     assert.ok((await p.evaluate(() => window.__rpc)).find((x) => x[0] === 'staff_event_join' && x[1].p_staff));
     assert.match(await p.locator('#te-going').innerText(), /Aina\s*Joined/);
     await p.locator('#te-x').click();
-    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1200);
+    await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(1200);
     const need = await p.locator('#pane-wait').innerText();
     assert.match(need, /Team proposes Mon, Wed, Fri 10 AM to 6 PM/); assert.doesNotMatch(need, /\b\d{3,} days\b/, 'OD-web-W423-7'); assert.match(need, /Aina and Mei: Zero waste market 10 AM to 1 PM/); assert.match(need, /Christmas Lights at Pavilion needs 1 more/);
     await p.locator('.wt-row', { hasText: 'Team proposes' }).first().click(); await p.waitForTimeout(300);

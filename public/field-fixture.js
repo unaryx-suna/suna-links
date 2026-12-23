@@ -461,6 +461,8 @@
     panel_hidden_place: T.landmarks[3],
     panel_finish_hidden_place: { id: id(4) },
     panel_waiting_reads: [],
+    panel_home_inbox: { feedback: [{ id: id(990), at: iso(NOW - 3 * H), kind: 'idea', message: 'Fixture feedback: the map is great.', email: null, username: 'fixture-creator', is_test: false, screen: 'Home', city: 'Kuala Lumpur', app_version: '3.2.9', ios_version: '27.2', device: 'iPhone', status: 'new', about: null }], requests: [], seen: [] },   // P-010
+    panel_home_seen: { ok: true }, panel_feedback_set: true, admin_set_post_status: null,
     panel_place_matches: [],
     check_place_decisions: [],
     admin_place_use_counts: [{ landmark_id: id(1), uses: 12 }, { landmark_id: id(2), uses: 3 }],
@@ -493,6 +495,30 @@
   // P-001 (Dex 20 Dec): ?p001=1 is the live Home as Brian saw it: a multi-day listing with everything but a photo, one missing a
   // price too, a reported person from a real user and one from a tester, a QA event, a QA staff row, QA venues and a tester
   // member, Leads with one organisation twice and a no-name row, Penny's payroll row in 'months', inbox rows with raw names.
+  // P-010 Home: the approved picture's rows (claude/design/panel-home-2312/panel-home-priorities.jpg). Made-up people and businesses.
+  if (/[?&]p010=1/.test(Q)) {
+    var lead10 = function (n, kind, org, name, ago) { return { kind: kind, id: 'h' + n, name: name, org: org, role: 'Owner', email: name.toLowerCase() + '@example.test', phone: '+60 12-000 000' + n, city: 'Kuala Lumpur', country: 'Malaysia', what: '', state: 'new', source: null, created_at: iso(NOW - ago), is_test: false, details: {}, lead_status: 'new', contactable: true }; };
+    RPC.panel_leads_v2 = [lead10(1, 'partner', 'Kopi Kaki Collective', 'Mei', 2 * H), lead10(2, 'business_chat', 'Lantern Studio', 'Daniel', 5 * H), lead10(3, 'staff_lead', 'Rumah Batik Studio', 'Nadia', 26 * H), lead10(4, 'organiser', 'Sentul Arts Collective', 'Sam', 30 * H)];
+    var ev10 = function (n, name, org, days, o) { return event(n, Object.assign({ status: 'pending', name: name, organiser: { name: org }, image_url: PIC + '%3C!--' + n + '--%3E', price_type: 'free', start_time: iso(NOW + days * D), end_time: iso(NOW + days * D + 3 * H), created_at: iso(NOW - n * 60000) }, o || {})); };
+    T.world_events = T.world_events.filter(function (e) { return e.status !== 'pending'; }).concat([ev10(60, 'Saturday Market', 'Kopi Kaki Collective', 3), ev10(61, 'Jazz on the Rooftop', 'Riverside Jazz Nights', 8), ev10(62, 'Batik for Beginners', 'Rumah Batik Studio', 12, { latitude: null, longitude: null }), ev10(63, 'Night Pasar', 'Sentul Arts Collective', 15)]);
+    T.community_posts = [{ id: id(6200), username: 'lina.eats', user_id: id(5002), landmark_id: id(1), photo_url: PIC, caption: 'Best kopi in town' }];
+    T.landmarks[0].name = 'Kasturi Walk';
+    T.reports = [{ id: id(6100), created_at: iso(NOW - 5 * H), landmark_id: null, issue_type: 'user_spam', landmark_name: 'user:nightowl', status: null, user_id: id(5002) }];
+    RPC.panel_waiting_reads = [{ kind: 'post', id: id(6200), at: iso(NOW - 3 * H), title: 'A post', detail: 'not this place', ref_id: id(1), reports: 1, test: false }, { kind: 'edit', id: id(6201), at: iso(NOW - 6 * H), title: 'Bangsar Makers Market', detail: 'its time', ref_id: id(501) }];
+    RPC.earn_ic_queue = []; RPC.earn_place_queue = []; RPC.panel_event_requests = []; RPC.team_proposals_view = []; RPC.staff_team_events = []; T.flagged_places = [];
+    RPC.admin_event_tickets = [{ id: id(1100), event_id: id(501), event_name: 'Fixture event 1', status: 'pending', pay_ref: 'FIX-0001', buyer_name: 'Hana', buyer_email: 'hana@example.test', amount_due: 25, claimed_paid_at: iso(NOW - 9 * H), paid_via: null, created_at: iso(NOW - 10 * H) }];
+    window.__p001Inbox = [
+      { id: id(6300), kind: 'partner_joined', title: 'Kedai Kopi Aina', detail: { plan: 'yearly', slug: 'kedai-kopi-aina', country: 'MY', outlets: '3' }, created_at: iso(NOW - 4 * H), read_at: null, test: false },
+      { id: id(6301), kind: 'payment_received', title: 'kedai-kopi-aina', detail: { slug: 'kedai-kopi-aina', amount: 'MYR 11620.00' }, created_at: iso(NOW - 4 * H), read_at: null, test: false },
+      { id: id(6302), kind: 'payment_failed', title: 'Riverside Jazz Nights', detail: { amount: 'AUD 39.00', reason: 'The card was declined' }, created_at: iso(NOW - 7 * H), read_at: null, test: false },
+      { id: id(6303), kind: 'price_mismatch', title: 'Stripe TEST prices don’t match', detail: { mode: 'test' }, created_at: iso(NOW - 7 * H), read_at: null, test: false },
+      { id: id(6304), kind: 'post_reported', title: 'Post', detail: { post: id(6200), reason: 'Not this place' }, created_at: iso(NOW - 3 * H), read_at: null, test: false },
+      { id: id(6305), kind: 'organiser_set_up', title: 'Sentul Arts Collective', detail: {}, created_at: iso(NOW - 6 * H), read_at: null, test: false }];
+    var fb10 = [['idea', 'Let me save a whole weekend as one plan.', 'mei.w', 5], ['broken', 'The map goes grey when I turn the phone sideways.', null, 26], ['wrong_info', 'The bakery on Jalan Telawi closes at 6 PM, not 9 PM.', 'jun.wei', 50], ['idea', 'Dark map please.', 'nadia.wanders', 70], ['other', 'Love the app.', 'sam.lim', 90]];
+    RPC.panel_home_inbox = { feedback: fb10.map(function (f, i) { return { id: id(6400 + i), at: iso(NOW - f[3] * H), kind: f[0], message: f[1], email: i === 1 ? 'hana@example.test' : null, username: f[2], is_test: false, screen: 'Map', city: 'Kuala Lumpur', app_version: '3.2.9', ios_version: '27.2', device: 'iPhone', status: i === 4 ? 'done' : 'new', about: null }; })
+        .concat([{ id: id(6410), at: iso(NOW - H), kind: 'other', message: 'QA test message', email: null, username: 'suna_qa', is_test: true, status: 'new' }]),
+      requests: [{ key: 'del:' + id(6500), kind: 'delete_account', username: 'mei.w', at: iso(NOW - 30 * H), is_test: false }], seen: [] };
+  }
   if (/[?&]p001=1/.test(Q)) {
     T.profiles.push({ id: id(5001), username: 'suna_qa', is_tester: true }, { id: id(5002), username: 'fixture-person', is_tester: false }, { id: id(5003), username: 'booak55', is_tester: true });
     T.world_events.push(
@@ -562,7 +588,7 @@
         var have = r[k] == null ? 'null' : String(r[k]);
         if (m[1] === 'eq' || m[1] === 'is') return have === want;
         if (m[1] === 'neq') return have !== want;
-        if (m[1] === 'ilike') return table !== 'landmarks' || new RegExp('^' + want.split('%').map(function (x) { return x.replace(/\\(.)/g, '$1').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('.*') + '$', 'i').test(have);   // W-477: landmarks only (other tables keep every row, as their tests expect)
+        if (m[1] === 'ilike') return ['landmarks', 'organisers', 'profiles'].indexOf(table) < 0 || new RegExp('^' + want.split('%').map(function (x) { return x.replace(/\\(.)/g, '$1').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('.*') + '$', 'i').test(have);   // W-477: landmarks only (other tables keep every row, as their tests expect)
         return want.replace(/^\(|\)$/g, '').split(',').map(function (s) { return s.replace(/^"|"$/g, ''); }).indexOf(have) >= 0;
       });
     });
@@ -627,6 +653,8 @@
         if (m[1] === 'whats_happening_audience') return json(wb.p_audience === 'earn_members' ? 312 : wb.p_city ? 640 : wb.p_country_code === 'SG' ? 85 : wb.p_country_code === 'MY' ? 1120 : 1240);
         if (m[1] === 'whats_happening_end') { T.whats_happening.forEach(function (r) { if (r.id === wb.p_id) { r.active = false; r.ends_at = new Date().toISOString(); } }); return json({ ok: true }); }
         var wp = wb.p || {}, wr = T.whats_happening.find(function (r) { return r.id === wp.id; }); if (!wr) { wr = wrow(10 + T.whats_happening.length, {}); wp.id = wr.id; T.whats_happening.push(wr); } for (var wk in wp) wr[wk] = wp[wk]; return json({ ok: true, id: wr.id }); }
+      if (m[1] === 'panel_home_seen' || m[1] === 'panel_feedback_set') { var hb = {}; try { hb = JSON.parse(init && init.body) || {}; } catch (e) { hb = {}; }   // P-010: what was read and done sticks
+        if (hb.p_keys) RPC.panel_home_inbox.seen = RPC.panel_home_inbox.seen.concat(hb.p_keys); else RPC.panel_home_inbox.feedback.forEach(function (f) { if (f.id === hb.p_id) f.status = hb.p_status; }); }
       if (m[1] in RPC) return json(RPC[m[1]]);
       log(raw, 'RPC'); return json(null);
     }
@@ -656,6 +684,7 @@
     if (p === '/api/panel-order') {
       var ob = null; try { ob = JSON.parse(init && init.body); } catch (e) { ob = {}; }
       if (ob && window.__p002 && !/^inbox/.test(ob.action)) return orderDrafts(ob);   // P-002
+      if (ob && ob.action === 'inbox_read' && window.__p001Inbox) { window.__p001Inbox.forEach(function (x) { if (x.id === ob.id) x.read_at = new Date().toISOString(); }); return json({ ok: true }); }   // P-010
       if (ob && ob.action === 'inbox_list' && window.__p001Inbox) return json({ ok: true, items: window.__p001Inbox });   // P-001
       if (ob && ob.action === 'inbox_list') return json({ ok: true, items: [
         { id: id(1400), kind: 'event_listed', title: 'Waiting fixture event', created_at: iso(NOW - 40 * 60000), read_at: null, test: false },

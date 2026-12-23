@@ -24,6 +24,7 @@ else {
   await p.evaluate(() => { window.__c = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__c.push([n, a]); return r(n, a); }; });
   const calls = (n) => p.evaluate((x) => window.__c.filter((c) => c[0] === x).map((c) => c[1]), n);
   const go = async (k) => { await p.evaluate((x) => switchTab(x), k); await p.waitForTimeout(800); };
+  const goAll = async () => { await go('wait'); await p.evaluate(() => hmGo({ g: 'all' })); await p.waitForTimeout(200); };   // P-010
 
   await t('PQA-1 / PQA-2: under 600 px the Earn RM1 tables are stacked rows, no sideways scroll; Cash outs actions full width, Mark paid on the right', async () => {
     for (const w of [390, 360]) {
@@ -46,7 +47,7 @@ else {
   await t('PQA-4 / PQA-5 / PQA-6 / PQA-8: the note label, Ready by only, no placeholder, one short label in sentence case, no reserved gap', async () => {
     assert.equal((html.match(/<label for="or-n-' \+ id \+ '">Note \(never shown to the buyer\)<\/label>/g) || []).length, 2);
     assert.doesNotMatch(html, /show here soon\.<\/p>';\n/); assert.doesNotMatch(html, /Reported posts and organiser edits show here soon/);
-    await go('wait'); const w = await p.locator('#pane-wait').innerText();
+    await goAll(); const w = await p.locator('#pane-wait').innerText();
     assert.doesNotMatch(w, /details in/i); assert.doesNotMatch(w, /show here soon/);
     const labels = await p.evaluate(() => [...document.querySelectorAll('#pane-wait .wt-tx small:not(.red)')].map((x) => [x.textContent, getComputedStyle(x).textTransform]));
     assert.ok(labels.length > 3); for (const [l, tt] of labels) { assert.doesNotMatch(l, /,/, l); assert.equal(tt, 'none', l); }
@@ -57,7 +58,7 @@ else {
   await t('OD W437-1 / 3 / 4: No venues yet; the order row names what was ordered; extra time and Both agreed', async () => {
     await go('ecamp'); assert.match(await p.locator('#er-main').innerText(), /No venues yet/);
     await p.setViewportSize({ width: 390, height: 844 }); await go('ecamp'); assert.doesNotMatch(await p.locator('#er-main').innerText(), /Venues No venues yet/); await p.setViewportSize({ width: 1440, height: 900 });
-    await go('wait'); const w = await p.locator('#pane-wait').innerText();
+    await goAll(); const w = await p.locator('#pane-wait').innerText();
     assert.doesNotMatch(w, /Order\s*Order\n/); assert.match(w, /Mei worked 5 PM to 5:10 PM on \d{1,2} Dec/); assert.doesNotMatch(w, /min over/);
   });
   await t('PQA-7 / PQA-9 / PQA-10 / PQA-11 / PQA-12: the staff app', async () => {

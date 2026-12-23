@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* CLAIMS-LOGIC-START */', '/* CLAIMS-LOGIC-END */') + cut('/* ORDERS-LOGIC-START */', '/* ORDERS-LOGIC-END */') + '\nreturn { ibItem, ibMeans, orDue, orCard, OR_STEP, orDate, orNext, orSort, orListCard, orDetail, ibWaiting, ibAgo, orAskSheet, orWho };')();
+const L = new Function(cut('/* CLAIMS-LOGIC-START */', '/* CLAIMS-LOGIC-END */') + cut('/* ORDERS-LOGIC-START */', '/* ORDERS-LOGIC-END */') + '\nreturn { orDue, orCard, OR_STEP, orDate, orNext, orSort, orListCard, orDetail, orAskSheet, orWho };')();
 let bad = 0;
 const t = (n, fn) => { try { fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
 const O = { session_id: 'cs_test_abc123def456', country: 'MY', currency: 'myr', items: [{ key: 'cny_kit', qty: 1 }, { key: 'sponsored_post', qty: 2 }], step: 'details_in',
@@ -69,16 +69,6 @@ t('W-308 DEX-142 I: one order: organiser details to copy, Steps (Details in Need
   assert.match(h, /data-or="drafts_sent" data-id="cs_test_abc123def456"><i><\/i><span>Drafts sent<\/span><em>26 Jan 2027<\/em>/);
   assert.match(h, /<p class="od-h">We provide<\/p><button type="button" class="od-ck" data-or-check="cny_kit:brief"/);
   assert.match(html, /orCall\(\{ action: 'check', session_id: b\.dataset\.id, item, task \}\)/);
-});
-t('W-308 DEX-142 G + W-446 (OD-web-PF-5): Inbox: Needs you (Open, counted) and For your information (Done, not counted); each item says what happened and what to do', () => {
-  const a = L.ibItem({ id: 'x', kind: 'event_listed', title: 'QA <Night>', test: false, detail: { venue_pinned: false }, created_at: new Date(Date.now() - 9 * 60000).toISOString(), read_at: null });
-  assert.match(a, /<small>New listing<\/small><b>QA &lt;Night&gt;<\/b><span>Approve or turn it down in Waiting on you\.<\/span><\/span><span class="ib-age">9m<\/span><button type="button" class="primary ib-act" data-ib-open="x">Open<\/button>/);
-  const p = L.ibItem({ id: 'y', kind: 'partner_joined', title: 'qa', test: true, detail: {}, created_at: new Date().toISOString(), read_at: null });
-  assert.match(p, /class="ib-item test fyi"[\s\S]*<small>Partner joined, test<\/small>[\s\S]*<span>Their starter kit is on Orders\.<\/span>/); assert.doesNotMatch(p, /<button|Nothing to do/);   // P-001 (8): information rows have no button
-  assert.equal(L.ibMeans({ kind: 'payment_received' }).need, true); assert.equal(L.ibMeans({ kind: 'partner_joined' }).need, false); assert.equal(L.ibMeans({ kind: 'mystery_kind' }).need, false);
-  assert.equal(L.ibWaiting({ kind: 'extra_bought', read_at: null }), true);
-  assert.match(html, /<div class="wrap" id="pane-inbox" hidden>/); assert.match(html, /orCall\(\{ action: 'inbox_read', id: it\.id \}\)/);
-  assert.match(html, /function ibCount\(\) \{ return ibRows\.filter\(\(x\) => !x\.read_at && !ibTest\(x\) && ibMeans\(x\)\.need\)\.length; \}/);
 });
 t('W-308 DEX-142 I2/I3: Ask for details again: Logo and Event details ticked, Delivery address not; Send to their email; Details in reads "Asked again HH:MM"; ask_details through the forwarder', () => {
   const o = { ...O, step: 'paid', checklist: [], needs_you: { missing: ['Your logo'], asked_at: '2026-11-24T04:30:00Z' } };

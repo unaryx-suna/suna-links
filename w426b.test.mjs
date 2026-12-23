@@ -103,7 +103,7 @@ else {
     assert.match(c1, /10:23 AM\s*Edit[\s\S]*4:40 PM\s*Edit[\s\S]*6 h 17 min[\s\S]*5 h 37 min[\s\S]*23 min late, not paid[\s\S]*40 min extra[\s\S]*stays unpaid\.\s*Not approved\s*Approve/);   // the In / Out / Worked / Paid labels are CSS (::before)
     assert.equal(await p.locator('#tp-hours-list .hr-row').nth(1).locator('[data-l]').first().evaluate((e) => getComputedStyle(e, '::before').content), '"In"');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/person-hours-390.png` });
-    await p.locator('#tp-close').click(); await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(1400);
+    await p.locator('#tp-close').click(); await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(1400);
     assert.match(await p.locator('#pane-wait').innerText(), /Mei worked 5 PM to 5:10 PM on \d{1,2} \w{3}/);
     assert.deepEqual(errs, []); await ctx.close();
   });

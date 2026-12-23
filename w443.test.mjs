@@ -104,11 +104,11 @@ else {
     });
     await t(`${w}: Panel Waiting on you: the Event asks chip, 'Mei wants to attend …'; side panel labels, reason, Objectives, the red 'Moves …' line; Approve sends the counts and the note`, async () => {
       const { ctx, p, errs } = await open('&asks=1', w);
-      await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
-      assert.match(await p.textContent('#wt-chips'), /Event asks2/);
-      await p.click('#wt-chips [data-wtf="evasks"]'); await p.waitForTimeout(200);
+      await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(900);
+      await p.evaluate(() => hmGo(null)); assert.match((await p.innerText('#hm-rest')).replace(/\s+/g, ' '), /2 Staff event asks Open/);
+      await p.click('#hm-rest [data-hm="g:evasks"]'); await p.waitForTimeout(200);
       const rows = await p.$$eval('#wt-need .wt-row[data-wt^="ea:"] b', (els) => els.map((e) => e.textContent));
-      assert.deepEqual(rows, ['Aina wants to host Coffee for follows', 'Mei wants to attend Christmas Lights at Pavilion'], 'oldest first, as every Waiting on you row');
+      assert.deepEqual(rows, ['Mei wants to attend Christmas Lights at Pavilion', 'Aina wants to host Coffee for follows'], 'newest first');
       await p.click('#wt-need .wt-row[data-wt^="ea:"] >> text=Mei wants to attend'); await p.waitForTimeout(700);
       assert.equal(await p.textContent('#wt-detail .ea-labs'), 'AttendOn Suna');
       assert.equal(await p.textContent('#wt-detail .ea-why'), 'Big crowd for the QR. Good for reels.');
@@ -124,8 +124,8 @@ else {
     });
     await t(`${w}: Panel host ask: Host / Not on Suna yet, 'After you approve, make it in Events > Suna events', no counts`, async () => {
       const { ctx, p, errs } = await open('&asks=1', w);
-      await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
-      await p.click('#wt-chips [data-wtf="evasks"]'); await p.click('#wt-need .wt-row[data-wt^="ea:"] >> text=Aina wants to host'); await p.waitForTimeout(500);
+      await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(900);
+      await p.evaluate(() => hmGo({ g: 'evasks' })); await p.click('#wt-need .wt-row[data-wt^="ea:"] >> text=Aina wants to host'); await p.waitForTimeout(500);
       assert.equal(await p.textContent('#wt-detail .ea-labs'), 'HostNot on Suna yet');
       assert.match(await p.textContent('#wt-detail'), /After you approve, make it in Events > Suna events\. Their shift moves to it then\./);
       assert.equal(await p.$('#ea-count'), null);

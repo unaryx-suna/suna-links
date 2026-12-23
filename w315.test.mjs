@@ -35,17 +35,17 @@ t('an AI row: no Send to AI in the row while panel-ai is off (OD-web-W315-7); a 
   assert.match(h, /&lt;b&gt;Gather&lt;\/b&gt;/);
 });
 t('markup: an admin-only menu row with the Needs you count, the pane, the first home group, the tab list, Undo before writing', () => {
-  assert.match(html, /<button class="opt" id="menu-wait" hidden>Waiting on you <span class="badge zero" id="wait-count">0<\/span>/);
+  assert.match(html, /<button class="opt" id="menu-wait" hidden>Priorities <span class="badge zero" id="wait-count">0<\/span>/);
   assert.match(html, /<div class="wrap" id="pane-wait" hidden>/);
-  assert.match(html, /const HOME_GROUPS = \[\n  \['Waiting on you', \[\['wait', /);
+  assert.match(html, /const HOME_GROUPS = \[\n  \['Home', \[\['wait', /);
   assert.match(html, /wait: 'wait-count' \};/);
   assert.match(html, /const WT_UNDO_MS = 6000;/);
   assert.match(html, /update\(\{ status: 'approved' \}\)\.eq\('id', p\.it\.e\.id\)\.eq\('status', 'pending'\)/);
   assert.match(html, /update\(\{ status: 'rejected', review_note: p\.why \}\)/);
   assert.doesNotMatch(cut('/* W315-LOGIC-START */', '/* W315-LOGIC-END */'), /panel-ai['"]?\s*[,)]|functions\.invoke|\/functions\/v1\//, 'nothing calls a model yet');
 });
-t('(3) the sidebar for an admin: Waiting on you, then Reports (Places, Events, Organisers and partners, Money and tickets, Feedback) and Tools; Home is Waiting on you on a computer', () => {
-  assert.match(html, /const SIDE_GROUPS = \[\n  \['Explore Malaysia', \[\['xrounds', 'Rounds'\], \['xentries', 'Entries'\], \['xjudging', 'Judging'\], \['xpayouts', 'Payouts'\]\]\],   \/\/ EXPLORE-1 \(frame 5: first\)\n  \['Scan and Earn', \[\['earn', 'Overview'\], \['ecamp', 'Campaigns'\], \['evenues', 'Venues'\], \['emembers', 'Members'\], \['ecash', 'Cash outs'\], \['esettings', 'Settings'\], \['ereport', 'Pilot report'\]\]\],   \/\/ W-429 \(frame: above Team\)\n  \['Team', \[\['team', 'Team'\], \['shifts', 'Shifts'\], \['lboard', 'Leaderboard'\], \['photos', 'Photos from events'\], \['leads', 'Leads'\], \['links', 'Links'\]\]\],   \/\/ W-402; W-438 Leaderboard after Shifts \(frame\)\n  \['Reports', \[\['review', 'Places'\], \['events', 'Events'\], \['orgs', 'Organisers and partners'\], \['orders', 'Money and tickets'\], \['feedback', 'Feedback'\]\]\],\n  \['Tools', \[\['capture', 'Add a place'\], \['addplace', 'Google Maps link'\], \['queue', 'Upload queue'\], \['door', 'Door'\]\]\],/);
+t('(3) the sidebar for an admin: Waiting on you, then Reports (Places, Events, Organisers and partners, Money and tickets) and Tools; Home is Waiting on you on a computer', () => {
+  assert.match(html, /const SIDE_GROUPS = \[\n  \['Explore Malaysia', \[\['xrounds', 'Rounds'\], \['xentries', 'Entries'\], \['xjudging', 'Judging'\], \['xpayouts', 'Payouts'\]\]\],   \/\/ EXPLORE-1 \(frame 5: first\)\n  \['Scan and Earn', \[\['earn', 'Overview'\], \['ecamp', 'Campaigns'\], \['evenues', 'Venues'\], \['emembers', 'Members'\], \['ecash', 'Cash outs'\], \['esettings', 'Settings'\], \['ereport', 'Pilot report'\]\]\],   \/\/ W-429 \(frame: above Team\)\n  \['Team', \[\['team', 'Team'\], \['shifts', 'Shifts'\], \['lboard', 'Leaderboard'\], \['photos', 'Photos from events'\], \['leads', 'Leads'\], \['links', 'Links'\]\]\],   \/\/ W-402; W-438 Leaderboard after Shifts \(frame\)\n  \['Reports', \[\['review', 'Places'\], \['events', 'Events'\], \['orgs', 'Organisers and partners'\], \['orders', 'Money and tickets'\]\]\],\n  \['Tools', \[\['capture', 'Add a place'\], \['addplace', 'Google Maps link'\], \['queue', 'Upload queue'\], \['door', 'Door'\]\]\],/);
   assert.match(html, /if \(DK\.matches && which === 'home' && profile && profile\.is_admin\) \{ switchTab\('wait'\); return; \}/);
 });
 t('(3) Organisers and partners: four tiles, All / Listed / Partner / Founding with counts, a search, the table; a row opens the organiser beside it', () => {
@@ -59,15 +59,11 @@ t('(3) Organisers and partners: four tiles, All / Listed / Partner / Founding wi
   assert.match(html, /disabled title="Coming soon">Resend their link<\/button>' \+ \(o\.plan === 'partner' \|\| o\.plan === 'founding' \? '<button type="button" class="wt-btn og-cancel" disabled title="Coming soon">Cancel plan/);   // OD-web-W315-13
   assert.match(html, /const OG_EV = \{ approved: 'Live', pending: 'In review', rejected: 'Not listed', cancelled: 'Cancelled' \};/);
 });
-t('(3) Feedback: To sort / All, newest first', () => {
-  assert.match(html, /<div class="wrap" id="pane-feedback" hidden>/);
-  assert.match(html, /\[\['open', 'To sort', open\.length\], \['all', 'All', fbkRows\.length\]\]/);
-});
-t('the chips: All, Listings, Edits, Claims, Reported, Orders, Feedback; every row in one group; orders waiting on us are Needs you', () => {
-  assert.deepEqual(L.WT_GROUPS.map((g) => g[1]), ['All', 'Event asks', 'Listings', 'Edits', 'Claims', 'Reported', 'Orders', 'Test']);   // P-001 (9): Feedback is its own Home tab   // W-413: TEST shows only when there are tester items; W-443: Event asks only when there are some
+t('P-010: every row in one kind, each kind with its name on Home; orders waiting on us are there', () => {
+  assert.deepEqual(L.WT_GROUPS.map((g) => g[1]), ['Everything', 'Event requests', 'Listing edits', 'Claims', 'Reports', 'Orders', 'Staff extra time', 'Staff event asks', 'Team events', 'Scan and Earn checks', 'Place checks', 'Other', 'Test data']);
   assert.equal(L.wtGroup({ kind: 'evask' }), 'evasks');
   assert.equal(L.wtGroup({ kind: 'post', test: true }), 'test');
-  assert.deepEqual(['ready', 'fix', 'claim', 'place', 'flag', 'order', 'feedback'].map((k) => L.wtGroup({ kind: k })), ['listings', 'listings', 'claims', 'reported', 'reported', 'orders', 'feedback']);
+  assert.deepEqual(['ready', 'fix', 'claim', 'place', 'flag', 'order', 'extra', 'new kind'].map((k) => L.wtGroup({ kind: k })), ['listings', 'listings', 'claims', 'reported', 'checks', 'orders', 'extra', 'other']);
   assert.match(html, /const WT_OUR_MOVE = \['paid', 'details_in', 'changes', 'approved'\];/);
   assert.match(html, /kind: 'order', label: 'Order'/);
 });
@@ -90,7 +86,7 @@ t('fix in place: price (Not set / Free / Paid + amount), credit, kind, venue, pi
   assert.match(html, /db\.storage\.from\('event-photos'\)\.upload\(path, blob/);   // P-001 (1): straight to storage, said on screen (no longer the field queue)
 });
 t('W-314 W-Q8-5 / OD-web-Q8-4: each tab shows its last list at once (grey rows the first time) and refreshes in place', () => {
-  for (const [tab, rows, render, box] of [['claims', 'clRows', 'renderClaims', 'cl-list'], ['orders', 'orRows', 'renderOrders', 'or-list'], ['inbox', 'ibRows', 'renderInbox', 'ib-list'], ['orgs', 'ogRows', 'renderOrgs', 'og-table'], ['feedback', 'fbkRows', 'renderFeedback', 'fbk-table']]) {
+  for (const [tab, rows, render, box] of [['claims', 'clRows', 'renderClaims', 'cl-list'], ['orders', 'orRows', 'renderOrders', 'or-list'], ['orgs', 'ogRows', 'renderOrgs', 'og-table']]) {
     assert.match(html, new RegExp(`if \\(which === '${tab}'\\) \\{ if \\(${rows}\\.length\\) ${render}\\(\\); else pnSkel\\('${box}'\\);`));
   }
   assert.match(html, /function pnSkel\(id\) \{ const el = \$\(id\); if \(el && !el\.children\.length\) el\.innerHTML = '<div class="pn-skel">/);

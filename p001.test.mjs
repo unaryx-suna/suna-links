@@ -93,12 +93,12 @@ else {
     const tag = `${theme}-${w}`;
     await t(`Waiting on you ${tag}: one list, Approve on the photo-only run, no AI, no test rows, @name for a reported user`, async () => {
       const { ctx, p, errs } = await panel(theme, w);
-      await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
+      await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(900);
       const list = await p.innerText('#wt-need');
       assert.doesNotMatch(await p.innerText('#pane-wait'), /AI can fix|Send all|Send to AI|Nothing needs you/);
       assert.match(list, /Le Petit fixture wine tasting\s*No photo\. Add one, or approve without it\./);
       assert.match(list, /Reported user\s*@fixture-person/); assert.doesNotMatch(list, /booak55|QA |suna_qa|A user\b/);
-      assert.doesNotMatch(await p.innerText('#wt-chips'), /Feedback|Test/);
+      assert.equal(await p.evaluate(() => hmRest().some((x) => x[0] === 'g:test')), false);   // P-010: no Test data on Home
       if (w === 1440) assert.ok(await p.$('.wt-row[data-wt="ev:f1f1f1f1-0000-4000-8000-000000000530"] [data-wt-do="approve"]:not([disabled])'), 'Approve on the row');
       await shot(p, `p001-wait-${tag}`, w < 600);
       await p.click('.wt-row[data-wt="ev:f1f1f1f1-0000-4000-8000-000000000530"] .wt-tx'); await p.waitForTimeout(400);
@@ -124,7 +124,7 @@ else {
   }
   await t('Waiting on you: a reported user links to their profile; the empty line shows only when empty', async () => {
     const { ctx, p } = await panel('dark', 1440);
-    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
+    await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(900);
     await p.click('.wt-row[data-wt^="rp:"] .wt-tx'); await p.waitForTimeout(600);
     assert.equal(await p.getAttribute('#wt-detail a[href*="/u/"]', 'href'), 'https://app.unaryx.com/u/fixture-person');
     await p.evaluate(() => { wtItems = []; renderWait(); }); assert.match(await p.innerText('#wt-need'), /^Nothing needs you/);
@@ -132,10 +132,10 @@ else {
   });
   for (const [w, theme] of [[390, 'light'], [390, 'dark'], [1440, 'light'], [1440, 'dark']]) await t(`P-005 ${w} ${theme}: both cricket days show under All, count in the badge and list in Events; QA rows and a tester's stay hidden`, async () => {
     const { ctx, p, errs } = await panel(theme, w);
-    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
+    await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(900);
     const need = await p.innerText('#wt-need');
     assert.match(need, /Pink Test Day 2/); assert.match(need, /Pink Test Day 3/); assert.doesNotMatch(need, /QA TEST 4|QA ticket|by a tester/);
-    assert.equal(Number(await p.textContent('#wait-count')), await p.locator('#wt-need .wt-row[data-wt]').count(), 'the badge counts what shows');
+    const ev10 = await p.locator('#wt-need .wt-row[data-wt^="ev:"]').count(); await p.evaluate(() => hmGo(null)); assert.equal(await p.innerText('.hm-tile[data-hm-to="hm-events"] b'), String(ev10), 'the tile counts what shows');   // P-010
     await shot(p, `p005-home-${theme}-${w}`, w < 600);
     await p.evaluate(() => switchTab('events')); await p.waitForTimeout(900); const ev = await p.evaluate(() => evRows.map((e) => e.name).join('|'));
     assert.match(ev, /Pink Test Day 2/); assert.match(ev, /Pink Test Day 3/); assert.doesNotMatch(ev, /QA TEST 4|QA ticket|by a tester/);
@@ -143,8 +143,8 @@ else {
   });
   await t('Show test data on: the Test chip and the QA rows come back', async () => {
     const { ctx, p } = await panel('dark', 1440, true);
-    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
-    assert.match(await p.innerText('#wt-chips'), /Test/);
+    await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(900);
+    await p.evaluate(() => hmGo(null)); assert.match(await p.innerText('#hm-rest'), /Test data/);   // P-010
     await p.evaluate(() => openMenu()); await p.waitForTimeout(200); assert.equal(await p.isChecked('#pn-test'), true);
     await ctx.close();
   });
@@ -152,7 +152,7 @@ else {
     const { ctx, p, errs } = await panel(theme, w); const tag = `${theme}-${w}`;
     await p.evaluate(() => switchTab('inbox')); await p.waitForTimeout(700);
     const ib = await p.innerText('#pane-inbox');
-    assert.match(ib, /Reported post\s*Fixture place 1 by @lina\.eats/); assert.doesNotMatch(ib, /Post f1f1|user:|booak55|Nothing to do\./);
+    assert.match(ib, /Reported user\s*@fixture-person/); assert.doesNotMatch(ib, /Post f1f1|user:|booak55|Nothing to do\./);
     assert.equal(await p.$$eval('#pane-inbox [data-ib-done]', (x) => x.length), 0);
     await shot(p, `p001-inbox-${tag}`, w < 600);
     await p.evaluate(() => switchTab('team')); await p.waitForTimeout(700); assert.doesNotMatch(await p.innerText('#pane-team'), /Suna QA|\bSuna\b(?! Panel)/);

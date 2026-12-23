@@ -671,11 +671,9 @@
   /* OD-web-W412-6: on a phone the toast is full width and one line, so it never wraps over the buttons */
   @media (max-width: 599px) { .wt-toast { left: 16px; right: 16px; transform: none; justify-content: space-between; white-space: nowrap; font-size: 14px; } .wt-tt { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .wt-toast button { flex: none; } }
   .wt-toast button { min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; background: #140F2E; color: #fff; font: 700 14px/1 inherit; cursor: pointer; }
-  #pane-wait .wt-chips { margin: 0 0 14px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .wt-chips button { flex: none; }
   /* Never a counter at zero (Brian 26 Nov 12:20): zeroSweep() hides them. */
   .rp-chips em[hidden], .rp-tile[hidden], .wt-h .n[hidden], .badge[hidden], [id$="-count"][hidden] { display: none !important; }
-  @media (max-width: 899px) { .wt-cols.open .wt-list { display: none; } .wt-row .wt-btns { display: none; } .wt-chips:has(~ .wt-cols.open) { display: none; } }
+  @media (max-width: 899px) { .wt-cols.open .wt-list { display: none; } .wt-row .wt-btns { display: none; } }
   @media (min-width: 900px) { .wt-nofm .wt-back { display: none; } }
   .pn-skel { height: 64px; margin: 8px 0; border-radius: 14px; background: rgba(255,255,255,.08); }
   .sm-sk-h { display: block; width: 140px; height: 30px; margin: 0; border-radius: 10px; } .sm-sk-c { height: 92px; margin: 0; }   /* PQA-9: the staff app's shape while it loads */
@@ -782,7 +780,7 @@
     .dk-side .dk-foot { margin-top: auto; padding-top: 16px; }
     .dk-side .dk-foot .dk-nav { color: var(--muted); font-size: 13.5px; }
     #app > .wrap { max-width: 720px; margin: 0; padding: 28px 36px 120px; }
-    #app > #pane-home, #app > #pane-payments, #app > #pane-orders, #app > #pane-capture, #app > #pane-wait, #app > #pane-orgs, #app > #pane-feedback { max-width: none; }   /* W-315: the queue and reports use the width */
+    #app > #pane-home, #app > #pane-payments, #app > #pane-orders, #app > #pane-capture, #app > #pane-wait, #app > #pane-orgs, #app > #pane-inbox { max-width: none; }   /* W-315: the queue and reports use the width */
     #app > #pane-door { max-width: 520px; margin: 0 auto; }
     #app > #queue-bar-wrap { display: none !important; }
     .savebar { left: 260px; }
@@ -1117,14 +1115,6 @@
   /* W-446 Inbox */
   .ib-top .pn-in-head { display: none; }
   .ib-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .ib-top .ghost { width: auto; margin: 0; }
-  .ib-h { margin: 22px 0 10px; font-size: 18px; } .ib-sec { padding: 0; overflow: hidden; }
-  .ib-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-top: 1px solid var(--line); transition: opacity .2s, transform .2s; } .ib-item:first-child { border-top: 0; }
-  .ib-item.gone { opacity: 0; transform: translateX(12px); }
-  .ib-dot { width: 8px; height: 8px; border-radius: 4px; background: #9E8CFF; flex: none; } html.pnl .ib-dot { background: #5A44C8; }
-  .ib-t { flex: 1; min-width: 0; } .ib-t small { display: block; color: #C9BFFF; font-weight: 700; } html.pnl .ib-t small { color: #5A44C8; }
-  .ib-t b { display: block; } .ib-t span { display: block; color: var(--muted); }
-  .ib-age { color: var(--muted); white-space: nowrap; } .ib-act { width: auto !important; margin: 0 !important; min-height: 38px; padding: 0 16px; }
-  @media (prefers-reduced-motion: reduce) { .ib-item { transition: none; } }
   /* W-443: an event ask in Waiting on you */
   .ea-pic { margin: 8px 0 12px; border-radius: 14px; overflow: hidden; } .ea-pic img { display: block; width: 100%; height: 180px; object-fit: cover; }
   .ea-labs { display: flex; gap: 8px; margin: 0 0 8px; } .ea-lab { padding: 3px 10px; border-radius: 8px; background: rgba(255,255,255,.1); color: var(--text); font-weight: 700; font-size: 14px; }
@@ -1720,7 +1710,6 @@
   html.pnl .dk-tbl th, html.pnl .rp-table th, html.pnl .xp-t th, html.pnl .wt-h, html.pnl .home-h, html.pnl .og-sec, html.pnl .dk-side h4, html.pnl .sm-k { text-transform: none; letter-spacing: 0; }
 
   /* W441-5..8, W440-5 (Ops - Design 16:1x) */
-  #app.pn #pane-wait .wt-sub, #app.pn #pane-wait .wt-hl { display: none; } #app.pn #pane-wait .wt-h .r { margin-left: 0; }
   html.pnl .wt-th:not(:has(img)) { background: #EFEBFF; color: #4A37B0; border-radius: 50%; width: 40px; height: 40px; align-self: center; }
   #app.pn #er-main > .er-top:has([data-er-addv]) { display: none; }   /* the title and Add a venue are in the page heading */
   @media (max-width: 600px) {
@@ -1774,6 +1763,31 @@
   .wn-f { display: block; margin: 16px 0 0; } .wn-f > span, .wn-lb { display: block; margin: 0 0 6px; color: var(--muted); font-size: 14px; font-weight: 600; } .wn-lb { margin-top: 18px; } .wn-f :is(input, select) { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box; margin: 0; } .wn-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
   .wn-f em, .wn-err { display: block; margin: 6px 0 0; color: #FF8A8E; font-style: normal; font-size: 14px; } html.pnl .wn-f em, html.pnl .wn-err { color: #C4282E; } .wn-side .wn-chips { margin: 0 0 6px; } .wn-n { margin: 0; color: var(--muted); font-size: 14px; min-height: 20px; }
   /* Suna's own date and time picker (Brian: never the browser's box). dtpField() draws it; it fires 'dtp' with the new value. */
+  /* P-010 Home, priorities first */
+  .hm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 26px; }
+  .hm-tile { display: block; width: 100%; min-height: 0; margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; font: inherit; box-shadow: none; }
+  .hm-tile b { display: block; font-size: 28px; line-height: 32px; font-weight: 800; } .hm-tile span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .hm-tile:first-child { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl .hm-tile:first-child { background: #5A44C8; border-color: #5A44C8; color: #fff; } .hm-tile:first-child span, html.pnl .hm-tile:first-child span { color: #fff; }
+  .hm-sec { margin: 0 0 26px; scroll-margin-top: 80px; } .hm-h { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 0 8px; } .hm-h h2 { margin: 0; font-size: 20px; line-height: 26px; } .hm-h em { color: var(--muted); font-style: normal; font-size: 14px; font-weight: 700; } .hm-h .hm-b { margin-left: auto; }
+  .hm-b { display: inline-flex; align-items: center; justify-content: center; width: auto; min-height: 40px; margin: 0; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); font: 700 14px/1 var(--font); white-space: nowrap; text-decoration: none; box-shadow: none; } html.pnl .hm-b { background: #fff; border-color: #D6D6D2; color: #140F2E; }
+  .hm-b.go { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl .hm-b.go { background: #5A44C8; border-color: #5A44C8; color: #fff; }
+  .hm-t { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+  .hm-th, .hm-r { display: grid; align-items: center; column-gap: 16px; padding: 8px 16px; } .hm-th { min-height: 40px; color: var(--muted); font-size: 14px; font-weight: 600; } .hm-r { min-height: 58px; border-top: 1px solid var(--line); font-size: 15px; }
+  .c4 > div { grid-template-columns: 2.6fr 1.2fr 1.3fr .8fr 84px; } .c4p > div { grid-template-columns: 2.2fr 1.6fr .8fr 1.5fr 84px; } .c4f > div { grid-template-columns: 3fr 1.2fr 1.2fr .8fr 84px; } .c3 > div { grid-template-columns: 2.4fr 1.6fr 1fr 236px; } .c3i > div { grid-template-columns: 2.6fr 1.6fr .8fr 84px; }
+  .hm-m { display: contents; } .hm-m > span, .hm-r > b, .hm-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-r > b, .hm-n { font-weight: 700; } .hm-n { width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: inherit; text-align: left; box-shadow: none; }
+  .hm-a { display: flex; justify-content: flex-end; gap: 8px; } .hm-tag { display: inline-block; padding: 5px 10px; border: 1px solid #F0B37E; border-radius: 8px; color: #F0B37E; font-style: normal; font-size: 14px; line-height: 16px; font-weight: 700; } html.pnl .hm-tag { border-color: #9A5B00; color: #8A5200; }
+  .hm-rest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .hm-mini { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 10px 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); } .hm-mini b { font-size: 18px; } .hm-mini span { flex: 1; min-width: 0; font-size: 14px; line-height: 18px; font-weight: 600; }
+  .hm-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; } .hm-bar h2 { margin: 0; font-size: 20px; line-height: 26px; } .hm-none { margin: 24px 0; color: var(--muted); font-size: 16px; } .hm-more { margin: 14px 0; }
+  .hm-one { max-width: 640px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .hm-one h2 { margin: 2px 0 10px; font-size: 22px; line-height: 28px; overflow-wrap: anywhere; } .hm-lab { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; } .hm-say { margin: 0 0 14px; font-size: 16px; line-height: 23px; white-space: pre-wrap; overflow-wrap: anywhere; } .hm-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .hm-acts .hm-b { min-height: 44px; }
+  .hm-hide { display: block; margin: 14px 0 0; }
+  #hm-all .wt-btn.w:not([disabled]) { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl #hm-all .wt-btn.w:not([disabled]) { background: #5A44C8; border-color: #5A44C8; color: #fff; }   /* the one main button, as on Home */
+  @media (max-width: 1199px) { .hm-rest { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 899px) {
+    #hm-pr, #hm-in, #hm-all, #hm-page { padding-top: 12px; } .hm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; } .hm-rest { grid-template-columns: minmax(0, 1fr); gap: 10px; } .hm-b { min-height: 44px; }
+    .hm-th { display: none; } .hm-t > .hm-r { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 14px; } .hm-th + .hm-r { border-top: 0; }
+    .hm-m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; grid-column: 1; min-width: 0; color: var(--muted); font-size: 14px; } .hm-m > span:empty { display: none; } .hm-m > span { white-space: normal; overflow-wrap: anywhere; } .hm-r > b, .hm-n { grid-column: 1; white-space: normal; overflow-wrap: anywhere; } .c3 .hm-r > .hm-n { margin: -8px 0; }
+    .hm-a { grid-column: 2; grid-row: 1 / span 2; } .c3 .hm-a { grid-column: 1 / -1; grid-row: auto; margin-top: 8px; } .c3 .hm-a .hm-b { flex: 1; }
+  }
   .dtp-r { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; } .dtp-r.one { grid-template-columns: minmax(0, 1fr); }
   .dtp-b { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: 600 16px/1.2 var(--font); text-align: left; white-space: nowrap; } .dtp-b::after { content: ''; flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); } .dtp-b[aria-expanded="true"] { border-color: #6FA67F; } html.pnl .dtp-b { background: #fff; border-color: #D6D6D2; color: #140F2E; } html.pnl .dtp-b[aria-expanded="true"] { border-color: #5A44C8; } .dtp-b.none { color: var(--muted); } html.pnl .dtp-b.none { color: #5B5870; } .dtp-b:disabled { opacity: .6; }
   .dtp-pop { margin: 8px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); } html.pnl .dtp-pop { background: #fff; border-color: #D6D6D2; color: #140F2E; }
@@ -2641,45 +2655,36 @@
        read. Admin only. -->
   <div class="wrap" id="pane-inbox" hidden>
     <div class="ib-top"><h1>Inbox</h1><button class="ghost" type="button" id="ib-all-read" hidden>Mark all read</button></div>
-    <!-- W-446 (OD-web-PF-5, panel-tidy-dark.png): Needs you (Open, counted) and For your information (Done, not counted);
-         each item says what happened and what to do. -->
-    <h2 class="ib-h" id="ib-need-h" hidden>Needs you</h2><div class="card ib-sec" id="ib-need" hidden></div>
-    <h2 class="ib-h" id="ib-fyi-h" hidden>For your information</h2><div class="card ib-sec" id="ib-fyi" hidden></div>
-    <div id="ib-list" hidden></div>
+    <div id="hm-in"></div>
     <p class="sub" id="ib-note" hidden></p>
   </div>
 
-  <!-- ════ Waiting on you (W-315, Brian 22:18; panel-gaps/6-one-queue.png + 7-needs-you-and-ai.png) ════════
-       One list (P-001 (3): no AI group until the AI fix is live). Nothing goes live without Approve. Admin only. -->
+  <!-- ════ P-010 Home (Brian approved 23 Dec 16:43; claude/design/panel-home-2312/panel-home-priorities.jpg): Priorities and Inbox.
+       #hm-all (a kind's list beside its own page) and #hm-page (a table, or one row's page) sit in whichever tab opened them. Admin only. ════ -->
   <div class="wrap" id="pane-wait" hidden>
-    <h1>Waiting on you</h1>
-    <p class="wt-sub">Only what needs your call.</p>
-    <div class="rp-chips wt-chips" id="wt-chips"></div>
-    <div class="wt-cols" id="wt-cols">
-      <div class="wt-list">
-        <div class="wt-box"><div class="wt-h"><span class="wt-hl">Needs you <span class="n" id="wt-n-need">0</span></span><span class="r">oldest first</span></div><div id="wt-need"></div></div>
-        <p class="sub" id="wt-note" hidden></p>
+    <h1>Priorities</h1>
+    <div id="hm-pr"></div>
+    <p class="sub" id="wt-note" hidden></p>
+    <div id="hm-all" hidden>
+      <div class="hm-bar"><button type="button" class="hm-b" data-hm-home id="hm-all-b">‹ Home</button><h2 id="hm-all-h"></h2></div>
+      <div class="wt-cols" id="wt-cols">
+        <div class="wt-list"><div class="wt-box"><div id="wt-need"></div></div></div>
+        <div class="wt-detail" id="wt-detail" hidden></div>
       </div>
-      <div class="wt-detail" id="wt-detail" hidden></div>
     </div>
+    <div id="hm-page" hidden></div>
   </div>
 
   <!-- ════ W-315 (3): report views, to look things up (anything that needs Brian is in Waiting on you) ════ -->
   <div class="wrap" id="pane-orgs" hidden>
     <h1>Organisers and partners</h1>
-    <p class="wt-sub">To look things up. Anything that needs you is in Waiting on you.</p>
+    <p class="wt-sub">To look things up. Anything that needs you is on Home.</p>
     <div class="rp-tiles" id="og-tiles"></div>
     <div class="rp-bar"><div class="rp-chips" id="og-chips"></div><input type="search" id="og-q" placeholder="Search organisers" aria-label="Search organisers"></div>
     <div class="wt-cols" id="og-cols"><div class="wt-list"><div class="rp-table" id="og-table"></div></div><div class="wt-detail" id="og-detail" hidden></div></div>
     <p class="sub" id="og-note" hidden></p>
   </div>
-  <div class="wrap" id="pane-feedback" hidden>
-    <h1>Feedback</h1>
-    <p class="wt-sub">What people sent from the app, newest first.</p>
-    <div class="rp-bar"><div class="rp-chips" id="fbk-chips"></div></div>
-    <div class="rp-table" id="fbk-table"></div>
-    <p class="sub" id="fbk-note" hidden></p>
-  </div>
+
 
   <!-- ════ Payments (W-228, Ops OPS-188; Brian 14 Nov) ═══════════════════
        Tickets to events Suna hosts, paid by DuitNow or bank transfer with a
@@ -2993,10 +2998,9 @@
     <button class="opt" id="menu-review" hidden>Review places<small>Keep every place's details current, the most used first</small></button>
     <button class="opt" id="menu-pmenu" hidden>Menus and claims<small>Owners claiming places, menus and pin moves</small></button>
     <button class="opt" id="menu-claims" hidden>Claims <span class="badge zero" id="claims-count">0</span><small>"Claim this page" requests to decide</small></button>
-    <button class="opt" id="menu-wait" hidden>Waiting on you <span class="badge zero" id="wait-count">0</span><small>Only what needs your call</small></button>
+    <button class="opt" id="menu-wait" hidden>Priorities <span class="badge zero" id="wait-count">0</span><small>New leads, event requests and what’s paid</small></button>
     <button class="opt" id="menu-orgs" hidden>Organisers and partners<small>Every organiser, their plan and live events</small></button>
-    <button class="opt" id="menu-feedback" hidden>Feedback<small>What people sent from the app</small></button>
-    <button class="opt" id="menu-inbox" hidden>Inbox <span class="badge zero" id="inbox-count">0</span><small>Everything that happened, newest first</small></button>
+    <button class="opt" id="menu-inbox" hidden>Inbox <span class="badge zero" id="inbox-count">0</span><small>Reports, requests and feedback</small></button>
     <button class="opt" id="menu-orders" hidden>Orders <span class="badge zero" id="orders-count">0</span><small>One-off packages: due today first</small></button>
     <button class="opt" id="menu-payments" hidden>Payments <span class="badge zero" id="payments-count">0</span><small>Tickets waiting to be marked paid</small></button>
     <button class="opt" id="menu-door" hidden>Door<small>Scan tickets in at a Suna event</small></button>
@@ -3606,7 +3610,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v194';
+const BUILD = 'field-v195';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8393,7 +8397,6 @@ function openMenu() {
   $('menu-wait').hidden = !(profile && profile.is_admin);
   $('menu-orgs').hidden = !(profile && profile.is_admin);
   $('menu-credits').hidden = !(profile && profile.is_admin);
-  $('menu-feedback').hidden = !(profile && profile.is_admin);
   $('menu-door').hidden = !(profile && profile.is_admin);
   $('menu-team').hidden = !(profile && profile.is_admin);
   $('menu-shifts').hidden = !(profile && profile.is_admin);
@@ -8431,7 +8434,6 @@ $('menu-orders').onclick = () => { closeMenu(); switchTab('orders'); };
 $('menu-inbox').onclick = () => { closeMenu(); switchTab('inbox'); };
 $('menu-wait').onclick = () => { closeMenu(); switchTab('wait'); };
 $('menu-orgs').onclick = () => { closeMenu(); switchTab('orgs'); };
-$('menu-feedback').onclick = () => { closeMenu(); switchTab('feedback'); };
 $('menu-door').onclick = () => { closeMenu(); switchTab('door'); };
 $('menu-team').onclick = () => { closeMenu(); switchTab('team'); };
 $('menu-shifts').onclick = () => { closeMenu(); switchTab('shifts'); };
@@ -8453,7 +8455,7 @@ function wtSkel(id) { const el = $(id); if (el && !el.children.length) el.innerH
 function pnSkel(id) { const el = $(id); if (el && !el.children.length) el.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; }
 function switchTab(which) {
   // Only `capture` still has a button in the bar; the rest are menu entries.
-  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'feedback', 'team', 'shifts', 'photos', 'links', 'leads', 'earn', 'explore', 'lboard', 'plead']) {
+  for (const t of ['home', 'capture', 'finish', 'credits', 'queue', 'country', 'events', 'creators', 'addplace', 'claims', 'review', 'payments', 'door', 'orders', 'inbox', 'wait', 'orgs', 'team', 'shifts', 'photos', 'links', 'leads', 'earn', 'explore', 'lboard', 'plead']) {
     $('pane-' + t).hidden = t !== (['xrounds', 'xentries', 'xjudging', 'xpayouts'].includes(which) ? 'explore' : ['earn', 'ecamp', 'evenues', 'emembers', 'ecash', 'esettings', 'ereport'].includes(which) ? 'earn' : which);   // W-429: six entries, one pane   // EXPLORE-1: four entries, one pane
   }
   $('pane-biz').hidden = which !== 'biz';   // W-444 Business
@@ -8485,10 +8487,9 @@ function switchTab(which) {
   if (which === 'review') openReview();
   if (which === 'payments') loadTickets('payments');
   if (which === 'orders') { if (orRows.length) renderOrders(); else pnSkel('or-list'); loadOrders(true); }
-  if (which === 'inbox') { if (ibRows.length) renderInbox(); else pnSkel('ib-list'); loadInbox(true); }
-  if (which === 'wait') { if (wtItems.length) renderWait(); else { wtSkel('wt-need'); wtSkel('wt-ai'); } loadWait(true); } else wtFlush();
+  if (which === 'inbox') { hmGo(null); loadWait(true); hmLoad(); loadInbox(); }   // P-010
+  if (which === 'wait') { hmGo(null); if (!wtItems.length) pnSkel('hm-pr'); loadWait(true); if (ibRows.length) loadInbox(); } else if (which !== 'inbox') wtFlush();   // P-010
   if (which === 'orgs') { if (ogRows.length) renderOrgs(); else pnSkel('og-table'); loadOrgs(); }
-  if (which === 'feedback') { if (fbkRows.length) renderFeedback(); else pnSkel('fbk-table'); loadFeedback(); }
   if (which === 'door') loadTickets('door'); else drStop();
   if (which === 'team' || which === 'shifts') tmShowAdmin(which);   // W-402
   if (which === 'photos') tmShowPhotos();
@@ -8513,22 +8514,22 @@ function switchTab(which) {
    Built from the menu's own entries, so a row shows exactly when its menu entry does (the admin
    rule lives in one place) and its count is the menu badge's. A count turns purple when > 0. */
 const HOME_GROUPS = [
-  ['Waiting on you', [['wait', 'Waiting on you', 'Only what needs your call']]],   // W-315: first
+  ['Home', [['wait', 'Priorities', 'What needs you, most important first']]],   // W-315: first; P-010
   ['Scan and Earn', [['earn', 'Overview', 'On or paused, budget, ending soon'], ['ecamp', 'Campaigns', 'Several venues at the same time'], ['evenues', 'Venues', 'Where people scan and earn'], ['emembers', 'Members', 'IC to check, joined, banned'], ['ecash', 'Cash outs', 'Money to pay out'], ['esettings', 'Settings', 'Budget, amounts, limits'], ['ereport', 'Pilot report', 'Spent, scans, venues']]],   // W-429, W-471
   ['Explore Malaysia', [['xrounds', 'Rounds', 'The leaderboard and the payout'], ['xentries', 'Entries', 'Every entry sent, with its flags'], ['xjudging', 'Judging', 'Entries left for you to score'], ['xpayouts', 'Payouts', 'The winner’s checks and receipt']]],   // EXPLORE-1
   ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['lboard', 'Leaderboard', 'Whose link brought the most sign-ups'], ['photos', 'Photos from events', 'What the team shot, to review'], ['leads', 'Leads', 'Businesses the team met'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
   ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
               ['addplace', 'Add from Google Maps link', 'A tipped place, straight from Google Maps'], ['queue', 'Upload queue', 'Places still uploading from this phone']]],
-  ['Events and organisers', [['events', 'Event photos', 'Upcoming events without our photo'], ['claims', 'Claims', 'Organisers waiting for an answer'], ['orgs', 'Organisers and partners', 'Every organiser, their plan and live events'], ['feedback', 'Feedback', 'What people sent from the app'],
+  ['Events and organisers', [['events', 'Event photos', 'Upcoming events without our photo'], ['claims', 'Claims', 'Organisers waiting for an answer'], ['orgs', 'Organisers and partners', 'Every organiser, their plan and live events'],
                              ['creators', 'Creators', 'The purple Creator tag']]],
-  ['Money and tickets', [['inbox', 'Inbox', 'Everything that happened, newest first'], ['orders', 'Orders', 'Packages to deliver, late first'], ['payments', 'Payments', 'Tickets waiting for payment'], ['door', 'Door', 'Scan tickets at the event']]],
+  ['Money and tickets', [['inbox', 'Inbox', 'Reports, requests and feedback'], ['orders', 'Orders', 'Packages to deliver, late first'], ['payments', 'Payments', 'Tickets waiting for payment'], ['door', 'Door', 'Scan tickets at the event']]],
   ['Country screens', [['country', 'Welcome to (country)', 'Hero photo, foods to try, essential apps']]],
 ];
 const SIDE_GROUPS = [
   ['Explore Malaysia', [['xrounds', 'Rounds'], ['xentries', 'Entries'], ['xjudging', 'Judging'], ['xpayouts', 'Payouts']]],   // EXPLORE-1 (frame 5: first)
   ['Scan and Earn', [['earn', 'Overview'], ['ecamp', 'Campaigns'], ['evenues', 'Venues'], ['emembers', 'Members'], ['ecash', 'Cash outs'], ['esettings', 'Settings'], ['ereport', 'Pilot report']]],   // W-429 (frame: above Team)
   ['Team', [['team', 'Team'], ['shifts', 'Shifts'], ['lboard', 'Leaderboard'], ['photos', 'Photos from events'], ['leads', 'Leads'], ['links', 'Links']]],   // W-402; W-438 Leaderboard after Shifts (frame)
-  ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets'], ['feedback', 'Feedback']]],
+  ['Reports', [['review', 'Places'], ['events', 'Events'], ['orgs', 'Organisers and partners'], ['orders', 'Money and tickets']]],
   ['Tools', [['capture', 'Add a place'], ['addplace', 'Google Maps link'], ['queue', 'Upload queue'], ['door', 'Door']]],
 ];
 const HOME_COUNT = { expenses: 'expenses-count', xentries: 'x-entries-count', xjudging: 'x-judging-count', shifts: 'shifts-count', photos: 'photos-count', leads: 'leads-count', emembers: 'emembers-count', ecash: 'ecash-count', credits: 'credits-count', claims: 'claims-count', orders: 'orders-count', payments: 'payments-count', inbox: 'inbox-count', wait: 'wait-count' };
@@ -12896,7 +12897,6 @@ async function loadProfile() {
   $('menu-inbox').hidden = !profile.is_admin;
   $('menu-wait').hidden = !profile.is_admin;
   $('menu-orgs').hidden = !profile.is_admin;
-  $('menu-feedback').hidden = !profile.is_admin;
   $('menu-door').hidden = !profile.is_admin;
   $('menu-team').hidden = !profile.is_admin;
   $('menu-shifts').hidden = !profile.is_admin;
@@ -13273,51 +13273,15 @@ function orAskSheet(o) {
     + '<p class="od-h">Send to</p><div class="od-to"><span>' + clEsc(o.email || '') + '</span><small>Email</small></div>'
     + '<div class="cl-actions"><button type="button" class="primary" data-or-ask-go="' + id + '">Send</button><button type="button" class="ghost" data-or-ask-cancel="' + id + '">Cancel</button></div></div>';
 }
-// W-308 DEX-142 G: the Inbox. Kinds from oneoff-order's admin_alert (I-758 (b)).
-const IB_KIND = { event_listed: ['NEW LISTING', '', 1], extra_bought: ['EXTRA PAID', '', 1], payment_received: ['PAID', 'p', 0], partner_joined: ['NEW PARTNER', 'p', 0],
-  organiser_setup: ['NEW ORGANISER', 'p', 0], payment_failed: ['PAYMENT FAILED', '', 1], subscription_cancelled: ['CANCELLED', '', 1], order_waiting: ['WAITING ON US', '', 1] };
-function ibAgo(iso, now = Date.now()) { const m = Math.max(0, Math.round((now - Date.parse(iso)) / 60000)); return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; }
-function ibSub(it) { const d = it.detail || {}; return it.kind === 'event_listed' ? (d.venue_pinned === false ? 'No pin' : 'Check it') : [d.plan, d.items, d.amount, d.city].filter((x) => typeof x === 'string' || typeof x === 'number').join(', '); }
-function ibWaiting(it) { return !it.read_at && !!(IB_KIND[it.kind] || [])[2]; }
-/* W-446 (OD-web-PF-5): what each kind means for Brian. need = it needs him (Open, counted); go = where Open takes him; do = what to do. */
-const IB_MEANS = {
-  event_listed: { label: 'New listing', need: true, go: 'wait', do: () => 'Approve or turn it down in Waiting on you.' },
-  payment_received: { label: 'Order', need: true, go: 'orders', do: (d) => (d.items ? 'Start the order: ' + d.items + '.' : 'See its next step in Money.') },
-  extra_bought: { label: 'Order', need: true, go: 'orders', do: (d) => (d.items ? 'Start the order: ' + d.items + '.' : 'See its next step in Money.') },
-  order_waiting: { label: 'Order', need: true, go: 'orders', do: () => 'It’s waiting on us. Do its next step in Money.' },
-  payment_failed: { label: 'Payment failed', need: true, go: 'payments', do: () => 'Ask them to pay again, or check it in Money.' },
-  refund_asked: { label: 'Refund asked', need: true, go: 'payments', do: () => 'Approve or say no within 3 days.' },
-  partner_joined: { label: 'Partner joined', need: false, do: () => 'Nothing to do. Their starter kit is on Orders.' },
-  organiser_setup: { label: 'New organiser', need: false, do: () => 'Nothing to do.' },
-  subscription_cancelled: { label: 'Plan cancelled', need: false, do: () => 'Nothing to do. Their plan runs to the end of what they paid.' },
-  event_live: { label: 'Event live', need: false, do: () => 'Nothing to do. We emailed them.' },
-  claim_approved: { label: 'Claim approved', need: false, do: () => 'Nothing to do.' },
-  place_reported: { label: 'Reported place', need: false, do: () => 'Decide it in Waiting on you, under Reported.' },
-  post_reported: { label: 'Reported post', need: false, do: () => 'Decide it in Waiting on you, under Reported.' },
-};
-function ibMeans(it) { return IB_MEANS[it.kind] || { label: String(it.kind || 'Update').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase()), need: false, do: () => 'Nothing to do.' }; }
 /* P-001 (8): an inbox row by its real name. 'user:booak55' / 'User booak55' is a reported person (@booak55); 'Post 3df2e650' is
    the post's place and poster, read in loadInbox (ibPosts). Pure on ibPosts. */
 let ibPosts = new Map();
 const ibUser = (it) => { const m = it.kind === 'place_reported' && /^user[:\s]+(.+)$/i.exec(String(it.title || '').trim()); return m ? m[1].trim().replace(/^@/, '') : ''; };
-function ibTitle(it) {
-  const u = ibUser(it); if (u) return '@' + u;
-  if (it.kind === 'post_reported') { const p = ibPosts.get((it.detail || {}).post); return p ? (p.place || 'A post') + (p.username ? ' by @' + p.username : '') : 'A post'; }
-  return it.title || '';
-}
-function ibLabel(it) { return ibUser(it) ? 'Reported user' : ibMeans(it).label; }
 function ibTest(it) {
   if (it.test) return true;
   const u = ibUser(it); if (u && pnTestUser({ username: u })) return true;
   const p = it.kind === 'post_reported' ? ibPosts.get((it.detail || {}).post) : null;
   return Boolean(p && pnTestUser({ id: p.user_id, username: p.username }));
-}
-function ibItem(it) {
-  const m = ibMeans(it), d = it.detail || {}, t = ibTest(it);
-  // P-001 (8): information rows carry no button and no 'Nothing to do.'; one Mark all read clears them.
-  const said = String(m.do(d) || '').replace(/^Nothing to do\.\s*/, '');
-  return '<div class="ib-item' + (t ? ' test' : '') + (m.need ? '' : ' fyi') + '"><span class="ib-dot" aria-label="Unread"></span><span class="ib-t"><small>' + clEsc(ibLabel(it)) + (t ? ', test' : '') + '</small><b>' + clEsc(ibTitle(it)) + '</b>' + (said ? '<span>' + clEsc(said) + '</span>' : '') + '</span>'
-    + '<span class="ib-age">' + ibAgo(it.created_at) + '</span>' + (m.need ? '<button type="button" class="primary ib-act" data-ib-open="' + clEsc(it.id) + '">Open</button>' : '') + '</div>';
 }
 /* ORDERS-LOGIC-END */
 
@@ -13358,8 +13322,10 @@ function tmEntryLabel(v) { return v === 'walk_in' ? 'Walk in' : v === 'free_rsvp
    written (approving sends the submitter "Your event is live", which can't be taken back). */
 let wtItems = [], wtSel = null, wtPending = null, wtBusy = false, wtFilter = 'all';
 // The chips (6-one-queue.png): every row belongs to one group.
-const WT_GROUPS = [['all', 'All'], ['evasks', 'Event asks'], ['listings', 'Listings'], ['edits', 'Edits'], ['claims', 'Claims'], ['reported', 'Reported'], ['orders', 'Orders'], ['test', 'Test']];   // P-001 (9): Feedback lives in its own Home tab   // W-413 (1): TEST last, only when there are some
-const wtGroup = (it) => (it.test ? 'test' : it.kind === 'evask' ? 'evasks' : it.kind === 'ready' || it.kind === 'fix' ? 'listings' : it.kind === 'claim' ? 'claims' : it.kind === 'edit' ? 'edits' : it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? 'reported' : it.kind === 'order' ? 'orders' : it.kind === 'feedback' ? 'feedback' : 'other');
+/* P-010: each kind's own list, opened from Home. 'all' is every kind together. */
+const WT_GROUPS = [['all', 'Everything'], ['listings', 'Event requests'], ['edits', 'Listing edits'], ['claims', 'Claims'], ['reported', 'Reports'], ['orders', 'Orders'], ['extra', 'Staff extra time'], ['evasks', 'Staff event asks'], ['team', 'Team events'], ['earn', 'Scan and Earn checks'], ['checks', 'Place checks'], ['other', 'Other'], ['test', 'Test data']];
+const WT_KIND = { ready: 'listings', fix: 'listings', edit: 'edits', claim: 'claims', place: 'reported', post: 'reported', order: 'orders', extra: 'extra', evask: 'evasks', teamprop: 'team', teamev: 'team', earn_ic: 'earn', earn_place: 'earn', flag: 'checks' };
+const wtGroup = (it) => (it.test ? 'test' : WT_KIND[it.kind] || 'other');
 const WT_OUR_MOVE = ['paid', 'details_in', 'changes', 'approved'];
 const WT_DAY = 86400000;
 const WT_UNDO_MS = 6000;
@@ -13463,7 +13429,7 @@ async function loadWait(render) {
       Promise.resolve().then(() => db.rpc('panel_waiting_reads')).then((r) => { if (!r.error) reads = r.data || []; }).catch(() => { /* not deployed yet */ }),
       wtLoadTeam().catch(() => { /* W-423: before its SQL, nothing */ }),
     ];
-    const [ev, live, rp, fl, fb] = await Promise.all([
+    const [ev, live, rp, fl] = await Promise.all([
       db.from('world_events').select('id,name,user_id,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
         .eq('status', 'pending').gte('end_time', nowIso).order('created_at', { ascending: true }).limit(200),
       db.from('world_events').select('id,name,image_url,start_time,venue,status').in('status', ['pending', 'approved']).gte('end_time', nowIso).limit(1500),
@@ -13471,9 +13437,8 @@ async function loadWait(render) {
         .or('status.is.null,status.not.in.(ignored,resolved_deleted,resolved_updated)').order('created_at', { ascending: true }).limit(100),
       db.from('flagged_places').select('id,place_id,source_table,flag_reasons,suspected_problem,status,created_at,original_latitude,original_longitude,suggested_latitude,suggested_longitude')
         .in('status', ['pending', 'needs_review']).order('created_at', { ascending: true }).limit(100),
-      db.from('feedback').select('id,created_at,kind,body,status').is('handled_at', null).order('created_at', { ascending: true }).limit(100),
     ]);
-    for (const r of [ev, live, rp, fl, fb]) if (r.error) throw new Error(r.error.message);
+    for (const r of [ev, live, rp, fl]) if (r.error) throw new Error(r.error.message);
     // W-413 (1): reports from testers (QA accounts) go under the TEST filter, never in Needs you or the badge.
     const rpUsers = [...new Set((rp.data || []).map((r) => r.user_id).filter(Boolean))];
     let testers = new Set();
@@ -13519,7 +13484,7 @@ async function loadWait(render) {
     // W-417 (4): a check whose place is gone (no landmark: a saved place deleted months ago) never shows. (3): titled by its place, never the raw suspected_problem.
     for (const f of fl.data || []) { const pl = flPlaces.get(f.place_id); if (!pl || pl.merged_into) continue; items.push({ key: 'fl:' + f.id, part: 'need', kind: 'flag', label: 'Place check', title: pl.name || wtFlagLines(f, '')[0], sub: wtFlagWhy(f, pl.name), at: f.created_at, f, pl }); }
     // P-001 (9): feedback is sorted in Home > Feedback, not here.
-    items.sort((a, b) => Date.parse(a.at || 0) - Date.parse(b.at || 0));
+    items.sort((a, b) => Date.parse(b.at || 0) - Date.parse(a.at || 0));   // P-010: newest first
     // A decision still in its Undo window stays off the list, whichever read lands first.
     // P-001 (10): test rows exist only while 'Show test data' is on (then under the Test chip).
     const kept = pnShowTest() ? items : items.filter((x) => !x.test);
@@ -13527,8 +13492,7 @@ async function loadWait(render) {
     };
     const draw = (late) => {
       wtItems = build(reads);
-      const n = wtItems.filter((x) => x.part === 'need' && !x.test).length;
-      $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
+      hmCount();
       if (render || wtWantRender) renderWait(late);
       renderSide();
     };
@@ -13539,8 +13503,7 @@ async function loadWait(render) {
   } catch (err) {
     note.hidden = false; listFail(note, 'the queue', () => loadWait(true));
   } finally { wtBusy = false; }
-  const n = wtItems.filter((x) => x.part === 'need' && !x.test).length;
-  $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
+  hmCount();
   if (render || wtWantRender) renderWait(true);
   wtWantRender = false;
   renderSide();
@@ -13555,35 +13518,31 @@ function wtServerItems(rows) {
   }
   return out;
 }
+/** P-010: a reported post by its poster and place, once read. */
+function hmAbout(it) { const p = it.kind === 'post' && ibPosts.get(it.x.id); return p && p.username ? '@' + p.username + (p.place ? ' on ' + p.place : '') : it.title; }
 function wtRowHTML(it, now) {
   const red = it.part === 'need' && now - Date.parse(it.at || 0) > WT_DAY;
   const th = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="" loading="lazy">' : (it.kind === 'fix' || it.kind === 'ready' ? '<svg viewBox="0 0 24 24" width="22" height="22" aria-label="No photo"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' :   /* OD-web-W315-19: a photo glyph, letters only for non-listings */ escapeHtml(String(it.title || '?').trim().charAt(0).toUpperCase()));
   const quick = it.kind === 'ready' ? '<span class="wt-btns"><button type="button" class="wt-btn" data-wt-do="down" data-wt="' + escapeHtml(it.key) + '">Turn down</button><button type="button" class="wt-btn w" data-wt-do="approve" data-wt="' + escapeHtml(it.key) + '"' + (it.e.latitude == null ? ' disabled title="No pin yet"' : '') + '>Approve</button></span>' : '';
   const ai = '';   // W315-7, P-001 (3): no AI buttons anywhere while the AI fix is off
   return '<div class="wt-row' + (wtSel === it.key ? ' on' : '') + '" role="button" tabindex="0" data-wt="' + escapeHtml(it.key) + '"><span class="wt-th">' + th + '</span>'
-    + '<span class="wt-tx"><small' + (it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? ' class="grey"' : '') + '>' + escapeHtml(it.label) + '</small><b>' + escapeHtml(it.title) + '</b><span>' + escapeHtml(it.sub || '') + '</span></span>'
+    + '<span class="wt-tx"><small' + (it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? ' class="grey"' : '') + '>' + escapeHtml(it.label) + '</small><b>' + escapeHtml(hmAbout(it)) + '</b><span>' + escapeHtml(it.sub || '') + '</span></span>'
     + '<span class="wt-end"><span class="wt-age' + (red ? ' red' : '') + '">' + escapeHtml(wtAge(it.at, now)) + '</span>' + quick + ai + '</span></div>';
 }
 function renderWait(keepDetail) {
-  const now = Date.now();
-  const counts = {}; for (const [k] of WT_GROUPS) counts[k] = k === 'all' ? wtItems.filter((x) => !x.test && x.part === 'need').length : wtItems.filter((x) => wtGroup(x) === k && (k === 'test' || x.part === 'need')).length;   // W-446 PF-3: chips count what the tab counts (needs you)
-  if (wtFilter === 'test' && !counts.test) wtFilter = 'all';
-  $('wt-chips').innerHTML = WT_GROUPS.filter(([k]) => (k !== 'test' || counts.test) && (k !== 'evasks' || counts.evasks)) /* W-443: Event asks only when there are some */.map(([k, l]) => '<button type="button" data-wtf="' + k + '" aria-pressed="' + (wtFilter === k) + '">' + l + '<em>' + counts[k] + '</em></button>').join('');
-  const shown = wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === wtFilter));   // W-413 (1): tests only under TEST
-  const need = shown, ai = [];   // P-001 (3): one list
-  $('wt-n-need').textContent = String(need.length);
-  // Reported posts and people, and organiser edits, need a server read (STATUS 25 Nov): shown, never counted.
-  // W-314 OD-web-W315-4: no build note posing as a task; one grey line until the server read lands.
-  const gap = '';   // PQA-5: no 'show here soon' placeholder
-  // P-001 (4): 'Nothing needs you' only when the whole list is empty; an empty chip says so in its own words.
-  const empty = wtFilter === 'all' ? '<div class="wt-row wt-empty" style="cursor:default"><span class="wt-tx"><b>Nothing needs you</b><span>New listings and claims land here.</span></span></div>'
-    : '<div class="wt-row wt-empty" style="cursor:default"><span class="wt-tx"><b>Nothing here</b><span>Pick All to see the rest.</span></span></div>';
-  $('wt-need').innerHTML = (need.length ? need.map((x) => wtRowHTML(x, now)).join('') : empty) + (['all', 'edits', 'reported'].includes(wtFilter) ? gap : '');
+  const now = Date.now(); hmDraw();
+  if (!hmView || !hmView.g) return;   // P-010: Home itself is drawn by hmDraw; this is one kind's list and page
+  wtFilter = hmView.g;
+  const need = wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === wtFilter)), ai = [], shown = need;   // W-413 (1): tests only under Test data
+  if (!need.length && wtFilter !== 'all' && !wtBusy) { hmGo(null); return; }   // the last one is done: back to Home
+  $('hm-all-b').textContent = pnTab === 'inbox' ? '‹ Inbox' : '‹ Home';
+  $('hm-all-h').textContent = (WT_GROUPS.find((x) => x[0] === wtFilter) || ['', ''])[1] + (need.length ? ' ' + need.length : '');
+  $('wt-need').innerHTML = need.length ? need.map((x) => wtRowHTML(x, now)).join('') : '<div class="wt-row wt-empty" style="cursor:default"><span class="wt-tx"><b>Nothing needs you</b></span></div>';
   if (wtSel && !wtItems.some((x) => x.key === wtSel)) wtSel = null;
   if (wtSel && !shown.some((x) => x.key === wtSel)) wtSel = null;
   if (!wtSel && DK.matches) { const first = need[0] || ai[0]; if (first) wtSel = first.key; }
   // A late read never redraws the pane she is typing in (Dex 7 Dec 23:4x (2)); only the lists move.
-  if (keepDetail && wtSel && $('wt-detail').contains(document.activeElement)) { for (const r of document.querySelectorAll('#pane-wait .wt-row[data-wt]')) r.classList.toggle('on', r.dataset.wt === wtSel); return; }
+  if (keepDetail && wtSel && $('wt-detail').contains(document.activeElement)) { for (const r of document.querySelectorAll('#hm-all .wt-row[data-wt]')) r.classList.toggle('on', r.dataset.wt === wtSel); return; }
   wtDetail();
 }
 /* W-423: a team event under 2 people this week, and a proposal everyone agreed (office days, or an event's time) for
@@ -13602,7 +13561,8 @@ function pnBadges() {
   countCredits().catch(() => {});   // W-355: the Needs a credit badge
   loadTickets(null).catch(() => {});
   if (pnTab !== 'earn') (async () => { const { data: o, error } = await db.rpc('earn_overview'); if (error || !o) return; if (!pnShowTest() && !o.test_free) await erDropTest(o); erCounts(o); pnSide(); if (pnTab && pnIsCamp(pnPage(pnTab)[0] || [])) pnHead(pnTab); })().catch(() => {});   // P-006: Scan and Earn's counts are in the Campaigns number from the start
-  loadInbox(false).catch(() => {});    // W-308 G: the unread badge
+  loadInbox().catch(() => {});    // W-308 G; P-010: what's paid and what went wrong
+  hmLoad().catch(() => {});   // P-010: requests, feedback, what's been read
   loadWait(false).catch(() => {});     // W-315: the Needs you badge (and W-202 claims, W-284 orders)
 }
 async function wtLoadTeam() {
@@ -13639,7 +13599,7 @@ let eaCounts = ['follows', 'downloads'], eaObj = null;
 async function eaDetail(it, box, list, i) {
   const r = it.r, who = eaWho(r), day = tmDay(Date.parse(r.starts_at)), attendOnSuna = r.kind === 'attend' && r.on_suna;
   eaCounts = ['follows', 'downloads'];
-  box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+  box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
     + (r.on_suna && r.event_image ? '<div class="ea-pic"><img src="' + escapeHtml(r.event_image) + '" alt="" onerror="this.parentNode.remove()"></div>' : '')
     + '<p class="ea-labs"><span class="ea-lab k">' + (r.kind === 'host' ? 'Host' : 'Attend') + '</span><span class="ea-lab">' + (r.on_suna ? 'On Suna' : 'Not on Suna yet') + '</span></p>'
     + '<h2 class="wt-rep-h">' + escapeHtml(r.title) + '</h2>'
@@ -13699,14 +13659,14 @@ async function eaDecide(it, yes, btn) {
 function wtDetail() {
   const box = $('wt-detail'), it = wtItems.find((x) => x.key === wtSel);
   $('wt-cols').classList.toggle('open', Boolean(it) && !DK.matches);
-  for (const r of document.querySelectorAll('#pane-wait .wt-row[data-wt]')) r.classList.toggle('on', r.dataset.wt === wtSel);
+  for (const r of document.querySelectorAll('#hm-all .wt-row[data-wt]')) r.classList.toggle('on', r.dataset.wt === wtSel);
   if (!it) { box.hidden = true; box.replaceChildren(); return; }
   const list = wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === wtFilter)), i = list.indexOf(it);
   if (it.kind === 'post' || it.kind === 'place' || it.kind === 'flag') { wtReportDetail(it, box, list, i); return; }   // W-413 (2)
   if (it.kind === 'earn_ic' || it.kind === 'earn_place') { erDetail(it, box, list, i); return; }   // W-428
   if (it.kind === 'evask') { eaDetail(it, box, list, i); return; }   // W-443
   if (it.kind === 'teamev' || it.kind === 'teamprop' || it.kind === 'extra') {   // W-423: the line; Approve / Not approved for a proposal, else Shifts
-    box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+    box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
       + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(it.title) + '</h2>' + (it.sub ? '<p class="wt-rep-sub">' + escapeHtml(it.sub) + '</p>' : '')
       + '<div class="wt-foot wt-rep-foot">' + (it.kind === 'teamprop' || it.kind === 'extra' ? '<button type="button" class="wt-btn" data-wt-tp="no">Not approved</button><button type="button" class="wt-btn w" data-wt-tp="yes">Approve</button>' : '<button type="button" class="wt-btn w" data-wt-go="shifts">Open Shifts</button>') + '</div>';
     box.hidden = false; return;
@@ -13715,7 +13675,7 @@ function wtDetail() {
   const pic = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="">' : 'No photo yet';
   const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span' + (m[0] === 'dup' ? ' class="dup"' : '') + '>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';   // OD-web-W412-7: 'Same photo as' is the grey label
   const facts = e ? [wtWhen(e), e.venue, e.latitude != null ? 'Pin set' : 'No pin', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : '', tmEntryLabel(e.entry_type), e.organiser && e.organiser.name ? 'By ' + e.organiser.name : ''].filter(Boolean).join(', ')
-    : it.f ? 'Flagged ' + wtAge(it.at, Date.now()) + ' ago' : it.fb ? String(it.fb.body || '') : it.r ? 'Reported ' + wtAge(it.at, Date.now()) + ' ago' : it.sub;
+    : it.f ? 'Flagged ' + wtAge(it.at, Date.now()) + ' ago' : it.r ? 'Reported ' + wtAge(it.at, Date.now()) + ' ago' : it.sub;
   // P-001 (3): no AI plan and no AI button until the AI fix is live; the listing says what's missing in one line.
   const k = escapeHtml(it.key), fixBtn = '<button type="button" class="wt-btn" data-wt-fixme>Fix it myself</button>';
   const blocked = it.kind === 'fix' && it.miss ? it.miss.filter((m) => m[0] === 'pin' || m[0] === 'price').map((m) => m[0]) : [];
@@ -13841,8 +13801,8 @@ function wtRecheck(it, keep) {
   else if (wtPhotoOnly(miss)) { it.kind = 'ready'; it.label = 'Listing'; it.miss = miss; it.sub = wtMissLine(miss); }
   else { it.kind = 'fix'; it.label = 'Missing info'; it.miss = miss; it.sub = wtMissLine(miss); }
   it.thumb = it.e.image_url || it.thumb;
-  if (was !== it.kind) renderWait(keep); else { const r = document.querySelector('#pane-wait .wt-row[data-wt="' + CSS.escape(it.key) + '"]'); if (r) r.outerHTML = wtRowHTML(it, Date.now()); }
-  const n = wtItems.filter((x) => x.part === 'need' && !x.test).length; $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
+  if (was !== it.kind) renderWait(keep); else { const r = document.querySelector('#hm-all .wt-row[data-wt="' + CSS.escape(it.key) + '"]'); if (r) r.outerHTML = wtRowHTML(it, Date.now()); }
+  hmCount();
 }
 let wtTyping = null;
 /* P-009: 'Paste a Google Maps link' on a listing and on a place. Read once per paste, saved once, on the listing it was pasted on
@@ -13987,14 +13947,14 @@ async function wtPhoto(file, input) {
 /** Approve / Turn down / Mark sorted: off the list now, written after the Undo window. */
 function wtDecide(it, what, why) {
   wtFlush();
-  const idx = wtItems.indexOf(it), part = it.part;
+  const g = wtGroup(it), mates = () => wtItems.filter((x) => (wtFilter === 'all' ? !x.test : wtGroup(x) === g)), idx = wtItems.indexOf(it), at = mates().indexOf(it);
   wtItems.splice(idx, 1);
-  const next = wtItems.filter((x) => x.part === part)[Math.min(idx, wtItems.filter((x) => x.part === part).length - 1)] || null;
+  const left = mates(), next = left[Math.min(at, left.length - 1)] || null;   // P-010: the next one of the same kind
   wtSel = next ? next.key : null;
   renderWait(); wtBadge();   // W-413 (2): the badge drops on the tap, not after the Undo window
-  const words = what === 'approve' ? 'Approved' : what === 'sorted' ? 'Marked sorted' : what === 'notok' ? 'Marked not a problem' : what === 'fixed' ? 'Marked fixed' : 'Turned down';
+  const words = what === 'approve' ? 'Approved' : what === 'hide' ? 'Post hidden' : what === 'notok' ? 'Marked not a problem' : what === 'fixed' ? 'Marked fixed' : 'Turned down';
   const t = document.createElement('div'); t.className = 'wt-toast'; t.setAttribute('role', 'status');
-  t.append(wtToastText(what === 'notok' || what === 'fixed' ? words : words + ': ' + String(it.title).slice(0, 40)));   // W-413 (2): the frame's toast is the words alone
+  t.append(wtToastText(what === 'notok' || what === 'fixed' || what === 'hide' ? words : words + ': ' + String(it.title).slice(0, 40)));   // W-413 (2): the frame's toast is the words alone
   const u = document.createElement('button'); u.type = 'button'; u.textContent = 'Undo'; t.appendChild(u);
   document.body.appendChild(t);
   const p = { it, what, why, idx, t, timer: setTimeout(() => wtCommit(p), WT_UNDO_MS) };
@@ -14007,16 +13967,15 @@ async function wtCommit(p) {
     let r;
     if (p.what === 'approve') r = await db.from('world_events').update({ status: 'approved' }).eq('id', p.it.e.id).eq('status', 'pending').select('id');
     else if (p.what === 'down') r = await db.from('world_events').update({ status: 'rejected', review_note: p.why }).eq('id', p.it.e.id).eq('status', 'pending').select('id');
+    else if (p.what === 'hide') { const h = await db.rpc('admin_set_post_status', { p_post_id: p.it.x.id, p_status: 'hidden' }); r = h.error ? h : await wtDecideReport(p.it, 'fixed'); }   // P-010
     else if (p.what === 'notok' || p.what === 'fixed') r = await wtDecideReport(p.it, p.what);
-    else if (p.what === 'sorted') r = await db.from('feedback').update({ status: 'sorted', handled_at: new Date().toISOString(), handled_by: (profile && profile.username) || 'panel' }).eq('id', p.it.fb.id).select('id');
     if (r && r.error) throw new Error(r.error.message);
     if (r && (!r.data || !r.data.length)) throw new Error('nothing changed (already decided?)');
   } catch (err) {
     alertOnce('Couldn\'t save "' + p.it.title + '": ' + (err && err.message ? err.message : 'try again'));
     loadWait(true);
   }
-  const n = wtItems.filter((x) => x.part === 'need' && !x.test).length;
-  $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0); renderSide();
+  hmCount(); renderSide();
 }
 /* ── W-413 (2) (claude/design/panel-dismiss-keep-1212/panel-dismiss-keep.png, Brian 14:25): Not a problem / Fixed on
    reported posts, reported places and place checks. One tap, no reason; the 5 s Undo as Approve has. Writes (nothing is
@@ -14122,10 +14081,11 @@ function wtPlaceField(ev) {
   return true;
 }
 async function wtReportDetail(it, box, list, i) {
-  const key = it.key, head = (sub) => '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
-    + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(it.title) + '</h2>' + (sub ? '<p class="wt-rep-sub">' + escapeHtml(sub) + '</p>' : '');
+  const key = it.key, head = (sub) => '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
+    + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(hmAbout(it)) + '</h2>' + (sub ? '<p class="wt-rep-sub">' + escapeHtml(sub) + '</p>' : '');
   const foot = '<div class="wt-foot wt-rep-foot"><button type="button" class="wt-btn" data-wt-do="notok" data-wt="' + escapeHtml(key) + '">Not a problem</button><button type="button" class="wt-btn w" data-wt-do="fixed" data-wt="' + escapeHtml(key) + '">Fixed</button></div>';
-  const draw = (sub, body) => { if (wtSel !== key) return; box.innerHTML = head(sub) + '<div class="wt-rep">' + body + '</div>' + foot; box.hidden = false; wtMountMaps(box); };
+  const hide = it.kind === 'post' ? '<button type="button" class="wt-btn hm-hide" data-wt-do="hide" data-wt="' + escapeHtml(key) + '">Hide the post</button>' : '';   // P-010: Brian can take it down
+  const draw = (sub, body) => { if (wtSel !== key) return; box.innerHTML = head(sub) + '<div class="wt-rep">' + body + '</div>' + hide + foot; box.hidden = false; wtMountMaps(box); };
   if (it.kind === 'post') {
     const x = it.x;
     draw('', wtRows([['Reason', wtWord(x.detail || 'No reason given')], ['Reported by', x.reports > 1 ? x.reports + ' people' : '1 person'], ['Reported', wtWhenLong(x.at)]]));
@@ -14183,13 +14143,12 @@ async function scSave(eventId, on, apply) {
   u.onclick = async () => { clearTimeout(timer); t.remove(); scToast = null; apply(!on); const r = await db.from('world_events').update({ shows_children: !on }).eq('id', eventId); if (r.error) apply(on); };
   return true;
 }
-function wtBadge() { const n = wtItems.filter((x) => x.part === 'need' && !x.test).length; $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0); renderSide(); }
+function wtBadge() { hmCount(); renderSide(); }
 /* W315-LOGIC-END */
 function alertOnce(msg) { const n = $('wt-note'); n.hidden = false; n.textContent = msg; }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') wtFlush(); });
 window.addEventListener('pagehide', wtFlush);
-$('pane-wait').addEventListener('click', (ev) => {
-  const f = ev.target.closest('[data-wtf]'); if (f) { wtFilter = f.dataset.wtf; wtSel = null; renderWait(); return; }
+$('hm-all').addEventListener('click', (ev) => {
   // OD-web-W315-5: 'Move the pin' swaps the snapshot for a live map with a draggable pin; dropping it saves.
   const mv = ev.target.closest('[data-wt-movepin]'); if (mv) { wtMovePin(mv); return; }
   const fx = ev.target.closest('[data-wt-fixme]'); if (fx) { const d = $('wt-fixme'); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); const f = d.querySelector('input,textarea,select'); if (f) f.focus({ preventScroll: true }); } return; }   // W-314 OD-web-W315-3: opens the fields in place
@@ -14201,7 +14160,8 @@ $('pane-wait').addEventListener('click', (ev) => {
       wtTeamItems = wtTeamItems.filter((x) => x.key !== it.key); wtItems = wtItems.filter((x) => x.key !== it.key); wtSel = null; teWeek = null; renderWait(); }); return; }
   const eab = ev.target.closest('[data-ea]');
   if (eab) { const it = wtItems.find((x) => x.key === wtSel); if (it && it.kind === 'evask' && !eab.disabled) eaDecide(it, eab.dataset.ea === 'yes', eab); return; }   // W-443
-  if (ev.target.closest('[data-wt-back]')) { wtSel = null; wtDetail(); return; }
+  if (ev.target.closest('[data-hm-home]')) { hmBack(); return; }
+  if (ev.target.closest('[data-wt-back]')) { if (hmView && hmView.row) { hmBack(); return; } wtSel = null; wtDetail(); return; }   // P-010: opened from a row on Home, back is Home
   if (ev.target.closest('[data-wt-cancel]')) { $('wt-why-box').hidden = true; return; }
   const sc = ev.target.closest('[data-sc]');
   if (sc) { ev.preventDefault(); const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.e) return; const e = it.e;
@@ -14211,19 +14171,19 @@ $('pane-wait').addEventListener('click', (ev) => {
     ev.stopPropagation();
     const it = wtItems.find((x) => x.key === d.dataset.wt); if (!it || d.disabled) return;
     if (d.dataset.wtDo === 'approve') { if (it.e.latitude == null) return; wtDecide(it, 'approve'); return; }
-    if (d.dataset.wtDo === 'sorted') { wtDecide(it, 'sorted'); return; }
+    if (d.dataset.wtDo === 'hide') { if (d.dataset.sure) { wtDecide(it, 'hide'); return; } d.dataset.sure = '1'; d.textContent = 'Hide it from everyone'; return; }   // P-010: a second tap confirms
     if (d.dataset.wtDo === 'notok' || d.dataset.wtDo === 'fixed') { wtDecide(it, d.dataset.wtDo); return; }   // W-413 (2)
     if (d.dataset.wtDo === 'down') { wtSel = it.key; wtDetail(); $('wt-why-box').hidden = false; $('wt-why').focus(); return; }
     if (d.dataset.wtDo === 'down-go') { const why = $('wt-why').value.trim(); if (!why) { $('wt-why').focus(); return; } wtDecide(it, 'down', why); return; }
   }
-  const row = ev.target.closest('.wt-row[data-wt]'); if (row) { wtSel = row.dataset.wt; wtDetail(); if (!DK.matches) window.scrollTo(0, 0); }
+  const row = ev.target.closest('.wt-row[data-wt]'); if (row) { wtSel = row.dataset.wt; if (hmView && hmView.g === 'reported') hmSeen([wtSel]); wtDetail(); if (!DK.matches) window.scrollTo(0, 0); }
 });
-$('pane-wait').addEventListener('input', wtField);
-$('pane-wait').addEventListener('change', (ev) => { if (ev.target.id === 'wt-photo') wtPhoto(ev.target.files && ev.target.files[0], ev.target); else wtField(ev); });
-$('pane-wait').addEventListener('click', (ev) => { const d = ev.target.closest('.wt-dp input[type=date]'); if (d && typeof d.showPicker === 'function') { try { d.showPicker(); } catch (e) { /* not from this gesture */ } } });   // P-001 (5)
-$('pane-wait').addEventListener('dragover', (ev) => { if (ev.target.closest('.wt-drop')) ev.preventDefault(); });
-$('pane-wait').addEventListener('drop', (ev) => { const d = ev.target.closest('.wt-drop'); if (!d) return; ev.preventDefault(); wtPhoto(ev.dataTransfer.files && ev.dataTransfer.files[0]); });
-$('pane-wait').addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.wt-row[data-wt]')) { ev.preventDefault(); ev.target.click(); } });
+$('hm-all').addEventListener('input', wtField);
+$('hm-all').addEventListener('change', (ev) => { if (ev.target.id === 'wt-photo') wtPhoto(ev.target.files && ev.target.files[0], ev.target); else wtField(ev); });
+$('hm-all').addEventListener('click', (ev) => { const d = ev.target.closest('.wt-dp input[type=date]'); if (d && typeof d.showPicker === 'function') { try { d.showPicker(); } catch (e) { /* not from this gesture */ } } });   // P-001 (5)
+$('hm-all').addEventListener('dragover', (ev) => { if (ev.target.closest('.wt-drop')) ev.preventDefault(); });
+$('hm-all').addEventListener('drop', (ev) => { const d = ev.target.closest('.wt-drop'); if (!d) return; ev.preventDefault(); wtPhoto(ev.dataTransfer.files && ev.dataTransfer.files[0]); });
+$('hm-all').addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.wt-row[data-wt]')) { ev.preventDefault(); ev.target.click(); } });
 /* ── W-315 (3): report views. Organisers and partners (tiles + table; a row opens their page) and Feedback. ── */
 let ogRows = [], ogLive = new Map(), ogFilter = 'all';
 const ogPlan = (o) => (o.plan === 'partner' && o.plan_until && Date.parse(o.plan_until) <= Date.parse('2027-01-31T23:59:59+08:00') ? 'founding' : o.plan || 'listed');
@@ -14305,34 +14265,6 @@ async function ogDetail() {
 }
 $('og-detail').addEventListener('click', (e) => { if (e.target.closest('[data-og-back]')) { ogSel = null; renderOrgs(); ogDetail(); } });
 
-let fbkRows = [], fbkFilter = 'open';
-async function loadFeedback() {
-  const note = $('fbk-note');
-  try {
-    const { data, error } = await db.from('feedback').select('id,created_at,kind,body,status,handled_at,app_version').order('created_at', { ascending: false }).limit(300);
-    if (error) throw new Error(error.message);
-    fbkRows = data || []; note.hidden = true; renderFeedback();
-  } catch (err) { note.hidden = false; listFail(note, 'feedback', () => loadFeedback()); }
-}
-function renderFeedback() {
-  const open = fbkRows.filter((f) => !f.handled_at);
-  $('fbk-chips').innerHTML = [['open', 'To sort', open.length], ['all', 'All', fbkRows.length]]
-    .map(([k, l, n]) => '<button type="button" data-fbk="' + k + '" aria-pressed="' + (fbkFilter === k) + '">' + l + '<em>' + n + '</em></button>').join('');
-  const rows = fbkFilter === 'open' ? open : fbkRows;
-  $('fbk-table').innerHTML = rows.length ? '<table><thead><tr><th>Sent</th><th>Kind</th><th>What they said</th><th class="dk">Version</th><th></th></tr></thead><tbody>'
-    + rows.map((f) => '<tr><td>' + escapeHtml(new Date(f.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })) + '</td><td>' + escapeHtml(f.kind || '') + '</td><td>' + escapeHtml(f.body || '') + '</td><td class="dk">' + escapeHtml(f.app_version || '') + '</td><td>' + (f.handled_at ? '<span class="sub">Sorted</span>' : '<button type="button" class="ghost fbk-sort" data-fbk-sort="' + escapeHtml(f.id) + '">Mark sorted</button>') + '</td></tr>').join('') + '</tbody></table>'
-    : '<p class="sub" style="padding:16px;margin:0">' + (fbkFilter === 'open' ? 'Nothing to sort.' : 'No feedback yet.') + '</p>';
-}
-$('fbk-chips').addEventListener('click', (e) => { const b = e.target.closest('[data-fbk]'); if (b) { fbkFilter = b.dataset.fbk; renderFeedback(); } });
-// P-001 (9): feedback is sorted here now (it left Waiting on you), with the same write the queue made.
-$('fbk-table').addEventListener('click', async (e) => {
-  const b = e.target.closest('[data-fbk-sort]'); if (!b) return; const f = fbkRows.find((x) => String(x.id) === b.dataset.fbkSort); if (!f) return;
-  b.disabled = true; b.textContent = 'Saving…';
-  const at = new Date().toISOString();
-  const r = await db.from('feedback').update({ status: 'sorted', handled_at: at, handled_by: (profile && profile.username) || 'panel' }).eq('id', f.id).select('id').then((x) => x, () => ({ error: 1 }));
-  if (r.error || !r.data || !r.data.length) { b.disabled = false; b.textContent = 'Didn’t save. Try again'; return; }
-  f.handled_at = at; renderFeedback();
-});
 let orRows = [];
 async function orCall(body) {
   const token = await amToken();
@@ -14365,11 +14297,12 @@ function renderOrders() {
   // W-308 H/I: by ready-by, late first; one order opens its steps and what we provide.
   $('or-list').innerHTML = o ? orDetail(o) : orSort(orRows).map((x) => orListCard(x)).join('');
 }
-let ibRows = [], ibFilter = 'all';
-async function loadInbox(render) {
+/* P-010: the alerts. Home shows only what somebody paid, a payment that went wrong, and a plan that ended; a report reads its post's
+   place and poster from here. New listings, orders and organisers have their own rows on Home. */
+let ibRows = [];
+async function loadInbox() {
   let out;
-  try { out = await orCall({ action: 'inbox_list' }); }
-  catch (e) { if (render) { $('ib-list').innerHTML = ''; $('ib-note').hidden = false; listFail($('ib-note'), 'the inbox', () => loadInbox(true)); } return; }
+  try { out = await orCall({ action: 'inbox_list' }); } catch (e) { return; }
   ibRows = out.items || [];
   await pnLoadTesters();   // P-001 (10)
   const postIds = [...new Set(ibRows.filter((x) => x.kind === 'post_reported' && x.detail && x.detail.post).map((x) => x.detail.post))].filter((x) => !ibPosts.has(x));
@@ -14380,31 +14313,169 @@ async function loadInbox(render) {
     const ln = new Map(lq.map((l) => [l.id, l.name]));
     for (const x of pq) ibPosts.set(x.id, { username: x.username || '', user_id: x.user_id, place: ln.get(x.landmark_id) || '' });
   }
-  const n = ibCount();
-  $('inbox-count').textContent = String(n); $('inbox-count').classList.toggle('zero', n === 0);
-  if (typeof dkTab !== 'undefined' && dkTab === 'home' && typeof renderDkHome === 'function') renderDkHome();
-  if (render) renderInbox();
+  hmDraw();
 }
-function ibCount() { return ibRows.filter((x) => !x.read_at && !ibTest(x) && ibMeans(x).need).length; }   // W-446: only Needs you counts
-function renderInbox() {
-  const showTest = pnShowTest();   // P-001 (10): the one switch, in Account and build
-  const open = ibRows.filter((x) => !x.read_at && (showTest || !ibTest(x)));
-  const need = open.filter((x) => ibMeans(x).need), fyi = open.filter((x) => !ibMeans(x).need);
-  $('ib-need-h').hidden = $('ib-need').hidden = !need.length; $('ib-need').innerHTML = need.map(ibItem).join('');
-  $('ib-fyi-h').hidden = $('ib-fyi').hidden = !fyi.length; $('ib-fyi').innerHTML = fyi.map(ibItem).join('');
-  $('ib-all-read').hidden = !fyi.length; $('ib-all-read').classList.toggle('pn-in-head', typeof pnOn === 'function' && pnOn());   // in the Panel it lives in the heading
-  if (typeof pnOn === 'function' && pnOn() && pnTab === 'inbox') pnHead('inbox');
-  $('ib-note').hidden = open.length > 0; $('ib-note').textContent = 'Nothing new. Listings, payments and new partners show here.';
-  const n = ibCount(); $('inbox-count').textContent = String(n); $('inbox-count').classList.toggle('zero', n === 0);
+/* ── P-010 Home, priorities first (Brian approved 23 Dec 16:43; claude/design/panel-home-2312/panel-home-priorities.jpg). Admin only.
+   Priorities: count tiles, New leads, Event requests, Paid, Everything else. Inbox: Reports, Requests to Unaryx, Feedback.
+   Newest first, three a section, a section or tile with nothing is left out. hmView: null = Home itself; {g} = one kind's list and page
+   (renderWait); {t} = a whole table; {one, id} = one row's own page. The server part is claude/sql/panel-2312-home.sql
+   (panel_home_inbox, panel_home_seen, panel_feedback_set); until it runs, requests, feedback and Mark all read stay out. ── */
+let hmView = null, hmBox = null, hmDone = false;
+const HM_FROM = { partner: 'Partner page', business_chat: 'Business chat', contact_form: 'Contact form', staff_lead: 'Met by staff' };
+const HM_FB = { broken: 'Something’s broken', wrong_info: 'Wrong info', idea: 'Idea', other: 'Other' };
+const HM_ALERT = { payment_failed: ['pay', 'Payment failed'], price_mismatch: ['pay', 'Checkout refused'], refund_asked: ['refund', 'Refund asked'], plan_cancelled: ['cancel', 'Plan cancelled'], subscription_cancelled: ['cancel', 'Plan cancelled'] };
+const HM_ALERTS = [['pay', 'Payment problems'], ['refund', 'Refunds asked'], ['cancel', 'Plans cancelled']];
+const hmE = (x) => escapeHtml(String(x == null ? '' : x));
+const hmNew = (a, b) => String(b.at || '').localeCompare(String(a.at || ''));
+const hmWhen = (at) => (Date.now() - Date.parse(at || 0) < WT_DAY ? wtAge(at, Date.now()) : at ? wtDay(at) : '');
+function hmMoney(n, cur) { n = Number(n); if (!Number.isFinite(n)) return ''; const c = String(cur || 'myr').toLowerCase(); return (OR_SYM[c] || c.toUpperCase() + ' ') + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }); }
+const hmShown = (test) => pnShowTest() || !test;
+function hmLeads() { return plMerge(plLive().filter((r) => HM_FROM[r.kind] && (r.lead_status || 'new') === 'new')).map((r) => ({ id: plKey(r), at: r.created_at, r })).sort(hmNew); }
+function hmEvents() { return wtItems.filter((x) => wtGroup(x) === 'listings').sort(hmNew); }
+function hmNext(o) {   // the order's one next step, with its day
+  const t = orNextTask(o), d = wtDay((t && t.due) || o.ready_by || '');
+  if (o.step === 'paid') return 'Get the details';
+  if (o.step === 'approved') return d ? 'Deliver by ' + d : 'Deliver it';
+  const w = o.step === 'changes' ? 'Changes' : 'Drafts'; return d ? w + ' due ' + d : w + ' to send';
 }
-$('pane-inbox').addEventListener('click', (e) => {
-  const read = (it) => { it.read_at = new Date().toISOString(); orCall({ action: 'inbox_read', id: it.id }).catch(() => {}); };
-  const op = e.target.closest('[data-ib-open]');
-  if (op) { const it = ibRows.find((x) => x.id === op.dataset.ibOpen); if (!it) return; read(it); renderInbox(); const go = ibMeans(it).go; if (go) switchTab(go); return; }
-  const dn = e.target.closest('[data-ib-done]');
-  if (dn) { const it = ibRows.find((x) => x.id === dn.dataset.ibDone); if (!it) return; const row = dn.closest('.ib-item'); row.classList.add('gone'); read(it); setTimeout(renderInbox, 220); return; }
-  if (e.target.closest('#ib-all-read')) { for (const it of ibRows.filter((x) => !x.read_at && !ibMeans(x).need && (pnShowTest() || !ibTest(x)))) read(it); renderInbox(); }   // the information items only
-});
+/** Everybody who paid and is waiting on us: content orders, a new partner plan nobody has said hello to, tickets somebody says they paid. */
+function hmPaid() {
+  const out = [];
+  for (const o of orRows.filter((x) => WT_OUR_MOVE.includes(x.step))) { const n = (o.items || []).length;
+    out.push({ k: 'order', id: o.session_id, at: o.created_at || o.step_at, what: (OR_ITEM[((o.items || [])[0] || {}).key] || 'Order') + (n > 1 ? ' and ' + (n - 1) + ' more' : ''), who: orWho(o) || o.email || '', amount: o.amount_total == null ? '' : hmMoney(Number(o.amount_total) / 100, o.currency), next: hmNext(o) }); }
+  for (const a of ibRows.filter((x) => x.kind === 'partner_joined' && !x.read_at && hmShown(ibTest(x)))) out.push({ k: 'alert', id: a.id, at: a.created_at, what: 'Partner plan', who: a.title || '', amount: hmPlanPaid(a), next: 'Say hello' });
+  const now = Date.now();
+  for (const t of tkRows.filter((x) => tkState(x, now) === 'claimed' && hmShown(pnTestWords(x.event_name) || pnTestUser({ email: x.buyer_email })))) out.push({ k: 'ticket', id: t.pay_ref || '', at: t.claimed_paid_at, what: 'Ticket for ' + (t.event_name || 'an event'), who: t.buyer_name || t.buyer_email || '', amount: hmMoney(t.amount_due, 'myr'), next: 'Check the payment' });
+  return out.sort(hmNew);
+}
+function hmPlanPaid(a) {   // 'MYR 1520.00' on the payment's own alert
+  const slug = (a.detail || {}).slug, p = slug && ibRows.find((x) => x.kind === 'payment_received' && (x.detail || {}).slug === slug), m = p && /^([A-Z]{3})\s+([\d.]+)$/.exec(String((p.detail || {}).amount || ''));
+  return m ? hmMoney(m[2], m[1]) : '';
+}
+const hmAlerts = (g) => ibRows.filter((x) => (HM_ALERT[x.kind] || [])[0] === g && !x.read_at && hmShown(ibTest(x) || (x.detail || {}).mode === 'test')).map((x) => ({ k: 'alert', id: x.id, at: x.created_at, x })).sort(hmNew);
+const hmReports = () => wtItems.filter((x) => wtGroup(x) === 'reported').sort(hmNew);
+const hmReqs = () => ((hmBox && hmBox.requests) || []).filter((x) => hmShown(x.is_test)).sort(hmNew);
+const hmFbs = (done) => ((hmBox && hmBox.feedback) || []).filter((x) => hmShown(x.is_test) && (x.status === 'done') === !!done).sort(hmNew);
+const hmUnread = () => { const seen = new Set((hmBox && hmBox.seen) || []); return hmReports().map((x) => x.key).concat(hmReqs().map((x) => x.key)).filter((k) => !seen.has(k)); };
+/** [address, name, count] of each small tile; a kind with nothing waiting is left out. */
+function hmRest() {
+  const np = $('newp-count'), out = [];   // newp = P-007, Places people add
+  if (np && Number(np.textContent) > 0) out.push(['tab:newp', 'Places people add', Number(np.textContent)]);
+  for (const g of ['claims', 'edits', 'extra', 'evasks', 'team', 'earn', 'checks', 'other']) { const n = wtItems.filter((x) => wtGroup(x) === g).length; if (n) out.push([g === 'claims' ? 'tab:claims' : 'g:' + g, WT_GROUPS.find((x) => x[0] === g)[1], n]); }
+  for (const [g, name] of HM_ALERTS) { const n = hmAlerts(g).length; if (n) out.push(['t:' + g, name, n]); }
+  const t = wtItems.filter((x) => x.test).length; if (t) out.push(['g:test', 'Test data', t]);
+  return out;
+}
+function hmCount() {   // the two tabs' numbers; Home's in the side menu is both
+  const set = (id, n) => { const b = $(id); if (b && b.textContent !== String(n)) { b.textContent = String(n); b.classList.toggle('zero', !n); } };
+  set('wait-count', hmLeads().length + hmEvents().length + hmPaid().length); set('inbox-count', hmUnread().length);
+}
+const hmBtn = (to, label, cls) => '<button type="button" class="hm-b' + (cls ? ' ' + cls : '') + '" data-hm="' + hmE(to) + '">' + label + '</button>';
+const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.tag ? '<i class="hm-tag">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
+const hmTable = (cls, cols, rows) => '<div class="hm-t ' + cls + '"><div class="hm-th">' + cols.map((c) => '<span>' + c + '</span>').join('') + '<span></span></div>' + rows.join('') + '</div>';
+const hmSec = (id, name, n, all, body) => '<section class="hm-sec" id="hm-' + id + '"><div class="hm-h"><h2>' + name + '</h2>' + (n ? '<em>' + n + '</em>' : '') + (all ? hmBtn(all, 'See all') : '') + '</div>' + body + '</section>';
+const hmLeadRow = (x) => hmRow(plWho(x.r), [x.r.org && x.r.name !== x.r.org ? x.r.name : '', HM_FROM[x.r.kind], wtDay(x.at)], hmBtn('lead:' + x.id, 'Open'));
+function hmEventRow(it) {
+  const e = it.e, day = (() => { try { return new Date(e.start_time).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: wtTz(e) }).replace(',', ''); } catch (err) { return ''; } })();
+  const need = it.kind === 'fix' && it.miss ? it.miss.filter((m) => m[0] === 'pin' || m[0] === 'price').map((m) => m[0])[0] : e.latitude == null ? 'pin' : null, k = hmE(it.key);
+  return '<div class="hm-r"><button type="button" class="hm-n" data-hm="ev:' + k + '">' + hmE(it.title) + '</button><span class="hm-m"><span>' + hmE((e.organiser || {}).name) + '</span><span>' + hmE(day) + '</span></span><span class="hm-a"><button type="button" class="hm-b" data-hm-down="' + k + '">Turn down</button>'
+    + (need ? hmBtn('ev:' + it.key, 'Add the ' + need) : '<button type="button" class="hm-b go" data-hm-ok="' + k + '">Approve</button>') + '</span></div>';
+}
+const hmPaidRow = (p) => hmRow(p.what, [p.who, p.amount, { tag: p.next }], hmBtn(p.k + ':' + p.id, 'Open'));
+const hmReportRow = (it) => hmRow(it.label, [hmAbout(it), hmWhen(it.at)], hmBtn('rep:' + it.key, 'Open'));
+const HM_REQ = { delete_account: 'Delete my account', data_request: 'Data request', appeal: 'Appeal' };
+const hmReqRow = (x) => hmRow(HM_REQ[x.kind] || 'Request', [x.username || 'No username', hmWhen(x.at)], hmBtn('req:' + x.key, 'Open'));
+const hmFbWho = (f) => (f.username ? '@' + f.username : f.email || 'Not signed in');
+const hmFbRow = (f) => hmRow(f.message || 'No words', [HM_FB[f.kind] || 'Other', hmFbWho(f), hmWhen(f.at)], hmBtn('fb:' + f.id, 'Open'));
+const hmAlertRow = (a) => hmRow(a.x.title || HM_ALERT[a.x.kind][1], [HM_ALERT[a.x.kind][1], hmWhen(a.at)], hmBtn('alert:' + a.id, 'Open'));
+function hmDraw() {
+  if (!$('hm-pr') || !pnOn()) return;
+  hmCount();
+  $('hm-pr').hidden = $('hm-in').hidden = !!hmView; $('hm-all').hidden = !(hmView && hmView.g); $('hm-page').hidden = !(hmView && !hmView.g);
+  const ev = hmEvents(), ld = hmLeads(), pd = hmPaid(), rest = hmRest(), more = rest.reduce((a, x) => a + x[2], 0);
+  const tiles = [['leads', 'New leads', ld.length], ['events', 'Event requests', ev.length], ['paid', 'Paid', pd.length], ['rest', 'Everything else', more]].filter((x) => x[2]);
+  $('hm-pr').innerHTML = !tiles.length ? (wtBusy ? $('hm-pr').innerHTML : '<p class="hm-none">Nothing needs you.</p>')
+    : '<div class="hm-tiles">' + tiles.map(([to, name, n]) => '<button type="button" class="hm-tile" data-hm-to="hm-' + to + '"><b>' + n + '</b><span>' + name + '</span></button>').join('') + '</div>'
+      + (ld.length ? hmSec('leads', 'New leads', ld.length, 'tab:plead', hmTable('c4', ['Business', 'Contact', 'From', 'When'], ld.slice(0, 3).map(hmLeadRow))) : '')
+      + (ev.length ? hmSec('events', 'Event requests', ev.length, 'g:listings', hmTable('c3', ['Event', 'Organiser', 'Date'], ev.slice(0, 3).map(hmEventRow))) : '')
+      + (pd.length ? hmSec('paid', 'Paid', pd.length, 't:paid', hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], pd.slice(0, 3).map(hmPaidRow))) : '')
+      + (rest.length ? hmSec('rest', 'Everything else', 0, '', '<div class="hm-rest">' + rest.map(([to, name, n]) => '<div class="hm-mini"><b>' + n + '</b><span>' + name + '</span>' + hmBtn(to, 'Open') + '</div>').join('') + '</div>') : '');
+  const rp = hmReports(), rq = hmReqs(), fb = hmFbs(false), fbAny = fb.length || hmFbs(true).length;
+  $('hm-in').innerHTML = (rp.length ? hmSec('reports', 'Reports', rp.length, 'g:reported', hmTable('c3i', ['What', 'About', 'When'], rp.slice(0, 3).map(hmReportRow))) : '')
+    + (rq.length ? hmSec('reqs', 'Requests to Unaryx', rq.length, 't:requests', hmTable('c3i', ['What', 'From', 'When'], rq.slice(0, 3).map(hmReqRow))) : '')
+    + (fbAny ? hmSec('fb', 'Feedback', fb.length, 't:feedback', '') : '') || (wtBusy ? '' : '<p class="hm-none">Nothing new.</p>');
+  const hide = !hmBox || !hmUnread().length, all = $('ib-all-read'), was = all.hidden; all.hidden = hide; all.classList.add('pn-in-head');
+  if (was !== hide && pnTab === 'inbox') pnHead('inbox');
+  if (hmView && !hmView.g) hmPage();
+}
+function hmPage() {
+  const box = $('hm-page'), v = hmView, bar = (t) => '<div class="hm-bar"><button type="button" class="hm-b" data-hm-home>‹ ' + (v.from ? 'Back' : pnTab === 'inbox' ? 'Inbox' : 'Home') + '</button><h2>' + t + '</h2></div>';
+  if (v.t) {
+    const done = hmFbs(true), T = { paid: ['Paid', () => hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], hmPaid().map(hmPaidRow)), hmPaid().length], requests: ['Requests to Unaryx', () => hmTable('c3i', ['What', 'From', 'When'], hmReqs().map(hmReqRow)), hmReqs().length],
+      feedback: ['Feedback', () => (hmFbs(false).length ? hmTable('c4f', ['What they said', 'Kind', 'From', 'When'], hmFbs(false).map(hmFbRow)) : '<p class="hm-none">Nothing to read.</p>')
+        + (done.length ? '<p class="hm-more">' + hmBtn('done', hmDone ? 'Hide done' : 'Show ' + done.length + ' done') + '</p>' + (hmDone ? hmTable('c4f', ['What they said', 'Kind', 'From', 'When'], done.map(hmFbRow)) : '') : ''), 1] };
+    const al = HM_ALERTS.find((x) => x[0] === v.t), d = al ? [al[1], () => hmTable('c3i', ['Who', 'What', 'When'], hmAlerts(v.t).map(hmAlertRow)), hmAlerts(v.t).length] : T[v.t];
+    if (!d || !d[2]) { hmGo(null); return; }
+    box.innerHTML = bar(d[0]) + d[1](); return;
+  }
+  const card = (label, title, rows, text, acts) => { box.innerHTML = bar('') + '<div class="hm-one"><p class="hm-lab">' + hmE(label) + '</p><h2>' + hmE(title) + '</h2>' + (text ? '<p class="hm-say">' + hmE(text) + '</p>' : '') + wtRows(rows) + (acts ? '<div class="hm-acts">' + acts + '</div>' : '') + '<p class="err" id="hm-err" hidden></p></div>'; };
+  if (v.one === 'fb') {
+    const f = ((hmBox && hmBox.feedback) || []).find((x) => String(x.id) === v.id); if (!f) { hmGo(null); return; }
+    card(HM_FB[f.kind] || 'Feedback', hmFbWho(f), [['Email', f.username ? f.email : ''], ['About', f.about], ['Screen', f.screen], ['City', f.city], ['Phone', [f.device, f.ios_version && 'iOS ' + f.ios_version].filter(Boolean).join(' on ')], ['Suna', f.app_version], ['Sent', wtWhenLong(f.at)]], f.message,
+      (f.email ? '<a class="hm-b" href="mailto:' + hmE(f.email) + '">Reply</a>' : '') + (f.status === 'done' ? hmBtn('fbset:new', 'Put it back') : hmBtn('fbset:done', 'Done', 'go'))); return;
+  }
+  if (v.one === 'req') {
+    const x = hmReqs().find((y) => y.key === v.id); if (!x) { hmGo(null); return; }
+    const del = x.kind === 'delete_account';
+    card(HM_REQ[x.kind] || 'Request', x.username || 'No username', [['Asked', wtWhenLong(x.at)]], del ? 'Suna deletes the account on ' + wtDay(new Date(Date.parse(x.at) + 30 * WT_DAY).toISOString()) + ' unless they sign in first.' : x.text || '', ''); return;
+  }
+  const a = ibRows.find((x) => x.id === v.id); if (!a || a.read_at) { hmGo(null); return; }
+  const d = a.detail || {}, plan = a.kind === 'partner_joined';
+  card(plan ? 'Partner plan' : HM_ALERT[a.kind][1], a.title || '', [['Plan', d.plan ? wtWord(d.plan) : ''], ['Paid', plan ? hmPlanPaid(a) : d.amount || ''], ['Venues', d.outlets], ['Country', { MY: 'Malaysia', SG: 'Singapore', AU: 'Australia' }[d.country] || d.country], ['Reason', d.reason || d.keys], ['When', wtWhenLong(a.created_at)]], '',
+    (plan ? hmBtn('partner:' + (a.title || ''), 'Open their page') : '') + hmBtn('read:' + a.id, 'Done', 'go'));
+}
+/** Go to a view (null = Home). The two shared boxes move to the tab that opened them. Browser back returns to Home. */
+function hmGo(v) {
+  const was = hmView; hmView = v;
+  if (v) { const pane = $(pnTab === 'inbox' ? 'pane-inbox' : 'pane-wait'); if ($('hm-all').parentElement !== pane) pane.append($('hm-all'), $('hm-page'));
+    if (!was && location.pathname.startsWith('/panel')) history.pushState({ pn: pnTab, hm: 1 }, '', location.href); }
+  if (v && v.g) { wtSel = v.sel || null; renderWait(); } else hmDraw();
+  if (v || was) window.scrollTo(0, 0);
+}
+function hmBack() { if (hmView && hmView.from) { const f = hmView.from; hmView = null; hmView = f; hmDraw(); return; } if (history.state && history.state.hm) history.back(); else hmGo(null); }
+async function hmLoad() {
+  const { data, error } = await db.rpc('panel_home_inbox').then((r) => r, () => ({ error: true }));
+  if (error || !data) return; hmBox = data; hmDraw();
+}
+function hmSeen(keys) {
+  if (!hmBox) return; keys = keys.filter((k) => !(hmBox.seen || []).includes(k)); if (!keys.length) return;
+  hmBox.seen = (hmBox.seen || []).concat(keys); db.rpc('panel_home_seen', { p_keys: keys }).then((r) => r, () => {}); hmDraw();
+}
+$('ib-all-read').onclick = () => hmSeen(hmUnread());
+async function hmClick(ev) {
+  if (ev.target.closest('[data-hm-home]')) { hmBack(); return; }
+  const to = ev.target.closest('[data-hm-to]'); if (to) { const el = $(to.dataset.hmTo); if (el) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
+  const ok = ev.target.closest('[data-hm-ok]'); if (ok) { const it = wtItems.find((x) => x.key === ok.dataset.hmOk); if (it) wtDecide(it, 'approve'); return; }
+  const dn = ev.target.closest('[data-hm-down]'); if (dn) { hmGo({ g: 'listings', row: 1, sel: dn.dataset.hmDown }); const w = $('wt-why-box'); if (w) { w.hidden = false; $('wt-why').focus(); } return; }
+  const b = ev.target.closest('[data-hm]'); if (!b || b.disabled) return;
+  const s = b.dataset.hm, i = s.indexOf(':'), k = i < 0 ? s : s.slice(0, i), id = i < 0 ? '' : s.slice(i + 1), from = hmView && hmView.t ? hmView : null;
+  if (k === 'tab') { switchTab(id); return; }
+  if (k === 'g') { hmGo({ g: id }); return; }
+  if (k === 't') { hmDone = false; hmGo({ t: id }); return; }
+  if (k === 'done') { hmDone = !hmDone; hmDraw(); return; }
+  if (k === 'lead') { plSel = id; switchTab('plead'); if (plLoaded) plPanel(); return; }   // again once the address is Leads, so it keeps its own
+  if (k === 'ev') { hmGo({ g: 'listings', row: 1, sel: id }); return; }
+  if (k === 'rep') { hmGo({ g: 'reported', row: 1, sel: id }); hmSeen([id]); return; }
+  if (k === 'order') { orOpen = id; switchTab('orders'); return; }
+  if (k === 'ticket') { $('tk-find').value = id; switchTab('payments'); return; }
+  if (k === 'alert' || k === 'req' || k === 'fb') { hmGo({ one: k, id, from }); if (k === 'req') hmSeen([id]); return; }
+  if (k === 'partner') { await loadOrgs(); const o = ogRows.find((x) => x.name === id); ogSel = o ? o.id : null; switchTab('orgs'); if (o) { renderOrgs(); ogDetail(); } return; }
+  if (k === 'read') { const a = ibRows.find((x) => x.id === id); if (!a) return; b.disabled = true;
+    const r = await orCall({ action: 'inbox_read', id }).then(() => 1, () => 0); if (!r) { b.disabled = false; $('hm-err').hidden = false; $('hm-err').textContent = 'Didn’t save. Try again.'; return; } a.read_at = new Date().toISOString(); hmBack(); hmDraw(); return; }
+  if (k === 'fbset') { const f = hmBox.feedback.find((x) => String(x.id) === hmView.id); b.disabled = true;
+    const { data, error } = await db.rpc('panel_feedback_set', { p_id: f.id, p_status: id }).then((r) => r, () => ({ error: true })); if (error || !data) { b.disabled = false; $('hm-err').hidden = false; $('hm-err').textContent = 'Didn’t save. Try again.'; return; } f.status = id; hmBack(); hmDraw(); }
+}
+for (const id of ['hm-pr', 'hm-in', 'hm-page']) $(id).addEventListener('click', hmClick);
 $('pn-test').addEventListener('change', (e) => { try { localStorage.setItem('suna-panel-show-test', e.target.checked ? '1' : '0'); } catch (err) { /* private mode */ } location.reload(); });   // P-001 (10)
 function orForm(id, action) {
   const slot = $('or-form-' + id);
@@ -15088,7 +15159,7 @@ async function loadTickets(render) {
   tkRows = Array.isArray(rows) ? rows : [];
   const c = tkCounts(tkRows, Date.now());
   $('payments-count').textContent = String(c.claimed);
-  $('payments-count').classList.toggle('zero', c.claimed === 0);
+  $('payments-count').classList.toggle('zero', c.claimed === 0); hmDraw();   // P-010: Paid
   if (render === 'payments') renderPayments();
   if (render === 'door') $('dr-counts').innerHTML = tkDoorCountsHTML(tkRows, Date.now());
 }
@@ -15301,7 +15372,7 @@ async function renderSide() {
   };
   // W-315 (3) (panel-gaps 6-one-queue.png): an admin's sidebar is Waiting on you, then REPORTS and TOOLS.
   const groups = profile && profile.is_admin ? SIDE_GROUPS : HOME_GROUPS;
-  if (profile && profile.is_admin) side.appendChild(nav('wait', 'Waiting on you', Number($('wait-count').textContent) || 0));
+  if (profile && profile.is_admin) side.appendChild(nav('wait', 'Priorities', Number($('wait-count').textContent) || 0));
   else side.appendChild(nav('home', 'Home', 0));
   for (const [title, rows] of groups) {
     const shown = rows.filter(([t]) => { if (t === 'capture') return true; const m = $('menu-' + t); return m && !m.hidden; });
@@ -18941,7 +19012,7 @@ function erIsTransfer(x) { return /^(Sent to @|From @|Given up)/.test(String((x 
 const ER_IC_WHY = ['Photo blurry', 'Name doesn’t match', 'Under 18', 'Other'], ER_PLACE_WHY = ['Photos unclear', 'Wrong place', 'Other'];
 async function erSigned(bucket, path) { const { data } = await db.storage.from(bucket).createSignedUrl(path, 60).then((r) => r, () => ({ data: null })); return data && data.signedUrl; }
 function erDetail(it, box, list, i) {
-  const head = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Waiting on you</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>';
+  const head = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>';
   const why = (arr) => '<p class="er-why">If not approved, why</p><div class="er-chips" id="er-why">' + arr.map((w) => '<button type="button" data-why="' + escapeHtml(w) + '" aria-pressed="false">' + escapeHtml(w) + '</button>').join('') + '</div>';
   const acts = '<div class="er-acts"><button type="button" class="ghost" data-er="no">Not approved</button><button type="button" class="primary" data-er="yes">Approve</button></div><p class="err" id="er-msg" hidden></p>';
   if (it.kind === 'earn_ic') {
@@ -19215,7 +19286,7 @@ function plShown() {
 async function plLoad() {
   // One read with the cleared ones too (the Cleared tab); tests stay out of every tab.
   const { data, error } = await db.rpc('panel_leads_v2', { p_kind: null, p_show_hidden: true }).then((r) => r, () => ({ error: true }));
-  if (error) return false; plRows = data || []; plLoaded = true; if (typeof pnSide === 'function') { pnSide(); if (pnTab) pnHead(pnTab); } return true;
+  if (error) return false; plRows = data || []; plLoaded = true; hmDraw(); if (typeof pnSide === 'function') { pnSide(); if (pnTab) pnHead(pnTab); } return true;
 }
 async function plPatch(r, patch) {
   const { data, error } = await db.rpc('panel_lead_update', { p_kind: r.kind, p_lead_id: r.id, p_patch: patch }).then((x) => x, () => ({ error: true }));
@@ -20870,7 +20941,7 @@ $('pane-suna').addEventListener('click', async (ev) => {
   if (t.closest('[data-sn-copy]') && snOpen) { const b = t.closest('[data-sn-copy]'); try { await navigator.clipboard.writeText(snOpen.page_url); b.textContent = 'Copied'; } catch (e) { b.textContent = snOpen.page_url; } setTimeout(() => { b.textContent = 'Copy link'; }, 1600); return; }
   const r = t.closest('[data-sn-row]'); if (r) { await snShow(r.dataset.snRow); }
 });
-/* ── W-439c Find (top right; panel-pages.png 'Find a place, person, order or event', from any page) ──
+/* ── W-439c Find (top right; panel-pages.png 'Find a place, person, business, order or event', from any page) ──
    Places (our catalogue), people (staff, then leads), orders (package orders and tickets) and events. Admin only; every read is
    one the Panel already makes. Enter opens the first result, Esc closes, '/' focuses it on a computer. */
 let fdSeq = 0, fdRes = [];
@@ -20880,15 +20951,21 @@ async function fdSearch(raw) {
   if (q.length < 2) return [];
   if (!orRows.length) await loadOrders(false).catch(() => {});
   if (!tkRows.length) await loadTickets(null).catch(() => {});
-  const [places, staff, events] = await Promise.all([
+  if (!plLoaded) await plLoad().catch(() => {});   // P-010: people and businesses from any page
+  const [places, staff, events, orgs, users] = await Promise.all([
     searchCatalogue(q).then((r) => r.slice(0, 4)).catch(() => []),
     db.from('staff').select('id,name,email').ilike('name', '%' + q + '%').limit(4).then((r) => r.data || [], () => []),
     db.from('world_events').select('id,name,start_time,status').ilike('name', '%' + q + '%').in('status', ['approved', 'pending']).order('start_time', { ascending: false }).limit(4).then((r) => r.data || [], () => []),
+    db.from('organisers').select('id,name,city,plan').ilike('name', '%' + q + '%').order('name').limit(4).then((r) => r.data || [], () => []),
+    db.from('profiles').select('id,username').ilike('username', '%' + q.replace(/^@/, '') + '%').order('username').limit(3).then((r) => r.data || [], () => []),
   ]);
-  const out = [];
+  const out = [], orgNames = new Set(orgs.map((o) => String(o.name || '').toLowerCase()));
   for (const p of places) out.push({ g: 'Places', k: 'place', id: p.id, t: p.name, s: p.is_hidden ? 'Hidden, waiting for a check' : [p.category, (cities.find((c) => c.id === p.city_id) || {}).name].filter(Boolean).join(', ') });   // W-483 (OPS-441 (11)): the city tells branches apart
   for (const p of staff) out.push({ g: 'People', k: 'staff', id: p.id, t: p.name, s: 'Team' });
-  for (const l of (plRows || []).filter((l) => !l.hidden_at && has(l.name, l.org, l.email)).slice(0, 3)) out.push({ g: 'People', k: 'lead', id: l.kind + '-' + l.id, t: l.org || l.name || l.email, s: 'Lead' + (l.name && l.org ? ', ' + l.name : '') });
+  for (const u of users.filter((u) => u.username && hmShown(pnTestUser(u)))) out.push({ g: 'People', k: 'user', id: u.username, t: '@' + u.username, s: 'On Suna' });
+  for (const l of (plRows || []).filter((l) => !l.hidden_at && l.kind !== 'organiser' && has(l.name, l.org, l.email, l.phone)).slice(0, 4)) out.push({ g: 'People', k: 'lead', id: l.kind + '-' + l.id, t: l.org || l.name || l.email, s: 'Lead' + (l.name && l.org ? ', ' + l.name : '') });
+  for (const o of orgs) out.push({ g: 'Businesses', k: 'org', id: o.id, t: o.name, s: [o.plan === 'partner' || o.plan === 'founding' ? 'Partner' : 'Organiser', o.city].filter(Boolean).join(' in ') });
+  for (const l of plMerge((plRows || []).filter((l) => !l.hidden_at && l.kind === 'organiser' && !orgNames.has(String(l.org || '').toLowerCase()) && has(l.name, l.email, l.phone))).slice(0, 3)) out.push({ g: 'Businesses', k: 'lead', id: plKey(l), t: plWho(l), s: l.email || '' });
   for (const o of orRows.filter((o) => has(o.email, o.name, orWho(o), (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(' '))).slice(0, 3)) out.push({ g: 'Orders', k: 'order', id: o.session_id, t: (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(', ') || 'Order', s: orWho(o) || o.email || '' });
   for (const x of tkRows.filter((x) => has(x.buyer_name, x.buyer_email, x.pay_ref, x.event_name)).slice(0, 3)) out.push({ g: 'Orders', k: 'ticket', id: x.pay_ref || x.id, t: (x.buyer_name || x.buyer_email || 'Ticket') + (x.pay_ref ? ', ' + x.pay_ref : ''), s: x.event_name || '' });
   for (const e of events) out.push({ g: 'Events', k: 'event', id: e.id, t: e.name, s: (e.start_time ? new Date(e.start_time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' }) : '') + (e.status === 'pending' ? ', waiting for a check' : '') });
@@ -20907,16 +20984,18 @@ async function fdOpen(r) {
   fdClose();
   if (r.k === 'place') { switchTab('capture'); await openExisting(r.id); return; }
   if (r.k === 'staff') { switchTab('team'); setTimeout(() => tmOpenPerson(r.id).catch(() => {}), 300); return; }
-  if (r.k === 'lead') { plSel = r.id; switchTab('plead'); return; }
+  if (r.k === 'lead') { plSel = r.id; switchTab('plead'); if (plLoaded) plPanel(); return; }
   if (r.k === 'order') { orOpen = r.id; switchTab('orders'); return; }
-  if (r.k === 'ticket') { switchTab('payments'); return; }
+  if (r.k === 'ticket') { $('tk-find').value = r.id || ''; switchTab('payments'); return; }
+  if (r.k === 'org') { await loadOrgs(); ogSel = r.id; switchTab('orgs'); renderOrgs(); ogDetail(); return; }   // P-010
+  if (r.k === 'user') { window.open('https://app.unaryx.com/u/' + encodeURIComponent(r.id), '_blank', 'noopener'); return; }
   if (r.k === 'event') { history.replaceState(history.state, '', location.pathname + location.search + '#event=' + encodeURIComponent(r.id)); evOpenFromHash(); }
 }
 function fdClose() { const b = $('pn-find-res'), i = $('pn-find-in'); if (b) { b.hidden = true; b.replaceChildren(); } if (i) i.value = ''; document.documentElement.classList.remove('fd-on'); }
 function fdBuild() {
   if ($('pn-find')) return;
   const wrap = document.createElement('div'); wrap.id = 'pn-find'; wrap.className = 'pn-find'; wrap.setAttribute('role', 'search');
-  wrap.innerHTML = '<input type="search" id="pn-find-in" placeholder="Find a place, person, order or event" aria-label="Find a place, person, order or event" autocomplete="off" role="combobox" aria-controls="pn-find-res" aria-expanded="false"><div class="pn-find-res" id="pn-find-res" role="listbox" hidden></div>';
+  wrap.innerHTML = '<input type="search" id="pn-find-in" placeholder="Find a place, person, order or event" aria-label="Find a place, person, business, order or event" autocomplete="off" role="combobox" aria-controls="pn-find-res" aria-expanded="false"><div class="pn-find-res" id="pn-find-res" role="listbox" hidden></div>';
   $('pn-head').prepend(wrap);
   const inp = $('pn-find-in'); let t = null;
   inp.addEventListener('input', () => { clearTimeout(t); const q = inp.value, my = ++fdSeq; inp.setAttribute('aria-expanded', String(fdClean(q).length >= 2));
@@ -21328,7 +21407,7 @@ $('wn-side').addEventListener('input', (ev) => {
 });
 
 const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
-  ['home', 'Home', '', [['wait', 'Waiting on you', 'waiting'], ['inbox', 'Inbox', 'inbox'], ['feedback', 'Feedback', 'feedback']]],
+  ['home', 'Home', '', [['wait', 'Priorities', 'priorities'], ['inbox', 'Inbox', 'inbox']]],   // P-010
   ['business', 'Business', 'business', [['biz', 'Business', 'overview']]],   // W-444: second, admin only
   ['leads', 'Leads', 'leads', [['plead', 'Leads', 'all']]],   // W-440: third after Home and Business
   ['places', 'Places', 'places', [['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome']]],
@@ -21339,7 +21418,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['expenses', 'Expenses', 'expenses'] /* P-003 */, ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
-const PN_TITLES = new Set(['pilot report', 'waiting on you', 'inbox', 'feedback', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'expenses', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
+const PN_TITLES = new Set(['pilot report', 'priorities', 'inbox', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'expenses', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
 /* P-006: the side menu is Home, Business, Leads, Places, Campaigns, Team. Campaigns holds these as its tabs, in this order; each keeps
    its own tabs and its old address (/panel/events, /panel/earn, /panel/money …). [key, name, pages' key, its one pane] */
 const PN_CAMP = [['whats', 'What’s happening', 'campaigns', 'whats'], ['events', 'Events', 'events'], ['earn', 'Scan and Earn', 'earn'], ['money', 'Money', 'money'], ['explore', 'Explore Malaysia', 'explore'], ['sitec', 'Home page spot', 'campaigns', 'sitec']];
@@ -21349,7 +21428,7 @@ const pnSecTabs = (c) => { const p = PN_PAGES.find((x) => x[0] === c[2]); return
 const pnSecs = () => PN_CAMP.filter((c) => pnSecTabs(c).length);
 const pnFirst = (p) => (p[0] === 'campaigns' && wnReady == null ? 'whats' : p[0] === 'campaigns' ? pnSecTabs(pnSecs()[0])[0][0] : pnTabs(p)[0][0]);
 // Explore's number is every entry sent, not work waiting, so it stays on its own tab.
-const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') : p[0] === 'campaigns' ? pnSecs().filter((c) => c[0] !== 'explore').reduce((a, c) => a + pnSecTabs(c).reduce((x, [t]) => x + pnCount(t), 0), 0) : pnPageCount(p));
+const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') + pnCount('inbox') : p[0] === 'campaigns' ? pnSecs().filter((c) => c[0] !== 'explore').reduce((a, c) => a + pnSecTabs(c).reduce((x, [t]) => x + pnCount(t), 0), 0) : pnPageCount(p));
 let pnPop = false, pnTab = null;
 const pnOn = () => !!(profile && profile.is_admin);
 const pnTabs = (p) => p[3].filter(([t]) => (t !== 'whats' || wnReady === true || (wnReady == null && pnTab === 'whats'))).filter(([t]) => t === 'capture' || t === 'whats' || ($('menu-' + t) && !$('menu-' + t).hidden));
@@ -21357,6 +21436,7 @@ function pnPage(which) { for (const p of PN_PAGES) { const t = p[3].find((x) => 
 function pnPath(which) { const [p, t] = pnPage(which); if (!p) return null; const first = p[0] === 'campaigns' ? p[3][0] : pnTabs(p)[0]; return '/panel' + (p[2] ? '/' + p[2] : '') + (first && first[0] === which ? '' : '/' + t[2]); }
 function pnFromPath(path) {
   const parts = String(path).replace(/^\/panel\/?/, '').split('/').filter(Boolean);
+  if (parts[0] === 'inbox' || parts[0] === 'feedback') return 'inbox';   // P-010: Home's second tab keeps its address; feedback lives in it
   const p = PN_PAGES.find((x) => x[2] === (parts[0] || '')) || PN_PAGES[0], tabs = pnTabs(p).length ? pnTabs(p) : p[3];
   const t = parts[1] ? p[3].find((x) => x[2] === parts[1]) : null; return t && (t[0] !== 'whats' || wnReady !== false) ? t[0] : p[0] === 'campaigns' ? (wnReady === false ? pnFirst(p) : 'whats') : tabs[0][0];
 }
@@ -21369,6 +21449,7 @@ function pnHead(which) {
   if (!pnOn() || !p) { head.hidden = true; return; }
   const camp = pnIsCamp(p), top = camp ? 'Campaigns' : p[1]; head.hidden = false; fdBuild(); $('pn-h1').textContent = top; document.title = top + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
+  act.classList.toggle('hm-b', which === 'inbox'); act.classList.toggle('primary', which !== 'inbox');   // P-010: Mark all read is a quiet button
   act.hidden = which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'whats'; act.textContent = which === 'whats' ? (DK.matches ? 'New item' : '+ Item') : which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; act2.textContent = 'Add a person'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
   act2.hidden = which === 'expenses' || !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task

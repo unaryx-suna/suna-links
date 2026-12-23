@@ -22,27 +22,7 @@ else {
     await p.goto('http://localhost:' + srv.address().port + '/panel?fixture=1'); await p.waitForTimeout(1200);
     return { ctx, p, errs };
   };
-  for (const w of [1440, 390]) for (const theme of ['dark', 'light']) {
-    await t(`${w} ${theme}: Inbox: Needs you (Open, counted) and For your information (Done); each item says what happened and what to do; Mark all read clears the information`, async () => {
-      const { ctx, p, errs } = await open(w, theme);
-      await p.evaluate(() => switchTab('inbox')); await p.waitForTimeout(800);
-      assert.equal(await p.textContent('#ib-need-h'), 'Needs you');
-      assert.deepEqual(await p.$$eval('#ib-need .ib-item', (els) => els.map((e) => e.innerText.replace(/\s+/g, ' ').trim())), ['New listing Waiting fixture event Approve or turn it down in Waiting on you. 40m Open']);
-      assert.deepEqual(await p.$$eval('#ib-fyi .ib-item b', (els) => els.map((e) => e.textContent)), ['Lantern Studio’s Paper lanterns workshop is live', 'Priya Nair now runs Bangsar Makers Market’s page']);
-      assert.match(await p.textContent('#ib-fyi'), /We emailed them\./); assert.doesNotMatch(await p.textContent('#ib-fyi'), /Nothing to do/);   // P-001 (8)
-      assert.equal(await p.textContent('#inbox-count'), '1', 'only Needs you counts');
-      if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}-${theme}-inbox.png`, fullPage: w < 600 });
-      assert.equal(await p.locator('#ib-fyi [data-ib-done]').count(), 0, 'P-001 (8): no Done per row; one Mark all read');
-      assert.equal(await p.textContent('#pn-act'), 'Mark all read', 'top right, on the heading line'); assert.equal(await p.isVisible('#ib-all-read'), false);
-      await p.click('#pn-act'); await p.waitForTimeout(200);
-      assert.equal(await p.isVisible('#ib-fyi'), false); assert.equal(await p.isVisible('#pn-act'), false);
-      assert.equal(await p.textContent('#inbox-count'), '1', 'Mark all read leaves Needs you alone');
-      await p.click('#ib-need [data-ib-open]'); await p.waitForTimeout(500);
-      assert.equal(await p.evaluate(() => pnTab), 'wait', 'Open goes where the item is done');
-      assert.equal(await p.textContent('#inbox-count'), '0');
-      assert.deepEqual(errs, []); await ctx.close();
-    });
-  }
+  // P-010: Home's Inbox is tested in p010.test.mjs.
   for (const w of [1440]) for (const theme of ['dark', 'light']) {
     await t(`${w} ${theme}: Money: tabs Package orders / Ticket payments / Door scanning; tiles only when there is something; no 0 counters; the empty state`, async () => {
       const { ctx, p, errs } = await open(w, theme);
@@ -59,13 +39,8 @@ else {
       assert.deepEqual(errs, []); await ctx.close();
     });
   }
-  await t('PF-3 / PF-13: Waiting on you chips count what the tab counts; the due label is the red label in dark', async () => {
+  await t('PF-13: the due label is the red label in dark', async () => {
     const { ctx, p, errs } = await open(1440, 'dark');
-    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
-    const tab = Number(await p.locator('#wait-count').textContent());
-    const all = Number((await p.locator('#wt-chips [data-wtf="all"]').innerText()).replace(/\D/g, '') || 0);
-    assert.equal(all, tab, 'All chip = the tab count');
-    assert.doesNotMatch(await p.locator('#wt-chips').innerText(), /\b0\b/);
     await p.evaluate(() => switchTab('team')); await p.waitForTimeout(800);
     const due = await p.evaluate(() => { const e = document.querySelector('.tag.bad'); if (!e) return null; const c = getComputedStyle(e); return [c.color, c.backgroundColor]; });
     if (due) assert.deepEqual(due, ['rgb(255, 138, 142)', 'rgba(229, 72, 77, 0.2)']);

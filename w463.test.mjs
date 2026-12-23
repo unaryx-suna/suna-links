@@ -90,7 +90,7 @@ else {
   await t('Waiting on you: approving an attend on Suna offers the last objectives; Use them; Approve with 3 objectives sends them after the approval', async () => {
     const { ctx, p, errs } = await panel('dark', 1440, '&asks=1');
     await override(p, 'panel_objectives', { objectives: [], last: { event_id: 'e', event_name: 'Coffee for follows', day: '2026-12-12', objectives: [{ id: 'x1', label: 'Get downloads', target: 40, proof_kind: 'photo', show_text: 'The sign-up count', files_needed: 1 }, { id: 'x2', label: 'Talk to the organiser', target: null, proof_kind: 'photo', show_text: '', files_needed: 1 }, { id: 'x3', label: 'Get follows', target: 30, proof_kind: 'screenshot', show_text: '', files_needed: 2 }] } });
-    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(700);
+    await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(700);
     const has = await p.evaluate(() => wtItems.some((x) => x.kind === 'evask' && x.r.kind === 'attend' && x.r.on_suna));
     if (!has) throw new Error('the fixture has no attend-on-Suna ask');
     await p.evaluate(() => { const it = wtItems.find((x) => x.kind === 'evask' && x.r.kind === 'attend' && x.r.on_suna); wtSel = it.key; wtDetail(); }); await p.waitForTimeout(600);
