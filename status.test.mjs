@@ -27,22 +27,25 @@ await t('the address is /status.json, routed to the function', () => {
 });
 await t('no record, or the old row switched off: open, the full shape', () => {
   for (const row of [null, { id: true, is_active: false, message: 'x' }]) {
-    assert.deepEqual(answer(row, NOW), { mode: 'open', starts_at: null, ends_at: null, message: null, apps: ALL });
+    assert.deepEqual(answer(row, NOW), { mode: 'open', starts_at: null, ends_at: null, bar_from: null, message: null, apps: ALL });
   }
 });
 await t("the old row switched on (before I-878's columns): 'notice', never closed", () => {
-  assert.deepEqual(answer({ is_active: true, message: ' We are updating Suna ' }, NOW), { mode: 'notice', starts_at: null, ends_at: null, message: 'We are updating Suna', apps: ALL });
+  assert.deepEqual(answer({ is_active: true, message: ' We are updating Suna ' }, NOW), { mode: 'notice', starts_at: null, ends_at: null, bar_from: null, message: 'We are updating Suna', apps: ALL });
 });
 await t('closed, inside its window: closed, with its times, message and apps', () => {
-  const r = answer({ mode: 'closed', starts_at: iso(NOW - H), ends_at: iso(NOW + H), message: 'Back at 5 AM', apps: ['ios', 'android'], is_active: false }, NOW);
-  assert.deepEqual(r, { mode: 'closed', starts_at: iso(NOW - H), ends_at: iso(NOW + H), message: 'Back at 5 AM', apps: ['ios', 'android'] });
+  const r = answer({ mode: 'closed', starts_at: iso(NOW - H), ends_at: iso(NOW + H), bar_from: iso(NOW - 5 * H), message: 'Back at 5 AM', apps: ['ios', 'android'], is_active: false }, NOW);
+  assert.deepEqual(r, { mode: 'closed', starts_at: iso(NOW - H), ends_at: iso(NOW + H), bar_from: iso(NOW - 5 * H), message: 'Back at 5 AM', apps: ['ios', 'android'] });
 });
 await t('closed past its ends_at answers open (it opens again by itself)', () => {
   assert.equal(answer({ mode: 'closed', starts_at: iso(NOW - 3 * H), ends_at: iso(NOW - 1) }, NOW).mode, 'open');
   assert.equal(answer({ mode: 'closed', ends_at: iso(NOW) }, NOW).mode, 'open');
 });
-await t('closed before its starts_at answers notice (never closed early); a notice past its end is open', () => {
-  assert.equal(answer({ mode: 'closed', starts_at: iso(NOW + H), ends_at: iso(NOW + 2 * H) }, NOW).mode, 'notice');
+await t('before starts_at: notice only once bar_from has passed, else open; never closed early; a notice past its end is open', () => {
+  assert.equal(answer({ mode: 'closed', starts_at: iso(NOW + H), ends_at: iso(NOW + 2 * H), bar_from: iso(NOW - 1) }, NOW).mode, 'notice');
+  assert.equal(answer({ mode: 'closed', starts_at: iso(NOW + H), ends_at: iso(NOW + 2 * H), bar_from: iso(NOW + 1) }, NOW).mode, 'open', 'bar_from still ahead');
+  assert.equal(answer({ mode: 'closed', starts_at: iso(NOW + H), ends_at: iso(NOW + 2 * H), bar_from: null }, NOW).mode, 'open', 'no bar_from = no bar before it closes');
+  assert.equal(answer({ mode: 'notice', starts_at: iso(NOW + H), ends_at: iso(NOW + 2 * H) }, NOW).mode, 'open');
   assert.equal(answer({ mode: 'notice', starts_at: iso(NOW + H), ends_at: iso(NOW - 1) }, NOW).mode, 'open');
 });
 await t('unknown apps are dropped, none left means all three; bad dates are null; long messages cut to 500', () => {
@@ -51,9 +54,9 @@ await t('unknown apps are dropped, none left means all three; bad dates are null
   assert.deepEqual(answer({ mode: 'notice', apps: ['watch'] }, NOW).apps, ALL);
   assert.equal(answer({ mode: 'maybe', is_active: false }, NOW).mode, 'open');
 });
-await t('only the five fields go out (nothing else from the row: no ids, no who-changed-it)', () => {
+await t('only the six fields go out (nothing else from the row: no ids, no who-changed-it)', () => {
   const r = answer({ mode: 'notice', updated_by: 'someone', id: true, updated_at: iso(NOW) }, NOW);
-  assert.deepEqual(Object.keys(r).sort(), ['apps', 'ends_at', 'message', 'mode', 'starts_at']);
+  assert.deepEqual(Object.keys(r).sort(), ['apps', 'bar_from', 'ends_at', 'message', 'mode', 'starts_at']);
 });
 await t('the database failing before any good answer: 503, never cached', async () => {
   fail = true;
@@ -74,6 +77,18 @@ await t('a good answer: 200 JSON, CORS open, at most 60 s old at the CDN, kept w
   const k = await call();
   assert.equal(k.code, 200); assert.equal(k.json.message, 'Update at 3 AM', 'the last good answer');
   fail = false;
+});
+await t("Dex 00:56: closed, the database down, the clock past ends_at: open (the last good record is judged again now); the CDN's fallback lasts 5 minutes", async () => {
+  const realNow = Date.now;
+  try {
+    const end = Date.now() + 60000;
+    fail = false; reply = [{ mode: 'closed', starts_at: iso(Date.now() - H), ends_at: iso(end), message: 'Back at 5 AM' }];
+    assert.equal((await call()).json.mode, 'closed');
+    fail = true; Date.now = () => end + 1000;
+    const r = await call();
+    assert.equal(r.code, 200); assert.equal(r.json.mode, 'open');
+    assert.match(r.h['cache-control'], /stale-if-error=300(,|$)/);
+  } finally { Date.now = realNow; fail = false; }
 });
 await t('an empty table answers open; OPTIONS answers 204 for any origin', async () => {
   reply = [];

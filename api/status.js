@@ -2,25 +2,27 @@
 // Android and the website ask before letting people in. It copies the public maintenance record so the apps never ask
 // the database themselves, and it must keep answering when the database doesn't.
 //
-// Shape (agreed with iOS, Android and Panel): { mode: 'open'|'notice'|'closed', starts_at, ends_at, message, apps }
+// Shape (agreed with iOS, Android and Panel): { mode: 'open'|'notice'|'closed', starts_at, ends_at, bar_from, message, apps }
 //   - apps: which of 'ios', 'android', 'web' the record is for (all three when the record doesn't say).
 //   - A 'closed' record past its ends_at answers 'open': Suna opens again by itself, nobody can forget it closed.
-//   - A 'closed' record before its starts_at answers 'notice': it is never closed early.
+//   - Before its starts_at a record is never closed: it answers 'notice' once bar_from is set and has passed, else
+//     'open' (Panel 24 Dec 00:38: the bar shows from the time Brian picks, not as soon as he saves a plan).
 //   - A 'notice' past its ends_at answers 'open'.
 //   - Until I-878 adds mode/starts_at/ends_at/apps, the old row (is_active, message) answers 'notice' when on: today
 //     that switch only shows the iPhone's bar and never stops anyone, so it must not close the new apps either.
 // No personal data, no sign-in; the publishable key reads the row (it is readable by everyone).
 //
 // Freshness: the CDN keeps an answer 30 s and may serve it 30 s more while it asks again, so it is never more than
-// 60 s old. When the database doesn't reply (1.5 s), this instance's last good answer is served; with none, a 503
-// that is never cached, so the CDN keeps serving its last good copy (stale-if-error). The apps open as normal when
+// 60 s old. When the database doesn't reply (1.5 s), this instance's last good RECORD is answered again at the time
+// now (so a closed record still opens at its ends_at); with none, a 503 that is never cached, so the CDN serves its
+// last good copy for at most 5 minutes (stale-if-error=300, Dex 00:56: never an old 'closed' for long after ends_at). The apps open as normal when
 // this address fails (plan, rule 4), so an error here never locks anyone out.
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const PUBLISHABLE_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
 const APPS = ['ios', 'android', 'web'];
 const MODES = ['open', 'notice', 'closed'];
-const CACHE = 'public, max-age=0, s-maxage=30, stale-while-revalidate=30, stale-if-error=86400';
+const CACHE = 'public, max-age=0, s-maxage=30, stale-while-revalidate=30, stale-if-error=300';
 
 let lastGood = null;   // this instance's last answer from the database
 
@@ -32,16 +34,16 @@ const iso = (v) => {
 
 /** The record → the answer, at `now`. Pure; exported for the tests. */
 export function answer(row, now = Date.now()) {
-  const open = { mode: 'open', starts_at: null, ends_at: null, message: null, apps: APPS.slice() };
+  const open = { mode: 'open', starts_at: null, ends_at: null, bar_from: null, message: null, apps: APPS.slice() };
   if (!row || typeof row !== 'object') return open;
   let mode = MODES.includes(row.mode) ? row.mode : (row.is_active === true ? 'notice' : 'open');
-  const starts_at = iso(row.starts_at), ends_at = iso(row.ends_at);
+  const starts_at = iso(row.starts_at), ends_at = iso(row.ends_at), bar_from = iso(row.bar_from);
   if (mode !== 'open' && ends_at && Date.parse(ends_at) <= now) mode = 'open';
-  if (mode === 'closed' && starts_at && Date.parse(starts_at) > now) mode = 'notice';
+  if (mode !== 'open' && starts_at && Date.parse(starts_at) > now) mode = bar_from && Date.parse(bar_from) <= now ? 'notice' : 'open';
   if (mode === 'open') return open;
   const msg = typeof row.message === 'string' ? row.message.trim().slice(0, 500) : '';
   const apps = Array.isArray(row.apps) ? APPS.filter((a) => row.apps.includes(a)) : APPS.slice();
-  return { mode, starts_at, ends_at, message: msg || null, apps: apps.length ? apps : APPS.slice() };
+  return { mode, starts_at, ends_at, bar_from, message: msg || null, apps: apps.length ? apps : APPS.slice() };
 }
 
 async function readRow() {
