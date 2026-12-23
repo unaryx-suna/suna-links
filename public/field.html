@@ -13581,7 +13581,6 @@ function pnBadges() {
   if (pnTab !== 'expenses') sxFetch().catch(() => {});   // P-003: the Expenses waiting count
   countCredits().catch(() => {});   // W-355: the Needs a credit badge
   loadTickets(null).catch(() => {});
-  wnProbe().catch(() => {});   // P-006: is What's happening live yet
   if (pnTab !== 'earn') (async () => { const { data: o, error } = await db.rpc('earn_overview'); if (error || !o) return; if (!pnShowTest() && !o.test_free) await erDropTest(o); erCounts(o); pnSide(); if (pnTab && pnIsCamp(pnPage(pnTab)[0] || [])) pnHead(pnTab); })().catch(() => {});   // P-006: Scan and Earn's counts are in the Campaigns number from the start
   loadInbox(false).catch(() => {});    // W-308 G: the unread badge
   loadWait(false).catch(() => {});     // W-315: the Needs you badge (and W-202 claims, W-284 orders)
@@ -21244,7 +21243,7 @@ const pnIsCamp = (p) => PN_CAMP.some((c) => c[2] === p[0]);
 const pnTop = () => PN_PAGES.filter((p) => p[0] === 'campaigns' || !pnIsCamp(p));   // campaigns sits before team in PN_PAGES
 const pnSecTabs = (c) => { const p = PN_PAGES.find((x) => x[0] === c[2]); return pnTabs(p).filter(([t]) => !c[3] || t === c[3]); };
 const pnSecs = () => PN_CAMP.filter((c) => pnSecTabs(c).length);
-const pnFirst = (p) => (p[0] === 'campaigns' ? pnSecTabs(pnSecs()[0])[0][0] : pnTabs(p)[0][0]);
+const pnFirst = (p) => (p[0] === 'campaigns' && wnReady == null ? 'whats' : p[0] === 'campaigns' ? pnSecTabs(pnSecs()[0])[0][0] : pnTabs(p)[0][0]);
 // Explore's number is every entry sent, not work waiting, so it stays on its own tab.
 const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') : p[0] === 'campaigns' ? pnSecs().filter((c) => c[0] !== 'explore').reduce((a, c) => a + pnSecTabs(c).reduce((x, [t]) => x + pnCount(t), 0), 0) : pnPageCount(p));
 let pnPop = false, pnTab = null;
@@ -21276,6 +21275,7 @@ function pnHead(which) {
       tt.style.right = r; tt.style.overflow = r ? 'hidden' : ''; tt.style.textOverflow = r ? 'ellipsis' : ''; tt.style.whiteSpace = r ? 'nowrap' : ''; } });
   act.onclick = () => { if (which === 'whats') { wnOpen(null); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
     if (p[0] === 'leads') { plCsv(plShown()); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
+  if (camp && wnReady == null && which !== 'whats') wnProbe().catch(() => {});   // P-006: is What's happening live yet; asked only once Campaigns is open
   const sec = $('pn-sec'); sec.replaceChildren(); sec.hidden = !camp; $('pn-tabs').classList.toggle('sub', camp);   // P-006
   if (camp) for (const c of pnSecs()) { const ts = pnSecTabs(c), on = c[2] === p[0] && (!c[3] || c[3] === which), b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (on ? ' on' : ''); b.dataset.pnSec = c[0]; b.textContent = c[1];
     const n = ts.reduce((a, [t]) => a + pnCount(t), 0); if (n > 0) { const x = document.createElement('span'); x.className = 'pn-n'; x.textContent = String(n); b.appendChild(x); }
