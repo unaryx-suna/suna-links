@@ -24,7 +24,7 @@ await t('words: methods, checks (unused greyed, domain matched by the server), w
   assert.equal(L.pmChange({ field: 'location', metres: 340 }), 'Pin moved 340 m'); assert.equal(L.pmChange({ field: 'hours' }), 'Opening hours');
 });
 await t('markup: Places has Menus and claims after Review; no middot in the new block; admin only', () => {
-  assert.match(html, /\['places', 'Places', 'places', \[\['review', 'Review', 'review'\], \['pmenu', 'Menus and claims', 'menus'\]/);
+  assert.match(html, /\['places', 'Places', 'places', \[\['spots', 'Places', 'all'\][^\n]*?\['review', 'Review', 'review'\], \['pmenu', 'Menus and claims', 'menus'\]/);
   assert.doesNotMatch(cut('/* ── W-465 (Ops - Design 19 Dec', '/* ── P-012 and P-013 Leads'), /·/);
   assert.match(html, /\$\('menu-pmenu'\)\.hidden = !profile\.is_admin;/);
 });

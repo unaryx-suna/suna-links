@@ -1209,7 +1209,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-camp, #app > #pane-newp, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-camp, #app > #pane-newp, #app > #pane-spots, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
@@ -1679,7 +1679,7 @@
   /* P-006 Campaigns: the sections as tabs, a section's own tabs as small pills under them; What's happening (list, editor, live item) */
   .pn-tabs.sub { gap: 8px; border-bottom: 0; padding: 12px 0 2px; margin-bottom: 0; } .pn-tabs.sub .pn-tab { min-height: 44px; padding: 0 14px; align-items: center; border: 1px solid var(--line); border-radius: 999px; color: var(--text); }
   .pn-tabs.sub .pn-tab.on { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } .pn-tabs.sub .pn-tab.on .pn-n { color: #fff; } html.pnl .pn-tabs.sub .pn-tab { background: #fff; color: #140F2E; border-color: #D6D6D2; } html.pnl .pn-tabs.sub .pn-tab.on { background: #5A44C8; border-color: #5A44C8; color: #fff; }
-  #pn-sec[hidden], #pn-tabs[hidden] { display: none; }
+  #pn-sec[hidden], #pn-tabs[hidden] { display: none; } #pn-sec:has(#pn-spots) { margin: 10px 0 12px; border: 0; }
   .wn-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; } .wn-chip { width: auto; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--text); font: 700 14px/1 var(--font); cursor: pointer; }
   .wn-chip[aria-pressed="true"] { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl .wn-chip { background: #fff; border-color: #D6D6D2; color: #140F2E; } html.pnl .wn-chip[aria-pressed="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; }
   .wn-list { border: 1px solid var(--line); border-radius: 18px; background: var(--card); overflow: hidden; } .wn-row { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) 150px 70px 70px 130px 90px; gap: 14px; align-items: center; width: 100%; margin: 0; padding: 14px 16px; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; color: var(--text); font: 500 14px/1.35 var(--font); text-align: left; cursor: pointer; }
@@ -1711,8 +1711,8 @@
   /* P-012 Leads */
   .c7 > div { grid-template-columns: 1.9fr 1.5fr .8fr 1.2fr 1.2fr 1.7fr 84px; } .pl-red { color: #FF8A8E; } html.pnl .pl-red { color: #B3261E; } .pl-ph { display: none; } .pl-ph, .pl-dk { font-style: normal; }
   .pl-t { border-color: currentColor; color: var(--muted); } .pl-t.new { color: #C9BFFF; } .pl-t.fol { color: #F0B37E; } .pl-t.pay { color: #A9DDB6; } html.pnl .pl-t { border-color: currentColor; color: #545867; } html.pnl .pl-t.new { color: #5A44C8; } html.pnl .pl-t.fol { color: #8A5200; } html.pnl .pl-t.pay { color: #2E5B3B; }
-  .pl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; } :is(#pane-plead, #pane-camp) .pl-top input[type=search] { flex: 1 1 260px; width: auto; max-width: 340px; min-height: 44px; margin: 0; } .pl-fs { display: flex; flex-wrap: wrap; gap: 10px; } .pl-n { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
-  .pl-f { position: relative; } .pl-f .hm-b { gap: 6px; min-height: 44px; } :is(#pane-plead, #pane-camp) .pl-f small { color: inherit; font-size: 14px; font-weight: 600; opacity: .85; } .pl-f .hm-b i { width: 7px; height: 7px; margin: -4px 0 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .pl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; } :is(#pane-plead, #pane-camp, #pane-spots, #pane-earn) .pl-top input[type=search] { flex: 1 1 260px; width: auto; max-width: 340px; min-height: 44px; margin: 0; } .pl-fs { display: flex; flex-wrap: wrap; gap: 10px; } .pl-n { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .pl-f { position: relative; } .pl-f .hm-b { gap: 6px; min-height: 44px; } :is(#pane-plead, #pane-camp, #pane-spots, #pane-earn) .pl-f small { color: inherit; font-size: 14px; font-weight: 600; opacity: .85; } .pl-f .hm-b i { width: 7px; height: 7px; margin: -4px 0 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .pl-menu { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; display: block; min-width: 220px; max-height: 340px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
   .pl-menu button { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: 600 15px/1.2 var(--font); text-align: left; box-shadow: none; } .pl-menu button:hover, .pl-menu button:focus-visible { background: rgba(127,127,127,.16); } .pl-menu button[aria-pressed="true"] { font-weight: 800; color: #C9BFFF; } html.pnl .pl-menu button[aria-pressed="true"] { color: #5A44C8; }
   .pl-bar .hm-a { margin-left: auto; } .pl-bar h2 { overflow-wrap: anywhere; font-size: 24px; line-height: 30px; } .hm-b.no { border-color: #FF8A8E; color: #FF8A8E; } html.pnl .hm-b.no { border-color: #B3261E; color: #B3261E; }
@@ -1728,7 +1728,7 @@
     #hm-pr, #hm-in, #hm-all, #hm-page { padding-top: 12px; } .hm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; } .hm-rest { grid-template-columns: minmax(0, 1fr); gap: 10px; } .hm-b { min-height: 44px; }
     .hm-th { display: none; } .hm-t > .hm-r { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 14px; } .hm-th + .hm-r { border-top: 0; }
     .hm-m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; grid-column: 1; min-width: 0; color: var(--muted); font-size: 14px; } .hm-m > span:empty { display: none; } .hm-m > span { white-space: normal; overflow-wrap: anywhere; } .hm-r > b, .hm-n { grid-column: 1; white-space: normal; overflow-wrap: anywhere; } .c3 .hm-r > .hm-n { margin: -8px 0; }
-    #pl-main { padding-top: 12px; } .pl-ph { display: inline; } .pl-dk { display: none; } .pl-cols { grid-template-columns: minmax(0, 1fr); gap: 0; } :is(#pane-plead, #pane-camp) .pl-top input[type=search] { flex-basis: 100%; max-width: none; } .pl-fs { flex-wrap: wrap; } .pl-n { margin-left: 0; } .pl-bar { flex-wrap: wrap; } .pl-bar h2 { order: 3; flex: 1 0 100%; } .pl-p { flex-wrap: wrap; } .pl-line { flex-wrap: wrap; }
+    #pl-main { padding-top: 12px; } .pl-ph { display: inline; } .pl-dk { display: none; } .pl-cols { grid-template-columns: minmax(0, 1fr); gap: 0; } :is(#pane-plead, #pane-camp, #pane-spots, #pane-earn) .pl-top input[type=search] { flex-basis: 100%; max-width: none; } .pl-fs { flex-wrap: wrap; } .pl-n { margin-left: 0; } .pl-bar { flex-wrap: wrap; } .pl-bar h2 { order: 3; flex: 1 0 100%; } .pl-p { flex-wrap: wrap; } .pl-line { flex-wrap: wrap; }
     .pl-f:nth-child(even) .pl-menu { left: auto; right: 0; }
     .hm-a { grid-column: 2; grid-row: 1 / span 2; } .c3 .hm-a { grid-column: 1 / -1; grid-row: auto; margin-top: 8px; } .c3 .hm-a .hm-b { flex: 1; }
   }
@@ -1741,6 +1741,21 @@
   @media (prefers-color-scheme: light) { html.staff .dtp-b[aria-expanded="true"] { border-color: #5A44C8; } html.staff .dtp-pop button[aria-pressed="true"], html.staff .dtp-pop [aria-selected="true"] { background: #5A44C8; color: #fff; } }   /* Ops - Design 23 Dec 19:45: forest is dark's colour */
   .dtp .dtp-pop.dtp-t { display: block; } .dtp-t { max-height: 240px; overflow-y: auto; padding: 6px; } .dtp-t button { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: 600 16px/1.2 var(--font); text-align: left; } .dtp-no { width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; font: 700 14px/1.2 var(--font); }
   .c8 > div { grid-template-columns: minmax(0, 1.9fr) 122px 184px 128px 78px 228px; gap: 12px; } .c8 .hm-a { justify-content: flex-end; } .cm-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; margin: 18px 0 0; } .cm-more b { font-size: 15px; }
+  .se-day { display: grid; grid-template-columns: 50px 48px minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--line); } .se-day:first-child { border-top: 0; } .se-day > .sc-sw { margin-top: 9px; } .se-day > b { line-height: 44px; } .se-day.off > b { color: var(--muted); } .se-w { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .se-w + .se-w, .se-w + em + .se-w { margin-top: 8px; } .se-day em { display: block; margin: 6px 0 0; color: #FF8A8E; font-style: normal; font-size: 14px; font-weight: 600; } html.pnl .se-day em { color: #B3261E; }
+  .se-t { position: relative; } .se-t .dtp-b { width: 118px; } .se-t .dtp-pop { position: absolute; z-index: 40; top: 100%; left: 0; width: 150px; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+  @media (max-width: 899px) { .se-day > .se-ws { grid-column: 1 / -1; grid-row: 2; } }
+  /* P-016 Places */
+  .pz-find { display: flex; gap: 10px; margin: 0 0 14px; } #pane-spots .pz-find input { flex: 1; min-width: 0; width: auto; min-height: 48px; margin: 0; } .pz-find .hm-b { min-height: 48px; padding: 0 22px; }
+  .pz-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 26px; } .pz-tile { display: block; width: 100%; min-height: 0; margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; font: inherit; box-shadow: none; } .pz-tile b { display: block; font-size: 28px; line-height: 32px; font-weight: 800; } .pz-tile span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; font-weight: 600; } .pz-tile[aria-current] { border-color: #2E5B3B; box-shadow: inset 0 0 0 1px #2E5B3B; } html.pnl .pz-tile[aria-current] { border-color: #5A44C8; box-shadow: inset 0 0 0 1px #5A44C8; } .pz-tile .red { color: #FF8A8E; } html.pnl .pz-tile .red { color: #C4282E; }
+  .c12 > div { grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.3fr) 250px; gap: 14px; } .c13 > div { grid-template-columns: 64px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 80px 250px; gap: 14px; } .c14 > div { grid-template-columns: 80px minmax(0, 1fr) auto; gap: 14px; } .c14 .hm-r > b { font-size: 20px; } .pz-ph { display: block; width: 64px; height: 48px; border-radius: 10px; object-fit: cover; background: rgba(127,127,127,.2); }
+  .pz-t { min-width: 0; overflow-wrap: anywhere; } .pz-t .hm-n { min-height: 24px; white-space: normal; } .pz-t b { display: block; font-size: 15px; } .pz-t small { display: block; color: var(--muted); font-size: 14px; line-height: 19px; } #pane-spots .hm-t .hm-b { min-height: 44px; } #pane-spots .hm-a { flex-wrap: wrap; justify-content: flex-end; }
+  #pane-spots .sc-sw::before { content: ''; position: absolute; inset: -9px 0; } #pane-spots .pz-hb { width: 100%; min-height: 48px; } .pz-hb span { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .pz-hours { margin: 10px 0 0; padding: 2px 14px; border: 1px solid var(--line); border-radius: 12px; } .pz-hours .se-day { grid-template-columns: 46px 36px minmax(0, 1fr) auto; column-gap: 10px; } .pz-hours .se-t .dtp-b { width: 112px; padding: 0 10px; font-size: 15px; } .pz-hours .se-ws > p { margin: 0; line-height: 44px; color: var(--muted); font-size: 14px; } .pz-hours .hm-b { min-height: 44px; } .pz-cp { padding: 10px 0; border-top: 1px solid var(--line); }
+  .pz-hours .se-w > span:not(.se-t) { font-size: 14px; color: var(--muted); } html:not(.pnl) #pane-spots .sc-sw[aria-checked="true"] { background: #2E5B3B; } html.pnl #pane-spots .sc-sw[aria-checked="false"] { background: #C9C9C5; }
+  .pz-phs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .pz-phs img { width: 96px; height: 64px; border-radius: 12px; object-fit: cover; } .pz-phs .hm-b { min-height: 44px; margin: 0; cursor: pointer; } .pz-card { max-width: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .pz-card > :first-child { display: block; width: 100%; height: 170px; object-fit: cover; background: rgba(127,127,127,.2); } .pz-card div { padding: 14px 16px 16px; overflow-wrap: anywhere; } .pz-card b { font-size: 17px; } .pz-card p { margin: 2px 0 0; color: var(--muted); font-size: 14px; } .pz-card strong { display: block; margin: 8px 0 0; font-size: 14px; }
+  .pz-lg { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 58px; border-top: 1px solid var(--line); font-size: 15px; } .pz-lg:first-child { border-top: 0; } .pz-lg small { color: var(--muted); font-size: 14px; } .pz-lg .hm-b { min-height: 44px; } .pz-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 0 0 18px; }
+  #pane-spots .cm-form textarea { width: 100%; min-height: 96px; } .pz-more { margin: 26px 0 0; }
+  #pane-spots .cm-form select { padding-left: 11px; } @media (max-width: 480px) { #pane-spots .wn-2 { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 899px) { #pz-main { padding-top: 12px; } .pz-tiles { gap: 8px; } .pz-tile { padding: 12px; } .pz-tile b { font-size: 22px; line-height: 26px; } .pz-tile span { font-size: 14px; line-height: 18px; } #pane-spots :is(.c12, .c13) .hm-r { grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; align-items: start; } #pane-spots :is(.c12, .c13) .hm-r > .pz-ph { grid-column: 1; grid-row: 1 / span 2; } #pane-spots :is(.c12, .c13) .hm-r > :not(.pz-ph) { grid-column: 2; } #pane-spots :is(.c12, .c13) .hm-r > .hm-a { grid-column: 1 / -1; grid-row: 3; justify-content: flex-start; margin-top: 8px; } #pane-spots .pz-t .hm-n { min-height: 44px; margin: -10px 0; } #pane-spots .c14 .hm-r { grid-template-columns: 62px minmax(0, 1fr) auto; } #pane-spots .c14 .hm-r > * { grid-column: auto; grid-row: auto; } .pz-hours .se-day { grid-template-columns: 48px minmax(0, 1fr) auto; } .pz-hours .se-t .dtp-b { width: 96px; } .pz-hours .se-day > .se-ws { grid-column: 1 / -1; grid-row: 2; } .pz-find .hm-b { padding: 0 16px; } .pz-lg { grid-template-columns: 76px minmax(0, 1fr) auto; } }
   .cm-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; } .cm-card { display: flex; flex-direction: column; align-items: center; padding: 20px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); text-align: center; } .cm-card h3 { margin: 16px 0 2px; font-size: 18px; line-height: 24px; } .cm-card p { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 19px; }
   .cm-pic { display: grid; align-content: start; gap: 7px; width: 96px; height: 172px; padding: 14px 8px 8px; border: 1px solid var(--line); border-radius: 16px; } .cm-pic i { border-radius: 7px; background: rgba(127,127,127,.22); height: 26px; } .cm-pic i:first-child { height: 52px; background: #2E5B3B; } html.pnl .cm-pic i:first-child { background: #5A44C8; } .cm-pic.banner { width: min(210px, 100%); grid-template-columns: repeat(3, 1fr); } .cm-pic.banner i { height: 44px; } .cm-pic.banner i:first-child { grid-column: 1 / -1; height: 62px; } .cm-pic.earn i:first-child { justify-self: center; width: 52px; margin: 4px 0 6px; } .cm-pic.earn i:nth-child(n+2) { height: 20px; } .cm-pic.explore i:first-child { height: 88px; } .cm-pic.explore i:nth-child(n+2) { height: 10px; }
   .cm-step { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 2px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); } html.pnl .cm-step { background: #fff; border-color: #D6D6D2; } .cm-step button { flex: none; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 9px; background: rgba(127,127,127,.16); color: var(--text); font: 700 20px/1 var(--font); box-shadow: none; } .cm-step i { font-style: normal; font-weight: 700; } .cm-step:has(input:disabled), .cm-form .wn-f > input:disabled { opacity: .6; } .wn-f .cm-step input { flex: 1; width: 0; min-width: 0; min-height: 40px; padding: 0; border: 0; background: none; font-weight: 700; }
@@ -1868,8 +1883,8 @@
   .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: #C9BFFF; } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
 
   /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): one spacing rule for the Team pages and the staff app ── */
-  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
-  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-suna { padding-left: 32px; padding-right: 32px; } }
+  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-spots, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-spots, #pane-suna { padding-left: 32px; padding-right: 32px; } }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
   #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }   /* lists; grids (people, board) use gap */
@@ -2510,6 +2525,7 @@
   <!-- W-440 (Brian approved 16 Dec 13:00; leads-and-broadcast.png frames 1-3): Leads -->
   <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>
   <div class="wrap" id="pane-newp" hidden><div id="np-main"></div></div>   <!-- P-007 places people add: waiting, and not approved -->
+  <div class="wrap" id="pane-spots" hidden><div id="pz-main"></div></div>   <!-- P-016 Places -->
   <div class="wrap" id="pane-camp" hidden><div id="cm-main"></div><div id="cm-notice" hidden><div id="cm-nbar"></div><div class="pl-cols"><section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card wn-side" id="wn-side"><div id="wn-bd"></div><div class="wn-ft" id="wn-ft"></div></div></section><div id="cm-nside"></div></div></div></div>   <!-- P-014 Campaigns; the App notice form (P-006) sits in its own page -->
   <div class="wrap" id="pane-expenses" hidden><div class="sx-grid" id="sx-grid"><div class="sx-main" id="sx-main"></div><aside class="sx-pane" id="sx-pane" aria-label="Expense" hidden></aside></div></div>   <!-- P-003 Team > Expenses (admin only) -->
   <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
@@ -3577,7 +3593,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v205';
+const BUILD = 'field-v206';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8429,6 +8445,7 @@ function switchTab(which) {
   $('pane-biz').hidden = which !== 'biz';   // W-444 Business
   $('pane-newp').hidden = which !== 'newp' && which !== 'notp'; if (which !== 'newp') $('np-main').replaceChildren();   // P-007
   $('pane-camp').hidden = which !== 'camp';   // P-014 Campaigns
+  $('pane-spots').hidden = which !== 'spots';   // P-016 Places
   $('pane-pay').hidden = which !== 'pay';   // W-456 Team > Pay
   $('pane-expenses').hidden = which !== 'expenses';   // P-003 Team > Expenses
   $('pane-pmenu').hidden = which !== 'pmenu';   // W-465 Places > Menus and claims
@@ -8467,6 +8484,7 @@ function switchTab(which) {
   if (which === 'biz') bzLoad();   // W-444
   if (which === 'newp' || which === 'notp') setTimeout(() => { if (pnTab === which) npLoad(which); }, 0);   // P-007: after the address is set
   if (which === 'camp') cmRender();   // P-014
+  if (which === 'spots') setTimeout(() => { if (pnTab === 'spots') pzRender(); }, 0);   // P-016: after the address is set
   if (which === 'pay') pyLoad();   // W-456
   if (which === 'expenses') sxLoad();   // P-003
   if (which === 'pmenu') pmRender();   // W-465
@@ -13525,6 +13543,7 @@ function pnBadges() {
   if (!plLoaded && pnTab !== 'plead') plLoad().catch(() => {});   // W-440: the sidebar's New leads count
   if (Date.now() - tmTeamAt > 60000) tmLoadTeam().catch(() => {});   // W-402: the Shifts requests badge (not again when the page just read it)
   tmLoadTasks(false).catch(() => {});   // W-402: the Photos from events badge
+  pzCountLoad().catch(() => {});   // P-016: the Need you count beside Places
   if (pnTab !== 'expenses') sxFetch().catch(() => {});   // P-003: the Expenses waiting count
   countCredits().catch(() => {});   // W-355: the Needs a credit badge
   loadTickets(null).catch(() => {});
@@ -19592,7 +19611,7 @@ async function erVenues() {
   const cfg = await db.rpc('earn_settings').then((r) => r.data || {}, () => ({}));
   vrRows = await db.rpc('earn_venue_requests_list', { p_status: 'new' }).then((r) => (Array.isArray(r.data) ? r.data : []), () => []);   // W-476
   erVenueRows = v.map((x) => ({ ...x, scans: scans[x.id], state: erVenueState(x, scans[x.id], now) }));
-  await erHandles(Object.values(scans).flat().map((y) => y.user_id));
+  await erHandles(Object.values(scans).flat().map((y) => y.user_id)); if (erVenueOpen) return;   // a venue was opened while the list was loading
   const shown = erVenueRows.filter((x) => erVenueFilter === 'all' || x.state === erVenueFilter);
   const amt = (x) => erRM(x.first_sen != null ? x.first_sen : cfg.first_sen) + ' / ' + erRM(x.bonus_sen != null ? x.bonus_sen : cfg.bonus_sen);
   $('er-main').innerHTML = '<div class="er-top"><h1>Venues</h1><button class="primary" type="button" data-er-addv>Add a venue</button></div>'
@@ -19644,7 +19663,7 @@ function erAddVenue(v, req) {   // W-476: req, a venue request to set up (its pl
 async function erVenuePage(id) {
   erVenueOpen = id; erSide(null);
   const [{ data: v }, sc, cfg] = await Promise.all([db.from('earn_venues').select('*').eq('id', id).maybeSingle(), db.rpc('earn_venue_scans', { p_venue: id }).then((r) => r.data || [], () => []), db.rpc('earn_settings').then((r) => r.data || {}, () => ({}))]);
-  if (!v) return erVenues();
+  if (!v) { erVenueOpen = null; return erVenues(); }
   await erHandles(sc.map((x) => x.user_id));
   const state = erVenueState(v, sc, Date.now()), f = sc.find((x) => x.is_first), fs = v.first_sen != null ? v.first_sen : cfg.first_sen, bs = v.bonus_sen != null ? v.bonus_sen : cfg.bonus_sen;
   const what = (x) => x.is_first ? (x.submission_status ? 'Logged first' : 'Scanned first') : 'Scanned', pays = (x) => erRM(x.is_first ? fs : bs);
@@ -21518,7 +21537,7 @@ async function npProbe() { if (npReady === false) return; await npFetch(); npShe
 async function npLoad(which) {
   const m = NP_PATH.exec(location.pathname); npOpen = which === 'newp' && m ? m[1] : null; npAsk = false; npErr = ''; if (npReady !== true) { $('np-main').replaceChildren(); pnSkel('np-main'); } else npDraw(which);
   const ok = await npFetch(); if (pnTab !== which) return;
-  if (npReady === false) { switchTab('review'); return; }
+  if (npReady === false) { switchTab('spots'); return; }
   if (!ok) { $('np-main').innerHTML = '<p class="err">Couldn’t load these places. <button class="linkish" type="button" data-np="retry">Try again</button></p>'; return; }
   if (which === 'notp') await npLoadNot(); if (pnTab !== which) return; npShell(); npDraw(which); if (npOpen) npExtras();
 }
@@ -21570,7 +21589,7 @@ async function npDecide(args, r, done) {
   if (npBusy) return; npBusy = true; npErr = ''; npPage(r);
   const { error } = await db.rpc('landmark_review', args).then((x) => x, () => ({ error: true })); npBusy = false;
   if (error) { npErr = 'Didn’t save. Try again.'; if (npOpen === r.id && pnTab === 'newp') npPage(r); return; }
-  npRows = npRows.filter((x) => x.id !== r.id); npNote = done; await npFetch(); npShell(); if (npOpen === r.id && pnTab === 'newp') npGo(null);
+  npRows = npRows.filter((x) => x.id !== r.id); npNote = done; await npFetch(); npShell(); pzCountLoad(); if (npOpen === r.id && pnTab === 'newp') npGo(null);
 }
 $('pane-newp').addEventListener('click', (ev) => {
   const q = (s) => ev.target.closest(s), r = npRows.find((x) => x.id === npOpen), o = q('[data-np-open]'), same = q('[data-np-same]'), why = q('[data-np-why]'), mt = q('[data-np-match]'), b = q('[data-np]');
@@ -21581,6 +21600,197 @@ $('pane-newp').addEventListener('click', (ev) => {
   else if (k === 'tell') { const a = npSend(r.id, npWhy, npMatch); if (a) npDecide(a, r, r.name + ' wasn’t added. We told ' + npWho(r) + '.'); return; } else return;
   npErr = ''; npPage(r); if (same || k === 'no') $('np-why').scrollIntoView({ block: 'nearest' });
 });
+/* SE-LOGIC-START */
+/* The days and times words Places uses. The same names come with P-015 Scan and Earn: keep one copy when that lands. */
+const SE_DAY = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], SE_END = '23:59';
+const seHour = (hm) => (hm === SE_END ? 'midnight' : (([h, m]) => (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + (h < 12 ? ' AM' : ' PM'))(hm.split(':').map(Number)));
+function seDays(d) { const n = d.length, run = d.every((x, i) => !i || x === d[i - 1] + 1); return n === 7 ? 'Every day' : run && n > 2 ? SE_DAY[d[0]] + ' to ' + SE_DAY[d[n - 1]] : d.map((x) => SE_DAY[x]).join(', ').replace(/, (\w+)$/, ' and $1'); }
+function seText(times) {
+  const by = {}, g = {}; for (const t of times || []) (by[t.dow] = by[t.dow] || []).push(t);
+  for (const d of [1, 2, 3, 4, 5, 6, 7]) if (by[d]) { const k = by[d].slice().sort((a, b) => (a.starts < b.starts ? -1 : 1)).map((t) => seHour(t.starts) + ' to ' + seHour(t.ends)).join(' and '); (g[k] = g[k] || []).push(d); }
+  return Object.entries(g).map(([k, d]) => seDays(d) + ' ' + k);
+}
+/* SE-LOGIC-END */
+const seDay = (iso) => (iso ? dtpDay(snKL(iso).slice(0, 10)) : ''), seTag = (c, w) => '<span class="hm-tag pl-t ' + c + '">' + hmE(w) + '</span>';
+/* ── P-016 Places (Ops - Design 23 Dec 18:40; claude/design/panel-home-2312/panel-places.jpg). Admin only. Opens on what needs a person; the full list is
+   never shown. The server calls below are the ones the Mac session builds: panel_places_home, panel_places_settle, panel_places_find, panel_place_get,
+   panel_place_update, panel_place_hide, panel_places_fixed. Undo is panel_place_change_act, live today. ── */
+/* P016-LOGIC-START */
+const PZ_FIX = { copies: ['Copies merged', 'Copy merged'], hours: ['Hours updated', 'Hours updated'], photos: ['Photos added', 'Photo added'], pins: ['Wrong pins moved', 'Pin moved'] };
+const PZ_ACT = { added: 'Approve', closed: 'Keep open', hours: 'Use these hours', copy: 'Merge them', pin: 'Use this pin', name: 'Use this name', kind: 'Use this kind', report: 'Mark as fixed' };
+const PZ_DONE = { added: 'Approved', closed: 'Kept open', hours: 'Hours saved', copy: 'Merged', pin: 'Pin moved', name: 'Name saved', kind: 'Kind saved', report: 'Marked as fixed' };
+/** One day saved only in words, 'Monday: 9:00 AM – 5:00 PM, 7:00 – 9:00 PM'; null when it can't be read. */
+function pzSaid(s) {
+  const t = String(s || '').replace(/[\x80-\xa0\u{2009}\u{202f}]/gu, ' ').replace(/^\w+:\s*/, '').trim(); if (/^closed$/i.test(t)) return []; if (/^open 24 hours$/i.test(t)) return [{ starts: '00:00', ends: '00:00' }];
+  const one = (h, m, ap) => String((Number(h) % 12) + (/p/i.test(ap) ? 12 : 0)).padStart(2, '0') + ':' + (m || '00'), out = [];
+  for (const w of t.split(/\s*,\s*/)) { const m = /^(\d{1,2})(?::(\d\d))?\s*([ap]m)?\s*[–—-]\s*(\d{1,2})(?::(\d\d))?\s*([ap]m)$/i.exec(w); if (!m) return null; out.push({ starts: one(m[1], m[2], m[3] || m[6]), ends: one(m[4], m[5], m[6]) }); }
+  return out;
+}
+/** Saved hours as days 1 to 7 (Monday first): a list of times, [] = closed, null = not known. The saved shape has Sunday as 0. */
+function pzDays(h) {
+  const out = {}, ps = h && Array.isArray(h.periods) ? h.periods : [], wd = (h && h.weekdayDescriptions) || [], z = (t) => String(t.hour || 0).padStart(2, '0') + ':' + String(t.minute || 0).padStart(2, '0');
+  if (ps.length === 1 && ps[0].open && !ps[0].close) { for (let d = 1; d < 8; d++) out[d] = [{ starts: '00:00', ends: '00:00' }]; return out; }   // open all day, every day
+  for (let d = 1; d < 8; d++) out[d] = !ps.length ? pzSaid(wd[d - 1]) : /not listed/i.test(wd[d - 1] || '') ? null : [];
+  for (const p of ps) if (p && p.open) { const d = p.open.day || 7; (out[d] = out[d] || []).push({ starts: z(p.open), ends: p.close ? z(p.close) : '00:00' }); }
+  return out;
+}
+/** Back to the saved shape. A closing time at or before the opening one is the next day. Null when no day is known. */
+function pzHours(days) {
+  const N = ['', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], hm = (t) => { const [h, m] = t.split(':').map(Number); return { hour: h, minute: m }; }, say = (t) => { const { hour: h, minute: m } = hm(t); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); }, periods = [], weekdayDescriptions = []; let any = false;
+  for (let d = 1; d < 8; d++) { const w = days[d]; if (w) any = true; weekdayDescriptions.push(N[d] + ': ' + (!w ? 'Hours not listed' : !w.length ? 'Closed' : w.map((t) => say(t.starts) + ' – ' + say(t.ends)).join(', ')));
+    for (const t of w || []) periods.push({ open: { day: d % 7, ...hm(t.starts) }, close: { day: (d + (t.ends <= t.starts ? 1 : 0)) % 7, ...hm(t.ends) } }); }
+  return any ? { periods, weekdayDescriptions } : null;
+}
+/** In words, a line for each group of days; '' when nothing is known. */
+function pzText(days) {
+  const all = [1, 2, 3, 4, 5, 6, 7], day = (w) => w && w.length === 1 && w[0].starts === '00:00' && w[0].ends === '00:00'; if (all.every((d) => day(days[d]))) return ['Open 24 hours'];
+  const t = all.flatMap((d) => (days[d] || []).map((w) => ({ dow: d, starts: w.starts, ends: w.ends === '00:00' ? SE_END : w.ends }))), off = all.filter((d) => days[d] && !days[d].length);
+  if (!t.length) return off.length === 7 ? ['Closed every day'] : []; return [...seText(t).map((x) => x.replace('12 AM to midnight', '24 hours')), ...(off.length ? ['Closed ' + seDays(off).replace('Every day', 'every day')] : [])];
+}
+/** Days whose times run into each other: {3: 'Those times overlap.'}. */
+function pzBad(days) {
+  const o = {}, m = (t) => { const [h, n] = t.split(':').map(Number); return h * 60 + n; };
+  for (let d = 1; d < 8; d++) { const w = (days[d] || []).map((t) => { const a = m(t.starts), b = m(t.ends); return [a, b <= a ? b + 1440 : b]; }).sort((a, b) => a[0] - b[0]); if (w.some((x, i) => i && x[0] < w[i - 1][1])) o[d] = 'Those times overlap.'; }
+  return o;
+}
+/** Closing times after an opening one, round the clock, ending with 24 hours later. */
+function pzEnds(starts, now) { const all = []; for (let i = 0; i < 48; i++) all.push(String(i >> 1).padStart(2, '0') + (i % 2 ? ':30' : ':00')); if (now && !all.includes(now)) all.push(now); all.sort(); return [...all.filter((x) => x > starts), ...all.filter((x) => x <= starts)]; }
+/** One line of the Changes list. */
+function pzChange(g) {
+  const who = g.by === 'auto' ? 'Suna' : g.by === 'owner' ? 'The owner' : 'Our team', n = Number(g.n) || 1;
+  const what = { hours: 'updated the hours', hours_exceptions: 'updated the special hours', photos: n > 1 ? 'added ' + n + ' photos' : 'added a photo', cover: 'changed the cover photo', merge: 'merged a copy into this place', location: 'moved the pin', name: 'changed the name', category: 'changed the kind', address: 'changed the address', story: 'changed the About text', area: 'changed the area', hidden: g.after === false ? 'showed the menu' : 'hid the menu', place_hidden: g.after === 'deleted' ? 'deleted this place' : 'hid this place', place_shown: 'put this place back', checked: { closed: 'kept this place open', pin: 'kept the pin', hours: 'kept the hours' }[g.after] || 'settled a report', added: 'added this place', highlights: 'changed the menu' }[g.field] || 'made a change';
+  return who + ' ' + what;
+}
+const pzCheck = (e) => { const x = {}; if (!e.name.trim()) x.name = 'Add a name.'; if (!e.kind) x.kind = 'Pick a kind.'; if (!e.area) x.area = 'Pick an area.'; if (Object.keys(pzBad(e.days)).length) x.hours = 'Some times overlap.'; return x; };
+/** Only what changed, in the server's names. */
+function pzDiff(e, p) {
+  const o = {}, h = (d) => JSON.stringify(pzHours(d)); if (e.name.trim() !== p.name) o.name = e.name.trim(); if (e.kind !== (p.category || '')) o.category = e.kind; if (e.address.trim() !== (p.address || '')) o.address = e.address.trim(); if (e.area !== (p.city_id || '')) o.city_id = e.area; if (e.about.trim() !== (p.about || '')) o.about = e.about.trim();
+  if (h(e.days) !== h(pzDays(p.hours))) o.hours = pzHours(e.days); if (e.added.length) o.photos_add = e.added; return o;
+}
+/* P016-LOGIC-END */
+const PZ_PATH = /^\/panel\/places\/(find|fixed(?:-\w+)?|p-[0-9a-f-]{36})\/?$/;
+let pzNeed = 0, pzHome = null, pzSub = '', pzKeep = '', pzQ = '', pzSt = '', pzMenu = false, pzRows = null, pzMsg = '', pzCur = null, pzEd = null, pzAsk = '', pzOpen = null, pzBusy = false, pzList = [];
+const pzPath = () => { if (!location.pathname.startsWith('/panel')) return pzSub; const m = PZ_PATH.exec(location.pathname); return m ? m[1] : ''; };
+function pzGo(sub, how) {
+  pzSub = sub; pzEd = null; pzAsk = ''; pzOpen = null; pzMenu = false;
+  if (location.pathname.startsWith('/panel')) { const to = '/panel/places' + (sub ? '/' + sub : '') + location.search; if (location.pathname + location.search !== to) history[how || 'pushState']({ pn: 'spots' }, '', to); }
+  if (pnTab === 'spots') { pzRender(); pnHead('spots'); window.scrollTo(0, 0); } else { pzKeep = sub; switchTab('spots'); }
+}
+const pzRpc = (n, a) => db.rpc(n, a).then((r) => (r.error ? null : r.data), () => null);
+const pzPic = (u, c) => (/^https?:|^\/|^data:image\//.test(u || '') ? '<img class="' + (c || 'pz-ph') + '" alt="" loading="lazy" src="' + hmE(u) + '">' : '<span class="' + (c || 'pz-ph') + '"></span>'), pzTag = (p) => (p.hidden ? seTag('fol', 'Hidden') : seTag('pay', 'Live'));
+const pzCan = (p) => p.hidden && p.can_back !== false, pzFound = (r) => (r.hours ? pzText(pzDays(r.hours)).map(hmE).join('<br>') : hmE(r.found || ''));   // a place held for another reason isn't ours to put back
+const pzErr = '<p class="err">Couldn’t load. <button class="linkish" type="button" data-pz-again>Try again</button></p>', pzWait = '<div class="pn-skel"></div><div class="pn-skel"></div>';
+const pzBox = () => '<form class="pz-find" id="pz-find" role="search"><input type="search" id="pz-q" aria-label="Find a place" placeholder="' + (DK.matches ? 'Find a place by name, area or link' : 'Name, area or link') + '" autocomplete="off" maxlength="600" value="' + hmE(pzQ) + '"><button type="submit" class="hm-b">Search</button></form>';
+const pzBar = (t, to, tag, right) => '<div class="hm-bar pl-bar">' + cmB('data-pz-go="' + to + '"', 'Back') + '<h2>' + hmE(t) + '</h2>' + (tag || '') + (right ? '<span class="hm-a">' + right + '</span>' : '') + '</div>';
+function pzRender() { const sub = pzPath(); pzSub = sub; if (!sub) return pzHomeDraw(); if (sub === 'find') return pzFind(); if (sub.startsWith('fixed')) return pzFixed(sub.slice(6)); return pzPlace(sub.slice(2)); }
+async function pzCountLoad() { const h = await pzRpc('panel_places_home'); if (h) { pzHome = h; pzNeed = (h.need || []).length; pnSide(); } return h; }
+/** The other Places screens. A row with nothing in it is left out; one whose number isn't in yet stays. */
+function pzMore() {
+  const none = (id) => $(id) && $(id).textContent.trim() === '0', rows = [['pmenu', 'Menus and claims'], ['finish', 'Places missing details'], ...(none('credits-count') ? [] : [['credits', 'Photos missing a credit']]), ...(pnCount('queue') ? [['queue', 'Photos waiting to upload']] : []), ['country', 'City welcome lines'], ...(npReady === true ? [['newp', 'Places people add']] : [])];
+  return '<section class="pz-more"><div class="hm-h"><h3>More</h3></div><div class="pl-card">' + rows.map(([t, l]) => '<div class="pl-p"><b>' + l + '</b><span class="hm-a">' + (pnCount(t) ? '<small>' + pnCount(t) + '</small>' : '') + cmB('data-pz-tab="' + t + '" aria-label="Open ' + l + '"', 'Open') + '</span></div>').join('') + '</div></section>';
+}
+async function pzHomeDraw() {
+  const box = $('pz-main'); if (!pzHome) box.innerHTML = pzBox() + pzWait; const h = await pzCountLoad(); if (pnTab !== 'spots' || pzPath()) return; const typed = $('pz-q') && document.activeElement === $('pz-q'); if (typed) pzQ = $('pz-q').value; if (!h) { box.innerHTML = pzBox() + pzErr; return; }
+  const n = pzNeed, fx = Object.values(h.fixed || {}).reduce((a, b) => a + (Number(b) || 0), 0), N = (x) => Number(x).toLocaleString('en-US');
+  box.innerHTML = pzBox() + '<div class="pz-tiles">' + (n ? '<div class="pz-tile" aria-current="true"><b class="red">' + N(n) + '</b><span>Need you</span></div>' : '') + (fx ? '<button type="button" class="pz-tile" data-pz-go="fixed"><b>' + N(fx) + '</b><span>Fixed by Suna this week</span></button>' : '') + (h.total ? '<div class="pz-tile"><b>' + N(h.total) + '</b><span>Places on Suna</span></div>' : '') + '</div>'
+    + (n ? '<div class="hm-h"><h3>Need you</h3></div><div class="hm-t c12">' + h.need.map((r) => { const p = r.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + hmE(r.why || '') + '</b><small>' + pzFound(r) + '</small></span><span class="hm-a">' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + hmE(r.key) + '" aria-label="' + PZ_ACT[r.kind] + ', ' + hmE(p.name) + '"', PZ_ACT[r.kind], 'go') : '') + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing needs you</p>')
+    + '<div id="pz-more">' + pzMore() + '</div>';
+  if (typed) { const q = $('pz-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+}
+async function pzSettle(key, b) {
+  const r = (pzHome && pzHome.need || []).find((x) => String(x.key) === key); if (!r) return; b.disabled = true; const d = await pzRpc('panel_places_settle', { p_key: r.key, p_yes: true }); if (!d) { b.disabled = false; plToast('Didn’t save. Try again.'); return; }
+  plToast(PZ_DONE[r.kind] || 'Saved', d.change ? () => pzUndo(d.change) : null); if (pnTab === 'spots') pzRender();
+}
+async function pzUndo(id, b) { if (b) b.disabled = true; const r = await pzRpc('panel_place_change_act', { p_id: Number(id), p_action: 'undo' }); if (!r || !r.ok) { if (b) b.disabled = false; plToast(r && r.error === 'changed_since' ? 'Changed again since then' : 'Didn’t undo. Try again.'); return; } plToast('Undone'); if (pnTab === 'spots' && !(pzEd && pzEd.dirty)) pzRender(); else if (b) b.remove(); }
+/* Search: nothing is listed until Search is pressed. */
+async function pzSearch() {
+  pzQ = $('pz-q').value.trim(); if (!pzQ) { $('pz-q').focus(); return; } pzRows = null; pzMsg = ''; pzSt = ''; pzFresh = false; if (pzPath() !== 'find') { pzGo('find'); return; } pzFind();
+}
+async function pzFind() {
+  const box = $('pz-main'), q = pzQ; if (!q) { pzGo('', 'replaceState'); return; }
+  if (!pzRows && !pzMsg) { box.innerHTML = pzBox() + pzWait; let at = null; if (/^https?:|^-?\d+(\.\d+)?\s*,\s*-?\d/i.test(q)) { try { at = await pinFromPaste(q); if (!at) pzMsg = 'That link has no pin'; } catch (e) { pzMsg = 'Couldn’t read that link. Try again.'; } }
+    if (!pzMsg) { const r = await pzRpc('panel_places_find', { p_q: at ? '' : q, p_lat: at ? at.lat : null, p_lng: at ? at.lon : null }); if (pzQ !== q) return; if (r) { pzRows = r; pzFresh = false; } else pzMsg = 'x'; } if (pnTab !== 'spots' || pzPath() !== 'find' || pzQ !== q) return; }
+  const all = pzRows || [], list = all.filter((p) => !pzSt || (pzSt === 'hidden') === !!p.hidden), opts = [['', 'All'], ['live', 'Live'], ['hidden', 'Hidden']], was = document.activeElement && document.activeElement.id === 'pz-q';
+  box.innerHTML = pzBar('Search', '') + pzBox() + (pzMsg === 'x' ? pzErr : pzMsg ? '<p class="hm-none">' + pzMsg + '</p>' : !all.length ? '<p class="hm-none">No place found</p>' : '<div class="pl-top"><div class="pl-fs"><div class="pl-f"><button type="button" class="hm-b' + (pzSt ? ' go' : '') + '" data-pz-menu aria-expanded="' + pzMenu + '"><small>Status</small> ' + opts.find((o) => o[0] === pzSt)[1] + '<i></i></button>' + (pzMenu ? '<div class="pl-menu">' + opts.map(([v, t]) => '<button type="button" data-pz-pick="' + v + '" aria-pressed="' + (v === pzSt) + '">' + t + '</button>').join('') + '</div>' : '') + '</div></div><span class="pl-n">' + (list.length ? list.length + (list.length === 1 ? ' place' : ' places') : '') + '</span></div>'
+    + (list.length ? '<div class="hm-t c13">' + list.map((p) => '<div class="hm-r">' + pzPic(p.photo) + '<button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><span class="hm-m"><span>' + hmE(p.kind || '') + '</span><span>' + hmE(p.area || '') + '</span><span>' + pzTag(p) + '</span></span><span class="hm-a">' + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + cmB('data-pz-edit="' + p.id + '" aria-label="Edit ' + hmE(p.name) + '"', 'Edit') + (p.hidden ? (pzCan(p) ? cmB('data-pz-back="' + p.id + '" aria-label="Put back ' + hmE(p.name) + '"', 'Put it back') : '') : cmB('data-pz-del="' + p.id + '" aria-label="Delete ' + hmE(p.name) + '"', 'Delete', 'no')) + '</span></div>').join('') + '</div>' : '<p class="hm-none">Nothing matches</p>'));
+  if (was) $('pz-q').focus();
+}
+/* Fixed by Suna this week */
+async function pzFixed(kind) {
+  const box = $('pz-main'), sub = pzPath(); box.innerHTML = pzWait;
+  if (!kind) { const h = await pzCountLoad(); if (pnTab !== 'spots' || pzPath() !== sub) return; const f = Object.keys(PZ_FIX).filter((k) => h && h.fixed && h.fixed[k]); box.innerHTML = pzBar('Fixed by Suna this week', '') + (!h ? pzErr : f.length ? '<div class="hm-t c14">' + f.map((k) => '<div class="hm-r"><b>' + Number(h.fixed[k]).toLocaleString('en-US') + '</b><span>' + PZ_FIX[k][0] + '</span><span class="hm-a">' + cmB('data-pz-go="fixed-' + k + '" aria-label="See ' + PZ_FIX[k][0] + '"', 'See them') + '</span></div>').join('') + '</div>' : '<p class="hm-none">Nothing fixed this week</p>'); return; }
+  if (!PZ_FIX[kind]) { pzGo('fixed', 'replaceState'); return; } const r = await pzRpc('panel_places_fixed', { p_kind: kind }); if (pnTab !== 'spots' || pzPath() !== sub) return; pzList = r || [];
+  box.innerHTML = pzBar(PZ_FIX[kind][0], 'fixed') + (!r ? pzErr : r.length ? '<div class="hm-t c12">' + r.map((x) => { const p = x.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + (pzFound(x) || PZ_FIX[kind][1]) + '</b><small>' + seDay(x.at) + '</small></span><span class="hm-a">' + (x.undone ? '<small>Undone</small>' : cmB('data-pz-undo="' + x.id + '" aria-label="Undo, ' + hmE(p.name) + '"', 'Undo')) + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing fixed this week</p>');
+}
+/* A place's own page */
+async function pzPlace(id) {
+  const box = $('pz-main'), sub = pzPath(); if (!pzCur || pzCur.id !== id) box.innerHTML = pzWait; const [p] = await Promise.all([pzRpc('panel_place_get', { p_id: id }), pzHome ? null : pzCountLoad()]); if (pnTab !== 'spots' || pzPath() !== sub) return;
+  if (!p) { box.innerHTML = pzBar('Place', pzRows || pzFresh ? 'find' : '') + pzErr; return; } pzCur = p; pzEd = { name: p.name || '', kind: p.category || '', address: p.address || '', area: p.city_id || '', about: p.about || '', days: pzDays(p.hours), added: [], open: false, dirty: false }; pzAsk = ''; pzOpen = null; pzPage();
+  if (pzWant) { pzWant = false; const f = $('pz-name'); if (f) f.focus(); }
+}
+let pzWant = false;
+function pzPage(errs = {}) {
+  const p = pzCur, e = pzEd, E = hmE, er = (n) => (errs[n] ? '<em class="err" role="alert">' + errs[n] + '</em>' : ''), need = ((pzHome && pzHome.need) || []).filter((r) => r.place && r.place.id === p.id), sec = (t, b) => '<section class="pl-s"><div class="hm-h"><h3>' + t + '</h3></div>' + b + '</section>';
+  const f = (n, l, max) => '<label class="wn-f"><span>' + l + '</span><input type="text" id="pz-' + n + '" data-pz="' + n + '" maxlength="' + max + '" autocomplete="off" value="' + E(e[n]) + '">' + er(n) + '</label>', pick = (n, l, none, opts) => '<label class="wn-f"><span>' + l + '</span><select id="pz-' + n + '" data-pz="' + n + '"><option value="">' + none + '</option>' + opts.map(([v, t]) => '<option value="' + E(v) + '"' + (v === e[n] ? ' selected' : '') + '>' + E(t) + '</option>').join('') + '</select>' + er(n) + '</label>';
+  const kinds = [...new Set([...categories, e.kind].filter((x) => String(x || '').trim()))].sort((a, b) => a.localeCompare(b)).map((x) => [x, x]), areas = cities.map((c) => [c.id, c.name]); if (p.city_id && !areas.some((a) => a[0] === p.city_id)) areas.push([p.city_id, p.area || 'Where it is now']); areas.sort((a, b) => a[1].localeCompare(b[1]));
+  const log = (p.changes || []).map((g) => '<div class="pz-lg"><small>' + seDay(g.at).replace(/^\w+ /, '') + '</small><span>' + E(pzChange(g)) + '</span>' + (g.undone ? '<small>Undone</small>' : g.can_undo ? cmB('data-pz-undo="' + g.id + '" aria-label="Undo, ' + E(pzChange(g)) + '"', 'Undo') : '<span></span>') + '</div>').join('');
+  $('pz-main').innerHTML = pzBar(p.name, pzRows || pzFresh ? 'find' : '', pzTag(p), p.hidden ? (pzCan(p) ? cmB('data-pz-back="' + p.id + '"', 'Put it back') : '') : cmB('data-pz-hide="' + p.id + '"', 'Hide') + cmB('data-pz-del="' + p.id + '"', 'Delete', 'no'))
+    + need.map((r) => '<div class="pl-card pz-now"><span class="pz-t"><b>' + E(r.why || '') + '</b><small>' + pzFound(r) + '</small></span>' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + E(r.key) + '"', PZ_ACT[r.kind], 'go') : '') + '</div>').join('')
+    + '<div class="pl-cols"><section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card cm-form"><div class="wn-2">' + f('name', 'Name', 120) + pick('kind', 'Kind', 'Pick a kind', kinds) + '</div>' + f('address', 'Address', 200) + '<div class="wn-2">' + pick('area', 'Area', 'Pick an area', areas) + '<div class="wn-f"><span id="pz-hl">Hours</span><button type="button" class="dtp-b pz-hb" data-pz-hours aria-expanded="' + e.open + '" aria-labelledby="pz-hl pz-ht"><span id="pz-ht"></span></button>' + er('hours') + '</div></div><div class="pz-hours" id="pz-hours"' + (e.open ? '' : ' hidden') + '></div>'
+    + '<label class="wn-f"><span>About</span><textarea id="pz-about" data-pz="about" maxlength="400" rows="3">' + E(e.about) + '</textarea></label><div class="wn-f"><span>Photos</span><div class="pz-phs">' + [...(p.photos || []), ...e.added].map((u) => pzPic(u, 'p')).join('') + '<label class="hm-b">Add a photo<input type="file" id="pz-file" accept="image/jpeg,image/png,image/webp" hidden></label></div>' + er('photo') + '</div><div class="wn-ft" id="pz-ft"></div></div></section><div>'
+    + sec('How it looks', '<div class="pz-card" id="pz-look"></div>') + (log ? sec('Changes', '<div class="pl-card">' + log + '</div>') : '') + '</div></div>'; pzWeek(); pzLook(); pzFoot();
+}
+function pzWeek(focus) {
+  const e = pzEd, box = $('pz-hours'); if (!e || !box) return; const bad = pzBad(e.days), lab = (x, end) => (end && x === '00:00' ? 'Midnight' : seHour(x));
+  const pick = (d, i, k, t) => { const key = d + '.' + i + '.' + k, on = pzOpen === key, end = k === 'ends', opts = end ? pzEnds(e.days[d][i].starts, t) : dtpHours(t); return '<span class="se-t"><button type="button" class="dtp-b" data-zt="' + key + '" aria-expanded="' + on + '" aria-label="' + SE_DAY[d] + (end ? ' to ' : ' from ') + lab(t, end) + '">' + lab(t, end) + '</button>' + (on ? '<span class="dtp-pop dtp-t" role="listbox" aria-label="' + SE_DAY[d] + '">' + opts.map((x) => '<button type="button" role="option" data-zh="' + x + '" aria-selected="' + (x === t) + '">' + lab(x, end) + '</button>').join('') + '</span>' : '') + '</span>'; };
+  box.innerHTML = [1, 2, 3, 4, 5, 6, 7].map((d) => { const w = e.days[d], on = !!(w && w.length); return '<div class="se-day' + (on ? '' : ' off') + '"><button type="button" class="sc-sw" role="switch" data-zd="' + d + '" aria-checked="' + on + '" aria-label="' + SE_DAY[d] + '"></button><b>' + SE_DAY[d] + '</b><div class="se-ws">' + (on ? w.map((t, i) => '<div class="se-w">' + pick(d, i, 'starts', t.starts) + '<span>to</span>' + pick(d, i, 'ends', t.ends) + (w.length > 1 ? cmB('data-zx="' + d + '.' + i + '" aria-label="Remove ' + SE_DAY[d] + ' ' + seHour(t.starts) + '"', 'Remove') : '') + '</div>').join('') : '<p>' + (w ? 'Closed' : 'Not known') + '</p>') + (bad[d] ? '<em class="err">' + bad[d] + '</em>' : '') + '</div>' + (on ? cmB('data-za="' + d + '" aria-label="Add a time on ' + SE_DAY[d] + '"', 'Add a time') : '<span></span>') + '</div>'; }).join('') + ((e.days[1] || []).length ? '<div class="pz-cp">' + cmB('data-zc', 'Copy Mon to every day') + '</div>' : '');
+  const t = pzText(e.days); $('pz-ht').textContent = t.length > 1 ? 'Different each day' : t[0] || 'Not known';
+  const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-zt="' + focus + '"]'); if (b) b.focus(); }
+}
+function pzLook() { const e = pzEd, a = (cities.find((c) => c.id === e.area) || {}).name || pzCur.area || '', t = pzText(e.days); $('pz-look').innerHTML = pzPic([...(pzCur.photos || []), ...e.added][0], 'p') + '<div><b>' + hmE(e.name || 'Name') + '</b><p>' + hmE(e.kind && a ? e.kind + ' in ' + a : e.kind || a) + '</p>' + t.map((x) => '<strong>' + hmE(x.replace(/^Every day /, '')) + '</strong>').join('') + '</div>'; }
+function pzFoot(msg) { const el = $('pz-ft'); if (el) el.innerHTML = (msg ? '<p class="wn-err" role="alert">' + hmE(msg) + '</p>' : '') + (pzAsk ? '<p><b>Leave without saving?</b></p><div>' + cmB('data-pz-no', 'Keep writing') + cmB('data-pz-leave', 'Leave', 'go') + '</div>' : '<div>' + cmB('data-pz-cancel', 'Cancel') + cmB('data-pz-save', 'Save', 'go') + '</div>'); if (el && pzAsk) el.scrollIntoView({ block: 'nearest' }); }
+async function pzSave() {
+  if (pzBusy) return; const e = pzEd, x = pzCheck(e); if (Object.keys(x).length) { if (x.hours) e.open = true; pzPage(x); const b = document.querySelector('#pz-main em.err'); if (b) b.scrollIntoView({ block: 'center' }); return; }
+  const p = pzDiff(e, pzCur); if (!Object.keys(p).length) { pzGo(pzRows || pzFresh ? 'find' : ''); return; } pzBusy = true; for (const b of $('pz-ft').querySelectorAll('button')) b.disabled = true; let r = null, no = ''; try { const a = await db.rpc('panel_place_update', { p_id: pzCur.id, p }); r = a.error ? null : a.data; no = (a.error && a.error.message) || ''; } catch (_) { } pzBusy = false; if (pzEd !== e) return;
+  if (!r) { pzFoot(/name_taken/.test(no) ? 'Another place there has that name.' : /story_400/.test(no) ? 'Keep About to 400 letters.' : /photos_8/.test(no) ? 'That’s too many photos.' : 'Didn’t save. Try again.'); return; } plToast('Saved'); pzStale(); pzEd = null; pzRender(); window.scrollTo(0, 0);
+}
+/** A change makes the last search old: the row is read again when it is next shown. */
+const pzStale = () => { if (pzRows) { pzRows = null; pzMsg = ''; pzFresh = true; } }; let pzFresh = false;
+let pzStays = null;
+async function pzHide(id, on, why) { pzStays = null; const { data: r, error } = await db.rpc('panel_place_hide', { p_id: id, p_on: on, p_reason: why || null }).then((x) => x, () => ({ error: {} })); if (error) { const m = /^(partner|earn):([\w-]+)$/.exec(error.message || ''); if (m) pzStays = [m[1], m[2]]; return null; } pzStale(); pzEd = null; return r; }
+/** A paying or live place stays on the app: it says why and opens what holds it (Dex 24 Dec 00:56). */
+function pzHeld() {
+  const [k, x] = pzStays; pzStays = null; cmBox(k === 'partner' ? 'This place is on a partner plan' : 'This place is in Scan and Earn', '', k === 'partner' ? 'Open the partner' : 'Open the venue', async () => {
+    if (k === 'earn') { erVenueOpen = null; erTab = 'evenues'; switchTab('evenues'); erVenuePage(x); return ''; } await loadOrgs(); const o = ogRows.find((z) => z.slug === x); ogSel = o ? o.id : null; switchTab('orgs'); renderOrgs(); ogDetail(); return ''; });
+  const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); d.querySelector('[data-no]').textContent = 'Not now';
+}
+async function pzHideDo(id, on, why, word) { const r = await pzHide(id, on, why); if (!r && pzStays) { pzHeld(); return false; } if (!r) { plToast(on ? 'Didn’t hide. Try again.' : 'Didn’t come back. Try again.'); return false; } plToast(word, async () => { if (await pzHide(id, !on, why)) { if (pnTab === 'spots') pzRender(); } else plToast('Didn’t undo. Try again.'); }); if (pnTab === 'spots') pzRender(); return true; }
+$('pane-spots').addEventListener('submit', (ev) => { ev.preventDefault(); pzSearch(); });
+$('pane-spots').addEventListener('click', async (ev) => {
+  const el = ev.target.closest('button'); if (!el || el.disabled || el.type === 'submit') return; const d = el.dataset, e = pzEd, name = (id) => ((pzRows || []).find((p) => p.id === id) || pzCur || {}).name || 'this place';
+  if (d.pzGo && el.closest('#pz-main .c12') && !(e && e.dirty) && npRows.some((r) => 'p-' + r.id === d.pzGo)) { history.pushState({ pn: 'newp' }, '', '/panel/places/waiting/' + d.pzGo.slice(2) + location.search); switchTab('newp'); return; }   // a place somebody added opens P-007's page, where it can be approved, matched or not approved with a reason
+  if ('pzGo' in d) { if (e && e.dirty) { pzAsk = d.pzGo || ' '; pzFoot(); return; } pzGo(d.pzGo); return; } if ('pzNo' in d) { pzAsk = ''; pzFoot(); return; } if ('pzLeave' in d) { const to = pzAsk.trim(); pzGo(to); return; }
+  if ('pzCancel' in d) { const to = pzRows || pzFresh ? 'find' : ''; if (e.dirty) { pzAsk = to || ' '; pzFoot(); } else pzGo(to); return; } if ('pzSave' in d) { pzSave(); return; }
+  if ('pzAgain' in d) { pzMsg = ''; pzRender(); return; } if (d.pzTab) { switchTab(d.pzTab); return; } if (d.pzOk) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzSettle(d.pzOk, el); return; } if (d.pzUndo) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzUndo(d.pzUndo, el); return; }
+  if (d.pzEdit) { pzWant = true; pzGo('p-' + d.pzEdit); return; }
+  if (d.pzBack || d.pzHide) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } el.disabled = true; if (!(await pzHideDo(d.pzBack || d.pzHide, !!d.pzHide, 'hidden', d.pzHide ? 'Hidden' : 'It’s back'))) el.disabled = false; return; }
+  if (d.pzDel) { const id = d.pzDel; cmBox('Delete ' + cmBare(name(id)) + '?', 'It leaves the app now', 'Delete', async () => { const r = await pzHide(id, true, 'deleted'); if (!r && pzStays) { setTimeout(pzHeld, 0); return ''; } if (!r) return 'Didn’t delete. Try again.'; plToast('Deleted', async () => { if (await pzHide(id, false)) { if (pnTab === 'spots') pzRender(); } else plToast('Didn’t undo. Try again.'); }); if (pnTab === 'spots') { if (pzPath().startsWith('p-')) pzGo(pzFresh ? 'find' : ''); else pzRender(); } return ''; }); return; }
+  if ('pzMenu' in d) { ev.stopPropagation(); pzMenu = !pzMenu; await pzFind(); const f = document.querySelector(pzMenu ? '#pz-main .pl-menu [aria-pressed="true"]' : '#pz-main [data-pz-menu]'); if (f) f.focus(); return; } if ('pzPick' in d) { ev.stopPropagation(); pzSt = d.pzPick; pzMenu = false; await pzFind(); $('pz-main').querySelector('[data-pz-menu]').focus(); return; }
+  if (!e) return; const W = (d2) => { e.dirty = true; pzWeek(d2); pzLook(); };
+  if ('pzHours' in d) { e.open = !e.open; pzOpen = null; el.setAttribute('aria-expanded', String(e.open)); $('pz-hours').hidden = !e.open; return; }
+  if (d.zd) { const k = Number(d.zd), w = e.days[k]; e.days[k] = w && w.length ? [] : [{ ...((Object.values(e.days).find((x) => x && x.length) || [{ starts: '09:00', ends: '18:00' }])[0]) }]; pzOpen = null; W('[data-zd="' + k + '"]'); return; }
+  if (d.za) { const w = e.days[d.za], l = w[w.length - 1], h = dtpHours('').filter((x) => x > l.ends); w.push(l.ends > l.starts && h.length > 1 ? { starts: h[0], ends: h[Math.min(h.length - 1, 4)] } : { starts: l.starts, ends: l.ends }); W('[data-zt="' + d.za + '.' + (w.length - 1) + '.starts"]'); return; }
+  if (d.zx) { const [k, i] = d.zx.split('.').map(Number); e.days[k].splice(i, 1); W('[data-zt="' + k + '.0.starts"]'); return; } if ('zc' in d) { for (let k = 2; k < 8; k++) e.days[k] = e.days[1].map((t) => ({ ...t })); W('[data-zc]'); return; }
+  if (d.zt) { ev.stopPropagation(); pzOpen = pzOpen === d.zt ? null : d.zt; pzWeek(d.zt); return; } if (d.zh) { ev.stopPropagation(); const k = pzOpen, [a, i, f] = k.split('.'); e.days[a][i][f] = d.zh; pzOpen = null; W(k); }
+});
+$('pane-spots').addEventListener('input', (ev) => { const el = ev.target, e = pzEd; if (el.id === 'pz-q') return; if (!e || !el.dataset.pz) return; e[el.dataset.pz] = el.value; e.dirty = true; const em = el.closest('.wn-f').querySelector('em'); if (em) em.remove(); if (pzAsk) pzAsk = ''; pzLook(); pzFoot(); });
+$('pane-spots').addEventListener('change', async (ev) => {
+  if (ev.target.id !== 'pz-file') return; const f = ev.target.files && ev.target.files[0], e = pzEd, id = pzCur.id; if (!f) return; const no = (t) => pzPage({ photo: t }); if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { no('Use a JPG, PNG or WebP photo.'); return; } if (f.size > 8e6) { no('That photo is over 8 MB. Use a smaller one.'); return; }
+  ev.target.parentElement.firstChild.textContent = 'Uploading…'; const path = id + '/panel-' + Date.now().toString(36) + '.' + f.type.split('/')[1].replace('jpeg', 'jpg'), { error } = await db.storage.from('landmark-covers').upload(path, f, { contentType: f.type, upsert: false }).then((r) => r, () => ({ error: true })); if (pzEd !== e) return; if (error) { no('That photo didn’t upload. Try again.'); return; }
+  e.added.push(db.storage.from('landmark-covers').getPublicUrl(path).data.publicUrl); e.dirty = true; pzPage();
+});
+document.addEventListener('click', (ev) => { if (pnTab !== 'spots') return; if (pzMenu && !ev.target.closest('#pz-main .pl-f')) { pzMenu = false; pzFind(); } if (pzOpen && !ev.target.closest('.se-t')) { pzOpen = null; pzWeek(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key !== 'Escape' || pnTab !== 'spots') return; if (pzOpen) { const k = pzOpen; pzOpen = null; pzWeek(k); } else if (pzMenu) { pzMenu = false; pzFind().then(() => { const b = document.querySelector('#pz-main [data-pz-menu]'); if (b) b.focus(); }); } });
 
 const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Priorities', 'priorities'], ['inbox', 'Inbox', 'inbox']]],   // P-010
@@ -21591,24 +21801,23 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['campaigns', 'Campaigns', 'campaigns', [['camp', 'Campaigns', 'all']]],   // P-014: one list; Scan and Earn's and Explore Malaysia's screens open from it
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Pilot report', 'pilot-report']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Rounds', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payouts', 'payouts']]],
-  ['places', 'Places', 'places', [['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Finish these', 'finish'], ['credits', 'Needs a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Upload queue', 'queue'], ['country', 'Welcome to', 'welcome'], ['newp', 'Waiting on you', 'waiting'], ['notp', 'Not approved', 'not-approved'] /* P-007 */]],
+  ['places', 'Places', 'places', [['spots', 'Places', 'all'] /* P-016: opens on what needs you; the rest open from it or keep their addresses */, ['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Places missing details', 'finish'], ['credits', 'Photos missing a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Photos waiting to upload', 'queue'], ['country', 'City welcome lines', 'welcome'], ['newp', 'Waiting on you', 'waiting'], ['notp', 'Not approved', 'not-approved'] /* P-007 */]],
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['expenses', 'Expenses', 'expenses'] /* P-003 */, ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
 const PN_TITLES = new Set(['pilot report', 'priorities', 'inbox', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'expenses', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
 /* P-014 (Brian approved 23 Dec 16:59): the side menu is Home, Business, Leads, Events, Payments, Campaigns, Places, Team. These two pages open
    from Campaigns and keep their own tabs and addresses (/panel/earn, /panel/explore). */
 const PN_CAMP = ['earn', 'explore'];
-/* P-007: Places has two rows once people's places can wait: All places (today's tabs under it), Waiting on you, Not approved. */
+/* P-007: the places people add. They open from Places' Need you, its More list and Home. */
 const NP_TABS = ['newp', 'notp'];
-const PN_PLACES = [['allp', 'All places', 'review'], ['newp', 'Waiting on you', 'newp'], ['notp', 'Not approved', 'notp']];
 const pnIsCamp = (p) => PN_CAMP.includes(p[0]);
 const pnTop = () => PN_PAGES.filter((p) => !pnIsCamp(p));
 const pnFirst = (p) => pnTabs(p)[0][0];
 // Explore's number is every entry sent, not work waiting, so it stays on its own tab.
-const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') + pnCount('inbox') : p[0] === 'campaigns' ? pnPageCount(PN_PAGES.find((x) => x[0] === 'earn')) : p[0] === 'places' && npReady === true ? pnCount('newp') : pnPageCount(p));
+const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') + pnCount('inbox') : p[0] === 'campaigns' ? pnPageCount(PN_PAGES.find((x) => x[0] === 'earn')) : p[0] === 'places' ? pzNeed : pnPageCount(p));
 let pnPop = false, pnTab = null;
 const pnOn = () => !!(profile && profile.is_admin);
-const pnTabs = (p) => p[3].filter(([t]) => (NP_TABS.includes(t) ? npReady === true || (npReady == null && pnTab === t) : t === 'capture' || t === 'camp' || ($('menu-' + t) && !$('menu-' + t).hidden)));
+const pnTabs = (p) => p[3].filter(([t]) => NP_TABS.includes(t) ? npReady === true || (npReady == null && pnTab === t) : t === 'capture' || t === 'camp' || t === 'spots' || ($('menu-' + t) && !$('menu-' + t).hidden));
 function pnPage(which) { for (const p of PN_PAGES) { const t = p[3].find((x) => x[0] === which); if (t) return [p, t]; } return [null, null]; }
 function pnPath(which) { const [p, t] = pnPage(which); if (!p) return null; const first = pnTabs(p)[0]; return '/panel' + (p[2] ? '/' + p[2] : '') + (first && first[0] === which ? '' : '/' + t[2]); }
 function pnFromPath(path) {
@@ -21621,17 +21830,17 @@ function pnFromPath(path) {
 }
 /** Old /field links (the emails' #claims, #payments, #door, #event=…) to the new address. */
 function pnFromHash(h) { return { '#claims': 'claims', '#payments': 'payments', '#door': 'door' }[h] || (/^#event=/.test(h) ? 'events' : null); }
-const pnCount = (t) => (t === 'plead' ? plNew() : HOME_COUNT[t] && $(HOME_COUNT[t]) ? Number($(HOME_COUNT[t]).textContent) || 0 : t === 'queue' ? Number(($('queue-badge') || {}).textContent) || 0 : 0);
+const pnCount = (t) => (t === 'plead' ? plNew() : t === 'spots' ? pzNeed : HOME_COUNT[t] && $(HOME_COUNT[t]) ? Number($(HOME_COUNT[t]).textContent) || 0 : t === 'queue' ? Number(($('queue-badge') || {}).textContent) || 0 : 0);
 const pnPageCount = (p) => pnTabs(p).reduce((a, [t]) => a + pnCount(t), 0);
 function pnHead(which) {
   const head = $('pn-head'), [p] = pnPage(which); $('app').classList.toggle('pn', pnOn()); document.documentElement.classList.toggle('pna', pnOn());   // W-445: the admin Panel's type floor and contrast scope
   if (!pnOn() || !p) { head.hidden = true; return; }
-  const camp = pnIsCamp(p), top = p[1]; head.hidden = which === 'newp' && !!npOpen && npRows.some((r) => r.id === npOpen);   // P-007: a place's own page has its own heading
+  const pz = p[0] === 'places', camp = pnIsCamp(p), top = p[1]; head.hidden = which === 'newp' && !!npOpen && npRows.some((r) => r.id === npOpen);   // P-007: a place's own page has its own heading
   fdBuild(); $('pn-h1').textContent = top; document.title = top + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
-  act.classList.toggle('hm-b', ['inbox', 'plead', 'camp'].includes(which)); act.classList.toggle('go', which === 'plead' || which === 'camp'); act.classList.toggle('primary', !['inbox', 'plead', 'camp'].includes(which));   // P-010: Mark all read is a quiet button
-  const plIn = (which === 'plead' && !!plPath()) || (which === 'camp' && !!cmPath());   // P-012: a business's own page and Add a lead have their own buttons
-  act.hidden = plIn || which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'camp'; act.textContent = which === 'camp' ? (DK.matches ? 'New campaign' : '+ New') : which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? (DK.matches ? 'Add a lead' : '+ Lead') : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
+  act.classList.toggle('hm-b', ['inbox', 'plead', 'camp', 'spots'].includes(which)); act.classList.toggle('go', ['plead', 'camp', 'spots'].includes(which)); act.classList.toggle('primary', !['inbox', 'plead', 'camp', 'spots'].includes(which));   // P-010: Mark all read is a quiet button
+  const plIn = (which === 'plead' && !!plPath()) || (which === 'camp' && !!cmPath()) || (which === 'spots' && !['', 'find'].includes(pzPath()));   // P-012: a business's own page and Add a lead have their own buttons
+  act.hidden = plIn || which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'camp' && which !== 'spots'; act.textContent = which === 'spots' ? (DK.matches ? 'Add a place' : '+ Place') : which === 'camp' ? (DK.matches ? 'New campaign' : '+ New') : which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? (DK.matches ? 'Add a lead' : '+ Lead') : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab === 'plead') { plCsv(); return; } if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
   act2.textContent = p[0] === 'leads' ? 'Export' : 'Add a person'; act2.classList.toggle('hm-b', p[0] === 'leads'); act2.classList.toggle('ghost', p[0] !== 'leads'); act2.hidden = plIn || which === 'expenses' || !((p[0] === 'team' || p[0] === 'leads') && DK.matches);   // W439b-2: Add a person beside Add a task
   requestAnimationFrame(() => { const fb = $('pn-find-btn'), fd = $('pn-find'), a2 = $('pn-act2'); if (fb) fb.style.right = act.hidden || DK.matches ? '16px' : (act.offsetWidth + 24) + 'px';   // W-439c: Find left of the page's actions
@@ -21639,13 +21848,13 @@ function pnHead(which) {
     const tt = document.querySelector('#app.pn .pn-title'); if (tt) { let r = '';   // Ops W471-1: on phones the page name stops short of Find and the page's button
       if (!DK.matches) { const lefts = [fb, act].filter((e) => e && !e.hidden && e.offsetWidth).map((e) => e.getBoundingClientRect().left); if (lefts.length) { const tr = tt.parentElement.getBoundingClientRect().right - Math.min(...lefts) + 8; if (tr > 96) r = tr + 'px'; } }
       tt.style.right = r; tt.style.overflow = r ? 'hidden' : ''; tt.style.textOverflow = r ? 'ellipsis' : ''; tt.style.whiteSpace = r ? 'nowrap' : ''; } });
-  act.onclick = () => { if (which === 'camp') { cmGo('new'); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
+  act.onclick = () => { if (which === 'spots') { switchTab('capture'); return; } if (which === 'camp') { cmGo('new'); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
     if (p[0] === 'leads') { plGo('new'); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
-  const sec = $('pn-sec'); sec.replaceChildren(); const pls = p[0] === 'places' && npReady === true; sec.hidden = !camp && !pls; $('pn-tabs').classList.toggle('sub', camp || pls);
+  const sec = $('pn-sec'); sec.replaceChildren(); sec.hidden = !camp && !(pz && which !== 'spots'); $('pn-tabs').classList.toggle('sub', camp);
   if (camp) { const b = document.createElement('button'); b.type = 'button'; b.className = 'hm-b'; b.id = 'pn-camp'; b.textContent = '‹ Campaigns'; b.onclick = () => cmGo(''); sec.appendChild(b); }   // P-014
-  if (pls) for (const [k, l, to] of PN_PLACES) { const on = NP_TABS.includes(which) ? k === which : k === 'allp', b = document.createElement('button'), n = k === 'newp' ? pnCount('newp') : 0; b.type = 'button'; b.className = 'pn-tab' + (on ? ' on' : ''); b.dataset.pnSec = k; b.textContent = l; if (n > 0) { const x = document.createElement('span'); x.className = 'pn-n'; x.textContent = String(n); b.appendChild(x); } if (on) b.setAttribute('aria-current', 'page'); b.onclick = () => switchTab(to); sec.appendChild(b); }   // P-007
+  if (pz && which !== 'spots') { const b = document.createElement('button'); b.type = 'button'; b.className = 'hm-b'; b.id = 'pn-spots'; b.textContent = 'Back'; b.onclick = () => pzGo(''); sec.appendChild(b); }   // P-016
   const tabs = $('pn-tabs'); tabs.replaceChildren();
-  const shown = NP_TABS.includes(which) ? [] : pnTabs(p).filter(([t]) => !NP_TABS.includes(t)); tabs.hidden = (camp || pls) && shown.length < 2;
+  const shown = pz ? (NP_TABS.includes(which) ? pnTabs(p).filter(([t]) => NP_TABS.includes(t)) : []) : pnTabs(p); tabs.hidden = (pz || camp) && shown.length < 2;   // P-007: places people add has its two tabs
   if (shown.length > 1) for (const [t, name] of shown) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (t === which ? ' on' : ''); b.dataset.pn = t; b.textContent = name;
     const n = pnCount(t); if (n > 0) { const c = document.createElement('span'); c.className = 'pn-n' + (p[0] === 'home' ? ' home' : ''); c.textContent = String(n); b.appendChild(c); }
@@ -21665,6 +21874,7 @@ function pnDemote() {
 }
 new MutationObserver(() => { if (pnOn() && !$('app').hidden) pnDemote(); }).observe(document.getElementById('app'), { childList: true, subtree: true });
 function pnSide() {   // the desktop sidebar: 8 items, no headings; Home's count purple (needs you), the rest grey
+  if ($('pz-more') && !$('pz-more').contains(document.activeElement)) $('pz-more').innerHTML = pzMore();   // P-016: its numbers come in later
   const side = $('dk-side'); if (!side || !pnOn()) return false;
   side.replaceChildren(); side.append(dkEl('div', 'brand', 'Suna Panel'), dkEl('div', 'city', ''));
   const [cur0] = pnPage(pnTab || 'wait'), cur = cur0 && pnIsCamp(cur0) ? ['campaigns'] : cur0;
@@ -21701,6 +21911,8 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
       if (which === 'plead' && pnTab === 'plead' && !pnPop && plPath()) { plGo(''); return; }   // P-012: the side menu goes back to the list
       if (which === 'whats' || which === 'sitec' || which === 'ecamp') { cmF = { kind: { whats: 'notice', sitec: 'banner', ecamp: 'earn' }[which], st: '' }; which = 'camp'; }   // P-014: the old tabs
       if (which === 'camp' && pnTab === 'camp' && !pnPop && cmPath()) { cmGo(''); return; }
+      if (which === 'spots' && pnTab === 'spots' && !pnPop && pzPath()) { pzGo(''); return; }
+      if (which === 'spots' && pnTab !== 'spots') { pzSub = pzKeep; pzKeep = ''; pzEd = null; }
       if (which === 'camp' && pnTab !== 'camp') { cmSub = ''; cmMenu = null; cmCur = cmEd = null; cmDirty = false; cmLoaded = false; }
       if (which === 'plead' && pnTab !== 'plead') { plEd = plNote = plMenu = null; plBiz = null; }
       if (which === 'home') which = location.pathname.startsWith('/panel') ? pnFromPath(location.pathname) : (pnFromHash(location.hash) || 'wait');
@@ -21709,7 +21921,7 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
     pnTab = which;   // W-440's New count preload moved into pnBadges (W-439c)
     pnHead(which); pnSide();
     if (which === 'events') erFromPath();   // W-442: /panel/events/<event>/team opens the results
-    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'newp' && NP_PATH.test(location.pathname)) { /* P-007: a place's own address stays */ } else if (which === 'camp' && /^\/panel\/campaigns\/./.test(location.pathname)) { /* a campaign's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
+    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'camp' && /^\/panel\/campaigns\/./.test(location.pathname)) { /* a campaign's own address stays */ } else if (which === 'newp' && NP_PATH.test(location.pathname)) { /* P-007: a place's own address stays */ } else if (which === 'spots' && PZ_PATH.test(location.pathname)) { /* a place's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
   };
   const rs = renderSide; renderSide = async function () { if (pnSide()) return; return rs(); };
   // Counts arrive after the page draws: when a *-count badge changes, the sidebar and the tabs redraw (once a frame).
