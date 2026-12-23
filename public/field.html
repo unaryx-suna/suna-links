@@ -3598,7 +3598,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v191';
+const BUILD = 'field-v192';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -4500,7 +4500,7 @@ function watchGPS() {
 
 /** Parsing a URL is not an API call and costs nothing. No geocoder, ever. */
 function parseCoordsFromText(text) {
-  const s = (text || '').trim();
+  const s = (text || '').trim().replace(/%2C/gi, ',');
   if (!s) return null;
 
   // **The ORDER IS THE LOGIC**: the place's own pin, then explicit
@@ -4518,6 +4518,8 @@ function parseCoordsFromText(text) {
     /[?&]ll=(-?\d+\.\d+),(-?\d+\.\d+)/,          // apple ?ll=
     /[?&]coordinate=(-?\d+\.\d+),(-?\d+\.\d+)/,  // apple, iOS 18 share format
     /[?&]q=(-?\d+\.\d+),\s*(-?\d+\.\d+)/,       // explicit lat,lng in q
+    /[?&]query=(-?\d+\.\d+),[\s+]*(-?\d+\.\d+)/,   // google ?api=1&query= (P-009)
+    /\/maps\/(?:search|place)\/(-?\d+\.\d+),[\s+]*(-?\d+\.\d+)/,   // google: a dropped pin (P-009)
     /[?&]daddr=(-?\d+\.\d+),(-?\d+\.\d+)/,       // apple directions
     /[?&]sll=(-?\d+\.\d+),(-?\d+\.\d+)/,         // apple: search centre, not the pin
     /@(-?\d+\.\d+),(-?\d+\.\d+)/,                // google: VIEWPORT centre — last resort
@@ -4537,6 +4539,16 @@ function parseCoordsFromText(text) {
 
 /** Short links hide the coordinate behind a redirect the browser cannot read
  *  cross-origin, so `/api/resolve-link` follows it. Allowlisted hosts, no key. */
+/** P-009: a pasted Google or Apple Maps link, short or full (or 'lat, lng'), as {lat, lon}. Null: it was read and has no pin.
+ *  Throws: it couldn't be read. Every 'paste a link' box in the Panel goes through this. */
+async function pinFromPaste(raw) {
+  const at = parseCoordsFromText(raw); if (at) return at;
+  const url = (/https?:\/\/\S+/i.exec(raw) || [])[0]; if (!url) return null;
+  const to = await withTimeout(resolveShortLink(url), 15000, 'link timed out');
+  const found = parseCoordsFromText(to); if (found) return found;
+  if (/^https?:\/\/(maps\.app\.)?goo\.gl\//i.test(to || '')) throw new Error('that short link leads nowhere');   // a dead one comes back as it was
+  return null;
+}
 async function resolveShortLink(url) {
   const r = await fetch('/api/resolve-link?url=' + encodeURIComponent(url));
   if (!r.ok) throw new Error('Could not follow that link.');
@@ -13792,24 +13804,28 @@ function wtEditHTML(it) {
     + pinF
     + '<p class="wt-saved" id="wt-saved" role="status"></p></div>';
 }
-/** lat, lng from '3.15, 101.71' or a Google Maps link (@lat,lng or ?q=lat,lng); null if neither. */
+/** lat, lng from '3.15, 101.71', words with a pin in them, or a full Maps link (P-009: the place's own pin before the middle of the
+ *  map, by parseCoordsFromText); null if neither. A short link needs pinFromPaste. */
 function wtPinFrom(t) {
+  const c = parseCoordsFromText(t); if (c) return { latitude: c.lat, longitude: c.lon };
+  if (/https?:\/\//i.test(t || '')) return null;
   const m = String(t || '').match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
   if (!m) return null;
   const lat = Number(m[1]), lng = Number(m[2]);
   return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { latitude: lat, longitude: lng } : null;
 }
-async function wtSave(it, patch) {
-  const note = $('wt-saved'); if (note) note.textContent = 'Saving…';
+async function wtSave(it, patch, keep) {
+  const note = wtSel === it.key ? $('wt-saved') : null;   // P-009: a late save says nothing on another event
+  if (note) note.textContent = 'Saving…';
   const { data, error } = await db.from('world_events').update(patch).eq('id', it.e.id).eq('status', 'pending').select('id');
   if (error || !data || !data.length) { if (note) note.textContent = error ? 'Not saved: ' + error.message : 'Not saved: it was decided elsewhere.'; return false; }
   Object.assign(it.e, patch);
-  wtRecheck(it);
-  if (note) note.textContent = 'Saved';
+  wtRecheck(it, keep);
+  if (note) { const n = wtSel === it.key ? $('wt-saved') : null; if (n) n.textContent = 'Saved'; }
   return true;
 }
 /** After an edit: the missing list again; complete or photo-only -> ready (Approve), else fix. */
-function wtRecheck(it) {
+function wtRecheck(it, keep) {
   const miss = wtMissing(it.e, null).concat((it.miss || []).filter((m) => m[0] === 'dup' && it.e.image_url === it.dupUrl));
   const was = it.kind;
   it.part = 'need';   // P-001 (3): one list
@@ -13817,10 +13833,47 @@ function wtRecheck(it) {
   else if (wtPhotoOnly(miss)) { it.kind = 'ready'; it.label = 'Listing'; it.miss = miss; it.sub = wtMissLine(miss); }
   else { it.kind = 'fix'; it.label = 'Missing info'; it.miss = miss; it.sub = wtMissLine(miss); }
   it.thumb = it.e.image_url || it.thumb;
-  if (was !== it.kind) renderWait(); else { const r = document.querySelector('#pane-wait .wt-row[data-wt="' + CSS.escape(it.key) + '"]'); if (r) r.outerHTML = wtRowHTML(it, Date.now()); }
+  if (was !== it.kind) renderWait(keep); else { const r = document.querySelector('#pane-wait .wt-row[data-wt="' + CSS.escape(it.key) + '"]'); if (r) r.outerHTML = wtRowHTML(it, Date.now()); }
   const n = wtItems.filter((x) => x.part === 'need' && !x.test).length; $('wait-count').textContent = String(n); $('wait-count').classList.toggle('zero', n === 0);
 }
 let wtTyping = null;
+/* P-009: 'Paste a Google Maps link' on a listing and on a place. Read once per paste, saved once, on the listing it was pasted on
+   and never on another opened since; a newer paste replaces an older one still being read. */
+let wtPinSeq = 0, wtPinT = null, wtPinLast = '';
+const wtPinOf = {};   // each listing's newest paste
+function wtPinPaste(it, ev) {
+  const id = ev.target.id, raw = ev.target.value.trim(), tag = it.key + '|' + raw;
+  if (ev.type === 'change' && (!raw || tag === wtPinLast)) return;   // leaving the box after a paste isn't a second paste
+  clearTimeout(wtPinT); const my = ++wtPinSeq, note = $('wt-saved'); wtPinOf[it.key] = my; if (!raw) { wtPinLast = ''; note.textContent = ''; return; }
+  wtPinT = setTimeout(() => { wtPinLast = tag; wtPinRead(it, id, raw, my); }, ev.type === 'change' || ev.inputType === 'insertFromPaste' ? 0 : 700);
+}
+async function wtPinRead(it, id, raw, my) {
+  const say = (m) => { const n = $('wt-saved'); if (n && wtPinOf[it.key] === my && wtSel === it.key) n.textContent = m; };
+  const p = wtPinFrom(raw); let at = p ? { lat: p.latitude, lon: p.longitude } : null;
+  if (!at) {
+    if (!/https?:\/\//i.test(raw)) { say('That isn’t a pin: paste a Google Maps link or lat, lng'); return; }
+    say('Reading the link…');
+    try { at = await pinFromPaste(raw); } catch (e) { say('Couldn’t read that link. Try copying it again.'); return; }
+    if (!at) { say('That link has no pin in it. Open the place in Maps, tap Share and copy the link.'); return; }
+  }
+  if (wtPinOf[it.key] !== my) return;   // a newer paste on the same listing
+  const now = wtItems.find((x) => x.key === it.key); if (!now) return;   // decided meanwhile
+  if (!now.e && !now.place) now.place = it.place; it = now;   // the list may have been read again
+  const patch = { latitude: at.lat, longitude: at.lon }, typing = () => { const a = document.activeElement; return wtSel !== it.key || (a && a.id !== id && $('wt-detail').contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  const ok = it.e ? await wtSave(it, patch, typing()) : await wtPlaceSave(it, patch, id);
+  if (!ok || wtSel !== it.key) return;
+  if (it.e && !typing()) { wtDetail(); const f = document.querySelector('#wt-detail .wt-fixme'); if (f) f.open = true; $('wt-saved').textContent = 'Saved'; } else wtPinShow(at.lat, at.lon);
+  const box = $(id); if (box && box.value.trim() === raw) box.value = '';
+}
+/** The pin box on screen shows the new pin: the map, 'Pin set' and the coordinates. */
+function wtPinShow(lat, lng) {
+  const box = document.querySelector('#wt-detail .wt-pinbox'); if (!box) return;
+  const old = box.querySelector('.wt-livemap, .wt-map'); if (old) old.remove();
+  box.querySelector('.wt-pinst').insertAdjacentHTML('beforebegin', wtMapSlot(lat, lng, true, 'The pin on a map'));
+  box.querySelector('.wt-pinst').innerHTML = 'Pin set. <button type="button" class="wt-mv" data-wt-movepin>Move the pin</button>';
+  const xy = box.querySelector('.wt-xy input'); if (xy) xy.value = Number(lat).toFixed(5) + ', ' + Number(lng).toFixed(5);
+  wtMountMaps(box);
+}
 async function wtMovePin(btn) {
   const it = wtItems.find((x) => x.key === wtSel); if (!it) return;
   const tgt = it.e || it.place; if (!tgt || tgt.latitude == null) return;   // W-417: a place check's place as well as a listing
@@ -13875,8 +13928,8 @@ function wtField(ev) {
   if (id === 'wt-et') { wtSave(it, { entry_type: ev.target.value || null }); return; }   // W-410
   const map = { 'wt-pa': () => ({ price_amount: Number(ev.target.value) || null }), 'wt-cr': () => ({ image_credit: ev.target.value.trim() || null }), 'wt-cat': () => ({ category: ev.target.value.trim() || null }), 'wt-ven': () => ({ venue: ev.target.value.trim() || null }),
     'wt-day': () => { wtDayText(ev.target); return wtWhenPatch(it); }, 'wt-day2': () => { wtDayText(ev.target); return wtWhenPatch(it); }, 'wt-t1': () => wtWhenPatch(it), 'wt-t2': () => wtWhenPatch(it),
-    'wt-pinxy': () => { const p = wtPinFrom(ev.target.value); if (!p) { $('wt-saved').textContent = ev.target.value.trim() ? "That isn't a pin: lat, lng" : ''; return null; } return p; },
-    'wt-pin': () => { const p = wtPinFrom(ev.target.value); if (!p) { $('wt-saved').textContent = ev.target.value.trim() ? "That isn't a pin: paste a Google Maps link or lat, lng" : ''; return null; } return p; } };
+    'wt-pinxy': () => { const p = wtPinFrom(ev.target.value); if (!p) { $('wt-saved').textContent = ev.target.value.trim() ? "That isn't a pin: lat, lng" : ''; return null; } return p; } };
+  if (id === 'wt-pin') { wtPinPaste(it, ev); return; }   // P-009
   if (!map[id]) return;
   clearTimeout(wtTyping);
   wtTyping = setTimeout(() => { const patch = map[id](); if (patch) wtSave(it, patch); }, ev.type === 'change' ? 0 : 700);
@@ -14036,11 +14089,13 @@ function wtPlaceEditHTML(l, withHours) {
     + '<p class="wt-saved" id="wt-saved" role="status"></p></div></details>';
 }
 async function wtPlaceSave(it, patch, fieldId) {
-  const note = $('wt-saved'), l = it.place; if (!l) return false; if (note) note.textContent = 'Saving…';
+  const note = wtSel === it.key ? $('wt-saved') : null, l = it.place; if (!l) return false;   // P-009: a late save says nothing elsewhere
+  if (note) note.textContent = 'Saving…';
   const { data, error } = await db.from('landmarks').update(patch).eq('id', l.id).select('id');
   if (error || !data || !data.length) { if (note) note.textContent = 'Not saved: ' + (error ? error.message : 'try again'); return false; }
-  Object.assign(l, patch); if (patch.name) { it.title = patch.name; const h = document.querySelector('#wt-detail .wt-rep-h'); if (h) h.textContent = patch.name; }
+  Object.assign(l, patch); if (patch.name) { it.title = patch.name; const h = wtSel === it.key && document.querySelector('#wt-detail .wt-rep-h'); if (h) h.textContent = patch.name; }
   if (note) note.textContent = '';
+  if (wtSel !== it.key) return true;
   const f = fieldId && $(fieldId), lab = f && (f.closest('label') ? f.closest('label').querySelector('span') : f.closest('.wt-pinbox') && f.closest('.wt-pinbox').querySelector('.wt-pinl'));
   if (lab) { let ok = lab.querySelector('.wt-ok'); if (!ok) { ok = document.createElement('span'); ok.className = 'wt-ok'; lab.appendChild(ok); } ok.textContent = 'Saved'; ok.style.opacity = '1'; clearTimeout(ok._t); ok._t = setTimeout(() => { ok.style.opacity = '0'; }, 2000); }
   else if (note) note.textContent = 'Saved';
@@ -14050,9 +14105,9 @@ function wtPlaceField(ev) {
   const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.place) return false;
   const id = ev.target.id, val = ev.target.value;
   const map = { 'wt-pl-name': () => (val.trim() ? { name: val.trim() } : null), 'wt-pl-addr': () => ({ address: val.trim() || null }),
-    'wt-pl-pin': () => { const p = wtPinFrom(val); if (!p) { $('wt-saved').textContent = val.trim() ? "That isn't a pin: paste a Google Maps link or lat, lng" : ''; return null; } return p; },
     'wt-pl-pinxy': () => { const p = wtPinFrom(val); if (!p) { $('wt-saved').textContent = val.trim() ? "That isn't a pin: lat, lng" : ''; return null; } return p; },
     'wt-pl-hours': () => ({ operating_hours: Object.assign({}, it.place.operating_hours || {}, { weekdayDescriptions: val.split('\n').map((x) => x.trim()).filter(Boolean) }) }) };
+  if (id === 'wt-pl-pin') { wtPinPaste(it, ev); return true; }   // P-009
   if (!map[id]) return false;
   clearTimeout(wtTyping);
   wtTyping = setTimeout(() => { const patch = map[id](); if (patch) wtPlaceSave(it, patch, id); }, ev.type === 'change' ? 0 : 700);
@@ -17135,8 +17190,7 @@ function placeFinder({ input, results, note, alt, centre, onPick }) {
     const raw = li.value.trim(); if (!raw) { li.focus(); return; }
     tell('Reading the link…');
     try {
-      let at = parseCoordsFromText(raw);
-      if (!at && /^https?:\/\//.test(raw)) at = parseCoordsFromText(await resolveShortLink(raw));
+      const at = await pinFromPaste(raw);
       if (!at) { tell('That link has no pin in it. Open the place in Maps, tap Share and copy the link.'); return; }
       tell(''); box.hidden = true; li.value = '';
       pick({ lat: at.lat, lng: at.lon, label: '', address: null, ours: false });

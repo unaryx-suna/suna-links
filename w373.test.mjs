@@ -19,7 +19,7 @@ function load() {
   const m = H.match(/\/\/ W-373 logic begin[^\n]*\n([\s\S]*?)\/\/ W-373 logic end/);
   assert.ok(m, 'missing the W-373 logic block');
   const ctx = { console, Date, JSON, Intl, Number, String, Math, Set, Map, Promise };
-  vm.runInNewContext([H.match(/const EV_CITIES = \[[\s\S]*?\];/)[0], fn('wtLocal'), fn('wtIso'), fn('wtPinFrom'), m[1],
+  vm.runInNewContext([H.match(/const EV_CITIES = \[[\s\S]*?\];/)[0], fn('wtLocal'), fn('wtIso'), fn('parseCoordsFromText'), fn('wtPinFrom'), m[1],
     'Object.assign(this, { EV_CITIES, ED_KINDS, CSV_COLS, edBlank, edDates, edSchedule, edValidate, edRow, edInsertRow, edPatch, edFromRow, edCard, edHoursText, edWrite, csvParse, csvTemplate, csvRead, csvDate, csvTime, csvHours, csvPrice, csvRowEd, csvCheck, csvExisting, csvSummary, csvAddDrafts, csvWhen });'].join('\n'), ctx);
   return ctx;
 }
