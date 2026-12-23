@@ -18,7 +18,7 @@ await t('logic: counts, ringgit from sen, date of birth with age, error words', 
   assert.equal(L.erCount(1, 'video'), '1 video'); assert.equal(L.erCount(3, 'photo'), '3 photos');
   assert.equal(L.erRM(1200), 'RM12'); assert.equal(L.erRM(710), 'RM7.10'); assert.equal(L.erRM(10), 'RM0.10');
   assert.equal(L.erDob('2001-03-12', 25), '12 Mar 2001 (age 25)'); assert.equal(L.erDob(null, 25), 'Age 25');
-  assert.match(L.erErr('reason_needed'), /Pick why/); assert.match(L.erErr('terms_or_budget_missing'), /Themis[\s\S]*Penny/);
+  assert.match(L.erErr('reason_needed'), /Pick why/); assert.match(L.erErr('terms_or_budget_missing'), /Add the terms and the monthly budget first/);
 });
 await t('privacy: IC photo and full IC only through Brian\'s account (is_docs_viewer gate), 60 s links, nothing logged', () => {
   const code = cut('/* ── W-428 Earn RM1', '/* ── W-423 staff availability');

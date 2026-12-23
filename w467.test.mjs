@@ -39,14 +39,14 @@ else {
     const { ctx, p, errs } = await settings(theme, w); await p.evaluate(() => switchTab('esettings')); await p.waitForTimeout(600);
     const txt = await p.innerText('#er-main');   // W-471: grouped cards (the full check is in w471)
     assert.equal(await p.locator('#es-pilot_cap_sen, #es-cashout_min_sen, #es-bonus_sen').count(), 0); assert.equal(await p.inputValue('#es-ic_review_hours'), '12 hours');
-    assert.match(txt, /Monthly budget/);
+    assert.match(txt, /Most to spend in a month/);
     assert.deepEqual(await p.evaluate(low, '#er-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-settings.png`, fullPage: w < 600 });
     assert.deepEqual(errs, []); await ctx.close();
   });
   await t('Panel: only the off-able amounts may be empty', async () => {
     const { ctx, p, errs } = await settings('dark', 1440); await p.evaluate(() => switchTab('esettings')); await p.waitForTimeout(600);
-    await p.fill('#es-daily_scan_cap', ''); await p.click('#es-save'); await p.waitForTimeout(200); assert.equal(await p.innerText('#es-msg'), 'Scans a day needs a number.'); assert.deepEqual(errs, []); await ctx.close();
+    await p.fill('#es-daily_scan_cap', ''); await p.click('#es-save'); await p.waitForTimeout(200); assert.equal(await p.innerText('#es-msg'), 'Scans a day for each person needs a number.'); assert.deepEqual(errs, []); await ctx.close();
   });
   for (const theme of ['dark', 'light']) await t(`Panel ${theme}: paused by the cap shows 'Paused by the RM1,000 cap' beside the switch; Resume calls earn_set_paused(false)`, async () => {
     const { ctx, p, errs } = await settings(theme, 1440, { enabled: true, paused: true, paused_by: 'pilot_cap', pilot_cap_sen: 100000 }); await p.evaluate(() => switchTab('earn')); await p.waitForTimeout(1500);
