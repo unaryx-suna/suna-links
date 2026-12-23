@@ -19086,7 +19086,7 @@ function erDetail(it, box, list, i) {
     });
   } else {
     const x = it.x;
-    box.innerHTML = head + '<h2 class="wt-rep-h">' + escapeHtml(x.venue_name) + ', logged first</h2><p class="wt-rep-sub">By ' + escapeHtml(erFirst(x.member_name)) + '. Approve and the RM1 is hers; not approved opens the venue again.</p>'
+    box.innerHTML = head + '<h2 class="wt-rep-h">' + escapeHtml(x.venue_name) + ', logged first</h2><p class="wt-rep-sub">By ' + escapeHtml(erFirst(x.member_name)) + '</p><p class="wt-rep-sub">Approve to use these photos for this place</p>'
       + '<div class="er-media" id="er-media">' + (x.media_paths || []).map(() => '<div class="er-photo" style="min-height:0;aspect-ratio:1"></div>').join('') + '</div>'
       + (x.note ? '<p class="wt-rep-sub">“' + escapeHtml(x.note) + '”</p>' : '') + why(ER_PLACE_WHY) + acts;
     box.hidden = false;
