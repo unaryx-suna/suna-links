@@ -43,7 +43,7 @@ else {
   });
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`${theme} ${w}: every kind of row opens, and can be changed or cleared`, async () => {
     const { ctx, p } = await panel(theme, w), tag = theme + '-' + w, home = async () => { await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(700); }, inbox = async () => { await p.evaluate(() => switchTab('inbox')); await p.waitForTimeout(700); };
-    await p.click('#hm-leads .hm-r [data-hm]'); await p.waitForTimeout(900); assert.match(await at(p), /^\/panel\/leads\/partner-h1$/); assert.match(await p.innerText('#pl-side'), /Kopi Kaki Collective[\s\S]*Save[\s\S]*Clear/); await shot(p, 'open-lead-' + tag);
+    await p.click('#hm-leads .hm-r [data-hm]'); await p.waitForTimeout(900); assert.match(await at(p), /^\/panel\/leads\/[0-9a-f-]{36}$/); assert.match(await p.innerText('#pl-main'), /Kopi Kaki Collective[\s\S]*Next step[\s\S]*Say hello/); await shot(p, 'open-lead-' + tag);
     await home(); await p.click('#hm-events .hm-n'); await p.waitForTimeout(600); assert.equal(await p.innerText('#hm-all-h'), 'Event requests 4'); assert.match(await p.innerText('#wt-detail'), /Saturday Market[\s\S]*Turn down\s*Fix it myself\s*Approve/); await shot(p, 'open-event-' + tag);
     if (w < 600) { await p.click('#wt-detail [data-wt-back]'); await p.waitForTimeout(700); assert.equal(await p.isVisible('#hm-pr'), true, 'Back is Home'); }
     await home(); await p.locator('#hm-paid .hm-r', { hasText: 'Partner plan' }).locator('button').click(); await p.waitForTimeout(400); assert.match(await p.innerText('#hm-page'), /Kedai Kopi Aina[\s\S]*Yearly[\s\S]*RM11,620[\s\S]*Open their page\s*Done/); await shot(p, 'open-plan-' + tag);

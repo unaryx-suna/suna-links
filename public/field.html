@@ -928,16 +928,8 @@
   html.pnl .sh-key i { background: #fff; } html.pnl .sh-key i.k-place { background: #EEEBFF; } html.pnl .sh-key i.k-event { background: #BFE0B4; }
   #shift-cell-sheet .sc-line { margin: 8px 0 0; }
   /* W-446 Leads: Clear popover, Undo toast, the folded 'No contact yet' row, Add details */
-  #pl-main { position: relative; }
-  .pl-pop { position: absolute; z-index: 30; width: 280px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
-  .pl-pop b { display: block; margin-bottom: 10px; font-size: 16px; } .pl-pop .primary { width: 100%; margin-top: 12px; }
-  .pl-clr { width: auto !important; min-height: 34px !important; padding: 0 14px !important; }
-  .pl-fold td { color: var(--muted); } .pl-fold b { color: var(--text); } .pl-fold-r { float: right; }
   .pl-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 60; display: flex; gap: 14px; align-items: center; padding: 12px 18px; border-radius: 14px; background: #fff; color: #140F2E; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
   .pl-toast .linkish { color: #5A44C8; }
-  .pl-sec { font-size: 16px !important; } .pl-add label { display: block; margin: 14px 0 6px; } .pl-add input { width: 100%; }
-  .pl-at { margin: 8px 0 0; color: var(--muted); } .pl-at input { margin-top: 8px; } .pl-sth { margin: 16px 0 8px; font-size: 14px; color: var(--muted); }
-  .pl-save { display: flex; gap: 10px; margin-top: 18px; } .pl-save button { flex: 1; margin: 0 !important; }
   .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
   html.pna:not(.pnl) .tag.bad { background: rgba(229,72,77,.20); color: #FF8A8E; }   /* W-446 PF-13: the due label in dark */
   /* W-446 Team > Links (PF-10) */
@@ -1602,8 +1594,7 @@
   html.pnl input:focus, html.pnl select:focus, html.pnl textarea:focus, html.pnl .er-date:focus-within { outline: 2px solid #5A44C8; outline-offset: 1px; border-color: transparent; }
   html.pnl .sheet > div, html.pnl .sheet > form, html.pnl .pn-sheet { background: #fff; border-color: #E4E4E0; color: #140F2E; }
   html.pnl .pn-row { color: #140F2E; border-color: #E4E4E0; } html.pnl .pn-row span { color: #545867; }
-  @media (max-width: 600px) { html.pnl .pl-tbl td.pl-contact a { background: #fff; color: #140F2E; border: 1px solid #D6D6D2; } }   /* phone Email / WhatsApp: secondary pills */
-  html.pnl a, html.pnl .linkish { color: #5A44C8; } html.pnl .pl-contact a { color: #5A44C8; } html.pnl .qt-plus { color: #5A44C8; }
+  html.pnl a, html.pnl .linkish { color: #5A44C8; } html.pnl .qt-plus { color: #5A44C8; }
   html.pnl .er-st { background: #ECECEA; color: #3B3F4C; } html.pnl .er-st.open { background: #BFE0B4; color: #1F3A22; } html.pnl .er-st.wait, html.pnl .er-st.sched { background: #EFEBFF; color: #4A37B0; } html.pnl .er-st.red { background: #FFE3E3; color: #C2272D; }
   html.pnl .er-side { border-color: #E4E4E0; } html.pnl .lb-kv > * { border-color: #E4E4E0; } html.pnl .lb-kv > b { color: #140F2E; }
   html.pnl .sa-av, html.pnl .lb-who .sa-av, html.pnl .qt-ch .sa-av { background: #ECECEA; color: #140F2E; }
@@ -1684,14 +1675,6 @@
   .vr-a > a { border: 1px solid var(--line); color: var(--text); }
   @media (max-width: 700px) { .vr-tbl th:nth-child(3), .vr-tbl td:nth-child(3), .vr-tbl th:nth-child(4), .vr-tbl td:nth-child(4) { display: none; } .vr-a { white-space: normal; } .vr-a > * { margin: 4px 0 0 6px; } }
   .vr-d p { margin: 0 0 10px; } .vr-d p small { display: block; color: var(--muted); font-size: 13px; }
-  #pane-plead .er-top { display: none; }   /* W440-2: Export CSV is in the page heading */
-  #pane-plead .er-cols.side .pl-tbl th:nth-child(3), #pane-plead .er-cols.side .pl-tbl td:nth-child(3), #pane-plead .er-cols.side .pl-tbl th:nth-child(4), #pane-plead .er-cols.side .pl-tbl td:nth-child(4), #pane-plead .er-cols.side .pl-tbl th:nth-child(5), #pane-plead .er-cols.side .pl-tbl td:nth-child(5), #pane-plead .er-cols.side .pl-tbl th:nth-child(7), #pane-plead .er-cols.side .pl-tbl td:nth-child(7) { display: none; }   /* W440-3: an open lead shows Who / Kind / Status */
-  #pane-plead .pl-tests input[type="checkbox"] { flex: none; min-width: 44px; min-height: 26px; max-width: 44px; accent-color: auto; }
-  #pane-plead .pl-tests input[type="checkbox"]:checked { background: #5A44C8; }
-  .pl-tests input { appearance: none; -webkit-appearance: none; width: 44px; height: 26px; border-radius: 999px; background: #D6D6D2; position: relative; cursor: pointer; transition: background .2s; margin: 0; border: 0; padding: 0; }
-  .pl-tests input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s cubic-bezier(.3,1.4,.6,1); }
-  .pl-tests input:checked { background: #5A44C8; } .pl-tests input:checked::after { transform: translateX(18px); }   /* W440-4: a switch that slides with a small overshoot */
-  @media (prefers-reduced-motion: reduce) { .pl-tests input, .pl-tests input::after { transition: none; } }
   .pn-act2 { position: absolute; right: 172px; top: 28px; width: auto; padding: 0 18px; min-height: 44px; } .pn-act2[hidden] { display: none; }
   .qt-more { float: right; margin-top: 10px; width: auto; min-height: 44px; font-weight: 700; font-size: 14px; }
   .qt-name { padding: 0; min-height: 0; font-weight: 800; font-size: 15px; color: inherit !important; text-align: left; width: auto; }
@@ -1713,13 +1696,6 @@
   html.pnl .wt-th:not(:has(img)) { background: #EFEBFF; color: #4A37B0; border-radius: 50%; width: 40px; height: 40px; align-self: center; }
   #app.pn #er-main > .er-top:has([data-er-addv]) { display: none; }   /* the title and Add a venue are in the page heading */
   @media (max-width: 600px) {
-    #pane-plead .pl-tbl thead, #pane-plead .pl-tbl tr:has(> th) { display: none !important; }
-    #pane-plead .pl-tbl tr { display: grid !important; grid-template-columns: 1fr auto; gap: 6px 10px; padding: 14px 16px; }
-    #pane-plead .pl-tbl td { display: block; padding: 0; border: 0; min-width: 0; }
-    #pane-plead .pl-tbl td:nth-child(1) { order: 1; grid-column: 1; } #pane-plead .pl-tbl td:nth-child(2) { order: 2; grid-column: 2; justify-self: end; }
-    #pane-plead .pl-tbl td:nth-child(5) { order: 3; grid-column: 1 / -1; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: none; color: #3B3F4C; }
-    #pane-plead .pl-tbl td:nth-child(6) { order: 4; grid-column: 1; } #pane-plead .pl-tbl td:nth-child(7) { order: 5; grid-column: 2; justify-self: end; color: #545867; font-size: 13px; }
-    #pane-plead .pl-tbl td:nth-child(3) { order: 6; grid-column: 1 / -1; display: flex; gap: 8px; } #pane-plead .pl-tbl td:nth-child(4) { display: none; }
   }   /* W440-5: name + kind, person, what they asked (2 lines), status + when, then Email / WhatsApp */
 
   /* W-445: Light / Dark choice */
@@ -1727,15 +1703,7 @@
   .pn-theme button { flex: 1; width: auto; min-height: 40px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--text); font: 700 14px/1 inherit; cursor: pointer; }
   .pn-theme button[aria-pressed="true"] { background: #5A44C8; color: #fff; }
   /* W-440 Leads */
-  .pl-kinds { display: flex; gap: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-bottom: 14px; } .pl-kinds::-webkit-scrollbar { display: none; }
   .pm-bar { justify-content: flex-start; } .pm-bar select { width: auto; max-width: 240px; min-height: 44px; font-size: 16px; }
-  .pl-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; } .pl-bar input[type=search] { max-width: 360px; }
-  .pl-tests { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; white-space: nowrap; } .pl-tests input { width: 20px; height: 20px; accent-color: #2E7D4F; }
-  .pl-sub { display: block; color: var(--muted); font-size: 12.5px; } .pl-contact a { display: block; color: #C9BFFF; text-decoration: none; font-size: 13px; } .pl-what { max-width: 280px; white-space: normal !important; }
-  .pl-tags { display: flex; gap: 6px; margin: 6px 0 12px; } .pl-acts { display: flex; gap: 8px; margin-bottom: 14px; } .pl-btn { width: auto; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 14px; }
-  .pl-said { white-space: pre-wrap; font-size: 14px; } .pl-short { display: none; }
-  @media (max-width: 600px) { .pl-full { display: none; } .pl-short { display: inline; } }
-  @media (max-width: 600px) { .pl-bar { flex-direction: column; align-items: stretch; } .pl-bar input[type=search] { max-width: none; } .pl-tbl td.pl-contact { flex: 1 0 100%; display: flex; gap: 8px; } .pl-tbl td.pl-contact a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: #2A2C2B; color: #fff; } }
   /* W-439a Panel pages */
   .pn-head[hidden], .pn-sheet[hidden] { display: none; }
   #app > #pn-head { max-width: none; padding-bottom: 0; }
@@ -1780,12 +1748,28 @@
   .hm-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; } .hm-bar h2 { margin: 0; font-size: 20px; line-height: 26px; } .hm-none { margin: 24px 0; color: var(--muted); font-size: 16px; } .hm-more { margin: 14px 0; }
   .hm-one { max-width: 640px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .hm-one h2 { margin: 2px 0 10px; font-size: 22px; line-height: 28px; overflow-wrap: anywhere; } .hm-lab { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; } .hm-say { margin: 0 0 14px; font-size: 16px; line-height: 23px; white-space: pre-wrap; overflow-wrap: anywhere; } .hm-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .hm-acts .hm-b { min-height: 44px; }
   .hm-hide { display: block; margin: 14px 0 0; }
+  /* P-012 Leads */
+  .c7 > div { grid-template-columns: 1.9fr 1.5fr .8fr 1.2fr 1.2fr 1.7fr 84px; } .pl-red { color: #FF8A8E; } html.pnl .pl-red { color: #B3261E; } .pl-ph { display: none; } .pl-ph, .pl-dk { font-style: normal; }
+  .pl-t { border-color: currentColor; color: var(--muted); } .pl-t.new { color: #C9BFFF; } .pl-t.fol { color: #F0B37E; } .pl-t.pay { color: #A9DDB6; } html.pnl .pl-t { border-color: currentColor; color: #545867; } html.pnl .pl-t.new { color: #5A44C8; } html.pnl .pl-t.fol { color: #8A5200; } html.pnl .pl-t.pay { color: #2E5B3B; }
+  .pl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; } #pane-plead .pl-top input[type=search] { flex: 1 1 260px; width: auto; max-width: 340px; min-height: 44px; margin: 0; } .pl-fs { display: flex; flex-wrap: wrap; gap: 10px; } .pl-n { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .pl-f { position: relative; } .pl-f .hm-b { gap: 6px; min-height: 44px; } #pane-plead .pl-f small { color: inherit; font-size: 14px; font-weight: 600; opacity: .85; } .pl-f .hm-b i { width: 7px; height: 7px; margin: -4px 0 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .pl-menu { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; display: block; min-width: 220px; max-height: 340px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+  .pl-menu button { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: 600 15px/1.2 var(--font); text-align: left; box-shadow: none; } .pl-menu button:hover, .pl-menu button:focus-visible { background: rgba(127,127,127,.16); } .pl-menu button[aria-pressed="true"] { font-weight: 800; color: #C9BFFF; } html.pnl .pl-menu button[aria-pressed="true"] { color: #5A44C8; }
+  .pl-bar .hm-a { margin-left: auto; } .pl-bar h2 { overflow-wrap: anywhere; font-size: 24px; line-height: 30px; } .hm-b.no { border-color: #FF8A8E; color: #FF8A8E; } html.pnl .hm-b.no { border-color: #B3261E; color: #B3261E; }
+  .pl-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; } .pl-s { margin: 0 0 22px; } .pl-s h3, .pl-new h3 { margin: 0; font-size: 18px; line-height: 24px; color: var(--text); } .pl-new { max-width: 780px; } .pl-new h3 { margin: 22px 0 10px; }
+  .pl-card { padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); } .pl-line, .pl-p { display: flex; align-items: center; justify-content: space-between; gap: 12px; } .pl-line > span:first-child, .pl-p > span:first-child { min-width: 0; overflow-wrap: anywhere; } .pl-card b { font-size: 15px; line-height: 20px; } .pl-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 14px; line-height: 19px; } .pl-card small.pl-red { color: #FF8A8E; font-weight: 700; } html.pnl .pl-card small.pl-red { color: #B3261E; }
+  .pl-p, .pl-h { min-height: 60px; padding: 8px 0; border-top: 1px solid var(--line); } .pl-card > .pl-p:first-child, .pl-card > .pl-h:first-child { border-top: 0; } .pl-p .hm-a { align-items: center; flex: none; } .pl-del { margin: 0 0 20px; }
+  .pl-kv p { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; margin: 0; padding: 11px 0; border-top: 1px solid var(--line); font-size: 15px; } .pl-kv p:first-child { border-top: 0; } .pl-kv span { color: var(--muted); } .pl-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pl-h { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; } .pl-d { color: var(--muted); font-size: 14px; } .pl-x { font-size: 15px; line-height: 20px; overflow-wrap: anywhere; } .pl-said { grid-column: 1 / -1; padding: 4px 0 8px; } .pl-said p { margin: 0 0 8px; font-size: 15px; line-height: 21px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .pl-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .pl-2 label { margin: 0 0 6px; } .pl-2 input, .pl-card textarea { width: 100%; margin: 0; } .pl-pf { padding: 14px 0 4px; border-top: 1px solid var(--line); } .pl-card > .pl-pf:first-child { border-top: 0; padding-top: 0; } .pl-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin: 14px 0 0; } .pl-left { margin-right: auto; } .pl-ask { margin: 14px 0 0; font-size: 15px; font-weight: 700; text-align: right; }
   #hm-all .wt-btn.w:not([disabled]) { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl #hm-all .wt-btn.w:not([disabled]) { background: #5A44C8; border-color: #5A44C8; color: #fff; }   /* the one main button, as on Home */
   @media (max-width: 1199px) { .hm-rest { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 899px) {
     #hm-pr, #hm-in, #hm-all, #hm-page { padding-top: 12px; } .hm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; } .hm-rest { grid-template-columns: minmax(0, 1fr); gap: 10px; } .hm-b { min-height: 44px; }
     .hm-th { display: none; } .hm-t > .hm-r { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 14px; } .hm-th + .hm-r { border-top: 0; }
     .hm-m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; grid-column: 1; min-width: 0; color: var(--muted); font-size: 14px; } .hm-m > span:empty { display: none; } .hm-m > span { white-space: normal; overflow-wrap: anywhere; } .hm-r > b, .hm-n { grid-column: 1; white-space: normal; overflow-wrap: anywhere; } .c3 .hm-r > .hm-n { margin: -8px 0; }
+    #pl-main { padding-top: 12px; } .pl-ph { display: inline; } .pl-dk { display: none; } .pl-cols { grid-template-columns: minmax(0, 1fr); gap: 0; } #pane-plead .pl-top input[type=search] { flex-basis: 100%; max-width: none; } .pl-fs { flex-wrap: wrap; } .pl-n { margin-left: 0; } .pl-bar { flex-wrap: wrap; } .pl-bar h2 { order: 3; flex: 1 0 100%; } .pl-p { flex-wrap: wrap; } .pl-line { flex-wrap: wrap; }
+    .pl-f:nth-child(even) .pl-menu { left: auto; right: 0; }
     .hm-a { grid-column: 2; grid-row: 1 / span 2; } .c3 .hm-a { grid-column: 1 / -1; grid-row: auto; margin-top: 8px; } .c3 .hm-a .hm-b { flex: 1; }
   }
   .dtp-r { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; } .dtp-r.one { grid-template-columns: minmax(0, 1fr); }
@@ -2037,8 +2021,6 @@
   /* W-445 (2): body text, table cells and side-panel values 16 px, line-height 1.45 (labels, chips, table headers stay 14 px) */
   :where(html.pna) :is(.er-tbl td, .dk-tbl td, .wt-plan dd, .wt-rep-sub, .sh-req b, p.sub, .wt-tx > span, .og-ev b) { font-size: 16px; line-height: 1.45; }
   html.pna.pnl .sh-ev { background: #FFFFFF; color: #140F2E; border-color: #E4E4E0; }
-  html.pna #pane-plead .pl-tbl td:nth-child(5) { color: var(--text); }   /* the phone cards' greys were light-only (#3B3F4C, #545867) */
-  html.pna #pane-plead .pl-tbl td:nth-child(7) { color: var(--muted); }
   
   /* ── P-003 Staff expenses (Figma 3994:1655, tickets added by Brian 22 Dec 12:41): transport and tickets; the limit (transport only) is the admins' alone ── */
   :root { --sx-row: #2E2E38; --sx-w-b: #2F2B4D; --sx-w-t: #C9BFFF; --sx-a-b: #1F4A2A; --sx-a-t: #A9E3B4; --sx-p-b: #2C2C2C; --sx-p-t: #D6D6D6; --sx-n-b: #4A1F20; --sx-n-t: #FF9D96; --sx-over: #F5B971; --sx-tick-b: #A9E3B4; --sx-tick-t: #10331A; --sx-paper: #D9D3C7; }
@@ -2082,10 +2064,10 @@
   @media (max-width: 899px) { .sx-top .r, .sx-lim { width: 100%; } .sx-top .r .sx-btn { flex: 1 1 auto; padding: 0 14px; white-space: nowrap; } .sx-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; } .sx-chips.sx-kind { margin: 0; padding: 0; } .sx-chips .chip { flex: none; } .sx-tiles { gap: 10px; } .sx-tiles .card:not(.sx-lim) { flex: 1; }
     .sx-ar { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 2px 12px; padding: 14px 0; border-radius: 0; border-bottom: 1px solid var(--line); align-items: start; } .sx-ar.on { background: none; } .sx-ar .sx-th { grid-row: 1 / 4; } .sx-ar .p { grid-column: 2; grid-row: 1; } .sx-ar .m { grid-column: 3; grid-row: 1; text-align: right; } .sx-ar .w { grid-column: 2 / 4; grid-row: 2; } .sx-ar .w b { font-weight: 600; } .sx-ar .d { grid-column: 2 / 4; grid-row: 3; font-size: 14px; } .sx-ar .a { grid-column: 2 / 4; grid-row: 4; margin-top: 8px; } .sx-ar .sx-btn { min-height: 44px; } .sx-gh { margin-left: 0; } }
   /* W445-FLOOR-START (generated by scripts/w445-type-floor.py; do not edit by hand) */
-  :where(html.pna) :is(.sub), :where(html.pna) :is(label), :where(html.pna) :is(.locline), :where(html.pna) :is(.locline .why), :where(html.pna) :is(.thumb .x), :where(html.pna) :is(.thumb .cov), :where(html.pna) :is(.thumb .rep), :where(html.pna) :is(.thumb .credit), :where(html.pna) :is(.addphoto), :where(html.pna) :is(.qbar), :where(html.pna) :is(.item .acts button), :where(html.pna) :is(.item .when), :where(html.pna) :is(.item .said), :where(html.pna) :is(.badge), :where(html.pna) :is(.or-step), :where(html.pna) :is(.or-test), :where(html.pna) :is(.ib-chips button), :where(html.pna) :is(.ib-row .ago), :where(html.pna) :is(.ib-k), :where(html.pna) :is(.ib-row small), :where(html.pna) :is(.or2 small), :where(html.pna) :is(.or2 .chip), :where(html.pna) :is(.od-org .ey), :where(html.pna) :is(.od-org .ln .k), :where(html.pna) :is(.od-ord small), :where(html.pna) :is(.od-h), :where(html.pna) :is(.od-ck em), :where(html.pna) :is(.od-sent i), :where(html.pna) :is(.od-dr .pic .len), :where(html.pna) :is(.od-dr .t), :where(html.pna) :is(.cl-tag), :where(html.pna) :is(.shoot small), :where(html.pna) :is(.updatebar), :where(html.pna) :is(.shotsrc), :where(html.pna) :is(.build), :where(html.pna) :is(.runbar), :where(html.pna) :is(.runbar button), :where(html.pna) :is(.savebar .why), :where(html.pna) :is(.opt small), :where(html.pna) :is(.evstate), :where(html.pna) :is(.crrow small), :where(html.pna) :is(.crtag), :where(html.pna) :is(.amlane), :where(html.pna) :is(.note), :where(html.pna) :is(.err), :where(html.pna) :is(.ok), :where(html.pna) :is(.item p), :where(html.pna) :is(.install), :where(html.pna) :is(.hday label), :where(html.pna) :is(.hperiod .dash), :where(html.pna) :is(.hinherit), :where(html.pna) :is(.hclosed), :where(html.pna) :is(.hinherit button), :where(html.pna) :is(.hadd), :where(html.pna) :is(.tag), :where(html.pna) :is(.home-h), :where(html.pna) :is(.home-t small), :where(html.pna) :is(.nophoto .row > button), :where(html.pna) :is(.am-lane), :where(html.pna) :is(.seg > *), :where(html.pna) :is(.pm-item .cr), :where(html.pna) :is(.nocredit), :where(html.pna) :is(.pm-item .acts button), :where(html.pna) :is(.pm-rm), :where(html.pna) :is(.evgal-item .evgal-rm), :where(html.pna) :is(.wt-h), :where(html.pna) :is(.wt-h .n), :where(html.pna) :is(.wt-tx small), :where(html.pna) :is(.wt-age), :where(html.pna) :is(.wt-soon), :where(html.pna) :is(.wt-pill), :where(html.pna) :is(.wt-rep-sub), :where(html.pna) :is(.wt-rep-av), :where(html.pna) :is(.wt-rep-dl div), :where(html.pna) :is(.wt-rep-link), :where(html.pna) :is(.wt-rep-map span), :where(html.pna) :is(.wt-detail .wt-tx small.wt-chip), :where(html.pna) :is(.sc-kept), :where(html.pna) :is(.wt-miss span), :where(html.pna) :is(.wt-foot p), :where(html.pna) :is(.wt-pinl), :where(html.pna) :is(.wt-pinst), :where(html.pna) :is(.wt-edit label > span:first-child), :where(html.pna) :is(.wt-saved), :where(html.pna) :is(.wt-ok), :where(html.pna) :is(.rp-table th), :where(html.pna) :is(.og-sec), :where(html.pna) :is(.og-st), :where(html.pna) :is(.rp-pill), :where(html.pna) :is(.ed-count), :where(html.pna) :is(.ed-note), :where(html.pna) :is(.ed-day > span:first-child), :where(html.pna) :is(.ed-day .ed-tg), :where(html.pna) :is(.ed-card small), :where(html.pna) :is(.ed-card .at), :where(html.pna) :is(.ed-card .pr), :where(html.pna) :is(.xp-l), :where(html.pna) :is(.xp-count small), :where(html.pna) :is(.xp-t), :where(html.pna) :is(.xp-t th), :where(html.pna) :is(.xp-av), :where(html.pna) :is(.xp-b), :where(html.pna) :is(.xp-win .xp-wt small), :where(html.pna) :is(.xp-foot), :where(html.pna) :is(.xp-ph figcaption), :where(html.pna) :is(.xp-sf figcaption), :where(html.pna) :is(.xp-side label), :where(html.pna) :is(.xp-sc button), :where(html.pna) :is(.xp-msg), :where(html.pna) :is(.xp-oj), :where(html.pna) :is(.tm-pill), :where(html.pna) :is(.tm-pt small), :where(html.pna) :is(.tm-wk), :where(html.pna) :is(.tm-fine), :where(html.pna) :is(.sh-wk), :where(html.pna) :is(.sh-head span), :where(html.pna) :is(.sh-cell .sh-pay), :where(html.pna) :is(.hr-s .hr-gap), :where(html.pna) :is(.py-todo), :where(html.pna) :is(.py-ev small), :where(html.pna) :is(.py-ev .acts .ghost), :where(html.pna) :is(.py-obh small), :where(html.pna) :is(.py-pill), :where(html.pna) :is(.py-obl small), :where(html.pna) :is(.py-shot), :where(html.pna) :is(.py-by), :where(html.pna) :is(.py-oba button), :where(html.pna) :is(.py-obr button), :where(html.pna) :is(.py-obf .ghost), :where(html.pna) :is(.pm-t small), :where(html.pna) :is(.pm-st), :where(html.pna) :is(.pm-hd small), :where(html.pna) :is(.pm-lh span), :where(html.pna) :is(.pm-pth.pdf), :where(html.pna) :is(.pm-lg small), :where(html.pna) :is(.pm-lg .ghost), :where(html.pna) :is(.ea-st), :where(html.pna) :is(.ob-pill), :where(html.pna) :is(.ob-row small), :where(html.pna) :is(.ob-rl .linkish), :where(html.pna) :is(.ob-form label), :where(html.pna) :is(.sh-cell small), :where(html.pna) :is(.sh-req small), :where(html.pna) :is(.tk-h span), :where(html.pna) :is(.tk-meta), :where(html.pna) :is(.tm-av.sm), :where(html.pna) :is(.ph-h small), :where(html.pna) :is(.ph-open), :where(html.pna) :is(.tk-tag), :where(html.pna) :is(.tk-rv), :where(html.pna) :is(.ph-acts button), :where(html.pna) :is(.st-add small), :where(html.pna) :is(.st-fine), :where(html.pna) :is(.lk-who small), :where(html.pna) :is(.lk-nums span small), :where(html.pna) :is(.lb-chips .chip), :where(html.pna) :is(.lb-t th), :where(html.pna) :is(.lb-r small), :where(html.pna) :is(.lb-r .none), :where(html.pna) :is(.lb-rank), :where(html.pna) :is(.lb-tag), :where(html.pna) :is(.lb-foot), :where(html.pna) :is(.sa-who small), :where(html.pna) :is(.sa-h), :where(html.pna) :is(.sa-row small), :where(html.pna) :is(.sa-l), :where(html.pna) :is(.sa-fine), :where(html.pna) :is(.sa-ev small), :where(html.pna) :is(.sa-ph.drive), :where(html.pna) :is(.sa-fix > small), :where(html.pna) :is(.lk-src), :where(html.pna) :is(.lk-add), :where(html.pna) :is(.lk-foot), :where(html.pna) :is(.sd-r small), :where(html.pna) :is(.sd-r .sd-act button), :where(html.pna) :is(.sd-tag), :where(html.pna) :is(.sd-only), :where(html.pna) :is(.md-r .v small), :where(html.pna) :is(.md-r button), :where(html.pna) :is(.md-form label), :where(html.pna) :is(.tp-pill), :where(html.pna) :is(.hr-tile small), :where(html.pna) :is(.hr-row.hr-head), :where(html.pna) :is(.hr-row small), :where(html.pna) :is(.er-fb), :where(html.pna) :is(.hr-pl), :where(html.pna) :is(.hr-note span), :where(html.pna) :is(.hr-ed), :where(html.pna) :is(.hr-chip), :where(html.pna) :is(.hr-acts button), :where(html.pna) :is(.hr-pop-head .linkish), :where(html.pna) :is(.hr-pop label), :where(html.pna) :is(.md-r .rd), :where(html.pna) :is(.hr-cards .hr-row > .hr-s), :where(html.pna) :is(.er-big small), :where(html.pna) :is(.er-tbl), :where(html.pna) :is(.er-tbl th), :where(html.pna) :is(.er-tbl td button), :where(html.pna) :is(.er-st), :where(html.pna) :is(.er-chips2 button), :where(html.pna) :is(.er-f label), :where(html.pna) :is(.er-f .hint), :where(html.pna) :is(.er-picks button), :where(html.pna) :is(.er-picks small), :where(html.pna) :is(.er-msgbox), :where(html.pna) :is(.er-msgbox small), :where(html.pna) :is(.er-qr .code), :where(html.pna) :is(.er-kv2), :where(html.pna) :is(.er-kv2 .lk), :where(html.pna) :is(.er-coming), :where(html.pna) :is(.er-sm), :where(html.pna) :is(.lb-who .sa-av), :where(html.pna) :is(.lb-src), :where(html.pna) :is(.lb-cards small), :where(html.pna) :is(.lb-note), :where(html.pna) :is(.lb-er span), :where(html.pna) :is(.lb-b small), :where(html.pna) :is(.lb-me-n small), :where(html.pna) :is(.qt-ch small), :where(html.pna) :is(.qt-ch .sa-av), :where(html.pna) :is(.qt-t small), :where(html.pna) :is(.qt-lab), :where(html.pna) :is(#sc2-main .sc2-card small), :where(html.pna) :is(#sc2-main .sc2-card span), :where(html.pna) :is(.vr-tbl th), :where(html.pna) :is(.vr-d p small), :where(html.pna) :is(html.pnl .or2 .chip), :where(html.pna) :is(html.pnl .od-org .ln .k), :where(html.pna) :is(html.pnl .od-ord small), :where(html.pna) :is(.pl-sub), :where(html.pna) :is(.pl-contact a), :where(html.pna) :is(.er-photo), :where(html.pna) :is(.er-kv .lk), :where(html.pna) :is(.er-why), :where(html.pna) :is(.er-chips button), :where(html.pna) :is(.ce-day), :where(html.pna) :is(.ce-r small), :where(html.pna) :is(.ce-r button), :where(html.pna) :is(.ex-fields label), :where(html.pna) :is(.ex-raw), :where(html.pna) :is(.sd-msg), :where(html.pna) :is(.av-ev small), :where(html.pna) :is(.av-ev .r), :where(html.pna) :is(.av-ev .r button), :where(html.pna) :is(.av-sw small), :where(html.pna) :is(.av-st), :where(html.pna) :is(.sh-ev), :where(html.pna) :is(.sh-cell.wk), :where(html.pna) :is(.sh-cell.na), :where(html.pna) :is(.te-need), :where(html.pna) :is(.ld-t small), :where(html.pna) :is(.ld-b button), :where(html.pna) :is(.tk-more), :where(html.pna) :is(.of-t small), :where(html.pna) :is(.of-t span), :where(html.pna) :is(.pf-ours), :where(html.pna) :is(.of-live > span), :where(html.pna) :is(.sx-pill), :where(html.pna) :is(.sx-th), :where(html.pna) :is(.sx-r small), :where(html.pna) :is(.sx-rc .pic), :where(html.pna) :is(.sx-steps i), :where(html.pna) :is(.sx-steps small), :where(html.pna) :is(.sx-lim .sx-btn) { font-size: 14px; }
+  :where(html.pna) :is(.sub), :where(html.pna) :is(label), :where(html.pna) :is(.locline), :where(html.pna) :is(.locline .why), :where(html.pna) :is(.thumb .x), :where(html.pna) :is(.thumb .cov), :where(html.pna) :is(.thumb .rep), :where(html.pna) :is(.thumb .credit), :where(html.pna) :is(.addphoto), :where(html.pna) :is(.qbar), :where(html.pna) :is(.item .acts button), :where(html.pna) :is(.item .when), :where(html.pna) :is(.item .said), :where(html.pna) :is(.badge), :where(html.pna) :is(.or-step), :where(html.pna) :is(.or-test), :where(html.pna) :is(.ib-chips button), :where(html.pna) :is(.ib-row .ago), :where(html.pna) :is(.ib-k), :where(html.pna) :is(.ib-row small), :where(html.pna) :is(.or2 small), :where(html.pna) :is(.or2 .chip), :where(html.pna) :is(.od-org .ey), :where(html.pna) :is(.od-org .ln .k), :where(html.pna) :is(.od-ord small), :where(html.pna) :is(.od-h), :where(html.pna) :is(.od-ck em), :where(html.pna) :is(.od-sent i), :where(html.pna) :is(.od-dr .pic .len), :where(html.pna) :is(.od-dr .t), :where(html.pna) :is(.cl-tag), :where(html.pna) :is(.shoot small), :where(html.pna) :is(.updatebar), :where(html.pna) :is(.shotsrc), :where(html.pna) :is(.build), :where(html.pna) :is(.runbar), :where(html.pna) :is(.runbar button), :where(html.pna) :is(.savebar .why), :where(html.pna) :is(.opt small), :where(html.pna) :is(.evstate), :where(html.pna) :is(.crrow small), :where(html.pna) :is(.crtag), :where(html.pna) :is(.amlane), :where(html.pna) :is(.note), :where(html.pna) :is(.err), :where(html.pna) :is(.ok), :where(html.pna) :is(.item p), :where(html.pna) :is(.install), :where(html.pna) :is(.hday label), :where(html.pna) :is(.hperiod .dash), :where(html.pna) :is(.hinherit), :where(html.pna) :is(.hclosed), :where(html.pna) :is(.hinherit button), :where(html.pna) :is(.hadd), :where(html.pna) :is(.tag), :where(html.pna) :is(.home-h), :where(html.pna) :is(.home-t small), :where(html.pna) :is(.nophoto .row > button), :where(html.pna) :is(.am-lane), :where(html.pna) :is(.seg > *), :where(html.pna) :is(.pm-item .cr), :where(html.pna) :is(.nocredit), :where(html.pna) :is(.pm-item .acts button), :where(html.pna) :is(.pm-rm), :where(html.pna) :is(.evgal-item .evgal-rm), :where(html.pna) :is(.wt-h), :where(html.pna) :is(.wt-h .n), :where(html.pna) :is(.wt-tx small), :where(html.pna) :is(.wt-age), :where(html.pna) :is(.wt-soon), :where(html.pna) :is(.wt-pill), :where(html.pna) :is(.wt-rep-sub), :where(html.pna) :is(.wt-rep-av), :where(html.pna) :is(.wt-rep-dl div), :where(html.pna) :is(.wt-rep-link), :where(html.pna) :is(.wt-rep-map span), :where(html.pna) :is(.wt-detail .wt-tx small.wt-chip), :where(html.pna) :is(.sc-kept), :where(html.pna) :is(.wt-miss span), :where(html.pna) :is(.wt-foot p), :where(html.pna) :is(.wt-pinl), :where(html.pna) :is(.wt-pinst), :where(html.pna) :is(.wt-edit label > span:first-child), :where(html.pna) :is(.wt-saved), :where(html.pna) :is(.wt-ok), :where(html.pna) :is(.rp-table th), :where(html.pna) :is(.og-sec), :where(html.pna) :is(.og-st), :where(html.pna) :is(.rp-pill), :where(html.pna) :is(.ed-count), :where(html.pna) :is(.ed-note), :where(html.pna) :is(.ed-day > span:first-child), :where(html.pna) :is(.ed-day .ed-tg), :where(html.pna) :is(.ed-card small), :where(html.pna) :is(.ed-card .at), :where(html.pna) :is(.ed-card .pr), :where(html.pna) :is(.xp-l), :where(html.pna) :is(.xp-count small), :where(html.pna) :is(.xp-t), :where(html.pna) :is(.xp-t th), :where(html.pna) :is(.xp-av), :where(html.pna) :is(.xp-b), :where(html.pna) :is(.xp-win .xp-wt small), :where(html.pna) :is(.xp-foot), :where(html.pna) :is(.xp-ph figcaption), :where(html.pna) :is(.xp-sf figcaption), :where(html.pna) :is(.xp-side label), :where(html.pna) :is(.xp-sc button), :where(html.pna) :is(.xp-msg), :where(html.pna) :is(.xp-oj), :where(html.pna) :is(.tm-pill), :where(html.pna) :is(.tm-pt small), :where(html.pna) :is(.tm-wk), :where(html.pna) :is(.tm-fine), :where(html.pna) :is(.sh-wk), :where(html.pna) :is(.sh-head span), :where(html.pna) :is(.sh-cell .sh-pay), :where(html.pna) :is(.hr-s .hr-gap), :where(html.pna) :is(.py-todo), :where(html.pna) :is(.py-ev small), :where(html.pna) :is(.py-ev .acts .ghost), :where(html.pna) :is(.py-obh small), :where(html.pna) :is(.py-pill), :where(html.pna) :is(.py-obl small), :where(html.pna) :is(.py-shot), :where(html.pna) :is(.py-by), :where(html.pna) :is(.py-oba button), :where(html.pna) :is(.py-obr button), :where(html.pna) :is(.py-obf .ghost), :where(html.pna) :is(.pm-t small), :where(html.pna) :is(.pm-st), :where(html.pna) :is(.pm-hd small), :where(html.pna) :is(.pm-lh span), :where(html.pna) :is(.pm-pth.pdf), :where(html.pna) :is(.pm-lg small), :where(html.pna) :is(.pm-lg .ghost), :where(html.pna) :is(.ea-st), :where(html.pna) :is(.ob-pill), :where(html.pna) :is(.ob-row small), :where(html.pna) :is(.ob-rl .linkish), :where(html.pna) :is(.ob-form label), :where(html.pna) :is(.sh-cell small), :where(html.pna) :is(.sh-req small), :where(html.pna) :is(.tk-h span), :where(html.pna) :is(.tk-meta), :where(html.pna) :is(.tm-av.sm), :where(html.pna) :is(.ph-h small), :where(html.pna) :is(.ph-open), :where(html.pna) :is(.tk-tag), :where(html.pna) :is(.tk-rv), :where(html.pna) :is(.ph-acts button), :where(html.pna) :is(.st-add small), :where(html.pna) :is(.st-fine), :where(html.pna) :is(.lk-who small), :where(html.pna) :is(.lk-nums span small), :where(html.pna) :is(.lb-chips .chip), :where(html.pna) :is(.lb-t th), :where(html.pna) :is(.lb-r small), :where(html.pna) :is(.lb-r .none), :where(html.pna) :is(.lb-rank), :where(html.pna) :is(.lb-tag), :where(html.pna) :is(.lb-foot), :where(html.pna) :is(.sa-who small), :where(html.pna) :is(.sa-h), :where(html.pna) :is(.sa-row small), :where(html.pna) :is(.sa-l), :where(html.pna) :is(.sa-fine), :where(html.pna) :is(.sa-ev small), :where(html.pna) :is(.sa-ph.drive), :where(html.pna) :is(.sa-fix > small), :where(html.pna) :is(.lk-src), :where(html.pna) :is(.lk-add), :where(html.pna) :is(.lk-foot), :where(html.pna) :is(.sd-r small), :where(html.pna) :is(.sd-r .sd-act button), :where(html.pna) :is(.sd-tag), :where(html.pna) :is(.sd-only), :where(html.pna) :is(.md-r .v small), :where(html.pna) :is(.md-r button), :where(html.pna) :is(.md-form label), :where(html.pna) :is(.tp-pill), :where(html.pna) :is(.hr-tile small), :where(html.pna) :is(.hr-row.hr-head), :where(html.pna) :is(.hr-row small), :where(html.pna) :is(.er-fb), :where(html.pna) :is(.hr-pl), :where(html.pna) :is(.hr-note span), :where(html.pna) :is(.hr-ed), :where(html.pna) :is(.hr-chip), :where(html.pna) :is(.hr-acts button), :where(html.pna) :is(.hr-pop-head .linkish), :where(html.pna) :is(.hr-pop label), :where(html.pna) :is(.md-r .rd), :where(html.pna) :is(.hr-cards .hr-row > .hr-s), :where(html.pna) :is(.er-big small), :where(html.pna) :is(.er-tbl), :where(html.pna) :is(.er-tbl th), :where(html.pna) :is(.er-tbl td button), :where(html.pna) :is(.er-st), :where(html.pna) :is(.er-chips2 button), :where(html.pna) :is(.er-f label), :where(html.pna) :is(.er-f .hint), :where(html.pna) :is(.er-picks button), :where(html.pna) :is(.er-picks small), :where(html.pna) :is(.er-msgbox), :where(html.pna) :is(.er-msgbox small), :where(html.pna) :is(.er-qr .code), :where(html.pna) :is(.er-kv2), :where(html.pna) :is(.er-kv2 .lk), :where(html.pna) :is(.er-coming), :where(html.pna) :is(.er-sm), :where(html.pna) :is(.lb-who .sa-av), :where(html.pna) :is(.lb-src), :where(html.pna) :is(.lb-cards small), :where(html.pna) :is(.lb-note), :where(html.pna) :is(.lb-er span), :where(html.pna) :is(.lb-b small), :where(html.pna) :is(.lb-me-n small), :where(html.pna) :is(.qt-ch small), :where(html.pna) :is(.qt-ch .sa-av), :where(html.pna) :is(.qt-t small), :where(html.pna) :is(.qt-lab), :where(html.pna) :is(#sc2-main .sc2-card small), :where(html.pna) :is(#sc2-main .sc2-card span), :where(html.pna) :is(.vr-tbl th), :where(html.pna) :is(.vr-d p small), :where(html.pna) :is(html.pnl .or2 .chip), :where(html.pna) :is(html.pnl .od-org .ln .k), :where(html.pna) :is(html.pnl .od-ord small), :where(html.pna) :is(.er-photo), :where(html.pna) :is(.er-kv .lk), :where(html.pna) :is(.er-why), :where(html.pna) :is(.er-chips button), :where(html.pna) :is(.ce-day), :where(html.pna) :is(.ce-r small), :where(html.pna) :is(.ce-r button), :where(html.pna) :is(.ex-fields label), :where(html.pna) :is(.ex-raw), :where(html.pna) :is(.sd-msg), :where(html.pna) :is(.av-ev small), :where(html.pna) :is(.av-ev .r), :where(html.pna) :is(.av-ev .r button), :where(html.pna) :is(.av-sw small), :where(html.pna) :is(.av-st), :where(html.pna) :is(.sh-ev), :where(html.pna) :is(.sh-cell.wk), :where(html.pna) :is(.sh-cell.na), :where(html.pna) :is(.te-need), :where(html.pna) :is(.ld-t small), :where(html.pna) :is(.ld-b button), :where(html.pna) :is(.tk-more), :where(html.pna) :is(.of-t small), :where(html.pna) :is(.of-t span), :where(html.pna) :is(.pf-ours), :where(html.pna) :is(.of-live > span), :where(html.pna) :is(.sx-pill), :where(html.pna) :is(.sx-th), :where(html.pna) :is(.sx-r small), :where(html.pna) :is(.sx-rc .pic), :where(html.pna) :is(.sx-steps i), :where(html.pna) :is(.sx-steps small), :where(html.pna) :is(.sx-lim .sx-btn) { font-size: 14px; }
   @media (min-width: 900px) { :where(html.pna) :is(.dk-side .city), :where(html.pna) :is(.dk-side h4), :where(html.pna) :is(.dk-nav .n), :where(html.pna) :is(.dk-side .dk-foot .dk-nav), :where(html.pna) :is(.dk-stat span), :where(html.pna) :is(.dk-li small), :where(html.pna) :is(.dk-fin small), :where(html.pna) :is(.dk-fin button), :where(html.pna) :is(.dk-tbl th), :where(html.pna) :is(.dk-tbl .r button), :where(html.pna) :is(.dk-foot-note) { font-size: 14px; } }
   @media (max-width: 760px) { :where(html.pna) :is(.hr-row > .hr-s) { font-size: 14px; } }
-  @media (max-width: 600px) { :where(html.pna) :is(.er-tbl td:nth-child(n+3)), :where(html.pna) :is(#pane-plead .pl-tbl td:nth-child(7)) { font-size: 14px; } }
+  @media (max-width: 600px) { :where(html.pna) :is(.er-tbl td:nth-child(n+3)) { font-size: 14px; } }
   /* W445-FLOOR-END */
 </style>
 </head>
@@ -2549,7 +2531,7 @@
   <div class="wrap" id="pane-expenses" hidden><div class="sx-grid" id="sx-grid"><div class="sx-main" id="sx-main"></div><aside class="sx-pane" id="sx-pane" aria-label="Expense" hidden></aside></div></div>   <!-- P-003 Team > Expenses (admin only) -->
   <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
   <div class="wrap" id="pane-pmenu" hidden><div class="er-cols"><div id="pm-main"></div><aside class="er-side" id="pm-side" hidden></aside></div></div>   <!-- W-465 Places > Menus and claims (admin only) -->
-  <div class="wrap" id="pane-plead" hidden><div class="er-cols"><div id="pl-main"></div><aside class="er-side" id="pl-side" hidden></aside></div></div>
+  <div class="wrap" id="pane-plead" hidden><div id="pl-main"></div></div>
   <div class="wrap" id="pane-lboard" hidden><div class="er-cols"><div id="lb-main"></div><aside class="er-side" id="lb-side" hidden></aside></div></div>
   <div class="wrap" id="pane-links" hidden>
     <!-- W-446 (OD-web-PF-10, panel-tidy-dark.png): weekly installs typed in here, one table, one Save; moved off the leaderboard -->
@@ -3610,7 +3592,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v195';
+const BUILD = 'field-v196';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -14330,7 +14312,8 @@ const hmNew = (a, b) => String(b.at || '').localeCompare(String(a.at || ''));
 const hmWhen = (at) => (Date.now() - Date.parse(at || 0) < WT_DAY ? wtAge(at, Date.now()) : at ? wtDay(at) : '');
 function hmMoney(n, cur) { n = Number(n); if (!Number.isFinite(n)) return ''; const c = String(cur || 'myr').toLowerCase(); return (OR_SYM[c] || c.toUpperCase() + ' ') + n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }); }
 const hmShown = (test) => pnShowTest() || !test;
-function hmLeads() { return plMerge(plLive().filter((r) => HM_FROM[r.kind] && (r.lead_status || 'new') === 'new')).map((r) => ({ id: plKey(r), at: r.created_at, r })).sort(hmNew); }
+const hmFrom = (r) => PL_ADD.includes(r.from) ? PL_FROM[r.from] : HM_FROM[Object.keys(HM_FROM).find((k) => (r.kinds || []).includes(k))];   // P-012: a business that came to us and nobody has answered
+function hmLeads() { return plRows.filter((r) => r.status === 'new' && (r.contact || {}).k === 'none' && hmFrom(r)).map((r) => ({ id: r.id, at: r.at, r })).sort(hmNew); }
 function hmEvents() { return wtItems.filter((x) => wtGroup(x) === 'listings').sort(hmNew); }
 function hmNext(o) {   // the order's one next step, with its day
   const t = orNextTask(o), d = wtDay((t && t.due) || o.ready_by || '');
@@ -14374,7 +14357,7 @@ const hmBtn = (to, label, cls) => '<button type="button" class="hm-b' + (cls ? '
 const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.tag ? '<i class="hm-tag">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
 const hmTable = (cls, cols, rows) => '<div class="hm-t ' + cls + '"><div class="hm-th">' + cols.map((c) => '<span>' + c + '</span>').join('') + '<span></span></div>' + rows.join('') + '</div>';
 const hmSec = (id, name, n, all, body) => '<section class="hm-sec" id="hm-' + id + '"><div class="hm-h"><h2>' + name + '</h2>' + (n ? '<em>' + n + '</em>' : '') + (all ? hmBtn(all, 'See all') : '') + '</div>' + body + '</section>';
-const hmLeadRow = (x) => hmRow(plWho(x.r), [x.r.org && x.r.name !== x.r.org ? x.r.name : '', HM_FROM[x.r.kind], wtDay(x.at)], hmBtn('lead:' + x.id, 'Open'));
+const hmLeadRow = (x) => hmRow(x.r.name, [plWho(x.r) === x.r.name ? '' : plWho(x.r), hmFrom(x.r), wtDay(x.at)], hmBtn('lead:' + x.id, 'Open'));
 function hmEventRow(it) {
   const e = it.e, day = (() => { try { return new Date(e.start_time).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: wtTz(e) }).replace(',', ''); } catch (err) { return ''; } })();
   const need = it.kind === 'fix' && it.miss ? it.miss.filter((m) => m[0] === 'pin' || m[0] === 'price').map((m) => m[0])[0] : e.latitude == null ? 'pin' : null, k = hmE(it.key);
@@ -14463,7 +14446,7 @@ async function hmClick(ev) {
   if (k === 'g') { hmGo({ g: id }); return; }
   if (k === 't') { hmDone = false; hmGo({ t: id }); return; }
   if (k === 'done') { hmDone = !hmDone; hmDraw(); return; }
-  if (k === 'lead') { plSel = id; switchTab('plead'); if (plLoaded) plPanel(); return; }   // again once the address is Leads, so it keeps its own
+  if (k === 'lead') { plGo(id); return; }
   if (k === 'ev') { hmGo({ g: 'listings', row: 1, sel: id }); return; }
   if (k === 'rep') { hmGo({ g: 'reported', row: 1, sel: id }); hmSeen([id]); return; }
   if (k === 'order') { orOpen = id; switchTab('orders'); return; }
@@ -19099,7 +19082,7 @@ let erTab = 'earn', erVenueOpen = null, erSel = null, erVenueFilter = 'all', erM
 const erT = (iso) => iso ? tmDayShort(tmDay(Date.parse(iso))) + ' ' + tmClock(Date.parse(iso)) : '';
 const erD = (iso) => iso ? tmDayShort(tmDay(Date.parse(iso))).replace(/^\w+ /, '') : '';
 const erSt = (k, map) => { const x = (map || ER_STATE)[k] || [k, '']; return '<span class="er-st ' + x[1] + '">' + escapeHtml(x[0]) + '</span>'; };
-function erSide(html, where) { const ids = { lb: ['lb-side', 'pane-lboard'], pl: ['pl-side', 'pane-plead'], pm: ['pm-side', 'pane-pmenu'], sn: ['sn-side', 'pane-suna'] }[where] || ['er-side', 'pane-earn'], sd = $(ids[0]), cols = $(ids[1]).querySelector('.er-cols'); sd.oninput = sd.onchange = sd.onclick = null; if (!html) { sd.hidden = true; sd.replaceChildren(); cols.classList.remove('side'); return sd; } sd.innerHTML = html; sd.hidden = false; cols.classList.add('side'); return sd; }   // W-438: the Leaderboard uses the same side panel
+function erSide(html, where) { const ids = { lb: ['lb-side', 'pane-lboard'], pm: ['pm-side', 'pane-pmenu'], sn: ['sn-side', 'pane-suna'] }[where] || ['er-side', 'pane-earn'], sd = $(ids[0]), cols = $(ids[1]).querySelector('.er-cols'); sd.oninput = sd.onchange = sd.onclick = null; if (!html) { sd.hidden = true; sd.replaceChildren(); cols.classList.remove('side'); return sd; } sd.innerHTML = html; sd.hidden = false; cols.classList.add('side'); return sd; }   // W-438: the Leaderboard uses the same side panel
 const erSideHead = (t, sub) => '<div class="er-shead"><div><h2>' + escapeHtml(t) + '</h2>' + (sub ? '<p class="sub" style="margin:4px 0 0">' + sub + '</p>' : '') + '</div><button class="linkish" type="button" data-er-x>Close</button></div>';
 function erGo(tab) { erTab = tab; erVenueOpen = null; erSide(null); erRender(); }
 function erRender() { const f = { earn: erOverview, ecamp: erCampaigns, evenues: erVenues, emembers: erMembers, ecash: erCash, esettings: erSettings, ereport: erReport }[erTab]; if (f) f().catch(() => { $('er-main').innerHTML = '<p class="err">Couldn’t load. Try again.</p>'; }); }
@@ -19232,193 +19215,206 @@ async function lbMeCard() {
   $('lb-me-copy').onclick = (ev) => lbCopy(ev.currentTarget, LB_WEB + tmLinkUrl(m.link_ct));
   $('lb-me-qr').onclick = () => { const l = $('sm-mylink'); l.hidden = false; l.scrollIntoView({ behavior: 'smooth', block: 'center' }); l.classList.add('lb-flash'); setTimeout(() => l.classList.remove('lb-flash'), 1200); };
 }
-/* ── W-440 (Brian approved 16 Dec 13:00; claude/design/leads-broadcast-1612/leads-and-broadcast.png frames 1-3): Leads.
-   W-446: one read, panel_leads_v2(null, true) (cleared ones for the Cleared tab, tests never); every write is panel_lead_update.
-   Email = mailto, phone = WhatsApp (wa.me + digits), Copy all, Export CSV of the tab. Admin only (both calls check is_admin). */
-const PL_KINDS = [['all', 'All'], ['organiser', 'Organisers'], ['business_chat', 'Businesses'], ['event_submission', 'Event submitters'], ['event_claim', 'Claims'], ['contact_form', 'Contact form'], ['staff_lead', 'Staff leads'], ['partner', 'Partners'], ['cleared', 'Cleared']];
-const PL_LABEL = { organiser: ['Organiser', ''], business_chat: ['Business', 'open'], event_submission: ['Event submitter', ''], event_claim: ['Claim', 'wait'], contact_form: ['Contact form', ''], staff_lead: ['Staff lead', ''], partner: ['Partner', 'open'] };
-const PL_STATUS = [['new', 'New', 'wait'], ['following_up', 'Following up', ''], ['live', 'Live', 'open'], ['not_now', 'Not now', '']];
-/* W-446 (Brian approved 16:35, claude/design/panel-tidy-1612/panel-tidy-dark.png; OD-web-PF-6): Leads read panel_leads_v2 (tests and
-   cleared leads out unless asked) and write panel_lead_update. Clear with a reason + Undo, a Cleared tab with Bring back, Add details
-   (phone, contact name, how and when contacted, note), organisers with a contact first and the rest folded, submitters by state. */
-const PL_WHY = [['test', 'Test'], ['not_a_lead', 'Not a lead'], ['duplicate', 'Duplicate'], ['done', 'Done']];
-const PL_VIA = [['whatsapp', 'WhatsApp'], ['email', 'Email'], ['call', 'Call'], ['in_person', 'In person']];
-const PL_STATE = { live: ['Live', 'open'], ended: ['Ended', ''], 'turned down': ['Turned down', 'bad'] };
-let plRows = [], plKind = 'all', plQ = '', plSel = null, plLoaded = false, plFold = true, plClearFor = null, plUndo = null;
-const plLive = () => plRows.filter((r) => !r.hidden_at && !r.is_test);
-const plNew = () => plLive().filter((r) => (r.lead_status || 'new') === 'new').length;
-const plKey = (r) => r.kind + '-' + r.id;
+/* ── P-012 and P-013 Leads, one row per business (Brian approved 23 Dec 16:52 and 16:55; claude/design/panel-home-2312/panel-leads.jpg and
+   panel-leads-adding-people.jpg). Admin only. The server groups the rows (claude/sql/panel-2312-leads.sql) and works out the contact state and
+   the next step: panel_leads_list (every business), panel_lead_page (one), panel_lead_save, panel_lead_person, panel_lead_join.
+   /panel/leads = the list, /panel/leads/new = Add a lead, /panel/leads/<id> = a business. Only a name is ever needed. ── */
+const PL_ST = [['new', 'New', 'new'], ['following_up', 'Following up', 'fol'], ['paying', 'Paying', 'pay'], ['not_now', 'Not now', '']];
+const PL_FROM = { organiser: 'Organiser', event_submission: 'Event request', event_claim: 'Claim', place_claim: 'Claim', contact_form: 'Contact form', business_chat: 'Business chat', staff_lead: 'Met by staff', partner: 'Partner', order: 'Paid', met: 'Met in person', phone: 'Phone or WhatsApp', email: 'Email', event: 'Event', told: 'Someone told us' };
+const PL_ADD = ['met', 'phone', 'email', 'event', 'told'];
+const PL_RANK = { event: 0, claim: 0, reply: 1, order: 2, follow: 3, hello: 4, renew: 6, find: 7 };
+let plRows = [], plMe = null, plTeam = [], plLoaded = false, plQ = '', plMax = 50, plSub = '', plBiz = null, plEd = null, plNote = null, plMenu = null, plUndo = null;
+let plF = { st: 'open', wi: '', fr: '', ci: '' };
+const plInSt = (r, st) => st === 'all' || (st === 'open' ? r.status === 'new' || r.status === 'following_up' : r.status === st);
+const plNew = () => plRows.filter((r) => plInSt(r, 'open')).length;
 const plWa = (ph) => { const d = String(ph || '').replace(/\D/g, ''); return d.length >= 8 ? 'https://wa.me/' + d : null; };
-const plLbl = (k) => { const l = PL_LABEL[k] || [k, '']; return '<span class="er-st ' + l[1] + '">' + escapeHtml(l[0]) + '</span>'; };
-const plSt = (st) => { const l = PL_STATUS.find((x) => x[0] === (st || 'new')) || PL_STATUS[0]; return '<span class="er-st ' + l[2] + '">' + l[1] + '</span>'; };
-const plStateLbl = (r) => { const l = PL_STATE[String(r.state || '').toLowerCase()]; return l ? '<span class="er-st ' + l[1] + '">' + l[0] + '</span>' : '<span class="er-st">In review</span>'; };
-const plEvents = (r) => { const m = /(\d+) events?/.exec(r.what || ''); return m ? Number(m[1]) : null; };
-const plEventName = (r) => String(r.what || '').split(/\s\u00b7\s/)[0];
-/** Their own words: chats, forms, staff notes and claim messages; never our summary lines (organiser plan, event name). */
-const plSaid = (r) => { const d = r.details || {}; if (r.kind === 'organiser' || r.kind === 'partner') return ''; if (r.kind === 'event_submission') return ''; return String(d.chat || d.message || d.note || r.what || '').replace(/^\s*\u00b7\s*|\s*\u00b7\s*$/g, '').trim(); };
-function plWhen(t) { if (!t) return ''; const d = tmDay(Date.parse(t)), today = tmDay(Date.now()); return d === today ? 'Today ' + hrClock(Date.parse(t)) : d === tmAddDays(today, -1) ? 'Yesterday' : tmDayShort(d).replace(/^\w+ /, ''); }
-/* P-001 (12): one row per organisation. Rows with the same organisation (or, with no organisation, the same name; with neither,
-   the same email) fold into the newest, which carries every kind as a label (_kinds) and the folded rows (_also). Pure. */
-const plWho = (r) => r.org || r.name || String(r.email || '').split(',')[0].trim() || 'No name';
-function plOrgKey(r) {
-  const n = String(r.org || r.name || '').toLowerCase().replace(/&/g, ' and ').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  if (n) return 'n:' + n;
-  const e = String(r.email || '').split(',')[0].trim().toLowerCase();
-  return e ? 'e:' + e : 'k:' + plKey(r);
+function plWhen(t) { if (!t) return ''; const d = tmDay(Date.parse(t)), today = tmDay(Date.now()); return d === today ? 'Today ' + hrClock(Date.parse(t)) : d === tmAddDays(today, -1) ? 'Yesterday' : tmDayShort(d).replace(/^\w+ /, ''); }   // Menus and claims uses it too
+const plDays = (n) => n + (n === 1 ? ' day' : ' days');
+const plFroms = (r) => [...new Set((r.kinds || []).concat(PL_ADD.includes(r.from) ? [r.from] : []).map((k) => PL_FROM[k] || 'Other'))];
+const plWith = (r) => (!r.with ? '' : r.with === plMe ? 'Me' : ((plTeam.find((t) => t.id === r.with) || {}).name || 'Someone who left').split(' ')[0]);
+const plP1 = (p) => p.name || p.email || p.phone || '';
+const plWho = (r) => { const p = (r.people || [])[0]; return p ? plP1(p) + (r.n_people > 1 ? ' and ' + (r.n_people - 1) + ' more' : '') : ''; };
+const plTag = (st) => { const s = PL_ST.find((x) => x[0] === st) || PL_ST[0]; return '<em class="hm-tag pl-t ' + s[2] + '">' + s[1] + '</em>'; };
+/** [words, needs action] */
+function plContact(r) {
+  const c = r.contact || {};
+  return c.k === 'closed' ? ['Closed', 0] : c.k === 'none' ? ['Not contacted', 1] : c.k === 'replied' ? ['Replied today', 0] : c.k === 'quiet' ? [plDays(c.d) + ' quiet', c.late ? 1 : 0] : ['Up to date', 0];
 }
-function plMerge(rows) {
-  const by = new Map(), out = [];
-  for (const r of rows || []) {
-    const k = plOrgKey(r), head = by.get(k);
-    if (!head) { const h = Object.assign({}, r, { _kinds: [r.kind], _also: [], _src: r }); by.set(k, h); out.push(h); continue; }
-    if (!head._kinds.includes(r.kind)) head._kinds.push(r.kind);
-    head._also.push(r);
-    for (const f of ['email', 'phone', 'city']) if (!head[f] && r[f]) head[f] = r[f];
-  }
-  return out;
+function plNext(r) {
+  const n = r.next, d = n && n.due ? wtDay(n.due) : ''; if (!n) return '';
+  if (n.k === 'order') return n.step === 'paid' ? 'Get the details' : n.step === 'new_date_offered' ? 'Wait for their answer' : (n.step === 'approved' ? 'Deliver' : n.step === 'changes' ? 'Send the changes' : 'Send the drafts') + (d ? ' by ' + d : '');
+  return { event: 'Approve their event', claim: 'Check their claim', reply: n.to === 'business_chat' ? 'Reply to their chat' : 'Reply to their message', hello: 'Say hello', follow: 'Follow up', find: 'Find a contact', renew: 'Renews ' + d }[n.k] || '';
 }
 function plShown() {
-  const q = plQ.trim().toLowerCase();
-  const base = plKind === 'cleared' ? plRows.filter((r) => r.hidden_at) : plMerge(plLive().filter((r) => plKind === 'all' || r.kind === plKind));
-  return base.filter((r) => !q || [r.name, r.org, r.email, r.city].some((v) => String(v || '').toLowerCase().includes(q)))
-    .sort((a, b) => plKind === 'cleared' ? String(b.hidden_at).localeCompare(String(a.hidden_at)) : String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  const q = plQ.trim().toLowerCase(), digits = q.replace(/\D/g, '');
+  return plRows.filter((r) => (q || plInSt(r, plF.st)) && (!plF.wi || (plF.wi === 'none' ? !r.with : r.with === plF.wi)) && (!plF.fr || plFroms(r).includes(plF.fr)) && (!plF.ci || r.city === plF.ci)
+    && (!q || [r.name, r.city].concat((r.people || []).flatMap((p) => [p.name, p.email])).some((v) => String(v || '').toLowerCase().includes(q)) || (digits.length > 4 && (r.people || []).some((p) => String(p.phone || '').replace(/\D/g, '').includes(digits)))))
+    .sort((a, b) => (a.next ? PL_RANK[a.next.k] : 5) - (b.next ? PL_RANK[b.next.k] : 5) || String(b.at || '').localeCompare(String(a.at || '')));
 }
+const plRpc = (fn, args) => db.rpc(fn, args).then((r) => (r.error ? null : { v: r.data }), () => null);
 async function plLoad() {
-  // One read with the cleared ones too (the Cleared tab); tests stay out of every tab.
-  const { data, error } = await db.rpc('panel_leads_v2', { p_kind: null, p_show_hidden: true }).then((r) => r, () => ({ error: true }));
-  if (error) return false; plRows = data || []; plLoaded = true; hmDraw(); if (typeof pnSide === 'function') { pnSide(); if (pnTab) pnHead(pnTab); } return true;
+  const r = await plRpc('panel_leads_list'); if (!r || !r.v || !r.v.rows) return false;
+  plRows = r.v.rows; plMe = r.v.me; plTeam = r.v.team || []; plLoaded = true;
+  hmDraw(); pnSide(); if (pnTab) pnHead(pnTab); return true;
 }
-async function plPatch(r, patch) {
-  const { data, error } = await db.rpc('panel_lead_update', { p_kind: r.kind, p_lead_id: r.id, p_patch: patch }).then((x) => x, () => ({ error: true }));
-  if (error || !data || data.error) return false;
-  for (const k of ['note', 'phone', 'contact_name', 'contacted_via', 'contacted_at', 'hidden_at', 'hidden_reason']) if (k in data) r[k] = data[k];
-  if (data.status) r.lead_status = data.status;
-  if (data.phone) r.phone = data.phone; if (data.contact_name) r.name = data.contact_name;
-  return true;
-}
-function plRowHTML(r) {
-  const wa = plWa(r.phone), top = plWho(r), sub = r.org && r.name && r.org !== r.name ? r.name : '', on = plSel === plKey(r) ? ' on' : '';   // P-001 (12): no name shows the email
-  const who = '<td><b>' + escapeHtml(top) + '</b>' + (sub ? '<small class="pl-sub">' + escapeHtml(sub) + '</small>' : '') + '</td>';
-  const contact = '<td class="pl-contact">' + (r.email ? '<a href="mailto:' + escapeHtml(String(r.email).split(',')[0].trim()) + '"><span class="pl-full">' + escapeHtml(String(r.email).split(',')[0].trim()) + '</span><span class="pl-short">Email</span></a>' : '<span class="dim">No email</span>')
-    + (wa ? '<a href="' + wa + '" target="_blank" rel="noopener"><span class="pl-full">' + escapeHtml(r.phone) + '</span><span class="pl-short">WhatsApp</span></a>' : '') + '</td>';
-  const clear = '<td class="pl-clr-c"><button type="button" class="ghost pl-clr" data-pl-clear="' + escapeHtml(plKey(r)) + '">Clear</button></td>';
-  if (plKind === 'cleared') return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td>' + plLbl(r.kind) + '</td><td>' + escapeHtml((PL_WHY.find((x) => x[0] === r.hidden_reason) || [0, 'Cleared'])[1]) + '</td><td class="hide-s">' + escapeHtml(plWhen(r.hidden_at)) + '</td><td><button type="button" class="ghost pl-clr" data-pl-back="' + escapeHtml(plKey(r)) + '">Bring back</button></td></tr>';
-  if (plKind === 'organiser') return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + contact + '<td class="hide-s">' + escapeHtml(r.city || '') + '</td><td class="hide-s">' + (plEvents(r) != null ? plEvents(r) : '') + '</td><td>' + plSt(r.lead_status) + '</td>' + clear + '</tr>';
-  if (plKind === 'event_submission') return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td class="hide-s pl-what">' + escapeHtml(plEventName(r)) + '</td>' + contact + '<td>' + plStateLbl(r) + '</td>' + clear + '</tr>';
-  return '<tr class="go' + on + '" data-pl-row="' + escapeHtml(plKey(r)) + '">' + who + '<td class="pl-kinds">' + (r._kinds || [r.kind]).map(plLbl).join(' ') + '</td>' + contact + '<td class="hide-s">' + escapeHtml(r.city || '') + '</td><td>' + (r.kind === 'event_submission' ? plStateLbl(r) : plSt(r.lead_status)) + '</td>' + clear + '</tr>';
-}
-function plHead() {
-  if (plKind === 'cleared') return '<tr><th>Who</th><th>Kind</th><th>Why</th><th class="hide-s">Cleared</th><th></th></tr>';
-  if (plKind === 'organiser') return '<tr><th>Who</th><th>Contact</th><th class="hide-s">City</th><th class="hide-s">Events</th><th>Status</th><th></th></tr>';
-  if (plKind === 'event_submission') return '<tr><th>Who</th><th class="hide-s">Event</th><th>Contact</th><th>State</th><th></th></tr>';
-  return '<tr><th>Who</th><th>Kind</th><th>Contact</th><th class="hide-s">City</th><th>Status</th><th></th></tr>';   // W-446 frame: no 'What they asked' / 'When' here
+const plPath = () => { const m = location.pathname.match(/^\/panel\/leads(?:\/([^/]+))?\/?$/); return m ? decodeURIComponent(m[1] || '') : plSub; };
+/** Go to the list (''), Add a lead ('new') or a business (its id). */
+function plGo(sub, how) {
+  plSub = sub; plEd = null; plNote = null; plMenu = null; if (!plBiz || plBiz.id !== sub) plBiz = null;
+  if (location.pathname.startsWith('/panel')) { const to = '/panel/leads' + (sub ? '/' + encodeURIComponent(sub) : '') + location.search; if (location.pathname + location.search !== to) history[how || 'pushState']({ pn: 'plead' }, '', to); }
+  if (pnTab === 'plead') { plRender(); pnHead('plead'); window.scrollTo(0, 0); } else switchTab('plead');
 }
 async function plRender() {
-  const main = $('pl-main');
-  const m = location.pathname.match(/^\/panel\/leads\/([a-z_]+-.+)$/); if (m && !plSel) plSel = decodeURIComponent(m[1]);   // a lead's own address
-  if (!plLoaded) { main.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; if (!(await plLoad())) { main.innerHTML = '<p class="err">Couldn’t load the leads. Try again.</p>'; return; } }
-  const live = plLive(), counts = {}; for (const r of live) counts[r.kind] = (counts[r.kind] || 0) + 1;
-  let rows = plShown(), folded = [];
-  if (plKind === 'organiser') { folded = rows.filter((r) => !r.contactable); rows = rows.filter((r) => r.contactable); }   // with a contact first, the rest folded
-  main.innerHTML = '<div class="er-top"><h1>Leads</h1><button class="ghost" type="button" data-pl-csv>Export CSV</button></div>'
-    + '<div class="pl-kinds">' + PL_KINDS.map(([k, l]) => { const n = k === 'all' ? live.length : k === 'cleared' ? 0 : counts[k] || 0; return '<button type="button" class="pn-tab' + (plKind === k ? ' on' : '') + '" data-pl-k="' + k + '">' + l + (n ? '<span class="pn-n">' + n + '</span>' : '') + '</button>'; }).join('') + '</div>'
-    + '<div class="pl-bar"><input id="pl-q" type="search" placeholder="Search name, business, email or city" value="' + escapeHtml(plQ) + '" autocomplete="off"></div>'
-    + (rows.length || folded.length ? '<table class="er-tbl pl-tbl pl-' + plKind.replace('_', '-') + '">' + plHead() + rows.map(plRowHTML).join('')
-        + (folded.length ? (plFold ? '<tr class="pl-fold"><td colspan="6"><b>No contact yet</b> ' + folded.length + '<span class="pl-fold-r">Names from event listings. <button type="button" class="linkish" data-pl-fold>Show</button></span></td></tr>'
-          : folded.map(plRowHTML).join('') + '<tr class="pl-fold"><td colspan="6"><button type="button" class="linkish" data-pl-fold>Fold the ' + folded.length + ' with no contact</button></td></tr>') : '') + '</table>'
-      : '<p class="sub">' + (plQ ? 'Nobody matches that.' : plKind === 'cleared' ? 'Nothing cleared.' : 'No leads here yet.') + '</p>')
-    + '<div class="pl-pop" id="pl-pop" hidden></div>';
-  $('pl-q').oninput = (ev) => { plQ = ev.target.value; const pos = ev.target.selectionStart; plRender(); const q = $('pl-q'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) { /* search input */ } };
-  main.onclick = async (ev) => {
-    if (ev.target.closest('a')) return;
-    const k = ev.target.closest('[data-pl-k]'); if (k) { plKind = k.dataset.plK; plSel = null; erSide(null, 'pl'); plRender(); return; }
-    if (ev.target.closest('[data-pl-csv]')) { plCsv(plShown()); return; }
-    if (ev.target.closest('[data-pl-fold]')) { plFold = !plFold; plRender(); return; }
-    const cl = ev.target.closest('[data-pl-clear]'); if (cl) { ev.stopPropagation(); plClearPop(cl); return; }
-    const bk = ev.target.closest('[data-pl-back]'); if (bk) { const r = plRows.find((x) => plKey(x) === bk.dataset.plBack); bk.disabled = true; if (r && await plPatch(r, { hidden: false })) plRender(); else bk.disabled = false; return; }
-    if (ev.target.closest('#pl-pop')) return;
-    const row = ev.target.closest('[data-pl-row]'); if (row) { plSel = row.dataset.plRow; plPanel(); for (const tr of main.querySelectorAll('tr.on')) tr.classList.remove('on'); row.classList.add('on'); }
-  };
-  if (plSel) plPanel();
+  const main = $('pl-main'), sub = plPath(); plSub = sub;
+  if (!plLoaded) { main.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; if (!(await plLoad())) { main.innerHTML = '<p class="err">Couldn’t load the leads. Try again.</p>'; return; } if (pnTab !== 'plead') return; }
+  if (sub === 'new') { plAddPage(); return; }
+  if (!sub) { plList(); return; }
+  const r = plRows.find((x) => x.id === sub) || plRows.find((x) => (x.links || []).includes(sub));   // an old address, organiser-<id>, still opens its business
+  if (!r) { plGo('', 'replaceState'); return; }
+  if (r.id !== sub) { plGo(r.id, 'replaceState'); return; }
+  if (plBiz && plBiz.id === r.id) { plPage(); return; }
+  main.innerHTML = plBar(r.name) + '<div class="pn-skel"></div><div class="pn-skel"></div>';
+  if (!(await plRead(r.id)) && plPath() === r.id) main.innerHTML = plBar(r.name) + '<p class="err">Couldn’t load this. Try again.</p>';
 }
-/** 'Clear <name>?' with why (Test, Not a lead, Duplicate, Done); it leaves the list with Undo for 6 s. */
-function plClearPop(btn, fromPanel) {
-  const r = plRows.find((x) => plKey(x) === btn.dataset.plClear); if (!r) return;
-  const group = plMerge(plLive()).find((h) => plKey(h) === plKey(r)), all = [r].concat(group ? group._also : []);   // P-001 (12): the whole organisation
-  const pop = $('pl-pop') || (() => { const d = document.createElement('div'); d.className = 'pl-pop'; d.id = 'pl-pop'; document.body.appendChild(d); return d; })();
-  plClearFor = { r, why: r.kind === 'event_submission' || r.kind === 'event_claim' ? 'done' : 'not_a_lead' };
-  const draw = () => { pop.innerHTML = '<b>Clear ' + escapeHtml(r.org || r.name || 'this lead') + '?</b><div class="er-chips2">' + PL_WHY.map(([k, l]) => '<button type="button" class="chip" data-pl-why="' + k + '" aria-pressed="' + (plClearFor.why === k) + '">' + l + '</button>').join('') + '</div><button type="button" class="primary" data-pl-go>Clear</button>'; };
-  draw();
-  const rc = btn.getBoundingClientRect(), host = pop.offsetParent ? pop.offsetParent.getBoundingClientRect() : { top: 0, right: innerWidth };
-  pop.style.top = (rc.bottom - host.top + 6 + (pop.offsetParent ? pop.offsetParent.scrollTop : scrollY)) + 'px'; pop.style.right = Math.max(8, host.right - rc.right) + 'px';
-  pop.hidden = false;
-  pop.onclick = async (ev) => {
-    ev.stopPropagation();
-    const w = ev.target.closest('[data-pl-why]'); if (w) { plClearFor.why = w.dataset.plWhy; draw(); return; }
-    if (!ev.target.closest('[data-pl-go]')) return;
-    const g = ev.target.closest('[data-pl-go]'); g.disabled = true;
-    const ok = await Promise.all(all.map((x) => plPatch(x, { hidden: true, hidden_reason: plClearFor.why })));
-    if (!ok[0]) { g.disabled = false; g.textContent = 'Didn’t save. Try again.'; return; }
-    pop.hidden = true; if (plSel === plKey(r)) { plSel = null; erSide(null, 'pl'); }
-    plRender(); plToast('Cleared ' + plWho(r), async () => { await Promise.all(all.map((x) => plPatch(x, { hidden: false }))); plRender(); });
-  };
-  setTimeout(() => document.addEventListener('click', function off(e) { if (!pop.contains(e.target)) { pop.hidden = true; document.removeEventListener('click', off); } }), 0);
+async function plRead(id) {
+  const g = await plRpc('panel_lead_page', { p_id: id }); if (!g || !g.v) return false;
+  const i = plRows.findIndex((x) => x.id === id); if (i >= 0) plRows[i] = g.v; else plRows.push(g.v);
+  if (plPath() === id && pnTab === 'plead') { plBiz = g.v; plPage(); }
+  pnSide(); hmDraw(); return true;
+}
+const plBar = (t, right) => '<div class="hm-bar pl-bar"><button type="button" class="hm-b" data-pl-go="">‹ Leads</button><h2>' + hmE(t) + '</h2>' + (right || '') + '</div>';
+const PL_MENUS = () => [['st', 'Status', [['open', 'New and Following up']].concat(PL_ST.map((s) => [s[0], s[1]]), [['all', 'All']])],
+  ['wi', 'With', [['', 'Anyone'], ['none', 'Not yet'], [plMe, 'Me']].concat(plTeam.map((t) => [t.id, t.name.split(' ')[0]]))],
+  ['fr', 'Came from', [['', 'All']].concat([...new Set(plRows.flatMap(plFroms))].sort().map((x) => [x, x]))],
+  ['ci', 'City', [['', 'All']].concat([...new Set(plRows.map((r) => r.city).filter(Boolean))].sort().map((x) => [x, x]))]];
+function plList() {
+  const main = $('pl-main'), rows = plShown();
+  const menus = PL_MENUS().map(([k, name, opts]) => { const cur = opts.find((o) => o[0] === plF[k]) || opts[0], on = k === 'st' || plF[k];
+    return '<span class="pl-f"><button type="button" class="hm-b' + (on ? ' go' : '') + '" data-pl-menu="' + k + '" aria-haspopup="true" aria-expanded="' + (plMenu === k) + '"><small>' + name + '</small> ' + hmE(cur[1]) + '<i aria-hidden="true"></i></button>'
+      + (plMenu === k ? '<span class="pl-menu">' + opts.map((o) => '<button type="button" data-pl-pick="' + k + '" data-v="' + hmE(o[0]) + '" aria-pressed="' + (o[0] === cur[0]) + '">' + hmE(o[1]) + '</button>').join('') + '</span>' : '') + '</span>'; }).join('');
+  main.innerHTML = '<div class="pl-top"><input id="pl-q" type="search" placeholder="Search business, person or email" aria-label="Search leads" value="' + hmE(plQ) + '" autocomplete="off"><div class="pl-fs">' + menus + '</div>' + (rows.length ? '<span class="pl-n">' + rows.length + (rows.length === 1 ? ' business' : ' businesses') + '</span>' : '') + '</div>'
+    + (rows.length ? hmTable('c7', ['Business', 'People', 'With', 'Status', 'Contact', 'Next step'], rows.slice(0, plMax).map((r) => { const c = plContact(r), w = plWith(r);
+        return '<div class="hm-r"><button type="button" class="hm-n" data-pl-go="' + r.id + '">' + hmE(r.name) + '</button><span class="hm-m"><span>' + hmE(plWho(r) === r.name ? '' : plWho(r)) + '</span><span' + (w ? '' : ' class="pl-red"') + '><i class="pl-ph">' + (w ? 'With ' : '') + '</i>' + (w ? hmE(w) : '<i class="pl-dk">Not yet</i><i class="pl-ph">With nobody</i>') + '</span><span>' + plTag(r.status) + '</span><span' + (c[1] ? ' class="pl-red"' : '') + '>' + c[0] + '</span><span>' + hmE(plNext(r)) + '</span></span><span class="hm-a"><button type="button" class="hm-b" data-pl-go="' + r.id + '">Open</button></span></div>'; }))
+      + (rows.length > plMax ? '<p class="hm-more"><button type="button" class="hm-b" data-pl-more>Show more</button></p>' : '')
+      : '<p class="hm-none">' + (plQ ? 'Nobody matches that.' : 'No leads here.') + '</p>');
+}
+const plF1 = (id, label, v, ph, type, list) => '<div><label for="' + id + '">' + label + '</label><input id="' + id + '" type="' + (type || 'text') + '" value="' + hmE(v) + '" placeholder="' + hmE(ph || '') + '" maxlength="' + (id === 'pl-bn' ? 160 : 120) + '" autocomplete="off"' + (list ? ' list="pl-cities"' : '') + '></div>';
+const plCities = () => '<datalist id="pl-cities">' + [...new Set(cities.map((c) => c.name).concat(plRows.map((r) => r.city)).filter(Boolean))].sort().map((n) => '<option value="' + hmE(n) + '">').join('') + '</datalist>';
+const plPForm = (p) => '<div class="pl-2">' + plF1('pl-pn', 'Name', p.name) + plF1('pl-pr', 'Role', p.role, 'Owner') + plF1('pl-pe', 'Email', p.email, 'name@business.com', 'email') + plF1('pl-pp', 'Phone', p.phone, '+60', 'tel') + '</div>';
+const plPVals = () => ({ name: $('pl-pn').value.trim(), role: $('pl-pr').value.trim(), email: $('pl-pe').value.trim(), phone: $('pl-pp').value.trim() });
+const plChips = (attr, opts, cur) => '<div class="pl-chips">' + opts.map(([v, l]) => '<button type="button" class="hm-b' + (v === cur ? ' go' : '') + '" ' + attr + '="' + hmE(v) + '" aria-pressed="' + (v === cur) + '">' + hmE(l) + '</button>').join('') + '</div>';
+const plErr = '<p class="err" id="pl-err" hidden></p>';
+function plFail(text) { const e = $('pl-err'); if (e) { e.hidden = false; e.textContent = text || 'Didn’t save. Try again.'; e.scrollIntoView({ block: 'nearest' }); } }
+function plAddPage() {
+  plEd = plEd && plEd.k === 'new' ? plEd : { k: 'new', from: 'met', with: plMe };
+  $('pl-main').innerHTML = plBar('Add a lead') + '<div class="pl-new"><h3>Business</h3><div class="pl-card pl-2">' + plF1('pl-bn', 'Business name', '') + plF1('pl-bc', 'City', '', '', '', 1) + '</div>'
+    + '<h3>Came from</h3>' + plChips('data-pl-nf', PL_ADD.map((k) => [k, PL_FROM[k]]), plEd.from) + '<h3>Person</h3><div class="pl-card">' + plPForm({}) + '</div>'
+    + '<h3>With</h3>' + plChips('data-pl-nw', [[plMe, 'Me']].concat(plTeam.map((t) => [t.id, t.name.split(' ')[0]])), plEd.with)
+    + plErr + '<div class="pl-acts"><button type="button" class="hm-b" data-pl-go="">Cancel</button><button type="button" class="hm-b go" data-pl-add>Save lead</button></div></div>' + plCities();
+}
+const PL_SAID = { business_chat: 1, contact_form: 1, staff_lead: 1, event_claim: 1 };
+function plHist(h, i) {
+  const s = h.said, chat = Array.isArray(s), any = chat ? s.length : s, ev = h.ev_name || 'an event';
+  const text = h.kind === 'business_chat' ? 'Chatted with us' : h.kind === 'contact_form' ? 'Sent the contact form' : h.kind === 'event_submission' ? 'Asked to list ' + ev : h.kind === 'event_claim' ? 'Claimed ' + ev : h.kind === 'place_claim' ? 'Claimed ' + (h.ev_name || 'a place')
+    : h.kind === 'order' ? 'Paid ' + hmMoney((h.amount || 0) / 100, h.currency) + ' for ' + ((h.items || []).map((x) => (OR_ITEM[x.key] || x.key || '').toLowerCase()).filter(Boolean).join(' and ') || 'an order') + (h.step === 'refunded' ? ', refunded' : '')
+    : h.kind === 'staff_lead' ? 'Met by ' + (h.by ? h.by.split(' ')[0] : 'staff') : h.kind === 'partner' ? 'Joined the partner plan' : 'Added as an organiser';
+  const open = plEd && plEd.k === 'read' && plEd.i === i;
+  const said = open ? '<div class="pl-said">' + (chat ? s.map((m) => '<p><b>' + (m.role === 'visitor' ? 'Them' : 'Suna') + '</b> ' + hmE(m.text) + '</p>').join('') : '<p>' + hmE(s) + '</p>') + '</div>' : '';
+  return '<div class="pl-h"><span class="pl-d">' + wtDay(h.at) + '</span><span class="pl-x">' + hmE(text) + '</span>' + (PL_SAID[h.kind] ? (any ? '<button type="button" class="hm-b" data-pl-read="' + i + '">' + (open ? 'Close' : 'Read') + '</button>' : '') : '<button type="button" class="hm-b" data-pl-open="' + i + '">Open</button>') + said + '</div>';
+}
+function plPage() {
+  const b = plBiz, main = $('pl-main'), n = b.next, c = plContact(b), ed = plEd || {}, note = plNote == null ? b.notes || '' : plNote;
+  const to = (b.people || []).find((p) => p.email || plWa(p.phone)), href = to ? (to.email ? 'mailto:' + to.email : plWa(to.phone)) : '', word = n && n.k === 'reply' ? 'Reply' : to && !to.email ? 'WhatsApp' : 'Email';
+  const talk = n && ['reply', 'hello', 'follow'].includes(n.k), line = b.contact.k === 'none' ? (b.contact.d > 0 ? 'Not contacted for ' + plDays(b.contact.d) : 'Not contacted yet') : c[0];
+  const sec = (t, body, right) => '<section class="pl-s"><div class="hm-h"><h3>' + t + '</h3>' + (right || '') + '</div>' + body + '</section>', btn = (a, l, x) => '<button type="button" class="hm-b' + (x ? ' ' + x : '') + '" ' + a + '>' + l + '</button>';
+  const next = '<div class="pl-card pl-line"><span><b>' + (hmE(plNext(b)) || 'Nothing to do now') + '</b>' + (b.contact.k !== 'ok' ? '<small' + (c[1] ? ' class="pl-red"' : '') + '>' + line + '</small>' : '') + '</span><span class="hm-a">'
+    + (talk ? (href ? '<a class="hm-b go" href="' + hmE(href) + '"' + (to.email ? '' : ' target="_blank" rel="noopener"') + '>' + word + '</a>' : '') + btn('data-pl-done', 'Done') : n && n.k === 'find' ? btn('data-pl-pnew', 'Add a person', 'go') : n && n.k !== 'renew' ? btn('data-pl-nextgo', 'Open', 'go') : '') + '</span></div>';
+  const count = (id) => { const k = plRows.filter((r) => r.with === id && plInSt(r, 'open')).length; return k ? '<small>' + k + (k === 1 ? ' lead' : ' leads') + '</small>' : ''; };
+  const give = ed.k === 'with' ? '<div class="pl-card">' + [{ id: plMe, name: 'Me' }].concat(plTeam).map((t) => '<div class="pl-p"><b>' + hmE(t.name) + '</b><span class="hm-a">' + count(t.id) + (b.with === t.id ? '<small>Has it now</small>' : btn('data-pl-give="' + t.id + '"', 'Give')) + '</span></div>').join('') + '<div class="pl-acts">' + (b.with ? btn('data-pl-give=""', 'Give it to nobody') : '') + btn('data-pl-x', 'Cancel') + '</div></div>'
+    : '<div class="pl-card pl-line"><span><b' + (b.with ? '' : ' class="pl-red"') + '>' + (hmE(plWith(b)) || 'Not yet') + '</b></span>' + (b.with ? btn('data-pl-ed="with"', 'Change') : btn('data-pl-ed="with"', 'Give it to someone', 'go')) + '</div>';
+  const plan = b.plan ? wtWord(b.plan) : (b.kinds || []).some((k) => k === 'organiser' || k === 'partner') ? 'Free' : '';
+  const det = ed.k === 'biz' ? '<div class="pl-card"><div class="pl-2">' + plF1('pl-bn', 'Business name', b.name) + plF1('pl-bc', 'City', b.city, '', '', 1) + '</div><div class="pl-acts">' + btn('data-pl-x', 'Cancel') + btn('data-pl-bsave', 'Save', 'go') + '</div></div>' + plCities()
+    : '<div class="pl-card pl-kv">' + [['City', b.city], ['Came from', PL_FROM[b.from]], ['First seen', wtDay(b.first_at)], ['Plan', plan]].filter((x) => x[1]).map((x) => '<p><span>' + x[0] + '</span><b>' + hmE(x[1]) + '</b></p>').join('') + '</div>';
+  const pForm = (p, isNew) => '<div class="pl-pf">' + plPForm(p) + (ed.sure ? '<p class="pl-ask">Remove ' + hmE(plP1(p)) + '?</p><div class="pl-acts">' + btn('data-pl-x', 'Keep') + btn('data-pl-prm', 'Remove', 'no') + '</div>' : '<div class="pl-acts">' + (isNew ? '' : btn('data-pl-psure', 'Remove person', 'no pl-left')) + btn('data-pl-x', 'Cancel') + btn('data-pl-psave', isNew ? 'Save person' : 'Save', 'go') + '</div>') + '</div>';
+  const people = (b.people || []).map((p, i) => (ed.k === 'person' && ed.i === i ? pForm(p) : '<div class="pl-p"><span><b>' + hmE(plP1(p)) + '</b>' + ([p.name && p.role, p.name ? p.email || p.phone : ''].filter(Boolean).map((x) => '<small>' + hmE(x) + '</small>').join('')) + '</span><span class="hm-a">' + (p.email ? '<a class="hm-b" href="mailto:' + hmE(p.email) + '">Email</a>' : '') + (plWa(p.phone) ? '<a class="hm-b" href="' + plWa(p.phone) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + btn('data-pl-pe="' + i + '"', 'Edit') + '</span></div>')).join('') + (ed.k === 'pnew' ? pForm({}, 1) : '');
+  main.innerHTML = plBar(b.name, '<span class="hm-a">' + btn('data-pl-ed="biz"', 'Edit') + btn('data-pl-ed="del"', 'Delete', 'no') + '</span>')
+    + (ed.k === 'del' ? '<div class="pl-card pl-line pl-del"><span><b>Delete ' + hmE(b.name) + '?</b><small>It leaves Leads. Their events and orders stay.</small></span><span class="hm-a">' + btn('data-pl-x', 'Keep it') + btn('data-pl-del', 'Delete', 'no') + '</span></div>' : '') + plErr
+    + '<div class="pl-cols"><div>' + ((b.same || []).length ? sec('Same business?', '<div class="pl-card">' + b.same.map((s) => '<div class="pl-p"><span><b>' + hmE(s.name) + '</b>' + (s.city ? '<small>' + hmE(s.city) + '</small>' : '') + '</span><span class="hm-a">' + btn('data-pl-no="' + s.id + '"', 'No') + btn('data-pl-join="' + s.id + '"', 'Join them', 'go') + '</span></div>').join('') + '</div>') : '')
+    + sec('Next step', next) + sec('Status', plChips('data-pl-st', PL_ST.map((s) => [s[0], s[1]]), b.status)) + sec('With', give) + (det.includes('<p>') || ed.k === 'biz' ? sec('Details', det) : '')
+    + sec('People', people ? '<div class="pl-card">' + people + '</div>' : '', ed.k === 'pnew' ? '' : btn('data-pl-pnew', 'Add a person')) + '</div><div>'
+    + ((b.history || []).length ? sec('History', '<div class="pl-card">' + b.history.map(plHist).join('') + '</div>') : '')
+    + sec('Notes', '<div class="pl-card"><textarea id="pl-note" rows="3" maxlength="8000" placeholder="Add a note" aria-label="Notes">' + hmE(note) + '</textarea><div class="pl-acts">' + btn('data-pl-nsave', 'Save note') + '</div></div>') + '</div></div>';
+}
+/** Save, read the business again and draw it. Returns true when it saved. */
+async function plSave(b, patch) {
+  const ok = await plRpc('panel_lead_save', { p_id: b.id, p: patch }); if (!ok) { plFail(); return false; }
+  plEd = null; await plRead(b.id); return true;
+}
+$('pl-main').addEventListener('input', (ev) => {
+  if (ev.target.id === 'pl-note') { plNote = ev.target.value; return; }
+  if (ev.target.id !== 'pl-q') return;
+  plQ = ev.target.value; plMax = 50; const pos = ev.target.selectionStart; plList(); const q = $('pl-q'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (e) { /* search input */ }
+});
+document.addEventListener('click', (ev) => { if (plMenu && !ev.target.closest('.pl-f')) { plMenu = null; if (pnTab === 'plead' && !plPath()) plList(); } });
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && plMenu) { const k = plMenu; plMenu = null; plList(); const b = document.querySelector('[data-pl-menu="' + k + '"]'); if (b) b.focus(); } });
+$('pl-main').addEventListener('click', async (ev) => {
+  const el = ev.target.closest('button'); if (!el || el.disabled) return;
+  const d = el.dataset, b = plBiz, ed = (x) => { plEd = x; plPage(); const f = $('pl-pn') || $('pl-bn'); if (f && x) f.focus(); };
+  if ('plGo' in d) { plGo(d.plGo); return; }
+  if (d.plMenu) { ev.stopPropagation(); plMenu = plMenu === d.plMenu ? null : d.plMenu; plList(); const f = document.querySelector('.pl-menu [aria-pressed="true"]') || document.querySelector('[data-pl-menu="' + d.plMenu + '"]'); if (f) f.focus(); return; }
+  if (d.plPick) { ev.stopPropagation(); plF[d.plPick] = d.v; plMenu = null; plMax = 50; plList(); return; }
+  if ('plMore' in d) { plMax += 50; plList(); return; }
+  if (d.plNf || d.plNw) { if (d.plNf) plEd.from = d.plNf; else plEd.with = d.plNw; for (const x of el.parentElement.children) { x.classList.toggle('go', x === el); x.setAttribute('aria-pressed', String(x === el)); } return; }
+  if ('plAdd' in d) {
+    const person = plPVals(), name = $('pl-bn').value.trim(); if (!name && !person.name) { plFail('Type a business or a person’s name.'); $('pl-bn').focus(); return; }
+    el.disabled = true; const r = await plRpc('panel_lead_save', { p_id: null, p: { name, city: $('pl-bc').value.trim(), from: plEd.from, with: plEd.with, person } });
+    if (!r || !r.v) { el.disabled = false; plFail(); return; } await plLoad(); plGo(r.v, 'replaceState'); return;
+  }
+  if (!b) return;
+  if ('plX' in d) { ed(null); return; }
+  if (d.plEd) { ed({ k: d.plEd }); return; }
+  if ('plPnew' in d) { ed({ k: 'pnew' }); return; }
+  if (d.plPe) { ed({ k: 'person', i: Number(d.plPe) }); return; }
+  if ('plPsure' in d) { plEd = { ...plEd, sure: 1 }; plPage(); return; }
+  if (d.plRead) { const i = Number(d.plRead); plEd = plEd && plEd.k === 'read' && plEd.i === i ? null : { k: 'read', i }; plPage(); return; }
+  if (d.plOpen) { plOpenSrc(b.history[Number(d.plOpen)]); return; }
+  if ('plNextgo' in d) { const n = b.next; plOpenSrc({ kind: n.k === 'event' ? 'event_submission' : n.k === 'claim' ? 'place_claim' : 'order', id: n.id, ev_id: n.id, ev_status: 'pending' }); return; }
+  el.disabled = true; let ok = true;
+  if ('plDone' in d) { const was = { status: b.status, last_contact_at: b.last_contact_at || null }; ok = await plSave(b, { contacted: true }); if (ok) plToast('Marked as contacted', () => plSave(b, was)); }
+  else if (d.plSt) { const was = b.status; if (was !== d.plSt) { ok = await plSave(b, { status: d.plSt }); if (ok) plToast(b.name + ' is now ' + PL_ST.find((s) => s[0] === d.plSt)[1], () => plSave(b, { status: was })); } }
+  else if ('plGive' in d) ok = await plSave(b, { with: d.plGive || null });
+  else if ('plBsave' in d) { const name = $('pl-bn').value.trim(); if (!name) { el.disabled = false; plFail('It needs a name.'); return; } ok = await plSave(b, { name, city: $('pl-bc').value.trim() }); }
+  else if ('plNsave' in d) { ok = await plSave(b, { notes: $('pl-note').value }); if (ok) { plNote = null; plPage(); plToast('Note saved'); } }
+  else if ('plDel' in d) { ok = await plRpc('panel_lead_save', { p_id: b.id, p: { archived: true } }); if (ok) { plRows = plRows.filter((x) => x.id !== b.id); plGo(''); pnSide(); plToast('Deleted ' + b.name, async () => { if (await plRpc('panel_lead_save', { p_id: b.id, p: { archived: false } })) { await plLoad(); if (pnTab === 'plead') plRender(); } }); } else plFail(); }
+  else if ('plPsave' in d || 'plPrm' in d) {
+    const p = plEd.k === 'person' ? b.people[plEd.i] : {}, v = 'plPrm' in d ? { name: p.name, role: p.role, email: p.email, phone: p.phone, removed: true } : plPVals();
+    if (!v.removed && !v.name && !v.email && !v.phone) { el.disabled = false; plFail('Type a name.'); $('pl-pn').focus(); return; }
+    ok = await plRpc('panel_lead_person', { p_business: b.id, p: { id: p.id || null, src: p.src || null, ...v } }); if (ok) { plEd = null; await plRead(b.id); } else plFail();
+  } else if (d.plJoin || d.plNo) {
+    const other = d.plJoin || d.plNo, name = (b.same.find((s) => s.id === other) || {}).name; ok = await plRpc('panel_lead_join', { p_keep: b.id, p_other: other, p_do: d.plJoin ? 'join' : 'no' }); ok = ok && ok.v;
+    if (ok) { await plLoad(); await plRead(b.id); if (d.plJoin) plToast('Joined ' + name, async () => { await plRpc('panel_lead_join', { p_keep: b.id, p_other: other, p_do: 'undo' }); await plLoad(); await plRead(b.id); }); } else plFail();
+  }
+  el.disabled = false;
+});
+/** Where a history line lives: a waiting event on Home, any other event in Events, an order, a claim, an organiser. */
+async function plOpenSrc(h) {
+  if (h.kind === 'order') { orOpen = h.id; switchTab('orders'); return; }
+  if (h.kind === 'place_claim') { switchTab('claims'); return; }
+  if (h.kind === 'organiser' || h.kind === 'partner') { await loadOrgs(); const o = ogRows.find((x) => x.id === h.id || x.slug === h.id); ogSel = o ? o.id : null; switchTab('orgs'); if (o) { renderOrgs(); ogDetail(); } return; }
+  if (h.ev_status === 'pending') { switchTab('wait'); hmGo({ g: 'listings', row: 1, sel: 'ev:' + h.ev_id }); return; }
+  history.replaceState(history.state, '', location.pathname + location.search + '#event=' + encodeURIComponent(h.ev_id)); evOpenFromHash();
 }
 function plToast(text, undo) {
   let t = $('pl-toast'); if (!t) { t = document.createElement('div'); t.id = 'pl-toast'; t.className = 'pl-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.innerHTML = '<span>' + escapeHtml(text) + '</span><button type="button" class="linkish">Undo</button>'; t.hidden = false;
+  t.innerHTML = '<span>' + escapeHtml(text) + '</span>' + (undo ? '<button type="button" class="linkish">Undo</button>' : ''); t.hidden = false;
   clearTimeout(plUndo); plUndo = setTimeout(() => { t.hidden = true; }, 6000);
-  t.querySelector('button').onclick = () => { clearTimeout(plUndo); t.hidden = true; undo(); };
+  if (undo) t.querySelector('button').onclick = () => { clearTimeout(plUndo); t.hidden = true; undo(); };
 }
-function plCsv(rows) {
-  const cols = ['kind', 'name', 'org', 'role', 'email', 'phone', 'city', 'country', 'website', 'instagram', 'what', 'state', 'lead_status', 'contacted_via', 'contacted_at', 'note', 'created_at'];
-  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const csv = cols.join(',') + '\n' + rows.map((r) => cols.map((c) => q(c === 'lead_status' ? (r[c] || 'new') : r[c])).join(',')).join('\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'suna-leads-' + (plKind === 'all' ? 'all' : plKind) + '-' + tmDay(Date.now()) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-}
-let plVia = null, plAt = null;
-function plPanel() {
-  const r = plRows.find((x) => plKey(x) === plSel); if (!r) { erSide(null, 'pl'); return; }
-  if (location.pathname.startsWith('/panel/leads')) { const to = '/panel/leads/' + encodeURIComponent(plSel); if (location.pathname !== to) history.pushState({ pn: 'plead' }, '', to + location.search); }
-  const wa = plWa(r.phone), d = r.details || {};
-  plVia = r.contacted_via || null; plAt = r.contacted_at || null;
-  const fields = [['Name', r.name], ['Role', r.role], ['Email', r.email], ['City', [r.city, r.country].filter(Boolean).join(', ')], ['Website', r.website], ['Social media', r.instagram], ['Came from', r.source], ['When', plWhen(r.created_at)]].filter(([, v]) => v);
-  const said = plSaid(r);   // their own words only
-  if (r.kind === 'event_submission' && plEventName(r)) fields.unshift(['Event', plEventName(r)]);
-  const sd = erSide(erSideHead(plWho(r)) + '<div class="pl-tags">' + (((plMerge(plLive()).find((h) => plKey(h) === plKey(r)) || {})._kinds) || [r.kind]).map(plLbl).join(' ') + (r.kind === 'event_submission' ? plStateLbl(r) : plSt(r.lead_status)) + '</div>'
-    + '<div class="pl-acts">' + (r.email ? '<a class="primary pl-btn" href="mailto:' + escapeHtml(String(r.email).split(',')[0].trim()) + '">Email</a>' : '') + (wa ? '<a class="ghost pl-btn" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + '<button class="ghost pl-btn" type="button" data-pl-copy>Copy all</button></div>'
-    + '<h3 class="sec-h pl-sec">Details</h3><div class="lb-kv">' + fields.map(([k, v]) => '<span>' + k + '</span><b>' + escapeHtml(v) + '</b>').join('') + '</div>'
-    + (said ? '<h3 class="sec-h pl-sec">What they said</h3><div class="er-card pl-said">' + escapeHtml(said) + '</div>' : '')
-    + '<h3 class="sec-h pl-sec">Add details</h3><div class="pl-add">'
-    + '<label for="pl-phone">Phone</label><input id="pl-phone" type="tel" maxlength="40" value="' + escapeHtml(r.phone || '') + '" autocomplete="off">'
-    + '<label for="pl-cname">Contact name</label><input id="pl-cname" type="text" maxlength="80" value="' + escapeHtml(r.contact_name || '') + '" autocomplete="off">'
-    + '<label>Contacted</label><div class="er-chips2" id="pl-via">' + PL_VIA.map(([k, l]) => '<button type="button" class="chip" data-pl-via="' + k + '" aria-pressed="' + (plVia === k) + '">' + l + '</button>').join('') + '</div>'
-    + '<p class="pl-at" id="pl-at"' + (plVia ? '' : ' hidden') + '><span id="pl-at-t">' + escapeHtml(plAt ? plWhen(plAt) : 'Now') + '</span> <button type="button" class="linkish" data-pl-at>Change</button><input type="datetime-local" id="pl-at-in" hidden></p>'
-    + '<label for="pl-note">Note</label><input id="pl-note" type="text" maxlength="500" value="' + escapeHtml(r.note || '') + '" autocomplete="off">'
-    + '<h4 class="pl-sth">Status</h4><div class="er-chips2" id="pl-st">' + PL_STATUS.map(([k, l]) => '<button type="button" class="chip" data-pl-st="' + k + '" aria-pressed="' + ((r.lead_status || 'new') === k) + '">' + l + '</button>').join('') + '</div>'
-    + '<div class="pl-save"><button type="button" class="primary" data-pl-save>Save</button>' + (r.hidden_at ? '<button type="button" class="ghost" data-pl-back="' + escapeHtml(plKey(r)) + '">Bring back</button>' : '<button type="button" class="ghost" data-pl-clear="' + escapeHtml(plKey(r)) + '">Clear</button>') + '</div>'
-    + '<p class="err" id="pl-msg" hidden></p></div>', 'pl');
-  let stPick = r.lead_status || 'new';
-  sd.onclick = async (ev) => {
-    if (ev.target.closest('[data-er-x]')) { plSel = null; erSide(null, 'pl'); if (location.pathname.startsWith('/panel/leads/')) history.pushState({ pn: 'plead' }, '', '/panel/leads' + location.search); for (const tr of document.querySelectorAll('#pl-main tr.on')) tr.classList.remove('on'); return; }
-    if (ev.target.closest('[data-pl-copy]')) { lbCopy(ev.target.closest('[data-pl-copy]'), [r.org || r.name].concat(fields.map(([k, v]) => k + ': ' + v)).concat(r.phone ? ['Phone: ' + r.phone] : []).concat(said ? ['What they said: ' + said] : []).join('\n')); return; }
-    const v = ev.target.closest('[data-pl-via]');
-    if (v) { plVia = plVia === v.dataset.plVia ? null : v.dataset.plVia; if (plVia && !plAt) plAt = 'now';
-      for (const b of sd.querySelectorAll('[data-pl-via]')) b.setAttribute('aria-pressed', String(b.dataset.plVia === plVia));
-      $('pl-at').hidden = !plVia; if (plVia && stPick === 'new') { stPick = 'following_up'; for (const b of sd.querySelectorAll('[data-pl-st]')) b.setAttribute('aria-pressed', String(b.dataset.plSt === stPick)); }   // contacted moves New to Following up
-      return; }
-    if (ev.target.closest('[data-pl-at]')) { const i = $('pl-at-in'); i.hidden = false; i.focus(); i.onchange = () => { plAt = i.value ? new Date(i.value).toISOString() : 'now'; $('pl-at-t').textContent = plAt === 'now' ? 'Now' : plWhen(plAt); }; return; }
-    const st = ev.target.closest('[data-pl-st]'); if (st) { stPick = st.dataset.plSt; for (const b of sd.querySelectorAll('[data-pl-st]')) b.setAttribute('aria-pressed', String(b.dataset.plSt === stPick)); return; }
-    const cl = ev.target.closest('[data-pl-clear]'); if (cl) { ev.stopPropagation(); plClearPop(cl, true); return; }
-    const bk = ev.target.closest('[data-pl-back]'); if (bk) { bk.disabled = true; if (await plPatch(r, { hidden: false })) { plRender(); plPanel(); } else bk.disabled = false; return; }
-    const sv = ev.target.closest('[data-pl-save]'); if (!sv) return;
-    sv.disabled = true; $('pl-msg').hidden = true;
-    const patch = { phone: $('pl-phone').value.trim(), contact_name: $('pl-cname').value.trim(), note: $('pl-note').value.trim(), contacted_via: plVia || '', status: stPick };
-    if (plVia && plAt) patch.contacted_at = plAt;
-    const ok = await plPatch(r, patch); sv.disabled = false;
-    if (!ok) { $('pl-msg').hidden = false; $('pl-msg').textContent = 'Didn’t save. Try again.'; return; }
-    sv.textContent = 'Saved'; setTimeout(() => { sv.textContent = 'Save'; }, 1500); plRender(); if (typeof pnSide === 'function') pnSide();
-  };
+function plCsv() {
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/^([=+\-@])/, "'$1").replace(/"/g, '""') + '"';
+  const out = [['Business', 'City', 'Status', 'With', 'Contact', 'Next step', 'Came from', 'First seen', 'Person', 'Email', 'Phone']];
+  for (const r of plShown()) for (const p of (r.people || []).length ? r.people : [{}]) out.push([r.name, r.city, PL_ST.find((s) => s[0] === r.status)[1], plWith(r), plContact(r)[0], plNext(r), plFroms(r).join(', '), r.first_at ? tmDay(Date.parse(r.first_at)) : '', p.name, p.email, p.phone]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.map((x) => x.map(q).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'suna-leads-' + tmDay(Date.now()) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 /* ── W-439b (Brian approved 16 Dec 10:47; claude/design/panel-pages-1612/team-quick-task.png): Team > People opens on one line:
    what needs doing, who (or Everyone), when (Today 6:00 PM by default), Add or Enter. The person picked last stays picked.
@@ -20963,9 +20959,8 @@ async function fdSearch(raw) {
   for (const p of places) out.push({ g: 'Places', k: 'place', id: p.id, t: p.name, s: p.is_hidden ? 'Hidden, waiting for a check' : [p.category, (cities.find((c) => c.id === p.city_id) || {}).name].filter(Boolean).join(', ') });   // W-483 (OPS-441 (11)): the city tells branches apart
   for (const p of staff) out.push({ g: 'People', k: 'staff', id: p.id, t: p.name, s: 'Team' });
   for (const u of users.filter((u) => u.username && hmShown(pnTestUser(u)))) out.push({ g: 'People', k: 'user', id: u.username, t: '@' + u.username, s: 'On Suna' });
-  for (const l of (plRows || []).filter((l) => !l.hidden_at && l.kind !== 'organiser' && has(l.name, l.org, l.email, l.phone)).slice(0, 4)) out.push({ g: 'People', k: 'lead', id: l.kind + '-' + l.id, t: l.org || l.name || l.email, s: 'Lead' + (l.name && l.org ? ', ' + l.name : '') });
   for (const o of orgs) out.push({ g: 'Businesses', k: 'org', id: o.id, t: o.name, s: [o.plan === 'partner' || o.plan === 'founding' ? 'Partner' : 'Organiser', o.city].filter(Boolean).join(' in ') });
-  for (const l of plMerge((plRows || []).filter((l) => !l.hidden_at && l.kind === 'organiser' && !orgNames.has(String(l.org || '').toLowerCase()) && has(l.name, l.email, l.phone))).slice(0, 3)) out.push({ g: 'Businesses', k: 'lead', id: plKey(l), t: plWho(l), s: l.email || '' });
+  for (const l of plRows.filter((l) => !orgNames.has(l.name.toLowerCase()) && has(l.name, ...(l.people || []).flatMap((p) => [p.name, p.email, p.phone]))).slice(0, 4)) out.push({ g: 'Businesses', k: 'lead', id: l.id, t: l.name, s: ['Lead', plWho(l) === l.name ? '' : plWho(l)].filter(Boolean).join(', ') });
   for (const o of orRows.filter((o) => has(o.email, o.name, orWho(o), (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(' '))).slice(0, 3)) out.push({ g: 'Orders', k: 'order', id: o.session_id, t: (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(', ') || 'Order', s: orWho(o) || o.email || '' });
   for (const x of tkRows.filter((x) => has(x.buyer_name, x.buyer_email, x.pay_ref, x.event_name)).slice(0, 3)) out.push({ g: 'Orders', k: 'ticket', id: x.pay_ref || x.id, t: (x.buyer_name || x.buyer_email || 'Ticket') + (x.pay_ref ? ', ' + x.pay_ref : ''), s: x.event_name || '' });
   for (const e of events) out.push({ g: 'Events', k: 'event', id: e.id, t: e.name, s: (e.start_time ? new Date(e.start_time).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' }) : '') + (e.status === 'pending' ? ', waiting for a check' : '') });
@@ -20984,7 +20979,7 @@ async function fdOpen(r) {
   fdClose();
   if (r.k === 'place') { switchTab('capture'); await openExisting(r.id); return; }
   if (r.k === 'staff') { switchTab('team'); setTimeout(() => tmOpenPerson(r.id).catch(() => {}), 300); return; }
-  if (r.k === 'lead') { plSel = r.id; switchTab('plead'); if (plLoaded) plPanel(); return; }
+  if (r.k === 'lead') { plGo(r.id); return; }
   if (r.k === 'order') { orOpen = r.id; switchTab('orders'); return; }
   if (r.k === 'ticket') { $('tk-find').value = r.id || ''; switchTab('payments'); return; }
   if (r.k === 'org') { await loadOrgs(); ogSel = r.id; switchTab('orgs'); renderOrgs(); ogDetail(); return; }   // P-010
@@ -21449,17 +21444,18 @@ function pnHead(which) {
   if (!pnOn() || !p) { head.hidden = true; return; }
   const camp = pnIsCamp(p), top = camp ? 'Campaigns' : p[1]; head.hidden = false; fdBuild(); $('pn-h1').textContent = top; document.title = top + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
-  act.classList.toggle('hm-b', which === 'inbox'); act.classList.toggle('primary', which !== 'inbox');   // P-010: Mark all read is a quiet button
-  act.hidden = which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'whats'; act.textContent = which === 'whats' ? (DK.matches ? 'New item' : '+ Item') : which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? 'Export CSV' : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
-  let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; act2.textContent = 'Add a person'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
-  act2.hidden = which === 'expenses' || !(p[0] === 'team' && DK.matches);   // W439b-2: Add a person beside Add a task
+  act.classList.toggle('hm-b', which === 'inbox' || which === 'plead'); act.classList.toggle('go', which === 'plead'); act.classList.toggle('primary', which !== 'inbox' && which !== 'plead');   // P-010: Mark all read is a quiet button
+  const plIn = which === 'plead' && !!plPath();   // P-012: a business's own page and Add a lead have their own buttons
+  act.hidden = plIn || which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'whats'; act.textContent = which === 'whats' ? (DK.matches ? 'New item' : '+ Item') : which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? (DK.matches ? 'Add a lead' : '+ Lead') : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
+  let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab === 'plead') { plCsv(); return; } if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
+  act2.textContent = p[0] === 'leads' ? 'Export' : 'Add a person'; act2.classList.toggle('hm-b', p[0] === 'leads'); act2.classList.toggle('ghost', p[0] !== 'leads'); act2.hidden = plIn || which === 'expenses' || !((p[0] === 'team' || p[0] === 'leads') && DK.matches);   // W439b-2: Add a person beside Add a task
   requestAnimationFrame(() => { const fb = $('pn-find-btn'), fd = $('pn-find'), a2 = $('pn-act2'); if (fb) fb.style.right = act.hidden || DK.matches ? '16px' : (act.offsetWidth + 24) + 'px';   // W-439c: Find left of the page's actions
-    if (fd && DK.matches) fd.style.right = (32 + (act.hidden ? 0 : act.offsetWidth + 12) + (a2 && !a2.hidden ? a2.offsetWidth + 12 : 0)) + 'px';
+    if (fd && DK.matches) fd.style.right = (32 + (act.hidden ? 0 : act.offsetWidth + 12) + (a2 && !a2.hidden ? a2.offsetWidth + 24 : 0)) + 'px';
     const tt = document.querySelector('#app.pn .pn-title'); if (tt) { let r = '';   // Ops W471-1: on phones the page name stops short of Find and the page's button
       if (!DK.matches) { const lefts = [fb, act].filter((e) => e && !e.hidden && e.offsetWidth).map((e) => e.getBoundingClientRect().left); if (lefts.length) { const tr = tt.parentElement.getBoundingClientRect().right - Math.min(...lefts) + 8; if (tr > 96) r = tr + 'px'; } }
       tt.style.right = r; tt.style.overflow = r ? 'hidden' : ''; tt.style.textOverflow = r ? 'ellipsis' : ''; tt.style.whiteSpace = r ? 'nowrap' : ''; } });
   act.onclick = () => { if (which === 'whats') { wnOpen(null); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
-    if (p[0] === 'leads') { plCsv(plShown()); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
+    if (p[0] === 'leads') { plGo('new'); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
   if (camp && wnReady == null && which !== 'whats') wnProbe().catch(() => {});   // P-006: is What's happening live yet; asked only once Campaigns is open
   const sec = $('pn-sec'); sec.replaceChildren(); sec.hidden = !camp; $('pn-tabs').classList.toggle('sub', camp);   // P-006
   if (camp) for (const c of pnSecs()) { const ts = pnSecTabs(c), on = c[2] === p[0] && (!c[3] || c[3] === which), b = document.createElement('button'); b.type = 'button'; b.className = 'pn-tab' + (on ? ' on' : ''); b.dataset.pnSec = c[0]; b.textContent = c[1];
@@ -21519,6 +21515,8 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
   const sw = switchTab;
   switchTab = function (which) {
     if (pnOn()) {
+      if (which === 'plead' && pnTab === 'plead' && !pnPop && plPath()) { plGo(''); return; }   // P-012: the side menu goes back to the list
+      if (which === 'plead' && pnTab !== 'plead') { plEd = plNote = plMenu = null; plBiz = null; }
       if (which === 'home') which = location.pathname.startsWith('/panel') ? pnFromPath(location.pathname) : (pnFromHash(location.hash) || 'wait');
     }
     sw(which); if (!pnOn()) return;

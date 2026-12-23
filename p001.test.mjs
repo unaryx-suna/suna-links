@@ -56,13 +56,7 @@ await t('copy: no AI group, no Send to AI, no "Nothing goes live" over an empty 
   assert.doesNotMatch(html, /'RM3 for your first venue'\)/);
   assert.doesNotMatch(html, /Show test payments/);
 });
-await t('Leads: one row per organisation, kinds as labels; a no-name row shows its email', () => {
-  const L = new Function('plKey', cut('/* P-001 (12): one row per organisation.', 'function plShown()') + '\nreturn { plMerge, plWho };')((r) => r.kind + '-' + r.id);
-  const rows = L.plMerge([{ id: 1, kind: 'organiser', org: 'National Library Board Singapore' }, { id: 2, kind: 'event_submission', org: 'National Library Board  singapore', email: 'nlb@example.sg' },
-    { id: 3, kind: 'organiser', org: 'The Square @ Jaya One' }, { id: 4, kind: 'contact_form', email: 'hi@example.my' }]);
-  assert.equal(rows.length, 3); assert.deepEqual(rows[0]._kinds, ['organiser', 'event_submission']); assert.equal(rows[0].email, 'nlb@example.sg');
-  assert.equal(L.plWho(rows[2]), 'hi@example.my');
-});
+// P-012: Leads are grouped by the server (claude/sql/panel-2312-leads.sql); p012.test.mjs has the page.
 await t('Business: money only when the row says MYR; Places review line in plain words', () => {
   const bz = new Function('bzData', html.slice(html.indexOf('const bzNum = '), html.indexOf('const bzRM = ')) + '\nreturn bzNum;');
   const n = bz({ feed: { payroll_monthly: { unit: 'months', value: '8.9' }, owed_to_brian: { unit: 'MYR', value: '3209.94' } } });

@@ -294,16 +294,6 @@
     staff_event_hosts: [{ event_id: COFFEE.id, host_staff_id: null, host_name: /[?&]everyone=1/.test(Q) ? null : 'Mei Tan', host_everyone: /[?&]everyone=1/.test(Q) }],   // W-457: ?everyone=1   // W-454b
     panel_hosted_event_save: { id: '5e000003-0000-4000-8000-000000000003', status: 'approved', stripe_mode: 'live' },
 
-    // W-446: panel_leads_v2 (the W-440 rows plus status fields; one cleared, two organisers with no contact) and panel_lead_update
-    panel_leads_v2: [
-      { kind: 'business_chat', id: 'b1', name: 'Mei Ling', org: 'Kopi Kaki Collective', role: 'Owner', email: 'mei@kopikaki.my', phone: '+60 12-345 6789', city: 'Kuala Lumpur', country: 'Malaysia', website: 'kopikaki.my', instagram: '@kopikaki.kl', what: 'Wants the event content kit for its Saturday market', state: 'chatting', source: 'unaryx.com/business', created_at: iso(NOW - 2 * H), is_test: false, details: {}, lead_status: 'following_up', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: true },
-      { kind: 'event_submission', id: 's1', name: 'Daniel Tan', org: 'Lantern Studio', role: null, email: 'hello@lanternstudio.sg', phone: null, city: 'Singapore', country: 'Singapore', website: null, instagram: null, what: 'Paper lanterns workshop · ', state: 'live', source: 'unaryx.com/events/list', created_at: iso(NOW - 4 * H), is_test: false, details: { event_id: id(9) }, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: true },
-      { kind: 'event_submission', id: 's2', name: 'Hafiz', org: 'Pop-up Pasar', role: null, email: 'hafiz@popup.my', phone: null, city: null, country: null, website: null, instagram: null, what: 'Night pasar · ', state: 'turned down', source: 'unaryx.com/events/list', created_at: iso(NOW - 2 * D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: true },
-      { kind: 'organiser', id: 'o1', name: 'Sam Lim', org: 'Riverside Jazz Nights', role: null, email: 'sam@riversidejazz.au', phone: null, city: 'Melbourne', country: 'Australia', website: null, instagram: null, what: 'plan listed · 12 events', state: 'listed', source: null, created_at: iso(NOW - 3 * D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: true },
-      { kind: 'organiser', id: 'o2', name: null, org: 'Sentul Arts Collective', role: null, email: null, phone: null, city: 'Kuala Lumpur', country: null, website: null, instagram: null, what: 'plan listed · 3 events', state: 'listed', source: null, created_at: iso(NOW - 6 * D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: false },
-      { kind: 'organiser', id: 'o3', name: null, org: 'Batu Caves Night Market', role: null, email: null, phone: null, city: 'Kuala Lumpur', country: null, website: null, instagram: null, what: 'plan listed · 1 events', state: 'listed', source: null, created_at: iso(NOW - 7 * D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: null, hidden_reason: null, contactable: false },
-      { kind: 'business_chat', id: 'b9', name: 'Brian', org: 'Unaryx test business', role: null, email: 'qa@example.test', phone: null, city: null, country: null, website: null, instagram: null, what: 'test', state: 'chat ended', source: null, created_at: iso(NOW - D), is_test: false, details: {}, lead_status: 'new', note: null, contact_name: null, contacted_via: null, contacted_at: null, hidden_at: iso(NOW - 3 * H), hidden_reason: 'test', contactable: true }],
-    panel_lead_update: { kind: 'business_chat', lead_id: 'b1', status: 'following_up', note: 'Wants the kit for Sat.', phone: '+60 12-345 6789', contact_name: 'Mei Ling, owner', contacted_via: 'whatsapp', contacted_at: iso(NOW), hidden_at: null, hidden_reason: null },
     team_card_taps_summary: { taps: 18, ios: 11, android: 6, desktop: 1, last_at: iso(NOW - H) },   // W-438 Printed cards
     staff_leaderboard_me: [{ place: 2, signups: 9, opens: 48, android: 3, link_ct: 'staff-aina', next_name: 'Mei', next_gap: 5 }],
     shift_week_totals: [{ staff_id: AINA, target_min: 1200 }, { staff_id: MEI, target_min: 2400 }],   // W-430; Mei's 40 h target only so the fixture shows a short row
@@ -495,10 +485,48 @@
   // P-001 (Dex 20 Dec): ?p001=1 is the live Home as Brian saw it: a multi-day listing with everything but a photo, one missing a
   // price too, a reported person from a real user and one from a tester, a QA event, a QA staff row, QA venues and a tester
   // member, Leads with one organisation twice and a no-name row, Penny's payroll row in 'months', inbox rows with raw names.
+  // P-012 Leads: the approved picture's businesses (claude/design/panel-home-2312/panel-leads.jpg), and a small stand-in for its five calls.
+  var HANA = id(7001), ZUL = id(7002), ME12 = id(7000);
+  var lead12 = function (n, name, kinds, people, status, ago, contact, next, o) { return Object.assign({ id: id(7100 + n), name: name, city: 'Kuala Lumpur', with: null, status: status, kinds: kinds, from: kinds[kinds.length - 1] || 'met', plan: null, notes: null, same: [], links: kinds.map(function (k) { return k + '-h' + n; }), last_contact_at: null,
+    people: people.map(function (p) { return { id: null, src: 'e:' + (p[2] || p[0].toLowerCase() + '@' + name.toLowerCase().split(' ').slice(0, 2).join('') + '.example'), name: p[0] || null, role: p[1] || null, email: p[2] === undefined ? p[0].toLowerCase() + '@' + name.toLowerCase().split(' ').slice(0, 2).join('') + '.example' : p[2] || null, phone: p[3] === undefined ? '+60 12 555 01' + (10 + n) : p[3] || null }; }),
+    first_at: iso(NOW - ago * H), at: iso(NOW - ago * H), contact: contact, next: next, history: kinds.map(function (k, i) { return { kind: k, id: 'h' + n, at: iso(NOW - (ago + i * 24) * H), by: 'Hana', said: k === 'staff_lead' ? 'Wants the prices.' : null }; }) }, o || {}); };
+  var LEADS = [
+    lead12(1, 'Kopi Kaki Collective', ['business_chat', 'event_submission', 'order', 'staff_lead'], [['Mei', 'Owner'], ['Daniel', '', undefined, '']], 'new', 48, { k: 'none', d: 2 }, { k: 'reply', to: 'business_chat' }, { from: 'business_chat', plan: null, same: [{ id: id(7109), name: 'Kopi Kaki', city: 'Kuala Lumpur' }], history: [
+      { kind: 'business_chat', id: 'c1', at: iso(NOW - 48 * H), said: [{ role: 'visitor', text: 'Do you have a partner plan?' }, { role: 'suna', text: 'Yes. Here is what it includes.' }] }, { kind: 'event_submission', id: 's1', at: iso(NOW - 72 * H), ev_id: id(502), ev_name: 'Saturday Market', ev_status: 'approved' },
+      { kind: 'order', id: 'o1', at: iso(NOW - 96 * H), amount: 26500, currency: 'myr', step: 'closed', items: [{ key: 'content_kit' }] }, { kind: 'staff_lead', id: 'l1', at: iso(NOW - 130 * H), by: 'Hana Aziz', said: null }] }),
+    lead12(2, 'Lantern Studio', ['event_submission'], [['Daniel']], 'new', 30, { k: 'none', d: 1 }, { k: 'event', id: id(501), name: 'Paper lanterns' }, { with: HANA, city: 'Singapore' }),
+    lead12(3, 'Rumah Batik Studio', ['staff_lead'], [['Nadia']], 'following_up', 200, { k: 'quiet', d: 5, late: true }, { k: 'follow' }, { with: HANA, last_contact_at: iso(NOW - 120 * H) }),
+    lead12(4, 'Riverside Jazz Nights', ['contact_form'], [['Sam']], 'following_up', 3, { k: 'replied' }, { k: 'reply', to: 'contact_form' }, { with: ZUL, city: 'Melbourne', last_contact_at: iso(NOW - 60 * H) }),
+    lead12(5, 'Sentul Arts Collective', ['order', 'organiser'], [['Aina']], 'paying', 100, { k: 'ok' }, { k: 'order', id: 'cs_fixture', step: 'details_in', due: addDay(TODAY, 2) }, { with: ZUL }),
+    lead12(6, 'Pop-up Pasar', ['event_claim'], [['Hafiz']], 'not_now', 400, { k: 'closed' }, null, { with: HANA }),
+    lead12(7, 'Batu Caves Night Market', ['organiser'], [], 'new', 168, { k: 'none', d: 7 }, { k: 'find' }),
+    lead12(8, 'Imran', [], [['Imran', '', '']], 'new', 20, { k: 'none', d: 0 }, { k: 'hello' }, { from: 'met', city: null, history: [] }),
+    lead12(9, 'Kopi Kaki', ['contact_form'], [['Lina']], 'new', 500, { k: 'none', d: 20 }, { k: 'reply', to: 'contact_form' })];
+  var LEADS_OUT = {}, leadList = function (r) { var c = Object.assign({}, r); c.n_people = r.people.length; delete c.notes; delete c.same; delete c.history; return c; };
+  function leadsRpc(fn, b) {
+    var p = b.p || {}, r = LEADS.find(function (x) { return x.id === (b.p_id || b.p_business || b.p_keep); });
+    if (fn === 'panel_leads_list') return { me: ME12, team: [{ id: HANA, name: 'Hana Aziz' }, { id: ZUL, name: 'Zul' }], rows: LEADS.map(leadList) };
+    if (fn === 'panel_lead_page') return r ? Object.assign({}, r, { n_people: r.people.length }) : null;
+    if (fn === 'panel_lead_save') {
+      if (!b.p_id) { var np = p.person || {}; r = lead12(50 + LEADS.length, p.name || np.name, [], [], 'new', 0, { k: 'none', d: 0 }, { k: np.email || np.phone ? 'hello' : 'find' }, { from: p.from, city: p.city || null, with: p.with || null, history: [] }); if (np.name || np.email || np.phone) r.people.push({ id: id(7300 + LEADS.length), src: null, name: np.name || null, role: np.role || null, email: np.email || null, phone: np.phone || null }); LEADS.unshift(r); return r.id; }
+      if (p.archived === true) { LEADS_OUT[b.p_id] = r; LEADS = LEADS.filter(function (x) { return x !== r; }); return b.p_id; }
+      if (p.archived === false) { LEADS.unshift(LEADS_OUT[b.p_id]); return b.p_id; }
+      if (p.contacted) { r._c = r.contact; r._n = r.next; r.last_contact_at = iso(NOW); r.contact = { k: 'ok' }; r.next = null; if (r.status === 'new') r.status = 'following_up'; }
+      ['name', 'city', 'with', 'status', 'notes', 'last_contact_at'].forEach(function (k) { if (k in p) r[k] = p[k] || null; });
+      if ('last_contact_at' in p && r._c) { r.contact = r._c; r.next = r._n; }
+      if (p.status === 'not_now') r.contact = { k: 'closed' }; return r.id;
+    }
+    if (fn === 'panel_lead_person') {
+      var i = r.people.findIndex(function (x) { return (p.id && x.id === p.id) || (p.src && x.src === p.src); }), v = { id: p.id || id(7400 + r.people.length), src: p.src || null, name: p.name || null, role: p.role || null, email: p.email || null, phone: p.phone || null };
+      if (p.removed) r.people.splice(i, 1); else if (i >= 0) r.people[i] = v; else r.people.push(v); return v.id;
+    }
+    if (b.p_do === 'no') { r.same = []; return true; }
+    if (b.p_do === 'join') { var o = LEADS.find(function (x) { return x.id === b.p_other; }); LEADS_OUT[o.id] = [o, r.people, r.same]; r.people = r.people.concat(o.people); r.same = []; LEADS = LEADS.filter(function (x) { return x !== o; }); return true; }
+    var u = LEADS_OUT[b.p_other]; LEADS.push(u[0]); r.people = u[1]; r.same = u[2]; return true;
+  }
   // P-010 Home: the approved picture's rows (claude/design/panel-home-2312/panel-home-priorities.jpg). Made-up people and businesses.
   if (/[?&]p010=1/.test(Q)) {
-    var lead10 = function (n, kind, org, name, ago) { return { kind: kind, id: 'h' + n, name: name, org: org, role: 'Owner', email: name.toLowerCase() + '@example.test', phone: '+60 12-000 000' + n, city: 'Kuala Lumpur', country: 'Malaysia', what: '', state: 'new', source: null, created_at: iso(NOW - ago), is_test: false, details: {}, lead_status: 'new', contactable: true }; };
-    RPC.panel_leads_v2 = [lead10(1, 'partner', 'Kopi Kaki Collective', 'Mei', 2 * H), lead10(2, 'business_chat', 'Lantern Studio', 'Daniel', 5 * H), lead10(3, 'staff_lead', 'Rumah Batik Studio', 'Nadia', 26 * H), lead10(4, 'organiser', 'Sentul Arts Collective', 'Sam', 30 * H)];
+    LEADS = [lead12(1, 'Kopi Kaki Collective', ['partner'], [['Mei']], 'new', 2, { k: 'none', d: 0 }, { k: 'hello' }), lead12(2, 'Lantern Studio', ['business_chat'], [['Daniel']], 'new', 5, { k: 'none', d: 0 }, { k: 'reply', to: 'business_chat' }), lead12(3, 'Rumah Batik Studio', ['staff_lead'], [['Nadia']], 'new', 26, { k: 'none', d: 1 }, { k: 'hello' }), lead12(4, 'Sentul Arts Collective', ['organiser'], [['Sam']], 'new', 30, { k: 'none', d: 1 }, { k: 'hello' })];
     var ev10 = function (n, name, org, days, o) { return event(n, Object.assign({ status: 'pending', name: name, organiser: { name: org }, image_url: PIC + '%3C!--' + n + '--%3E', price_type: 'free', start_time: iso(NOW + days * D), end_time: iso(NOW + days * D + 3 * H), created_at: iso(NOW - n * 60000) }, o || {})); };
     T.world_events = T.world_events.filter(function (e) { return e.status !== 'pending'; }).concat([ev10(60, 'Saturday Market', 'Kopi Kaki Collective', 3), ev10(61, 'Jazz on the Rooftop', 'Riverside Jazz Nights', 8), ev10(62, 'Batik for Beginners', 'Rumah Batik Studio', 12, { latitude: null, longitude: null }), ev10(63, 'Night Pasar', 'Sentul Arts Collective', 15)]);
     T.community_posts = [{ id: id(6200), username: 'lina.eats', user_id: id(5002), landmark_id: id(1), photo_url: PIC, caption: 'Best kopi in town' }];
@@ -540,10 +568,7 @@
     RPC.earn_members_list = (RPC.earn_members_list || []).concat([{ user_id: id(5001), full_name: 'SUNA QA', status: 'approved', ic_masked: '•••• 0000', age: 30, paid_to: 'Test', earned_sen: 20, scans: 1, submitted_at: iso(NOW - 3 * D), reviewed_at: iso(NOW - 3 * D) }]);
     RPC.earn_pilot_report.venues = RPC.earn_pilot_report.venues.concat([{ venue_id: id(5400), name: '[QA] Suna test venue', drops_on: false, scans: 1, scanners: 1, scans_in_drops: 0, scanners_in_drops: 0, drops: 0 }]);
     RPC.panel_hosted_events = (RPC.panel_hosted_events || []).concat([{ id: id(5500), name: 'QA ticket test (Android QA) - not a real event', status: 'approved', is_test: true, start_time: iso(NOW + 3 * D), end_time: iso(NOW + 3 * D + 3 * H), capacity: 20, sold: 2, sessions: [] }]);
-    RPC.panel_leads_v2 = (RPC.panel_leads_v2 || []).concat([
-      { kind: 'organiser', id: 'p1', name: null, org: 'Fixture Library Board', email: 'library@example.test', phone: null, city: 'Singapore', what: 'plan listed · 2 events', lead_status: 'new', contactable: true, created_at: iso(NOW - 2 * D) },
-      { kind: 'event_submission', id: 'p2', name: 'Wei', org: 'Fixture Library Board', email: 'library@example.test', phone: null, city: 'Singapore', what: 'Reading night · ', state: 'live', lead_status: 'new', created_at: iso(NOW - D) },
-      { kind: 'contact_form', id: 'p3', name: null, org: null, email: 'noname@example.test', phone: null, city: null, what: 'Hello', lead_status: 'new', created_at: iso(NOW - 3 * H) }]);
+    LEADS.push(lead12(20, 'Fixture Library Board', ['organiser', 'event_submission'], [['Wei', '', 'library@example.test']], 'new', 24, { k: 'none', d: 1 }, { k: 'hello' }), lead12(21, 'noname@example.test', ['contact_form'], [['', '', 'noname@example.test']], 'new', 3, { k: 'none', d: 0 }, { k: 'reply', to: 'contact_form' }));
     RPC.panel_business.feed.payroll_monthly = { value: '8.9', unit: 'months', as_of: '2026-12-16' };
     window.__p001Inbox = [
       { id: id(5600), kind: 'post_reported', title: 'Post ' + id(5200).slice(0, 8), detail: { post: id(5200), reason: 'Not this place' }, created_at: iso(NOW - 3 * H), read_at: null, test: false },
@@ -614,12 +639,7 @@
     if ((m = /^\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(p))) {   // W-446: names with digits (panel_leads_v2)
       if (m[1] === 'staff_doc_check') { var cb = {}; try { cb = JSON.parse(init && init.body) || {}; } catch (e) { cb = {}; }   // Dex 15:5x: Mark checked sticks, so the count clears
         T.staff_docs.forEach(function (r) { if (r.staff_id === cb.p_staff && r.item === cb.p_item) r.checked_at = cb.p_checked ? new Date().toISOString() : null; }); }
-      if (m[1] === 'panel_lead_update') { var lb = {}; try { lb = JSON.parse(init && init.body) || {}; } catch (e) { lb = {}; } var pt = lb.p_patch || {};   // W-446: echo the patch, as the server does
-        var row = { kind: lb.p_kind, lead_id: lb.p_lead_id };
-        ['status', 'note', 'phone', 'contact_name', 'contacted_via'].forEach(function (k) { if (k in pt) row[k] = pt[k] === '' ? null : pt[k]; });
-        if ('contacted_at' in pt) row.contacted_at = pt.contacted_at === 'now' ? new Date().toISOString() : pt.contacted_at;
-        if ('hidden' in pt) { row.hidden_at = pt.hidden ? new Date().toISOString() : null; row.hidden_reason = pt.hidden ? (pt.hidden_reason || 'not_a_lead') : null; }
-        return json(row); }
+      if (/^panel_leads?_(list|page|save|person|join)$/.test(m[1])) { var l12 = {}; try { l12 = JSON.parse(init && init.body) || {}; } catch (e) { l12 = {}; } return json(leadsRpc(m[1], l12)); }   // P-012
       if (m[1] === 'staff_payday_calc' || m[1] === 'panel_pay_settings_save') { var pb = {}; try { pb = JSON.parse(init && init.body) || {}; } catch (e) { pb = {}; }   // W-456: answers follow the choice
         var nx = pb.p_mode === 'last_working' ? { payday: '2026-12-31', covers_from: '2026-12-01', covers_to: '2026-12-31' }
           : pb.p_mode === 'every_2_weeks' ? { payday: '2026-12-18', covers_from: '2026-12-04', covers_to: '2026-12-17' }

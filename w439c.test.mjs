@@ -30,7 +30,7 @@ else {
     const box = await p.locator('#pn-find').boundingBox(), act = await p.locator('#pn-h1').boundingBox();
     assert.ok(box.x > 900 && Math.abs(box.y - act.y) < 30, 'top right, on the heading line');
     await p.fill('#pn-find-in', 'kopi'); await p.waitForTimeout(900);
-    assert.deepEqual(await p.$$eval('#pn-find-res .fd-g', (e) => e.map((x) => x.textContent)), ['Places', 'People', 'Events']);
+    assert.deepEqual(await p.$$eval('#pn-find-res .fd-g', (e) => e.map((x) => x.textContent)), ['Places', 'People', 'Businesses', 'Events']);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/1440-${theme}-find.png` });
     await p.keyboard.press('Escape'); assert.equal(await p.isVisible('#pn-find-res'), false);
     await p.fill('#pn-find-in', 'aina'); await p.waitForTimeout(900);

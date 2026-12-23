@@ -25,7 +25,7 @@ await t('words: methods, checks (unused greyed, domain matched by the server), w
 });
 await t('markup: Places has Menus and claims after Review; no middot in the new block; admin only', () => {
   assert.match(html, /\['places', 'Places', 'places', \[\['review', 'Review', 'review'\], \['pmenu', 'Menus and claims', 'menus'\]/);
-  assert.doesNotMatch(cut('/* ── W-465 (Ops - Design 19 Dec', '/* ── W-440 (Brian approved'), /·/);
+  assert.doesNotMatch(cut('/* ── W-465 (Ops - Design 19 Dec', '/* ── P-012 and P-013 Leads'), /·/);
   assert.match(html, /\$\('menu-pmenu'\)\.hidden = !profile\.is_admin;/);
 });
 await t('W-483 words: sort ignores leading punctuation; punctuation names spotted; where = city then the address\'s first part', () => {
