@@ -25,7 +25,7 @@ await t('(2) the queue: claims, orders and panel_waiting_reads start with the re
   assert.doesNotMatch(lw, /await loadClaims\(false\)|await loadOrders\(false\)/);
   assert.match(lw, /return wtPending \? kept\.filter\(\(x\) => x\.key !== wtPending\.it\.key\) : kept;/, 'a decision in its Undo window stays off');
   assert.match(H, /if \(keepDetail && wtSel && \$\('wt-detail'\)\.contains\(document\.activeElement\)\)/, 'a late read never redraws the pane being typed in');
-  assert.match(H, /else \{ wtSkel\('wt-need'\); wtSkel\('wt-ai'\); \} loadWait\(true\);/);
+  assert.match(H, /if \(!wtItems\.length\) pnSkel\('hm-pr'\); loadWait\(true\);/);
   assert.match(fnSrc('wtSkel'), /wt-row wt-sk[\s\S]*wt-th[\s\S]*<i><\/i><i><\/i><i><\/i>/);
 });
 await t('(2) pin map with no pin: the city named in the venue line (longest wins), else the Panel\'s city, else KL; never a city without coordinates', () => {

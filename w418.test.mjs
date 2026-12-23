@@ -26,7 +26,7 @@ if (chromium) {
   await t('a listing with no credit can be approved; typing a credit still saves it', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.goto('http://localhost:' + srv.address().port + '/field?fixture=1&w413=1'); await p.waitForTimeout(900);
-    await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900);
+    await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(900);
     await p.evaluate(() => { window.__w = []; const from = db.from.bind(db); db.from = (tb) => { const q = from(tb); const up = q.update.bind(q); q.update = (v) => { window.__w.push([tb, v]); return up(v); }; return q; }; });
     const row = p.locator('.wt-row[data-wt]', { hasText: 'Uncredited fixture show' }); await row.click(); await p.waitForTimeout(400);
     assert.doesNotMatch(await p.locator('#wt-detail').innerText(), /No photo credit/);

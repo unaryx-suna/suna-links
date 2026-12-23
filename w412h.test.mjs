@@ -22,7 +22,7 @@ else {
     await t(`${w}: listing pane: the switch under the poster; on = forest, 'Kept off the website', saves at once, Undo puts it back`, async () => {
       const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
       await p.goto('http://localhost:' + srv.address().port + '/field?fixture=1&w413=1'); await p.waitForTimeout(900);
-      await p.evaluate(() => switchTab('wait')); await p.waitForTimeout(900); await spyWrites(p);
+      await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(900); await spyWrites(p);
       await p.locator('.wt-row[data-wt]', { hasText: 'Ticketmaster fixture show' }).click(); await p.waitForTimeout(400);
       const sw = p.locator('#wt-detail [data-sc]');
       assert.equal(await sw.getAttribute('aria-checked'), 'false', 'off by default'); assert.equal(await p.locator('#wt-detail .sc-kept').count(), 0);

@@ -6,5 +6,4 @@ assert.match(html, /const ib = stat\(hc\('inbox'\), 'new in the inbox'\); ib\.cl
 assert.match(html, /ib\.onclick = \(\) => switchTab\('inbox'\);/);
 assert.match(html, /stats\.append\(ib, stat\(hc\('payments'\)/);
 assert.match(html, /\.dk-ib\.on b \{ color: #B3A6FF; \}/);
-assert.match(html, /if \(typeof dkTab !== 'undefined' && dkTab === 'home' && typeof renderDkHome === 'function'\) renderDkHome\(\);/);
 console.log('w314-panel: all passed');
