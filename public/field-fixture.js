@@ -93,6 +93,17 @@
   T.staff_docs = [{ staff_id: AINA, item: 'ic', choice: 'citizen', files: [{ path: AINA + '/ic/0f0f0f0f-0000-4000-8000-000000000001.jpg', name: 'ic-front.jpg', side: 'front', at: iso(NOW - H) }], sent_at: iso(NOW - H), checked_at: null },
     { staff_id: MEI, item: 'lindung', choice: 'opt_out', files: [], sent_at: iso(NOW - D), checked_at: null }];   // W-424; Dex 15:5x a choice-only item (Kevena's LINDUNG)
   // P-003: staff expenses (transport and tickets), with state; Aina's receipt photo is drawn by the test, the limit answers admins only.
+  // P-007 places people add (I-843): three waiting, a tester's one that stays hidden, two not approved
+  var npImg = function (a, b) { return 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="' + a + '"/><path d="M0 300L180 170L330 280L470 150L640 260V420H0Z" fill="' + b + '"/></svg>'); };
+  T.landmarks = (T.landmarks || []).concat([
+    { id: id(6101), name: 'Kasturi Walk', category: 'market', latitude: 3.1449, longitude: 101.6957, city_id: CITY.id, cover_image_url: npImg('#7b8f86', '#33443c') }, { id: id(6102), name: 'Central Market', category: 'market', latitude: 3.1457, longitude: 101.6953, city_id: CITY.id, cover_image_url: npImg('#7f9fb8', '#2f4b63') },
+    { id: id(6103), name: 'Kopi Corner', category: 'cafe', latitude: 3.13, longitude: 101.67, city_id: CITY.id, cover_image_url: null }, { id: id(6104), name: 'My own balcony', category: 'viewpoint', latitude: 3.12, longitude: 101.66, city_id: CITY.id, cover_image_url: null }]);
+  T.landmark_reviews = [{ landmark_id: id(6103), decision: 'duplicate', reason: 'Already on Suna', existing_landmark_id: id(6102), reviewed_at: iso(NOW - 30 * H) }, { landmark_id: id(6104), decision: 'not_approved', reason: 'Not a place to visit', existing_landmark_id: null, reviewed_at: iso(NOW - 50 * H) }];
+  var NEWP = [
+    { id: id(6111), name: 'Lorong Kopi Stall', photo_url: npImg('#b98f63', '#4a3a2c'), kind: 'cafe', her_words: null, address: 'Jalan Hang Kasturi', area: 'Kuala Lumpur', latitude: 3.1452, longitude: 101.6959, added_by: id(6121), added_by_username: 'aina', added_at: iso(NOW - 2 * H), nearby: [{ id: id(6101), name: 'Kasturi Walk', metres: 40, similarity: 0.41 }, { id: id(6102), name: 'Central Market', metres: 120, similarity: 0.33 }] },
+    { id: id(6112), name: 'Bangsar Lake Deck', photo_url: npImg('#8fa36b', '#3e5236'), kind: 'other', her_words: 'Boardwalk', address: null, area: 'Kuala Lumpur', latitude: 3.13, longitude: 101.67, added_by: id(6122), added_by_username: 'mei', added_at: iso(NOW - 3 * H), nearby: [] },
+    { id: id(6113), name: 'Rumah Batik Studio', photo_url: null, kind: 'museum', her_words: null, address: '8 Jalan Thambipillay', area: 'Kuala Lumpur', latitude: 3.129, longitude: 101.684, added_by: id(6123), added_by_username: 'nadia', added_at: iso(NOW - 26 * H), nearby: [] },
+    { id: id(6114), name: '[QA] Test stall', photo_url: null, kind: 'cafe', her_words: null, address: null, area: null, latitude: 3.1, longitude: 101.6, added_by: id(6124), added_by_username: 'someone', added_at: iso(NOW - 30 * H), nearby: [] }];
   // P-006 What's happening (I-846's names); the frame's four rows and a draft, dates kept around today
   var wday = function (n, h) { var d = new Date(NOW + 8 * H + n * 24 * H).toISOString().slice(0, 10); return new Date(d + 'T' + h + ':00+08:00').toISOString(); };
   var wrow = function (n, o) { var r = { id: id(6000 + n), kind: 'now', active: true, created_at: wday(-23, '18:22'), button_text: 'Have a look', button_target: 'screen:discover', country_code: null, city: null, audience: 'everyone', big: false, draft: false, push_sent_at: null, saw_count: 0, tapped_count: 0, changes: [] }; for (var k in o) r[k] = o[k]; return r; };
@@ -554,6 +565,7 @@
   }
   // P-010 Home: the approved picture's rows (claude/design/panel-home-2312/panel-home-priorities.jpg). Made-up people and businesses.
   if (/[?&]p010=1/.test(Q)) {
+    NEWP = [];   // P-007's places have their own sample; the approved Home picture has none
     LEADS = [lead12(1, 'Kopi Kaki Collective', ['partner'], [['Mei']], 'new', 2, { k: 'none', d: 0 }, { k: 'hello' }), lead12(2, 'Lantern Studio', ['business_chat'], [['Daniel']], 'new', 5, { k: 'none', d: 0 }, { k: 'reply', to: 'business_chat' }), lead12(3, 'Rumah Batik Studio', ['staff_lead'], [['Nadia']], 'new', 26, { k: 'none', d: 1 }, { k: 'hello' }), lead12(4, 'Sentul Arts Collective', ['organiser'], [['Sam']], 'new', 30, { k: 'none', d: 1 }, { k: 'hello' })];
     var ev10 = function (n, name, org, days, o) { return event(n, Object.assign({ status: 'pending', name: name, organiser_id: id(org === 'Rumah Batik Studio' ? 7401 : 7400), organiser: { name: org }, image_url: PIC + '%3C!--' + n + '--%3E', price_type: 'free', start_time: iso(NOW + days * D), end_time: iso(NOW + days * D + 3 * H), created_at: iso(NOW - n * 60000) }, o || {})); };
     T.world_events = T.world_events.filter(function (e) { return e.status !== 'pending'; }).concat([ev10(60, 'Saturday Market', 'Kopi Kaki Collective', 3), ev10(61, 'Jazz on the Rooftop', 'Riverside Jazz Nights', 8), ev10(62, 'Batik for Beginners', 'Rumah Batik Studio', 12, { latitude: null, longitude: null }), ev10(63, 'Night Pasar', 'Sentul Arts Collective', 15)]);
@@ -690,6 +702,9 @@
         if (m[1] === 'earn_venue_request_mark') { VR.forEach(function (r) { if (r.id === cb.p_id) { r.status = cb.p_status; r.venue_id = cb.p_venue || null; } }); return json({ id: cb.p_id, status: cb.p_status }); }
       }
       if (/^expense_(send|delete|decide|mark_paid|limits_get|limit_set|usage)$/.test(m[1])) { var xe = {}; try { xe = JSON.parse(init && init.body) || {}; } catch (e) { xe = {}; } return expenseRpc(m[1], xe); }   // P-003
+      if (m[1] === 'panel_new_place_detail') return /[?&]nonewp=1/.test(location.search) ? json({ code: 'PGRST202', message: 'no function' }, 404) : json(NEWP);   // P-007
+      if (m[1] === 'landmark_review') { var lb = {}; try { lb = JSON.parse(init && init.body) || {}; } catch (e) { lb = {}; } (window.__np = window.__np || []).push(lb); if (window.__npFail) return json({ code: '22023', message: 'no' }, 400);
+        NEWP = NEWP.filter(function (r) { return r.id !== lb.p_id; }); return json(null); }
       if (/^whats_happening_(audience|save|end)$/.test(m[1])) { var wb = {}; try { wb = JSON.parse(init && init.body) || {}; } catch (e) { wb = {}; }   // P-006
         (window.__wn = window.__wn || []).push([m[1], wb]);
         if (m[1] === 'whats_happening_audience') return json(wb.p_audience === 'earn_members' ? 312 : wb.p_city ? 640 : wb.p_country_code === 'SG' ? 85 : wb.p_country_code === 'MY' ? 1120 : 1240);
