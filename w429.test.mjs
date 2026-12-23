@@ -59,7 +59,7 @@ else {
     await p.locator('[data-em="ban"]').click(); await p.waitForTimeout(200);
     await p.locator('#er-side [data-why="More than one account"]').click(); await p.locator('#eb-note').fill('Same phone as kk.88');
     assert.equal(await p.locator('#eb-msg-t').textContent(), 'Reason: more than one account. Your balance is cancelled and nothing will be paid. Questions? Reply to the email we sent.');   // Dex 17:5x: a ban never pays
-    assert.match(await p.locator('#er-side').innerText(), /Remove @sam\.lim[\s\S]*They can’t scan or earn again[\s\S]*Their money\s*Nothing is paid\. Their balance is cancelled\./); assert.equal(await p.locator('[name="eb-pay"]').count(), 0, 'no pay choice'); assert.doesNotMatch(await p.locator('#er-side').innerText(), /coming/, 'W-436: the ban email and push are real now');
+    assert.match(await p.locator('#er-side').innerText(), /Remove @sam\.lim[\s\S]*They can’t scan or earn again[\s\S]*RM[\d.,]+ in this wallet is cancelled/); assert.equal(await p.locator('[name="eb-pay"]').count(), 0, 'no pay choice'); assert.doesNotMatch(await p.locator('#er-side').innerText(), /coming/, 'W-436: the ban email and push are real now');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/member-ban-1440.png` });
     await p.locator('#eb-go').click(); await p.waitForTimeout(400);
     const b = (await calls('earn_ban_member'))[0]; assert.equal(b.p_reason, 'More than one account'); assert.equal(b.p_note, 'Same phone as kk.88'); assert.equal(b.p_pay_checked, false);
@@ -75,7 +75,7 @@ else {
   await t('Settings (W-471 grouped cards): one Save sends what changed; terms version view-only', async () => {
     await go('esettings');
     const m = await p.locator('#er-main').innerText();
-    assert.match(m, /Limits\s*Monthly budget[\s\S]*First scans[\s\S]*Save\s*Terms\s*Version 1\.0, from Themis/);
+    assert.match(m, /Budget\s*Most to spend in a month[\s\S]*Save[\s\S]*Terms version 1\.0/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/settings-1440.png` });
     await p.locator('#es-daily_scan_cap').fill('6'); await p.locator('#es-save').click(); await p.waitForTimeout(400);
     assert.deepEqual((await calls('earn_update_settings'))[0], { p: { daily_scan_cap: 6 } });
