@@ -1030,6 +1030,7 @@
   .py-f { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; } .py-f label { color: var(--muted); font-weight: 700; font-size: 15px; } .py-f input { width: auto; min-width: 84px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-weight: 800; font-size: 16px; } html.pnl .py-f input { background: #fff; border-color: #D6D6D2; color: #140F2E; }
   .py-tiles { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 18px 0 0; } .py-tile { margin: 0; padding: 14px 18px; } .py-tile small { display: block; color: var(--muted); font-weight: 700; font-size: 14px; } .py-tile b { display: block; font-weight: 800; font-size: 20px; }
   .py-tiles .primary { width: auto; margin-left: auto; padding: 0 22px; } .py-note { color: var(--muted); font-weight: 700; font-size: 15px; margin: 16px 0 0; max-width: 720px; } .py-ok { color: #BFE0B4; font-weight: 700; margin: 10px 0 0; } html.pnl .py-ok { color: #406543; }
+  .oc { margin: 0 0 14px; } .oc .bz-row b { font-weight: 700; } .oc .oc-no { margin-left: 6px; color: #F0B37E; font-size: 14px; } html.pnl .oc .oc-no { color: #8A5200; } .oc .pl-acts { margin: 4px 0 12px; } #app .oc .hm-b { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; } .oc .bz-row a { color: #C9BFFF; } html.pnl .oc .bz-row a { color: #5A44C8; }
   /* P-008 Event changes */
   #oe-main { margin: 26px 0 0; } .oe { margin: 0 0 14px; } .oe .hm-tag { flex: none; } .oe-t { margin: 12px 0 0; } .oe-r { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 21px; } .oe-r span { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; } .oe-r > :first-child, .oe-r .was, .oe-r.hd { color: var(--muted); } .oe-r.hd { border-top: 0; padding: 0 0 6px; font-size: 14px; font-weight: 600; } .oe-r .now { font-weight: 700; } .oe-r i { display: none; }
   .oe-k { margin: 10px 0 0; color: #F0B37E; font-size: 15px; font-weight: 700; } html.pnl .oe-k { color: #8A5200; } #oe-main .oe-k.why { color: var(--text); } .oe .hm-b, #oe-main > .hm-b { min-height: 44px; text-decoration: none; }
@@ -13378,7 +13379,7 @@ async function loadWait(render) {
       wtLoadTeam().catch(() => { /* W-423: before its SQL, nothing */ }),
     ];
     const [ev, live, rp, fl] = await Promise.all([
-      db.from('world_events').select('id,name,user_id,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser:organisers(name)')
+      db.from('world_events').select('id,name,user_id,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser_id,organiser:organisers(name)')
         .eq('status', 'pending').gte('end_time', nowIso).order('created_at', { ascending: true }).limit(200),
       db.from('world_events').select('id,name,image_url,start_time,venue,status').in('status', ['pending', 'approved']).gte('end_time', nowIso).limit(1500),
       db.from('reports').select('id,created_at,landmark_id,issue_type,landmark_name,status,user_id')
@@ -13622,7 +13623,7 @@ function wtDetail() {
   const e = it.e;
   const pic = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="">' : 'No photo yet';
   const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span' + (m[0] === 'dup' ? ' class="dup"' : '') + '>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';   // OD-web-W412-7: 'Same photo as' is the grey label
-  const facts = e ? wtRows([['When', wtWhen(e)], ['Where', e.venue], ['Pin', e.latitude != null ? 'Set' : 'Not set'], ['Price', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : ''], ['Entry', tmEntryLabel(e.entry_type)], ['By', e.organiser && e.organiser.name]])
+  const facts = e ? wtRows([['When', wtWhen(e)], ['Where', e.venue], ['Pin', e.latitude != null ? 'Set' : 'Not set'], ['Price', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : ''], ['Entry', tmEntryLabel(e.entry_type)], ['By', !e.organiser_id && e.organiser && e.organiser.name]])
     : it.f ? 'Flagged ' + wtAge(it.at, Date.now()) + ' ago' : it.r ? 'Reported ' + wtAge(it.at, Date.now()) + ' ago' : it.sub;
   // P-001 (3): no AI plan and no AI button until the AI fix is live; the listing says what's missing in one line.
   const k = escapeHtml(it.key), fixBtn = '<button type="button" class="wt-btn" data-wt-fixme>Fix it myself</button>';
@@ -13637,10 +13638,11 @@ function wtDetail() {
   else actions = '<button type="button" class="wt-btn" data-wt-go="review">Fix it myself</button>';
   box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
     + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + (e.shows_children ? '<span class="sc-kept">Kept off the website</span>' : '') + '<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" id="wt-photo" hidden></label>' : '') + '<div>' + (e ? '' : '<p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p>') + '<h2>' + escapeHtml(it.title) + '</h2>' + miss + (e ? facts : '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p>') + '</div></div>'
+    + (e && e.organiser_id ? '<div id="wt-card"></div>' : '')
     + (e && it.thumb ? scRowHTML(e.shows_children) : '')   // W412-5: under the poster, above the details
     + (it.same ? '<p class="wt-dup">Possible duplicate of <b>' + escapeHtml(it.same.name) + '</b>' + (it.same.status === 'approved' ? ' (live)' : ' (in review)') + '. <a href="https://app.unaryx.com/e/' + escapeHtml(it.same.id) + '" target="_blank" rel="noopener">Open that one ↗</a> <a href="https://app.unaryx.com/e/' + escapeHtml(it.e.id) + '" target="_blank" rel="noopener">Open this one ↗</a></p>' : '') + (e ? '<p class="wt-saved wt-photo-st" id="wt-photo-st" role="status"></p><details class="wt-fixme" id="wt-fixme"><summary>Fix it myself</summary>' + wtEditHTML(it) + '</details>' : '') + '<div id="wt-why-box" hidden><textarea class="wt-why" id="wt-why" placeholder="Why it isn\'t listed (the organiser sees this)"></textarea><div class="wt-btns" style="margin-top:8px"><button type="button" class="wt-btn" data-wt-cancel>Cancel</button><button type="button" class="wt-btn w" data-wt-do="down-go" data-wt="' + escapeHtml(it.key) + '">Turn down</button></div></div>'
     + '<div class="wt-foot' + (it.kind === 'ready' || it.kind === 'fix' ? ' wt-lfoot' : '') + '">' + actions + '</div>';
-  box.hidden = false;
+  box.hidden = false; if (e && e.organiser_id) ocFill($('wt-card'), e.organiser_id, (e.organiser || {}).name);
   wtMountMaps(box);   // P-001 (6)
 }
 /** W-315 (6-one-queue.png, desktop listing open): fix a listing in place. Each field saves as it changes,
@@ -14176,6 +14178,20 @@ $('og-table').addEventListener('click', (e) => { const r = e.target.closest('tr[
    service-role only): shown, marked, disabled. */
 let ogSel = null;
 const OG_EV = { approved: 'Live', pending: 'In review', rejected: 'Not listed', cancelled: 'Cancelled' };
+/* The organiser card (OPS-459): business, contact person, email and WhatsApp, on a pending event and on the organiser's page. What isn't
+   known is left out. Server: claude/sql/panel-2412-organiser-card.sql. Admin only. */
+const ocHas = new Map();
+function ocHTML(c) {
+  if (!c) return ''; const E = hmE, wa = plWa(c.phone), ig = String(c.instagram || '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '').replace(/[/?].*$/, ''), site = /^https?:\/\/[^\s"'<>]+$/i.test(c.website || '') ? c.website : '';
+  const out = (url, t) => '<a href="' + E(url) + '" target="_blank" rel="noopener noreferrer">' + E(t) + '</a>';
+  const rows = [['Business', E(c.business)], ['Contact person', E(c.person)], ['Email', c.email ? E(c.email) + (c.confirmed === false ? ' <small class="oc-no">Not confirmed</small>' : '') : ''], ['WhatsApp', E(c.phone)], ['Instagram', /^[\w.]+$/.test(ig) ? out('https://instagram.com/' + ig, '@' + ig) : ''], ['Website', site ? out(site, site.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '')) : ''], ['Events on Suna', c.events > 0 ? String(c.events) : '']].filter((r) => r[1]);
+  return '<h4 class="og-sec">Organiser</h4><div class="card bz-list oc">' + rows.map((r) => '<div class="bz-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('')
+    + (c.email || wa ? '<div class="pl-acts">' + (c.email ? '<a class="hm-b" href="mailto:' + E(encodeURIComponent(c.email).replace('%40', '@')) + '">Email</a>' : '') + (wa ? '<a class="hm-b" href="' + wa + '" target="_blank" rel="noopener noreferrer">WhatsApp</a>' : '') + '</div>' : '') + '</div>';
+}
+async function ocFill(el, id, name) {
+  if (!el || !id) return; el.innerHTML = ocHTML(ocHas.get(id) || { business: name });   // the name at once, the rest when it's read
+  const { data, error } = await db.rpc('panel_organiser_card', { p_id: id }).then((r) => r, () => ({ error: 1 })); if (!el.isConnected || error) return; ocHas.set(id, data); el.innerHTML = ocHTML(data);
+}
 async function ogDetail() {
   const box = $('og-detail'), o = ogRows.find((x) => x.id === ogSel);
   $('og-cols').classList.toggle('open', Boolean(o) && !DK.matches);
@@ -14185,7 +14201,7 @@ async function ogDetail() {
 
   box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-og-back>‹ Partners and organisers</button></div>'
     + '<h2 class="og-h">' + escapeHtml(o.name) + '</h2><p class="sub" style="margin:0 0 14px">' + escapeHtml([ogPlan(o).replace(/^./, (c) => c.toUpperCase()), o.city].filter(Boolean).join(', ')) + '</p>'
-    + '<h4 class="og-sec">Plan and billing</h4><dl class="wt-plan">' + row('Plan', escapeHtml(o.is_listed === false ? 'Not listed' : ogPlan(o).replace(/^./, (c) => c.toUpperCase())))
+    + '<div id="og-card"></div><h4 class="og-sec">Plan and billing</h4><dl class="wt-plan">' + row('Plan', escapeHtml(o.is_listed === false ? 'Not listed' : ogPlan(o).replace(/^./, (c) => c.toUpperCase())))
     + row('Renews', o.plan === 'partner' && o.plan_until ? escapeHtml(day(o.plan_until)) : 'None')
     // W-448 (Dex 19:4x): listed or not, one switch (organisers made from a listing start unlisted; their first approved event lists them)
     + '<div><dt id="og-listed-l">' + (o.is_listed === false ? 'Not listed' : 'Listed') + '</dt><dd><button type="button" class="og-sw" id="og-listed" role="switch" aria-checked="' + (o.is_listed !== false) + '" aria-labelledby="og-listed-l"><i></i></button></dd></div>'
@@ -14194,7 +14210,7 @@ async function ogDetail() {
     + '<p class="sub" style="margin:14px 0 0">Billing, team links and the welcome pack show here soon.</p>'   /* W-314 OD-web-W315-4 */
     + '<div class="wt-foot"><a class="wt-btn" href="https://unaryx.com/events/by/' + escapeHtml(o.slug) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Public page ↗</a>'
     + '<button type="button" class="wt-btn" disabled title="Coming soon">Resend their link</button>' + (o.plan === 'partner' || o.plan === 'founding' ? '<button type="button" class="wt-btn og-cancel" disabled title="Coming soon">Cancel plan</button>' : '') + '</div>';
-  box.hidden = false;
+  box.hidden = false; ocFill($('og-card'), o.id, o.name);
   $('og-listed').onclick = async () => {
     const b = $('og-listed'), on = b.getAttribute('aria-checked') !== 'true', err = $('og-listed-err');
     b.disabled = true; err.hidden = true;
