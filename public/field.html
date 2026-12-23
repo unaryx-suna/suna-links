@@ -1773,8 +1773,16 @@
   .wn-st { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; color: var(--muted); font-size: 14px; } .wn-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 0; } .wn-tile { padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(127,127,127,.08); } .wn-tile b { display: block; font-size: 24px; } .wn-tile span { color: var(--muted); font-size: 14px; }
   .wn-f { display: block; margin: 16px 0 0; } .wn-f > span, .wn-lb { display: block; margin: 0 0 6px; color: var(--muted); font-size: 14px; font-weight: 600; } .wn-lb { margin-top: 18px; } .wn-f :is(input, select) { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box; margin: 0; } .wn-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
   .wn-f em, .wn-err { display: block; margin: 6px 0 0; color: #FF8A8E; font-style: normal; font-size: 14px; } html.pnl .wn-f em, html.pnl .wn-err { color: #C4282E; } .wn-side .wn-chips { margin: 0 0 6px; } .wn-n { margin: 0; color: var(--muted); font-size: 14px; min-height: 20px; }
+  /* Suna's own date and time picker (Brian: never the browser's box). dtpField() draws it; it fires 'dtp' with the new value. */
+  .dtp-r { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; } .dtp-r.one { grid-template-columns: minmax(0, 1fr); }
+  .dtp-b { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: 600 16px/1.2 var(--font); text-align: left; white-space: nowrap; } .dtp-b::after { content: ''; flex: none; width: 7px; height: 7px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); } .dtp-b[aria-expanded="true"] { border-color: #6FA67F; } html.pnl .dtp-b { background: #fff; border-color: #D6D6D2; color: #140F2E; } html.pnl .dtp-b[aria-expanded="true"] { border-color: #5A44C8; } .dtp-b.none { color: var(--muted); } html.pnl .dtp-b.none { color: #5B5870; } .dtp-b:disabled { opacity: .6; }
+  .dtp-pop { margin: 8px 0 0; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); } html.pnl .dtp-pop { background: #fff; border-color: #D6D6D2; color: #140F2E; }
+  .dtp-m { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; font-weight: 700; font-size: 16px; } .dtp-m button { width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: none; color: inherit; font: 700 20px/1 var(--font); } .dtp-m button:disabled { opacity: .3; }
+  .dtp-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; row-gap: 2px; } .dtp-g span { padding: 4px 0; color: var(--muted); font-size: 14px; font-weight: 600; } .dtp-g button { width: 38px; max-width: 100%; height: 38px; min-height: 0; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 50%; background: none; color: inherit; font: 600 15px/1 var(--font); } .dtp-g button.now { border-color: var(--muted); } .dtp-g button:disabled { opacity: .35; }
+  .dtp-pop button[aria-pressed="true"], .dtp-pop [aria-selected="true"] { background: #2E5B3B; color: #fff; } html.pnl .dtp-pop button[aria-pressed="true"], html.pnl .dtp-pop [aria-selected="true"] { background: #5A44C8; color: #fff; }
+  .dtp .dtp-pop.dtp-t { display: block; } .dtp-t { max-height: 240px; overflow-y: auto; padding: 6px; } .dtp-t button { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: 600 16px/1.2 var(--font); text-align: left; } .dtp-no { width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; font: 700 14px/1.2 var(--font); }
   .wn-hits { display: grid; gap: 6px; margin: 6px 0 0; } .wn-hits button { width: 100%; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--text); font: 600 14px/1.3 var(--font); text-align: left; }
-  .wn-side .sn-sw { margin: 18px 0 0; } .wn-side .sn-sw b { font-size: 16px; color: var(--text); } .wn-side .sn-sw small { font-weight: 500; } .wn-look { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .wn-card { padding: 14px 16px; border-radius: 18px; background: #1D2B22; color: #fff; min-width: 0; overflow-wrap: anywhere; } .wn-card.push { background: rgba(127,127,127,.10); border: 1px solid var(--line); color: var(--text); } .wn-card b { display: block; font-size: 15.5px; } .wn-card small { display: block; font-size: 14px; opacity: .8; } .wn-card i { display: inline-block; margin: 10px 0 0; padding: 8px 12px; border-radius: 999px; background: #fff; color: #140F2E; font: 700 14px/1.2 var(--font); }
+  .wn-side .sn-sw { margin: 18px 0 0; } .wn-side .sn-sw b { font-size: 16px; color: var(--text); } .wn-side .sn-sw small { font-weight: 500; } .wn-look { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .wn-card { padding: 14px 16px; border-radius: 18px; background: #1D2B22; color: #fff; min-width: 0; overflow-wrap: anywhere; } html.pnl .wn-side .wn-card:not(.push) small { color: #fff; } .wn-card.push { background: rgba(127,127,127,.10); border: 1px solid var(--line); color: var(--text); } .wn-card b { display: block; font-size: 15.5px; } .wn-card small { display: block; font-size: 14px; opacity: .8; } .wn-card i { display: inline-block; margin: 10px 0 0; padding: 8px 12px; border-radius: 999px; background: #fff; color: #140F2E; font: 700 14px/1.2 var(--font); }
   .wn-log { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .wn-log span:last-child { color: var(--muted); flex: none; }
   .wn-ft { border-top: 1px solid var(--line); padding: 14px 26px; } .wn-ft > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; } .wn-ft p { margin: 0 0 10px; } .wn-side .ghost.red { border-color: #FF8A8E; color: #FF8A8E; } html.pnl .wn-side .ghost.red { border-color: #C4282E; color: #C4282E; }
   @media (max-width: 899px) { .wn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .wn-row.hd { display: none; } .wn-row:nth-child(2) { border-top: 0; } .wn-row > .num, .wn-row > .big { display: none; } .wn-row > span:nth-child(1) { grid-column: 1; grid-row: 1; } .wn-row > .end { grid-column: 2; grid-row: 1; } .wn-row > span:nth-child(2), .wn-row > span:nth-child(3) { grid-column: 1 / -1; color: var(--muted); } .wn-row > .big:not(:empty) { display: block; grid-column: 1 / -1; margin-top: 4px; } #pane-whats { padding-top: 16px; } .pn-tabs.sub { padding-bottom: 12px; } .wn-side { border-left: 0; } .wn-2.dates { grid-template-columns: minmax(0, 1fr); } .wn-bd { padding: 16px; } .wn-ft { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); } }
@@ -3598,7 +3606,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v192';
+const BUILD = 'field-v194';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -21159,11 +21167,11 @@ const WN_COUNTRY = { MY: 'Malaysia', SG: 'Singapore' };
 const WN_STATE = { live: 'Live', coming: 'Coming', ended: 'Ended', draft: 'Draft' };
 const wnK = (iso) => { const d = new Date(Date.parse(iso) + 8 * 3600000); return { wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()], d: d.getUTCDate(), m: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()], h: d.getUTCHours(), n: d.getUTCMinutes() }; };
 const wnDay = (iso) => { const k = wnK(iso); return k.d + ' ' + k.m; };
-const wnTime = (iso) => { const k = wnK(iso); return wnDay(iso) + ', ' + (k.h % 12 || 12) + (k.n ? ':' + String(k.n).padStart(2, '0') : '') + ' ' + (k.h < 12 ? 'AM' : 'PM'); };
+const wnTime = (iso) => { const k = wnK(iso); return k.wd + ' ' + wnDay(iso) + ' at ' + (k.h % 12 || 12) + (k.n ? ':' + String(k.n).padStart(2, '0') : '') + ' ' + (k.h < 12 ? 'AM' : 'PM'); };
 function wnState(r, now) { if (r.draft) return 'draft'; if (r.active === false || (r.ends_at && Date.parse(r.ends_at) <= now)) return 'ended'; return Date.parse(r.starts_at) > now ? 'coming' : 'live'; }
 function wnDates(r, now) { return r.ends_at ? wnDay(r.starts_at) + ' to ' + wnDay(r.ends_at) : Date.parse(r.starts_at) > now ? 'From ' + wnDay(r.starts_at) : 'No end date'; }
-function wnWho(r) { const at = r.city || WN_COUNTRY[r.country_code] || ''; return r.audience === 'earn_members' ? 'Scan and Earn members' + (at ? ', ' + at : '') : 'Everyone' + (at ? ' in ' + at : ''); }
-const wnPct = (r) => (Number(r.saw_count) > 0 ? Math.round(100 * (Number(r.tapped_count) || 0) / Number(r.saw_count)) + ' %' : '');
+function wnWho(r) { const at = r.city || WN_COUNTRY[r.country_code] || ''; return r.audience === 'earn_members' ? 'Scan and Earn members' + (at ? ' in ' + at : '') : 'Everyone' + (at ? ' in ' + at : ''); }
+const wnPct = (r) => (Number(r.saw_count) > 0 ? Math.round(100 * (Number(r.tapped_count) || 0) / Number(r.saw_count)) + '%' : '');
 const wnLink = (v) => /^https:\/\/([a-z0-9-]+\.)*unaryx\.com(\/|$)/i.test(String(v || ''));
 /** What stops a save: {field: words}. A draft needs only a title. */
 function wnCheck(r, draft, now = Date.now()) {
@@ -21173,8 +21181,45 @@ function wnCheck(r, draft, now = Date.now()) {
   if (r.at === 'link' && r.button_target && !wnLink(r.button_target)) e.target = 'Use a unaryx.com link that starts with https://.';
   if (r.place === 'city' && !r.city) e.city = 'Pick a city.'; return e;
 }
+/* Suna's date and time picker: values are 'YYYY-MM-DDTHH:MM' in Malaysia time, or ''. */
+const DTP_MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const dtpNow = (now = Date.now()) => new Date(now + 8 * 3600000).toISOString().slice(0, 16);
+/** '2027-01-23' as 'Sat 23 Jan'; the year too when it's 11 months away or more, or long past. */
+function dtpDay(day, now = Date.now()) { const d = new Date(day + 'T00:00:00Z'), far = (d - now) / 86400000; return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + DTP_MON[d.getUTCMonth()].slice(0, 3) + (far > 330 || far < -330 ? ' ' + d.getUTCFullYear() : ''); }
+/** '15:00' as '3 PM', '22:30' as '10:30 PM'. */
+const dtpHour = (hm) => { const [h, m] = hm.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + ' ' + (h < 12 ? 'AM' : 'PM'); };
+/** The half hours of a day, and the saved time when it's between two. */
+function dtpHours(hm) { const o = []; for (let i = 0; i < 48; i++) o.push(String(i >> 1).padStart(2, '0') + (i % 2 ? ':30' : ':00')); if (hm && !o.includes(hm)) o.push(hm); return o.sort(); }
+/** A month from Monday: null for the blanks before the 1st, then 'YYYY-MM-DD'. */
+function dtpMonth(ym) { const [y, m] = ym.split('-').map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; return [...Array(lead).fill(null), ...Array.from({ length: n }, (_, i) => ym + '-' + String(i + 1).padStart(2, '0'))]; }
+const dtpStep = (ym, by) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7); };
 /* P006-LOGIC-END */
 let wnRows = [], wnReady = null, wnChip = 'all', wnEd = null, wnPeople = null, wnAsk = '', wnDirty = false, wnSeq = 0;
+/** One date and time field. o: label, empty (what no date reads), time (used when a first date is picked), min (earliest day), ro. */
+function dtpField(id, val, o) { return '<div class="dtp" role="group" id="' + id + '" aria-label="' + escapeHtml(o.label) + '" data-v="' + (val || '') + '" data-label="' + escapeHtml(o.label) + '" data-empty="' + escapeHtml(o.empty) + '" data-time="' + o.time + '" data-min="' + (o.min || '') + '"' + (o.ro ? ' data-ro="1"' : '') + '>' + dtpInner({ v: val || '', label: o.label, empty: o.empty, min: o.min || '', ro: o.ro }) + '</div>'; }
+function dtpInner(s) {
+  const E = escapeHtml, day = s.v.slice(0, 10), hm = s.v.slice(11, 16), ro = s.ro ? ' disabled' : '', btn = (k, t, none) => '<button type="button" class="dtp-b' + (none ? ' none' : '') + '" data-dtp="' + k + '" aria-expanded="' + (s.open === k) + '" aria-label="' + E(s.label + (k === 'd' ? ' date, ' : ' time, ') + t) + '"' + ro + '>' + E(t) + '</button>';
+  let pop = '';
+  if (s.open === 'd') { const ym = s.mon, min = s.min, today = dtpNow().slice(0, 10);
+    pop = '<div class="dtp-pop"><div class="dtp-m"><button type="button" data-dtp-mon="-1" aria-label="Month before"' + (min && ym <= min.slice(0, 7) ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + DTP_MON[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4) + '</span><button type="button" data-dtp-mon="1" aria-label="Next month">›</button></div><div class="dtp-g">'
+      + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => '<span aria-hidden="true">' + x + '</span>').join('') + dtpMonth(ym).map((d) => (d ? '<button type="button" data-dtp-day="' + d + '" aria-label="' + dtpDay(d) + '" aria-pressed="' + (d === day) + '"' + (d === today ? ' class="now"' : '') + (min && d < min ? ' disabled' : '') + '>' + Number(d.slice(8)) + '</button>' : '<i></i>')).join('') + '</div>' + (day ? '<button type="button" class="dtp-no" data-dtp-no>' + E(s.empty) + '</button>' : '') + '</div>'; }
+  else if (s.open === 't') pop = '<div class="dtp-pop dtp-t" role="listbox" aria-label="' + E(s.label) + ' time">' + dtpHours(hm).map((x) => '<button type="button" role="option" data-dtp-hm="' + x + '" aria-selected="' + (x === hm) + '">' + dtpHour(x) + '</button>').join('') + '</div>';
+  return '<div class="dtp-r' + (day ? '' : ' one') + '">' + btn('d', day ? dtpDay(day) : s.empty, !day) + (day ? btn('t', dtpHour(hm)) : '') + '</div>' + pop;
+}
+function dtpDraw(el, focus) { const s = el.dataset; el.innerHTML = dtpInner({ v: s.v, label: s.label, empty: s.empty, min: s.min, ro: s.ro, open: s.open, mon: s.mon }); const l = el.querySelector('.dtp-t'), on = l && (l.querySelector('[aria-selected="true"]') || l.firstChild); if (on) l.scrollTop = on.offsetTop - l.offsetTop - 90; const f = focus && el.querySelector(focus); if (f) f.focus({ preventScroll: true }); if (s.open && focus !== false) { const p = el.querySelector('.dtp-pop'); if (p) p.scrollIntoView({ block: 'nearest' }); } }
+function dtpShut(but) { let n = 0; for (const x of document.querySelectorAll('.dtp[data-open]')) if (x !== but && x.dataset.open) { const k = x.dataset.open; x.dataset.open = ''; dtpDraw(x, x.contains(document.activeElement) ? '[data-dtp="' + k + '"]' : false); n++; } return n; }
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('.dtp'), b = el && ev.target.closest('button'); dtpShut(el); if (!b || b.disabled) return; const s = el.dataset, set = (v, f) => { s.v = v; s.open = ''; dtpDraw(el, f); el.dispatchEvent(new CustomEvent('dtp', { bubbles: true, detail: v })); };
+  if (b.dataset.dtp) { const k = b.dataset.dtp; s.open = s.open === k ? '' : k; if (k === 'd') { const d = s.v.slice(0, 7), m = s.min.slice(0, 7); s.mon = d || m || dtpNow().slice(0, 7); } dtpDraw(el, '[data-dtp="' + k + '"]'); }
+  else if (b.dataset.dtpMon) { s.mon = dtpStep(s.mon, Number(b.dataset.dtpMon)); dtpDraw(el, '[data-dtp-mon="' + b.dataset.dtpMon + '"]:not(:disabled)'); }
+  else if (b.dataset.dtpDay) set(b.dataset.dtpDay + 'T' + (s.v.slice(11, 16) || s.time), '[data-dtp="d"]');
+  else if (b.dataset.dtpHm) set(s.v.slice(0, 11) + b.dataset.dtpHm, '[data-dtp="t"]');
+  else if ('dtpNo' in b.dataset) set('', '[data-dtp="d"]');
+});
+window.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') { if (dtpShut()) ev.stopPropagation(); return; }
+  const a = document.activeElement, by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key]; if (!by || !a || !a.closest('.dtp-pop')) return; const list = [...a.closest('.dtp-pop').querySelectorAll('[data-dtp-day], [data-dtp-hm]')], i = list.indexOf(a), to = i >= 0 && list[i + (a.dataset.dtpHm ? Math.sign(by) : by)]; ev.preventDefault(); if (to && !to.disabled) to.focus();
+}, true);
 async function wnFetch() {
   const { data, error } = await db.from('whats_happening').select(WN_COLS).order('starts_at', { ascending: false }).limit(300).then((r) => r, () => ({ error: { code: 'net' } }));
   if (error) { if (/^(42703|42P01|PGRST20\d)$/.test(error.code || '')) wnReady = false; return false; }
@@ -21204,6 +21249,8 @@ function wnOpen(id) {
   if (base.at === 'place' || base.at === 'event') db.from(base.at === 'place' ? 'landmarks' : 'world_events').select('id,name').eq('id', t.split(':')[1]).maybeSingle().then((x) => { if (wnEd === base && x.data) { base.atName = x.data.name; const q = $('wn-q'); if (q) q.value = base.atName; } }, () => {});
 }
 function wnShut(force) { if (wnDirty && !force) { wnAsk = 'shut'; wnFoot(); return; } wnEd = null; wnAsk = ''; $('wn-side').hidden = $('wn-back').hidden = true; if (wnReady) wnDraw(); }
+/** The first day an end can fall on: today, or the start's day when that's later. */
+function wnEndMin(r) { const a = dtpNow().slice(0, 10), b = snKL(r.starts_at).slice(0, 10); return b > a ? b : a; }
 function wnSheet(errs = {}) {
   const r = wnEd, E = escapeHtml, now = Date.now(), s = r.id ? wnState(r, now) : 'new', ran = s === 'live' || s === 'ended', er = (k) => (errs[k] ? '<em>' + E(errs[k]) + '</em>' : ''), ro = s === 'ended' ? ' disabled' : '';
   const f = (k, label, input) => '<label class="wn-f"><span>' + label + '</span>' + input + er(k) + '</label>';
@@ -21215,10 +21262,10 @@ function wnSheet(errs = {}) {
     + f('title', 'Title', '<input type="text" id="wn-title" maxlength="80" value="' + E(r.title || '') + '"' + ro + '>') + f('line', 'Line', '<input type="text" id="wn-line" maxlength="160" value="' + E(r.line || '') + '"' + ro + '>')
     + '<div class="wn-2">' + f('button', 'Button', '<input type="text" id="wn-btn" maxlength="24" value="' + E(r.button_text || '') + '"' + ro + '>') + f('target', 'Button opens', '<select id="wn-at"' + ro + '>' + opts.map(([k, n]) => '<option value="' + E(k) + '"' + (k === r.at ? ' selected' : '') + '>' + E(n) + '</option>').join('') + '</select>') + '</div>'
     + (r.at === 'link' ? f('', 'Link', '<input type="url" id="wn-url" placeholder="https://unaryx.com/" value="' + E(/^https?:/.test(r.button_target || '') ? r.button_target : '') + '"' + ro + '>') : r.at === 'place' || r.at === 'event' ? f('', r.at === 'place' ? 'Which place' : 'Which event', '<input type="search" id="wn-q" autocomplete="off" placeholder="Search by name" value="' + E(r.atName || '') + '"' + ro + '>') + '<div class="wn-hits" id="wn-hits"></div>' : '')
-    + '<div class="wn-2 dates">' + f('starts', 'Starts', '<input type="datetime-local" id="wn-from" value="' + E(snKL(r.starts_at)) + '"' + ro + '>') + f('ends', 'Ends', '<input type="datetime-local" id="wn-to" value="' + E(snKL(r.ends_at)) + '"' + ro + '>') + '</div>'
+    + '<div class="wn-2 dates"><div class="wn-f"><span>Starts</span>' + dtpField('wn-from', snKL(r.starts_at), { label: 'Starts', empty: 'Now', time: '09:00', min: dtpNow().slice(0, 10), ro }) + er('starts') + '</div><div class="wn-f"><span>Ends</span>' + dtpField('wn-to', snKL(r.ends_at), { label: 'Ends', empty: 'No end date', time: '23:00', min: wnEndMin(r), ro }) + er('ends') + '</div></div>'
     + '<span class="wn-lb">Who sees it</span><div class="wn-chips">' + chip('place', 'all', 'Everyone', r.place === 'all') + chip('place', 'MY', 'Malaysia', r.place === 'MY') + chip('place', 'SG', 'Singapore', r.place === 'SG') + chip('place', 'city', 'A city', r.place === 'city') + chip('aud', 'earn', 'Scan and Earn members', r.audience === 'earn_members') + '</div>'
     + (r.place === 'city' ? f('city', 'City', '<select id="wn-city"' + ro + '><option value="">Pick a city</option>' + [...cities].sort((a, b) => String(a.name).localeCompare(b.name)).map((c) => '<option value="' + E(c.name) + '"' + (c.name === r.city ? ' selected' : '') + '>' + E(c.name) + '</option>').join('') + '</select>') : '') + '<p class="wn-n" id="wn-n"></p>'
-    + '<label class="sn-sw"><span><b>Something big</b><small>' + (r.push_sent_at ? 'The push went out ' + E(wnTime(r.push_sent_at)) : 'Pops up once on Home and sends a push') + '</small></span><input type="checkbox" role="switch" id="wn-big"' + (r.big ? ' checked' : '') + (r.push_sent_at || ro ? ' disabled' : '') + '></label>'
+    + '<label class="sn-sw"><span><b>Something big</b><small>' + (r.push_sent_at ? 'The push went out on ' + E(wnTime(r.push_sent_at)) : 'Pops up once on Home and sends a push') + '</small></span><input type="checkbox" role="switch" id="wn-big"' + (r.big ? ' checked' : '') + (r.push_sent_at || ro ? ' disabled' : '') + '></label>'
     + '<span class="wn-lb">How it looks</span><div class="wn-look" id="wn-look"></div>'
     + ((r.changes || []).length ? '<span class="wn-lb">Changes</span>' + r.changes.map((c) => '<div class="wn-log"><span>' + E([c.who, c.what].filter(Boolean).join(' ')) + '</span><span>' + (c.at ? E(wnTime(c.at)) : '') + '</span></div>').join('') : '');
   $('wn-side').hidden = $('wn-back').hidden = false; wnLook(); wnFoot(); wnCountDraw();
@@ -21229,7 +21276,7 @@ const wnN = () => (wnPeople == null ? 'everyone who sees it' : wnPeople.toLocale
 function wnFoot(msg) {
   const r = wnEd, now = Date.now(), s = r.id ? wnState(r, now) : 'draft', later = r.starts_at && Date.parse(r.starts_at) > now, b = (k, n, c) => '<button type="button" class="' + c + '" data-wn="' + k + '">' + n + '</button>', E = escapeHtml, go = s === 'live' || s === 'coming' ? 'Save changes' : later ? 'Schedule for ' + wnDay(r.starts_at) : 'Make it live';
   $('wn-ft').innerHTML = (msg ? '<p class="wn-err" role="alert">' + E(msg) + '</p>' : '')
-    + (wnAsk === 'big' ? '<p><b>This sends a push to ' + E(wnN()) + '.</b> ' + (later ? 'It goes ' + E(wnTime(r.starts_at)) : 'It goes now') + ' and can’t be taken back.</p><div>' + b('no', 'Cancel', 'ghost') + b('yes', go, 'primary') + '</div>'
+    + (wnAsk === 'big' ? '<p><b>This sends a push to ' + E(wnN()) + '.</b> ' + (later ? 'It goes on ' + E(wnTime(r.starts_at)) : 'It goes now') + ' and can’t be taken back.</p><div>' + b('no', 'Cancel', 'ghost') + b('yes', go, 'primary') + '</div>'
       : wnAsk === 'end' ? '<p><b>End it now?</b> It leaves both apps at once.</p><div>' + b('no', 'Keep it', 'ghost') + b('end-yes', 'End now', 'ghost red') + '</div>'
       : wnAsk === 'shut' ? '<p><b>Close without saving?</b></p><div>' + b('no', 'Keep writing', 'ghost') + b('shut-yes', 'Close', 'primary') + '</div>'
       : s === 'ended' ? '<div>' + b('close', 'Close', 'ghost') + '</div>' : s === 'draft' ? '<div>' + b('draft', 'Save as draft', 'ghost') + b('go', go, 'primary') + '</div>' : '<div>' + b('end', 'End now', 'ghost red') + b('go', 'Save changes', 'primary') + '</div>');
@@ -21266,10 +21313,14 @@ $('wn-side').addEventListener('click', (ev) => {
   const k = b && b.dataset.wn; if (!k) return;
   if (k === 'close') wnShut(); else if (k === 'shut-yes') wnShut(true); else if (k === 'no') { wnAsk = ''; wnFoot(); } else if (k === 'draft') wnSave(true); else if (k === 'go') wnSave(false); else if (k === 'yes') wnSave(false, true); else if (k === 'end') { wnAsk = 'end'; wnFoot(); } else if (k === 'end-yes') wnEnd();
 });
+$('wn-side').addEventListener('dtp', (ev) => {
+  const r = wnEd, id = ev.target.id; if (!r) return; wnDirty = true; wnAsk = ''; const em = ev.target.parentNode.querySelector('em'); if (em) em.remove();
+  if (id === 'wn-from') { r.starts_at = snISO(ev.detail); $('wn-to').dataset.min = wnEndMin(r); } else r.ends_at = snISO(ev.detail); wnFoot();
+});
 let wnQT = null;
 $('wn-side').addEventListener('input', (ev) => {
   const r = wnEd, el = ev.target, id = el.id, v = el.value; if (!r) return; wnDirty = true; wnAsk = '';
-  if (id === 'wn-title') r.title = v; else if (id === 'wn-line') r.line = v; else if (id === 'wn-btn') r.button_text = v; else if (id === 'wn-url') r.button_target = v.trim(); else if (id === 'wn-from') r.starts_at = snISO(v); else if (id === 'wn-to') r.ends_at = snISO(v); else if (id === 'wn-big') r.big = el.checked;
+  if (id === 'wn-title') r.title = v; else if (id === 'wn-line') r.line = v; else if (id === 'wn-btn') r.button_text = v; else if (id === 'wn-url') r.button_target = v.trim(); else if (id === 'wn-big') r.big = el.checked;
   else if (id === 'wn-city') { r.city = v || null; wnCount(); } else if (id === 'wn-at') { r.at = v; r.atName = ''; r.button_target = /^screen:/.test(v) ? v : ''; wnSheet(); return; }
   else if (id === 'wn-q') { r.button_target = ''; clearTimeout(wnQT); const q = v.trim(), at = r.at; if (q.length < 2) { $('wn-hits').replaceChildren(); return; }
     wnQT = setTimeout(async () => { const rows = at === 'place' ? (await searchCatalogue(q).catch(() => [])).filter((x) => !x.is_hidden) : await db.from('world_events').select('id,name').eq('status', 'approved').gte('end_time', new Date().toISOString()).ilike('name', '%' + q.replace(/[%_\\,()]/g, ' ') + '%').limit(6).then((x) => x.data || [], () => []);
