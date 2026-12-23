@@ -510,6 +510,14 @@
       .concat((T.earn_campaigns || []).map(function (r) { return ['earn', r, r.name, r.starts_at, r.ends_at, r.status === 'scheduled' ? st(T4(r.starts_at), T4(r.ends_at)) : r.status]; }))
       .concat((T.quests || []).filter(function (r) { return r.kind === 'competition'; }).map(function (r) { return ['explore', r, r.town_name, r.release_at, r.ends_at, r.published === false ? 'draft' : st(T4(r.release_at), T4(r.ends_at))]; }))
       .map(function (x) { return { kind: x[0], r: x[1], title: x[2], starts: x[3], ends: x[4], status: CGONE[x[1].id] ? 'deleted' : x[5], was: x[5] }; }); }
+  // P-008: organisers' changes: one waits (tickets sold), one is live, one was changed again, one is undone, one turned down.
+  var oe8 = function (n, o) { return Object.assign({ id: id(7300 + n), event_id: id(501), event: 'Fixture event 1', event_status: 'approved', organiser: 'Kopi Kaki Collective', by: 'events@example.test', at: iso(NOW - n * 5 * H), status: 'applied', decided_at: null, note: null, fields: {}, before: {}, photos: 0, keep: [], can_undo: true, sold: 0 }, o); };
+  var OE = [oe8(1, { event: 'Jazz on the Rooftop', status: 'pending', sold: 9, can_undo: false, keep: null, fields: { start_time: '2027-01-09T12:00:00Z', end_time: '2027-01-09T15:30:00Z', venue: 'The Row', latitude: 3.16, longitude: 101.7 }, before: { start_time: '2027-01-08T12:00:00Z', end_time: '2027-01-08T15:00:00Z', venue: 'Rooftop, KLCC', latitude: 3.15, longitude: 101.71 } }),
+    oe8(2, { event: 'Saturday Market', fields: { name: 'Saturday Night Market', description: 'Forty stalls, live music and coffee until late.', start_time: '2027-01-16T10:00:00Z', gallery: [] }, before: { name: 'Saturday Market', description: 'Forty stalls and coffee.', start_time: '2027-01-16T02:00:00Z', gallery: null }, photos: 2, sold: 1 }),
+    oe8(3, { event: 'Batik for Beginners', fields: { name: 'Batik for All', source_url: 'https://example.test/batik' }, before: { name: 'Batik', source_url: null }, keep: [{ part: 'name', why: 'later' }] }),
+    oe8(4, { event: 'Night Pasar', fields: { start_time: '2027-01-20T10:00:00Z' }, before: { start_time: '2026-12-20T10:00:00Z' }, keep: [{ part: 'when', why: 'passed' }], can_undo: false }),
+    oe8(5, { event: 'Sentul Book Swap', status: 'undone', fields: { venue: 'Sentul Depot', latitude: 3.18 }, before: { venue: 'Sentul Depot', latitude: 3.17 } }),
+    oe8(6, { event: 'Kite Morning', status: 'turned_down', note: 'The new place is closed that day', fields: { venue: 'Titiwangsa' }, before: { venue: 'Metropolitan Park' } })];
   function campRpc(fn, b) {
     (window.__cm = window.__cm || []).push([fn, b]); if (window.__cmFail) return { message: window.__cmFail };
     var all = campAll(), c = all.find(function (x) { return x.kind === b.p_kind && x.r.id === b.p_id; }), p = b.p || {}, r = c && c.r, k = b.p_kind;
@@ -600,7 +608,8 @@
     'place-owner': function (b) { return b && b.action === 'panel_proof_url' ? { url: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22%3E%3Crect width=%22300%22 height=%22400%22 fill=%22%23F6EED8%22/%3E%3Ctext x=%2220%22 y=%2260%22 font-size=%2222%22%3ELESEN PREMIS%3C/text%3E%3C/svg%3E' } : { ok: true }; },   // W-465
     'staff-add': function (b) { return { ok: true, id: id(1502), link_ct: 'staff-' + String((b && b.name) || 'x').toLowerCase().split(' ')[0] }; },
     'admin-add-place': function (b) { return b && b.action === 'check' ? { ok: true, exists: false } : { ok: true, place: place(99, { name: 'Fixture added place' }) }; },
-    'event-claim': function () {
+    'event-claim': function (b) {
+      if (b && /_edit$/.test(b.action)) { var w8 = OE.find(function (x) { return x.id === b.id; }); if (w8) { w8.status = b.action === 'approve_edit' ? 'approved' : 'turned_down'; w8.note = b.reason || null; w8.can_undo = w8.status === 'approved'; w8.keep = w8.can_undo ? [] : null; } return { ok: true }; }   // P-008
       var ev = { id: id(501), name: 'Fixture event 1', city: 'Kuala Lumpur', start_time: iso(NOW + D), organiser: null };
       return { ok: true,
         claims: [{ id: id(1200), event: ev, name: 'Fixture Claimer', role: 'Organiser', email: 'c***@example.test', email_full: 'claim@example.test', domain_match: false, proof: 'https://example.test/proof', message: 'This is our event.', status: 'pending', created_at: iso(NOW - 2 * H) }],
@@ -659,6 +668,7 @@
     if ((m = /^\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(p))) {   // W-446: names with digits (panel_leads_v2)
       if (m[1] === 'staff_doc_check') { var cb = {}; try { cb = JSON.parse(init && init.body) || {}; } catch (e) { cb = {}; }   // Dex 15:5x: Mark checked sticks, so the count clears
         T.staff_docs.forEach(function (r) { if (r.staff_id === cb.p_staff && r.item === cb.p_item) r.checked_at = cb.p_checked ? new Date().toISOString() : null; }); }
+      if (/^panel_event_edit/.test(m[1])) { if (m[1] === 'panel_event_edits') return json(OE); var u8 = OE.find(function (x) { return x.id === JSON.parse(init.body).p_id; }); if (!u8 || (u8.status !== 'applied' && u8.status !== 'approved')) return json({ message: 'done' }, 400); u8.status = 'undone'; return json({ put: {}, keep: [] }); }   // P-008
       if (/^panel_campaigns?_(list|get|save|end|delete)$/.test(m[1])) { var c14 = {}; try { c14 = JSON.parse(init && init.body) || {}; } catch (e) { c14 = {}; } var o14 = campRpc(m[1], c14); return o14 && o14.message ? json(o14, 400) : json(o14); }   // P-014
       if (/^panel_leads?_(list|page|save|person|join)$/.test(m[1])) { var l12 = {}; try { l12 = JSON.parse(init && init.body) || {}; } catch (e) { l12 = {}; } return json(leadsRpc(m[1], l12)); }   // P-012
       if (m[1] === 'staff_payday_calc' || m[1] === 'panel_pay_settings_save') { var pb = {}; try { pb = JSON.parse(init && init.body) || {}; } catch (e) { pb = {}; }   // W-456: answers follow the choice

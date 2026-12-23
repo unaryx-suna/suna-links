@@ -1030,6 +1030,10 @@
   .py-f { display: flex; gap: 10px; align-items: center; margin: 12px 0 0; } .py-f label { color: var(--muted); font-weight: 700; font-size: 15px; } .py-f input { width: auto; min-width: 84px; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line); background: rgba(255,255,255,.06); color: var(--text); font: inherit; font-weight: 800; font-size: 16px; } html.pnl .py-f input { background: #fff; border-color: #D6D6D2; color: #140F2E; }
   .py-tiles { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 18px 0 0; } .py-tile { margin: 0; padding: 14px 18px; } .py-tile small { display: block; color: var(--muted); font-weight: 700; font-size: 14px; } .py-tile b { display: block; font-weight: 800; font-size: 20px; }
   .py-tiles .primary { width: auto; margin-left: auto; padding: 0 22px; } .py-note { color: var(--muted); font-weight: 700; font-size: 15px; margin: 16px 0 0; max-width: 720px; } .py-ok { color: #BFE0B4; font-weight: 700; margin: 10px 0 0; } html.pnl .py-ok { color: #406543; }
+  /* P-008 Event changes */
+  #oe-main { margin: 26px 0 0; } .oe { margin: 0 0 14px; } .oe .hm-tag { flex: none; } .oe-t { margin: 12px 0 0; } .oe-r { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 21px; } .oe-r span { min-width: 0; overflow-wrap: anywhere; white-space: pre-wrap; } .oe-r > :first-child, .oe-r .was, .oe-r.hd { color: var(--muted); } .oe-r.hd { border-top: 0; padding: 0 0 6px; font-size: 14px; font-weight: 600; } .oe-r .now { font-weight: 700; } .oe-r i { display: none; }
+  .oe-k { margin: 10px 0 0; color: #F0B37E; font-size: 15px; font-weight: 700; } html.pnl .oe-k { color: #8A5200; } #oe-main .oe-k.why { color: var(--text); } .oe .hm-b, #oe-main > .hm-b { min-height: 44px; text-decoration: none; }
+  @media (max-width: 480px) { .oe-r { grid-template-columns: minmax(0, 1fr); } .oe-r.hd { display: none; } .oe-r > :first-child { font-weight: 700; } .oe-r span:empty { display: none; } .oe .pl-left { flex: 1 0 100%; justify-content: center; } .oe-r :is(.was, .now):has(i) { display: grid; grid-template-columns: 58px minmax(0, 1fr); } .oe-r i { display: block; color: var(--muted); font-style: normal; font-weight: 600; } }
   /* W-444 Business */
   .bz-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } .bz-tile, .bz-goal { padding: 16px; margin: 0; } .bz-tile p, .bz-goal p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; } .bz-tile span, .bz-goal span { color: var(--muted); font-size: 14px; } .bz-d, .bz-live { flex: none; color: var(--muted); font-size: 14px; font-weight: 600; } .bz-d.bad { color: #FF8A8E; } html.pnl .bz-d.bad { color: #C4282E; } .bz-live { color: #8FD6A3; } html.pnl .bz-live { color: #1F7A3D; }
   .bz-tile b { display: block; margin: 6px 0 0; font-size: 28px; font-weight: 800; }
@@ -2579,6 +2583,7 @@
     <p class="sub">They get an email with your answer.</p>
     <div id="cl-list"></div>
     <p class="sub" id="cl-note" hidden></p>
+    <section id="oe-main" hidden></section>
     <h2 class="cl-h">Approved recently</h2>
     <div id="cl-approved"></div>
   </div>
@@ -3555,7 +3560,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v200';
+const BUILD = 'field-v205';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -8427,7 +8432,7 @@ function switchTab(which) {
   if (which === 'events') { loadEventList(); evpDraw(); }   // W-436
   if (which === 'creators') loadCreators();
   // W-314 W-Q8-5 / OD-web-Q8-4: a tab shows its last list at once (or grey rows the first time) and refreshes in place.
-  if (which === 'claims') { if (clRows.length) renderClaims(); else pnSkel('cl-list'); loadClaims(true); }
+  if (which === 'claims') { if (clRows.length) renderClaims(); else pnSkel('cl-list'); loadClaims(true); oeLoad(); }
   if (which === 'review') openReview();
   if (which === 'payments') loadTickets('payments');
   if (which === 'orders') { if (orRows.length) renderOrders(); else pnSkel('or-list'); loadOrders(true); }
@@ -13626,7 +13631,7 @@ function wtDetail() {
   if (it.kind === 'ready' || it.kind === 'fix') actions = '<p>' + escapeHtml(it.miss ? wtMissLine(it.miss) : 'Nothing goes live without your Approve.') + '</p><button type="button" class="wt-btn" data-wt-do="down" data-wt="' + k + '">Turn down</button>' + fixBtn
     + '<button type="button" class="wt-btn w" data-wt-do="approve" data-wt="' + k + '"' + (e.latitude == null || blocked.length ? ' disabled title="Add the ' + (blocked.join(' and ') || 'pin') + ' first"' : '') + '>Approve</button>';
   else if (it.kind === 'claim') actions = '<p>Claims are decided in Claims, with the proof.</p><button type="button" class="wt-btn w" data-wt-go="claims">Open in Claims</button>';
-  else if (it.kind === 'edit') actions = '<p>The organiser changed ' + escapeHtml(it.sub || 'their event') + '. Check it against the live listing.</p><a class="wt-btn w" href="https://app.unaryx.com/e/' + escapeHtml(it.x.ref_id) + '" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Open the event ↗</a>';
+  else if (it.kind === 'edit') actions = '<p>The organiser changed ' + escapeHtml(it.sub || 'their event') + '.</p><button type="button" class="wt-btn w" onclick="switchTab(\'claims\')">See the change</button>';
   else if (it.kind === 'post') actions = '<p>Reported ' + it.x.reports + (it.x.reports === 1 ? ' time' : ' times') + ': ' + escapeHtml(it.x.detail || '') + '. Hiding a post from the Panel comes next; until then tell Dex the post id ' + escapeHtml(String(it.x.id).slice(0, 8)) + '.</p>';
   else if (it.kind === 'order') actions = '<p>Its checklist and the organiser\'s messages are in Orders.</p><button type="button" class="wt-btn w" data-wt-go="orders">Open in Orders</button>';
   else actions = '<button type="button" class="wt-btn" data-wt-go="review">Fix it myself</button>';
@@ -14614,6 +14619,53 @@ function clOrgFilter(q) {
 }
 /* CLAIMS-LOGIC-END */
 
+/* ── P-008 Events > Claims > Event changes (Dex 23 Dec 14:23): what organisers changed on their own events, who and when, each part before and
+   after. A live change has one Undo that asks once; a change that waits (tickets are sold) has Approve and Turn down, through event-claim.
+   Server: claude/sql/panel-2412-event-edits.sql. Admin only. ── */
+/* P008-LOGIC-START */
+const OE_ST = { pending: ['Waiting', 'new'], applied: ['Live', 'pay'], approved: ['Live', 'pay'], undone: ['Undone', ''], turned_down: ['Turned down', ''] };
+const OE_PART = { name: 'Name', about: 'About', link: 'Link', when: 'Date and time', where: 'Place', photos: 'Photos' };
+const oeAt = (iso) => { if (!iso || !Number.isFinite(Date.parse(iso))) return ''; const v = dtpNow(Date.parse(iso)); return dtpDay(v.slice(0, 10)) + ' ' + dtpHour(v.slice(11, 16)); };
+/** The parts of one change as {label, was, now}. A pin or daily hours that moved with the rest aren't rows of their own. */
+function oeRows(x) {
+  const f = x.fields || {}, b = x.before || {}, out = [], add = (label, was, now) => out.push({ label, was: String(was == null ? '' : was), now: String(now == null ? '' : now) });
+  if ('name' in f) add('Name', b.name, f.name); if ('start_time' in f) add('Starts', oeAt(b.start_time), oeAt(f.start_time)); if ('end_time' in f) add('Ends', oeAt(b.end_time), oeAt(f.end_time));
+  if ('venue' in f || 'latitude' in f) { const same = (b.venue || '') === (f.venue || b.venue || ''); add('Place', same ? '' : b.venue, same ? 'The pin moved' : f.venue); }
+  if ('description' in f) add('About', b.description, f.description || 'Taken out'); if ('source_url' in f) add('Link', b.source_url, f.source_url);
+  if (x.photos > 0) add('Photos', '', x.photos + ' added'); return out;
+}
+/** What an undo leaves as it is, one line a part. */
+const oeKept = (keep) => (keep || []).map((k) => (k.why === 'passed' ? 'The old date has passed' : OE_PART[k.part] + ' changed again later'));
+const oeSold = (n) => (n === 1 ? '1 ticket is sold' : Number(n).toLocaleString('en-US') + ' tickets are sold');
+const oeMoves = (x) => ['start_time', 'end_time', 'venue', 'latitude'].some((k) => k in (x.fields || {}));
+/* P008-LOGIC-END */
+let oeAll = [], oeMany = false, oeBusy = false;
+async function oeLoad() {
+  const r = await db.rpc('panel_event_edits').then((z) => z, () => ({ error: 1 })), el = $('oe-main'); if (r.error) { el.hidden = false; el.innerHTML = '<h2 class="cl-h">Event changes</h2><p class="err">Couldn’t load the changes. <button class="linkish" type="button" data-oe-again>Try again</button></p>'; return; }
+  oeAll = Array.isArray(r.data) ? r.data : []; oeDraw();
+}
+function oeDraw() {
+  const el = $('oe-main'), E = hmE, list = oeMany ? oeAll : oeAll.slice(0, 10); el.hidden = !oeAll.length; if (!oeAll.length) return;
+  el.innerHTML = '<h2 class="cl-h">Event changes</h2>' + list.map((x) => { const st = x.status === 'applied' && x.event_status === 'pending' ? ['In review', 'new'] : OE_ST[x.status] || OE_ST.applied, wait = x.status === 'pending', fresh = wait || x.status === 'turned_down', live = x.status === 'applied' || x.status === 'approved', kept = live ? oeKept(x.keep) : [];
+    return '<article class="pl-card oe" data-oe="' + E(x.id) + '"><div class="pl-line"><span><b>' + E(x.event) + '</b><small>' + E([x.organiser, x.by].filter(Boolean).join(' ')) + '</small><small>' + E(oeAt(x.at)) + '</small></span><span class="hm-tag pl-t ' + st[1] + '">' + st[0] + '</span></div><div class="oe-t"><div class="oe-r hd"><span></span><span>Before</span><span>' + (fresh ? 'New' : 'After') + '</span></div>'
+      + oeRows(x).map((r) => '<div class="oe-r"><span>' + r.label + '</span><span class="was">' + (r.was ? '<i>Before</i>' + E(r.was) : '') + '</span><span class="now">' + (r.was ? '<i>' + (fresh ? 'New' : 'After') + '</i>' : '') + E(r.now) + '</span></div>').join('') + '</div>' + (x.status === 'turned_down' && x.note ? '<p class="oe-k why">' + E(x.note) + '</p>' : '') + (wait && x.sold > 0 ? '<p class="oe-k">' + oeSold(x.sold) + '</p>' : '') + kept.map((k) => '<p class="oe-k">' + k + '</p>').join('')
+      + '<div class="pl-acts"><a class="hm-b pl-left" href="https://app.unaryx.com/e/' + E(x.event_id) + '" target="_blank" rel="noopener noreferrer">Open the event</a>' + (wait ? cmB('data-oe-no', 'Turn down', 'no') + cmB('data-oe-yes', 'Approve', 'go') : live && x.can_undo ? cmB('data-oe-undo', 'Undo', 'no') : '') + '</div></article>'; }).join('')
+    + (oeAll.length > list.length ? cmB('data-oe-more', 'Show all ' + oeAll.length) : '');
+}
+const oeDone = async (msg) => { plToast(msg); await oeLoad(); loadWait(false).catch(() => {}); };
+$('oe-main').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('button'); if (!b || oeBusy) return; const d = b.dataset; if ('oeAgain' in d) { oeLoad(); return; } if ('oeMore' in d) { oeMany = true; oeDraw(); return; }
+  const card = b.closest('[data-oe]'), x = card && oeAll.find((z) => z.id === card.dataset.oe); if (!x) return;
+  if ('oeUndo' in d) cmBox('Undo this change?', x.sold > 0 && oeMoves(x) ? oeSold(x.sold) : '', 'Undo', async () => {
+    const { error } = await db.rpc('panel_event_edit_undo', { p_id: x.id }).then((r) => r, () => ({ error: { message: 'net' } })), m = String((error && error.message) || ''); if (error) return m === 'later' ? 'It changed again later.' : m === 'done' ? 'It’s undone already.' : 'Didn’t undo. Try again.';
+    oeDone('Undone'); return ''; });
+  else if ('oeYes' in d) cmBox('Approve this change?', x.sold > 0 ? oeSold(x.sold) : '', 'Approve', async () => { try { await clCall({ action: 'approve_edit', id: x.id }); } catch (e) { return 'Didn’t approve. Try again.'; } oeDone('Approved'); return ''; });
+  else if ('oeNo' in d) {
+    cmBox('Turn down this change?', '', 'Turn down', async () => { const v = $('oe-why').value.trim(); if (v.length < 3) return 'Add a reason.'; try { await clCall({ action: 'turn_down_edit', id: x.id, reason: v }); } catch (e) { return 'Didn’t turn down. Try again.'; } oeDone('Turned down'); return ''; });
+    const w = document.createElement('label'); w.className = 'wn-f'; w.innerHTML = '<span>Reason</span><input type="text" id="oe-why" maxlength="300" autocomplete="off">'; [...document.querySelectorAll('.cm-box')].pop().querySelector('.wn-err').before(w); $('oe-why').focus();
+  }
+  if ('oeYes' in d) { const k = [...document.querySelectorAll('.cm-box')].pop(), y = k.querySelector('[data-yes]'); y.classList.replace('no', 'go'); k.querySelector('[data-no]').textContent = 'Not now'; }
+});
 let clRows = [], clApproved = [];
 async function clCall(body) {
   const token = await amToken();
