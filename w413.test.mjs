@@ -35,7 +35,7 @@ else {
     const need = await p.locator('#wt-need').textContent(), ai = need;   // P-001 (3): one list
     assert.ok(need.includes('Real reported post') && !need.includes('QA reported post'), 'a tester\'s post is not in Needs you');
     assert.ok(ai.includes('Real reported place') && !ai.includes('QA reported place'), 'a tester\'s report is not in the main list');
-    assert.equal(await p.evaluate(() => hmRest().reduce((a, x) => a + x[2], 0) + hmEvents().length + hmReports().length + wtItems.filter((x) => !x.test && x.kind === 'order').length - HM_ALERTS.reduce((a, x) => a + hmAlerts(x[0]).length, 0)), await p.locator('#wt-need .wt-row[data-wt]').count(), 'Home counts every shown row once');   // P-010
+    assert.equal(await p.evaluate(() => hmRest().filter((x) => x[0] !== 'tab:newp').reduce((a, x) => a + x[2], 0) + hmEvents().length + hmReports().length + wtItems.filter((x) => !x.test && x.kind === 'order').length - HM_ALERTS.reduce((a, x) => a + hmAlerts(x[0]).length, 0)), await p.locator('#wt-need .wt-row[data-wt]').count(), 'Home counts every shown row once');   // P-010; P-007's new places open their own page
     assert.ok(!(need + ai).includes('Parked fixture check'), 'parked checks never show');
     assert.ok(!(need + ai).includes('No photo credit'), 'W-418: a blank credit never holds a listing back');
     const tm = await p.locator('.wt-row', { hasText: 'Ticketmaster fixture show' }).textContent();
