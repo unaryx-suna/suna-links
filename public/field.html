@@ -584,7 +584,7 @@
   .wt-rep { padding-top: 6px; } .wt-rep-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
   .wt-rep-by { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 800; } .wt-rep-av { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #2A2C2B; font-size: 11px; }
   .wt-rep-cap { margin: 0 0 12px; color: #D9DCDA; }
-  .wt-rep-dl { margin: 6px 0 0; } .wt-rep-dl div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 13.5px; } .wt-rep-dl dt { color: var(--muted); } .wt-rep-dl dd { margin: 0; text-align: right; font-weight: 700; }
+  .wt-rep-dl { margin: 6px 0 0; } .wt-rep-dl div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 13.5px; } .wt-rep-dl dt { color: var(--muted); } .wt-rep-dl dd { margin: 0; text-align: right; font-weight: 700; } html.pnl .wt-rep-dl div { border-top-color: rgba(23,16,46,.1); } .wt-dtop .wt-rep-dl div:first-child { border-top: 0; }
   .wt-rep-link { margin-top: 14px; padding: 0; border: 0; background: none; color: #B9A8FF; font-weight: 800; font-size: 13.5px; cursor: pointer; }
   .wt-rep-map { position: relative; margin-bottom: 8px; } .wt-rep-map svg { display: block; width: 100%; border-radius: 12px; }
   .wt-rep-map span { position: absolute; bottom: 10px; padding: 3px 7px; border-radius: 6px; background: #1A1C1B; font-size: 11px; font-weight: 800; } .wt-rep-map .l { left: 10px; } .wt-rep-map .r { right: 10px; }
@@ -13656,7 +13656,7 @@ function wtDetail() {
   const e = it.e;
   const pic = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="">' : 'No photo yet';
   const miss = it.miss ? '<p class="wt-miss">' + it.miss.map((m) => '<span' + (m[0] === 'dup' ? ' class="dup"' : '') + '>' + escapeHtml(m[1]) + '</span>').join('') + '</p>' : '';   // OD-web-W412-7: 'Same photo as' is the grey label
-  const facts = e ? [wtWhen(e), e.venue, e.latitude != null ? 'Pin set' : 'No pin', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : '', tmEntryLabel(e.entry_type), e.organiser && e.organiser.name ? 'By ' + e.organiser.name : ''].filter(Boolean).join(', ')
+  const facts = e ? wtRows([['When', wtWhen(e).replace(/ ([ap])m\b/g, (m, x) => ' ' + x.toUpperCase() + 'M')], ['Where', e.venue], ['Pin', e.latitude != null ? 'Set' : 'Not set'], ['Price', e.price_type ? (e.price_type === 'free' ? 'Free' : 'Paid' + (e.price_amount ? ' from ' + e.price_amount : '')) : ''], ['Entry', tmEntryLabel(e.entry_type)], ['By', e.organiser && e.organiser.name]])
     : it.f ? 'Flagged ' + wtAge(it.at, Date.now()) + ' ago' : it.r ? 'Reported ' + wtAge(it.at, Date.now()) + ' ago' : it.sub;
   // P-001 (3): no AI plan and no AI button until the AI fix is live; the listing says what's missing in one line.
   const k = escapeHtml(it.key), fixBtn = '<button type="button" class="wt-btn" data-wt-fixme>Fix it myself</button>';
@@ -13670,7 +13670,7 @@ function wtDetail() {
   else if (it.kind === 'order') actions = '<p>Its checklist and the organiser\'s messages are in Orders.</p><button type="button" class="wt-btn w" data-wt-go="orders">Open in Orders</button>';
   else actions = '<button type="button" class="wt-btn" data-wt-go="review">Fix it myself</button>';
   box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>‹ Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
-    + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + (e.shows_children ? '<span class="sc-kept">Kept off the website</span>' : '') + '<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" id="wt-photo" hidden></label>' : '') + '<div><p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p><h2>' + escapeHtml(it.title) + '</h2>' + miss + '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p></div></div>'
+    + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + (e.shows_children ? '<span class="sc-kept">Kept off the website</span>' : '') + '<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" id="wt-photo" hidden></label>' : '') + '<div>' + (e ? '' : '<p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p>') + '<h2>' + escapeHtml(it.title) + '</h2>' + miss + (e ? facts : '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p>') + '</div></div>'
     + (e && it.thumb ? scRowHTML(e.shows_children) : '')   // W412-5: under the poster, above the details
     + (it.same ? '<p class="wt-dup">Possible duplicate of <b>' + escapeHtml(it.same.name) + '</b>' + (it.same.status === 'approved' ? ' (live)' : ' (in review)') + '. <a href="https://app.unaryx.com/e/' + escapeHtml(it.same.id) + '" target="_blank" rel="noopener">Open that one ↗</a> <a href="https://app.unaryx.com/e/' + escapeHtml(it.e.id) + '" target="_blank" rel="noopener">Open this one ↗</a></p>' : '') + (e ? '<p class="wt-saved wt-photo-st" id="wt-photo-st" role="status"></p><details class="wt-fixme" id="wt-fixme"><summary>Fix it myself</summary>' + wtEditHTML(it) + '</details>' : '') + '<div id="wt-why-box" hidden><textarea class="wt-why" id="wt-why" placeholder="Why it isn\'t listed (the organiser sees this)"></textarea><div class="wt-btns" style="margin-top:8px"><button type="button" class="wt-btn" data-wt-cancel>Cancel</button><button type="button" class="wt-btn w" data-wt-do="down-go" data-wt="' + escapeHtml(it.key) + '">Turn down</button></div></div>'
     + '<div class="wt-foot' + (it.kind === 'ready' || it.kind === 'fix' ? ' wt-lfoot' : '') + '">' + actions + '</div>';
@@ -14303,7 +14303,7 @@ async function loadInbox() {
    (renderWait); {t} = a whole table; {one, id} = one row's own page. The server part is claude/sql/panel-2312-home.sql
    (panel_home_inbox, panel_home_seen, panel_feedback_set); until it runs, requests, feedback and Mark all read stay out. ── */
 let hmView = null, hmBox = null, hmDone = false;
-const HM_FROM = { partner: 'Partner page', business_chat: 'Business chat', contact_form: 'Contact form', staff_lead: 'Met by staff' };
+const HM_FROM = { partner: 'Partner page', business_chat: 'Business chat', contact_form: 'Contact form', earn_venue: 'Scan and Earn', staff_lead: 'Met by staff' };
 const HM_FB = { broken: 'Something’s broken', wrong_info: 'Wrong info', idea: 'Idea', other: 'Other' };
 const HM_ALERT = { payment_failed: ['pay', 'Payment failed'], price_mismatch: ['pay', 'Checkout refused'], refund_asked: ['refund', 'Refund asked'], plan_cancelled: ['cancel', 'Plan cancelled'], subscription_cancelled: ['cancel', 'Plan cancelled'] };
 const HM_ALERTS = [['pay', 'Payment problems'], ['refund', 'Refunds asked'], ['cancel', 'Plans cancelled']];
@@ -19220,7 +19220,7 @@ async function lbMeCard() {
    the next step: panel_leads_list (every business), panel_lead_page (one), panel_lead_save, panel_lead_person, panel_lead_join.
    /panel/leads = the list, /panel/leads/new = Add a lead, /panel/leads/<id> = a business. Only a name is ever needed. ── */
 const PL_ST = [['new', 'New', 'new'], ['following_up', 'Following up', 'fol'], ['paying', 'Paying', 'pay'], ['not_now', 'Not now', '']];
-const PL_FROM = { organiser: 'Organiser', event_submission: 'Event request', event_claim: 'Claim', place_claim: 'Claim', contact_form: 'Contact form', business_chat: 'Business chat', staff_lead: 'Met by staff', partner: 'Partner', order: 'Paid', met: 'Met in person', phone: 'Phone or WhatsApp', email: 'Email', event: 'Event', told: 'Someone told us' };
+const PL_FROM = { organiser: 'Organiser', event_submission: 'Event request', event_claim: 'Claim', place_claim: 'Claim', contact_form: 'Contact form', business_chat: 'Business chat', earn_venue: 'Scan and Earn', staff_lead: 'Met by staff', partner: 'Partner', order: 'Paid', met: 'Met in person', phone: 'Phone or WhatsApp', email: 'Email', event: 'Event', told: 'Someone told us' };
 const PL_ADD = ['met', 'phone', 'email', 'event', 'told'];
 const PL_RANK = { event: 0, claim: 0, reply: 1, order: 2, follow: 3, hello: 4, renew: 6, find: 7 };
 let plRows = [], plMe = null, plTeam = [], plLoaded = false, plQ = '', plMax = 50, plSub = '', plBiz = null, plEd = null, plNote = null, plMenu = null, plUndo = null;
@@ -19315,7 +19315,7 @@ function plAddPage() {
 const PL_SAID = { business_chat: 1, contact_form: 1, staff_lead: 1, event_claim: 1 };
 function plHist(h, i) {
   const s = h.said, chat = Array.isArray(s), any = chat ? s.length : s, ev = h.ev_name || 'an event';
-  const text = h.kind === 'business_chat' ? 'Chatted with us' : h.kind === 'contact_form' ? 'Sent the contact form' : h.kind === 'event_submission' ? 'Asked to list ' + ev : h.kind === 'event_claim' ? 'Claimed ' + ev : h.kind === 'place_claim' ? 'Claimed ' + (h.ev_name || 'a place')
+  const text = h.kind === 'business_chat' ? 'Chatted with us' : h.kind === 'contact_form' ? 'Sent the contact form' : h.kind === 'earn_venue' ? 'Asked to join Scan and Earn' : h.kind === 'event_submission' ? 'Asked to list ' + ev : h.kind === 'event_claim' ? 'Claimed ' + ev : h.kind === 'place_claim' ? 'Claimed ' + (h.ev_name || 'a place')
     : h.kind === 'order' ? 'Paid ' + hmMoney((h.amount || 0) / 100, h.currency) + ' for ' + ((h.items || []).map((x) => (OR_ITEM[x.key] || x.key || '').toLowerCase()).filter(Boolean).join(' and ') || 'an order') + (h.step === 'refunded' ? ', refunded' : '')
     : h.kind === 'staff_lead' ? 'Met by ' + (h.by ? h.by.split(' ')[0] : 'staff') : h.kind === 'partner' ? 'Joined the partner plan' : 'Added as an organiser';
   const open = plEd && plEd.k === 'read' && plEd.i === i;
@@ -19338,9 +19338,10 @@ function plPage() {
   const pForm = (p, isNew) => '<div class="pl-pf">' + plPForm(p) + (ed.sure ? '<p class="pl-ask">Remove ' + hmE(plP1(p)) + '?</p><div class="pl-acts">' + btn('data-pl-x', 'Keep') + btn('data-pl-prm', 'Remove', 'no') + '</div>' : '<div class="pl-acts">' + (isNew ? '' : btn('data-pl-psure', 'Remove person', 'no pl-left')) + btn('data-pl-x', 'Cancel') + btn('data-pl-psave', isNew ? 'Save person' : 'Save', 'go') + '</div>') + '</div>';
   const people = (b.people || []).map((p, i) => (ed.k === 'person' && ed.i === i ? pForm(p) : '<div class="pl-p"><span><b>' + hmE(plP1(p)) + '</b>' + ([p.name && p.role, p.name ? p.email || p.phone : ''].filter(Boolean).map((x) => '<small>' + hmE(x) + '</small>').join('')) + '</span><span class="hm-a">' + (p.email ? '<a class="hm-b" href="mailto:' + hmE(p.email) + '">Email</a>' : '') + (plWa(p.phone) ? '<a class="hm-b" href="' + plWa(p.phone) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') + btn('data-pl-pe="' + i + '"', 'Edit') + '</span></div>')).join('') + (ed.k === 'pnew' ? pForm({}, 1) : '');
   main.innerHTML = plBar(b.name, '<span class="hm-a">' + btn('data-pl-ed="biz"', 'Edit') + btn('data-pl-ed="del"', 'Delete', 'no') + '</span>')
-    + (ed.k === 'del' ? '<div class="pl-card pl-line pl-del"><span><b>Delete ' + hmE(b.name) + '?</b><small>It leaves Leads. Their events and orders stay.</small></span><span class="hm-a">' + btn('data-pl-x', 'Keep it') + btn('data-pl-del', 'Delete', 'no') + '</span></div>' : '') + plErr
-    + '<div class="pl-cols"><div>' + ((b.same || []).length ? sec('Same business?', '<div class="pl-card">' + b.same.map((s) => '<div class="pl-p"><span><b>' + hmE(s.name) + '</b>' + (s.city ? '<small>' + hmE(s.city) + '</small>' : '') + '</span><span class="hm-a">' + btn('data-pl-no="' + s.id + '"', 'No') + btn('data-pl-join="' + s.id + '"', 'Join them', 'go') + '</span></div>').join('') + '</div>') : '')
-    + sec('Next step', next) + sec('Status', plChips('data-pl-st', PL_ST.map((s) => [s[0], s[1]]), b.status)) + sec('With', give) + (det.includes('<p>') || ed.k === 'biz' ? sec('Details', det) : '')
+    + (ed.k === 'del' ? '<div class="pl-card pl-line pl-del"><span><b>Delete ' + hmE(b.name) + '?</b><small>Their events and orders stay</small></span><span class="hm-a">' + btn('data-pl-x', 'Keep it') + btn('data-pl-del', 'Delete', 'no') + '</span></div>' : '') + plErr
+    + '<div class="pl-cols"><div>' + sec('Next step', next)
+    + ((b.same || []).length ? sec('Same business?', '<div class="pl-card">' + b.same.map((s) => '<div class="pl-p"><span><b>' + hmE(s.name) + '</b>' + (s.city ? '<small>' + hmE(s.city) + '</small>' : '') + '</span><span class="hm-a">' + btn('data-pl-no="' + s.id + '"', 'No') + btn('data-pl-join="' + s.id + '"', 'Join them', 'go') + '</span></div>').join('') + '</div>') : '')
+    + sec('Status', plChips('data-pl-st', PL_ST.map((s) => [s[0], s[1]]), b.status)) + sec('With', give) + (det.includes('<p>') || ed.k === 'biz' ? sec('Details', det) : '')
     + sec('People', people ? '<div class="pl-card">' + people + '</div>' : '', ed.k === 'pnew' ? '' : btn('data-pl-pnew', 'Add a person')) + '</div><div>'
     + ((b.history || []).length ? sec('History', '<div class="pl-card">' + b.history.map(plHist).join('') + '</div>') : '')
     + sec('Notes', '<div class="pl-card"><textarea id="pl-note" rows="3" maxlength="8000" placeholder="Add a note" aria-label="Notes">' + hmE(note) + '</textarea><div class="pl-acts">' + btn('data-pl-nsave', 'Save note') + '</div></div>') + '</div></div>';
@@ -19400,6 +19401,7 @@ $('pl-main').addEventListener('click', async (ev) => {
 async function plOpenSrc(h) {
   if (h.kind === 'order') { orOpen = h.id; switchTab('orders'); return; }
   if (h.kind === 'place_claim') { switchTab('claims'); return; }
+  if (h.kind === 'earn_venue') { switchTab('evenues'); return; }
   if (h.kind === 'organiser' || h.kind === 'partner') { await loadOrgs(); const o = ogRows.find((x) => x.id === h.id || x.slug === h.id); ogSel = o ? o.id : null; switchTab('orgs'); if (o) { renderOrgs(); ogDetail(); } return; }
   if (h.ev_status === 'pending') { switchTab('wait'); hmGo({ g: 'listings', row: 1, sel: 'ev:' + h.ev_id }); return; }
   history.replaceState(history.state, '', location.pathname + location.search + '#event=' + encodeURIComponent(h.ev_id)); evOpenFromHash();

@@ -501,7 +501,7 @@
     lead12(6, 'Pop-up Pasar', ['event_claim'], [['Hafiz']], 'not_now', 400, { k: 'closed' }, null, { with: HANA }),
     lead12(7, 'Batu Caves Night Market', ['organiser'], [], 'new', 168, { k: 'none', d: 7 }, { k: 'find' }),
     lead12(8, 'Imran', [], [['Imran', '', '']], 'new', 20, { k: 'none', d: 0 }, { k: 'hello' }, { from: 'met', city: null, history: [] }),
-    lead12(9, 'Kopi Kaki', ['contact_form'], [['Lina']], 'new', 500, { k: 'none', d: 20 }, { k: 'reply', to: 'contact_form' })];
+    lead12(9, 'Kopi Kaki', ['earn_venue'], [['Lina']], 'new', 500, { k: 'none', d: 20 }, { k: 'reply', to: 'earn_venue' })];
   var LEADS_OUT = {}, leadList = function (r) { var c = Object.assign({}, r); c.n_people = r.people.length; delete c.notes; delete c.same; delete c.history; return c; };
   function leadsRpc(fn, b) {
     var p = b.p || {}, r = LEADS.find(function (x) { return x.id === (b.p_id || b.p_business || b.p_keep); });
