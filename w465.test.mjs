@@ -104,6 +104,7 @@ else {
     assert.match(await p.innerText('#pm-side'), /Menu\s*Changes\s*Must try\s*2 of 8\s*Nasi lemak ayam\s*Rice\. Coconut rice, fried chicken, sambal\s*RM 12\s*Edit\s*Teh tarik\s*Drinks\s*RM 3\.50\s*Edit\s*Add a dish\s*Full menu\s*1 page[\s\S]*Live since [\s\S]*Owned by Nadia Rahman\. Edits here show on Suna and on their page\.\s*Hide menu\s*Save/);
     await p.click('[data-pm-add]'); await p.fill('#pm-n', 'Mee goreng udang'); await p.fill('#pm-p', 'RM 14'); await p.fill('#pm-s', 'Noodles'); await p.click('[data-pm-ok]');
     await p.fill('#pm-purl', 'https://example.test/menu-2.pdf'); await p.click('[data-pm-padd]');
+    await p.waitForFunction(() => !document.querySelector('#pm-side img.pm-pth'), null, { timeout: 15000 }).catch(() => {});   // the picture's web request can take a while to fail
     await p.waitForTimeout(300);   // B465-12: a page shows its picture (or a Page tile when it won't load); a PDF is a PDF tile
     assert.deepEqual(await p.$$eval('#pm-side .pm-pg .pm-pth', (a) => a.map((x) => x.tagName === 'IMG' ? 'img' : x.textContent)), ['Page', 'PDF']);
     assert.match(await p.innerText('#pm-side .pm-pages'), /1\s*Page\s*Open page 1\s*Remove\s*⋮⋮\s*2\s*PDF\s*Open the PDF\s*Up\s*Remove\s*Add page photos\s*Up to 18 more\. JPG, PNG, WebP or PDF\./);
@@ -250,6 +251,18 @@ else {
     assert.deepEqual(body.list, [{ section: 'Noodles', name: 'Signature Sirloin Mee', price: 'RM 39.90' }, { section: 'Drinks', name: 'Kopi O', price: 'RM 3.20' }, { section: 'Drinks', name: 'Teh tarik', price: 'RM 3.50' }]);
     assert.match(await p.textContent('#pm-msg'), /Saved, but not the price list: the server can’t keep it yet/);
     assert.match(await p.innerText('#pm-side'), /Price list\s*3 of 150/, 'kept on screen');
+    assert.deepEqual(errs, []); await ctx.close();
+  });
+  await t('Panel: a slow answer never lands on top of a newer tap: filters, places and a closed panel', async () => {
+    const { ctx, p, errs } = await go('dark', 1440);
+    await p.evaluate(() => { window.__slow = () => 0; const f = window.fetch; window.fetch = async function (i, init) { const m = /\/rpc\/([a-z0-9_]+)/.exec(String((i && i.url) || i)); let b = {}; try { b = JSON.parse(init && init.body) || {}; } catch (e) {} const ms = m ? window.__slow(m[1], b) : 0; const r = await f.apply(this, arguments); if (ms) await new Promise((ok) => setTimeout(ok, ms)); return r; }; });
+    await p.evaluate(() => { window.__slow = (n, b) => (n === 'panel_place_chip_ids' && b.p_chip === 'food_drink' ? 1200 : 0); });
+    await p.evaluate(() => { document.querySelector('[data-pm-chip="food_drink"]').click(); }); await p.waitForTimeout(300);
+    await p.evaluate(() => { pmChip = 'no_menu_yet'; pmRender(); }); await p.waitForTimeout(500); await p.evaluate(() => { document.querySelector('#pm-main .pm-list').dataset.mark = '1'; }); await p.waitForTimeout(1300); assert.equal(await p.locator('#pm-main .pm-list[data-mark]').count(), 1, 'the first filter came late and changed nothing'); assert.equal(await p.locator('[data-pm-chip].on').getAttribute('data-pm-chip'), 'no_menu_yet');
+    await p.evaluate(() => { window.__slow = () => 0; pmChip = 'food_drink'; return pmRender(); }); await p.waitForTimeout(300);
+    const ids = await p.evaluate(() => { const a = pmPlaces[0], b = Object.assign({}, a, { id: '00000000-0000-4000-8000-0000000000bb', name: 'Second place' }); window.__slow = (n, q) => (n === 'panel_place_highlights' && q.p_landmark_id === a.id ? 1000 : 0); pmSel = 'p:' + a.id; pmSeg = 'menu'; pmPlaceSide(a); pmSel = 'p:' + b.id; pmPlaceSide(b); return a.name; });
+    await p.waitForTimeout(1700); const side = await p.innerText('#pm-side'); assert.match(side, /Second place/); assert.ok(!side.includes(ids), 'the first place came late');
+    await p.evaluate(() => { const a = pmPlaces[0]; pmSel = 'p:' + a.id; pmPlaceSide(a); }); await p.click('#pm-side [data-er-x]'); await p.waitForTimeout(1500); assert.equal(await p.isHidden('#pm-side'), true, 'closed stays closed');
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();
