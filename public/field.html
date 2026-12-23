@@ -1031,25 +1031,15 @@
   .py-tiles { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 18px 0 0; } .py-tile { margin: 0; padding: 14px 18px; } .py-tile small { display: block; color: var(--muted); font-weight: 700; font-size: 14px; } .py-tile b { display: block; font-weight: 800; font-size: 20px; }
   .py-tiles .primary { width: auto; margin-left: auto; padding: 0 22px; } .py-note { color: var(--muted); font-weight: 700; font-size: 15px; margin: 16px 0 0; max-width: 720px; } .py-ok { color: #BFE0B4; font-weight: 700; margin: 10px 0 0; } html.pnl .py-ok { color: #406543; }
   /* W-444 Business */
-  .bz-head { display: flex; justify-content: flex-end; margin: -6px 0 12px; }
-  .bz-upd { color: var(--muted); font-size: 14px; white-space: nowrap; } .bz-upd.bad { padding: 4px 10px; border-radius: 8px; background: rgba(229,72,77,.20); color: #FF8A8E; font-weight: 700; } html.pnl .bz-upd.bad { background: #FBE4E5; color: #C4282E; }
-  .bz-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } .bz-tile, .bz-goal { padding: 16px; margin: 0; } .bz-tile span, .bz-goal span { display: block; color: var(--muted); font-size: 14px; }
-  .bz-tile b { display: block; margin: 6px 0 0; font-size: 28px; font-weight: 800; } .bz-tile small, .bz-goal small { display: block; margin: 6px 0 0; color: var(--muted); font-size: 14px; }
+  .bz-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; } .bz-tile, .bz-goal { padding: 16px; margin: 0; } .bz-tile p, .bz-goal p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0; } .bz-tile span, .bz-goal span { color: var(--muted); font-size: 14px; } .bz-d, .bz-live { flex: none; color: var(--muted); font-size: 14px; font-weight: 600; } .bz-d.bad { color: #FF8A8E; } html.pnl .bz-d.bad { color: #C4282E; } .bz-live { color: #8FD6A3; } html.pnl .bz-live { color: #1F7A3D; }
+  .bz-tile b { display: block; margin: 6px 0 0; font-size: 28px; font-weight: 800; }
   .bz-sec { margin: 26px 0 0; } .bz-sec h2 { margin: 0 0 10px; font-size: 18px; } .bz-goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   .bz-goal b { display: block; margin: 6px 0 10px; font-size: 24px; font-weight: 800; } .bz-goal b em { font-style: normal; font-size: 16px; color: var(--muted); font-weight: 600; }
-  .bz-bar { display: block; height: 6px; border-radius: 3px; background: rgba(127,127,127,.25); overflow: hidden; } .bz-bar > i { display: block; height: 100%; background: #BFE0B4; border-radius: 3px; } html.pnl .bz-bar > i { background: #2E5B3B; }
+  .bz-goal b:last-child { margin-bottom: 0; } .bz-bar { display: block; height: 6px; border-radius: 3px; background: rgba(127,127,127,.25); overflow: hidden; } .bz-bar > i { display: block; height: 100%; background: #BFE0B4; border-radius: 3px; } html.pnl .bz-bar > i { background: #2E5B3B; }
   .bz-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } .bz-list { padding: 4px 16px; margin: 0; }
+  .bz-row b { margin-left: auto; text-align: right; overflow-wrap: anywhere; min-width: 0; } .bz-row > small { align-self: center; } .bz-row .hm-b { flex: none; text-decoration: none; } .bz-row:has(.hm-b) { align-items: center; padding: 8px 0; }
   .bz-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 16px; } .bz-row:first-child { border-top: 0; } .bz-row span { color: var(--muted); }
-  .bz-ask { padding: 12px 0; border-top: 1px solid var(--line); } .bz-ask:first-child { border-top: 0; } .bz-ask b { display: block; font-size: 16px; } .bz-ask small { display: block; margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-  .bz-none { margin: 12px 0; color: var(--muted); } .bz-sheet { display: inline-flex; width: auto; margin: 6px 0 14px; padding: 10px 16px; min-height: 44px; align-items: center; text-decoration: none; }
-  .bz-tblw { padding: 0; margin: 0; overflow-x: auto; } .bz-tbl td small { display: block; color: var(--muted); font-size: 14px; } .bz-tbl td.bad { color: #FF8A8E; } html.pnl .bz-tbl td.bad { color: #C4282E; }
-  .bz-tag { display: inline-block; padding: 4px 10px; border-radius: 8px; background: rgba(127,127,127,.22); color: var(--text); font-size: 14px; font-weight: 700; white-space: nowrap; }
-  .bz-tag.ok { background: #2E5B3B; color: #fff; } .bz-tag.bad { background: rgba(229,72,77,.20); color: #FF8A8E; } html.pnl .bz-tag.ok { background: #BFE0B4; color: #1F3A22; } html.pnl .bz-tag.bad { background: #FBE4E5; color: #C4282E; }
-  .bz-half { max-width: 560px; }
-  @media (max-width: 899px) { .bz-head { justify-content: flex-start; margin: 0 0 12px; } .bz-tiles { grid-template-columns: 1fr 1fr; } .bz-goals, .bz-two { grid-template-columns: 1fr; } .bz-tile b { font-size: 22px; }
-    .bz-tbl, .bz-tbl tbody { display: block; width: 100%; } .bz-tbl thead { display: none; } .bz-tbl tr { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; padding: 14px 16px; border-top: 1px solid var(--line); } .bz-tbl td { display: block; padding: 0; border: 0; }
-    .bz-tbl td:nth-child(1) { grid-column: 1; } .bz-tbl td:nth-child(6) { grid-column: 2; grid-row: 1; justify-self: end; } .bz-tbl td:nth-child(n+2):nth-child(-n+4) { grid-column: 1; } .bz-tbl td:nth-child(2)::before { content: 'Budget '; color: var(--muted); } .bz-tbl td:nth-child(3):not(:empty)::before { content: 'Spent '; color: var(--muted); }
-    .bz-tbl td:nth-child(4):not(:empty)::before { content: 'Left '; color: var(--muted); } .bz-tbl td:nth-child(5) { grid-column: 1 / -1; color: var(--muted); } }
+  @media (max-width: 899px) { .bz-tiles { grid-template-columns: 1fr 1fr; } .bz-goals, .bz-two { grid-template-columns: minmax(0, 1fr); } .bz-tile b { font-size: 22px; } .bz-tile p { align-items: flex-start; } }
   /* HOST-1612 Suna events */
   #pane-suna a, #pane-suna .linkish { color: #C9BFFF; } html.pnl #pane-suna a, html.pnl #pane-suna .linkish { color: #4A37B0; } #pane-suna .sn-acts a.ghost { color: var(--text); }
   .sn-chips { display: flex; gap: 8px; margin: 0 0 14px; } .sn-chips .chip[aria-pressed="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; }
@@ -1760,7 +1750,7 @@
   .wn-side .sn-sw { margin: 18px 0 0; } .wn-side .sn-sw b { font-size: 16px; color: var(--text); } .wn-side .sn-sw small { font-weight: 500; } .wn-look { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .wn-card { padding: 14px 16px; border-radius: 18px; background: #1D2B22; color: #fff; min-width: 0; overflow-wrap: anywhere; } html.pnl .wn-side .wn-card:not(.push) small { color: #fff; } .wn-card.push { background: rgba(127,127,127,.10); border: 1px solid var(--line); color: var(--text); } .wn-card b { display: block; font-size: 15.5px; } .wn-card small { display: block; font-size: 14px; opacity: .8; } .wn-card i { display: inline-block; margin: 10px 0 0; padding: 8px 12px; border-radius: 999px; background: #fff; color: #140F2E; font: 700 14px/1.2 var(--font); }
   .wn-log { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .wn-log span:last-child { color: var(--muted); flex: none; }
   .wn-ft { margin: 18px 0 0; } .wn-ft > div .hm-b { min-height: 44px; } .wn-ft > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; } .wn-ft p { margin: 0 0 10px; } .wn-side .ghost.red { border-color: #FF8A8E; color: #FF8A8E; } html.pnl .wn-side .ghost.red { border-color: #C4282E; color: #C4282E; }
-  @media (max-width: 899px) { .wn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .wn-row.hd { display: none; } .wn-row:nth-child(2) { border-top: 0; } .wn-row > .num, .wn-row > .big { display: none; } .wn-row > span:nth-child(1) { grid-column: 1; grid-row: 1; } .wn-row > .end { grid-column: 2; grid-row: 1; } .wn-row > span:nth-child(2), .wn-row > span:nth-child(3) { grid-column: 1 / -1; color: var(--muted); } .wn-row > .big:not(:empty) { display: block; grid-column: 1 / -1; margin-top: 4px; } #pane-camp { padding-top: 16px; } .pn-tabs.sub { padding-bottom: 12px; } .wn-2.dates { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 899px) { .wn-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .wn-row.hd { display: none; } .wn-row:nth-child(2) { border-top: 0; } .wn-row > .num, .wn-row > .big { display: none; } .wn-row > span:nth-child(1) { grid-column: 1; grid-row: 1; } .wn-row > .end { grid-column: 2; grid-row: 1; } .wn-row > span:nth-child(2), .wn-row > span:nth-child(3) { grid-column: 1 / -1; color: var(--muted); } .wn-row > .big:not(:empty) { display: block; grid-column: 1 / -1; margin-top: 4px; } #pane-camp, #pane-biz { padding-top: 16px; } .pn-tabs.sub { padding-bottom: 12px; } .wn-2.dates { grid-template-columns: minmax(0, 1fr); } }
   #app.pn #back-home, #app.pn #tab-capture { display: none; } .pn-title { display: none; } #app.pn .pn-title { display: block; flex: 1; text-align: center; font-weight: 800; font-size: 16px; }
   #app.pn #btn-menu { font-size: 0; width: auto; padding: 0 14px; border-radius: 999px; min-height: 44px; } #app.pn #btn-menu::after { content: 'Menu'; font-size: 14px; font-weight: 700; }
   .pn-sheet { width: 100%; background: #1A1C1B; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom)); max-height: 88vh; overflow-y: auto; align-self: flex-end; }
@@ -3565,7 +3555,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v197';
+const BUILD = 'field-v198';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -20517,10 +20507,10 @@ async function pyPreview() {
   const { data } = await db.rpc('staff_payday_calc', { p_mode: d.mode, p_day: d.mode === 'set_date' ? Number(d.day) : null, p_anchor: d.mode === 'every_2_weeks' ? d.anchor : null, p_from: today }).then((r) => r, () => ({}));
   if (pyDraft === d) { d.next = data || null; pyTiles(); }
 }
-/* ── W-444 Panel > Business (PEN-005; claude/design/business-dashboard-1612/business-dashboard.png, Brian 16 Dec 10:33) ──
-   panel_business() (admin only): Penny's sheet synced twice a day (feed), live revenue and partners, spend asks, marketing lines.
-   MVP per Penny: tiles, Goals, Waiting on you (read-only, 'Open in the sheet'), Payroll and dues, Marketing, Owed to you. No 90-day
-   line or spending bars yet. Real numbers only: a tile or row whose number isn't in the feed is left out, never shown as 0. */
+/* ── P-011 Panel > Business (Ops - Design 23 Dec 16:55, Brian approved 16:45; claude/design/panel-home-2312/panel-business.jpg) ──
+   panel_business() (admin only): Penny's sheet as 'feed' (each value with its own as_of date and note) and the live part. Every figure
+   shows its own date, red after 8 days; a total is as old as its oldest input. A row with no value is left out, never blank or 0.
+   No home address and no account numbers. */
 let bzData = null;
 /* ── W-476 (Ops - Design frame 6E): Scan and Earn > Venues > Venue requests, from /kl/scan-and-earn/venues (Dex's
    earn_venue_requests_list / _mark). WhatsApp opens a chat; Set up opens Add a venue with the place, and marks the
@@ -20567,72 +20557,36 @@ async function bzLoad() {
 // P-001 (11): a money figure only when its row says MYR (Penny's payroll_monthly read 8.9 'months', drawn as RM9).
 const bzNum = (k, unit) => { const f = ((bzData || {}).feed || {})[k]; if (unit && f && f.unit && String(f.unit).toUpperCase() !== unit) return null; const v = f && f.value != null && String(f.value).trim() !== '' ? Number(f.value) : NaN; return Number.isFinite(v) ? v : null; };
 const bzRM = (v) => 'RM' + Math.round(Number(v)).toLocaleString('en-US');
-function bzDay(iso) { const t = Date.parse(String(iso).length === 10 ? iso + 'T00:00:00+08:00' : iso); if (!Number.isFinite(t)) return ''; const k = tmKL(t); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][k.wd] + ' ' + k.d + ' ' + TM_MON[k.m].slice(0, 3); }
-/** A marketing line's label from Penny's status words: [label, kind] (ok = green, bad = red, '' = grey). */
-function bzStatus(m) {
-  const s = String(m.status || '').trim(), over = Number(m.spent_myr) > Number(m.budget_myr) && Number(m.budget_myr) > 0;
-  if (over || /^used up/i.test(s)) return ['Over budget', 'bad'];
-  if (/^waiting/i.test(s)) return ['Waiting', ''];
-  if (/^cancel/i.test(s)) return ['Cancelled', ''];
-  if (/^backlog/i.test(s)) return ['Backlogged', ''];
-  if (/^estimate/i.test(s)) return ['Estimate', ''];
-  if (/^cap set/i.test(s)) return ['Cap set', 'ok'];
-  if (/^bought/i.test(s)) return ['Bought', 'ok'];
-  if (/^approved/i.test(s)) return ['Approved', 'ok'];
-  if (/^running/i.test(s)) return ['Running', 'ok'];
-  return [s.split(/[;,(]/)[0].slice(0, 24) || 'No status', ''];
-}
+const bzT = (iso) => (iso ? Date.parse(String(iso).length === 10 ? iso + 'T00:00:00+08:00' : iso) : NaN);
+/** 'Tue 5 Jan'; short: '16 Dec'; year: '3 Dec 2026'. */
+function bzDay(iso, how) { const t = bzT(iso); if (!Number.isFinite(t)) return ''; const k = tmKL(t), d = k.d + ' ' + TM_MON[k.m].slice(0, 3); return how === 'short' ? d : how === 'year' ? d + ' ' + k.y : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][k.wd] + ' ' + d; }
+/** The date to show for a figure made from these feed keys: the oldest one. */
+const bzOld = (feed, keys) => keys.map((k) => feed[k] && feed[k].as_of).filter((x) => Number.isFinite(bzT(x))).sort((a, b) => bzT(a) - bzT(b))[0] || '';
+/** 'Maybank (current account), Airwallex (business account)' as 'Maybank and Airwallex'. */
+const bzBanks = (v) => { const a = String(v || '').replace(/\([^)]*\)/g, '').split(/,| and /).map((x) => x.trim()).filter(Boolean); return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || ''; };
 function bzRender() {
-  const d = bzData || {}, live = d.live || {}, feed = d.feed || {}, box = $('bz-main'), E = tmEsc;
-  // 'Updated <date> by Penny': the newest date in her sheet; a red label when older than 8 days.
-  const asOf = Object.values(feed).map((f) => f && f.as_of).filter(Boolean).map((x) => Date.parse(String(x).length === 10 ? x + 'T00:00:00+08:00' : x)).filter(Number.isFinite);
-  const newest = asOf.length ? Math.max(...asOf) : (d.synced_at ? Date.parse(d.synced_at) : NaN);
-  const stale = Number.isFinite(newest) && Date.now() - newest > 8 * 86400000;
-  const upd = Number.isFinite(newest) ? '<span class="bz-upd' + (stale ? ' bad' : '') + '">Updated ' + E(bzDay(new Date(newest).toISOString())) + ' by Penny</span>' : '';
-  const tile = (label, val, sub) => val == null ? '' : '<div class="card bz-tile"><span>' + E(label) + '</span><b>' + E(val) + '</b>' + (sub ? '<small>' + E(sub) + '</small>' : '') + '</div>';
-  const cash = bzNum('cash_total', 'MYR'), mb = bzNum('cash_maybank', 'MYR'), aw = bzNum('cash_airwallex', 'MYR');
-  const months = (v) => v == null ? null : (Math.round(v * 10) / 10) + (v === 1 ? ' month' : ' months');
-  const tiles = [tile('Cash', cash == null ? null : bzRM(cash), mb != null && aw != null ? 'Maybank ' + bzRM(mb) + ' and Airwallex ' + bzRM(aw) : ''),
-    tile('Monthly burn', bzNum('burn_monthly', 'MYR') == null ? null : bzRM(bzNum('burn_monthly', 'MYR'))), tile('Runway', months(bzNum('runway_months'))),
-    tile('Runway with Lock Savings', months(bzNum('runway_months_with_lock')))].join('');
-  // Goals: users (live from PostHog when the sync has it), paid partners (live), revenue this month (live).
-  const mau = bzNum('mau_live') != null ? bzNum('mau_live') : bzNum('mau_current'), mauT = bzNum('mau_target');
-  const paid = Number.isFinite(Number(live.paid_partners)) ? Number(live.paid_partners) : bzNum('paid_partners'), paidT = bzNum('paid_partners_target'), comp = Number(live.comped_partners) || 0;
-  const rev = Number.isFinite(Number(live.revenue_mtd_myr)) ? Number(live.revenue_mtd_myr) : bzNum('revenue_mtd'), parts = live.revenue_parts || {};
-  const bar = (v, t) => t ? '<i class="bz-bar"><i style="width:' + Math.min(100, Math.round(100 * v / t)) + '%"></i></i>' : '';
-  const goal = (label, v, t, fmt, note) => v == null ? '' : '<div class="card bz-goal"><span>' + E(label) + '</span><b>' + E(fmt(v)) + (t ? ' <em>of ' + E(fmt(t)) + '</em>' : '') + '</b>' + bar(v, t) + (note ? '<small>' + E(note) + '</small>' : '') + '</div>';
-  const revNote = [['Tickets', parts.tickets], ['content orders', parts.content_orders], ['partner plans', parts.partner_plans]].filter(([, v]) => Number(v) > 0).map(([k, v]) => k + ' ' + bzRM(v)).join(', ');
-  const goals = [goal('Monthly active users', mau, mauT, (v) => Math.round(v).toLocaleString('en-US'), bzNum('mau_live') != null ? 'Live from PostHog.' : ''),
-    goal('Paid partners', paid, paidT, (v) => String(v), comp ? 'And ' + comp + (comp === 1 ? ' free partner' : ' free partners') : ''),
-    goal('Revenue this month', rev, null, bzRM, revNote ? revNote[0].toUpperCase() + revNote.slice(1) + '.' : '')].join('');
-  // Waiting on you: Penny's spend asks still waiting, read-only for now.
-  const sheet = /^https:\/\/docs\.google\.com\//.test(d.sheet_url || '') ? d.sheet_url : '';
-  const asks = (d.spend_waiting || []).map((x) => {
-    const cost = Number.isFinite(Number(x.cost_myr)) && String(x.cost_myr).trim() !== '' ? ', ' + bzRM(x.cost_myr) : (x.cost_myr ? ', ' + x.cost_myr : '');
-    const by = [x.target ? 'Target ' + x.target : '', x.asked_by ? 'Asked by ' + x.asked_by + (x.date_asked ? ' ' + x.date_asked : '') : ''].filter(Boolean).join('. ');
-    return '<div class="bz-ask"><div><b>' + E(String(x.what || '') + cost) + '</b>' + (by ? '<small>' + E(by) + '.</small>' : '') + (x.decision && !/^waiting on brian$/i.test(x.decision) ? '<small>' + E(x.decision) + '</small>' : '') + '</div></div>';
-  }).join('');
-  const waitHTML = '<section class="bz-sec"><h2>Waiting on you</h2><div class="card bz-list">' + (asks || '<p class="bz-none">Nothing waiting on you.</p>')
-    + (sheet && asks ? '<a class="ghost bz-sheet" href="' + E(sheet) + '" target="_blank" rel="noopener">Open in the sheet</a>' : '') + '</div></section>';
-  // Payroll and dues (roles and totals, no names).
-  const row = (k, v) => v == null || v === '' ? '' : '<div class="bz-row"><span>' + E(k) + '</span><b>' + E(v) + '</b></div>';
-  const dateOf = (k) => { const f = feed[k]; return f && f.value ? bzDay(f.value) : ''; };
-  const pay = [row('People', bzNum('headcount') == null ? null : String(bzNum('headcount'))), row('Payroll a month', bzNum('payroll_monthly', 'MYR') == null ? (bzNum('payroll_monthly') == null ? null : 'Check the sheet') : bzRM(bzNum('payroll_monthly', 'MYR'))),
-    row('Next pay day', dateOf('next_pay_date')), row('EPF, SOCSO, EIS and PCB due', dateOf('next_statutory_due'))].join('');
-  const payHTML = pay ? '<section class="bz-sec"><h2>Payroll and dues</h2><div class="card bz-list">' + pay + '</div></section>' : '';
-  // Marketing: Penny's lines with their status as a label (over budget red).
-  const mk = d.marketing || [];
-  const mkRows = mk.map((m) => { const [lab, kind] = bzStatus(m); const left = Number(m.remaining_myr);
-    return '<tr><td><b>' + E(m.line || '') + '</b>' + (m.channel ? '<small>' + E(m.channel) + '</small>' : '') + '</td><td>' + (m.budget_myr != null ? bzRM(m.budget_myr) : '') + '</td><td' + (kind === 'bad' ? ' class="bad"' : '') + '>' + (m.spent_myr != null && Number(m.spent_myr) > 0 ? bzRM(m.spent_myr) : '') + '</td><td>' + (Number.isFinite(left) && left > 0 ? bzRM(left) : '') + '</td><td>' + E(m.target || '') + '</td>'
-      + '<td><span class="bz-tag ' + kind + '" title="' + E(m.status || '') + '">' + E(lab) + '</span></td></tr>'; }).join('');
-  const mkHTML = mk.length ? '<section class="bz-sec"><h2>Marketing</h2><div class="card bz-tblw"><table class="dk-tbl bz-tbl"><thead><tr><th>Line</th><th>Budget</th><th>Spent</th><th>Left</th><th>Target</th><th>Status</th></tr></thead><tbody>' + mkRows + '</tbody></table></div></section>' : '';
-  // Owed to you.
-  const owed = [row('Company costs you paid', bzNum('owed_to_brian', 'MYR') == null ? null : bzRM(bzNum('owed_to_brian', 'MYR'))), row('Director’s loans', bzNum('director_loans_total', 'MYR') == null ? null : bzRM(bzNum('director_loans_total', 'MYR')))].join('');
-  const owedHTML = owed ? '<section class="bz-sec bz-half"><h2>Owed to you</h2><div class="card bz-list">' + owed + (sheet ? '<a class="ghost bz-sheet" href="' + E(sheet) + '" target="_blank" rel="noopener">See the list</a>' : '') + '</div></section>' : '';
-  box.innerHTML = (upd ? '<div class="bz-head">' + upd + '</div>' : '')   // the page heading is the shell's (one heading on screen)
-    + (tiles ? '<div class="bz-tiles">' + tiles + '</div>' : '')
-    + (goals ? '<section class="bz-sec"><h2>Goals</h2><div class="bz-goals">' + goals + '</div></section>' : '')
-    + '<div class="bz-two">' + waitHTML + payHTML + '</div>' + mkHTML + owedHTML;
+  const d = bzData || {}, live = d.live || {}, feed = d.feed || {}, E = tmEsc, num = bzNum, rm = (k) => { const v = num(k, 'MYR'); return v == null ? '' : bzRM(v); };
+  const date = (iso) => (iso && bzDay(iso, 'short') ? '<small class="bz-d' + (Date.now() - bzT(iso) > 9 * 86400000 ? ' bad' : '') + '">' + bzDay(iso, 'short') + '</small>' : '');   // as_of is a day, so 'older than 8 days' starts once the 9th has passed
+  const months = (k) => { const v = num(k); return v == null ? '' : (Math.round(v * 10) / 10) + (v === 1 ? ' month' : ' months'); };
+  const banks = ['cash_maybank', 'cash_airwallex'].filter((k) => rm(k)), cash = ['cash_total', ...banks], run = [...cash, 'burn_monthly'];
+  const tiles = [['Cash', rm('cash_total'), cash], ['Monthly burn', rm('burn_monthly'), ['burn_monthly']], ['Runway', months('runway_months'), ['runway_months', ...run]], ['Runway with Lock Savings', months('runway_months_with_lock'), ['runway_months_with_lock', 'lock_savings_myr', ...run]]]
+    .filter((x) => x[1]).map(([l, v, k]) => '<div class="card bz-tile"><p><span>' + l + '</span>' + date(bzOld(feed, k)) + '</p><b>' + E(v) + '</b></div>').join('');
+  const row = (k, v, end) => (v ? '<div class="bz-row"><span>' + E(k) + '</span><b>' + E(v) + '</b>' + (end || '') + '</div>' : '');
+  const sec = (t, body, cls) => (body ? '<section class="bz-sec"><h2>' + t + '</h2><div class="' + (cls || 'card bz-list') + '">' + body + '</div></section>' : '');
+  const where = banks.filter((k) => num(k, 'MYR')).map((k) => row({ cash_maybank: 'Maybank', cash_airwallex: 'Airwallex' }[k], rm(k), (/estimate/i.test(feed[k].note || '') ? '<small class="bz-d">Estimate</small>' : '') + date(feed[k].as_of))).join('');
+  // Goals: 'Live' only on a number read live; one that fell back to the sheet shows the sheet's date.
+  const isN = (v) => v != null && String(v).trim() !== '' && Number.isFinite(Number(v)), pick = (v, k) => (isN(v) ? [Number(v), '<small class="bz-live">Live</small>'] : [num(k), date(feed[k] && feed[k].as_of)]);
+  const mau = num('mau_live') != null ? [num('mau_live'), '<small class="bz-live">Live</small>'] : pick(null, 'mau_current'), paid = pick(live.paid_partners, 'paid_partners'), rev = pick(live.revenue_mtd_myr, 'revenue_mtd');
+  const goals = [['Monthly active users', mau, num('mau_target'), (v) => Math.round(v).toLocaleString('en-US')], ['Paid partners', paid, num('paid_partners_target'), String], ['Revenue this month', rev, null, bzRM]].filter(([, v, t]) => v[0] != null && (v[0] || t))
+    .map(([l, v, t, fmt]) => '<div class="card bz-goal"><p><span>' + l + '</span>' + v[1] + '</p><b>' + E(fmt(v[0])) + (t ? ' <em>of ' + E(fmt(t)) + '</em>' : '') + '</b>' + (t ? '<i class="bz-bar"><i style="width:' + Math.max(0, Math.min(100, Math.round(100 * v[0] / t))) + '%"></i></i>' : '') + '</div>').join('');
+  const val = (k) => String((feed[k] && feed[k].value) || '').trim(), day = (k, how) => (val(k) ? bzDay(val(k), how) : ''), owe = (k) => (num(k, 'MYR') ? rm(k) : '');
+  const pay = row('People', num('headcount') ? String(num('headcount')) : '') + row('Payroll a month', num('payroll_monthly') == null ? '' : num('payroll_monthly', 'MYR') == null ? 'Check the sheet' : rm('payroll_monthly')) + row('Next pay day', day('next_pay_date')) + row('EPF, SOCSO, EIS and PCB due', day('next_statutory_due'));
+  const owed = row('Company costs you paid', owe('owed_to_brian')) + row('Director’s loans', owe('director_loans_total'));
+  const co = row('Company', val('company_name')) + row('Registration number', val('registration_number')) + row('Incorporated', day('incorporated_on', 'year')) + row('Company secretary', val('company_secretary')) + row('Share capital', owe('share_capital')) + row('Bank accounts', bzBanks(val('bank_accounts')));
+  const order = ['doc_statutory_records', 'doc_records_register', 'doc_registrations', 'doc_bank', 'doc_invoices', 'doc_finance_tracker'], at = (k) => (order.indexOf(k) + 1 || 99);
+  const docs = Object.keys(feed).filter((k) => /^doc_/.test(k) && feed[k].label && /^https:\/\/[^\s"'<>]+$/.test(val(k))).sort((a, b) => at(a) - at(b)).map((k) => '<div class="bz-row"><span>' + E(feed[k].label) + '</span><a class="hm-b" href="' + E(val(k)) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + E(feed[k].label) + '">Open</a></div>').join('');
+  const two = (a, b) => (a || b ? '<div class="bz-two">' + a + b + '</div>' : '');
+  $('bz-main').innerHTML = (tiles ? '<div class="bz-tiles">' + tiles + '</div>' : '') + sec('Where the cash is', where) + sec('Goals', goals, 'bz-goals') + two(sec('Payroll and dues', pay), sec('Owed to you', owed)) + two(sec('Company', co), sec('Company documents', docs)) || '<p class="hm-none">No business numbers yet</p>';
 }
 /* ── HOST-1612 Events > Suna events (Brian approved 16 Dec 13:43; claude/design/suna-events-1612/suna-events-panel.png) ──
    Suna's own events: list (Upcoming / Past / Drafts), New / Edit in the side sheet, the event page (numbers, tickets, Open the
