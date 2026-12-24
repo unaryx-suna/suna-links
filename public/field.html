@@ -1711,7 +1711,7 @@
   .hm-one { max-width: 640px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .hm-one h2 { margin: 2px 0 10px; font-size: 22px; line-height: 28px; overflow-wrap: anywhere; } .hm-lab { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; } .hm-say { margin: 0 0 14px; font-size: 16px; line-height: 23px; white-space: pre-wrap; overflow-wrap: anywhere; } .hm-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .hm-acts .hm-b { min-height: 44px; }
   .hm-hide { display: block; margin: 14px 0 0; }
   /* P-027 a business's request */
-  .rq-dl { padding: 4px 16px; } .rq-dl p { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; margin: 0; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; } .rq-dl p:first-child { border-top: 0; } .rq-dl span { color: var(--muted); } .rq-dl b { overflow-wrap: anywhere; } .rq-dl a { color: inherit; text-decoration: underline; } .rq-s { margin: 26px 0 0; } .rq-why { display: grid; gap: 8px; margin: 6px 0 16px; } .rq-why .hm-b { width: 100%; min-width: 0; white-space: normal; padding: 8px 16px; min-height: 44px; justify-content: flex-start; text-align: left; } .cm-box:has(.rq-why) [data-yes]:disabled { opacity: 1; background: #2A2C2B; border-color: transparent; color: #A9ADAB; } html.pnl .cm-box:has(.rq-why) [data-yes]:disabled { background: #E4E4E0; color: #5C5C66; } .cm-box p + p { margin-top: 2px; } .rq-a { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; } #pane-spots .hm-tag.bad { color: #FF8A8E; border-color: currentColor; } html.pnl #pane-spots .hm-tag.bad { color: #B3261E; } .hm-t.c4n > div { grid-template-columns: 1.5fr 1.2fr 1.3fr .7fr 252px; } @media (max-width: 899px) { .hm-t.c4n > .hm-r { grid-template-columns: minmax(0, 1fr); } .hm-t.c4n .hm-a { grid-column: 1; grid-row: auto; margin-top: 8px; } .hm-t.c4n .hm-a .hm-b { flex: 1 1 auto; } }
+  .rq-dl { padding: 4px 16px; } .rq-dl p { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; margin: 0; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; } .rq-dl p:first-child { border-top: 0; } .rq-dl span { color: var(--muted); } .rq-dl b { overflow-wrap: anywhere; } .rq-dl a { color: inherit; text-decoration: underline; display: inline-block; padding: 13px 0; margin: -13px 0; } .rq-s { margin: 26px 0 0; } .rq-why { display: grid; gap: 8px; margin: 6px 0 16px; } .rq-why .hm-b { width: 100%; min-width: 0; white-space: normal; padding: 8px 16px; min-height: 44px; justify-content: flex-start; text-align: left; } .cm-box:has(.rq-why) [data-yes]:disabled { opacity: 1; background: #2A2C2B; border-color: transparent; color: #A9ADAB; } html.pnl .cm-box:has(.rq-why) [data-yes]:disabled { background: #E4E4E0; color: #5C5C66; } .cm-box p + p { margin-top: 2px; } .rq-a { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; } #pane-spots .hm-tag.bad { color: #FF8A8E; border-color: currentColor; } html.pnl #pane-spots .hm-tag.bad { color: #B3261E; } .hm-t.c4n > div { grid-template-columns: 1.5fr 1.2fr 1.3fr .7fr 252px; } @media (max-width: 899px) { .hm-t.c4n > .hm-r { grid-template-columns: minmax(0, 1fr); } .hm-t.c4n .hm-a { grid-column: 1; grid-row: auto; margin-top: 8px; } .hm-t.c4n .hm-a .hm-b { flex: 1 1 auto; } }
   /* P-029 Users */
   .us-find { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; } #pane-users .us-find input { flex: 1; min-width: 0; width: auto; min-height: 48px; margin: 0; } .us-find .hm-b { min-height: 48px; padding: 0 22px; } .us-find small { flex: none; color: var(--muted); font-size: 14px; }
   .c15 > div { grid-template-columns: 2.2fr 1.1fr .8fr 1.2fr 1.8fr 84px; } .us-who { display: flex; align-items: center; gap: 12px; min-width: 0; } .us-who > span { min-width: 0; } .us-who b, .us-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .us-who small { color: var(--muted); font-size: 14px; line-height: 19px; }
@@ -3620,7 +3620,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v224';
+const BUILD = 'field-v233';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -7177,6 +7177,7 @@ async function doSave() {
       featured: cap.featured,
       // W-88: he already saw this page's look-alikes and said it's different.
       confirmDuplicate: dupeDismissed === true,
+      request: cap.request || null,   // P-039: the business request this place was opened from
       // Resolved at SAVE time from the place's coordinate, not at upload time —
       // by then `cap` has been reset for the next capture.
       countryCode: countryCodeForCapture(),
@@ -7563,6 +7564,7 @@ async function drainQueue() {
         await idbDelete('queue', item.id);
         queueNotify(item.id, 'saved');
         if (made && made.cityWarning) showCityLine(item.label, made.cityWarning);
+        if (made && made.linked) pzReqDone(item.request, item.row.id, !made.stillHidden);   // P-039
         if (made && made.liveNow) { const p = $('save-cityline'); p.textContent = (item.label || 'That place') + ': saved. It’s live now.'; p.hidden = false; }   // W-359
         if (made && made.stillHidden) { const p = $('save-cityline'); p.textContent = (item.label || 'That place') + ' is saved, but hidden. ' + hiddenLine(made.stillHidden); p.hidden = false; }   // W-370 (1)
         if (made && made.note) { const p = $('save-cityline'); p.textContent = (item.label || 'That place') + ': ' + made.note; p.hidden = false; }   // W-370 (4)
@@ -7595,6 +7597,7 @@ async function drainQueue() {
         item.state = item.attempts >= 5 || e.final ? 'failed' : 'pending';
         await idbPut('queue', item);
         queueNotify(item.id, item.state, message);
+        if (item.request && item.state === 'failed') plToast(message);   // P-039: nothing was saved, and it says so
       }
     }
   } finally {
@@ -7697,7 +7700,7 @@ const MANUAL_KEYS = ['description', 'operating_hours', 'hours_source', 'hours_so
 
 /** The request for one queued capture: `buildRow`'s row in the manual shape.
  *  Empty values are left out; the server drops anything it doesn't list. */
-function manualBody(row, confirmDuplicate) {
+function manualBody(row, confirmDuplicate, request) {
   const m = { id: row.id, name: row.name, category: row.category, lat: row.latitude, lng: row.longitude };
   if (row.address) m.address = row.address;
   // W-91 (I-241, v11): the form's city when it has one (within 25 km, or his
@@ -7709,6 +7712,7 @@ function manualBody(row, confirmDuplicate) {
   if (m.cover_source && m.cover_source !== 'user' && m.cover_source !== 'google_places') m.cover_source_ref = row.cover_source_ref == null ? '' : row.cover_source_ref;
   const b = { manual: m };
   if (confirmDuplicate) b.confirm_duplicate = true;
+  if (request) b.request_id = request;   // P-039: made and linked to the business that asked, in one go
   return b;
 }
 
@@ -7720,8 +7724,9 @@ function manualOutcome(status, body) {
   body = body || {};
   if (status === 200 && body.added) {
     const w = typeof body.city_warning === 'string' && body.city_warning.trim() ? body.city_warning.trim() : null;
-    return { ok: true, cityWarning: w, existing: body.existing === true };
+    return { ok: true, cityWarning: w, existing: body.existing === true, ...(body.linked === true ? { linked: true } : {}) };
   }
+  if (status === 409 && body.request) return { error: body.request === 'owned' ? 'Didn’t save. Another business has this place' : 'Didn’t save. That request is answered', final: true };   // P-039
   const d = body.duplicate && body.duplicate.match;
   if (status === 409 && d) {
     return { error: 'Looks like ' + d.name + ', already in Suna (' + (body.duplicate.by || 'a look-alike') + '). Tap Add anyway if it is a different place.',
@@ -7738,8 +7743,9 @@ function manualOutcome(status, body) {
 /** One admin's new capture through the manual mode. Throws with the server's
  *  message; a look-alike or refusal is marked so the queue stops on it. */
 async function addManualPlace(item, row) {
-  const res = await amCall(fetch, SUPABASE_URL, SUPABASE_ANON_KEY, await amToken(), manualBody(row, item.confirmDuplicate));
+  const res = await amCall(fetch, SUPABASE_URL, SUPABASE_ANON_KEY, await amToken(), manualBody(row, item.confirmDuplicate, item.request));
   const out = manualOutcome(res.status, res.body);
+  if (out.ok && item.request && !out.linked) out.note = 'added, not linked. Open it and link it to the business.';   // P-039: a server without the link says so
   if (out.ok) return out;
   const e = new Error(out.error);
   e.final = !!out.final;
@@ -9543,6 +9549,7 @@ async function openQueued(id) {
   }
 
   cap = blank();
+  cap.request = item.request || null;   // P-039
   cap.id = row.id || item.id;
   cap.editing = true;                      // already dupe-checked when captured
   // A queued EDIT is on the server; a queued NEW capture is not, and must still
@@ -11142,7 +11149,7 @@ function evSearch() {
   }, 300);
 }
 /* P-030: delete an event (panel-2412-event-delete.sql). It leaves Suna at once, nobody is told, and it can come back for 30 days. */
-const EV_DEL = /[?&]fixture=1/.test(location.search);   // off on live until panel-2412-event-delete.sql has run: no dead button
+const EV_DEL = !!window.__SUNA_FIXTURE__;   // off on live until panel-2412-event-delete.sql has run: no dead button. Never by the address alone (Dex 24 Dec)
 if (!EV_DEL) $('ev-filter-deleted').hidden = true;
 let evGone = null, evGoneBad = false;
 const EV_NODEL = [[/^paid$/, ['Someone has a ticket or an order', 'Cancel it so they are told and refunded']], [/^booked$/, ['Someone on the team is booked on this', 'Take them off first']], [/^message$/, ['A message about this is waiting to go out', 'Cancel the message first']]];
@@ -14450,7 +14457,7 @@ function hmCount() {   // the two tabs' numbers; Home's in the side menu is both
   set('wait-count', hmLeads().length + hmEvents().length + pzBiz.requests.length + pcRows.length + hmPaid().length); set('inbox-count', hmUnread().length);
 }
 const hmBtn = (to, label, cls) => '<button type="button" class="hm-b' + (cls ? ' ' + cls : '') + '" data-hm="' + hmE(to) + '">' + label + '</button>';
-const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.tag ? '<i class="hm-tag' + (/ due /.test(m.tag) ? ' due' : '') + '">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
+const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.two ? m.two.map(hmE).join('<br>') : m && m.tag ? '<i class="hm-tag' + (/ due /.test(m.tag) ? ' due' : '') + '">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
 const hmTable = (cls, cols, rows) => '<div class="hm-t ' + cls + '"><div class="hm-th">' + cols.map((c) => '<span>' + c + '</span>').join('') + '<span></span></div>' + rows.join('') + '</div>';
 const hmSec = (id, name, n, all, body) => '<section class="hm-sec" id="hm-' + id + '"><div class="hm-h"><h2>' + name + '</h2>' + (n ? '<em>' + n + '</em>' : '') + (all ? hmBtn(all, 'See all') : '') + '</div>' + body + '</section>';
 const hmLeadRow = (x) => hmRow(x.r.name, [plWho(x.r) === x.r.name ? '' : plWho(x.r), hmFrom(x.r), wtDay(x.at)], hmBtn('lead:' + x.id, 'Open'));
@@ -14477,7 +14484,7 @@ function hmDraw() {
     : '<div class="hm-tiles' + (tiles.length > 5 ? ' six' : tiles.length > 4 ? ' five' : '') + '">' + tiles.map(([to, name, n]) => '<button type="button" class="hm-tile" data-hm-to="hm-' + to + '"><b>' + n + '</b><span>' + name + '</span></button>').join('') + '</div>'
       + (ld.length ? hmSec('leads', 'New leads', ld.length, 'tab:plead', hmTable('c4', ['Business', 'Contact', 'From', 'When'], ld.slice(0, 3).map(hmLeadRow))) : '')
       + (ev.length ? hmSec('events', 'Event requests', ev.length, 'g:listings', hmTable('c3', ['Event', 'Organiser', 'Date'], ev.slice(0, 3).map(hmEventRow))) : '')
-      + (pzBiz.requests.length ? hmSec('newplaces', 'New places', pzBiz.requests.length, 'tab:spots', hmTable('c4 c4n', ['Place', 'Who', 'Address', 'When'], pzBiz.requests.slice(0, 3).map((r) => hmRow(r.name || 'A place', [pzWho(r), pzHouse(r.address), wtDay(r.at)], hmBtn('preq:' + r.id, 'Open') + hmBtn('preqno:' + r.id, 'Not a place for Suna'))))) : '')
+      + (pzBiz.requests.length ? hmSec('newplaces', 'New places', pzBiz.requests.length, 'tab:spots', hmTable('c4 c4n', ['Place', 'Who', 'Address', 'When'], pzBiz.requests.slice(0, 3).map((r) => hmRow(r.name || 'A place', [pzWho(r), r.located === false ? { two: [pzHouse(r.address), 'No location yet'] } : pzHouse(r.address), wtDay(r.at)], hmBtn('preq:' + r.id, 'Open') + hmBtn('preqno:' + r.id, 'Not a place for Suna'))))) : '')
       + (pcRows.length ? hmSec('pclaims', 'Place claims', pcRows.length, 'pclaims', hmTable('c4', ['Place', 'Who', 'Proof', 'When'], pcRows.slice(0, 3).map((c) => hmRow(c.place || 'A place', [pcWho(c), pmMethod(c), wtDay(c.created_at)], hmBtn('pclaim:' + c.id, 'Open'))))) : '')
       + (pd.length ? hmSec('paid', 'Paid', pd.length, 't:paid', hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], pd.slice(0, 3).map(hmPaidRow))) : '')
       + (rest.length ? hmSec('rest', 'Everything else', 0, '', '<div class="hm-rest">' + rest.map(([to, name, n]) => '<div class="hm-mini"><b>' + n + '</b><span>' + name + '</span>' + hmBtn(to, 'Open') + '</div>').join('') + '</div>') : '');
@@ -21805,7 +21812,7 @@ let pzBiz = { places: [], requests: [] }, pzReq = null;
 const PZ_BS = { photo: 'Waiting for a photo', live: 'Live', hidden: 'Hidden' }, pzHouse = (x) => String(x || '').split(',')[0];
 function pzCount() { pzNeed = ((pzHome && pzHome.need) || []).length + pcRows.length + pzBiz.requests.length; }
 let pzBizBusy = null;   // Home and Places can ask at the same moment: one read serves both
-function pzBizLoad() { return pzBizBusy || (pzBizBusy = pzRpc('panel_biz_places').then((d) => { pzBizBusy = null; if (d) { pzBiz = { places: d.places || [], requests: d.requests || [] }; pzCount(); pnSide(); hmDraw(); } return d; })); }
+function pzBizLoad() { return pzBizBusy || (pzBizBusy = Promise.all([pzRpc('panel_biz_places'), pzRpc('panel_place_request_more')]).then(([d, more]) => { pzBizBusy = null; if (d) { for (const r of d.requests || []) { const m = (more || []).find((x) => x.id === r.id); if (m) Object.assign(r, { details: m.details, photo_path: m.photo_path, located: m.located }); } pzBiz = { places: d.places || [], requests: d.requests || [] }; pzCount(); pnSide(); hmDraw(); } return d; })); }
 /* P-034: a request that isn't a place for Suna. It leaves every list, nothing is deleted, nobody is emailed, and 'Turned down' keeps it. Server: panel-2412-request-refuse.sql. */
 const PZ_NO = [['test', 'A test'], ['other_business', 'Already on Suna under another business'], ['not_real', 'Not a real place'], ['outside', 'Outside where Suna is'], ['other', 'Other']];
 let pzNo = [];
@@ -21835,7 +21842,7 @@ async function pzReqPage(id) {
 }
 function pzReqDraw(r) {
   const dl = (l, v) => (v ? '<p><span>' + l + '</span><b>' + v + '</b></p>' : ''), was = document.activeElement && document.activeElement.id === 'pz-rq', L = pzRq.rows, map = /^https:\/\//.test(r.maps_link || '') ? '<a href="' + hmE(r.maps_link) + '" target="_blank" rel="noopener">Open the map</a>' : '';
-  $('pz-main').innerHTML = pzBar(r.name || 'New place', '') + '<div class="pl-card rq-dl">' + dl('Address', hmE(r.address)) + dl('Map', map) + dl('Business', hmE(r.by)) + dl('Email', hmE(r.email)) + dl('Sent', hmE(plWhen(r.at))) + '</div>'
+  $('pz-main').innerHTML = pzBar(r.name || 'New place', '') + '<div class="pl-card rq-dl">' + dl('Address', hmE(r.address)) + dl('Map', map) + dl('Location', r.located === false ? 'No location yet' : '') + dl('Category', hmE((r.details || {}).category)) + dl('Phone', hmE((r.details || {}).phone)) + dl('Hours', r.details && r.details.hours ? pzText(pzDays(r.details.hours)).map(hmE).join('<br>') : '') + dl('Photo', pzReqPic(r) ? '<a href="' + hmE(pzReqPic(r)) + '" target="_blank" rel="noopener">Open the photo</a>' : '') + dl('Photo by', pzReqPic(r) ? hmE((r.details || {}).photo_by) : '') + dl('Business', hmE(r.by)) + dl('Email', hmE(r.email)) + dl('Sent', hmE(plWhen(r.at))) + '</div>'
     + '<div class="rq-a" id="pz-ra">' + cmB('data-pz-radd="' + hmE(r.id) + '"', 'Add the place', 'go') + cmB('data-pz-ron aria-expanded="' + pzRq.open + '"', 'It is already on Suna') + cmB('data-pz-reqno="' + hmE(r.id) + '"', 'Not a place for Suna', 'no') + '</div>'
     + (!pzRq.open ? '' : '<section class="rq-s"><form class="pz-find" id="pz-rfind" role="search"><input type="search" id="pz-rq" aria-label="Find the place on Suna" placeholder="' + (DK.matches ? 'Find it by name or area' : 'Name or area') + '" autocomplete="off" maxlength="200" value="' + hmE(pzRq.q) + '"><button type="submit" class="hm-b">Search</button></form>'
     + (pzRq.bad ? '<p class="err">Couldn’t search. Try again.</p>' : !L ? '' : L.length ? '<div class="hm-t c12">' + L.map((p) => '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><b>' + hmE(p.name) + '</b><small>' + hmE(p.area || '') + '</small></span><span class="pz-t">' + (p.hidden ? pzTag(p) : '') + '</span><span class="hm-a">' + cmB('data-pz-rlink="' + hmE(p.id) + '" aria-label="Link ' + hmE(p.name) + ' to this business"', 'Link to this business') + '</span></div>').join('') + '</div>' : '<p class="hm-none">No place found</p>') + '</section>');
@@ -21850,7 +21857,24 @@ async function pzBizDraw() {
   box.innerHTML = pzBar('Added by businesses', '') + (!d ? pzErr : L.length ? '<div class="hm-t c12">' + L.map((p) => '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(pzHouse(p.address)) + '</small></span><span class="pz-t"><b>' + PZ_BS[p.state] + '</b><small>' + (p.by ? hmE(p.by) + '<br>' : '') + seDay(p.at) + '</small></span><span class="hm-a">' + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>').join('') + '</div>' : '<p class="hm-none">None yet</p>');
 }
 /** A request with no Google listing: Add a place opens with what they sent, and the saved place can be linked to them. */
-function pzReqAdd(id) { const r = pzBiz.requests.find((x) => x.id === id); if (!r) return; switchTab('capture'); resetForm(); showSavedNext(null); pzReq = r; cap.name = r.name; $('f-name').value = r.name; if (r.address) { cap.address = r.address; $('f-address').value = r.address; } renderSaveState(); window.scrollTo(0, 0); }
+function pzReqAdd(id) { const r = pzBiz.requests.find((x) => x.id === id); if (!r) return; switchTab('capture'); resetForm(); showSavedNext(null); pzReq = r; cap.name = r.name; $('f-name').value = r.name; if (r.address) { cap.address = r.address; $('f-address').value = r.address; } cap.request = r.id; pzReqFill(r); renderSaveState(); window.scrollTo(0, 0); }
+/** P-039: what they added while waiting goes into the form too: the category, the hours, and the photo with its credit. A place has no phone yet. */
+const pzReqPic = (r) => (r.photo_path && r.photo_path.startsWith('requests/' + r.id + '/') ? db.storage.from('landmark-covers').getPublicUrl(r.photo_path).data.publicUrl : '');
+async function pzReqFill(r) {
+  const d = r.details || {}, pic = pzReqPic(r), it = cap;
+  if (d.category && (!categories.length || categories.includes(d.category))) { cap.category = d.category; markTouched('category'); renderCategories(); }
+  if (d.hours && (d.hours.periods || []).length) { cap.hours = hoursFromOperating(d.hours); markTouched('hours'); renderHours(); }
+  if (!pic) return;
+  try {
+    const a = await fetch(pic); if (!a.ok) throw 0; const { blob, width, height } = await reencode(await a.blob()); if (cap !== it) return;
+    cap.photos.push({ photoId: crypto.randomUUID(), blob, width, height, stock: { provider: 'business', ref: '', photographer: d.photo_by || null } }); markTouched('cover'); renderThumbs(); renderSaveState();
+  } catch (e) { if (cap === it) stockNote('Their photo didn’t load. Add it yourself.', true); }
+}
+/** P-039: saved and linked in one go. The request leaves every list, and the business is emailed once the place is live. */
+async function pzReqDone(req, id, live) {
+  if (pzReq && pzReq.id === req) pzReq = null; pzBiz.requests = pzBiz.requests.filter((x) => x.id !== req); pzMailSet(id, req); pzCount(); pnSide(); hmDraw(); plToast('Added and linked');
+  if (live) await pzMail(id); if (pnTab === 'spots') pzRender();
+}
 const pzWho = (r) => r.by || r.email || 'the business';
 function pzLinkCard(p) { return pzReq && !(p.owners || []).some((o) => o.role === 'owner') ? '<div class="pl-card pz-now"><span class="pz-t"><b>' + hmE(pzWho(pzReq)) + ' asked us to add ' + hmE(pzReq.name) + '</b><small>They can add photos and a menu once it’s theirs</small></span>' + cmB('data-pz-link', 'Link to this business', 'go') + '</div>' : ''; }
 function pzReqAsk(r = pzReq, p = pzCur) { if (!r || !p) return; cmBox('Link ' + p.name + ' to ' + pzWho(r) + '?', 'They asked us to add ' + r.name, 'Link', async () => pzReqLink(r, p)); const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); d.querySelector('[data-no]').textContent = 'Not now'; }
@@ -21871,7 +21895,7 @@ async function pzHomeDraw() {
   const box = $('pz-main'); if (!pzHome) box.innerHTML = pzBox() + pzWait; const [h] = await Promise.all([pzCountLoad(), pzNoLoad(), pzDelLoad()]); if (pnTab !== 'spots' || pzPath()) return; const typed = $('pz-q') && document.activeElement === $('pz-q'); if (typed) pzQ = $('pz-q').value; if (!h) { box.innerHTML = pzBox() + pzErr; return; }
   const n = pzNeed, fx = Object.values(h.fixed || {}).reduce((a, b) => a + (Number(b) || 0), 0), N = (x) => Number(x).toLocaleString('en-US');
   box.innerHTML = pzBox() + '<div class="pz-tiles">' + (n ? '<div class="pz-tile" aria-current="true"><b class="red">' + N(n) + '</b><span>Need you</span></div>' : '') + (fx ? '<button type="button" class="pz-tile" data-pz-go="fixed"><b>' + N(fx) + '</b><span>Fixed by Suna this week</span></button>' : '') + (h.total ? '<div class="pz-tile"><b>' + N(h.total) + '</b><span>Places on Suna</span></div>' : '') + '</div>'
-    + (n ? '<div class="hm-h"><h3>Need you</h3></div><div class="hm-t c12">' + pcRows.map((c) => '<div class="hm-r">' + pzPic('') + '<span class="pz-t"><button type="button" class="hm-n" data-pz-claim="' + hmE(c.id) + '">' + hmE(c.place) + '</button><small>' + hmE(String(c.address || '').split(',')[0]) + '</small></span><span class="pz-t"><b>Somebody claims it</b><small>' + hmE(pcWho(c)) + '</small></span><span class="hm-a">' + cmB('data-pz-claim="' + hmE(c.id) + '" aria-label="Open the claim on ' + hmE(c.place) + '"', 'Open the claim') + '</span></div>').join('') + pzBiz.requests.map((r) => '<div class="hm-r">' + pzPic('') + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="request-' + hmE(r.id) + '">' + hmE(r.name) + '</button><small>' + hmE(pzHouse(r.address)) + '</small></span><span class="pz-t"><b>New place to add</b><small>' + hmE(pzWho(r)) + '</small></span><span class="hm-a">' + cmB('data-pz-go="request-' + hmE(r.id) + '" aria-label="Open the request for ' + hmE(r.name) + '"', 'Open') + cmB('data-pz-reqno="' + hmE(r.id) + '" aria-label="' + hmE(r.name) + ' is not a place for Suna"', 'Not a place for Suna') + '</span></div>').join('') + (h.need || []).map((r) => { const p = r.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + hmE(r.why || '') + '</b><small>' + pzFound(r) + '</small></span><span class="hm-a">' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + hmE(r.key) + '" aria-label="' + PZ_ACT[r.kind] + ', ' + hmE(p.name) + '"', PZ_ACT[r.kind], 'go') : '') + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing needs you</p>')
+    + (n ? '<div class="hm-h"><h3>Need you</h3></div><div class="hm-t c12">' + pcRows.map((c) => '<div class="hm-r">' + pzPic('') + '<span class="pz-t"><button type="button" class="hm-n" data-pz-claim="' + hmE(c.id) + '">' + hmE(c.place) + '</button><small>' + hmE(String(c.address || '').split(',')[0]) + '</small></span><span class="pz-t"><b>Somebody claims it</b><small>' + hmE(pcWho(c)) + '</small></span><span class="hm-a">' + cmB('data-pz-claim="' + hmE(c.id) + '" aria-label="Open the claim on ' + hmE(c.place) + '"', 'Open the claim') + '</span></div>').join('') + pzBiz.requests.map((r) => '<div class="hm-r">' + pzPic('') + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="request-' + hmE(r.id) + '">' + hmE(r.name) + '</button><small>' + hmE(pzHouse(r.address)) + (r.located === false ? '<br>No location yet' : '') + '</small></span><span class="pz-t"><b>New place to add</b><small>' + hmE(pzWho(r)) + '</small></span><span class="hm-a">' + cmB('data-pz-go="request-' + hmE(r.id) + '" aria-label="Open the request for ' + hmE(r.name) + '"', 'Open') + cmB('data-pz-reqno="' + hmE(r.id) + '" aria-label="' + hmE(r.name) + ' is not a place for Suna"', 'Not a place for Suna') + '</span></div>').join('') + (h.need || []).map((r) => { const p = r.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + hmE(r.why || '') + '</b><small>' + pzFound(r) + '</small></span><span class="hm-a">' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + hmE(r.key) + '" aria-label="' + PZ_ACT[r.kind] + ', ' + hmE(p.name) + '"', PZ_ACT[r.kind], 'go') : '') + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing needs you</p>')
     + '<div id="pz-more">' + pzMore() + '</div>';
   if (typed) { const q = $('pz-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }

@@ -199,6 +199,8 @@ await t('W-88 the request: the capture\'s own id and buildRow\'s columns; never 
   // W-91 (I-241, v11): the form's city goes too; origin, owner and Google never do.
   for (const k of ['origin', 'submitted_by', 'google_place_id', 'coordinate_source']) assert(!(k in b.manual), k);
   assert.equal(manualBody(ROW, true).confirm_duplicate, true);
+  assert.equal(manualBody(ROW, false, 'r1').request_id, 'r1');   // P-039
+  assert(!('request_id' in manualBody(ROW, false, null)));
   assert.equal(manualBody({ ...ROW, address: '12 Jalan Dato Bandar' }, false).manual.address, '12 Jalan Dato Bandar');
 });
 await t('W-88 answers: added, a repeat of the id, and the far-city line', () => {
@@ -217,6 +219,7 @@ await t('W-88 a look-alike stops the item with the server\'s match and offers Ad
 });
 await t('W-88 other answers: the server\'s words; only a lapsed session parks the queue', () => {
   assert.equal(manualOutcome(409, { refused: 'the admin ledger hid or rejected this place' }).final, true);
+  assert.deepEqual(manualOutcome(409, { request: 'answered' }), { error: 'Didn’t save. That request is answered', final: true });   // P-039
   assert.equal(manualOutcome(400, { error: 'a category' }).error, 'admin-add-place, 400, a category');
   assert.equal(manualOutcome(400, { error: 'a category' }).final, true);
   assert.equal(manualOutcome(403, { error: 'admins only' }).final, true);
