@@ -219,7 +219,7 @@ await t('W-88 a look-alike stops the item with the server\'s match and offers Ad
 });
 await t('W-88 other answers: the server\'s words; only a lapsed session parks the queue', () => {
   assert.equal(manualOutcome(409, { refused: 'the admin ledger hid or rejected this place' }).final, true);
-  assert.deepEqual(manualOutcome(409, { request: 'answered' }), { error: 'Didn’t save. That request is answered', final: true });   // P-039
+  assert.deepEqual(manualOutcome(409, { request: 'answered' }), { error: 'That request is already answered', final: true });   // P-039
   assert.equal(manualOutcome(400, { error: 'a category' }).error, 'admin-add-place, 400, a category');
   assert.equal(manualOutcome(400, { error: 'a category' }).final, true);
   assert.equal(manualOutcome(403, { error: 'admins only' }).final, true);
