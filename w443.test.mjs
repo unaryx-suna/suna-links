@@ -54,13 +54,13 @@ else {
 
   for (const w of [390, 1440]) {
     for (const scheme of ['light', 'dark']) {
-      await t(`${w} ${scheme}: staff Events: 'Ask to go or host' and 'Your asks' (Waiting for Brian + Withdraw; Approved; Not now + Brian's note)`, async () => {
+      await t(`${w} ${scheme}: staff Events: 'Ask to go or host' and 'Your asks' (Waiting for an answer + Withdraw; Approved; Not now + Brian's note)`, async () => {
         const { ctx, p, errs } = await open('&as=staff', w, { scheme });
         await p.evaluate(() => { smTab = 'events'; smRender(); }); await p.waitForTimeout(300);
         assert.equal(await p.textContent('#sm-ask-ev'), 'Ask to go or host');
         const cards = await p.$$eval('#sm-asks .ea-ask', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
         assert.equal(cards.length, 3);
-        assert.match(cards[0], /^Christmas Lights at PavilionWaiting for Brian ?Attend: .+, 7 PM to 9 PM ?Withdraw$/);
+        assert.match(cards[0], /^Christmas Lights at PavilionWaiting for an answer ?Attend: .+, 7 PM to 9 PM ?Withdraw$/);
         assert.match(cards[1], /^Coffee for followsApproved ?Host: .+, 9 AM to 1 PM$/, 'a host ask: no Added to your shifts (made in Suna events first)');
         assert.match(cards[2], /^Night market at Taman ConnaughtNot now ?Attend: .+Brian: Too far for one hour\. Try the Bangsar one\.$/);
         await shot(p, `${w}-${scheme}-staff-asks`);

@@ -35,7 +35,7 @@ else {
     assert.match(await p.locator('#qt-due-t').innerText(), /^(Today|Tomorrow|\w{3} \d{1,2} \w{3}) 6:00 PM$|^\w{3} \d{1,2} \w{3} 6:00 PM$/);
     assert.match(await p.locator('#qt-who').innerText(), /^Everyone\s*Aina\s*Mei$/);
     assert.equal(await p.locator('#qt-who [aria-pressed="true"]').innerText(), 'Aina', 'someone is picked');
-    const cards = await p.locator('#qt-cards').innerText(); assert.match(cards, /Aina\s*(In since [\s\S]*?|Shift [\s\S]*?|On shift [\s\S]*?|Off today)[^\n]*\n[\s\S]*?\+ Task[\s\S]*Mei\s*(In since [\s\S]*?|Shift [\s\S]*?|On shift [\s\S]*?|Off today)[^\n]*\n[\s\S]*?\+ Task/);
+    const cards = await p.locator('#qt-cards').innerText(); assert.match(cards, /Aina\s*(In since [\s\S]*?|Shift [\s\S]*?|On shift [\s\S]*?|Off today)[^\n]*\n[\s\S]*?Add a task[\s\S]*Mei\s*(In since [\s\S]*?|Shift [\s\S]*?|On shift [\s\S]*?|Off today)[^\n]*\n[\s\S]*?Add a task/);
     assert.equal(await p.locator('#pn-act').innerText(), 'Add a task');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-people-1440.png` });
   });
@@ -45,7 +45,7 @@ else {
     const w = await p.evaluate(() => window.__w); assert.equal(w[0][0], 'insert'); assert.equal(w[0][1].length, 1);
     const row = w[0][1][0]; assert.equal(row.title, 'Call Kopi Kaki about Saturday'); assert.equal(row.assignee, await p.evaluate(() => tmStaff.find((x) => x.name === 'Mei').id)); assert.ok(row.remind_at && row.due_on);
     assert.equal(await p.locator('#qt-title').inputValue(), ''); assert.equal(await p.locator('#qt-who [aria-pressed="true"]').innerText(), 'Mei');
-    const mei = await p.locator('.qt-card:has(.qt-name:text-is("Mei"))').innerText(); assert.match(mei, /\+ Task\s*Call Kopi Kaki about Saturday\s*New\s*(Today|Tomorrow) 6:00 PM/);
+    const mei = await p.locator('.qt-card:has(.qt-name:text-is("Mei"))').innerText(); assert.match(mei, /Add a task\s*Call Kopi Kaki about Saturday\s*New\s*(Today|Tomorrow) 6:00 PM/);
     assert.match(await p.locator('#qt-toast').innerText(), /Task sent to Mei\s*Undo/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/team-after-add-1440.png` });
     await p.locator('#qt-undo').click(); await p.waitForTimeout(400);
@@ -66,7 +66,7 @@ else {
   });
   await t('phone: + Task opens a sheet with For and Due chips and Send to <name>; sending adds the task', async () => {
     await p.setViewportSize({ width: 390, height: 844 }); await p.goto(root + '/panel/team?fixture=1'); await p.waitForTimeout(1500);
-    assert.equal(await p.locator('#pn-act').innerText(), '+ Task'); await p.locator('#pn-act').click(); await p.waitForTimeout(300);
+    assert.equal(await p.locator('#pn-act').innerText(), 'Add a task'); await p.locator('#pn-act').click(); await p.waitForTimeout(300);
     const sh = await p.locator('#qt-sheet').innerText(); assert.match(sh, /New task\s*For\s*Everyone\s*Aina\s*Mei\s*Due\s*Today 6:00 PM\s*Tomorrow\s*Pick a date\s*Send to Aina/);
     await p.locator('[data-qs-who]', { hasText: 'Mei' }).click(); await p.fill('#qt-sh-title', 'Shoot Village Park stalls');
     assert.match(await p.locator('#qt-sheet').innerText(), /Send to Mei/);

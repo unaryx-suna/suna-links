@@ -2,7 +2,7 @@
 // Approve), a place's Menu (our team fixes it, Hide menu) and Changes (Undo), pin checks. Light and dark, 390 and 1440.
 // (from w458's harness) events pay a flat RM70 when the objective is met, never hours. Grid event cell 'RM70 if objective met'
 // and no event hours in the week line; Panel Team > Pay 'Events' (one row per person per event, Objective met once the day has passed,
-// 'To decide' count); Me's payday card 'Events: RM70 × n' and 'n waiting for Brian'. Light and dark, 390 and 1440.
+// 'To decide' count); Me's payday card 'Events: RM70 × n' and 'n waiting for an answer'. Light and dark, 390 and 1440.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';

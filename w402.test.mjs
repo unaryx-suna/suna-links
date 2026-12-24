@@ -226,17 +226,17 @@ else {
       assert.match(await p.textContent('#tm-people'), /In since 9:58 AM, shift 10 AM to 4 PM/);
       assert.match(await p.textContent('#tm-people'), /Shift 2 PM to 8 PM/);
       // W-407: the office card on top of Team, and its Change sheet
-      assert.match(await p.textContent('#of-card'), /OFFICEWORQ BangsarMenara UOA Bangsar, Tower B, Level 9Clock-in works within 150 m/);
+      assert.match(await p.textContent('#of-card'), /OFFICEStudio AngsanaJalan Angsana 5, Level 9Clock-in works within 150 m/);
       await shot(p, `${w}-team`);
       await p.click('#of-change'); await p.waitForTimeout(400);
       assert.equal(await p.isVisible('#office-sheet'), true);
-      assert.equal(await p.inputValue('#of-name'), 'WORQ Bangsar');
+      assert.equal(await p.inputValue('#of-name'), 'Studio Angsana');
       assert.equal(await p.getAttribute('#of-r button[data-m="150"]', 'aria-pressed'), 'true');
       assert.equal(await p.getAttribute('#of-er button[data-m="300"]', 'aria-pressed'), 'true', 'W-409 (c): event check-in distance beside the office');
       await shot(p, `${w}-office-sheet`);
       await p.fill('#of-name', ''); await p.click('#of-save'); await p.waitForTimeout(150);
       assert.equal(await p.textContent('#of-note'), 'Give the office a name.');
-      await p.fill('#of-name', 'WORQ Bangsar'); await p.click('#of-r button[data-m="250"]'); await p.click('#of-save'); await p.waitForTimeout(400);
+      await p.fill('#of-name', 'Studio Angsana'); await p.click('#of-r button[data-m="250"]'); await p.click('#of-save'); await p.waitForTimeout(400);
       assert.equal(await p.isVisible('#office-sheet'), false, 'saved and closed');
       await p.click('.qt-card .qt-name'); await p.waitForTimeout(900);   // W439b-2: the person cards
       const sw = await p.$$eval('#tp-access .tm-acc', (b) => b.map((x) => [x.textContent, x.getAttribute('aria-pressed')]));
@@ -275,7 +275,7 @@ else {
       assert.equal(await p.textContent('#sm-hi'), 'Hi Aina');
       assert.equal(await p.textContent('#sm-hours'), '6 h 12 min this week')   // PQA-7;
       assert.match(await p.textContent('#sm-shift'), /^10 AM to 4 PM/); assert.doesNotMatch(await p.textContent('#sm-shift'), /Your shift today/i, 'Ops - Design 14:2x: no eyebrow'); assert.equal(await p.isVisible('#sm-date'), false, 'no date line');
-      assert.equal(await p.textContent('#sm-shift .sm-at'), 'At WORQ Bangsar', 'W-407: the office under the shift');
+      assert.equal(await p.textContent('#sm-shift .sm-at'), 'At Studio Angsana', 'W-407: the office under the shift');
       await shot(p, `${w}-staff-today`);
       await p.click('#sm-in'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#sm-notice'), true, 'the notice before the first Clock in');
@@ -286,11 +286,11 @@ else {
       await shot(p, `${w}-staff-notice`);
       assert.deepEqual(errs, []); await ctx.close();
     });
-    await t(`${w}: staff off-site: W-442's card 'You're not at WORQ Bangsar', how far, the distance, Try again and Ask for a different time`, async () => {
+    await t(`${w}: staff off-site: W-442's card 'You're not at Studio Angsana', how far, the distance, Try again and Ask for a different time`, async () => {
       const { ctx, p, errs } = await open('&as=staff&clock=far', w, { latitude: 3.15, longitude: 101.70 }, '09:45');
       await p.click('#sm-in'); await p.waitForTimeout(400);
       assert.equal(await p.isVisible('#sm-far'), true);
-      assert.equal(await p.textContent('#sm-far b'), 'You’re not at WORQ Bangsar');
+      assert.equal(await p.textContent('#sm-far b'), 'You’re not at Studio Angsana');
       assert.equal(await p.textContent('#sm-far p'), 'You’re 2.4 km away. Clock-in works within 150 m.');
       assert.equal(await p.textContent('#sm-in'), 'Clock in', 'the button comes back');
       await shot(p, `${w}-staff-offsite`);
@@ -330,7 +330,7 @@ else {
       await p.click('#tm-board .ls-none button'); await p.waitForTimeout(150);
       await p.evaluate(() => $('tm-newtask').click())   /* W439b-2: More options */; await p.waitForTimeout(300);
       assert.deepEqual(await p.$$eval('#nt-for option', (o) => o.map((x) => x.textContent)), ['Aina', 'Mei']);
-      assert.equal(await p.textContent('label.tk-drop[for=nt-files]'), '+ Add files'); assert.equal(await p.isVisible('#nt-files'), false, 'W-405 -3: never the raw input');
+      assert.equal(await p.textContent('label.tk-drop[for=nt-files]'), 'Add files'); assert.equal(await p.isVisible('#nt-files'), false, 'W-405 -3: never the raw input');
       await shot(p, `${w}-new-task`);
       await p.click('#nt-close');
       await p.click('#tm-board .tk-card'); await p.waitForTimeout(400);
@@ -341,7 +341,7 @@ else {
       await p.click('#at-close');
       await p.evaluate(() => switchTab('photos')); await p.waitForTimeout(600);
       const heads = await p.$$eval('#ph-groups .ph-h b', (b) => b.map((x) => x.textContent));
-      assert.deepEqual(heads, ['Christmas Lights at Pavilion, Pavilion KL', 'Shoot the WORQ venue for the invite']);
+      assert.deepEqual(heads, ['Christmas Lights at Pavilion, Pavilion KL', 'Shoot the Angsana venue for the invite']);
       assert.match(await p.textContent('#ph-groups'), /Aina, today, 4 photos, 1 video, 1 Drive link/);
       assert.match(await p.textContent('#ph-groups'), /Video, 0:42/);
       // W-403: a task photo loads from its signed link, built once (no doubled /storage/v1).
@@ -421,7 +421,7 @@ else {
       assert.equal((await p.$$('#sm-ev-week .sm-ev')).length, 0, 'Mine: only hers'); assert.ok((await p.$$('#sm-ev-mine .sm-ev')).length >= 1);
       await p.click('#sm-ev-bar .ls-chip[data-k="week"]'); await p.waitForTimeout(150);
       await p.click('#sm-ev-mine .sm-ev'); await p.waitForTimeout(400);
-      assert.equal(await p.textContent('#st-back'), '‹ Events');
+      assert.equal(await p.textContent('#st-back'), 'Back');
       await p.click('#st-back'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#sm-events'), true);
       assert.deepEqual(errs, []); await ctx.close();

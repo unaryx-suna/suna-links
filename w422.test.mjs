@@ -36,12 +36,12 @@ else {
     await p.goto(base); await p.waitForTimeout(1200);
     await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; });
     await p.locator('#sm-tabs button[data-sm="tasks"]').click(); await p.waitForTimeout(500);
-    assert.equal(await p.locator('#st-new').textContent(), '+ New task');
+    assert.equal(await p.locator('#st-new').textContent(), 'New task');
     assert.deepEqual(await p.locator('#st-chips .chip').allTextContents(), ['Mine', 'Given by me']);
     assert.match(await p.locator('#sm-task-list').innerText(), /Send Mei the venue photos[\s\S]*From Mei/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/tasks-mine-${scheme}-390.png` });
     await p.locator('#st-chips .chip[data-g="given"]').click(); await p.waitForTimeout(200);
-    assert.match(await p.locator('#sm-task-list').innerText(), /Book the WORQ meeting room[\s\S]*For Mei/);
+    assert.match(await p.locator('#sm-task-list').innerText(), /Book the Angsana meeting room[\s\S]*For Mei/);
     assert.doesNotMatch(await p.locator('#sm-task-list').innerText(), /Send Mei the venue photos/);
     await p.locator('#st-new').click(); await p.waitForTimeout(200);
     assert.deepEqual(await p.locator('#sn-for option').allTextContents(), ['Me', 'Mei']);
@@ -53,7 +53,7 @@ else {
     assert.equal(await p.locator('#st-new-sheet').isVisible(), false);
     // editing one she gave: Save and Delete
     await p.locator('#st-chips .chip[data-g="given"]').click(); await p.waitForTimeout(200);
-    await p.locator('#sm-task-list .tk-card', { hasText: 'Book the WORQ meeting room' }).click(); await p.waitForTimeout(200);
+    await p.locator('#sm-task-list .tk-card', { hasText: 'Book the Angsana meeting room' }).click(); await p.waitForTimeout(200);
     assert.equal(await p.locator('#st-new-h').textContent(), 'Edit task'); assert.equal(await p.locator('#sn-delete').isVisible(), true);
     await p.locator('#sn-delete').click(); await p.waitForTimeout(400);
     assert.ok((await p.evaluate(() => window.__rpc)).some((x) => x[0] === 'staff_task_delete'));
