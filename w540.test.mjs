@@ -40,7 +40,7 @@ else {
   await t('quiet when the site says no or isn’t there; one line when the page may stay old, never over an Undo; staff who aren’t admins send nothing', async () => {
     const { ctx, p } = await panel('light', 1440, '/panel/places'); await p.waitForTimeout(500); const toast = () => p.evaluate(() => { const e = document.getElementById('pl-toast'); return e && !e.hidden ? e.innerText.replace(/\s+/g, ' ') : ''; });
     for (const no of [403, 404]) { await p.evaluate((n) => { window.__webNo = n; }, no); await p.evaluate((a) => webClear('place_id', a), A); await wait(p); assert.equal(await toast(), ''); }
-    await p.evaluate(() => { window.__webNo = 502; plToast('Hidden', () => {}); }); await p.evaluate((a) => webClear('place_id', a), A); await wait(p); assert.match(await toast(), /^Hidden Undo$/); await p.waitForFunction(() => /up to an hour/.test(document.getElementById('pl-toast').innerText), null, { timeout: 9000 });
+    await p.evaluate(() => { window.__webNo = 502; plToast('Hidden', () => {}); }); await p.evaluate((a) => webClear('place_id', a), A); await wait(p); assert.match(await toast(), /^Hidden Undo$/); await p.waitForFunction(() => /^Saved\. The public page shows it within the hour\.$/.test(document.getElementById('pl-toast').innerText), null, { timeout: 9000 });
     const n = (await web(p)).length; await p.evaluate((a) => { profile.is_admin = false; webClear('place_id', a); }, A); await wait(p); assert.equal((await web(p)).length, n); await ctx.close();
   });
   await t('the printed code asks for the camera line and keeps its shape', async () => {

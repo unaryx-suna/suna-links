@@ -3691,10 +3691,10 @@ function webClear(kind, id) {
   if (!id || !(profile && profile.is_admin) || !(session && session.access_token)) return; const k = kind + id; clearTimeout(webDue.get(k));
   webDue.set(k, setTimeout(async () => {
     webDue.delete(k); if (!(session && session.access_token)) return;
-    try { const r = await fetch('https://unaryx.com/api/cache-clear', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ [kind]: id }) }); if (r.status === 502) webSay(); } catch { /* the page catches up within the hour */ }
+    try { const r = await fetch('https://unaryx.com/api/cache-clear', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ [kind]: id }) }); if (r.status >= 500) webSay(); } catch { webSay(); }
   }, 800));
 }
-function webSay() { const t = $('pl-toast'); if (t && !t.hidden && t.querySelector('button')) { setTimeout(webSay, 1500); return; } plToast('Saved, but the public page may take up to an hour to show it.'); }   // never over an Undo
+function webSay() { const t = $('pl-toast'); if (t && !t.hidden && t.querySelector('button')) { setTimeout(webSay, 1500); return; } plToast('Saved. The public page shows it within the hour.'); }   // never over an Undo
 const authStorage = {
   getItem: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   setItem: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
