@@ -21707,8 +21707,8 @@ function pzDiff(e, p) {
 }
 /** P-021: why a hidden place is hidden. 'us' = Hide or Delete here, 'new' = never finished, 'old' = off the app but not by anyone here, 'held' = kept back by a check. */
 function pzWhy(p, row) {
-  if (row && row.wait && !(p.photos || []).length) return 'owner'; if (!row && p.can_back === false) return 'held'; const g = (p.changes || []).find((x) => !x.undone && (x.field === 'place_hidden' || x.field === 'place_shown'));
-  if (g && g.field === 'place_hidden') return g.after === 'deleted' ? 'deleted' : 'us'; return row ? 'new' : 'old';
+  if (row && row.wait && !(p.photos || []).length) return 'owner'; if (!row && p.can_back === false) return 'held'; const shut = p.closed === true; const g = (p.changes || []).find((x) => !x.undone && (x.field === 'place_hidden' || x.field === 'place_shown'));
+  if (g && g.field === 'place_hidden') return g.after === 'deleted' ? 'deleted' : 'us'; return shut ? 'shut' : row ? 'new' : 'old';
 }
 /** What it needs before it can go on Suna: [field, words]. */
 const PZ_NEED = { name: 'Name', kind: 'Kind', area: 'Area', pin: 'Pin', photo: 'Cover photo' };
@@ -21889,9 +21889,9 @@ async function pzPlace(id) {
 }
 /** P-021: a hidden place says why, what it still needs (each one opens its field), and has the button that shows it. */
 function pzOff(p) {
-  const why = pzWhy(p, p.row), m = pzMiss(p, p.row), say = { us: 'Hidden by our team', deleted: 'Deleted by our team', held: 'Held back by a check', new: 'Not on Suna yet', owner: 'Waiting for the owner’s photo', old: 'Not on Suna' }[why], ours = why === 'us' || why === 'deleted';
-  return '<div class="pl-card pz-now pz-off" id="pz-off"><span class="pz-t"><b>' + say + '</b><small>' + (why === 'held' ? 'It can’t be shown from here' : ours ? 'Show it when you’re ready' : m.length ? 'Add what’s missing first' : 'It has everything it needs') + '</small></span>'
-    + (why === 'held' ? '' : m.length && !ours ? '<span class="pz-ms">' + m.map((k) => cmB('data-pz-need="' + k + '" aria-label="Add the ' + PZ_NEED[k].toLowerCase() + '"', PZ_NEED[k])).join('') + '</span>' : cmB('data-pz-show', 'Show on Suna', 'go')) + '</div>';
+  const why = pzWhy(p, p.row), m = pzMiss(p, p.row), say = { us: 'Hidden by our team', deleted: 'Deleted by our team', held: 'Held back by a check', shut: 'Closed for good', new: 'Not on Suna yet', owner: 'Waiting for the owner’s photo', old: 'Not on Suna' }[why], ours = why === 'us' || why === 'deleted';
+  return '<div class="pl-card pz-now pz-off" id="pz-off"><span class="pz-t"><b>' + say + '</b><small>' + (why === 'held' ? 'It can’t be shown from here' : why === 'shut' ? 'It stays off Suna' : ours ? 'Show it when you’re ready' : m.length ? 'Add what’s missing first' : 'It has everything it needs') + '</small></span>'
+    + (why === 'held' || why === 'shut' ? '' : m.length && !ours ? '<span class="pz-ms">' + m.map((k) => cmB('data-pz-need="' + k + '" aria-label="Add the ' + PZ_NEED[k].toLowerCase() + '"', PZ_NEED[k])).join('') + '</span>' : cmB('data-pz-show', 'Show on Suna', 'go')) + '</div>';
 }
 /** Puts it on the app. 'live', or why not. A finished new place goes through the server's own check, which can still say no. */
 async function pzShow(p, patch) {
