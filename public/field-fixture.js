@@ -241,9 +241,9 @@
   XE.forEach(function (x, i) {
     var eid = id(3100 + i), sent = x[2] === null ? null : iso(NOW - x[2] * H - (XCLOSED ? 16 * D : 0));
     T.explore_entries.push({ id: eid, quest_id: XQ, user_id: id(3200 + i), social_platform: 'instagram', social_handle: x[0], submitted_at: sent, status: x[4], flags: x[3],
-      status_reason: x[4] === 'winner' ? 'Video call done 15 Feb. Travel proof: toll receipt 14 Feb. Penny approved 16 Feb.' : x[4] === 'disqualified' ? 'Staff can’t enter.' : null, paid_at: null, receipt_ref: null });
+      status_reason: x[4] === 'winner' ? 'Video call done 15 Feb. Travel proof: toll receipt 14 Feb. Penny approved 16 Feb.' : x[4] === 'disqualified' ? 'Staff can’t enter.' : null, paid_at: null, receipt_ref: null, accept_device_id: 'd' + i });
     for (var n = 1; n <= x[1]; n++) T.explore_checkins.push({ entry_id: eid, n: n, checked_at: iso(NOW - (x[2] || 1) * H - n * H), metres: 40 + n * 9, poor_gps: x[3].indexOf('poor_gps') >= 0 && n === 2,
-      photo_path: eid + '/' + n + '.jpg', photo_ok: true, caption: XCAP[n - 1] });
+      photo_path: eid + '/' + n + '.jpg', photo_ok: true, caption: XCAP[n - 1], device_id: i === 2 ? 'other' : 'd' + i });
     if (x[5]) {
       T.explore_scores.push({ entry_id: eid, judge_id: BRIAN, photos: Math.round(x[5][0]), captions: Math.round(x[5][1]) + (i === 3 ? 1 : 0), note: null });
       if (i === 3) T.explore_scores.push({ entry_id: eid, judge_id: KALLI, photos: 9, captions: 9, note: null });
@@ -457,7 +457,7 @@
     staff_link_leaderboard: [['Aina', 42, 118], ['Hafiz', 35, 96], ['Mei Ling', 28, 71, true], ['Daniel', 17, 40], ['Priya', 6, 6], ['Farah', 0, 0]].map(function (r, i) {
       return { rank: i + 1, first_name: r[0], me: !!r[3], opens_week: r[1], opens_all: r[2], signups_week: 0, signups_all: 0, installs_week: 0, installs_all: 0 }; }),
     explore_entry_scores: [{ judge_id: id(3090), judge: 'Brian', photos: 9, captions: 10, note: null }, { judge_id: id(3091), judge: 'Kalliope', photos: 9, captions: 9, note: null }],
-    explore_score: null, explore_set_status: null, explore_mark_paid: { ok: true },
+    explore_score: null, explore_set_status: null,
     panel_hidden_place: T.landmarks[3],
     panel_finish_hidden_place: { id: id(4) },
     panel_waiting_reads: [],
@@ -788,6 +788,12 @@
         var wp = wb.p || {}, wr = T.whats_happening.find(function (r) { return r.id === wp.id; }); if (!wr) { wr = wrow(10 + T.whats_happening.length, {}); wp.id = wr.id; T.whats_happening.push(wr); } for (var wk in wp) wr[wk] = wp[wk]; return json({ ok: true, id: wr.id }); }
       if (m[1] === 'panel_home_seen' || m[1] === 'panel_feedback_set') { var hb = {}; try { hb = JSON.parse(init && init.body) || {}; } catch (e) { hb = {}; }   // P-010: what was read and done sticks
         if (hb.p_keys) RPC.panel_home_inbox.seen = RPC.panel_home_inbox.seen.concat(hb.p_keys); else RPC.panel_home_inbox.feedback.forEach(function (f) { if (f.id === hb.p_id) f.status = hb.p_status; }); }
+      if (/^explore_(score|set_status|pay|unpay)$/.test(m[1])) { var xb = {}; try { xb = JSON.parse(init && init.body) || {}; } catch (e) { xb = {}; } if (window.__xpFail) return json({ message: 'x' }, 400);   // P-023
+        var xe = T.explore_entries.find(function (r) { return r.id === xb.p_entry_id; }), xl = T.explore_leaderboard_admin.find(function (r) { return r.entry_id === xb.p_entry_id; });
+        if (m[1] === 'explore_set_status') { xe.status = xb.p_status; xe.status_reason = xb.p_reason; if (xl) xl.status = xb.p_status; return json(null); }
+        if (m[1] === 'explore_pay') { xe.paid_at = xb.p_day + 'T04:00:00Z'; xe.receipt_ref = xb.p_ref; return json({ ok: true }); } if (m[1] === 'explore_unpay') { xe.paid_at = null; xe.receipt_ref = null; return json({ ok: true }); }
+        T.explore_scores = T.explore_scores.filter(function (r) { return !(r.entry_id === xb.p_entry_id && r.judge_id === ADMIN.id); }); T.explore_scores.push({ entry_id: xb.p_entry_id, judge_id: ADMIN.id, photos: xb.p_photos, captions: xb.p_captions, note: xb.p_note });
+        if (!xl) T.explore_leaderboard_admin.push({ quest_id: xe.quest_id, entry_id: xe.id, social_handle: xe.social_handle, status: xe.status, flags: xe.flags, photos_avg: xb.p_photos, captions_avg: xb.p_captions, judges: 1, total_score: Math.round((xb.p_photos * 4 + xb.p_captions * 4 + 80 / 7) * 10) / 10 }); return json(null); }
       if (m[1] in RPC) return json(RPC[m[1]]);
       log(raw, 'RPC'); return json(null);
     }

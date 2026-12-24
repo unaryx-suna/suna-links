@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* EXPLORE-LOGIC-START */', '/* EXPLORE-LOGIC-END */') + '\nreturn { xpFlag, xpStatus, xpWhen, xpRange, xpState, xpAvg, xpCounts, xpFilter, xpBoard, xpHandle, xpInitial };')();
+const L = new Function(cut('/* EXPLORE-LOGIC-START */', '/* EXPLORE-LOGIC-END */') + '\nreturn { xpFlag, xpStatus, xpWhen, xpRange, xpState, xpAvg, xpCounts, xpFilter, xpBoard, xpHandle, xpInitial, xpAt, xpMine, xpNum };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('explore1p');
@@ -32,6 +32,7 @@ await t('W-414: a tie goes to the higher caption score', () => {
 await t('average score over judges; null when nobody scored', () => {
   assert.equal(L.xpAvg([{ photos: 9, captions: 10 }, { photos: 9, captions: 9 }]), 9.3); assert.equal(L.xpAvg([]), null);
 });
+await t('times in words; one judge’s score as it counts', () => { assert.equal(L.xpAt('2026-12-24T02:01:00Z'), 'Thu 24 Dec 10:01 AM'); assert.equal(L.xpAt('2027-01-02T03:00:00Z'), 'Sat 2 Jan 11 AM'); assert.deepEqual(L.xpMine(9, 8, 4, 7), { photos: 36, captions: 32, stops: 11.4, total: 79.4 }); assert.equal(L.xpMine(null, 8, 4, 7).total, null); assert.equal(L.xpNum(93), '93'); });
 await t('counts: joined / sent / flagged / left to score, zeros left out', () => {
   const es = [E('a'), E('b', { flags: ['staff'], status: 'disqualified' }), E('c', { submitted_at: null, status: 'in_progress' })];
   assert.deepEqual(L.xpCounts(es, { a: [{ judge_id: ME }] }, ME), [['joined', 3], ['entries sent', 2], ['flagged', 1]]);
@@ -63,7 +64,7 @@ if (!chromium) console.log('  skip the browser checks: no Playwright');
 else {
   const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.css': 'text/css' };
   const srv = createServer((req, res) => {
-    let p = new URL(req.url, 'http://x').pathname; if (p === '/field') p = '/field.html';
+    let p = new URL(req.url, 'http://x').pathname; if (p === '/field' || p === '/panel' || p.startsWith('/panel/')) p = '/field.html';
     const f = new URL('./public' + p, import.meta.url);
     if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { 'Content-Type': MIME[p.slice(p.lastIndexOf('.'))] || 'application/octet-stream' }); res.end(readFileSync(f));
@@ -85,68 +86,28 @@ else {
   const rpcs = async (p, name) => { await p.waitForTimeout(400); return (await p.evaluate(() => window.__rpc)).filter((c) => c[0] === name).map((c) => c[1]); };
   const go = async (p, tab) => { await p.evaluate((t) => switchTab(t), tab); await p.waitForTimeout(500); };
   const shot = async (p, name, full = true) => { if (SHOTS) await p.screenshot({ path: `${SHOTS}/${name}.png`, fullPage: full }); };
-  for (const w of [390, 1440]) {
-    await t(`${w}: 5a Entries: the four counts, the chips, eight sent entries with red flag labels; unsent left out`, async () => {
-      const { ctx, p, errs } = await open('', w);
-      await go(p, 'xentries');
-      assert.equal(await p.locator('#xp-title').textContent(), 'Kuala Kubu Bharu');
-      const labels = await p.locator('#xp-labels').textContent(); assert.match(labels, /Round 1/); assert.match(labels, /Open/);
-      assert.equal(await p.locator('#xp-counts .xp-count').count(), 4);
-      assert.equal(await p.locator('#xp-table tbody tr').count(), 8);
-      const nadia = await p.locator('#xp-table tr', { hasText: '@nadia.wanders' }).textContent(); assert.match(nadia, /93\.0/, 'EX-2: the total out of 100, as on the leaderboard');
-      if (w < 600) { assert.ok(await p.locator('#xp-table tr', { hasText: '@daniel.eats' }).locator('.xp-m').isVisible(), 'EX-3: flags and status under the handle'); assert.ok(!(await p.locator('#xp-table th', { hasText: 'Flags' }).isVisible())); }
-      const txt = await p.locator('#xp-table').textContent();
-      for (const s of ['@nadia.wanders', 'New device', 'Started close', 'Poor GPS', 'New account', 'Attest failed', 'Staff', 'Not scored', 'Shortlist', 'Disqualified', '7 of 7']) assert.ok(txt.includes(s), s);
-      assert.ok(!txt.includes('@yusof.rides'), 'not sent: not listed');
-      if (w > 900) assert.match(await p.locator('#pn-h1').textContent() + await p.locator('#pn-tabs').textContent(), /Explore Malaysia.*Rounds.*Entries.*Judging.*Payouts/s);   // W-439a: the page's tabs
-      await shot(p, `5a-entries-${w}`);
-      await p.locator('#xp-chips [data-c="flagged"]').click(); assert.equal(await p.locator('#xp-table tbody tr').count(), 5);
-      assert.deepEqual(errs, []); await ctx.close();
-    });
-    await t(`${w}: Judging = only the sent entries you haven't scored`, async () => {
-      const { ctx, p, errs } = await open('', w);
-      await go(p, 'xjudging');
-      assert.equal(await p.locator('#xp-chips [data-c="notscored"]').getAttribute('aria-pressed'), 'true');
-      const txt = await p.locator('#xp-table').textContent();
-      assert.ok(!txt.includes('@aina.travels') && !txt.includes('@farah.outdoors'), 'scored by me / disqualified: not here');
-      assert.ok(txt.includes('@sofia.trails'));
-      assert.deepEqual(errs, []); await ctx.close();
-    });
-    await t(`${w}: 5b scoring: photos with captions and At the stop, no selfies (Brian 13 Dec), 0-10 scores, other judges; Save calls explore_score`, async () => {
-      const { ctx, p, errs, storage } = await open('', w);
-      await go(p, 'xentries');
-      await p.locator('#xp-table tr', { hasText: '@nadia.wanders' }).click(); await p.waitForTimeout(600);
-      assert.equal(await p.locator('#xp-e-h').textContent(), '@nadia.wanders');
-      assert.match(await p.locator('#xp-e-l').textContent(), /7 of 7 stops/);
-      assert.equal(await p.locator('#xp-e-photos figure').count(), 7);
-      assert.match(await p.locator('#xp-e-photos').textContent(), /At the stop.*Kaya buns still warm/s);
-      assert.equal(await p.locator('#xp-e-selfies, .xp-sf').count(), 0, 'no selfie strip'); assert.doesNotMatch(await p.locator('#xp-entry').innerText().catch(() => ''), /selfie/i);
-      assert.equal(await p.locator('#xp-s-photos button').count(), 11);
-      assert.match(await p.locator('#xp-others').textContent(), /Brian.*Photos 9, Captions 10/s);
-      assert.ok(storage.some((u) => /explore-entries/.test(u)), 'photos are signed links from the private bucket');
-      await shot(p, `5b-scoring-${w}`);
-      await p.locator('#xp-s-photos button', { hasText: /^9$/ }).click(); await p.locator('#xp-s-captions button', { hasText: /^9$/ }).click();
-      await spy(p); await p.locator('#xp-s-save').click();
-      const body = (await rpcs(p, 'explore_score'))[0]; assert.equal(body.p_photos, 9); assert.equal(body.p_captions, 9);
-      await p.locator('#xp-e-dq').click(); assert.ok(await p.locator('#xp-dq-box').isVisible(), 'Disqualify asks why first');
-      assert.deepEqual(errs, []); await ctx.close();
-    });
-    await t(`${w}: 5c Leaderboard (decided round): weighted columns, Winner, Shortlist / Make winner hidden once there's a winner; Mark paid with a receipt`, async () => {
-      const { ctx, p, errs } = await open('&explore=closed', w);
-      await go(p, 'xrounds');
-      assert.match(await p.locator('#xp-labels').textContent(), /Closed/);
-      const txt = await p.locator('#xp-board').textContent();
-      for (const s of ['Photos (40)', 'Captions (40)', 'Stops (20)', '@nadia.wanders', '37.0', '36.0', '93.0', 'Winner']) assert.ok(txt.includes(s), s);
-      assert.equal(await p.locator('#xp-board tbody tr').count(), 5);
-      assert.equal(await p.locator('#xp-board [data-win]').count(), 0, 'one winner per round');
-      assert.match(await p.locator('#xp-win').textContent(), /@nadia\.wanders, RM3,000.*Video call done/s);
-      assert.match(await p.locator('#xp-win-foot').textContent(), /After Mark paid, the winners page goes live/);
-      await shot(p, `5c-leaderboard-${w}`);
-      await spy(p); await p.locator('#xp-receipt').fill('https://drive.google.com/r1'); await p.locator('#xp-pay').click();
-      assert.equal((await rpcs(p, 'explore_mark_paid'))[0].p_receipt, 'https://drive.google.com/r1');
-      assert.deepEqual(errs, []); await ctx.close();
-    });
-  }
+  // P-023: Entries, one entry, Judging, Leaderboard and Payout are their own pages (claude/design/panel-explore-2412/)
+  const main = async (p) => (await p.innerText('#xp-main')).replace(/\s+/g, ' ').trim(), rows = (p) => p.$$eval('#xp-main .hm-r', (x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim())), row = (p, h) => p.locator('#xp-main .hm-r', { hasText: h });
+  const page = async (q, w, th, path) => { const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, colorScheme: th }); await ctx.addInitScript((x) => localStorage.setItem('suna-panel-theme', x), th); await ctx.route('**/storage/v1/**', (r) => (r.request().method() === 'GET' ? r.fulfill({ status: 200, contentType: 'image/svg+xml', body: PHOTO(3) }) : r.continue())); const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); await p.goto(base.replace('/field?', path + '?') + q); await p.waitForTimeout(1900); await spy(p); return { ctx, p, errs }; };
+  const X = '/panel/explore/';
+  const fine = async (p, n) => { const r = await p.evaluate(() => { const L = (c) => { const m = c.match(/[\d.]+/g).map(Number), f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); }, bg = (e) => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor, m = c.match(/[\d.]+/g); if (m && (m[3] == null || Number(m[3]) > 0.5)) return c; } return getComputedStyle(document.body).backgroundColor; };
+      const low = [], tiny = [], purple = []; const dark = !document.documentElement.classList.contains('pnl'); for (const e of document.querySelectorAll('#xp-main *')) { const r = e.getBoundingClientRect(), s = getComputedStyle(e); if (!r.width || !r.height) continue; if (dark) for (const c of [s.color, s.backgroundColor, s.borderTopColor]) if (/^rgb\((90, 68, 200|201, 191, 255)\)/.test(c)) purple.push(e.className); if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) { const a = L(s.color), b = L(bg(e)), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (k < 4.5) low.push(e.textContent.trim().slice(0, 20) + ' ' + k.toFixed(1)); if (parseFloat(s.fontSize) < 14) tiny.push(e.textContent.trim().slice(0, 20)); } }
+      return { low, tiny, purple, small: innerWidth < 600 ? [...document.querySelectorAll('#xp-main :is(button, input)')].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 44).map((b) => b.innerText) : [], wide: document.scrollingElement.scrollWidth > innerWidth + 1 }; }); assert.deepEqual(r, { low: [], tiny: [], purple: [], small: [], wide: false }, n); };
+  for (const th of ['light', 'dark']) for (const w of [1440, 390]) await t(th + ' ' + w + ': every Explore page; 14 px, 44 px, 4.5:1, no sideways scroll, no purple in dark', async () => {
+    const { ctx, p, errs } = await page('', w, th, X + 'entries'), g = th + '-' + w; assert.equal(await p.locator('#pn-tabs').isVisible(), false); assert.equal(await p.locator('#pn-sec').isVisible(), false); assert.match(await main(p), /^Back Entries/); assert.match(await main(p), /8 entries/); assert.equal((await rows(p)).length, 8); await fine(p, 'entries'); await shot(p, 'entries-' + g);
+    await row(p, '@sofia.trails').locator('[data-xp-open]').click(); await p.waitForTimeout(700); assert.match(await main(p), /^Back @sofia\.trails Valid Disqualify Details Stops 4 of 7 Sent /); assert.match(await main(p), /Phone Same phone as when they joined/); assert.equal(await p.locator('.xp-stop').count(), 4); assert.doesNotMatch(await main(p), /selfie/i); await fine(p, 'one entry'); await shot(p, 'entry-' + g);
+    await p.click('[data-xp-out]'); assert.match(await main(p), /^Back Disqualify @sofia\.trails\?/); await fine(p, 'disqualify'); await shot(p, 'disqualify-' + g); await go(p, 'xjudging'); assert.match(await main(p), /left to score/); assert.ok((await rows(p)).every((r) => / Score$/.test(r))); await fine(p, 'judging'); await shot(p, 'judging-' + g);
+    await go(p, 'xrounds'); assert.match(await main(p), /^Back Leaderboard .*5 scored/); await fine(p, 'leaderboard'); await shot(p, 'leaderboard-' + g); await p.click('[data-xp-win]'); assert.match(await main(p), /Make @nadia\.wanders the winner\?/); await fine(p, 'winner'); await shot(p, 'winner-' + g); await go(p, 'xpayouts'); assert.match(await main(p), /No winner yet/); await fine(p, 'no winner'); assert.deepEqual(errs, []); await ctx.close();
+    const y = await page('&explore=closed', w, th, X + 'payouts'); assert.match(await main(y.p), /^Back Payout Waiting Winner Winner N @nadia\.wanders Total 93 Prize RM3,000/); await fine(y.p, 'payout'); await shot(y.p, 'payout-' + g); await y.p.fill('#xp-ref', 'SUNA-KKB-R1'); await y.p.click('[data-xp-pay]'); await y.p.waitForTimeout(600); assert.match(await main(y.p), /^Back Payout Paid .*Reference SUNA-KKB-R1 Undo$/); await fine(y.p, 'paid'); await shot(y.p, 'paid-' + g); assert.deepEqual(y.errs, []); await y.ctx.close();
+  });
+  await t('entries: search, Status, the score out of 100 with no .0, who is out; unsent never listed', async () => { const { ctx, p } = await page('', 1440, 'light', X + 'entries'); const all = (await rows(p)).join('|'); assert.ok(!all.includes('@yusof.rides')); assert.match(all, /@nadia\.wanders 7 of 7 \w{3} \d+ \w{3} [\d:]+ [AP]M 93 Shortlist Open/); assert.match(all, /Attest failed Not scored Valid Open/); await p.fill('#xp-q', '@NAD'); assert.equal((await rows(p)).length, 1); assert.match(await main(p), /1 entry /); await p.fill('#xp-q', ''); for (const [k, n] of [['flagged', 5], ['out', 1], ['shortlist', 1]]) { await p.click('[data-xp-menu="st"]'); await p.click('[data-xp-pick="' + k + '"]'); assert.equal((await rows(p)).length, n, k); } await p.fill('#xp-q', 'zzz'); assert.match(await main(p), /Nothing matches/); await ctx.close(); });
+  await t('scoring from Judging: steppers stop at the top, both are asked for, Save sends 0 to 10 and the row leaves; Back asks when it is not saved', async () => { const { ctx, p } = await page('', 1440, 'light', X + 'judging'); const n = (await rows(p)).length; await row(p, '@sofia.trails').locator('[data-xp-open]').click(); await p.waitForTimeout(500); assert.match(await main(p), /Total Not scored/); await p.click('[data-xp-save]'); assert.match(await main(p), /Score both the photos and the captions\./); for (let i = 0; i < 9; i++) await p.click('[data-xp-step="photos"][data-by="1"]'); assert.equal(await p.innerText('#xp-o-photos'), '36'); await p.click('[data-xp-step="photos"][data-by="1"]'); assert.equal(await p.innerText('#xp-o-photos'), '40'); assert.equal(await p.locator('[data-xp-step="photos"][data-by="1"]').isDisabled(), true); await p.click('[data-xp-step="captions"][data-by="-1"]'); assert.equal(await p.innerText('#xp-o-captions'), '0'); await p.click('[data-xp-step="captions"][data-by="1"]'); assert.equal(await p.innerText('#xp-o-total'), '55.4'); await p.fill('#xp-note-in', 'Good light'); await p.click('[data-xp-back]'); assert.match(await main(p), /Leave without saving\?/); await p.click('[data-xp-stay]'); assert.equal(await p.inputValue('#xp-note-in'), 'Good light'); await p.evaluate(() => { window.__xpFail = 1; }); await p.click('[data-xp-save]'); await p.waitForTimeout(300); assert.match(await main(p), /Didn’t save/); assert.equal(await p.innerText('#xp-o-photos'), '40'); await p.evaluate(() => { window.__xpFail = 0; }); await p.click('[data-xp-save]'); await p.waitForTimeout(700);
+    assert.deepEqual((await rpcs(p, 'explore_score')).pop(), { p_entry_id: 'f1f1f1f1-0000-4000-8000-000000003106', p_photos: 10, p_captions: 1, p_note: 'Good light' }); assert.equal((await rows(p)).length, n - 1); await ctx.close(); });
+  await t('leaderboard: shortlist with Undo; Make winner asks what was checked, then opens Payout; one winner', async () => { const { ctx, p } = await page('', 1440, 'dark', X + 'rounds'); const r = await rows(p); assert.match(r[0], /^Place 1|^1 /); assert.match(r[0], /@nadia\.wanders 37 36 20 93 Shortlist Make winner$/); await row(p, '@rizal.goes').locator('[data-xp-short]').click(); await p.waitForTimeout(600); assert.equal((await rpcs(p, 'explore_set_status')).pop().p_status, 'shortlisted'); await p.locator('#pl-toast button').click(); await p.waitForTimeout(600); assert.equal((await rpcs(p, 'explore_set_status')).pop().p_status, 'valid');
+    await row(p, '@nadia.wanders').locator('[data-xp-win]').click(); await p.click('[data-xp-yes]'); assert.match(await main(p), /Say what you checked\./); assert.equal((await rpcs(p, 'explore_set_status')).length, 2); await p.fill('#xp-why', 'Video call done'); await p.click('[data-xp-yes]'); await p.waitForTimeout(1000); assert.match(await main(p), /^Back Payout Waiting/); assert.equal(await p.evaluate(() => location.pathname), '/panel/explore/payouts'); await go(p, 'xrounds'); assert.equal(await p.locator('[data-xp-win], [data-xp-short]').count(), 0); assert.match((await rows(p))[0], /Winner$/); await ctx.close(); });
+  await t('disqualify needs a reason and can be put back; Undo on a payment keeps what was typed; a payment needs a reference', async () => { const { ctx, p } = await page('', 390, 'light', X + 'entries'); await row(p, '@aina.travels').locator('[data-xp-open]').click(); await p.waitForTimeout(500); await p.click('[data-xp-out]'); await p.click('[data-xp-yes]'); assert.match(await main(p), /Say why\./); await p.fill('#xp-why', 'Same photos twice'); await p.click('[data-xp-yes]'); await p.waitForTimeout(600); assert.match(await main(p), /Disqualified Put back/); assert.match(await main(p), /Same photos twice/); await p.click('[data-xp-valid]'); await p.waitForTimeout(600); assert.match(await main(p), /Valid Disqualify/); await ctx.close();
+    const y = await page('&explore=closed', 1440, 'light', X + 'payouts'); await y.p.click('[data-xp-pay]'); assert.match(await main(y.p), /Add the bank reference\./); await y.p.fill('#xp-ref', 'ABC123'); await y.p.click('[data-xp-pay]'); await y.p.waitForTimeout(600); const s = (await rpcs(y.p, 'explore_pay')).pop(); assert.equal(s.p_ref, 'ABC123'); assert.match(s.p_day, /^\d{4}-\d{2}-\d{2}$/); await y.p.click('[data-xp-unpay]'); await y.p.waitForTimeout(600); assert.equal(await y.p.inputValue('#xp-ref'), 'ABC123'); assert.match(await main(y.p), /Payout Waiting/); await y.ctx.close(); });
+  await t('Back goes to the round’s own page', async () => { const { ctx, p, errs } = await page('', 1440, 'light', X + 'entries'); await p.click('[data-xp-back]'); await p.waitForTimeout(1200); assert.match(await p.evaluate(() => location.pathname), /^\/panel\/campaigns\/explore-/); assert.match(await p.innerText('#cm-main'), /Kuala Kubu Bharu/); await p.click('[data-cm-tab="xjudging"]'); await p.waitForTimeout(800); assert.match(await main(p), /^Back Judging/); assert.deepEqual(errs, []); await ctx.close(); });
   await browser.close(); srv.close();
 }
 console.log(bad ? `\n✗ ${bad} failed\n` : '\n✓ explore1p checks pass\n');
