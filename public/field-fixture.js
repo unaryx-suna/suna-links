@@ -728,6 +728,7 @@
     if (!init && input && input.method) init = { method: input.method, headers: input.headers };
     var p = url.pathname;
     var m;
+    if (raw === 'https://unaryx.com/api/cache-clear') { (window.__web = window.__web || []).push(JSON.parse(init.body)); return json(window.__webNo ? { error: 'clear' } : { ok: true }, window.__webNo || 200); }   // W-540
     if ((m = /^\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(p))) {   // W-446: names with digits (panel_leads_v2)
       if (m[1] === 'staff_doc_check') { var cb = {}; try { cb = JSON.parse(init && init.body) || {}; } catch (e) { cb = {}; }   // Dex 15:5x: Mark checked sticks, so the count clears
         T.staff_docs.forEach(function (r) { if (r.staff_id === cb.p_staff && r.item === cb.p_item) r.checked_at = cb.p_checked ? new Date().toISOString() : null; }); }

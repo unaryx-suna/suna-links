@@ -3673,9 +3673,28 @@ async function authFetch(input, init) {
         refreshUsedToken = sent || 'unknown';
       }
     }
+    if (res.ok) webAfter(url, init, res);
   } catch { /* never in the way of the answer */ }
   return res;
 }
+/* W-540 (Web 24 Dec): a staff save clears that place's or event's page on unaryx.com, which else stays old for up to an hour. It runs after the save and never holds it up. */
+const webDue = new Map(), WEB_PLACE = /^(panel_place_update|panel_place_hide|panel_finish_hidden_place|panel_place_request_link)$/;
+function webAfter(url, init, res) {
+  const how = String((init && init.method) || 'GET').toUpperCase(); if (how === 'GET' || how === 'HEAD') return;
+  let m = /\/rest\/v1\/(landmarks|world_events)\?(?:.*&)?id=eq\.([0-9a-f-]{36})/.exec(url); if (m) { webClear(m[1] === 'landmarks' ? 'place_id' : 'event_id', m[2]); return; }
+  if (!(m = /\/rest\/v1\/rpc\/([a-z0-9_]+)/.exec(url))) return;
+  if (WEB_PLACE.test(m[1])) { const id = JSON.parse(init.body).p_id; res.clone().json().then((x) => { if (x && x.ok !== false) webClear('place_id', id); }).catch(() => {}); }
+  else if (m[1] === 'panel_hosted_event_save') res.clone().json().then((x) => { if (x && x.id) webClear('event_id', x.id); }).catch(() => {});
+}
+/** Saves close together count as one. Nothing is said unless the site itself answers that the page may stay old. */
+function webClear(kind, id) {
+  if (!id || !(profile && profile.is_admin) || !(session && session.access_token)) return; const k = kind + id; clearTimeout(webDue.get(k));
+  webDue.set(k, setTimeout(async () => {
+    webDue.delete(k); if (!(session && session.access_token)) return;
+    try { const r = await fetch('https://unaryx.com/api/cache-clear', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ [kind]: id }) }); if (r.status === 502) webSay(); } catch { /* the page catches up within the hour */ }
+  }, 800));
+}
+function webSay() { const t = $('pl-toast'); if (t && !t.hidden && t.querySelector('button')) { setTimeout(webSay, 1500); return; } plToast('Saved, but the public page may take up to an hour to show it.'); }   // never over an Undo
 const authStorage = {
   getItem: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   setItem: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
@@ -18431,7 +18450,7 @@ function pmDraw() {
     const cl = ev.target.closest('[data-pm-claim]'); if (cl) { pmSel = 'c:' + cl.dataset.pmClaim; pmClaimSide(pmClaims.find((x) => x.id === cl.dataset.pmClaim)); pmMark(cl); return; }
     const pl = ev.target.closest('[data-pm-place]'); if (pl) { pmSel = 'p:' + pl.dataset.pmPlace; pmSeg = 'menu'; pmPlaceSide(pmPlaces.concat(pmFound).find((x) => x.id === pl.dataset.pmPlace)); pmMark(pl); return; }
     const pn = ev.target.closest('[data-pm-pin]'); if (pn) { pn.disabled = true; const r = await pmRpc('panel_place_change_act', { p_id: Number(pn.dataset.id), p_action: pn.dataset.pmPin }).catch(() => null);
-      if (r && r.ok) { pmToast(pn.dataset.pmPin === 'approve' ? 'Pin moved' : 'Pin left where it was'); pmRender(); } else { pn.disabled = false; pn.textContent = 'Didn’t save. Try again.'; } }
+      if (r && r.ok) { webClear('place_id', ((pmPins || []).find((g) => String(g.id) === pn.dataset.id) || {}).landmark_id); pmToast(pn.dataset.pmPin === 'approve' ? 'Pin moved' : 'Pin left where it was'); pmRender(); } else { pn.disabled = false; pn.textContent = 'Didn’t save. Try again.'; } }
   };
 }
 function pmMark(el) { for (const x of $('pm-main').querySelectorAll('.pm-row.on')) x.classList.remove('on'); el.classList.add('on'); }
@@ -18530,7 +18549,7 @@ function pmWire(p) {
   sd.onclick = async (ev) => {
     if (ev.target.closest('[data-er-x]')) { pmSel = null; erSide(null, 'pm'); for (const x of $('pm-main').querySelectorAll('.pm-row.on')) x.classList.remove('on'); return; }
     const sg = ev.target.closest('[data-pm-seg]'); if (sg) { pmSeg = sg.dataset.pmSeg; pmPlaceSide(p); return; }
-    const un = ev.target.closest('[data-pm-undo]'); if (un) { un.disabled = true; const r = await pmRpc('panel_place_change_act', { p_id: Number(un.dataset.pmUndo), p_action: 'undo' }).catch(() => null); if (r && r.ok) { pmToast('Undone'); pmPlaceSide(p); } else { un.disabled = false; un.textContent = 'Didn’t undo. Try again.'; } return; }
+    const un = ev.target.closest('[data-pm-undo]'); if (un) { un.disabled = true; const r = await pmRpc('panel_place_change_act', { p_id: Number(un.dataset.pmUndo), p_action: 'undo' }).catch(() => null); if (r && r.ok) { webClear('place_id', p.id); pmToast('Undone'); pmPlaceSide(p); } else { un.disabled = false; un.textContent = 'Didn’t undo. Try again.'; } return; }
     if (!pmHl) return; const d = pmHl.draft;
     if (ev.target.closest('[data-pm-add]')) { pmEdit = 'new'; redraw(); $('pm-n').focus(); return; }
     const ed = ev.target.closest('[data-pm-ed]'); if (ed) { pmEdit = Number(ed.dataset.pmEd); redraw(); $('pm-n').focus(); return; }
@@ -19891,7 +19910,7 @@ async function seSave(how) {
   if (e.req && data) await db.rpc('earn_venue_request_mark', { p_id: e.req.id, p_status: 'set_up', p_venue: data }).then(() => {}, () => {});   // W-476
   plToast(pvNew(e) && e.pv ? 'Saved. The pin is on the new place.' : 'Saved'); erVenues();
 }
-function sePrint(v) { const w = window.open('', '_blank'); if (w) { w.document.write('<title>' + escapeHtml(v.name) + '</title><div style="font:800 30px system-ui;text-align:center;margin-top:12vh;color:#140F2E">' + escapeHtml(v.name) + '<img src="' + ER_QR + encodeURIComponent(v.code) + '" alt="" style="width:62vmin;height:62vmin;margin:28px auto;display:block" onload="setTimeout(function(){print()},150)"><div style="font:700 22px system-ui">Scan with Suna to earn</div></div>'); w.document.close(); } }
+function sePrint(v) { const w = window.open('', '_blank'); if (w) { w.document.write('<title>' + escapeHtml(v.name) + '</title><div style="font:800 30px system-ui;text-align:center;margin-top:12vh;color:#140F2E">' + escapeHtml(v.name) + '<img src="' + ER_QR + encodeURIComponent(v.code) + '&amp;label=1" alt="" style="width:62vmin;height:auto;margin:28px auto;display:block" onload="setTimeout(function(){print()},150)"><div style="font:700 22px system-ui">Scan with Suna to earn</div></div>'); w.document.close(); } }
 /* Members */
 const SE_MEM = { checking: ['Waiting', 1], approved: ['Checked'], not_approved: ['Not passed'], banned: ['Removed'] };
 async function erMembers() {
@@ -21960,10 +21979,11 @@ async function pzHomeDraw() {
   if (typed) { const q = $('pz-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
 async function pzSettle(key, b) {
-  const r = (pzHome && pzHome.need || []).find((x) => String(x.key) === key); if (!r) return; b.disabled = true; const d = await pzRpc('panel_places_settle', { p_key: r.key, p_yes: true }); if (!d) { b.disabled = false; plToast('Didn’t save. Try again.'); return; }
+  const r = (pzHome && pzHome.need || []).find((x) => String(x.key) === key); if (!r) return; b.disabled = true; const d = await pzRpc('panel_places_settle', { p_key: r.key, p_yes: true }); if (!d) { b.disabled = false; plToast('Didn’t save. Try again.'); return; } const w = (r.place || {}).id; webClear('place_id', w); if (d.change) pzWeb[d.change] = w;
   plToast(PZ_DONE[r.kind] || 'Saved', d.change ? () => pzUndo(d.change) : null); if (pnTab === 'spots') pzRender();
 }
-async function pzUndo(id, b) { if (b) b.disabled = true; const r = await pzRpc('panel_place_change_act', { p_id: Number(id), p_action: 'undo' }); if (!r || !r.ok) { if (b) b.disabled = false; plToast(r && r.error === 'changed_since' ? 'Changed again since then' : 'Didn’t undo. Try again.'); return; } plToast('Undone'); if (pnTab === 'spots' && !(pzEd && pzEd.dirty)) pzRender(); else if (b) b.remove(); }
+const pzWeb = {};   // which place a change was on, for W-540
+async function pzUndo(id, b) { const on = pzWeb[id] || (b && b.dataset.on) || (pzCur && pzCur.id); if (b) b.disabled = true; const r = await pzRpc('panel_place_change_act', { p_id: Number(id), p_action: 'undo' }); if (!r || !r.ok) { if (b) b.disabled = false; plToast(r && r.error === 'changed_since' ? 'Changed again since then' : 'Didn’t undo. Try again.'); return; } webClear('place_id', on); plToast('Undone'); if (pnTab === 'spots' && !(pzEd && pzEd.dirty)) pzRender(); else if (b) b.remove(); }
 /* Search: nothing is listed until Search is pressed. */
 async function pzSearch() {
   pzQ = $('pz-q').value.trim(); if (!pzQ) { $('pz-q').focus(); return; } pzRows = null; pzMsg = ''; pzSt = ''; pzFresh = false; if (pzPath() !== 'find') { pzGo('find'); return; } pzFind();
@@ -21982,7 +22002,7 @@ async function pzFixed(kind) {
   const box = $('pz-main'), sub = pzPath(); box.innerHTML = pzWait;
   if (!kind) { const h = await pzCountLoad(); if (pnTab !== 'spots' || pzPath() !== sub) return; const f = Object.keys(PZ_FIX).filter((k) => h && h.fixed && h.fixed[k]); box.innerHTML = pzBar('Fixed by Suna this week', '') + (!h ? pzErr : f.length ? '<div class="hm-t c14">' + f.map((k) => '<div class="hm-r"><b>' + Number(h.fixed[k]).toLocaleString('en-US') + '</b><span>' + PZ_FIX[k][0] + '</span><span class="hm-a">' + cmB('data-pz-go="fixed-' + k + '" aria-label="See ' + PZ_FIX[k][0] + '"', 'See them') + '</span></div>').join('') + '</div>' : '<p class="hm-none">Nothing fixed this week</p>'); return; }
   if (!PZ_FIX[kind]) { pzGo('fixed', 'replaceState'); return; } const r = await pzRpc('panel_places_fixed', { p_kind: kind }); if (pnTab !== 'spots' || pzPath() !== sub) return; pzList = r || [];
-  box.innerHTML = pzBar(PZ_FIX[kind][0], 'fixed') + (!r ? pzErr : r.length ? '<div class="hm-t c12">' + r.map((x) => { const p = x.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + (pzFound(x) || PZ_FIX[kind][1]) + '</b><small>' + seDay(x.at) + '</small></span><span class="hm-a">' + (x.undone ? '<small>Undone</small>' : cmB('data-pz-undo="' + x.id + '" aria-label="Undo, ' + hmE(p.name) + '"', 'Undo')) + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing fixed this week</p>');
+  box.innerHTML = pzBar(PZ_FIX[kind][0], 'fixed') + (!r ? pzErr : r.length ? '<div class="hm-t c12">' + r.map((x) => { const p = x.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + (pzFound(x) || PZ_FIX[kind][1]) + '</b><small>' + seDay(x.at) + '</small></span><span class="hm-a">' + (x.undone ? '<small>Undone</small>' : cmB('data-pz-undo="' + x.id + '" data-on="' + p.id + '" aria-label="Undo, ' + hmE(p.name) + '"', 'Undo')) + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing fixed this week</p>');
 }
 /* A place's own page */
 async function pzPlace(id) {
