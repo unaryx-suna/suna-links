@@ -1,0 +1,50 @@
+// W-520's Panel parts (Dex 24 Dec 11:33 and 11:35): places businesses added, 'Remove owner' with its Undo, and a request with no listing that
+// opens Add a place filled in and links the saved place to the business. The server part is claude/sql/panel-2412-business-places.sql.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+let bad = 0;
+const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
+console.log('p027');
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch { try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ } }
+if (!chromium) console.log('  skip the browser checks: no Playwright');
+else {
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+  const srv = createServer((req, res) => { let p = new URL(req.url, 'http://x').pathname; if (p === '/field' || p === '/panel' || p.startsWith('/panel/')) p = '/field.html'; const f = new URL('./public' + p, import.meta.url); if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[(p.match(/\.[a-z]+$/) || [''])[0]] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch(), SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const root = 'http://localhost:' + srv.address().port, errs = [];
+  const panel = async (theme, w, path = '/panel/campaigns', q = '') => { const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, colorScheme: theme }); await ctx.addInitScript((x) => localStorage.setItem('suna-panel-theme', x), theme); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(root + path + '?fixture=1' + q); await p.waitForTimeout(1900);
+    await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; }); return { ctx, p }; };
+  const shot = async (p, n, full) => { if (SHOTS) { if (full) await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(250); await p.screenshot({ path: SHOTS + '/' + n + '.png', fullPage: !!full }); } };
+  const at = (p) => p.evaluate(() => location.pathname), wide = (p) => p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1);
+  const rows = (p, sec) => p.$$eval(sec + ' .hm-r', (x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+  const rpc = (p, n) => p.evaluate((n) => window.__rpc.filter((x) => x[0] === n).map((x) => x[1]), n);
+  const main = async (p) => (await p.innerText('#cm-main')).replace(/\s+/g, ' ').trim(), save = async (p) => (await rpc(p, 'panel_lead_save')).pop(), row = (p, n) => p.locator('#cm-main .hm-r', { hasText: n }).first(), sec = (p, n) => p.locator('.pl-s', { has: p.locator('h3', { hasText: n }) });
+  const small = (p) => p.evaluate(() => [...document.querySelectorAll('#hm-pr :is(button, a), #pz-main :is(button, a, input, select)')].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return r.height + (e.matches('.sc-sw') ? 18 : 0) < 44 ? (e.innerText || e.id) + ' ' + Math.round(r.height) : null; }).filter(Boolean));
+  const low = (sel) => { const L = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+    const bgOf = (e) => { for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.backgroundImage && s.backgroundImage !== 'none') return 'rgb(30, 58, 42)'; const c = s.backgroundColor; const m = c.match(/[\d.]+/g); if (m && (m[3] == null || Number(m[3]) > 0.5)) return c; } return getComputedStyle(document.body).backgroundColor; };
+    const out = []; for (const e of document.querySelectorAll(sel + ' *')) { if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
+      const a = L(getComputedStyle(e).color), b = L(bgOf(e)); let cr = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (op < 1) cr = 1 + (cr - 1) * op; if (cr < 4.5) out.push(e.textContent.trim().slice(0, 30) + ' ' + cr.toFixed(2)); } return out; };
+  const P = '/panel/places', pz = async (p) => (await p.innerText('#pz-main')).replace(/\s+/g, ' ').trim(), find = async (p, q) => { await p.fill('#pz-q', q); await p.click('#pz-find [type="submit"]'); await p.waitForTimeout(700); }, r1 = (p, n) => p.locator('#pz-main .hm-r', { hasText: n }).first(), calls = (p, n) => p.evaluate((n) => (window.__pz || []).filter((x) => x[0] === n).map((x) => x[1]), n), opn = async (p, n) => { await r1(p, n).locator('[data-pz-go]').last().click(); await p.waitForTimeout(800); }, toast = async (p) => { await p.getByText('Undo', { exact: true }).last().click(); await p.waitForTimeout(700); };
+  const id = (n) => 'f1f1f1f1-0000-4000-8000-00000000' + n, txt = async (p, s) => (await p.innerText(s)).replace(/\s+/g, ' ').trim(), last = (p, n) => p.evaluate((n) => (window.__rpc.filter((x) => x[0] === n).pop() || [])[1], n), fine = async (p, w, g, s) => { assert.equal(await wide(p), true, 'sideways'); assert.deepEqual(await p.evaluate(low, s || '#pz-main'), []); if (w < 600) assert.deepEqual(await small(p), []); await shot(p, g, 1); };
+  for (const th of ['light', 'dark']) for (const w of [1440, 390]) await t(th + ' ' + w + ': the list, the request and the owner', async () => {
+    const g = '-' + th + '-' + w, { ctx, p } = await panel(th, w, P, '&biz=1'); await p.waitForTimeout(500); let s = await txt(p, '#pz-main'); assert.match(s, /6 Need you/); assert.match(s, /Warung Kak Ros Lorong Haji Taib 2 New place to add Warung Kak Ros Add the place/); assert.match(s, /More Added by businesses 3 Open/); await fine(p, w, 'places' + g);
+    await p.click('[data-pz-go="business"]'); await p.waitForTimeout(500); assert.equal(await at(p), P + '/business'); s = await txt(p, '#pz-main'); assert.match(s, /Added by businesses Kopi Lorong Jalan Hang Kasturi Waiting for a photo Kopi Lorong Group/); assert.match(s, /Live Kasturi Traders/); assert.match(s, /Hidden Kopitiam Kasturi/); await fine(p, w, 'business' + g);
+    await p.click('#pz-main .hm-b[data-pz-go="p-' + id(2501) + '"]'); await p.waitForTimeout(700); assert.match(await txt(p, '#pz-main'), /Owner Kasturi Traders team@example\.test Remove owner/); await fine(p, w, 'owner' + g); await p.click('[data-pz-owner]'); assert.match(await txt(p, '.cm-box'), /Remove Kasturi Traders from Kasturi Walk\? They can’t change this place any more Keep it Remove owner/); await shot(p, 'ask' + g);
+    await p.click('.cm-box [data-yes]'); await p.waitForTimeout(700); assert.deepEqual(await last(p, 'panel_place_owner_set'), { p_id: id(2501), p_organiser: id(2702), p_on: false }); assert.equal(await p.locator('[data-pz-owner]').count(), 0); assert.match(await txt(p, '#pl-toast'), /Owner removed/); await p.click('#pl-toast .hm-b'); await p.waitForTimeout(700); assert.equal((await last(p, 'panel_place_owner_set')).p_on, true); assert.equal(await p.locator('[data-pz-owner]').count(), 1); await ctx.close();
+  });
+  for (const [th, w] of [['light', 1440], ['dark', 390]]) await t(th + ' ' + w + ': a request opens Add a place filled in; the saved place links to the business', async () => {
+    const { ctx, p } = await panel(th, w, P, '&biz=1'); await p.waitForTimeout(500); await p.click('[data-pz-req]'); await p.waitForTimeout(400); assert.equal(await p.inputValue('#f-name'), 'Warung Kak Ros'); assert.equal(await p.inputValue('#f-address'), 'Lorong Haji Taib 2, Kuala Lumpur'); assert.match(await txt(p, '#save-why'), /^Needs/); await shot(p, 'add-' + th + '-' + w);
+    await p.evaluate((i) => { window.placeInQueue = async () => false; showSavedNext({ id: i, name: 'Warung Kak Ros', category: 'Cafe' }); }, id(2502)); await p.click('#saved-open'); await p.waitForTimeout(900); assert.match(await txt(p, '#pz-main'), /Warung Kak Ros asked us to add Warung Kak Ros They can add photos and a menu once it’s theirs Link to this business/); await fine(p, w, 'link-' + th + '-' + w);
+    await p.evaluate(() => { window.__pzOwned = 1; }); await p.click('[data-pz-link]'); assert.match(await txt(p, '.cm-box'), /Link Central Market to Warung Kak Ros\? They asked us to add Warung Kak Ros Not now Link/); await shot(p, 'link-ask-' + th + '-' + w); await p.click('.cm-box [data-yes]'); await p.waitForTimeout(400); assert.match(await txt(p, '.cm-box'), /Another business has this place/); await p.evaluate(() => { window.__pzOwned = 0; }); await p.click('.cm-box [data-yes]'); await p.waitForTimeout(800); assert.deepEqual(await last(p, 'panel_place_request_link'), { p_request: id(2601), p_id: id(2502) }); assert.match(await txt(p, '#pl-toast'), /Linked to Warung Kak Ros/); assert.match(await txt(p, '#pz-main'), /Owner Warung Kak Ros/); assert.equal(await p.locator('[data-pz-link]').count(), 0); await ctx.close();
+  });
+  await t('with nothing added by a business, Places is as it was', async () => { const { ctx, p } = await panel('light', 1440, P); await p.waitForTimeout(500); const s = await txt(p, '#pz-main'); assert.match(s, /5 Need you/); assert.doesNotMatch(s, /Added by businesses|New place to add/); await ctx.close(); });
+  await t('no page errors', () => assert.deepEqual(errs, []));
+  await browser.close(); srv.close();
+}
+console.log(bad ? '\n' + bad + ' failed' : '\nall passed');
+process.exit(bad ? 1 : 0);
