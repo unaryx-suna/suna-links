@@ -14,7 +14,7 @@ const D = '2026-12-18', K = (c) => D + 'T' + c + ':00+08:00';
 const kev = (over) => ({ day: D, shift_start: K('13:00'), shift_end: K('15:00'), in_at: K('13:32'), out_at: K('15:07'), out_by_admin: true, open: false, worked_min: 95, late_min: 32, extra_min: 7, extra_from: K('15:00'), extra_to: K('15:07'), waiting_min: 0, approved_min: 7, not_approved_min: 0, paid_min: 95, ...over });
 await t("words: '32 min late, not paid' for Brian, '32 min late' for her; the Approve line with the name; the shift/paid line", () => {
   assert.deepEqual(L.hrFlags(kev(), '2026-12-19', false).map((f) => f[1]), ['32 min late, not paid', '7 min extra, approved']);
-  assert.deepEqual(L.hrFlags(kev(), '2026-12-19', true).map((f) => f[1]), ['32 min late', '7 min extra, approved', 'Out changed by Brian']);
+  assert.deepEqual(L.hrFlags(kev(), '2026-12-19', true).map((f) => f[1]), ['32 min late', '7 min extra, approved', 'Out changed by an admin']);
   assert.equal(L.hrApproveLine('Kevena Tan', 7, '3 to 3:07 PM', 32), 'Approve 7 min after the shift (3 to 3:07 PM). Kevena’s 32 min late stays unpaid.');
   assert.equal(L.hrApproveLine('Kevena', 7, '3 to 3:07 PM', 0), 'Approve 7 min after the shift (3 to 3:07 PM).');
   assert.doesNotMatch(L.hrApproveLine('Kevena', 7, '', 32), /\b(Her|His|Their)\b/);

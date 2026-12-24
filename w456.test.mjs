@@ -30,7 +30,7 @@ await t('bank tile colours; the Documents line', () => {
   const items = ['ic', 'ic', 'bank', 'epf'];
   assert.equal(L.payDocsLine(items, { ic: { checked_at: 'x' }, bank: { checked_at: 'x' }, epf: { checked_at: 'x' } }), 'All checked');
   assert.equal(L.payDocsLine(items, { ic: { sent_at: 'x' }, bank: { checked_at: 'x' } }), '1 to send');
-  assert.equal(L.payDocsLine(items, { ic: { sent_at: 'x' }, bank: { checked_at: 'x' }, epf: { choice: 'none' } }), 'Waiting for Brian');
+  assert.equal(L.payDocsLine(items, { ic: { sent_at: 'x' }, bank: { checked_at: 'x' }, epf: { choice: 'none' } }), 'Waiting for an answer');
 });
 await t('markup: no ringgit on the card, the full number never asked for, Team > Pay in the Panel pages', () => {
   const block = cut('/* ── W-456 STAFF PAYDAY', '/* ── W-444 Panel > Business');
@@ -59,7 +59,7 @@ else {
   for (const scheme of ['light', 'dark']) await t(`Me 390 ${scheme}: payday card, bank card, then Hours / Documents / My details; 4.5:1`, async () => {
     const { ctx, p, errs } = await staff('', scheme);
     const card = await p.innerText('#pay-card');
-    assert.match(card, /^Jan\s*5\s*Payday\s*In 19 days\s*Tue 5 Jan\s*Hours for December\s*32 h 10 min\s*Waiting for Brian\s*40 min\s*Events\s*RM70 × 2\s*Events to check\s*1 waiting for Brian$/);   // W-458
+    assert.match(card, /^Jan\s*5\s*Payday\s*In 19 days\s*Tue 5 Jan\s*Hours for December\s*32 h 10 min\s*Waiting for an answer\s*40 min\s*Events\s*RM70 × 2\s*Events to check\s*1 waiting for an answer$/);   // W-458
     assert.equal(await p.$$eval('#pay-card .pay-strip i', (x) => x.length), 31); assert.equal(await p.$$eval('#pay-card .pay-strip i.on', (x) => x.length), 17);
     assert.doesNotMatch(card.replace(/Events[\s\S]*$/, ''), /RM/, 'no ringgit amount for hours');
     assert.match(await p.innerText('#pay-bank'), /^M\s*Maybank\s*•••• 8901\s*Checked\s*AINA BINTI RAHMAN\s*Wrong\? Ask Brian to fix it$/);
@@ -71,10 +71,10 @@ else {
     await p.click('#sm-hours-open'); await p.waitForTimeout(400); assert.equal(await p.isVisible('#sm-hours-page'), true, 'Hours opens');
     assert.deepEqual(errs, []); await ctx.close();
   });
-  await t("Me: 'Today' on the day; no waiting hides it; not checked says Waiting for Brian; no bank says how to add it", async () => {
+  await t("Me: 'Today' on the day; no waiting hides it; not checked says Waiting for an answer; no bank says how to add it", async () => {
     for (const [q, check] of [['&pay=today', async (p) => assert.match(await p.innerText('#pay-card'), /Payday\s*Today\s*Thu 17 Dec/)],
-      ['&pay=nowait', async (p) => assert.doesNotMatch(await p.innerText('#pay-card'), /Waiting for Brian/)],
-      ['&pay=wait', async (p) => assert.match(await p.innerText('#pay-bank'), /Maybank[\s\S]*Waiting for Brian/)],
+      ['&pay=nowait', async (p) => assert.doesNotMatch(await p.innerText('#pay-card'), /Waiting for an answer/)],
+      ['&pay=wait', async (p) => assert.match(await p.innerText('#pay-bank'), /Maybank[\s\S]*Waiting for an answer/)],
       ['&pay=nobank', async (p) => assert.equal(await p.innerText('#pay-bank'), 'Bank\nNot added yet. Upload your bank proof in Documents.')]]) {
       const { ctx, p, errs } = await staff(q, 'light'); await check(p); if (SHOTS && q === '&pay=today') await p.screenshot({ path: `${SHOTS}/me-390-light-today.png` }); assert.deepEqual(errs, []); await ctx.close();
     }

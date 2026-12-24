@@ -1,6 +1,6 @@
 // W-458 (Dex 18 Dec 01:2x, Brian): events pay a flat RM70 when the objective is met, never hours. Grid event cell 'RM70 if objective met'
 // and no event hours in the week line; Panel Team > Pay 'Events' (one row per person per event, Objective met once the day has passed,
-// 'To decide' count); Me's payday card 'Events: RM70 × n' and 'n waiting for Brian'. Light and dark, 390 and 1440.
+// 'To decide' count); Me's payday card 'Events: RM70 × n' and 'n waiting for an answer'. Light and dark, 390 and 1440.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -10,9 +10,9 @@ console.log('w458');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
 const L = new Function(cut('/* PAY-LOGIC-START */', '/* PAY-LOGIC-END */') + '\nreturn { payRM, payEventLine, payEventsMe, payEvState };')();
-await t("words: RM70, 'RM70 if objective met', 'RM70 × 2', '1 waiting for Brian'; row states", () => {
+await t("words: RM70, 'RM70 if objective met', 'RM70 × 2', '1 waiting for an answer'; row states", () => {
   assert.equal(L.payRM(7000), 'RM70'); assert.equal(L.payRM(7050), 'RM70.50'); assert.equal(L.payEventLine(7000), 'RM70 if objective met');
-  assert.deepEqual(L.payEventsMe([{ status: 'paid', amount_sen: 7000 }, { status: 'paid', amount_sen: 7000 }, { status: 'waiting' }, { status: 'not_met', amount_sen: 0 }]), { paid: 'RM70 × 2', waiting: '1 waiting for Brian' });
+  assert.deepEqual(L.payEventsMe([{ status: 'paid', amount_sen: 7000 }, { status: 'paid', amount_sen: 7000 }, { status: 'waiting' }, { status: 'not_met', amount_sen: 0 }]), { paid: 'RM70 × 2', waiting: '1 waiting for an answer' });
   assert.deepEqual(L.payEventsMe([]), { paid: '', waiting: '' });
   const today = '2026-12-17';
   assert.equal(L.payEvState({ day: '2026-12-19', objective_met: null }, today), 'later'); assert.equal(L.payEvState({ day: '2026-12-17', objective_met: null }, today), 'todo');
@@ -73,11 +73,11 @@ else {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/grid-${theme}-1440.png` });
     assert.deepEqual(errs, []); await ctx.close();
   });
-  for (const scheme of ['light', 'dark']) await t(`Me 390 ${scheme}: Events 'RM70 × 2' and '1 waiting for Brian' on the payday card`, async () => {
+  for (const scheme of ['light', 'dark']) await t(`Me 390 ${scheme}: Events 'RM70 × 2' and '1 waiting for an answer' on the payday card`, async () => {
     const ctx = await browser.newContext({ colorScheme: scheme, viewport: { width: 390, height: 844 } }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
     await p.clock.install({ time: new Date('2026-12-17T14:00:00+08:00') }); await p.goto(base + '&as=staff'); await p.waitForTimeout(1200);
     await p.evaluate(() => { smTab = 'me'; smRender(); }); await p.waitForTimeout(1000);
-    assert.match(await p.innerText('#pay-ev'), /^Events\s*RM70 × 2\s*Events to check\s*1 waiting for Brian$/);
+    assert.match(await p.innerText('#pay-ev'), /^Events\s*RM70 × 2\s*Events to check\s*1 waiting for an answer$/);
     assert.deepEqual(await p.evaluate(low, '#pay-card'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/me-390-${scheme}.png` });
     assert.deepEqual(errs, []); await ctx.close();

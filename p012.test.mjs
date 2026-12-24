@@ -35,7 +35,7 @@ else {
     await p.click('[data-pl-menu="st"]'); await p.waitForTimeout(150); assert.match(await p.innerText('.pl-menu'), /New and Following up\s*New\s*Following up\s*Paying\s*Not now\s*All/); assert.ok(await wide(p)); await shot(p, 'filter-' + tag); await p.keyboard.press('Escape'); assert.equal(await p.locator('.pl-menu').count(), 0);
     await row(p, 'Kopi Kaki Collective').locator('text=Open').click(); await p.waitForTimeout(500);
     assert.match(await at(p), /^\/panel\/leads\/[0-9a-f-]{36}$/); const m = await main(p);
-    assert.match(m, /‹ Leads.*Kopi Kaki Collective.*Next step.*Reply to their chat Not contacted for 2 days Reply Done.*Status New Following up Paying Not now.*With.*Not yet Give it to someone.*Details City Kuala Lumpur Came from Business chat First seen \d+ \w+ People.*Add a person Mei Owner mei@kopikaki.example Email WhatsApp Edit Daniel daniel@kopikaki.example Email Edit/);
+    assert.match(m, /Back.*Kopi Kaki Collective.*Next step.*Reply to their chat Not contacted for 2 days Reply Done.*Status New Following up Paying Not now.*With.*Not yet Give it to someone.*Details City Kuala Lumpur Came from Business chat First seen \d+ \w+ People.*Add a person Mei Owner mei@kopikaki.example Email WhatsApp Edit Daniel daniel@kopikaki.example Email Edit/);
     assert.match(m, /History \d+ \w+ Chatted with us Read \d+ \w+ Asked to list Saturday Market Open \d+ \w+ Paid RM265 for event content kit Open \d+ \w+ Met by Hana Notes/);
     assert.ok(await wide(p)); if (w < 600) assert.deepEqual(await small(p), []); await shot(p, 'business-' + tag, true);
     await p.click('[data-pl-read="0"]'); assert.match(await main(p), /Them Do you have a partner plan\? Suna Yes\./); await p.click('[data-pl-read="0"]');
