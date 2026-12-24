@@ -75,6 +75,27 @@ export function targetFor(device, ct, target = '') {
 // you to Suna', '<counts>. Follow each other's picks.', and a per-person card from unaryx.com/api/invite-image.
 // The data is invite_card() (claude/sql/20261129050000); until that exists, the profile alone (no chips, no row).
 import { page, escapeHtml as esc, rest, SUPABASE_URL } from './_clip.js';
+import { scheduleBackground } from './_open-log.js';
+
+// W-545 (Dex 24 Dec 22:57): /u/ had no PostHog. Two events, the way unaryx.com/get sends get_redirect: no cookie, no
+// person, a fresh random id, geoip off, never the username. invite_opened (server: device, ct, page or redirect) and
+// invite_store_tapped (the page's store buttons: cta, device, ct). Production only.
+const PH_KEY = 'phc_MoWYaoDp41kMHRXcJyNEiVrZ6Jy3hVmPD77KhAjhoA3';
+const PH_CAPTURE = 'https://us.i.posthog.com/i/v0/e/';
+export function inviteEventBody(event, props, id) {
+  return { api_key: PH_KEY, event, distinct_id: id, properties: { ...props, site: 'app.unaryx.com', $process_person_profile: false, $geoip_disable: true } };
+}
+async function sendInvite(event, props, fetchImpl = fetch) {
+  try {
+    await fetchImpl(PH_CAPTURE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(inviteEventBody(event, props, crypto.randomUUID())), signal: AbortSignal.timeout(800) });
+  } catch { /* the page matters more */ }
+}
+/** The store buttons' tap event (ES5; sendBeacon as text/plain, so no preflight). */
+export function tapScript(device, ct) {
+  const base = JSON.stringify({ api_key: PH_KEY, event: 'invite_store_tapped', properties: { device, ct, site: 'app.unaryx.com', $process_person_profile: false, $geoip_disable: true } }).replace(/</g, '\\u003c');
+  return `<script>(function(){var B=${base};document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[data-cta]"):null;if(!a||!navigator.sendBeacon)return;try{var b=JSON.parse(JSON.stringify(B));b.distinct_id=String(Date.now())+Math.random().toString(36).slice(2);b.properties.cta=a.getAttribute("data-cta");navigator.sendBeacon("${PH_CAPTURE}",new Blob([JSON.stringify(b)],{type:"text/plain"}));}catch(_){}},true);})();</script>`;
+}
 const KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
 async function rpcCard(name) {
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/invite_card`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_username: name }), signal: AbortSignal.timeout(4000) });
@@ -153,7 +174,7 @@ body.iv-light { background: #F4F3EF; color: #140F2E; }
   </section>
   ${saves ? `<h2>Recently saved by ${esc(n)}</h2><div class="iv-saves">${saves}</div>` : ''}
   ${get}
-</main>`;
+</main>${process.env.VERCEL_ENV === 'production' ? tapScript(device, c) : ''}`;
   const desc = ch.length ? `${ch.join(', ')}. Follow each other’s picks.` : 'Follow each other’s picks on Suna.';
   return page({ title: `${n} invited you to Suna`, description: desc, canonical: url, noindex: true, bodyClass: 'iv-light',
     image: `https://unaryx.com/api/invite-image?u=${encodeURIComponent(inv.username)}`, body, ct: c });
@@ -165,6 +186,10 @@ export default async function handler(req, res) {
   try { name = (new URL(String(req.url || ''), 'https://app.unaryx.com').pathname.match(/^\/u\/([^/]+)\/?$/) || [])[1] || ''; } catch { name = ''; }
   let dec = ''; try { dec = decodeURIComponent(name); } catch { dec = ''; }   // a malformed name keeps the redirect
   const inv = dec ? await loadInviter(dec) : null;
+  if (process.env.VERCEL_ENV === 'production') {
+    const sent = sendInvite('invite_opened', { device, ct, kind: inv ? 'page' : 'redirect' });
+    if (!scheduleBackground(sent)) await sent;   // no waitUntil: block (800 ms at most), never lose it
+  }
   res.setHeader('X-Robots-Tag', 'noindex');
   if (!inv) {
     res.setHeader('Cache-Control', 'private, no-store');

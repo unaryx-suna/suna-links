@@ -137,5 +137,27 @@ await t('an unknown username or a failed read: the old redirect', async () => {
   try { const r = await call('/u/aina', UA.iphone); assert.equal(r.code, 302); assert.equal(r.h.Location, STORE('invite-link')); } finally { globalThis.fetch = real; }
 });
 
+await t('W-545: in production one invite_opened (device, ct, page or redirect; never the username), and a tap script on the page', async () => {
+  const real = globalThis.fetch, sent = []; process.env.VERCEL_ENV = 'production';
+  globalThis.fetch = async (u, o) => { if (String(u).includes('posthog')) { sent.push(JSON.parse(o.body)); return new Response('{}'); }
+    if (String(u).includes('rpc/invite_card')) return new Response(JSON.stringify({ username: 'aina.k', avatar_url: null, countries: 2, places: 5, saves: [] }));
+    return new Response('[]'); };
+  try {
+    const r = await call('/u/aina.k?via=qr', UA.android);
+    assert.equal(r.code, 200); assert.equal(sent.length, 1);
+    assert.equal(sent[0].event, 'invite_opened'); assert.deepEqual([sent[0].properties.device, sent[0].properties.ct, sent[0].properties.kind], ['android', 'invite-qr', 'page']);
+    assert.equal(sent[0].properties.$process_person_profile, false); assert.ok(!JSON.stringify(sent[0]).includes('aina'), 'no username');
+    const html = String(r.body); assert.match(html, /invite_store_tapped/); assert.match(html, /sendBeacon/);
+    const tap = html.slice(html.indexOf('invite_store_tapped') - 200, html.indexOf('invite_store_tapped') + 400); assert.ok(!tap.includes('aina'), 'no username in the tap');
+    sent.length = 0; globalThis.fetch = async (u, o) => { if (String(u).includes('posthog')) { sent.push(JSON.parse(o.body)); return new Response('{}'); } return new Response('null', { status: 200 }); };
+    const g = await call('/u/nobody', UA.iphone); assert.equal(g.code, 302); assert.equal(sent.length, 1); assert.equal(sent[0].properties.kind, 'redirect');
+  } finally { globalThis.fetch = real; delete process.env.VERCEL_ENV; }
+});
+await t('W-545: outside production nothing is sent and no tap script', async () => {
+  const real = globalThis.fetch; let ph = 0;
+  globalThis.fetch = async (u) => { if (String(u).includes('posthog')) ph++; return new Response('[]'); };
+  try { await call('/u/aina', UA.iphone); assert.equal(ph, 0); } finally { globalThis.fetch = real; }
+});
+
 if (bad) { console.log(`\ninvite: ${bad} failed`); process.exit(1); }
 console.log('\ninvite: all ok');
