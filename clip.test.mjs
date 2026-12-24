@@ -466,6 +466,9 @@ await t('W-51 hours_text is read, and beats the description and the daily times 
   assert.match(b, /<meta name="description" content="[^"]*, Tue to Sat 11 AM to 7 PM, /);
   assert.doesNotMatch(b, /content="[^"]*Sun 11 AM to 5 PM/);
   assert.doesNotMatch(b, /<dd>[^<]*\u00b7/);
+  // A first phrase that's only the date: the meta takes the first phrase with a time (live check 24 Dec).
+  const { ownHours } = await import('./api/_clip.js');
+  assert.equal(ownHours({ hours_text: 'Sat 9 Jan · Scrabble from 11am, Dominoes 12-3:30pm · RM6-8' }, ', '), 'Scrabble from 11am, Dominoes 12-3:30pm');
   assert.doesNotMatch(b, /11:00–19:00/);
   // Blank hours_text is no hours_text: the description's hours, as before.
   state.eventRow = ev(U(9), 0, { ...RR, hours_text: '  ' });
