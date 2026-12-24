@@ -274,14 +274,20 @@ export function hoursFact(event, timeZone) {
 }
 
 /**
- * Ops's hours_text (I-100: ≤ 120 chars, may run over lines), or null. `join`
- * folds its lines into one for a single-line place like the meta description.
+ * Ops's hours_text (I-100: ≤ 120 chars, may run over lines), or null. A new line or a middot ('8:30 pm · RM100')
+ * parts its phrases, and phrases are never joined by a comma or a middot (Dex 24 Dec 09:50): the facts card gives each
+ * its own line (its dd is pre-line); a single-line place like the meta description (`join` given) says the first alone.
+ * Mirrors the site's events-data.js ownHours / hoursPhrases.
  */
 export function ownHours(event, join = null) {
-  const own = typeof event.hours_text === 'string' ? event.hours_text.trim() : '';
-  if (!own) return null;
-  return join ? own.split(/\s*\n+\s*/).join(join) : own;
+  const own = typeof event.hours_text === 'string' ? event.hours_text : '';
+  const phrases = own.split(/\s*(?:\n+|\u00b7)\s*/).map((x) => x.trim()).filter(Boolean);
+  if (!phrases.length) return null;
+  // Live check 24 Dec: a first phrase that's only the date ('Sat 9 Jan · Scrabble from 11am') repeated the date in the
+  // meta description, so a single-line place takes the first phrase with a time in it.
+  return join ? (phrases.find((x) => HAS_TIME.test(x)) || phrases[0]) : phrases.join('\n');
 }
+const HAS_TIME = /\d\s*(am|pm)\b|\d:\d\d|\bnoon\b|\bmidnight\b/i;
 
 /** 'ended' once its end time has passed, else null. (Cancelled rows aren't readable; see the top.) */
 export function eventState(event, now = Date.now()) {

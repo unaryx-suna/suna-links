@@ -76,8 +76,8 @@ else {
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Pilot report ${theme} ${w}: budget bar, four numbers, paid by kind, venues, people; 4.5:1`, async () => {
     const { ctx, p, errs } = await panel(theme, w); await p.evaluate(() => switchTab('ereport')); await p.waitForTimeout(800);
     const txt = await p.innerText('#er-main');
-    assert.match(txt, /^Back\s*Report\s*From 1 Jan 2027\s*Pilot budget\s*RM420 spent\s*Pauses at RM1,000\s*64\s*New people approved\s*102\s*Scans\s*27%\s*Scans in drops\s*RM6\.56\s*Per new person\s*Paid by kind\s*Welcome\s*RM250\s*Weekly\s*RM90\s*Friends\s*RM48\s*First scans\s*RM32\s*Venues\s*(Venue\s*Scans\s*People\s*In drops\s*)?Kopi Kaki Collective\s*(Scans )?41\s*(People )?30\s*(In drops )?12\s*Merchant’s Lane\s*(Scans )?33\s*(People )?25\s*(In drops )?9\s*Tong Shin Hawker\s*(Scans )?28\s*(People )?22\s*(In drops )?7\s*People\s*/);
-    if (w < 600) assert.deepEqual(await p.evaluate(() => [...document.querySelector('.er-rtbl').rows[1].cells].slice(1).map((c) => getComputedStyle(c, '::before').content)), ['"Scans "', '"People "', '"In drops "'], 'labelled on phones');
+    assert.match(txt, /^Back\s*Report\s*From 1 Jan 2027\s*Budget\s*RM420 spent\s*Pauses at RM1,000\s*64\s*New people approved\s*102\s*Scans\s*27%\s*Scans in down times\s*RM6\.56\s*Per new person\s*Paid by kind\s*Welcome\s*RM250\s*Weekly\s*RM90\s*Friends\s*RM48\s*First scans\s*RM32\s*Venues\s*(Venue\s*Scans\s*People\s*In down times\s*)?Kopi Kaki Collective\s*(Scans )?41\s*(People )?30\s*(In down times )?12\s*Open\s*Merchant’s Lane\s*(Scans )?33\s*(People )?25\s*(In down times )?9\s*Open\s*Tong Shin Hawker\s*(Scans )?28\s*(People )?22\s*(In down times )?7\s*Open\s*People\s*/);
+    if (w < 600) assert.deepEqual(await p.evaluate(() => [...document.querySelector('.er-rtbl').rows[1].cells].slice(1, 4).map((c) => getComputedStyle(c, '::before').content)), ['"Scans "', '"People "', '"In down times "'], 'labelled on phones');
     assert.equal(await p.$eval('.er-bar i', (e) => e.style.width), '42%');
     if (w < 600) { assert.equal(await p.evaluate(() => getComputedStyle(document.querySelectorAll('.er-rtbl')[1].rows[1].cells[2], '::before').content), '"ID: "', 'Ops W471-3');
       const r = await p.evaluate(() => { const a = document.querySelector('.pn-title').getBoundingClientRect(), b = document.getElementById('pn-act').getBoundingClientRect(), t = document.querySelector('.pn-title'), rg = document.createRange(); rg.selectNodeContents(t); const x = rg.getBoundingClientRect(); const f = document.getElementById('pn-find-btn'); return { txt: document.getElementById('pn-act').textContent, tr: x.right, bl: Math.min(b.left, f && f.offsetWidth ? f.getBoundingClientRect().left : 1e9), full: t.scrollWidth <= t.clientWidth }; });
@@ -91,7 +91,7 @@ else {
     await p.evaluate(() => { const f = window.fetch; window.fetch = function (i, init) { if (/rpc\/earn_pilot_report$/.test(String((i && i.url) || i))) return Promise.resolve(new Response(JSON.stringify({ spent_sen: 100000, cap_sen: 100000, soft_cap_sen: 80000, paused: true, paused_by: 'pilot_cap', by_kind: {}, venues: [], members: [], new_approved: 0 }), { headers: { 'Content-Type': 'application/json' } })); return f.apply(this, arguments); }; });
     await p.evaluate(() => switchTab('ereport')); await p.waitForTimeout(700);
     assert.match(await p.innerText('.er-bud'), /RM1,000 spent\s*Paused by the RM1,000 budget/);
-    assert.match(await p.innerText('#er-main'), /0\s*New people approved\s*0\s*Scans\s*None yet\s*Scans in drops\s*None yet\s*Per new person\s*Paid by kind\s*Nothing paid yet\./);
+    assert.match(await p.innerText('#er-main'), /0\s*New people approved\s*0\s*Scans\s*None yet\s*Scans in down times\s*None yet\s*Per new person\s*Paid by kind\s*Nothing paid yet\./);
     assert.equal(await p.$eval('#menu-ereport', (b) => b.firstChild.textContent), 'Pilot report');
     assert.deepEqual(errs, []); await ctx.close();
   });

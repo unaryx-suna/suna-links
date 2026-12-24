@@ -409,7 +409,8 @@ await t('W-48 the description\'s days and hours beat "daily" (now under Hours, O
   state.eventRow = ev(U(9), 0, { ...RR, description: 'A survey of his work.' });
   assert.match((await render(event, `/e/${U(9)}`)).body, /<dt>Hours<\/dt><dd>11:00 to 19:00 daily<\/dd>/);
   // I-100's hours_text, when Ops has written it, beats both.
-  assert.equal(m.hoursFact({ ...RR, hours_text: 'Tue–Sat 11 AM – 7 PM\nSun 11 AM – 5 PM · closed Mon' }, 'Asia/Kuala_Lumpur'), 'Tue–Sat 11 AM – 7 PM\nSun 11 AM – 5 PM · closed Mon');
+  // Dex 24 Dec 09:50: a middot parts phrases like a new line; each its own line.
+  assert.equal(m.hoursFact({ ...RR, hours_text: 'Tue–Sat 11 AM – 7 PM\nSun 11 AM – 5 PM · closed Mon' }, 'Asia/Kuala_Lumpur'), 'Tue–Sat 11 AM – 7 PM\nSun 11 AM – 5 PM\nclosed Mon');
   // A one-day event's times are in When; no Hours row.
   assert.equal(m.hoursFact({ start_time: '2027-03-05T11:30:00Z', end_time: '2027-03-05T14:00:00Z', daily_start_time: '19:30', daily_end_time: '22:00' }, 'Asia/Kuala_Lumpur'), null);
 });
@@ -460,9 +461,14 @@ await t('W-51 hours_text is read, and beats the description and the daily times 
   state.eventRow = ev(U(9), 0, { ...RR, hours_text: 'Tue–Sat 11am–7pm\nSun 11am–5pm · closed Mon' });
   const b = (await render(event, `/e/${U(9)}`)).body;
   assert(calls.some((u) => u.includes('/rest/v1/world_events') && u.includes('id=eq.') && /select=[^&]*hours_text/.test(u)), 'EVENT_SELECT reads hours_text');
-  assert.match(b, /<dt>Hours<\/dt><dd>Tue to Sat 11 AM to 7 PM\nSun 11 AM to 5 PM · closed Mon<\/dd>/);
-  // The meta description is one line: its lines fold with commas.
-  assert.match(b, /<meta name="description" content="[^"]*, Tue to Sat 11 AM to 7 PM, Sun 11 AM to 5 PM, closed Mon/);   // W-314 W-Q3-5: commas and 'to'
+  assert.match(b, /<dt>Hours<\/dt><dd>Tue to Sat 11 AM to 7 PM\nSun 11 AM to 5 PM\nclosed Mon<\/dd>/);
+  // The meta description is one line: the first phrase alone, never phrases joined by commas (Dex 24 Dec 09:50).
+  assert.match(b, /<meta name="description" content="[^"]*, Tue to Sat 11 AM to 7 PM, /);
+  assert.doesNotMatch(b, /content="[^"]*Sun 11 AM to 5 PM/);
+  assert.doesNotMatch(b, /<dd>[^<]*\u00b7/);
+  // A first phrase that's only the date: the meta takes the first phrase with a time (live check 24 Dec).
+  const { ownHours } = await import('./api/_clip.js');
+  assert.equal(ownHours({ hours_text: 'Sat 9 Jan · Scrabble from 11am, Dominoes 12-3:30pm · RM6-8' }, ', '), 'Scrabble from 11am, Dominoes 12-3:30pm');
   assert.doesNotMatch(b, /11:00–19:00/);
   // Blank hours_text is no hours_text: the description's hours, as before.
   state.eventRow = ev(U(9), 0, { ...RR, hours_text: '  ' });
