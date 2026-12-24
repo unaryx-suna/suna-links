@@ -407,7 +407,7 @@
   .item h3 { margin: 0 0 3px; font-size: 15px; }
   .item p { margin: 0; font-size: 12px; color: var(--dim); }
   .install {
-    background: rgba(246,203,148,.12); border: 1px solid rgba(246,203,148,.35);
+    background: rgba(246,203,148,.12); border: 1px solid var(--line);
     border-radius: 12px; padding: 12px 14px; font-size: 13px; margin: 12px 0;
   }
   details summary { color: var(--sand); font-size: 14px; padding: 12px 0; cursor: pointer; }
@@ -713,6 +713,7 @@
      .og-sec headings, .rp-table, .sheet. One column on a phone; two and the app card beside them on a desktop. */
   .evline { display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px; } .evline > .opt { flex: 1; min-width: 0; margin: 0; }
   .ev-edit { flex: none; border-radius: 12px; padding: 0 16px; min-height: 44px; }
+  .ev-acts { flex: none; display: flex; flex-direction: column; gap: 6px; } .ev-acts .ev-edit { flex: 1; } .ev-gone .ev-edit { align-self: center; } .ev-gone .opt { cursor: default; }
   .ed-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; } .ed-btns button { min-height: 44px; padding: 0 18px; }
   .ed-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0 6px; } .ed-head h1 { margin: 0; }
   .ed-head .ghost { width: auto; min-height: 40px; padding: 0 16px; font-size: 14px; flex: none; }
@@ -993,8 +994,8 @@
   .pm-proof img { width: 100%; border-radius: 8px; display: block; } .pm-proof iframe { width: 100%; height: 260px; border: 0; border-radius: 8px; background: #fff; } .pm-proof .ghost { width: auto; min-height: 38px; padding: 0 14px; font-size: 14px; }
   .pm-ck { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); font-weight: 700; font-size: 14.5px; } .pm-ck:first-child { border-top: 0; } .pm-ck.off span { color: var(--muted); font-weight: 600; }
   .pm-st { flex: none; min-height: 28px; padding: 0 10px; border-radius: 14px; border: 0; font: 800 13px/1 inherit; font-family: inherit; cursor: pointer; } .pm-st[disabled] { cursor: default; }
-  .pm-st.match { background: rgba(191,224,180,.18); color: #BFE0B4; } .pm-st.check { background: rgba(255,209,46,.16); color: #FFD98A; } .pm-st.unused { background: rgba(255,255,255,.08); color: var(--muted); }
-  html.pnl .pm-st.match { background: #E3F0DE; color: #2E5B3B; } html.pnl .pm-st.check { background: #FFF3C4; color: #6B5100; } html.pnl .pm-st.unused { background: #ECEBE7; color: #545867; }
+  .pm-st.match { background: rgba(191,224,180,.18); color: #BFE0B4; } .pm-st.check { background: rgba(127,127,127,.3); color: #fff; } .pm-st.unused { background: rgba(255,255,255,.08); color: var(--muted); }
+  html.pnl .pm-st.match { background: #E3F0DE; color: #2E5B3B; } html.pnl .pm-st.check { background: #E6E0FA; color: #1A1A1A; } html.pnl .pm-st.unused { background: #ECEBE7; color: #545867; }
   .pm-wait { margin: 10px 0 0; } .pm-lbl { display: block; margin: 16px 0 6px; color: var(--muted); font-size: 14px; font-weight: 700; }
   #pm-side textarea, #pm-side input { width: 100%; box-sizing: border-box; } .pm-acts { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; } .pm-acts > button { flex: 1; min-width: 0; } .pm-acts > .primary { flex: 1.5; } .pm-acts > .linkish { flex: none; }
   .pm-seg { display: flex; padding: 4px; margin: 14px 0; border-radius: 14px; border: 1px solid var(--line); } .pm-seg button { flex: 1; min-height: 38px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: 800 15px/1 inherit; font-family: inherit; cursor: pointer; }
@@ -1703,6 +1704,7 @@
   .hm-th, .hm-r { display: grid; align-items: center; column-gap: 16px; padding: 8px 16px; } .hm-th { min-height: 40px; color: var(--muted); font-size: 14px; font-weight: 600; } .hm-r { min-height: 58px; border-top: 1px solid var(--line); font-size: 15px; }
   .c4 > div { grid-template-columns: 2.6fr 1.2fr 1.3fr .8fr 84px; } .c4p > div { grid-template-columns: 2.2fr 1.6fr .8fr 1.5fr 84px; } .c4f > div { grid-template-columns: 3fr 1.2fr 1.2fr .8fr 84px; } .c3 > div { grid-template-columns: 2.4fr 1.6fr 1fr 236px; } .c3i > div { grid-template-columns: 2.6fr 1.6fr .8fr 84px; }
   .hm-m { display: contents; } .hm-m > span, .hm-r > b, .hm-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-r > b, .hm-n { font-weight: 700; } .hm-n { width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: inherit; text-align: left; box-shadow: none; }
+  #app .hm-tag.due, #hm-main .hm-tag.due, html .hm-r .hm-tag.due { background: #C2362F; border-color: #C2362F; color: #fff; }
   .hm-a { display: flex; justify-content: flex-end; gap: 8px; } .hm-tag { display: inline-block; padding: 5px 10px; border: 1px solid #F0B37E; border-radius: 8px; color: #F0B37E; font-style: normal; font-size: 14px; line-height: 16px; font-weight: 700; } html.pnl .hm-tag { border-color: #9A5B00; color: #8A5200; }
   .hm-rest { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .hm-mini { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 10px 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); } .hm-mini b { font-size: 18px; } .hm-mini span { flex: 1; min-width: 0; font-size: 14px; line-height: 18px; font-weight: 600; }
   .hm-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; } .hm-bar h2 { margin: 0; font-size: 20px; line-height: 26px; } .hm-none { margin: 24px 0; color: var(--muted); font-size: 16px; } .hm-more { margin: 14px 0; }
@@ -2441,6 +2443,7 @@
         <button class="chip" id="ev-filter-missing" aria-pressed="true">Missing photo</button>
         <button class="chip" id="ev-filter-all" aria-pressed="false">All</button>
         <button class="chip" id="ev-filter-pending" aria-pressed="false">Pending</button>
+        <button class="chip" id="ev-filter-deleted" aria-pressed="false">Deleted</button>
       </div>
 
       <div id="ev-list" style="margin-top:12px"></div>
@@ -3605,7 +3608,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v221';
+const BUILD = 'field-v218';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -4435,7 +4438,7 @@ function renderLocation() {
   if (cap.lat == null) {
     line.classList.add('warn');
     text.innerHTML = 'No location yet'
-      + '<span class="why">Tap to set it — search by name, GPS, a map link, or coordinates.</span>';
+      + '<span class="why">Search by name or paste a map link</span>';
   } else {
     const co = cap.lat.toFixed(5) + ', ' + cap.lon.toFixed(5);
     if (cap.locFrom === 'exif') {
@@ -11124,6 +11127,36 @@ function evSearch() {
     } catch (err) { /* the local list still shows */ }
   }, 300);
 }
+/* P-030: delete an event (panel-2412-event-delete.sql). It leaves Suna at once, nobody is told, and it can come back for 30 days. */
+let evGone = null, evGoneBad = false;
+const EV_NODEL = [[/^paid$/, 'Someone has a ticket or an order for this. Cancel the event instead so they’re told and refunded.'], [/^booked$/, 'Someone on the team is booked on this. Take them off first.'], [/^message$/, 'A message about this is waiting to go out. Cancel that first.']];
+const EV_NOBACK = [[/^too late$/, 'It was deleted over 30 days ago.'], [/^would tell people$/, 'It was cancelled, so bringing it back would message people.']];
+const evWhyNot = (list, er, d) => (list.find(([re]) => re.test((er && er.message) || '')) || [0, d])[1];
+const evGoneRpc = (fn, a) => db.rpc(fn, a).then((r) => r, (e) => ({ error: e || { message: 'x' } }));
+function evDelete(row) {
+  cmBox('Delete ' + cmBare(row.name || 'this event') + '?', 'It leaves Suna now and nobody is told', 'Delete', async () => {
+    const { error } = await evGoneRpc('panel_event_delete', { p_id: row.id }); if (error) return evWhyNot(EV_NODEL, error, 'Didn’t delete. Try again.');
+    evRows = evRows.filter((r) => r.id !== row.id); evGone = null; showEventScreen('list'); renderEventList(); if (evFilter === 'deleted') evGoneLoad();
+    plToast('Deleted', () => evRestore(row.id)); return '';
+  });
+}
+async function evRestore(id) {
+  const { error } = await evGoneRpc('panel_event_restore', { p_id: id }); if (error) { plToast(evWhyNot(EV_NOBACK, error, 'Didn’t come back. Try again.')); return false; }
+  evGone = evGone && evGone.filter((r) => r.id !== id); plToast('It’s back'); await loadEventList(true); return true;
+}
+async function evGoneLoad() {
+  const { data, error } = await evGoneRpc('panel_events_deleted'); evGoneBad = !!error; evGone = error ? null : data || []; if (evFilter === 'deleted') renderEventList();
+}
+function evGoneDraw(q) {
+  const list = $('ev-list'), note = $('ev-list-note'); list.innerHTML = '';
+  const rows = (evGone || []).filter((r) => !q || (r.name || '').toLowerCase().includes(q));
+  note.hidden = rows.length > 0; note.textContent = evGoneBad ? 'Couldn’t load these. Tap Deleted to try again.' : !evGone ? 'Loading…' : q ? 'Nothing matches that.' : 'Nothing deleted in the last 30 days.';
+  for (const r of rows) {
+    const d = document.createElement('div'); d.className = 'evline ev-gone';
+    d.innerHTML = '<div class="opt evrow"><span class="evthumb">' + (/^https?:|^data:image\//.test(r.image_url || '') ? '<img src="' + escapeHtml(r.image_url) + '" alt="" loading="lazy">' : '') + '</span><span class="evbody"><strong>' + escapeHtml(r.name || '(unnamed)') + '</strong><small>' + escapeHtml(evDateLine(r)) + '</small><small>' + escapeHtml('Deleted ' + plWhen(r.deleted_at) + (r.by ? ' by ' + r.by : '')) + '</small></span></div><button type="button" class="ghost ev-edit">Restore</button>';
+    const b = d.querySelector('button'); b.setAttribute('aria-label', 'Restore ' + (r.name || 'event')); b.onclick = async () => { b.disabled = true; if (!(await evRestore(r.id))) b.disabled = false; }; list.appendChild(d);
+  }
+}
 function renderEventList() {
   const q = ($('ev-search').value || '').trim().toLowerCase();
   const list = $('ev-list');
@@ -11132,6 +11165,8 @@ function renderEventList() {
   $('ev-filter-missing').setAttribute('aria-pressed', String(evFilter === 'missing'));
   $('ev-filter-all').setAttribute('aria-pressed', String(evFilter === 'all'));
   $('ev-filter-pending').setAttribute('aria-pressed', String(evFilter === 'pending'));
+  $('ev-filter-deleted').setAttribute('aria-pressed', String(evFilter === 'deleted'));
+  if (evFilter === 'deleted') { evGoneDraw(q); return; }
 
   let rows = evRows.slice();
   if (evFilter === 'pending') rows = rows.filter((r) => r.status === 'pending');
@@ -11198,7 +11233,12 @@ function renderEventList() {
     edit.type = 'button'; edit.className = 'ghost ev-edit'; edit.textContent = 'Edit';
     edit.setAttribute('aria-label', 'Edit ' + (row.name || 'event'));
     edit.onclick = () => openEventEditor(row.id);
-    line2.append(card, edit);
+    const gone = document.createElement('button');   // P-030
+    gone.type = 'button'; gone.className = 'ghost ev-edit ev-del'; gone.textContent = 'Delete';
+    gone.setAttribute('aria-label', 'Delete ' + (row.name || 'event'));
+    gone.onclick = () => evDelete(row);
+    const acts = document.createElement('div'); acts.className = 'ev-acts'; acts.append(edit, gone);
+    line2.append(card, acts);
     list.appendChild(line2);
   }
 }
@@ -11583,6 +11623,7 @@ async function evOpenFromHash() {
 
 $('ev-search').oninput = () => { renderEventList(); evSearch(); };
 $('ev-filter-pending').onclick = () => { evFilter = 'pending'; renderEventList(); };
+$('ev-filter-deleted').onclick = () => { evFilter = 'deleted'; evGone = null; renderEventList(); evGoneLoad(); };
 $('ev-filter-missing').onclick = () => { evFilter = 'missing'; renderEventList(); };
 $('ev-filter-all').onclick = () => { evFilter = 'all'; renderEventList(); };
 $('ev-back').onclick = () => showEventScreen('list');
@@ -12037,7 +12078,7 @@ function edRender() {
     + '<div class="ed-pcol"><label><span>Photo credit (optional)</span><input id="ed-credit" value="' + v(ed.credit) + '" placeholder="e.g. klpac" autocomplete="off"></label>'
     + '<label><span>Source link</span><input id="ed-source" value="' + v(ed.source) + '" placeholder="Where the photo is from" inputmode="url" autocomplete="off"></label></div>'
     + '<p class="ed-full ed-note" id="ed-credit-note">A credited photo needs its source link too.</p>'
-    + '<div class="ed-acts"><button class="primary" type="button" id="ed-pub">Publish</button><button class="ghost" type="button" id="ed-draft">Save as draft</button></div>'
+    + '<div class="ed-acts"><button class="primary" type="button" id="ed-pub">Publish</button><button class="ghost" type="button" id="ed-draft">Save as draft</button>' + (ed.id ? '<button class="ghost" type="button" id="ed-del">Delete</button>' : '') + '</div>'
     + '<p class="wt-saved ed-full" id="ed-msg" role="status"></p>'
     + '</div></div><aside class="ed-side"><p class="og-sec">How it looks in the app</p><div class="ed-card" id="ed-card"></div></aside></div>';
   edAreas(); edHours(); edPin(); edDrop(); edLive();
@@ -12178,6 +12219,7 @@ async function edSave(publish) {
     if (t.id === 'ed-csv') { openCsv(); return; }
     if (t.id === 'ed-pub') { edSave(true); return; }
     if (t.id === 'ed-draft') { edSave(false); return; }
+    if (t.id === 'ed-del') { evDelete({ id: ed.id, name: (edOrig && edOrig.title) || ed.title }); return; }
     if (t.id === 'ed-same') {
       const days = edDates(ed.start, ed.end);
       if (ed.same) for (const d of days) if (!ed.days[d]) ed.days[d] = { open: ed.open, close: ed.close, closed: false };
@@ -14394,7 +14436,7 @@ function hmCount() {   // the two tabs' numbers; Home's in the side menu is both
   set('wait-count', hmLeads().length + hmEvents().length + pzBiz.requests.length + pcRows.length + hmPaid().length); set('inbox-count', hmUnread().length);
 }
 const hmBtn = (to, label, cls) => '<button type="button" class="hm-b' + (cls ? ' ' + cls : '') + '" data-hm="' + hmE(to) + '">' + label + '</button>';
-const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.tag ? '<i class="hm-tag">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
+const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.tag ? '<i class="hm-tag' + (/ due /.test(m.tag) ? ' due' : '') + '">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
 const hmTable = (cls, cols, rows) => '<div class="hm-t ' + cls + '"><div class="hm-th">' + cols.map((c) => '<span>' + c + '</span>').join('') + '<span></span></div>' + rows.join('') + '</div>';
 const hmSec = (id, name, n, all, body) => '<section class="hm-sec" id="hm-' + id + '"><div class="hm-h"><h2>' + name + '</h2>' + (n ? '<em>' + n + '</em>' : '') + (all ? hmBtn(all, 'See all') : '') + '</div>' + body + '</section>';
 const hmLeadRow = (x) => hmRow(x.r.name, [plWho(x.r) === x.r.name ? '' : plWho(x.r), hmFrom(x.r), wtDay(x.at)], hmBtn('lead:' + x.id, 'Open'));
@@ -18378,7 +18420,7 @@ function pmClaimSide(c) {
     + '<div class="pm-checks">' + chk.map(([k, l, s]) => '<div class="pm-ck' + (s === 'unused' ? ' off' : '') + '"><button type="button" class="pm-st ' + s + '" data-pm-ck="' + k + '"' + (s === 'unused' || (k === 'email_domain' && c.domain_match) ? ' disabled' : '') + ' aria-label="' + escapeHtml(l) + ': ' + (s === 'match' ? 'matches' : s === 'check' ? 'check' : 'not used') + '">' + (s === 'match' ? 'Matches' : s === 'check' ? 'Check' : 'Not used') + '</button><span>' + escapeHtml(l) + '</span></div>').join('')
     + (wait ? '<p class="sub pm-wait">' + escapeHtml(wait) + '</p>' : '') + '</div></div>'
     + '<label class="pm-lbl" for="pm-why">Ask for more (' + escapeHtml(first) + ' sees it word for word)</label><textarea id="pm-why" rows="2" maxlength="400" placeholder="e.g. A photo of the licence on your wall"></textarea>'
-    + '<div class="pm-acts"><button type="button" class="ghost" data-pm-do="no">No</button><button type="button" class="ghost" data-pm-do="ask_more">Ask for more</button><button type="button" class="primary" data-pm-do="approve"' + (c.owned ? ' disabled' : '') + '>Approve, they’re in</button></div>'
+    + '<div class="pm-acts"><button type="button" class="ghost" data-pm-do="no">No</button><button type="button" class="ghost" data-pm-do="ask_more">Ask for more</button><button type="button" class="primary" data-pm-do="approve"' + (c.owned ? ' disabled' : '') + '>Approve</button></div>'
     + '<p class="sub" id="pm-msg" role="status">Approve emails ' + escapeHtml(first) + ' a Log in link' + (c.menu_waiting ? ' and puts the menu live' : '') + '.</p>', 'pm');
   sd.onclick = async (ev) => {
     if (ev.target.closest('[data-er-x]')) { pmSel = null; erSide(null, 'pm'); for (const x of $('pm-main').querySelectorAll('.pm-row.on')) x.classList.remove('on'); return; }
@@ -18397,7 +18439,7 @@ function pmClaimSide(c) {
       await pmCall({ action: 'panel_decide', claim_id: c.id, decision: d.dataset.pmDo, reason: why || undefined });
       pmToast(d.dataset.pmDo === 'approve' ? c.place + ' is ' + first + '’s now' : d.dataset.pmDo === 'ask_more' ? 'Asked ' + first + ' for more' : 'Told ' + first + ' no');
       pmSel = null; erSide(null, 'pm'); pmRender();
-    } catch (e) { msg.textContent = e.message && e.message !== 'place-owner 500' && !(e instanceof TypeError) ? e.message : 'That didn’t send. Try again.'; msg.className = 'err'; for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = false; d.textContent = { no: 'No', ask_more: 'Ask for more', approve: 'Approve, they’re in' }[d.dataset.pmDo]; }
+    } catch (e) { msg.textContent = e.message && e.message !== 'place-owner 500' && !(e instanceof TypeError) ? e.message : 'That didn’t send. Try again.'; msg.className = 'err'; for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = false; d.textContent = { no: 'No', ask_more: 'Ask for more', approve: 'Approve' }[d.dataset.pmDo]; }
   };
 }
 /** A place: Menu (our team adds or fixes it) and Changes (with Undo). */
@@ -19184,7 +19226,7 @@ const erT = (iso) => iso ? tmDayShort(tmDay(Date.parse(iso))) + ' ' + tmClock(Da
 const erD = (iso) => iso ? tmDayShort(tmDay(Date.parse(iso))).replace(/^\w+ /, '') : '';
 const erSt = (k, map) => { const x = (map || ER_STATE)[k] || [k, '']; return '<span class="er-st ' + x[1] + '">' + escapeHtml(x[0]) + '</span>'; };
 function erSide(html, where) { const ids = { lb: ['lb-side', 'pane-lboard'], pm: ['pm-side', 'pane-pmenu'], sn: ['sn-side', 'pane-suna'] }[where] || ['er-side', 'pane-earn'], sd = $(ids[0]), cols = $(ids[1]).querySelector('.er-cols'); sd.oninput = sd.onchange = sd.onclick = null; if (!html) { sd.hidden = true; sd.replaceChildren(); cols.classList.remove('side'); return sd; } sd.innerHTML = html; sd.hidden = false; cols.classList.add('side'); return sd; }   // W-438: the Leaderboard uses the same side panel
-const erSideHead = (t, sub) => '<div class="er-shead"><div><h2>' + escapeHtml(t) + '</h2>' + (sub ? '<p class="sub" style="margin:4px 0 0">' + sub + '</p>' : '') + '</div><button class="linkish" type="button" data-er-x>Close</button></div>';
+const erSideHead = (t, sub) => '<div class="er-shead"><div><h2>' + escapeHtml(t) + '</h2>' + (sub ? '<p class="sub" style="margin:4px 0 0">' + sub + '</p>' : '') + '</div><button class="hm-b" type="button" data-er-x>Close</button></div>';
 function erGo(tab) { erTab = tab; erVenueOpen = null; seEd = null; seMenu = null; seRedraw = null; erSide(null); $('er-main').oninput = null; erRender(); }
 function erRender() { const f = { earn: erOverview, evenues: erVenues, emembers: erMembers, ecash: erCash, esettings: erSettings, ereport: erReport }[erTab]; if (f) f().catch(() => { $('er-main').innerHTML = seBar('Scan and Earn') + seGoneMsg; }); }
 $('pane-earn').addEventListener('click', (ev) => { if (ev.target.closest('[data-se-camp]')) { erSide(null); cmGo(seCamp ? 'earn-' + seCamp : ''); return; } if (ev.target.closest('[data-se-again]')) { erRender(); return; } if (ev.target.closest('[data-se-new]')) { cmGo('new/earn'); return; } const sg = ev.target.closest('[data-se-go]'), sw = ev.target.closest('[data-se-sw]'); if (sg) { seGo(sg.dataset.seGo); return; } if (sw) { sw.disabled = true; seSwitch(sw.dataset.seSw).then((er) => { if (er) { sw.disabled = false; plToast(er); } else erRender(); }); return; } if (ev.target.closest('[data-er-x]')) { erSel = null; erSide(null); for (const r of document.querySelectorAll('#er-main tr.on')) r.classList.remove('on'); } });

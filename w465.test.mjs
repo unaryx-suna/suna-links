@@ -74,9 +74,9 @@ else {
     assert.match(await p.innerText('#pm-main'), /^Claims\s*2\s*Food and drink\s*2\s*No menu yet\s*1\s*Pin checks\s*1\s*W\s*Warung Mak Nadia\s*SSM or premise licence\. Today[\s\S]*Kopi Tepi Tasik\s*Call the shop\. Asked for more\s*2 claims$/);
     await p.click('[data-pm-claim]'); await p.waitForTimeout(200);
     const side = await p.innerText('#pm-side');
-    assert.match(side, /^Claim: Warung Mak Nadia\s*Nadia Rahman, owner\. nadia\.warung@gmail\.com\. Sent Today/);
+    assert.match(side, /^Claim: Warung Mak Nadia\s*Nadia Rahman, owner\. nadia@example\.test\. Sent Today/);
     assert.match(side, /Show the proof\s*Matches\s*Name on the licence: Warung Mak Nadia\s*Check\s*Address: on the licence\. Listing: Jalan Telawi 3, Bangsar\s*Not used\s*Email domain\s*Not used\s*Call the shop\s*Nadia started a menu: 4 dishes, waiting on this\./);
-    assert.match(side, /Ask for more \(Nadia sees it word for word\)[\s\S]*No\s*Ask for more\s*Approve, they’re in\s*Approve emails Nadia a Log in link and puts the menu live\.$/);
+    assert.match(side, /Ask for more \(Nadia sees it word for word\)[\s\S]*No\s*Ask for more\s*Approve\s*Approve emails Nadia a Log in link and puts the menu live\.$/);
     await p.click('#pm-proof-go'); await p.waitForTimeout(300); assert.ok(await p.$('#pm-proof img'));
     assert.deepEqual(await p.evaluate(low, '#pm-side'), []); assert.deepEqual(await p.evaluate(low, '#pm-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-claim.png`, fullPage: w < 600 });
