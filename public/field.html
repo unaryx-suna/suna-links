@@ -1573,6 +1573,7 @@
   html.pnl .pn-tab { color: #545867; } html.pnl .pn-tab.on { color: #140F2E; border-bottom-color: #140F2E; } html.pnl .pn-n { color: #545867; } html.pnl .pn-n.home { color: #5A44C8; }
   html.pnl .pn-head h1, html.pnl .pn-title, html.pnl h1, html.pnl h2, html.pnl h3 { color: #140F2E; }
   html.pnl .card, html.pnl .er-card, html.pnl .hr-tile, html.pnl .er-tbl, html.pnl .rp-table, html.pnl .dk-tbl, html.pnl .xp-t, html.pnl .tk-card, html.pnl .wt-card, html.pnl .qt-card { background: #fff; border-color: #E4E4E0; color: #140F2E; }
+  html.pnl .xp-t tbody tr:hover { background: #F4F4F1; } html.pnl .xp-av { background: #ECE9F8; color: #4A37B0; } html.pnl .xp-av.big { background: #5A44C8; color: #fff; } html.pnl .xp-b { background: #fff; color: #140F2E; border: 1px solid #D9D9D3; }
   html.pnl .er-tbl th, html.pnl .rp-table th, html.pnl .dk-tbl th, html.pnl .xp-t th { color: #545867; } html.pnl .er-tbl td, html.pnl .rp-table td, html.pnl .dk-tbl td { border-color: #E4E4E0; }
   html.pnl .er-tbl tr.go:hover td, html.pnl .dk-tbl tr:hover td { background: #FAFAF8; } html.pnl .er-tbl tr.on td { background: #EFEBFF; }
   html.pnl .primary, html.pnl button.primary, html.pnl a.primary { background: #140F2E; color: #fff; box-shadow: 0 4px 14px rgba(20,15,46,.18); }
@@ -19950,7 +19951,7 @@ async function erSettings(note) {
     return '<div class="es-r">' + lab + '<input class="es-in" id="' + id + '" type="text" inputmode="decimal" autocomplete="off" placeholder="' + ph + '" value="' + escapeHtml(erSetShow(k, t, c[k])) + '"></div>';
   };
   $('er-main').innerHTML = seBar('More settings') + '<div class="es-grid">' + ER_GROUPS.map(([h, rows]) => '<section class="card es-card"><h2>' + escapeHtml(h) + '</h2>' + rows.map(box).join('') + '</section>').join('') + '</div>'
-    + '<div class="es-foot"><p class="es-msg" id="es-msg" role="status"' + (note ? '' : ' hidden') + '>' + escapeHtml(note || '') + '</p><button class="primary" type="button" id="es-save">Save</button></div>'
+    + '<div class="es-foot"><p class="es-msg" id="es-msg" role="status"' + (note ? '' : ' hidden') + '>' + escapeHtml(note || '') + '</p><button class="hm-b go" type="button" id="es-save">Save</button></div>'
     + '<div class="card sd-list" style="margin-top:16px"><div class="sd-r"><span><b>What people agree to</b><small>' + (c.terms_version ? 'Terms version ' + escapeHtml(c.terms_version) : 'Not set yet') + '</small></span></div></div>';
   const msg = (t, bad) => { const m = $('es-msg'); m.hidden = !t; m.textContent = t || ''; m.classList.toggle('err', !!bad); };
   $('er-main').onclick = async (ev) => {
