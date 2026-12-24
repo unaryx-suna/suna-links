@@ -37,7 +37,7 @@ else {
     await p.locator('#pn-find-res .fd-r', { has: p.locator('small', { hasText: /^Team$/ }) }).first().click(); await p.waitForTimeout(700);
     assert.equal(await p.evaluate(() => location.pathname), '/panel/team');
     await p.fill('#pn-find-in', 'fixture'); await p.waitForTimeout(900); await p.keyboard.press('Enter'); await p.waitForTimeout(800);
-    assert.equal(await p.evaluate(() => pnTab), 'capture', 'Enter: the first result (a place) opens');
+    assert.equal(await p.evaluate(() => pnTab), 'spots', 'Enter: the first result (a place) opens its page');
     await p.keyboard.press('/'); assert.equal(await p.evaluate(() => document.activeElement.id), 'pn-find-in', "'/' focuses Find");
     assert.deepEqual(errs, []); await ctx.close();
   });
