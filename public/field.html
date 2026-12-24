@@ -14825,8 +14825,8 @@ $('oe-main').addEventListener('click', async (ev) => {
   const card = b.closest('[data-oe]'), x = card && oeAll.find((z) => z.id === card.dataset.oe); if (!x) return;
   if ('oeUndo' in d) cmBox('Undo this change?', x.sold > 0 && oeMoves(x) ? oeSold(x.sold) : '', 'Undo', async () => {
     const { error } = await db.rpc('panel_event_edit_undo', { p_id: x.id }).then((r) => r, () => ({ error: { message: 'net' } })), m = String((error && error.message) || ''); if (error) return m === 'later' ? 'It changed again later.' : m === 'done' ? 'It’s undone already.' : 'Didn’t undo. Try again.';
-    oeDone('Undone'); return ''; });
-  else if ('oeYes' in d) cmBox('Approve this change?', x.sold > 0 ? oeSold(x.sold) : '', 'Approve', async () => { try { await clCall({ action: 'approve_edit', id: x.id }); } catch (e) { return 'Didn’t approve. Try again.'; } oeDone('Approved'); return ''; });
+    webClear('event_id', x.event_id); oeDone('Undone'); return ''; });
+  else if ('oeYes' in d) cmBox('Approve this change?', x.sold > 0 ? oeSold(x.sold) : '', 'Approve', async () => { try { await clCall({ action: 'approve_edit', id: x.id }); } catch (e) { return 'Didn’t approve. Try again.'; } webClear('event_id', x.event_id); oeDone('Approved'); return ''; });
   else if ('oeNo' in d) {
     cmBox('Turn down this change?', '', 'Turn down', async () => { const v = $('oe-why').value.trim(); if (v.length < 3) return 'Add a reason.'; try { await clCall({ action: 'turn_down_edit', id: x.id, reason: v }); } catch (e) { return 'Didn’t turn down. Try again.'; } oeDone('Turned down'); return ''; });
     const w = document.createElement('label'); w.className = 'wn-f'; w.innerHTML = '<span>Reason</span><input type="text" id="oe-why" maxlength="300" autocomplete="off">'; [...document.querySelectorAll('.cm-box')].pop().querySelector('.wn-err').before(w); $('oe-why').focus();

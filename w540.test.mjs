@@ -43,6 +43,11 @@ else {
     await p.evaluate(() => { window.__webNo = 502; plToast('Hidden', () => {}); }); await p.evaluate((a) => webClear('place_id', a), A); await wait(p); assert.match(await toast(), /^Hidden Undo$/); await p.waitForFunction(() => /^Saved\. The public page shows it within the hour\.$/.test(document.getElementById('pl-toast').innerText), null, { timeout: 9000 });
     const n = (await web(p)).length; await p.evaluate((a) => { profile.is_admin = false; webClear('place_id', a); }, A); await wait(p); assert.equal((await web(p)).length, n); await ctx.close();
   });
+  await t('an organiser’s change: undoing it and approving it each clear the event’s page', async () => {
+    const { ctx, p } = await panel('light', 1440, '/panel/events/claims'); await p.evaluate(() => { window.__web = []; }); const id = (n) => p.evaluate((n) => oeAll.find((x) => x.event === n).event_id, n), card = (n) => p.locator('[data-oe]', { hasText: n }).first();
+    const u = await id('Saturday Market'); await card('Saturday Market').locator('[data-oe-undo]').click(); await p.click('.cm-box [data-yes]'); await wait(p); assert.deepEqual(await web(p), [{ event_id: u }]);
+    const y = await id('Jazz on the Rooftop'); await card('Jazz on the Rooftop').locator('[data-oe-yes]').click(); await p.click('.cm-box [data-yes]'); await wait(p); assert.deepEqual((await web(p)).slice(1), [{ event_id: y }]); await ctx.close();
+  });
   await t('the printed code asks for the camera line and keeps its shape', async () => {
     const { ctx, p } = await panel('light', 1440, '/panel/places'); const h = await p.evaluate(() => { let h = ''; window.open = () => ({ document: { write: (x) => { h = x; }, close() {} } }); sePrint({ name: 'Kedai & Co', code: 'AB12' }); const d = document.createElement('div'); d.innerHTML = h; const i = d.querySelector('img'); return [i.getAttribute('src'), i.style.height]; });
     assert.deepEqual(h, ['https://unaryx.com/api/qr?rm1=AB12&label=1', 'auto']); await ctx.close();
