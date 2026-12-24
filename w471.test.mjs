@@ -105,7 +105,7 @@ else {
     assert.equal(await p.$eval('.er-bar i', (e) => e.style.width), '42%');
     if (w < 600) { assert.equal(await p.evaluate(() => getComputedStyle(document.querySelectorAll('.er-rtbl')[1].rows[1].cells[2], '::before').content), '"ID: "', 'Ops W471-3');
       const r = await p.evaluate(() => { const a = document.querySelector('.pn-title').getBoundingClientRect(), b = document.getElementById('pn-act').getBoundingClientRect(), t = document.querySelector('.pn-title'), rg = document.createRange(); rg.selectNodeContents(t); const x = rg.getBoundingClientRect(); const f = document.getElementById('pn-find-btn'); return { txt: document.getElementById('pn-act').textContent, tr: x.right, bl: Math.min(b.left, f && f.offsetWidth ? f.getBoundingClientRect().left : 1e9), full: t.scrollWidth <= t.clientWidth }; });
-      assert.equal(r.txt, '+ Venue'); assert.ok(r.tr <= r.bl - 4, 'Ops W471-1: title clear of Find and the button ' + JSON.stringify(r)); assert.ok(r.full, 'Scan and Earn shows whole'); }
+      assert.equal(r.txt, 'Add'); assert.ok(r.tr <= r.bl - 4, 'Ops W471-1: title clear of Find and the button ' + JSON.stringify(r)); assert.ok(r.full, 'Scan and Earn shows whole'); }
     assert.deepEqual(await p.evaluate(low, '#er-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-report.png`, fullPage: true });
     assert.deepEqual(errs, []); await ctx.close();
