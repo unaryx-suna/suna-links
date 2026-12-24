@@ -12591,13 +12591,9 @@ function amRender(view, body) {
     card.appendChild(ul);
   }
   if (view.pin) {
-    const d = 0.003, { lat, lng } = view.pin;
-    const f = document.createElement('iframe');
-    f.className = 'ammap'; f.loading = 'lazy'; f.title = 'Where Google puts the pin';
-    f.referrerPolicy = 'no-referrer';
-    f.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + [lng - d, lat - d, lng + d, lat + d].map((x) => x.toFixed(5)).join(',')
-      + '&layer=mapnik&marker=' + lat.toFixed(5) + ',' + lng.toFixed(5);
-    card.appendChild(f);
+    // R4-2: the Panel's own Apple map (OpenStreetMap refuses its pictures here); the snapshot when MapKit can't load.
+    const f = document.createElement('div'); f.innerHTML = wtMapSlot(view.pin.lat, view.pin.lng, 1, 'Where Google puts the pin'); f.firstChild.classList.add('ammap');
+    card.appendChild(f); setTimeout(() => wtMountMaps(card), 0);
   }
   if (view.note) { const n = document.createElement('small'); n.textContent = view.note; card.appendChild(n); }
   const place = view.place;
@@ -21757,7 +21753,7 @@ const pzLink = (v) => { v = 'https://' + String(v).trim().replace(/^https?:\/\//
 /** What's wrong with whose photo it is, in words, or null. */
 function pzCredBad(c) { if (!c.who) return 'Say whose photo it is.'; if (c.who === 'other') { if (!c.name.trim()) return 'Add who took it.'; if (!c.link.trim()) return 'Add the link it came from.'; } return c.link.trim() && !pzLink(c.link) ? 'That link doesn’t look right.' : null; }
 /** The same, in the columns a cover keeps. */
-function pzCred(c, place, me) { const link = c.link.trim() ? pzLink(c.link) : ''; return c.who === 'us' ? { cover_source: 'user', cover_source_ref: null, photographer_name: me || null } : { cover_source: c.who === 'biz' ? 'business' : 'other', cover_source_ref: link || '', photographer_name: c.who === 'biz' ? place : c.name.trim() }; }
+function pzCred(c, place) { const link = c.link.trim() ? pzLink(c.link) : ''; return c.who === 'us' ? { cover_source: 'user', cover_source_ref: null, photographer_name: 'Suna' } : { cover_source: c.who === 'biz' ? 'business' : 'other', cover_source_ref: link || '', photographer_name: c.who === 'biz' ? place : c.name.trim() }; }
 /* P016-LOGIC-END */
 const PZ_PATH = /^\/panel\/places\/(find|business|request-[0-9a-f-]{36}|fixed(?:-\w+)?|p-[0-9a-f-]{36})\/?$/;
 let pzNeed = 0, pzHome = null, pzSub = '', pzKeep = '', pzQ = '', pzSt = '', pzMenu = false, pzRows = null, pzMsg = '', pzCur = null, pzEd = null, pzAsk = '', pzOpen = null, pzBusy = false, pzList = [];
@@ -21876,7 +21872,7 @@ async function pzShow(p, patch) {
 }
 /** The credit of the photos just added, on a place that is on the app: the cover's own columns, or each gallery photo's. */
 async function pzCredSave(id, urls, cover, c, place) {
-  const v = pzCred(c, place, profile && profile.username); let patch = cover ? { ...v } : {};
+  const v = pzCred(c, place); let patch = cover ? { ...v } : {};
   const rest = cover ? urls.slice(1) : urls; if (rest.length && c.who !== 'us') { const { data } = await db.from('landmarks').select('gallery').eq('id', id).maybeSingle().then((x) => x, () => ({})); if (!data || !Array.isArray(data.gallery)) return false; patch.gallery = data.gallery.map((g) => (rest.includes(g.url) ? { ...g, credit: v.photographer_name, source: v.cover_source_ref || null } : g)); }
   if (!Object.keys(patch).length) return true; const { data, error } = await db.from('landmarks').update(patch).eq('id', id).select('id').then((x) => x, () => ({ error: true })); return !error && !!(data && data.length);
 }
@@ -21907,7 +21903,7 @@ async function pzSave() {
   const p = pzDiff(e, pzCur); if (!Object.keys(p).length) { pzGo(pzRows || pzFresh ? 'find' : ''); return; } pzBusy = true; for (const b of $('pz-ft').querySelectorAll('button')) b.disabled = true; let r = null, no = ''; try { const a = await db.rpc('panel_place_update', { p_id: pzCur.id, p }); r = a.error ? null : a.data; no = (a.error && a.error.message) || ''; } catch (_) { } pzBusy = false; if (pzEd !== e) return;
   if (!r) { pzFoot(/name_taken/.test(no) ? 'Another place there has that name.' : /story_400/.test(no) ? 'Keep About to 400 letters.' : /photos_8/.test(no) ? 'That’s too many photos.' : 'Didn’t save. Try again.'); return; }
   const first = e.added.length && !(was.photos || []).length; let live = !was.hidden, word = 'Saved';
-  if (was.hidden) { const why = pzWhy(was, was.row), now = pzMiss({ name: e.name, category: e.kind, city_id: e.area, photos: [...(was.photos || []), ...e.added] }, was.row); if (why === 'new' || why === 'owner') { const r = await pzShow(was, first ? pzCred(e.cred, e.name.trim(), profile && profile.username) : {}); live = r === 'live'; word = live ? 'Saved. It’s on Suna now' : r === 'kept' && !now.length ? 'Saved. A check keeps it off Suna' : r === 'no' && !now.length ? 'Saved, but it isn’t on Suna yet' : 'Saved. It isn’t on Suna yet'; } else word = 'Saved. It’s still hidden'; }   // hidden in the past: only the button shows it, never a Save (33 of those have closed for good)
+  if (was.hidden) { const why = pzWhy(was, was.row), now = pzMiss({ name: e.name, category: e.kind, city_id: e.area, photos: [...(was.photos || []), ...e.added] }, was.row); if (why === 'new' || why === 'owner') { const r = await pzShow(was, first ? pzCred(e.cred, e.name.trim()) : {}); live = r === 'live'; word = live ? 'Saved. It’s on Suna now' : r === 'kept' && !now.length ? 'Saved. A check keeps it off Suna' : r === 'no' && !now.length ? 'Saved, but it isn’t on Suna yet' : 'Saved. It isn’t on Suna yet'; } else word = 'Saved. It’s still hidden'; }   // hidden in the past: only the button shows it, never a Save (33 of those have closed for good)
   const kept = first && was.hidden && /^(new|owner)$/.test(pzWhy(was, was.row)) && e.added.length < 2; if (e.added.length && !kept && !(live && await pzCredSave(was.id, e.added, first, e.cred, e.name.trim()))) word = 'Saved without the photo credit';
   plToast(word); pzStale(); if (pzEd !== e) return; pzEd = null; pzRender(); window.scrollTo(0, 0);
 }
