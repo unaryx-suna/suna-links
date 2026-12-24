@@ -102,8 +102,8 @@ await t('(1) before saving a place with no cover: “Add a cover photo (with its
   assert.match(els['save-why'].textContent, /^Add a cover photo \(with its credit and source link\) or this place stays hidden\. It also needs a city/);
 });
 await t('(1) after saving, never a plain “Saved” for a hidden place: the line says it is hidden and what it needs', async () => {
-  assert.match(H, /p\.textContent = savedName \+ ' is saved, but hidden\. ' \+ hiddenLine\(savedMissing\);/);
-  assert.match(H, /\$\('another-nearby'\)\.textContent = 'Saved, hidden\. Add another nearby →';/);
+  assert.match(H, /p\.textContent = hiddenLine\(savedMissing\); p\.hidden = false;/);
+  assert.match(H, /savedNext \? p\.name \+ ' is saved' : ''/);
   // and when the queue lands it, the drain says it again
   const db = fakeDb({}); const u = uploader(db);
   const row = { ...hiddenPlace(), id: 'new1', name: 'Moonchild' };

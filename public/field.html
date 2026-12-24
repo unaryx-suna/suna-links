@@ -395,7 +395,7 @@
   .opt.known { border-color: rgba(246,203,148,.45); }
   .opt.known small { color: var(--sand); }
   #credit-sheet .chips { flex-wrap: wrap; overflow: visible; }
-  .saved-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0 0; } .saved-next .linkish { font-size: 16px; font-weight: 700; } .saved-next .note { flex-basis: 100%; margin: 0; }
+  .saved-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0 0; } .saved-next .linkish { font-size: 16px; font-weight: 700; } .saved-next b { flex-basis: 100%; font-size: 18px; } .saved-next .hm-b { min-height: 44px; margin: 0; } .saved-next .note { flex-basis: 100%; margin: 0; }
   .hint-eg { margin: 0 0 8px; padding-left: 18px; color: var(--dim); font-size: 14px; } .hint-eg li + li { margin-top: 4px; }
   .opt.far { cursor: default; } .opt.far .linkish { margin-top: 6px; font-size: 16px; } .osm-hint { margin: 8px 0 0; }
   /* W-88: the server's far-city line after a hand-add. */
@@ -926,7 +926,7 @@
   #shift-cell-sheet .sc-line { margin: 8px 0 0; }
   /* W-446 Leads: Clear popover, Undo toast, the folded 'No contact yet' row, Add details */
   .pl-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 60; display: flex; gap: 14px; align-items: center; padding: 12px 18px; border-radius: 14px; background: #fff; color: #140F2E; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
-  .pl-toast .linkish { color: #5A44C8; }
+  .pl-toast .linkish { color: #5A44C8; } .pl-toast .hm-b { min-height: 44px; margin: 0; border: 1px solid rgba(20,15,46,.35); background: #fff; color: #140F2E; }
   .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
   html.pna:not(.pnl) .tag.bad { background: rgba(229,72,77,.20); color: #FF8A8E; }   /* W-446 PF-13: the due label in dark */
   /* W-446 Team > Links (PF-10) */
@@ -1692,6 +1692,7 @@
   /* Suna's own date and time picker (Brian: never the browser's box). dtpField() draws it; it fires 'dtp' with the new value. */
   /* P-010 Home, priorities first */
   .hm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 26px; }
+  @media (min-width: 900px) { .hm-tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } }   /* P-026 */
   .hm-tile { display: block; width: 100%; min-height: 0; margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; font: inherit; box-shadow: none; }
   .hm-tile b { display: block; font-size: 28px; line-height: 32px; font-weight: 800; } .hm-tile span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; font-weight: 600; }
   .hm-tile:first-child { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl .hm-tile:first-child { background: #5A44C8; border-color: #5A44C8; color: #fff; } .hm-tile:first-child span, html.pnl .hm-tile:first-child span { color: #fff; }
@@ -2167,9 +2168,8 @@
 
     <!-- Item 6 — shown after a save, so the next place on the same walk is one
          tap rather than a cold form. -->
-    <button class="qbar" id="another-nearby" type="button" hidden>Saved. Add another nearby →</button>
     <!-- W-485 (OPS-441 (9)): the place just saved, one tap away. -->
-    <p class="saved-next" id="saved-next" hidden><button type="button" class="linkish" id="saved-open">Open it</button><button type="button" class="linkish" id="saved-menu">Add its menu</button><span class="note" id="saved-next-note" aria-live="polite"></span></p>
+    <p class="saved-next" id="saved-next" role="status" hidden><b id="saved-name"></b><button type="button" class="hm-b go" id="saved-open">Open the place</button><button type="button" class="hm-b" id="saved-menu">Add its menu</button><button type="button" class="hm-b" id="another-nearby" hidden>Add another nearby</button><span class="note" id="saved-next-note" aria-live="polite"></span></p>
 
     <!-- §1 — shoot first. Standing in front of a place, the photograph is the
          thing you have and the name is the thing you are least sure how to
@@ -3603,7 +3603,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v213';
+const BUILD = 'field-v217';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -4824,12 +4824,7 @@ function openLocationSheet() {
   }
   $('loc-sheet').hidden = false;
 
-  // **Seed the search from the name already on the form.** The place's name is
-  // the query that works, and retyping it into a second box is most of the
-  // friction this sheet has. Only when nothing is set yet — reopening a row
-  // that already has a coordinate must not fire a search nobody asked for.
-  const typed = $('f-name').value.trim();
-  if (cap.lat == null && typed.length >= SEARCH_MIN_CHARS) searchFromName(typed, null);
+  // P-022 (22): the search starts empty. A new place's own name found the wrong pin.
 }
 $('loc-sheet-close').onclick = () => { $('loc-sheet').hidden = true; };
 
@@ -6948,7 +6943,7 @@ function renderSaveState() {
   btn.disabled = !canSave;
   btn.textContent = isComplete() ? 'Save place' : (willHide ? 'Save hidden' : 'Save as incomplete');
   $('save-why').textContent = hoursRefBad ? hoursRef.error
-    : !canSave ? ('Needs ' + why.slice(0, 2).join(' and '))
+    : !canSave ? (!cap.name.trim() && cap.lat == null && !cap.category && savedNext && !$('saved-next').hidden ? '' : 'Needs ' + why.slice(0, 2).join(' and '))   // P-022 (16): never right after a save
     : isComplete() ? 'Goes live straight away'
     : (willHide && noCover) ? COVER_HIDDEN_LINE + (why.length > 1 ? ' It also needs ' + why.filter((w) => w !== 'a photo').join(', ') + '.' : '')
     : ('Will need ' + why.join(', ') + ' to go live');
@@ -7206,9 +7201,9 @@ async function doSave() {
     offerAnotherNearby(lastLat, lastLon);
     showSavedNext({ id: queuedRow.id, name: savedName, category: queuedRow.category || '' });   // W-485
     if (savedHidden) {
-      const p = $('save-cityline'); p.textContent = savedName + ' is saved, but hidden. ' + hiddenLine(savedMissing); p.hidden = false;
-      $('another-nearby').textContent = 'Saved, hidden. Add another nearby →';
-    } else { $('another-nearby').textContent = 'Saved. Add another nearby →'; }
+      const p = $('save-cityline'); p.textContent = hiddenLine(savedMissing); p.hidden = false;
+    }
+    $('another-nearby').textContent = 'Add another nearby';
     await refreshQueueBadge();
     drainQueue();
   } catch (e) {
@@ -7221,13 +7216,13 @@ async function doSave() {
 let savedNext = null;
 function showSavedNext(p) {
   savedNext = p && p.id ? p : null;
-  $('saved-next').hidden = !savedNext; $('saved-next-note').textContent = '';
+  $('saved-next').hidden = !savedNext; $('saved-next-note').textContent = ''; $('saved-name').textContent = savedNext ? p.name + ' is saved' : ''; renderSaveState();
 }
 async function savedNextGo(kind) {
   const p = savedNext; if (!p) return;
   if (await placeInQueue(p.id)) { $('saved-next-note').textContent = 'Still uploading. Try again in a moment.'; drainQueue(); return; }
   $('saved-next').hidden = true;
-  if (kind === 'open') { await openExisting(p.id); return; }
+  if (kind === 'open') { if (pnOn()) pzOpenAt(p.id); else await openExisting(p.id); return; }
   switchTab('pmenu'); pmSeg = 'menu'; pmSel = 'p:' + p.id; await pmPlaceSide(p);
 }
 $('saved-open').onclick = () => savedNextGo('open');
@@ -13424,6 +13419,7 @@ async function loadWait(render) {
       loadOrders(false).catch(() => { /* orders: their own note */ }),
       Promise.resolve().then(() => db.rpc('panel_waiting_reads')).then((r) => { if (!r.error) reads = r.data || []; }).catch(() => { /* not deployed yet */ }),
       wtLoadTeam().catch(() => { /* W-423: before its SQL, nothing */ }),
+      pcLoad(),   // P-026
     ];
     const [ev, live, rp, fl] = await Promise.all([
       db.from('world_events').select('id,name,user_id,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser_id,organiser:organisers(name)')
@@ -14375,14 +14371,23 @@ const hmUnread = () => { const seen = new Set((hmBox && hmBox.seen) || []); retu
 function hmRest() {
   const np = $('newp-count'), out = [];   // newp = P-007, Places people add
   if (np && Number(np.textContent) > 0) out.push(['tab:newp', 'Places people add', Number(np.textContent)]);
-  for (const g of ['claims', 'edits', 'extra', 'evasks', 'team', 'earn', 'checks', 'other']) { const n = wtItems.filter((x) => wtGroup(x) === g).length; if (n) out.push([g === 'claims' ? 'tab:claims' : 'g:' + g, WT_GROUPS.find((x) => x[0] === g)[1], n]); }
+  for (const g of ['claims', 'edits', 'extra', 'evasks', 'team', 'earn', 'checks', 'other']) { const n = wtItems.filter((x) => wtGroup(x) === g).length; if (n) out.push([g === 'claims' ? 'tab:claims' : 'g:' + g, g === 'claims' ? 'Event claims' : WT_GROUPS.find((x) => x[0] === g)[1], n]); }
   for (const [g, name] of HM_ALERTS) { const n = hmAlerts(g).length; if (n) out.push(['t:' + g, name, n]); }
   const t = wtItems.filter((x) => x.test).length; if (t) out.push(['g:test', 'Test data', t]);
   return out;
 }
+/* P-026: place claims whose email is confirmed. They count on Home and in Places' Need you until somebody answers;
+   one we asked for more waits for them, not for us. Test places show too: the team tries claims on them. */
+let pcRows = [];
+const pcOpen = (rows) => (Array.isArray(rows) ? rows : []).filter((c) => c.status === 'checking' && c.email_confirmed !== false);
+async function pcLoad() { const d = await db.rpc('panel_place_claims', { p_status: 'open' }).then((r) => (r.error ? null : r.data), () => null); if (d) pcSet(d); }
+function pcSet(d) { pcRows = pcOpen(d); pzNeed = ((pzHome && pzHome.need) || []).length + pcRows.length; pnSide(); hmDraw(); }
+const pcWho = (c) => c.name + ({ owner: ', owner', manager: ', manager', staff: ', staff' }[c.role] || '');
+/** Open one claim in Menus and claims: from Home, Places, or the link staff get by email (/field.html#claim=<id>). */
+function pcGo(id) { pmChip = 'claims'; pmSel = 'c:' + id; pmAsk = id; if (pnTab === 'pmenu') pmRender(); else switchTab('pmenu'); }
 function hmCount() {   // the two tabs' numbers; Home's in the side menu is both
   const set = (id, n) => { const b = $(id); if (b && b.textContent !== String(n)) { b.textContent = String(n); b.classList.toggle('zero', !n); } };
-  set('wait-count', hmLeads().length + hmEvents().length + hmPaid().length); set('inbox-count', hmUnread().length);
+  set('wait-count', hmLeads().length + hmEvents().length + pcRows.length + hmPaid().length); set('inbox-count', hmUnread().length);
 }
 const hmBtn = (to, label, cls) => '<button type="button" class="hm-b' + (cls ? ' ' + cls : '') + '" data-hm="' + hmE(to) + '">' + label + '</button>';
 const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.tag ? '<i class="hm-tag">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
@@ -14407,11 +14412,12 @@ function hmDraw() {
   hmCount();
   $('hm-pr').hidden = $('hm-in').hidden = !!hmView; $('hm-all').hidden = !(hmView && hmView.g); $('hm-page').hidden = !(hmView && !hmView.g);
   const ev = hmEvents(), ld = hmLeads(), pd = hmPaid(), rest = hmRest(), more = rest.reduce((a, x) => a + x[2], 0);
-  const tiles = [['leads', 'New leads', ld.length], ['events', 'Event requests', ev.length], ['paid', 'Paid', pd.length], ['rest', 'Everything else', more]].filter((x) => x[2]);
+  const tiles = [['leads', 'New leads', ld.length], ['events', 'Event requests', ev.length], ['pclaims', 'Place claims', pcRows.length], ['paid', 'Paid', pd.length], ['rest', 'Everything else', more]].filter((x) => x[2]);
   $('hm-pr').innerHTML = !tiles.length ? (wtBusy ? $('hm-pr').innerHTML : '<p class="hm-none">Nothing needs you.</p>')
-    : '<div class="hm-tiles">' + tiles.map(([to, name, n]) => '<button type="button" class="hm-tile" data-hm-to="hm-' + to + '"><b>' + n + '</b><span>' + name + '</span></button>').join('') + '</div>'
+    : '<div class="hm-tiles' + (tiles.length > 4 ? ' five' : '') + '">' + tiles.map(([to, name, n]) => '<button type="button" class="hm-tile" data-hm-to="hm-' + to + '"><b>' + n + '</b><span>' + name + '</span></button>').join('') + '</div>'
       + (ld.length ? hmSec('leads', 'New leads', ld.length, 'tab:plead', hmTable('c4', ['Business', 'Contact', 'From', 'When'], ld.slice(0, 3).map(hmLeadRow))) : '')
       + (ev.length ? hmSec('events', 'Event requests', ev.length, 'g:listings', hmTable('c3', ['Event', 'Organiser', 'Date'], ev.slice(0, 3).map(hmEventRow))) : '')
+      + (pcRows.length ? hmSec('pclaims', 'Place claims', pcRows.length, 'pclaims', hmTable('c4', ['Place', 'Who', 'Proof', 'When'], pcRows.slice(0, 3).map((c) => hmRow(c.place || 'A place', [pcWho(c), pmMethod(c), wtDay(c.created_at)], hmBtn('pclaim:' + c.id, 'Open'))))) : '')
       + (pd.length ? hmSec('paid', 'Paid', pd.length, 't:paid', hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], pd.slice(0, 3).map(hmPaidRow))) : '')
       + (rest.length ? hmSec('rest', 'Everything else', 0, '', '<div class="hm-rest">' + rest.map(([to, name, n]) => '<div class="hm-mini"><b>' + n + '</b><span>' + name + '</span>' + hmBtn(to, 'Open') + '</div>').join('') + '</div>') : '');
   const rp = hmReports(), rq = hmReqs(), fb = hmFbs(false), fbAny = fb.length || hmFbs(true).length;
@@ -14474,6 +14480,7 @@ async function hmClick(ev) {
   const b = ev.target.closest('[data-hm]'); if (!b || b.disabled) return;
   const s = b.dataset.hm, i = s.indexOf(':'), k = i < 0 ? s : s.slice(0, i), id = i < 0 ? '' : s.slice(i + 1), from = hmView && hmView.t ? hmView : null;
   if (k === 'tab') { switchTab(id); return; }
+  if (k === 'pclaim') { pcGo(id); return; } if (k === 'pclaims') { pmChip = 'claims'; pmSel = null; switchTab('pmenu'); return; }
   if (k === 'g') { hmGo({ g: id }); return; }
   if (k === 't') { hmDone = false; hmGo({ t: id }); return; }
   if (k === 'done') { hmDone = !hmDone; hmDraw(); return; }
@@ -18216,8 +18223,8 @@ function pmChecks(c) {
   return [
     ['licence_name', on('licence') ? 'Name on the licence: ' + c.place : 'SSM or premise licence', st('licence_name', on('licence'))],
     ['address', on('licence') ? 'Address: on the licence. Listing: ' + (c.address || 'no address') : 'Address against the listing', st('address', on('licence'))],
-    ['email_domain', on('email_domain') ? 'Email domain: ' + domain + (c.website ? '. Listing: ' + String(c.website).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') : '') : 'Email domain', on('email_domain') ? (c.domain_match || ck.email_domain === 'match' ? 'match' : 'check') : 'unused'],
-    ['call', on('call') ? 'Call the shop' + (c.phone ? ': ' + c.phone : ': no number on the listing') : 'Call the shop', st('call', on('call'))],
+    ['email_domain', on('email_domain') ? 'Email domain: ' + domain + (c.website ? '. Listing: ' + String(c.website).replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, '') : '. No website on this listing') : 'Email domain', on('email_domain') ? (c.domain_match || ck.email_domain === 'match' ? 'match' : 'check') : 'unused'],
+    ['call', on('call') ? 'Call the shop' + (c.phone ? ': ' + c.phone : '. No phone on this listing') : 'Call the shop', st('call', on('call'))],
   ];
 }
 /** A claim's row line: 'SSM or premise licence. 11:40 AM' / '... Asked for more' / '... Email not confirmed'. */
@@ -18278,6 +18285,7 @@ let pmCity = '';   // W-483: the city filter ('' = every city)
 let pmChip = null, pmCounts = null, pmClaims = [], pmPlaces = [], pmPins = [], pmQ = '', pmSel = null, pmSeg = 'menu', pmHl = null, pmEdit = null;
 // W-477 (Dex 20 Dec 11:5x): the chip lists load 500 places at most, so a typed name also asks landmarks itself: any visible
 // place can be picked by name (Ops typed 'Village Park' and got nothing). pmFound holds the answer for pmFoundQ.
+let pmAsk = '';   // P-026: the claim to open once the list is in
 let pmFound = [], pmFoundQ = '', pmFinding = false, pmFindT = 0, pmFindSeq = 0;
 function pmFind(q) {
   clearTimeout(pmFindT);
@@ -18319,6 +18327,8 @@ async function pmRender() {
   main.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div>';
   const n = ++pmLoadN; try { if (await pmLoad(n) === false) return; } catch (e) { if (n !== pmLoadN) return; main.innerHTML = '<p class="err">Couldn’t load places. Try again.</p>'; return; }
   pmDraw();
+  if (pmChip === 'claims') pcSet(pmClaims);
+  if (pmAsk) { const c = pmClaims.find((x) => x.id === pmAsk); pmAsk = ''; if (c) { pmClaimSide(c); if (!DK.matches) $('pm-side').scrollIntoView({ block: 'start' }); } else { pmSel = null; pmToast('That claim is answered'); } }
 }
 function pmDraw() {
   const main = $('pm-main'), c = pmCounts || {}, q = pmQ.trim().toLowerCase();
@@ -18381,7 +18391,7 @@ function pmClaimSide(c) {
       await pmCall({ action: 'panel_decide', claim_id: c.id, decision: d.dataset.pmDo, reason: why || undefined });
       pmToast(d.dataset.pmDo === 'approve' ? c.place + ' is ' + first + '’s now' : d.dataset.pmDo === 'ask_more' ? 'Asked ' + first + ' for more' : 'Told ' + first + ' no');
       pmSel = null; erSide(null, 'pm'); pmRender();
-    } catch (e) { msg.textContent = e.message && e.message !== 'place-owner 500' ? e.message : 'That didn’t send. Try again.'; msg.className = 'err'; for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = false; d.textContent = { no: 'No', ask_more: 'Ask for more', approve: 'Approve, they’re in' }[d.dataset.pmDo]; }
+    } catch (e) { msg.textContent = e.message && e.message !== 'place-owner 500' && !(e instanceof TypeError) ? e.message : 'That didn’t send. Try again.'; msg.className = 'err'; for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = false; d.textContent = { no: 'No', ask_more: 'Ask for more', approve: 'Approve, they’re in' }[d.dataset.pmDo]; }
   };
 }
 /** A place: Menu (our team adds or fixes it) and Changes (with Undo). */
@@ -19493,7 +19503,8 @@ async function plOpenSrc(h) {
 }
 function plToast(text, undo) {
   let t = $('pl-toast'); if (!t) { t = document.createElement('div'); t.id = 'pl-toast'; t.className = 'pl-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.innerHTML = '<span>' + escapeHtml(text) + '</span>' + (undo ? '<button type="button" class="linkish">Undo</button>' : ''); t.hidden = false;
+  t.innerHTML = '<span>' + escapeHtml(text) + '</span>' + (undo ? '<button type="button" class="hm-b">Undo</button>' : ''); t.hidden = false; t.style.bottom = '';
+  const a = t.getBoundingClientRect(); for (const f of document.querySelectorAll('.wn-ft')) { const b = f.getBoundingClientRect(); if (b.height && b.top < a.bottom + 8 && b.bottom > a.top - 8 && b.top > a.height + 90) t.style.bottom = (innerHeight - b.top + 12) + 'px'; }   // never on top of Cancel and Save
   clearTimeout(plUndo); plUndo = setTimeout(() => { t.hidden = true; }, 6000);
   if (undo) t.querySelector('button').onclick = () => { clearTimeout(plUndo); t.hidden = true; undo(); };
 }
@@ -20879,14 +20890,14 @@ async function fdSearch(raw) {
   if (!tkRows.length) await loadTickets(null).catch(() => {});
   if (!plLoaded) await plLoad().catch(() => {});   // P-010: people and businesses from any page
   const [places, staff, events, orgs, users] = await Promise.all([
-    searchCatalogue(q).then((r) => r.slice(0, 4)).catch(() => []),
+    db.rpc('panel_places_find', { p_q: raw.trim(), p_lat: null, p_lng: null }).then((r) => (r.error || !(r.data || []).length ? Promise.reject(r.error) : [...r.data.filter((p) => !p.hidden).slice(0, 4), ...r.data.filter((p) => p.hidden).slice(0, 3)])).catch(() => searchCatalogue(q).then((r) => r.slice(0, 4)).catch(() => [])),   // P-022 (8): the Places search, so hidden ones are found too
     db.from('staff').select('id,name,email').ilike('name', '%' + q + '%').limit(4).then((r) => r.data || [], () => []),
     db.from('world_events').select('id,name,start_time,status').ilike('name', '%' + q + '%').in('status', ['approved', 'pending']).order('start_time', { ascending: false }).limit(4).then((r) => r.data || [], () => []),
     db.from('organisers').select('id,name,city,plan').ilike('name', '%' + q + '%').order('name').limit(4).then((r) => r.data || [], () => []),
     db.from('profiles').select('id,username').ilike('username', '%' + q.replace(/^@/, '') + '%').order('username').limit(3).then((r) => r.data || [], () => []),
   ]);
   const out = [], orgNames = new Set(orgs.map((o) => String(o.name || '').toLowerCase()));
-  for (const p of places) out.push({ g: 'Places', k: 'place', id: p.id, t: p.name, s: p.is_hidden ? 'Hidden, waiting for a check' : [p.category, (cities.find((c) => c.id === p.city_id) || {}).name].filter(Boolean).join(', ') });   // W-483 (OPS-441 (11)): the city tells branches apart
+  for (const p of places) out.push({ g: 'Places', k: 'place', id: p.id, t: p.name, h: !!(p.hidden || p.is_hidden), s: [p.kind || p.category, p.area || (cities.find((c) => c.id === p.city_id) || {}).name].filter(Boolean).join(' in ') });   // W-483 (OPS-441 (11)): the city tells branches apart
   for (const p of staff) out.push({ g: 'People', k: 'staff', id: p.id, t: p.name, s: 'Team' });
   for (const u of users.filter((u) => u.username && hmShown(pnTestUser(u)))) out.push({ g: 'People', k: 'user', id: u.username, t: '@' + u.username, s: 'On Suna' });
   for (const o of orgs) out.push({ g: 'Businesses', k: 'org', id: o.id, t: o.name, s: [o.plan === 'partner' || o.plan === 'founding' ? 'Partner' : 'Organiser', o.city].filter(Boolean).join(' in ') });
@@ -20902,12 +20913,12 @@ function fdDraw(q) {
   box.hidden = false;
   if (!fdRes.length) { box.innerHTML = '<p class="fd-none">Nothing matches “' + E(q.trim()) + '”.</p>'; return; }
   let g = '', i = 0, html = '';
-  for (const r of fdRes) { if (r.g !== g) { g = r.g; html += '<p class="fd-g">' + E(g) + '</p>'; } html += '<button type="button" class="fd-r" data-fd="' + (i++) + '" role="option"><b>' + E(r.t) + '</b>' + (r.s ? '<small>' + E(r.s) + '</small>' : '') + '</button>'; }
+  for (const r of fdRes) { if (r.g !== g) { g = r.g; html += '<p class="fd-g">' + E(g) + '</p>'; } html += '<button type="button" class="fd-r" data-fd="' + (i++) + '" role="option"><b>' + E(r.t) + (r.h ? ' ' + pzTag({ hidden: true }) : '') + '</b>' + (r.s ? '<small>' + E(r.s) + '</small>' : '') + '</button>'; }
   box.innerHTML = html;
 }
 async function fdOpen(r) {
   fdClose();
-  if (r.k === 'place') { switchTab('capture'); await openExisting(r.id); return; }
+  if (r.k === 'place') { pzOpenAt(r.id); return; }
   if (r.k === 'staff') { switchTab('team'); setTimeout(() => tmOpenPerson(r.id).catch(() => {}), 300); return; }
   if (r.k === 'lead') { plGo(r.id); return; }
   if (r.k === 'order') { orOpen = r.id; switchTab('orders'); return; }
@@ -21669,7 +21680,7 @@ function pzDiff(e, p) {
 }
 /** P-021: why a hidden place is hidden. 'us' = Hide or Delete here, 'new' = never finished, 'old' = off the app but not by anyone here, 'held' = kept back by a check. */
 function pzWhy(p, row) {
-  if (!row && p.can_back === false) return 'held'; const g = (p.changes || []).find((x) => !x.undone && (x.field === 'place_hidden' || x.field === 'place_shown'));
+  if (row && row.wait && !(p.photos || []).length) return 'owner'; if (!row && p.can_back === false) return 'held'; const g = (p.changes || []).find((x) => !x.undone && (x.field === 'place_hidden' || x.field === 'place_shown'));
   if (g && g.field === 'place_hidden') return g.after === 'deleted' ? 'deleted' : 'us'; return row ? 'new' : 'old';
 }
 /** What it needs before it can go on Suna: [field, words]. */
@@ -21684,6 +21695,8 @@ function pzCred(c, place, me) { const link = c.link.trim() ? pzLink(c.link) : ''
 const PZ_PATH = /^\/panel\/places\/(find|fixed(?:-\w+)?|p-[0-9a-f-]{36})\/?$/;
 let pzNeed = 0, pzHome = null, pzSub = '', pzKeep = '', pzQ = '', pzSt = '', pzMenu = false, pzRows = null, pzMsg = '', pzCur = null, pzEd = null, pzAsk = '', pzOpen = null, pzBusy = false, pzList = [];
 const pzPath = () => { if (!location.pathname.startsWith('/panel')) return pzSub; const m = PZ_PATH.exec(location.pathname); return m ? m[1] : ''; };
+/** A place's own page from the search, a save or a link in an email. */
+function pzOpenAt(id) { if (pnTab === 'spots' && pzEd && pzEd.dirty) { pzAsk = 'p-' + id; pzFoot(); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzGo('p-' + id); }
 function pzGo(sub, how) {
   pzSub = sub; pzEd = null; pzAsk = ''; pzOpen = null; pzMenu = false;
   if (location.pathname.startsWith('/panel')) { const to = '/panel/places' + (sub ? '/' + sub : '') + location.search; if (location.pathname + location.search !== to) history[how || 'pushState']({ pn: 'spots' }, '', to); }
@@ -21696,7 +21709,7 @@ const pzErr = '<p class="err">Couldn’t load. <button class="linkish" type="but
 const pzBox = () => '<form class="pz-find" id="pz-find" role="search"><input type="search" id="pz-q" aria-label="Find a place" placeholder="' + (DK.matches ? 'Find a place by name, area or link' : 'Name, area or link') + '" autocomplete="off" maxlength="600" value="' + hmE(pzQ) + '"><button type="submit" class="hm-b">Search</button></form>';
 const pzBar = (t, to, tag, right) => '<div class="hm-bar pl-bar">' + cmB('data-pz-go="' + to + '"', 'Back') + '<h2>' + hmE(t) + '</h2>' + (tag || '') + (right ? '<span class="hm-a">' + right + '</span>' : '') + '</div>';
 function pzRender() { const sub = pzPath(); pzSub = sub; if (!sub) return pzHomeDraw(); if (sub === 'find') return pzFind(); if (sub.startsWith('fixed')) return pzFixed(sub.slice(6)); return pzPlace(sub.slice(2)); }
-async function pzCountLoad() { const h = await pzRpc('panel_places_home'); if (h) { pzHome = h; pzNeed = (h.need || []).length; pnSide(); } return h; }
+async function pzCountLoad() { const [h] = await Promise.all([pzRpc('panel_places_home'), pcLoad()]); if (h) { pzHome = h; pzNeed = (h.need || []).length + pcRows.length; pnSide(); } return h; }
 /** The other Places screens. A row with nothing in it is left out; one whose number isn't in yet stays. */
 function pzMore() {
   const none = (id) => $(id) && $(id).textContent.trim() === '0', rows = [['pmenu', 'Menus and claims'], ['finish', 'Places missing details'], ...(none('credits-count') ? [] : [['credits', 'Photos missing a credit']]), ...(pnCount('queue') ? [['queue', 'Photos waiting to upload']] : []), ['country', 'City welcome lines'], ...(npReady === true ? [['newp', 'Places people add']] : [])];
@@ -21706,7 +21719,7 @@ async function pzHomeDraw() {
   const box = $('pz-main'); if (!pzHome) box.innerHTML = pzBox() + pzWait; const h = await pzCountLoad(); if (pnTab !== 'spots' || pzPath()) return; const typed = $('pz-q') && document.activeElement === $('pz-q'); if (typed) pzQ = $('pz-q').value; if (!h) { box.innerHTML = pzBox() + pzErr; return; }
   const n = pzNeed, fx = Object.values(h.fixed || {}).reduce((a, b) => a + (Number(b) || 0), 0), N = (x) => Number(x).toLocaleString('en-US');
   box.innerHTML = pzBox() + '<div class="pz-tiles">' + (n ? '<div class="pz-tile" aria-current="true"><b class="red">' + N(n) + '</b><span>Need you</span></div>' : '') + (fx ? '<button type="button" class="pz-tile" data-pz-go="fixed"><b>' + N(fx) + '</b><span>Fixed by Suna this week</span></button>' : '') + (h.total ? '<div class="pz-tile"><b>' + N(h.total) + '</b><span>Places on Suna</span></div>' : '') + '</div>'
-    + (n ? '<div class="hm-h"><h3>Need you</h3></div><div class="hm-t c12">' + h.need.map((r) => { const p = r.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + hmE(r.why || '') + '</b><small>' + pzFound(r) + '</small></span><span class="hm-a">' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + hmE(r.key) + '" aria-label="' + PZ_ACT[r.kind] + ', ' + hmE(p.name) + '"', PZ_ACT[r.kind], 'go') : '') + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing needs you</p>')
+    + (n ? '<div class="hm-h"><h3>Need you</h3></div><div class="hm-t c12">' + pcRows.map((c) => '<div class="hm-r">' + pzPic('') + '<span class="pz-t"><button type="button" class="hm-n" data-pz-claim="' + hmE(c.id) + '">' + hmE(c.place) + '</button><small>' + hmE(String(c.address || '').split(',')[0]) + '</small></span><span class="pz-t"><b>Somebody claims it</b><small>' + hmE(pcWho(c)) + '</small></span><span class="hm-a">' + cmB('data-pz-claim="' + hmE(c.id) + '" aria-label="Open the claim on ' + hmE(c.place) + '"', 'Open the claim') + '</span></div>').join('') + (h.need || []).map((r) => { const p = r.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + hmE(r.why || '') + '</b><small>' + pzFound(r) + '</small></span><span class="hm-a">' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + hmE(r.key) + '" aria-label="' + PZ_ACT[r.kind] + ', ' + hmE(p.name) + '"', PZ_ACT[r.kind], 'go') : '') + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing needs you</p>')
     + '<div id="pz-more">' + pzMore() + '</div>';
   if (typed) { const q = $('pz-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
@@ -21725,7 +21738,7 @@ async function pzFind() {
     if (!pzMsg) { const r = await pzRpc('panel_places_find', { p_q: at ? '' : q, p_lat: at ? at.lat : null, p_lng: at ? at.lon : null }); if (pzQ !== q) return; if (r) { pzRows = r; pzFresh = false; } else pzMsg = 'x'; } if (pnTab !== 'spots' || pzPath() !== 'find' || pzQ !== q) return; }
   const all = pzRows || [], list = all.filter((p) => !pzSt || (pzSt === 'hidden') === !!p.hidden), opts = [['', 'All'], ['live', 'Live'], ['hidden', 'Hidden']], was = document.activeElement && document.activeElement.id === 'pz-q';
   box.innerHTML = pzBar('Search', '') + pzBox() + (pzMsg === 'x' ? pzErr : pzMsg ? '<p class="hm-none">' + pzMsg + '</p>' : !all.length ? '<p class="hm-none">No place found</p>' : '<div class="pl-top"><div class="pl-fs"><div class="pl-f"><button type="button" class="hm-b' + (pzSt ? ' go' : '') + '" data-pz-menu aria-expanded="' + pzMenu + '"><small>Status</small> ' + opts.find((o) => o[0] === pzSt)[1] + '<i></i></button>' + (pzMenu ? '<div class="pl-menu">' + opts.map(([v, t]) => '<button type="button" data-pz-pick="' + v + '" aria-pressed="' + (v === pzSt) + '">' + t + '</button>').join('') + '</div>' : '') + '</div></div><span class="pl-n">' + (list.length ? list.length + (list.length === 1 ? ' place' : ' places') : '') + '</span></div>'
-    + (list.length ? '<div class="hm-t c13">' + list.map((p) => '<div class="hm-r">' + pzPic(p.photo) + '<button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><span class="hm-m"><span>' + hmE(p.kind || '') + '</span><span>' + hmE(p.area || '') + '</span><span>' + pzTag(p) + '</span></span><span class="hm-a">' + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + cmB('data-pz-edit="' + p.id + '" aria-label="Edit ' + hmE(p.name) + '"', 'Edit') + (p.hidden ? (pzCan(p) && p.photo ? cmB('data-pz-back="' + p.id + '" aria-label="Show ' + hmE(p.name) + ' on Suna"', 'Show on Suna') : '') : cmB('data-pz-del="' + p.id + '" aria-label="Delete ' + hmE(p.name) + '"', 'Delete', 'no')) + '</span></div>').join('') + '</div>' : '<p class="hm-none">Nothing matches</p>'));
+    + (list.length ? '<div class="hm-t c13">' + list.map((p) => '<div class="hm-r">' + pzPic(p.photo) + '<button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><span class="hm-m"><span>' + hmE(p.kind || '') + '</span><span>' + hmE(p.area || '') + '</span><span>' + pzTag(p) + '</span></span><span class="hm-a">' + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + (p.hidden ? (pzCan(p) && p.photo ? cmB('data-pz-back="' + p.id + '" aria-label="Show ' + hmE(p.name) + ' on Suna"', 'Show on Suna') : '') : cmB('data-pz-del="' + p.id + '" aria-label="Delete ' + hmE(p.name) + '"', 'Delete', 'no')) + '</span></div>').join('') + '</div>' : '<p class="hm-none">Nothing matches</p>'));
   if (was) $('pz-q').focus();
 }
 /* Fixed by Suna this week */
@@ -21738,20 +21751,18 @@ async function pzFixed(kind) {
 /* A place's own page */
 async function pzPlace(id) {
   const box = $('pz-main'), sub = pzPath(); if (!pzCur || pzCur.id !== id) box.innerHTML = pzWait; const [p] = await Promise.all([pzRpc('panel_place_get', { p_id: id }), pzHome ? null : pzCountLoad()]); if (pnTab !== 'spots' || pzPath() !== sub) return;
-  if (p && p.hidden) { const h = await db.rpc('panel_hidden_place', { p_id: id }).then((r) => r, () => ({ error: true })); if (pnTab !== 'spots' || pzPath() !== sub) return; p.row = !h.error && h.data && h.data.id === id ? { missing: rowMissing(h.data) } : null; }
+  if (p && p.hidden) { const h = await db.rpc('panel_hidden_place', { p_id: id }).then((r) => r, () => ({ error: true })); if (pnTab !== 'spots' || pzPath() !== sub) return; p.row = !h.error && h.data && h.data.id === id ? { missing: rowMissing(h.data), wait: h.data.added_via === 'business-add' } : null; }
   if (!p) { box.innerHTML = pzBar('Place', pzRows || pzFresh ? 'find' : '') + pzErr; return; } pzCur = p; pzEd = { name: p.name || '', kind: p.category || '', address: p.address || '', area: p.city_id || '', about: p.about || '', days: pzDays(p.hours), added: [], cred: { who: '', name: '', link: '' }, open: false, dirty: false }; pzAsk = ''; pzOpen = null; pzPage();
-  if (pzWant) { pzWant = false; const f = $('pz-name'); if (f) f.focus(); }
 }
-let pzWant = false;
 /** P-021: a hidden place says why, what it still needs (each one opens its field), and has the button that shows it. */
 function pzOff(p) {
-  const why = pzWhy(p, p.row), m = pzMiss(p, p.row), say = { us: 'Hidden by our team', deleted: 'Deleted by our team', held: 'Held back by a check', new: 'Not on Suna yet', old: 'Not on Suna' }[why], ours = why === 'us' || why === 'deleted';
+  const why = pzWhy(p, p.row), m = pzMiss(p, p.row), say = { us: 'Hidden by our team', deleted: 'Deleted by our team', held: 'Held back by a check', new: 'Not on Suna yet', owner: 'Waiting for the owner’s photo', old: 'Not on Suna' }[why], ours = why === 'us' || why === 'deleted';
   return '<div class="pl-card pz-now pz-off" id="pz-off"><span class="pz-t"><b>' + say + '</b><small>' + (why === 'held' ? 'It can’t be shown from here' : ours ? 'Show it when you’re ready' : m.length ? 'Add what’s missing first' : 'It has everything it needs') + '</small></span>'
     + (why === 'held' ? '' : m.length && !ours ? '<span class="pz-ms">' + m.map((k) => cmB('data-pz-need="' + k + '" aria-label="Add the ' + PZ_NEED[k].toLowerCase() + '"', PZ_NEED[k])).join('') + '</span>' : cmB('data-pz-show', 'Show on Suna', 'go')) + '</div>';
 }
 /** Puts it on the app. 'live', or why not. A finished new place goes through the server's own check, which can still say no. */
 async function pzShow(p, patch) {
-  const why = pzWhy(p, p.row); if (why === 'new') { const { data: r, error } = await db.rpc('panel_finish_hidden_place', { p_id: p.id, p_patch: patch || {} }).then((x) => x, () => ({ error: true })); return error || !r || !r.ok ? 'no' : r.live ? 'live' : 'kept'; }
+  const why = pzWhy(p, p.row); if (why === 'new' || why === 'owner') { const { data: r, error } = await db.rpc('panel_finish_hidden_place', { p_id: p.id, p_patch: patch || {} }).then((x) => x, () => ({ error: true })); return error || !r || !r.ok ? 'no' : r.live ? 'live' : 'kept'; }
   if (!(await pzHide(p.id, false))) return 'no'; const g = await pzRpc('panel_place_get', { p_id: p.id }); return g && !g.hidden ? 'live' : 'back';   // one that was never finished goes back to that, not onto the app
 }
 /** The credit of the photos just added, on a place that is on the app: the cover's own columns, or each gallery photo's. */
@@ -21767,7 +21778,7 @@ function pzPage(errs = {}) {
   const f = (n, l, max) => '<label class="wn-f"><span>' + l + '</span><input type="text" id="pz-' + n + '" data-pz="' + n + '" maxlength="' + max + '" autocomplete="off" value="' + E(e[n]) + '">' + er(n) + '</label>', pick = (n, l, none, opts) => '<label class="wn-f"><span>' + l + '</span><select id="pz-' + n + '" data-pz="' + n + '"><option value="">' + none + '</option>' + opts.map(([v, t]) => '<option value="' + E(v) + '"' + (v === e[n] ? ' selected' : '') + '>' + E(t) + '</option>').join('') + '</select>' + er(n) + '</label>';
   const kinds = [...new Set([...categories, e.kind].filter((x) => String(x || '').trim()))].sort((a, b) => a.localeCompare(b)).map((x) => [x, x]), areas = cities.map((c) => [c.id, c.name]); if (p.city_id && !areas.some((a) => a[0] === p.city_id)) areas.push([p.city_id, p.area || 'Where it is now']); areas.sort((a, b) => a[1].localeCompare(b[1]));
   const log = (p.changes || []).map((g) => '<div class="pz-lg"><small>' + seDay(g.at).replace(/^\w+ /, '') + '</small><span>' + E(pzChange(g)) + '</span>' + (g.undone ? '<small>Undone</small>' : g.can_undo ? cmB('data-pz-undo="' + g.id + '" aria-label="Undo, ' + E(pzChange(g)) + '"', 'Undo') : '<span></span>') + '</div>').join('');
-  $('pz-main').innerHTML = pzBar(p.name, pzRows || pzFresh ? 'find' : '', pzTag(p), p.hidden ? '' : cmB('data-pz-hide="' + p.id + '"', 'Hide') + cmB('data-pz-del="' + p.id + '"', 'Delete', 'no'))
+  $('pz-main').innerHTML = pzBar(p.name, pzRows || pzFresh ? 'find' : '', pzTag(p), (p.hidden && pzWhy(p, p.row) !== 'owner' ? '' : cmB('data-pz-hide="' + p.id + '"', 'Hide')) + (p.hidden && /^(deleted|held)$/.test(pzWhy(p, p.row)) ? '' : cmB('data-pz-del="' + p.id + '"', 'Delete', 'no')))
     + (p.hidden ? pzOff(p) : '') + need.map((r) => '<div class="pl-card pz-now"><span class="pz-t"><b>' + E(r.why || '') + '</b><small>' + pzFound(r) + '</small></span>' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + E(r.key) + '"', PZ_ACT[r.kind], 'go') : '') + '</div>').join('')
     + '<div class="pl-cols"><section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card cm-form"><div class="wn-2">' + f('name', 'Name', 120) + pick('kind', 'Kind', 'Pick a kind', kinds) + '</div>' + f('address', 'Address', 200) + '<div class="wn-2">' + pick('area', 'Area', 'Pick an area', areas) + '<div class="wn-f"><span id="pz-hl">Hours</span><button type="button" class="dtp-b pz-hb" data-pz-hours aria-expanded="' + e.open + '" aria-labelledby="pz-hl pz-ht"><span id="pz-ht"></span></button>' + er('hours') + '</div></div><div class="pz-hours" id="pz-hours"' + (e.open ? '' : ' hidden') + '></div>'
     + '<label class="wn-f"><span>About</span><textarea id="pz-about" data-pz="about" maxlength="400" rows="3">' + E(e.about) + '</textarea></label><div class="wn-f"><span>Photos</span><div class="pz-phs">' + [...(p.photos || []), ...e.added].map((u) => pzPic(u, 'p')).join('') + '<label class="hm-b">Add a photo<input type="file" id="pz-file" accept="image/jpeg,image/png,image/webp" hidden></label></div>' + er('photo') + '</div>' + pzCredHTML(e, errs.cred) + '<div class="wn-ft" id="pz-ft"></div></div></section><div>'
@@ -21787,8 +21798,8 @@ async function pzSave() {
   const p = pzDiff(e, pzCur); if (!Object.keys(p).length) { pzGo(pzRows || pzFresh ? 'find' : ''); return; } pzBusy = true; for (const b of $('pz-ft').querySelectorAll('button')) b.disabled = true; let r = null, no = ''; try { const a = await db.rpc('panel_place_update', { p_id: pzCur.id, p }); r = a.error ? null : a.data; no = (a.error && a.error.message) || ''; } catch (_) { } pzBusy = false; if (pzEd !== e) return;
   if (!r) { pzFoot(/name_taken/.test(no) ? 'Another place there has that name.' : /story_400/.test(no) ? 'Keep About to 400 letters.' : /photos_8/.test(no) ? 'That’s too many photos.' : 'Didn’t save. Try again.'); return; }
   const first = e.added.length && !(was.photos || []).length; let live = !was.hidden, word = 'Saved';
-  if (was.hidden) { const why = pzWhy(was, was.row), now = pzMiss({ name: e.name, category: e.kind, city_id: e.area, photos: [...(was.photos || []), ...e.added] }, was.row); if (why === 'new') { const r = await pzShow(was, first ? pzCred(e.cred, e.name.trim(), profile && profile.username) : {}); live = r === 'live'; word = live ? 'Saved. It’s on Suna now' : r === 'kept' && !now.length ? 'Saved. A check keeps it off Suna' : r === 'no' && !now.length ? 'Saved, but it isn’t on Suna yet' : 'Saved. It isn’t on Suna yet'; } else word = 'Saved. It’s still hidden'; }   // hidden in the past: only the button shows it, never a Save (33 of those have closed for good)
-  const kept = first && was.hidden && pzWhy(was, was.row) === 'new' && e.added.length < 2; if (e.added.length && !kept && !(live && await pzCredSave(was.id, e.added, first, e.cred, e.name.trim()))) word = 'Saved without the photo credit';
+  if (was.hidden) { const why = pzWhy(was, was.row), now = pzMiss({ name: e.name, category: e.kind, city_id: e.area, photos: [...(was.photos || []), ...e.added] }, was.row); if (why === 'new' || why === 'owner') { const r = await pzShow(was, first ? pzCred(e.cred, e.name.trim(), profile && profile.username) : {}); live = r === 'live'; word = live ? 'Saved. It’s on Suna now' : r === 'kept' && !now.length ? 'Saved. A check keeps it off Suna' : r === 'no' && !now.length ? 'Saved, but it isn’t on Suna yet' : 'Saved. It isn’t on Suna yet'; } else word = 'Saved. It’s still hidden'; }   // hidden in the past: only the button shows it, never a Save (33 of those have closed for good)
+  const kept = first && was.hidden && /^(new|owner)$/.test(pzWhy(was, was.row)) && e.added.length < 2; if (e.added.length && !kept && !(live && await pzCredSave(was.id, e.added, first, e.cred, e.name.trim()))) word = 'Saved without the photo credit';
   plToast(word); pzStale(); if (pzEd !== e) return; pzEd = null; pzRender(); window.scrollTo(0, 0);
 }
 /** A change makes the last search old: the row is read again when it is next shown. */
@@ -21808,11 +21819,10 @@ $('pane-spots').addEventListener('click', async (ev) => {
   if (d.pzGo && el.closest('#pz-main .c12') && !(e && e.dirty) && npRows.some((r) => 'p-' + r.id === d.pzGo)) { history.pushState({ pn: 'newp' }, '', '/panel/places/waiting/' + d.pzGo.slice(2) + location.search); switchTab('newp'); return; }   // a place somebody added opens P-007's page, where it can be approved, matched or not approved with a reason
   if ('pzGo' in d) { if (e && e.dirty) { pzAsk = d.pzGo || ' '; pzFoot(); return; } pzGo(d.pzGo); return; } if ('pzNo' in d) { pzAsk = ''; pzFoot(); return; } if ('pzLeave' in d) { const to = pzAsk.trim(); pzGo(to); return; }
   if ('pzCancel' in d) { const to = pzRows || pzFresh ? 'find' : ''; if (e.dirty) { pzAsk = to || ' '; pzFoot(); } else pzGo(to); return; } if ('pzSave' in d) { pzSave(); return; }
-  if ('pzAgain' in d) { pzMsg = ''; pzRender(); return; } if (d.pzTab) { switchTab(d.pzTab); return; } if (d.pzOk) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzSettle(d.pzOk, el); return; } if (d.pzUndo) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzUndo(d.pzUndo, el); return; }
+  if ('pzAgain' in d) { pzMsg = ''; pzRender(); return; } if (d.pzTab) { switchTab(d.pzTab); return; } if (d.pzClaim) { pcGo(d.pzClaim); return; } if (d.pzOk) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzSettle(d.pzOk, el); return; } if (d.pzUndo) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzUndo(d.pzUndo, el); return; }
   if (d.pzNeed) { const k = d.pzNeed; if (k === 'pin') { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } openExisting(pzCur.id); return; } const f = k === 'photo' ? $('pz-file').parentElement : $('pz-' + k); f.scrollIntoView({ block: 'center' }); if (k === 'photo') $('pz-file').click(); else f.focus(); return; }
   if ('pzShow' in d) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } el.disabled = true; const p = pzCur, r = await pzShow(p); plToast(r === 'live' ? 'It’s on Suna now' : r === 'kept' ? 'A check keeps it off Suna' : r === 'back' ? 'It isn’t on Suna yet' : 'Didn’t show. Try again.'); if (r === 'live' || r === 'back') { pzStale(); pzEd = null; if (pnTab === 'spots') pzRender(); } else el.disabled = false; return; }
   if (d.pzWho) { e.cred.who = d.pzWho; e.dirty = true; const b = $('pz-cr'); b.outerHTML = pzCredHTML(e); const n = document.querySelector('#pz-cr [data-pz-who="' + d.pzWho + '"]'); if (n) n.focus(); return; }
-  if (d.pzEdit) { pzWant = true; pzGo('p-' + d.pzEdit); return; }
   if (d.pzBack || d.pzHide) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } el.disabled = true; if (!(await pzHideDo(d.pzBack || d.pzHide, !!d.pzHide, 'hidden', d.pzHide ? 'Hidden' : 'It’s back'))) el.disabled = false; return; }
   if (d.pzDel) { const id = d.pzDel; cmBox('Delete ' + cmBare(name(id)) + '?', 'It leaves the app now', 'Delete', async () => { const r = await pzHide(id, true, 'deleted'); if (!r && pzStays) { setTimeout(pzHeld, 0); return ''; } if (!r) return 'Didn’t delete. Try again.'; plToast('Deleted', async () => { if (await pzHide(id, false)) { if (pnTab === 'spots') pzRender(); } else plToast('Didn’t undo. Try again.'); }); if (pnTab === 'spots') { if (pzPath().startsWith('p-')) pzGo(pzFresh ? 'find' : ''); else pzRender(); } return ''; }); return; }
   if ('pzMenu' in d) { ev.stopPropagation(); pzMenu = !pzMenu; await pzFind(); const f = document.querySelector(pzMenu ? '#pz-main .pl-menu [aria-pressed="true"]' : '#pz-main [data-pz-menu]'); if (f) f.focus(); return; } if ('pzPick' in d) { ev.stopPropagation(); pzSt = d.pzPick; pzMenu = false; await pzFind(); $('pz-main').querySelector('[data-pz-menu]').focus(); return; }
@@ -21870,7 +21880,7 @@ function pnFromPath(path) {
 }
 /** Old /field links (the emails' #claims, #payments, #door, #event=…) to the new address. */
 function pnFromHash(h) { return { '#claims': 'claims', '#payments': 'payments', '#door': 'door' }[h] || (/^#event=/.test(h) ? 'events' : null); }
-const pnCount = (t) => (t === 'plead' ? plNew() : t === 'spots' ? pzNeed : HOME_COUNT[t] && $(HOME_COUNT[t]) ? Number($(HOME_COUNT[t]).textContent) || 0 : t === 'queue' ? Number(($('queue-badge') || {}).textContent) || 0 : 0);
+const pnCount = (t) => (t === 'plead' ? plNew() : t === 'pmenu' ? pcRows.length : t === 'spots' ? pzNeed : HOME_COUNT[t] && $(HOME_COUNT[t]) ? Number($(HOME_COUNT[t]).textContent) || 0 : t === 'queue' ? Number(($('queue-badge') || {}).textContent) || 0 : 0);
 const pnPageCount = (p) => pnTabs(p).reduce((a, [t]) => a + pnCount(t), 0);
 function pnHead(which) {
   const head = $('pn-head'), [p] = pnPage(which); $('app').classList.toggle('pn', pnOn()); document.documentElement.classList.toggle('pna', pnOn());   // W-445: the admin Panel's type floor and contrast scope
@@ -21974,6 +21984,8 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
   // An admin on an old /field address moves to the new one (not in the local test copy, which only serves /field).
   window.pnForward = function () {
     if (!pnOn() || !location.pathname.startsWith('/field') || /[?&](fixture|staff)=1/.test(location.search)) return;
+    const pl = /^#place=([0-9a-f-]{36})$/i.exec(location.hash); if (pl) { history.replaceState(null, '', '/panel/places' + location.search); pzGo('p-' + pl[1].toLowerCase()); return; }   // W-520: the link staff get by email
+    const pc = /^#claim=([0-9a-f-]{36})$/i.exec(location.hash); if (pc) { history.replaceState(null, '', '/panel/places/menus' + location.search); pcGo(pc[1].toLowerCase()); return; }   // P-026: the link in the staff email (W-528)
     const t = pnFromHash(location.hash) || 'wait'; history.replaceState(null, '', pnPath(t) + location.search + (/^#event=/.test(location.hash) ? location.hash : ''));
   };
   $('btn-menu').addEventListener('click', (ev) => { if (pnOn() && !DK.matches) { ev.stopImmediatePropagation(); pnSheet(); } }, true);
