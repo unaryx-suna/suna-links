@@ -23,13 +23,13 @@ else {
   const rpc = (p, n) => p.evaluate((n) => window.__rpc.filter((x) => x[0] === n).map((x) => x[1]), n);
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`${theme} ${w}: Priorities as the picture, then Inbox`, async () => {
     const { ctx, p } = await panel(theme, w), tag = theme + '-' + w;
-    assert.match(await p.innerText('#pn-tabs'), /^Priorities\s*10\s*Inbox\s*3$/);
-    assert.deepEqual((await p.$$eval('.hm-tile', (x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim()))), ['3 New leads', '4 Event requests', '3 Paid', '4 Everything else']);
+    assert.match(await p.innerText('#pn-tabs'), /^Priorities\s*11\s*Inbox\s*3$/);
+    assert.deepEqual((await p.$$eval('.hm-tile', (x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim()))), ['3 New leads', '4 Event requests', '1 Place claims', '3 Paid', '4 Everything else']);
     assert.equal(await p.$eval('.hm-tile', (e) => getComputedStyle(e).backgroundColor), theme === 'dark' ? 'rgb(46, 91, 59)' : 'rgb(90, 68, 200)');
     const ld = await rows(p, '#hm-leads'); assert.equal(ld.length, 3); assert.match(ld[0], /^Kopi Kaki Collective Mei Partner page \d+ \w+ Open$/); assert.match(ld[1], /^Lantern Studio Daniel Business chat/); assert.match(ld[2], /^Rumah Batik Studio Nadia Met by staff/);
     const ev = await rows(p, '#hm-events'); assert.equal(ev.length, 3, 'newest three'); assert.match(ev[0], /^Saturday Market Kopi Kaki Collective \w{3} \d+ \w{3} Turn down Approve$/); assert.match(ev[2], /^Batik for Beginners Rumah Batik Studio .* Turn down Add the pin$/);
     const pd = await rows(p, '#hm-paid'); assert.equal(pd.length, 3); assert.ok(pd.some((x) => /^Partner plan Kedai Kopi Aina RM11,620 Say hello Open$/.test(x)), pd.join('|')); assert.ok(pd.some((x) => /^Event content kit .*RM200 Drafts due \d+ \w{3} Open$/.test(x)), pd.join('|')); assert.ok(pd.some((x) => /^Ticket for Fixture event 1 Hana RM25 Check the payment Open$/.test(x)), pd.join('|'));
-    assert.match((await p.innerText('#hm-rest')).replace(/\s+/g, ' '), /1 Claims Open 1 Listing edits Open/); assert.match(await p.innerText('#hm-rest'), /Payment problems/);
+    assert.match((await p.innerText('#hm-rest')).replace(/\s+/g, ' '), /1 Event claims Open 1 Listing edits Open/); assert.match(await p.innerText('#hm-rest'), /Payment problems/);
     assert.doesNotMatch(await p.innerText('#pane-wait'), /Waiting on you|undefined|NaN|QA |·|—|Sentul Arts Collective\s+Sam/); assert.ok(await wide(p), 'nothing runs sideways');
     await shot(p, 'priorities-' + tag, true);
     await p.locator('#pn-tabs [data-pn="inbox"]').click(); await p.waitForTimeout(700); assert.equal(await at(p), '/panel/inbox');
@@ -38,7 +38,7 @@ else {
     assert.match((await p.innerText('#hm-fb')).replace(/\s+/g, ' '), /^Feedback 4 See all$/, 'testers and done ones stay out');
     assert.doesNotMatch(await p.innerText('#pane-inbox'), /Kopi|Sentul|Saturday|RM/, 'no leads, orders or event requests'); assert.ok(await wide(p));
     await shot(p, 'inbox-' + tag, true);
-    await p.click('#pn-act'); await p.waitForTimeout(300); assert.equal((await rpc(p, 'panel_home_seen'))[0].p_keys.length, 3); assert.match(await p.innerText('#pn-tabs'), /^Priorities\s*10\s*Inbox$/); assert.equal(await p.isVisible('#pn-act'), false); assert.equal((await rows(p, '#hm-reports')).length, 2, 'read is not the same as decided');
+    await p.click('#pn-act'); await p.waitForTimeout(300); assert.equal((await rpc(p, 'panel_home_seen'))[0].p_keys.length, 3); assert.match(await p.innerText('#pn-tabs'), /^Priorities\s*11\s*Inbox$/); assert.equal(await p.isVisible('#pn-act'), false); assert.equal((await rows(p, '#hm-reports')).length, 2, 'read is not the same as decided');
     await ctx.close();
   });
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`${theme} ${w}: every kind of row opens, and can be changed or cleared`, async () => {
@@ -61,8 +61,8 @@ else {
   });
   await t('Approve and Turn down on the row; Undo puts it back; a listing with no pin can’t be approved', async () => {
     const { ctx, p } = await panel('dark', 1440);
-    await p.click('#hm-events [data-hm-ok]'); await p.waitForTimeout(200); assert.match(await p.innerText('.wt-toast'), /^Approved: Saturday Market\s*Undo$/); assert.match(await p.innerText('#pn-tabs'), /^Priorities\s*9/); assert.match((await rows(p, '#hm-events'))[2], /^Night Pasar/);
-    await p.click('.wt-toast button'); await p.waitForTimeout(200); assert.match(await p.innerText('#pn-tabs'), /^Priorities\s*10/); assert.equal(await p.isVisible('#hm-pr'), true);
+    await p.click('#hm-events [data-hm-ok]'); await p.waitForTimeout(200); assert.match(await p.innerText('.wt-toast'), /^Approved: Saturday Market\s*Undo$/); assert.match(await p.innerText('#pn-tabs'), /^Priorities\s*10/); assert.match((await rows(p, '#hm-events'))[2], /^Night Pasar/);
+    await p.click('.wt-toast button'); await p.waitForTimeout(200); assert.match(await p.innerText('#pn-tabs'), /^Priorities\s*11/); assert.equal(await p.isVisible('#hm-pr'), true);
     await p.click('#hm-events [data-hm-down]'); await p.waitForTimeout(400); assert.equal(await p.isVisible('#wt-why'), true); assert.match(await p.innerText('#wt-detail h2'), /Saturday Market/);
     await p.goBack(); await p.waitForTimeout(900); assert.equal(await p.isVisible('#hm-pr'), true, 'browser back is Home'); assert.equal(await at(p), '/panel');
     await p.locator('.hm-tile', { hasText: 'Paid' }).click(); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => { const r = document.getElementById('hm-paid').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }));
@@ -70,7 +70,7 @@ else {
   });
   await t('an empty Home says so; sections and tiles with nothing are left out; the old addresses still open', async () => {
     const { ctx, p } = await panel('light', 390); await p.evaluate(() => { wtItems = []; plRows = []; orRows = []; ibRows = []; tkRows = []; hmBox = { feedback: [], requests: [], seen: [] }; hmDraw(); });
-    assert.equal((await p.innerText('#hm-pr')).trim(), 'Nothing needs you.'); assert.equal((await p.$$('.hm-tile')).length, 0); assert.equal(await p.textContent('#hm-in'), 'Nothing new.'); await shot(p, 'empty-light-390'); await ctx.close();
+    await p.evaluate(() => pcSet([])); assert.equal((await p.innerText('#hm-pr')).trim(), 'Nothing needs you.'); assert.equal((await p.$$('.hm-tile')).length, 0); assert.equal(await p.textContent('#hm-in'), 'Nothing new.'); await shot(p, 'empty-light-390'); await ctx.close();
     for (const a of ['/panel/inbox', '/panel/feedback']) { const x = await panel('dark', 1440, a); assert.equal(await x.p.isVisible('#pane-inbox'), true, a); await x.ctx.close(); }
     const y = await panel('dark', 1440, '/panel/waiting'); assert.equal(await y.p.isVisible('#pane-wait'), true); await y.ctx.close();
   });
