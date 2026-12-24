@@ -19909,7 +19909,7 @@ async function seSave(how) {
   const { data, error } = await cmRpc('panel_venue_save', { p_id: v ? v.id : null, p }); e.busy = false; if (seEd !== e) return;
   if (error) { const m = error.message || '', o = /overlap_(\d)/.exec(m); if (o) { e.weekErr = { [o[1]]: 'Those times overlap.' }; seTimes(); } seFoot(o ? 'Check what’s marked above.' : /place/.test(m) ? 'That place has no pin on Suna. Add its pin first.' : /deleted/.test(m) ? 'This venue was deleted. Put it back first.' : 'Didn’t save. Try again.'); return; }
   if (e.req && data) await db.rpc('earn_venue_request_mark', { p_id: e.req.id, p_status: 'set_up', p_venue: data }).then(() => {}, () => {});   // W-476
-  plToast(pvNew(e) && e.pv ? 'Saved. The pin is on the new place.' : 'Saved'); erVenues();
+  plToast(pvNew(e) && e.pv ? 'Pin moved to the new place' : 'Saved'); erVenues();
 }
 function sePrint(v) { const w = window.open('', '_blank'); if (w) { w.document.write('<title>' + escapeHtml(v.name) + '</title><div style="font:800 30px system-ui;text-align:center;margin-top:12vh;color:#140F2E">' + escapeHtml(v.name) + '<img src="' + ER_QR + encodeURIComponent(v.code) + '&amp;label=1" alt="" style="width:62vmin;height:auto;margin:28px auto;display:block" onload="setTimeout(function(){print()},150)"><div style="font:700 22px system-ui">Scan with Suna to earn</div></div>'); w.document.close(); } }
 /* Members */
