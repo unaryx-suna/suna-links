@@ -28,16 +28,18 @@ export function mapParams(url) {
   const clamp = (v, lo, hi, d) => { const n = Math.round(Number(v)); return v && Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
   // Dex 7 Dec 23:4x (2): `pin=0` is a city view with no pin (the Panel's map for a listing not pinned yet).
   const noPin = q.get('pin') === '0';
-  return { lat: lat.toFixed(5), lng: lng.toFixed(5), w: clamp(q.get('w'), 200, 640, 480), h: clamp(q.get('h'), 120, 640, 260), ...(noPin ? { pin: false } : {}) };
+  // P-036: `z` (10 to 18) and `scheme=light`, for a map with the page's own pins on it. Without them, the same map as before.
+  const z = q.get('z') ? clamp(q.get('z'), 10, 18, null) : null;
+  return { lat: lat.toFixed(5), lng: lng.toFixed(5), w: clamp(q.get('w'), 200, 640, 480), h: clamp(q.get('h'), 120, 640, 260), ...(noPin ? { pin: false } : {}), ...(z ? { z } : {}), ...(q.get('scheme') === 'light' ? { scheme: 'light' } : {}) };
 }
 
 /** The path and query Apple signs, without the signature. */
-export function snapshotPath({ lat, lng, w, h, pin = true }, teamId, keyId) {
+export function snapshotPath({ lat, lng, w, h, pin = true, z, scheme = 'dark' }, teamId, keyId) {
   // W-314 OD-web-Q3-11: a white balloon pin. HOTFIX 26 Nov: no glyphText; the '•' (the one non-ASCII character
   // in the signed request) came in with the batch and every snapshot has been a 404 since. Plain ASCII only.
   const annotations = JSON.stringify([{ point: `${lat},${lng}`, color: 'FFFFFF', markerStyle: 'balloon' }]);
   const qs = new URLSearchParams({
-    center: `${lat},${lng}`, z: pin ? '15' : '11', size: `${w}x${h}`, scale: '2', colorScheme: 'dark',
+    center: `${lat},${lng}`, z: z ? String(z) : pin ? '15' : '11', size: `${w}x${h}`, scale: '2', colorScheme: scheme,
     poi: '0', ...(pin ? { annotations } : {}), teamId, keyId,
   });
   return `/api/v1/snapshot?${qs.toString()}`;

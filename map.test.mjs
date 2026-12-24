@@ -13,6 +13,9 @@ const { ctFrom } = await import('./api/event.js');
 await t('only a point and a size come in, rounded and clamped; nonsense is refused', () => {
   assert.deepEqual(mapParams('/api/map?lat=-37.816612&lng=144.946611&w=480&h=260'), { lat: '-37.81661', lng: '144.94661', w: 480, h: 260 });
   assert.deepEqual(mapParams('/api/map?lat=3.1&lng=101.6&w=9999&h=1'), { lat: '3.10000', lng: '101.60000', w: 640, h: 120 });
+  assert.deepEqual(mapParams('/api/map?lat=3.1&lng=101.6&pin=0&z=17&scheme=light'), { lat: '3.10000', lng: '101.60000', w: 480, h: 260, pin: false, z: 17, scheme: 'light' });   // P-036
+  assert.equal(mapParams('/api/map?lat=3.1&lng=101.6&z=99').z, 18); assert.ok(!('z' in mapParams('/api/map?lat=3.1&lng=101.6&z=x'))); assert.ok(!('scheme' in mapParams('/api/map?lat=3.1&lng=101.6&scheme=x')));
+  assert.match(snapshotPath({ lat: '3.10000', lng: '101.60000', w: 480, h: 260, pin: false, z: 17, scheme: 'light' }, 'T', 'K'), /z=17&.*colorScheme=light/); assert.match(snapshotPath({ lat: '3.10000', lng: '101.60000', w: 480, h: 260 }, 'T', 'K'), /z=15&.*colorScheme=dark/);
   for (const q of ['lat=x&lng=1', 'lat=0&lng=0', 'lat=91&lng=1', 'lng=1', '']) assert.equal(mapParams(`/api/map?${q}`), null, q);
 });
 
