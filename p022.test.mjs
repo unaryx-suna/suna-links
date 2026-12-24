@@ -58,8 +58,8 @@ else {
     const o = await p.evaluate(() => { const a = document.getElementById('pl-toast').getBoundingClientRect(), b = document.getElementById('pz-ft').getBoundingClientRect(); return a.bottom <= b.top || a.top >= b.bottom; }); assert.equal(o, true); assert.equal(await p.locator('#pl-toast .hm-b').count(), 1); await p.locator('#pl-toast .hm-b').click(); await p.click('[data-pz-del]'); assert.match(await p.innerText('.cm-box'), /Delete Kasturi Walk\?/); await ctx.close();
     const y = await open('light', 1440, 2507); assert.match(await pz(y.p), /Kopi Lorong Hidden Delete/); await y.p.click('[data-pz-del]'); await y.p.click('.cm-box [data-yes]'); await y.p.waitForTimeout(900); assert.deepEqual(await last(y.p, 'panel_place_hide'), { p_id: id(2507), p_on: true, p_reason: 'deleted' }); await y.ctx.close();
   });
-  await t('waiting for the owner’s photo says so, with Hide and no Show; the link staff get opens the place', async () => {
-    const { ctx, p } = await open('light', 1440, 2507); await p.evaluate(() => { pzCur.row.wait = true; pzPage(); }); assert.match(await off(p), /^Waiting for the owner’s photo/); assert.equal(await p.locator('[data-pz-show]').count(), 0); assert.equal(await p.locator('[data-pz-hide]').count(), 1); await shot(p, 'owner-light-1440', 1);
+  await t('a business’s own waiting place says so, with Hide and no Show; the link staff get opens the place', async () => {
+    const { ctx, p } = await open('light', 1440, 2507); await p.evaluate(() => { pzCur.row.wait = true; pzPage(); }); assert.match(await off(p), /^Not on Suna yet It shows when they finish their set-up$/); assert.equal(await p.locator('[data-pz-show]').count(), 0); assert.equal(await p.locator('[data-pz-hide]').count(), 1); await shot(p, 'owner-light-1440', 1);
     await p.evaluate((i) => { history.replaceState(null, '', '/field.html#place=' + i); pnForward(); }, id(2502)); await p.waitForTimeout(900); assert.equal(await at(p), P + '/p-' + id(2502)); assert.match(await pz(p), /Central Market Live/); await ctx.close();
   });
   await t('no page errors', () => assert.deepEqual(errs, []));

@@ -3562,7 +3562,7 @@
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
 const BUILD = 'field-v241';
-const pinCol = (day) => (document.documentElement.classList.contains('pnl') ? day : '#2E5B3B');   // P-042: a map pin is forest in dark
+const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -21775,7 +21775,7 @@ function pzGonePage(p) {
 async function pzCountLoad() { const [h] = await Promise.all([pzRpc('panel_places_home'), pcLoad(), pzBizLoad()]); if (h) { pzHome = h; pzCount(); pnSide(); } return h; }
 /* W-520: what businesses added themselves, and the few with no listing that we add for them. */
 let pzBiz = { places: [], requests: [] }, pzReq = null;
-const PZ_BS = { photo: 'Waiting for a photo', live: 'Live', hidden: 'Hidden' }, pzHouse = (x) => String(x || '').split(',')[0];
+const PZ_BS = { photo: 'Waiting for their set-up', live: 'Live', hidden: 'Hidden' }, pzHouse = (x) => String(x || '').split(',')[0];
 function pzCount() { pzNeed = ((pzHome && pzHome.need) || []).length + pcRows.length + pzBiz.requests.length; }
 let pzBizBusy = null;   // Home and Places can ask at the same moment: one read serves both
 function pzBizLoad() { return pzBizBusy || (pzBizBusy = pzRpc('panel_biz_places').then(async (d) => [d, d && (d.requests || []).length ? await pzRpc('panel_place_request_more') : null]).then(([d, more]) => { pzBizBusy = null; if (d) { for (const r of d.requests || []) { const m = (more || []).find((x) => x.id === r.id); if (m) Object.assign(r, { details: m.details, photo_path: m.photo_path, located: m.located }); } pzBiz = { places: d.places || [], requests: d.requests || [] }; pzCount(); pnSide(); hmDraw(); } return d; })); }
@@ -21855,7 +21855,7 @@ async function pzReqLink(r, p) { const { error } = await db.rpc('panel_place_req
 const pzMails = () => { try { return JSON.parse(localStorage.getItem('pz-mail')) || {}; } catch (e) { return {}; } };
 function pzMailSet(id, req) { const m = pzMails(); if (req) m[id] = req; else delete m[id]; try { localStorage.setItem('pz-mail', JSON.stringify(m)); } catch (e) { /* private mode */ } }
 async function pzMail(id) { const req = pzMails()[id]; if (!req) return false; try { const j = await pmCall({ action: 'panel_request_live', request_id: req }); if (!j.emailed && !j.already) return false; pzMailSet(id); return true; } catch (e) { return false; } }
-const pzMailCard = (p) => (pzMails()[p.id] ? '<div class="pl-card pz-now"><span class="pz-t"><b>The business hasn’t been emailed yet</b><small>' + (p.hidden ? 'Make the place live first' : 'Tell them their place is on Suna') + '</small></span>' + (p.hidden ? '' : cmB('data-pz-mail', 'Send the email', 'go')) + '</div>' : '');
+const pzMailCard = (p) => (pzMails()[p.id] && !(p.hidden && pzTheirs(p)) ? '<div class="pl-card pz-now"><span class="pz-t"><b>The business hasn’t been emailed yet</b><small>' + (p.hidden ? 'Make the place live first' : 'Tell them their place is on Suna') + '</small></span>' + (p.hidden ? '' : cmB('data-pz-mail', 'Send the email', 'go')) + '</div>' : '');
 async function pzOwnerSet(id, who, on) { const { error } = await db.rpc('panel_place_owner_set', { p_id: id, p_organiser: who, p_on: on }).then((x) => x, () => ({ error: {} })); return error ? (/owned/.test(error.message || '') ? 'Another business has this place' : on ? 'Didn’t undo. Try again.' : 'Didn’t save. Try again.') : ''; }
 function pzOwnerAsk(who) { const p = pzCur, o = (p.owners || []).find((x) => x.organiser_id === who); if (!o) return; cmBox('Remove ' + o.name + ' from ' + p.name + '?', 'They can’t change this place any more', 'Remove owner', async () => { const bad = await pzOwnerSet(p.id, who, false); if (bad) return bad; plToast('Owner removed', async () => { const no = await pzOwnerSet(p.id, who, true); plToast(no || 'Undone'); if (!no && pnTab === 'spots') pzRender(); }); if (pnTab === 'spots') pzRender(); }); }
 /** The other Places screens. A row with nothing in it is left out; one whose number isn't in yet stays. */
@@ -21905,9 +21905,9 @@ async function pzPlace(id) {
 }
 /** P-021: a hidden place says why, what it still needs (each one opens its field), and has the button that shows it. */
 function pzOff(p) {
-  const why = pzWhy(p, p.row), his = pzTheirs(p) && (why === 'owner' || why === 'new'), m = pzMiss(p, p.row).filter((k) => !his || k === 'photo' || k === 'pin'), say = { us: 'Hidden by our team', deleted: 'Deleted by our team', held: 'Held back by a check', shut: 'Closed for good', new: 'Not on Suna yet', owner: 'Waiting for the owner’s photo', old: 'Not on Suna' }[why], ours = why === 'us' || why === 'deleted';
-  return '<div class="pl-card pz-now pz-off" id="pz-off"><span class="pz-t"><b>' + say + '</b><small>' + (why === 'held' ? 'It can’t be shown from here' : why === 'shut' ? 'It stays off Suna' : ours ? 'Show it when you’re ready' : his && m.includes('photo') ? 'They add the rest' : m.length ? 'Add what’s missing first' : 'It has everything it needs') + '</small></span>'
-    + (why === 'held' || why === 'shut' ? '' : m.length && !ours ? (his && m.includes('photo') ? '' : '<span class="pz-ms">' + m.map((k) => cmB('data-pz-need="' + k + '" aria-label="Add the ' + PZ_NEED[k].toLowerCase() + '"', PZ_NEED[k])).join('') + '</span>') : cmB('data-pz-show', 'Show on Suna', 'go')) + '</div>';
+  const why = pzWhy(p, p.row), his = pzTheirs(p) && (why === 'owner' || why === 'new'), m = pzMiss(p, p.row).filter((k) => !his || k === 'pin'), say = { us: 'Hidden by our team', deleted: 'Deleted by our team', held: 'Held back by a check', shut: 'Closed for good', new: 'Not on Suna yet', owner: 'Not on Suna yet', old: 'Not on Suna' }[why], ours = why === 'us' || why === 'deleted';
+  return '<div class="pl-card pz-now pz-off" id="pz-off"><span class="pz-t"><b>' + say + '</b><small>' + (why === 'held' ? 'It can’t be shown from here' : why === 'shut' ? 'It stays off Suna' : ours ? 'Show it when you’re ready' : his ? 'It shows when they finish their set-up' : m.length ? 'Add what’s missing first' : 'It has everything it needs') + '</small></span>'
+    + (why === 'held' || why === 'shut' ? '' : his && !m.length ? '' : m.length && !ours ? '<span class="pz-ms">' + m.map((k) => cmB('data-pz-need="' + k + '" aria-label="Add the ' + PZ_NEED[k].toLowerCase() + '"', PZ_NEED[k])).join('') + '</span>' : cmB('data-pz-show', 'Show on Suna', 'go')) + '</div>';
 }
 /** Puts it on the app. 'live', or why not. A finished new place goes through the server's own check, which can still say no. */
 async function pzShow(p, patch) {
@@ -21947,8 +21947,9 @@ async function pzSave() {
   const p = pzDiff(e, pzCur); if (!Object.keys(p).length) { pzGo(pzRows || pzFresh ? 'find' : ''); return; } pzBusy = true; for (const b of $('pz-ft').querySelectorAll('button')) b.disabled = true; let r = null, no = ''; try { const a = await db.rpc('panel_place_update', { p_id: pzCur.id, p }); r = a.error ? null : a.data; no = (a.error && a.error.message) || ''; } catch (_) { } pzBusy = false; if (pzEd !== e) return;
   if (!r) { pzFoot(/name_taken/.test(no) ? 'Another place there has that name.' : /story_400/.test(no) ? 'Keep About to 400 letters.' : /photos_8/.test(no) ? 'That’s too many photos.' : 'Didn’t save. Try again.'); return; }
   const first = e.added.length && !(was.photos || []).length; let live = !was.hidden, word = 'Saved';
-  if (was.hidden) { const why = pzWhy(was, was.row), now = pzMiss({ name: e.name, category: e.kind, city_id: e.area, photos: [...(was.photos || []), ...e.added] }, was.row); if (why === 'new' || why === 'owner') { const r = await pzShow(was, first ? pzCred(e.cred, e.name.trim()) : {}); live = r === 'live'; word = live ? 'Saved. It’s on Suna now' : r === 'kept' && !now.length ? 'Saved. A check keeps it off Suna' : r === 'no' && !now.length ? 'Saved, but it isn’t on Suna yet' : 'Saved. It isn’t on Suna yet'; } else word = 'Saved. It’s still hidden'; }   // hidden in the past: only the button shows it, never a Save (33 of those have closed for good)
-  const kept = first && was.hidden && /^(new|owner)$/.test(pzWhy(was, was.row)) && e.added.length < 2; if (e.added.length && !kept && !(live && await pzCredSave(was.id, e.added, first, e.cred, e.name.trim()))) word = 'Saved without the photo credit';
+  if (was.hidden && pzTheirs(was) && /^(new|owner)$/.test(pzWhy(was, was.row))) { if (e.added.length && !(await pzCredSave(was.id, e.added, first, e.cred, e.name.trim()))) word = 'Saved without the photo credit'; }   // P-043: only their finished set-up shows it, never a Save here
+  else if (was.hidden) { const why = pzWhy(was, was.row), now = pzMiss({ name: e.name, category: e.kind, city_id: e.area, photos: [...(was.photos || []), ...e.added] }, was.row); if (why === 'new' || why === 'owner') { const r = await pzShow(was, first ? pzCred(e.cred, e.name.trim()) : {}); live = r === 'live'; word = live ? 'Saved. It’s on Suna now' : r === 'kept' && !now.length ? 'Saved. A check keeps it off Suna' : r === 'no' && !now.length ? 'Saved, but it isn’t on Suna yet' : 'Saved. It isn’t on Suna yet'; } else word = 'Saved. It’s still hidden'; }   // hidden in the past: only the button shows it, never a Save (33 of those have closed for good)
+  const kept = first && was.hidden && /^(new|owner)$/.test(pzWhy(was, was.row)) && e.added.length < 2; if (e.added.length && !pzTheirs(was) && !kept && !(live && await pzCredSave(was.id, e.added, first, e.cred, e.name.trim()))) word = 'Saved without the photo credit';
   plToast(word); pzStale(); if (pzEd !== e) return; pzEd = null; pzRender(); window.scrollTo(0, 0);
 }
 /** A change makes the last search old: the row is read again when it is next shown. */
