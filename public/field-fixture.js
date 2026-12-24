@@ -669,7 +669,7 @@
       { id: id(5603), kind: 'organiser_setup', title: 'Fixture Library Board', created_at: iso(NOW - 6 * H), read_at: null, test: false }];
   }
   var FN = {
-    'place-owner': function (b) { if (b && b.action === 'panel_request_live') return window.__pzMailBad ? { error: 'email', message: 'The email didn\'t send. Try again.' } : { ok: true, emailed: true }; return b && b.action === 'panel_proof_url' ? { url: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22%3E%3Crect width=%22300%22 height=%22400%22 fill=%22%23F6EED8%22/%3E%3Ctext x=%2220%22 y=%2260%22 font-size=%2222%22%3ELESEN PREMIS%3C/text%3E%3C/svg%3E' } : { ok: true }; },   // W-465
+    'place-owner': function (b) { if (b && b.action === 'panel_setup_copy') return window.__pzCopyBad ? { error: 'copy' } : { ok: true, live: false, went_live: false, needs: ['photos'] }; if (b && b.action === 'panel_request_live') return window.__pzMailBad ? { error: 'email', message: 'The email didn\'t send. Try again.' } : { ok: true, emailed: true }; return b && b.action === 'panel_proof_url' ? { url: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22400%22%3E%3Crect width=%22300%22 height=%22400%22 fill=%22%23F6EED8%22/%3E%3Ctext x=%2220%22 y=%2260%22 font-size=%2222%22%3ELESEN PREMIS%3C/text%3E%3C/svg%3E' } : { ok: true }; },   // W-465
     'staff-add': function (b) { return { ok: true, id: id(1502), link_ct: 'staff-' + String((b && b.name) || 'x').toLowerCase().split(' ')[0] }; },
     'admin-add-place': function (b) { return b && b.action === 'check' ? { ok: true, exists: false } : { ok: true, place: place(99, { name: 'Fixture added place' }) }; },
     'event-claim': function (b) {
