@@ -6,7 +6,7 @@ let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n')[0]); } };
 console.log('edge-origin');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8'), root = /const SUPABASE_URL = '([^']+)'/.exec(html)[1], ME = 'https://app.unaryx.com';
-const names = [...new Set([...html.matchAll(/functions\/v1\/([a-z0-9_-]+)/gi)].map((m) => m[1]).concat([...html.matchAll(/functions\.invoke\(\s*['"`]([a-z0-9_-]+)/gi)].map((m) => m[1])))].sort();
+const names = [...new Set([...html.matchAll(/functions\/v1\/([a-z0-9_-]+)/gi)].map((m) => m[1]).concat([...html.matchAll(/functions\.invoke\(\s*['"`]([a-z0-9_-]+)/gi)].map((m) => m[1])))].sort().filter((n) => !(n === 'panel-user-delete' && html.includes('US_DEL = !US_OFF')));   // P-032: not deployed, and its button is off on live
 await t('the functions the Panel calls are found, and none is called by a name built on the fly', () => { assert.ok(names.length >= 4, names.join()); assert.doesNotMatch(html, /functions\/v1\/['"`]\s*\+|functions\/v1\/\$\{|functions\.invoke\(\s*[a-z]/i); });
 if (process.env.OFFLINE) console.log('  skip the live checks: OFFLINE');
 else for (const n of names) await t(n + ' lets the Panel call it', async () => {
