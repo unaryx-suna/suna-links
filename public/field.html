@@ -21835,7 +21835,7 @@ async function pzPin(address) {
 /** W-548: their set-up goes onto the place. Web's one call, safe twice. If it fails the draft is still on the request, so this browser remembers and the place's page offers it again. */
 const pzCopies = () => { try { return JSON.parse(localStorage.getItem('pz-copy')) || {}; } catch (e) { return {}; } };
 async function pzCopy(id, req) { const keep = (on) => { const m = pzCopies(); if (on) m[id] = req; else delete m[id]; try { localStorage.setItem('pz-copy', JSON.stringify(m)); } catch (e) { /* private mode */ } }; try { const j = await pmCall({ action: 'panel_setup_copy', request_id: req }); keep(false); return j; } catch (e) { keep(true); return null; } }
-const pzCopyCard = (p) => (pzCopies()[p.id] ? '<div class="pl-card pz-now"><span class="pz-t"><b>Their set-up didn’t copy</b><small>It’s still saved</small></span>' + cmB('data-pz-copy', 'Try again', 'go') + '</div>' : '');
+const pzCopyCard = (p) => (pzCopies()[p.id] ? '<div class="pl-card pz-now"><span class="pz-t"><b>Their set-up didn’t copy</b></span>' + cmB('data-pz-copy', 'Try again', 'go') + '</div>' : '');
 async function pzApprove(id, b, anyway) {
   const r = pzBiz.requests.find((x) => x.id === id); if (!r || r.busy) return ''; r.busy = true; r.mk = r.mk || crypto.randomUUID(); if (b) b.disabled = true;   // the same id again after a dropped answer: never two places
   let j = { status: 0, body: {} }; try { const pin = await pzPin(r.address), tok = await amToken(); j = await amCall(fetch, SUPABASE_URL, SUPABASE_ANON_KEY, tok, { approve_request: id, id: r.mk, ...(pin ? { pin } : {}), ...(anyway ? { confirm_duplicate: true } : {}) }); } catch (_) { /* said below */ }
