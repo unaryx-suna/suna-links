@@ -1,0 +1,59 @@
+// P-040 (Dex 24 Dec 21:21): a new place whose save was refused, opened again from the queue and saved, is still a new place.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+let bad = 0;
+const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
+console.log('p040');
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch { try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ } }
+if (!chromium) console.log('  skip the browser checks: no Playwright');
+else {
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+  const srv = createServer((req, res) => { let p = new URL(req.url, 'http://x').pathname; if (p === '/field' || p === '/panel' || p.startsWith('/panel/')) p = '/field.html'; const f = new URL('./public' + p, import.meta.url); if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[(p.match(/\.[a-z]+$/) || [''])[0]] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch(), SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const root = 'http://localhost:' + srv.address().port, errs = [];
+  const panel = async (theme, w, path = '/panel/campaigns', q = '') => { const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, colorScheme: theme }); await ctx.addInitScript((x) => localStorage.setItem('suna-panel-theme', x), theme); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(root + path + '?fixture=1' + q); await p.waitForTimeout(1900);
+    await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; }); return { ctx, p }; };
+  const shot = async (p, n, full) => { if (SHOTS) { if (full) await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(250); await p.screenshot({ path: SHOTS + '/' + n + '.png', fullPage: !!full }); } };
+  const at = (p) => p.evaluate(() => location.pathname), wide = (p) => p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1);
+  const rows = (p, sec) => p.$$eval(sec + ' .hm-r', (x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+  const rpc = (p, n) => p.evaluate((n) => window.__rpc.filter((x) => x[0] === n).map((x) => x[1]), n);
+  const main = async (p) => (await p.innerText('#cm-main')).replace(/\s+/g, ' ').trim(), save = async (p) => (await rpc(p, 'panel_lead_save')).pop(), row = (p, n) => p.locator('#cm-main .hm-r', { hasText: n }).first(), sec = (p, n) => p.locator('.pl-s', { has: p.locator('h3', { hasText: n }) });
+  const small = (p) => p.evaluate(() => [...document.querySelectorAll('#hm-pr :is(button, a), #pz-main :is(button, a, input, select)')].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return r.height + (e.matches('.sc-sw') ? 18 : 0) < 44 ? (e.innerText || e.id) + ' ' + Math.round(r.height) : null; }).filter(Boolean));
+  const low = (sel) => { const L = (c) => { const m = c.match(/[\d.]+/g).map(Number); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(m[0]) + 0.7152 * f(m[1]) + 0.0722 * f(m[2]); };
+    const bgOf = (e) => { for (let x = e; x; x = x.parentElement) { const s = getComputedStyle(x); if (s.backgroundImage && s.backgroundImage !== 'none') return 'rgb(30, 58, 42)'; const c = s.backgroundColor; const m = c.match(/[\d.]+/g); if (m && (m[3] == null || Number(m[3]) > 0.5)) return c; } return getComputedStyle(document.body).backgroundColor; };
+    const out = []; for (const e of document.querySelectorAll(sel + ' *')) { if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue; const r = e.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      let op = 1; for (let x = e; x; x = x.parentElement) op *= Number(getComputedStyle(x).opacity);
+      const a = L(getComputedStyle(e).color), b = L(bgOf(e)); let cr = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); if (op < 1) cr = 1 + (cr - 1) * op; if (cr < 4.5) out.push(e.textContent.trim().slice(0, 30) + ' ' + cr.toFixed(2)); } return out; };
+  const P = '/panel/places', pz = async (p) => (await p.innerText('#pz-main')).replace(/\s+/g, ' ').trim(), find = async (p, q) => { await p.fill('#pz-q', q); await p.click('#pz-find [type="submit"]'); await p.waitForTimeout(700); }, r1 = (p, n) => p.locator('#pz-main .hm-r', { hasText: n }).first(), calls = (p, n) => p.evaluate((n) => (window.__pz || []).filter((x) => x[0] === n).map((x) => x[1]), n), opn = async (p, n) => { await r1(p, n).locator('[data-pz-go]').last().click(); await p.waitForTimeout(800); }, toast = async (p) => { await p.getByText('Undo', { exact: true }).last().click(); await p.waitForTimeout(700); };
+  const id = (n) => 'f1f1f1f1-0000-4000-8000-00000000' + n, txt = async (p, s) => (await p.innerText(s)).replace(/\s+/g, ' ').trim(), last = (p, n) => p.evaluate((n) => (window.__rpc.filter((x) => x[0] === n).pop() || [])[1], n), fine = async (p, w, g, s) => { assert.equal(await wide(p), true, 'sideways'); assert.deepEqual(await p.evaluate(low, s || '#pz-main'), []); if (w < 600) assert.deepEqual(await small(p), []); await shot(p, g, 1); };
+  // The whole save, queue and all: only the server's answers are ours.
+  const wire = (p, answer) => p.evaluate((answer) => {
+    window.__add = []; window.__mail = []; const f = window.fetch.bind(window), jpg = async () => { const c = document.createElement('canvas'); c.width = 40; c.height = 30; c.getContext('2d').fillRect(0, 0, 40, 30); return new Promise((ok) => c.toBlob(ok, 'image/jpeg')); };
+    window.fetch = async (u, o) => { const s = String(u); if (s.includes('/admin-add-place')) { const b = JSON.parse(o.body); window.__add.push(b); const [st, a] = answer === 'ok' ? [200, { added: { id: b.manual.id, name: b.manual.name }, linked: true, city: 'Kuala Lumpur' }] : answer === 'old' ? [200, { added: { id: b.manual.id } }] : [409, { request: answer }]; return new Response(JSON.stringify(a), { status: st }); } if (s.includes('/functions/v1/place-owner')) { window.__mail.push(JSON.parse(o.body)); return new Response('{"emailed":true}'); } if (s.includes('/landmark-covers/requests/')) return new Response(await jpg()); return f(u, o); };
+    ensureSession = async () => true; amToken = async () => 'fixture';
+    const none = { data: {}, error: null }; Object.defineProperty(db, 'storage', { configurable: true, value: { from: (b) => ({ upload: async () => none, getPublicUrl: (x) => ({ data: { publicUrl: 'https://x.test/storage/v1/object/public/' + b + '/' + x } }) }) } });
+  }, answer);
+  const open = async (th, w, q = '') => { const { ctx, p } = await panel(th, w, P, '&biz=1' + q); await p.waitForTimeout(500); return { ctx, p }; };
+  const add = async (p) => { await p.click('#pz-main .hm-b[data-pz-go^="request-"]'); await p.waitForSelector('[data-pz-radd]'); await p.click('[data-pz-radd]'); await p.waitForTimeout(700); };
+  const fill = (p) => p.evaluate(() => { cap.lat = 3.15; cap.lon = 101.69; cap.locFrom = 'link'; cap.cityId = 'c0c0c0c0-0000-4000-8000-000000000001'; cap.category = cap.category || 'Cafe & Workspace'; if (!cap.photos.length) cap.photos.push({ photoId: crypto.randomUUID(), blob: new Blob(['x'], { type: 'image/jpeg' }), width: 4, height: 3 }); renderSaveState(); return doSave(); });
+  await t('refused, reopened from the queue, renamed, saved: it is added as new, with its request and its photo', async () => {
+    const { ctx, p } = await open('light', 1440); await wire(p, 'answered'); await add(p); await fill(p); await p.waitForTimeout(600); const q = await p.evaluate(async () => (await idbAll('queue'))[0].id); await wire(p, 'ok');
+    await p.evaluate((i) => openQueued(i), q); await p.waitForTimeout(400); await p.fill('#f-name', 'Warung Kak Ros Baru'); await p.evaluate(() => { cap.name = 'Warung Kak Ros Baru'; markTouched('name'); return doSave(); }); await p.waitForTimeout(900);
+    const st = await p.evaluate(async () => ({ q: (await idbAll('queue')).map((x) => [x.state, x.editing, x.lastError]), add: window.__add.map((b) => [b.manual.id, b.manual.name, b.manual.category, b.request_id || null]) })); assert.deepEqual(st, { q: [], add: [[q, 'Warung Kak Ros Baru', 'Cafe & Workspace', id(2601)]] }); await ctx.close();
+  });
+  await t('the photo keeps its credit when the place is opened again', async () => {
+    const { ctx, p } = await open('light', 1440, '&bizd=1'); await wire(p, 'answered'); await p.evaluate(() => { categories = ['Cafe & Workspace']; }); await add(p); await p.waitForTimeout(300); await fill(p); await p.waitForTimeout(600); const q = await p.evaluate(async () => (await idbAll('queue'))[0].id); await wire(p, 'ok');
+    await p.evaluate((i) => openQueued(i), q); await p.waitForTimeout(400); await p.evaluate(() => doSave()); await p.waitForTimeout(900); const m = (await p.evaluate(() => window.__add))[0].manual; assert.deepEqual([m.cover_source, m.photographer_name], ['business', 'Ros']); await ctx.close();
+  });
+  await t('a look-alike the server refused is still asked about after opening it again', async () => {
+    const { ctx, p } = await open('light', 1440); await wire(p, 'answered'); await add(p); await fill(p); await p.waitForTimeout(600); const q = await p.evaluate(async () => (await idbAll('queue'))[0].id); await p.evaluate((i) => openQueued(i), q); await p.waitForTimeout(300); assert.equal(await p.evaluate(() => dupeDismissed), false); await ctx.close();
+  });
+  await t('no page errors', () => assert.deepEqual(errs, []));
+  await browser.close(); srv.close();
+}
+console.log(bad ? '\n' + bad + ' failed' : '\nall passed');
+process.exit(bad ? 1 : 0);

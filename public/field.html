@@ -3625,7 +3625,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v235';
+const BUILD = 'field-v236';
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
@@ -7189,7 +7189,7 @@ async function doSave() {
       row: queuedRow,
       // Blobs survive a reload; `sessionStorage` and memory would not.
       photos: cap.photos.map((p) => ({
-        photoId: p.photoId, blob: p.blob, width: p.width, height: p.height,
+        photoId: p.photoId, blob: p.blob, width: p.width, height: p.height, ...(p.stock ? { stock: p.stock } : {}),
       })),
       kind: 'place',
       // A queued EDIT carries only the columns that were edited, so reopening
@@ -9567,7 +9567,7 @@ async function openQueued(id) {
     if ('city_id' in row && row.city_id) { cap.cityId = row.city_id; markTouched('city'); }
     if ('latitude' in row && row.latitude != null) { cap.lat = row.latitude; cap.lon = row.longitude; markTouched('location'); }
     cap.photos = (item.photos || []).map((p) => ({
-      photoId: p.photoId, blob: p.blob, width: p.width, height: p.height,
+      photoId: p.photoId, blob: p.blob, width: p.width, height: p.height, ...(p.stock ? { stock: p.stock } : {}),
     }));
     renderThumbs(); renderHours(); renderLocation();
     renderSaveState();
@@ -9577,7 +9577,8 @@ async function openQueued(id) {
   cap = blank();
   cap.request = item.request || null;   // P-039
   cap.id = row.id || item.id;
-  cap.editing = true;                      // already dupe-checked when captured
+  cap.editing = !!item.editing;            // P-040: a new place opened again is still new. Sent as an edit it matched no row and could never be added
+  dupeDismissed = !!item.confirmDuplicate;
   // A queued EDIT is on the server; a queued NEW capture is not, and must still
   // earn its name before it can be saved again.
   cap.onServer = !!item.editing;
@@ -9604,7 +9605,7 @@ async function openQueued(id) {
   // The blobs come back with their original `photoId`, so a retry still uploads
   // to the same path and upserts the same `landmark_media` row.
   cap.photos = (item.photos || []).map((p) => ({
-    photoId: p.photoId, blob: p.blob, width: p.width, height: p.height,
+    photoId: p.photoId, blob: p.blob, width: p.width, height: p.height, ...(p.stock ? { stock: p.stock } : {}),
   }));
 
   $('f-name').value = cap.name;
