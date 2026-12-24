@@ -14380,7 +14380,8 @@ function hmRest() {
    one we asked for more waits for them, not for us. Test places show too: the team tries claims on them. */
 let pcRows = [];
 const pcOpen = (rows) => (Array.isArray(rows) ? rows : []).filter((c) => c.status === 'checking' && c.email_confirmed !== false);
-async function pcLoad() { const d = await db.rpc('panel_place_claims', { p_status: 'open' }).then((r) => (r.error ? null : r.data), () => null); if (d) pcSet(d); }
+let pcBusy = null;   // Home and the Places count ask at the same moment: one read serves both
+function pcLoad() { return pcBusy || (pcBusy = db.rpc('panel_place_claims', { p_status: 'open' }).then((r) => (r.error ? null : r.data), () => null).then((d) => { pcBusy = null; if (d) pcSet(d); })); }
 function pcSet(d) { pcRows = pcOpen(d); pzNeed = ((pzHome && pzHome.need) || []).length + pcRows.length; pnSide(); hmDraw(); }
 const pcWho = (c) => c.name + ({ owner: ', owner', manager: ', manager', staff: ', staff' }[c.role] || '');
 /** Open one claim in Menus and claims: from Home, Places, or the link staff get by email (/field.html#claim=<id>). */
