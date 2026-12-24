@@ -21,7 +21,7 @@ await t('logic: clock words, day ranges, one-hour slots inside the event, 2 peop
   assert.equal(L.avNeeds(0), 2); assert.equal(L.avNeeds(1), 1); assert.equal(L.avNeeds(3), 0);
   assert.equal(L.avWeekday('2026-12-14'), 1); assert.equal(L.avWeekday('2026-12-20'), 7);
   assert.equal(L.avStep({ status: 'agreeing', i_agreed: false }), 'Proposed'); assert.equal(L.avStep({ status: 'agreeing', i_agreed: true }), 'Waiting for others');
-  assert.equal(L.avStep({ status: 'waiting' }), 'Waiting for Brian'); assert.equal(L.avStep({ status: 'approved' }), 'Approved'); assert.equal(L.avStep({ status: 'not_approved' }), 'Not approved');
+  assert.equal(L.avStep({ status: 'waiting' }), 'Waiting for an answer'); assert.equal(L.avStep({ status: 'approved' }), 'Approved'); assert.equal(L.avStep({ status: 'not_approved' }), 'Not approved');
   assert.equal(L.avTimes('2026-12-19T11:00:00Z', '2026-12-19T14:00:00Z').length, 4); assert.equal(L.avTimes('2026-12-19T11:00:00Z', null).length, 4);
 });
 const QR = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#fff"/><rect x="1" y="1" width="3" height="3"/><rect x="6" y="1" width="3" height="3"/><rect x="1" y="6" width="3" height="3"/><rect x="5" y="5" width="2" height="2"/></svg>';
@@ -48,7 +48,7 @@ else {
     const off = await p.locator('#av-office').innerText();
     assert.match(off, /Team hours\s*Mon to Fri 10 AM to 6 PM[\s\S]*Mei proposes\s*Mon, Wed, Fri 10 AM to 6 PM\s*1 of 2 agreed[\s\S]*Agree\s*Change/); assert.doesNotMatch(off, /, \d+ of|Fri, 10/);
     assert.equal(await p.locator('#av-days').count(), 0, 'no per-day Working / Not available');
-    assert.match(await p.locator('#av-events').innerText(), /Christmas Lights at Pavilion[\s\S]*Needs 1 more\s*Join[\s\S]*Zero waste market[\s\S]*10 AM to 1 PM\s*Waiting for Brian/);
+    assert.match(await p.locator('#av-events').innerText(), /Christmas Lights at Pavilion[\s\S]*Needs 1 more\s*Join[\s\S]*Zero waste market[\s\S]*10 AM to 1 PM\s*Waiting for an answer/);
     if (SHOTS) { await p.locator('#av-office').scrollIntoViewIfNeeded(); await p.screenshot({ path: `${SHOTS}/me-office-days-${scheme}-390.png` });
       await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await p.waitForTimeout(200); await p.screenshot({ path: `${SHOTS}/me-end-${scheme}-390.png` }); await p.evaluate(() => window.scrollTo(0, 0)); }
     assert.equal(await p.evaluate(() => getComputedStyle(document.getElementById('sm-tabs')).backgroundColor.replace(/\s/g, '')), scheme === 'dark' ? 'rgb(22,23,22)' : 'rgb(255,255,255)', 'OD-web-W423-2: solid tab bar');
@@ -87,7 +87,7 @@ else {
     const grid = await p.locator('#sh-grid').innerText();
     assert.match(grid, /Events[\s\S]*Christmas Lights at Pavilion[\s\S]*Needs 1 more/); assert.doesNotMatch(grid, /Working|Not available/);
     await p.locator('.sh-ev', { hasText: 'Zero waste' }).click(); await p.waitForTimeout(300);
-    assert.match(await p.locator('#te-going').innerText(), /Aina\s*Joined[\s\S]*Mei\s*Joined[\s\S]*10 AM to 1 PM\s*Agreed: Aina, Mei\s*Waiting for Brian/);
+    assert.match(await p.locator('#te-going').innerText(), /Aina\s*Joined[\s\S]*Mei\s*Joined[\s\S]*10 AM to 1 PM\s*Agreed: Aina, Mei\s*Waiting for an answer/);
     const box = await p.locator('#te-sheet > div').boundingBox(); assert.ok(box.width <= 362 && box.x > 1000, 'OD-web-W423-6: right-side panel, 360'); assert.equal(await p.locator('#te-sheet .sec-h').textContent(), 'Going');
     await p.locator('#te-x').click(); await p.locator('.sh-ev', { hasText: 'Christmas Lights' }).click(); await p.waitForTimeout(300);
     assert.equal(await p.locator('#te-need').textContent(), 'Needs 1 more. Events need at least 2 people.');

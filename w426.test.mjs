@@ -1,7 +1,7 @@
 // W-426 start date + clock overrides (Dex 15 Dec 00:0x; Brian). Admin: Team > person shows the start date (Change) and
-// Hours, each clock-in / out with Edit and 'Edited by Brian: <reason>. Was <time>', plus Add a missing in or out;
+// Hours, each clock-in / out with Edit and 'Edited by an admin: <reason>. Was <time>', plus Add a missing in or out;
 // Shifts > a person's day lists that day's clock rows with Edit; Shifts > Fix a day sets everyone's in / out for a date.
-// Staff see 'Changed by Brian' on an edited day. The rules (staff / anon refused, order, future, reason, totals follow,
+// Staff see 'Changed by an admin' on an edited day. The rules (staff / anon refused, order, future, reason, totals follow,
 // original kept) are tested on live in a rolled-back block (see STATUS). SHOTS saves 1440 and 390 light + dark.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';

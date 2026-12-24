@@ -4,7 +4,7 @@
 // In, Out, Worked, Paid; red '23 min late', '40 min extra' with Not approved / Approve, No clock-out + Add out; lilac Edit
 // opens a small popover: time, Why (optional), Save; 'Edited by you, was <time>'); 'Paid is the shift time plus approved
 // extra.' Phone: a card per day. Details: every row editable; 'Read from IC' with Edit / Looks right. Staff Me > Hours:
-// read-only, late in red, extra + 'Waiting for Brian', 'In changed by Brian', 'Wrong time? Ask Brian to fix it.'
+// read-only, late in red, extra + 'Waiting for an answer', 'In changed by an admin', 'Wrong time? Ask Brian to fix it.'
 // Needs you lists extra time with Not approved / Approve. Database rules: rolled-back test on live (STATUS).
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -21,7 +21,7 @@ await t('logic: durations, clock times, the day labels for Brian and for her, Re
   assert.equal(L.hrDur(377), '6 h 17 min'); assert.equal(L.hrDur(360), '6 h'); assert.equal(L.hrDur(40), '40 min'); assert.equal(L.hrClock(Date.parse('2026-12-14T08:00:00Z')), '4:00 PM');
   const r = { day: '2026-12-14', late_min: 23, extra_min: 40, waiting_min: 40, approved_min: 0, not_approved_min: 0, in_at: 'x', open: false, in_by_admin: true };
   assert.deepEqual(L.hrFlags(r, '2026-12-15', false).map((f) => f[1]), ['23 min late, not paid', '40 min extra']);   // W-460
-  assert.deepEqual(L.hrFlags(r, '2026-12-15', true).map((f) => f[1]), ['23 min late', '40 min extra', 'Waiting for Brian', 'In changed by Brian']);
+  assert.deepEqual(L.hrFlags(r, '2026-12-15', true).map((f) => f[1]), ['23 min late', '40 min extra', 'Waiting for an answer', 'In changed by an admin']);
   assert.deepEqual(L.hrFlags({ ...r, waiting_min: 0, approved_min: 40, late_min: 0, in_by_admin: false }, '2026-12-15', false).map((f) => f[1]), ['40 min extra, approved']);
   assert.deepEqual(L.hrFlags({ day: '2026-12-14', late_min: 0, extra_min: 0, in_at: 'x', open: true }, '2026-12-15', false).map((f) => f[1]), ['No clock-out']);
   const rows = L.mdCardRows({ details: { full_name: 'A B' }, payroll: { ic_name: 'A B', ic_number: '1', unconfirmed: ['ic_name', 'ic_number'] }, staff: {}, choices: {} });
@@ -107,7 +107,7 @@ else {
     assert.match(await p.locator('#pane-wait').innerText(), /Mei worked 5 PM to 5:10 PM on \d{1,2} \w{3}/);
     assert.deepEqual(errs, []); await ctx.close();
   });
-  for (const scheme of ['light', 'dark']) await t(`390 ${scheme} staff: Me > Hours page, read-only, late red, extra waiting, changed by Brian`, async () => {
+  for (const scheme of ['light', 'dark']) await t(`390 ${scheme} staff: Me > Hours page, read-only, late red, extra waiting, changed by an admin`, async () => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme });
     await ctx.route('https://unaryx.com/api/qr*', (r) => r.fulfill({ status: 200, contentType: 'image/svg+xml', body: QR }));
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
@@ -116,7 +116,7 @@ else {
     await p.locator('#sm-hours-open').click(); await p.waitForTimeout(700);
     const pg = await p.locator('#sm-hours-page').innerText();
     assert.match(pg, /Back\s*Hours\s*12 h 19 min\s*This week\s*32 h 10 min\s*This month\s*Week of/);
-    assert.match(pg, /Shift 10 AM to 4 PM\s*10:23 AM\s*(Added by an admin\s*✎\s*)?4:40 PM\s*(At Studio Angsana, 74 m\s*)?6 h 17 min\s*23 min late\s*40 min extra\s*Waiting for Brian\s*In changed by Brian/);
+    assert.match(pg, /Shift 10 AM to 4 PM\s*10:23 AM\s*(Added by an admin\s*✎\s*)?4:40 PM\s*(At Studio Angsana, 74 m\s*)?6 h 17 min\s*23 min late\s*40 min extra\s*Waiting for an answer\s*In changed by an admin/);
     assert.match(pg, /Wrong time\? Ask Brian to fix it\./); assert.equal(await p.locator('#sm-hours-page [data-hr-ed], #sm-hours-page [data-hr-x]').count(), 0, 'read-only');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/staff-hours-${scheme}-390.png` });
     assert.deepEqual(errs, []); await ctx.close();

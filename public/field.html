@@ -17157,7 +17157,7 @@ function smRenderAsks() {
   const seen = (() => { try { return JSON.parse(localStorage.getItem('suna.asks.seen') || '[]'); } catch (e) { return []; } })();
   for (const a of list) {
     const c = document.createElement('div'); c.className = 'card ea-ask';
-    const lab = a.status === 'approved' ? '<span class="ea-st ok">Approved</span>' : a.status === 'not_now' ? '<span class="ea-st">Not now</span>' : '<span class="ea-st">Waiting for Brian</span>';
+    const lab = a.status === 'approved' ? '<span class="ea-st ok">Approved</span>' : a.status === 'not_now' ? '<span class="ea-st">Not now</span>' : '<span class="ea-st">Waiting for an answer</span>';
     const d = tmDay(Date.parse(a.starts_at));
     c.innerHTML = '<div class="ea-ask-top"><b>' + tmEsc(a.title) + '</b>' + lab + '</div><p>' + (a.kind === 'host' ? 'Host' : 'Attend') + ': ' + tmEsc(tmDayShort(d) + ', ' + tmRange(a.starts_at, a.ends_at)) + '</p>'
       + (a.status === 'approved' && a.kind === 'attend' && a.event_id ? '<p class="ea-ok">Added to your shifts</p>' : '')
@@ -17839,7 +17839,7 @@ function smRenderToday() {
       $('sm-stay-h').textContent = 'Your shift ends in ' + tmDur((Date.parse(sh.ends_at) - now) / 60000);
       $('sm-stay-sub').textContent = 'You’ll be clocked out at ' + tmClock(Date.parse(sh.ends_at)) + '. Need longer?';
       $('sm-stay-btns').hidden = !!asked; $('sm-stay-asked').hidden = !asked;
-      if (asked) $('sm-stay-asked').textContent = asked.status === 'approved' ? 'Brian said yes: ' + TM_STAY[asked.stay_minutes] + ' more.' : asked.status === 'declined' ? 'Brian said no to staying longer.' : 'Asked to stay ' + TM_STAY[asked.stay_minutes] + '. Waiting for Brian.';
+      if (asked) $('sm-stay-asked').textContent = asked.status === 'approved' ? 'Brian said yes: ' + TM_STAY[asked.stay_minutes] + ' more.' : asked.status === 'declined' ? 'Brian said no to staying longer.' : 'Asked to stay ' + TM_STAY[asked.stay_minutes] + '. Waiting for an answer.';
       $('sm-stay-fine').textContent = 'Brian approves it. If he hasn’t by ' + tmClock(Date.parse(sh.ends_at)) + ', you’re clocked out then and the extra time is kept for him to add.';
     }
   } else if (st === 'done') {
@@ -17861,7 +17861,7 @@ function smRenderToday() {
   smTodayTasks();
   const pend = smReqs.filter((r) => r.kind !== 'stay' && r.status === 'pending');
   $('sm-pending').hidden = !pend.length;
-  $('sm-pending').textContent = pend.length ? 'Waiting for Brian: ' + pend.map((r) => tmDayShort(r.for_day) + (r.kind === 'off' ? ', day off' : r.kind === 'day' ? ', move to ' + tmDayShort(r.new_day) : ', ' + tmRange(r.new_starts_at, r.new_ends_at))).join('; ') + '.' : '';
+  $('sm-pending').textContent = pend.length ? 'Waiting for an answer: ' + pend.map((r) => tmDayShort(r.for_day) + (r.kind === 'off' ? ', day off' : r.kind === 'day' ? ', move to ' + tmDayShort(r.new_day) : ', ' + tmRange(r.new_starts_at, r.new_ends_at))).join('; ') + '.' : '';
 }
 /** W-407: 'At WORQ Bangsar' under the shift (the office as it is now). */
 function smAt(sh) {
@@ -18839,7 +18839,7 @@ $('ex-save').onclick = async () => {
   const p = exJob.p; $('ex-sheet').hidden = true; exJob = null; tpDetailsDraw(p);   // a manual save confirms those fields
 };
 /* ── W-426 start date + clock edits (Dex 15 Dec 00:0x, Brian). Admins change a clock time or add a missing in / out with a
-   reason; the row keeps its first time. Totals read the edited time. Staff see 'Changed by Brian'. ── */
+   reason; the row keeps its first time. Totals read the edited time. Staff see 'Changed by an admin'. ── */
 /* CE-LOGIC-START */
 /** '2026-12-14' + '13:05' in Malaysia time → ISO. Pure. */
 function ceIso(day, hhmm) { return new Date(day + 'T' + hhmm + ':00+08:00').toISOString(); }
@@ -18854,7 +18854,7 @@ function ceWhy(reason) { return { order: 'That puts an out before its in, or two
 let cePerson = null, ceRows = [], ceEdit = null, ceCellCtx = null;
 function ceRowHTML(e) {
   const t = tmHm(Date.parse(e.at)) + ' ' + (tmKL(Date.parse(e.at)).h < 12 ? 'AM' : 'PM');
-  const sub = e.edited_by ? 'Edited by Brian: ' + (e.edit_reason || '') + (e.original_at ? '. Was ' + tmHm(Date.parse(e.original_at)) + ' ' + (tmKL(Date.parse(e.original_at)).h < 12 ? 'AM' : 'PM') : '') : '';
+  const sub = e.edited_by ? 'Edited by an admin: ' + (e.edit_reason || '') + (e.original_at ? '. Was ' + tmHm(Date.parse(e.original_at)) + ' ' + (tmKL(Date.parse(e.original_at)).h < 12 ? 'AM' : 'PM') : '') : '';
   return '<div class="ce-r"><span><b>' + (e.kind === 'in' ? 'In' : 'Out') + ' ' + tmEsc(t) + '</b>' + (sub ? '<small>' + tmEsc(sub) + '</small>' : '') + '</span><button type="button" class="ghost" data-ce-edit="' + tmEsc(e.id) + '">Edit</button></div>';
 }
 async function ceCellDraw(p, day) {
@@ -18909,14 +18909,14 @@ function hrFlags(r, today, staff) {
   const out = [];
   if (r.late_min > 0) out.push(['red', r.late_min + ' min late' + (staff ? '' : ', not paid')]);   // W-460: lateness is never paid, approved extra or not
   if (r.extra_min > 0) {
-    if (r.waiting_min > 0) { out.push([staff ? '' : 'red', r.waiting_min + ' min extra']); if (staff) out.push(['', 'Waiting for Brian']); }
+    if (r.waiting_min > 0) { out.push([staff ? '' : 'red', r.waiting_min + ' min extra']); if (staff) out.push(['', 'Waiting for an answer']); }
     if (r.not_approved_min > 0) out.push(['red', r.not_approved_min + ' min extra, not approved']);
     if (r.approved_min > 0) out.push(['ok', r.approved_min + ' min extra, approved']);
   }
   const ended = r.day < today || (r.shift_end && Date.parse(r.shift_end) < Date.now());
   if (r.in_at && r.open && ended && r.day < today) out.push(['red', staff ? 'Not clocked out' : 'No clock-out']);
-  if (staff && r.in_by_admin) out.push(['', 'In changed by Brian']);
-  if (staff && r.out_by_admin) out.push(['', 'Out changed by Brian']);
+  if (staff && r.in_by_admin) out.push(['', 'In changed by an admin']);
+  if (staff && r.out_by_admin) out.push(['', 'Out changed by an admin']);
   return out;
 }
 /** W-460: the Approve line. 'Approve 7 min after the shift (3 to 3:07 PM). Kevena's 32 min late stays unpaid.' The late part only when late > 0. Name, not a pronoun. Pure. */
@@ -20025,7 +20025,7 @@ function avWeekday(day) { const g = new Date(day + 'T00:00:00Z').getUTCDay(); re
 /** A proposal's step, as staff see it on Me. Pure. */
 function avStep(p) {
   if (!p) return '';
-  if (p.status === 'approved') return 'Approved'; if (p.status === 'not_approved') return 'Not approved'; if (p.status === 'waiting') return 'Waiting for Brian';
+  if (p.status === 'approved') return 'Approved'; if (p.status === 'not_approved') return 'Not approved'; if (p.status === 'waiting') return 'Waiting for an answer';
   return p.i_agreed ? 'Waiting for others' : 'Proposed';
 }
 /** The whole hours an event time can start or end on: its start to its end (3 h when it has none), at most 13. Pure. */
@@ -20132,7 +20132,7 @@ function smRenderMe() {
   if (!rows.length) { box.innerHTML = '<p class="sub">Your hours show here after your first shift.</p>'; return; }
   for (const r of rows) {
     const el = document.createElement('div'); el.className = 'sm-hr';
-    el.innerHTML = '<b>' + tmEsc(tmDayShort(r.day)) + '</b><span>' + tmEsc(r.text) + (r.changed ? '<small class="sm-chg">Changed by Brian</small>' : '') + '</span><em>' + (r.open ? 'In now' : tmEsc(tmDur(r.min))) + '</em>';
+    el.innerHTML = '<b>' + tmEsc(tmDayShort(r.day)) + '</b><span>' + tmEsc(r.text) + (r.changed ? '<small class="sm-chg">Changed by an admin</small>' : '') + '</span><em>' + (r.open ? 'In now' : tmEsc(tmDur(r.min))) + '</em>';
     box.appendChild(el);
   }
 }
@@ -20438,18 +20438,18 @@ function payRange(from, to) { const a = payD(from), b = payD(to); return a.getUT
 function payHoursFor(from, to) { return 'Hours for ' + (payWholeMonth(from, to) ? PAY_MONTH[payD(from).getUTCMonth()] : payRange(from, to)); }
 /** The bank tile's colour class: the three banks most staff use, else purple. Pure. */
 function payBankClass(name) { const n = String(name || '').toLowerCase(); return /maybank|malayan banking/.test(n) ? 'mb' : /cimb/.test(n) ? 'cimb' : /public bank/.test(n) ? 'pbb' : ''; }
-/** The Documents row's line from the staff_docs rows (item -> row): 'All checked', '<n> to send' or 'Waiting for Brian'. Pure. */
+/** The Documents row's line from the staff_docs rows (item -> row): 'All checked', '<n> to send' or 'Waiting for an answer'. Pure. */
 function payDocsLine(items, rows) { const need = [...new Set(items)]; const left = need.filter((k) => !(rows[k] && (rows[k].sent_at || rows[k].choice)) && !(rows[k] && rows[k].checked_at));
-  if (need.every((k) => rows[k] && rows[k].checked_at)) return 'All checked'; return left.length ? left.length + ' to send' : 'Waiting for Brian'; }
+  if (need.every((k) => rows[k] && rows[k].checked_at)) return 'All checked'; return left.length ? left.length + ' to send' : 'Waiting for an answer'; }
 /** The note under the Panel setting, per mode. Pure. */
 function payNote(mode) { return 'Everyone on the team sees this on Me. ' + (mode === 'set_date' ? 'It pays for the month before. ' : mode === 'last_working' ? 'It pays for that month. ' : 'It pays for the 2 weeks before. ') + 'A weekend or public holiday moves it to the working day before.'; }
 /** 'RM70' from sen (no .00 for whole ringgit). Pure. */
 function payRM(sen) { const v = (Number(sen) || 0) / 100; return 'RM' + (Number.isInteger(v) ? String(v) : v.toFixed(2)); }
 /** W-458: the grid's event cell line. Pure. */
 function payEventLine(flatSen) { return payRM(flatSen) + ' if objective met'; }
-/** W-458: the Me card's Events line from staff_event_pay_me rows: { paid: 'RM70 × 2' or '', waiting: '1 waiting for Brian' or '' }. Pure. */
+/** W-458: the Me card's Events line from staff_event_pay_me rows: { paid: 'RM70 × 2' or '', waiting: '1 waiting for an answer' or '' }. Pure. */
 function payEventsMe(rows) { const paid = rows.filter((r) => r.status === 'paid'), wait = rows.filter((r) => r.status === 'waiting');
-  return { paid: paid.length ? payRM(paid[0].amount_sen) + ' × ' + paid.length : '', waiting: wait.length ? wait.length + ' waiting for Brian' : '' }; }
+  return { paid: paid.length ? payRM(paid[0].amount_sen) + ' × ' + paid.length : '', waiting: wait.length ? wait.length + ' waiting for an answer' : '' }; }
 /** W-458: one Panel row's state. 'later' before the day, 'todo' not decided yet, 'met' / 'not_met'. Pure. */
 function payEvState(r, today) { return r.day > today ? 'later' : r.objective_met == null ? 'todo' : r.objective_met ? 'met' : 'not_met'; }
 /* PAY-LOGIC-END */
@@ -20467,13 +20467,13 @@ function payMeDraw() {
   let html = '<div class="pay-card" id="pay-card"><div class="pay-top"><div class="pay-tile" aria-hidden="true"><i>' + tile.mon + '</i><b>' + tile.day + '</b></div><div><div class="pay-k">Payday</div><div class="pay-when">' + payWhen(p.payday, p.today) + '</div><div class="pay-date">' + payDateLine(p.payday) + '</div></div></div>'
     + '<div class="pay-strip" role="img" aria-label="' + st.filled + ' of ' + st.total + ' days">' + Array.from({ length: st.total }, (_, i) => '<i' + (i < st.filled ? ' class="on" style="animation-delay:' + (i * 12) + 'ms"' : '') + '></i>').join('') + '</div>'
     + '<div class="pay-nums"><div><small>' + tmEsc(payHoursFor(p.covers_from, p.covers_to)) + '</small><b>' + tmEsc(hrDur(p.paid_min || 0)) + '</b></div>'
-    + (p.waiting_min > 0 ? '<div class="r"><small>Waiting for Brian</small><b>' + tmEsc(hrDur(p.waiting_min)) + '</b></div>' : '') + '</div>';
+    + (p.waiting_min > 0 ? '<div class="r"><small>Waiting for an answer</small><b>' + tmEsc(hrDur(p.waiting_min)) + '</b></div>' : '') + '</div>';
   const em = payEventsMe(p.events || []);   // W-458: events pay a flat amount once Brian marks the objective met
   if (em.paid || em.waiting) html += '<div class="pay-ev" id="pay-ev"><div><small>Events</small><b>' + tmEsc(em.paid || 'None yet') + '</b></div>' + (em.waiting ? '<div class="r"><small>Events to check</small><b>' + tmEsc(em.waiting) + '</b></div>' : '') + '</div>';
   html += '</div>';
   if (b) html += '<div class="card pay-bank" id="pay-bank"><div class="h"><div class="who"><span class="ini ' + payBankClass(b.bank_name) + '" aria-hidden="true">' + tmEsc(String(b.bank_name || 'B').trim().charAt(0).toUpperCase()) + '</span><div><div class="nm">' + tmEsc(b.bank_name || 'Bank') + '</div>'
     + (b.last4 ? '<div class="no" aria-label="Account ending ' + tmEsc(b.last4) + '">•••• ' + tmEsc(b.last4) + '</div>' : '') + '</div></div>'
-    + (b.checked ? '<span class="tag">Checked</span>' : '<span class="tag wait">Waiting for Brian</span>') + '</div>'
+    + (b.checked ? '<span class="tag">Checked</span>' : '<span class="tag wait">Waiting for an answer</span>') + '</div>'
     + (b.holder ? '<div class="holder">' + tmEsc(b.holder) + '</div>' : '') + '<div class="fix">Wrong? Ask Brian to fix it</div></div>';
   else html += '<div class="card pay-bank" id="pay-bank"><div class="nm">Bank</div><div class="holder">Not added yet. Upload your bank proof in Documents.</div></div>';
   box.innerHTML = html; box.hidden = false;
@@ -20952,7 +20952,7 @@ function sxExt(type, name) { const t = Object.keys(SX_MIME).find((k) => SX_MIME[
 function sxCheck(d, today) { return !String(d.what || '').trim() ? 'what' : sxSen(d.amount) == null ? 'amount' : !/^\d{4}-\d{2}-\d{2}$/.test(d.day || '') || d.day > today || payDiff(today, d.day) > 180 ? 'date' : !d.file && !d.path ? 'receipt' : ''; }
 /** The detail's steps: [words, date, done]. Pure. */
 function sxSteps(r, payday) { const kl = (s) => (s ? payDateLine(new Date(Date.parse(s) + 8 * 3600000).toISOString()) : ''); const ok = r.status === 'approved' || r.status === 'paid';
-  return [['Sent', kl(r.created_at), true], [ok ? 'Approved by Brian' : 'Waiting for Brian', ok ? kl(r.decided_at) : '', ok], ['Paid with your pay', r.status === 'paid' ? payDateLine(r.paid_on) : ok && payday ? payDateLine(payday) : '', r.status === 'paid']]; }
+  return [['Sent', kl(r.created_at), true], [ok ? 'Approved by an admin' : 'Waiting for an answer', ok ? kl(r.decided_at) : '', ok], ['Paid with your pay', r.status === 'paid' ? payDateLine(r.paid_on) : ok && payday ? payDateLine(payday) : '', r.status === 'paid']]; }
 /** One person's month against the limit, for admins: { used, over }. Pure. */
 function sxUsed(u) { if (!u) return { used: '', over: '' }; const lim = u.limit_sen; return { used: lim == null ? payRM(u.used_sen) + ' used' : payRM(u.used_sen) + ' of ' + payRM(lim) + ' used', over: lim != null && u.left_sen < 0 ? payRM(-u.left_sen) + ' over the limit' : '' }; }
 /** The side panel's line. Pure. */
