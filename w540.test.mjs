@@ -33,6 +33,10 @@ else {
     await p.evaluate(() => { window.__ans = { ok: false, reason: 'held' }; }); await say(p, 'POST', '/rest/v1/rpc/panel_finish_hidden_place', { p_id: A }); await say(p, 'POST', '/rest/v1/rpc/panel_place_get', { p_id: A }); await wait(p); assert.equal((await web(p)).length, 3);
     await p.evaluate(() => { window.__ans = { id: '00000000-0000-4000-8000-00000000cccc' }; }); await say(p, 'POST', '/rest/v1/rpc/panel_hosted_event_save', { p: {} }); await wait(p); assert.equal((await web(p)).pop().event_id, '00000000-0000-4000-8000-00000000cccc'); await ctx.close();
   });
+  await t('a body that isn’t JSON, or none: nothing thrown, nothing cleared, and the save’s own answer comes through', async () => {
+    const { ctx, p } = await panel('light', 1440, '/panel/places'); await p.waitForTimeout(500); const r = await p.evaluate(async () => { window.__web = []; const out = []; for (const body of ['not json', '', undefined, new FormData()]) { try { webAfter(SUPABASE_URL + '/rest/v1/rpc/panel_place_hide', { method: 'POST', body }, new Response('true')); out.push('ok'); } catch (e) { out.push(e.message); } }
+      const f = window.fetch; window.fetch = async () => new Response('true', { status: 200 }); const a = await authFetch(SUPABASE_URL + '/rest/v1/rpc/panel_place_hide', { method: 'POST', body: 'not json' }); window.fetch = f; return [...out, a.status, await a.text()]; }); await wait(p); assert.deepEqual(r, ['ok', 'ok', 'ok', 'ok', 200, 'true']); assert.deepEqual(await web(p), []); await ctx.close();
+  });
   await t('a real press: using the hours in Need you clears its page, and Undo clears it again', async () => {
     const { ctx, p } = await panel('light', 1440, '/panel/places'); await p.waitForSelector('[data-pz-yes], .hm-b.go'); await p.evaluate(() => { window.__web = []; });
     await p.click('#pz-main .hm-b:text-is("Use these hours")'); await wait(p); const a = await web(p); assert.equal(a.length, 1); assert.match(a[0].place_id, /^[0-9a-f-]{36}$/); await p.click('#pl-toast button'); await wait(p); assert.deepEqual(await web(p), [a[0], a[0]]); await ctx.close();

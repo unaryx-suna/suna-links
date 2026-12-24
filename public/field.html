@@ -3679,7 +3679,8 @@ async function authFetch(input, init) {
 }
 /* W-540 (Web 24 Dec): a staff save clears that place's or event's page on unaryx.com, which else stays old for up to an hour. It runs after the save and never holds it up. */
 const webDue = new Map(), WEB_PLACE = /^(panel_place_update|panel_place_hide|panel_finish_hidden_place|panel_place_request_link)$/;
-function webAfter(url, init, res) {
+function webAfter(url, init, res) { try { webNote(url, init, res); } catch { /* a save that worked never looks failed because of this */ } }
+function webNote(url, init, res) {
   const how = String((init && init.method) || 'GET').toUpperCase(); if (how === 'GET' || how === 'HEAD') return;
   let m = /\/rest\/v1\/(landmarks|world_events)\?(?:.*&)?id=eq\.([0-9a-f-]{36})/.exec(url); if (m) { webClear(m[1] === 'landmarks' ? 'place_id' : 'event_id', m[2]); return; }
   if (!(m = /\/rest\/v1\/rpc\/([a-z0-9_]+)/.exec(url))) return;
