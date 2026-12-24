@@ -229,7 +229,7 @@
   // EXPLORE-1 (frames 5a-5c): one round, the frame's eight entrants. ?explore=closed shows it decided with a winner (5c).
   var XCLOSED = /[?&]explore=closed/.test(Q), XQ = id(3000), BRIAN = id(3090), KALLI = id(3091);
   T.quests = [{ id: XQ, slug: 'kuala-kubu-bharu', title: 'Explore Kuala Kubu Bharu', kind: 'competition', town_name: 'Kuala Kubu Bharu', prize_text: 'RM3,000', min_stops: 4,
-    release_at: iso(NOW - (XCLOSED ? 30 : 6) * D), ends_at: iso(NOW + (XCLOSED ? -15 : 9) * D), judging: { photos: 40, captions: 40, completion: 20 }, decided_at: XCLOSED ? iso(NOW - 2 * D) : null }];
+    release_at: iso(NOW - (XCLOSED ? 30 : 6) * D), ends_at: iso(NOW + (XCLOSED ? -15 : 9) * D), judging: { photos: 40, captions: 40, completion: 20 }, decided_at: null }];
   var XSTOPS = ['Bukit Batu Pahat', 'Teng Wun Bakery', 'KKB Heritage Town', 'KKB Art Lane', 'Kuan Jin Kok Temple', 'Sungai Selangor Dam', 'KKB Hot Spring'];
   T.quest_stops = XSTOPS.map(function (nm, i) { return { quest_id: XQ, n: i + 1, unlock_radius_m: 150, landmarks: { name: nm } }; });
   var XCAP = ['Paragliders over the whole valley by 9 am.', 'Kaya buns still warm at 8 am.', 'The 1930s shophouses after the flood rebuild.', 'Murals of the old tin town, one per door.', 'Incense and quiet before the crowds.', 'The dam at sunrise, then the hot spring when the fog lifts.', 'Hot water, cold air, no one else.'];
@@ -241,7 +241,7 @@
   XE.forEach(function (x, i) {
     var eid = id(3100 + i), sent = x[2] === null ? null : iso(NOW - x[2] * H - (XCLOSED ? 16 * D : 0));
     T.explore_entries.push({ id: eid, quest_id: XQ, user_id: id(3200 + i), social_platform: 'instagram', social_handle: x[0], submitted_at: sent, status: x[4], flags: x[3],
-      status_reason: x[4] === 'winner' ? 'Video call done 15 Feb. Travel proof: toll receipt 14 Feb. Penny approved 16 Feb.' : x[4] === 'disqualified' ? 'Staff can’t enter.' : null, paid_at: null, receipt_ref: null, accept_device_id: 'd' + i });
+      status_reason: x[4] === 'winner' ? 'Video call done 15 Feb. Travel proof: toll receipt 14 Feb.' : x[4] === 'disqualified' ? 'Staff can’t enter.' : null, paid_at: null, receipt_ref: null, accept_device_id: 'd' + i });
     for (var n = 1; n <= x[1]; n++) T.explore_checkins.push({ entry_id: eid, n: n, checked_at: iso(NOW - (x[2] || 1) * H - n * H), metres: 40 + n * 9, poor_gps: x[3].indexOf('poor_gps') >= 0 && n === 2,
       photo_path: eid + '/' + n + '.jpg', photo_ok: true, caption: XCAP[n - 1], device_id: i === 2 ? 'other' : 'd' + i });
     if (x[5]) {
@@ -456,7 +456,7 @@
     // W-415 (2): the frame's board (the staff fixture is Mei Ling's view)
     staff_link_leaderboard: [['Aina', 42, 118], ['Hafiz', 35, 96], ['Mei Ling', 28, 71, true], ['Daniel', 17, 40], ['Priya', 6, 6], ['Farah', 0, 0]].map(function (r, i) {
       return { rank: i + 1, first_name: r[0], me: !!r[3], opens_week: r[1], opens_all: r[2], signups_week: 0, signups_all: 0, installs_week: 0, installs_all: 0 }; }),
-    explore_entry_scores: [{ judge_id: id(3090), judge: 'Brian', photos: 9, captions: 10, note: null }, { judge_id: id(3091), judge: 'Kalliope', photos: 9, captions: 9, note: null }],
+    explore_entry_scores: [{ judge_id: id(3090), judge: 'Lina', photos: 9, captions: 10, note: null }, { judge_id: id(3091), judge: 'Arif', photos: 9, captions: 9, note: null }],
     explore_score: null, explore_set_status: null,
     panel_hidden_place: T.landmarks[3],
     panel_finish_hidden_place: { id: id(4) },
