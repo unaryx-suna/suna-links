@@ -421,7 +421,7 @@ else {
       assert.equal((await p.$$('#sm-ev-week .sm-ev')).length, 0, 'Mine: only hers'); assert.ok((await p.$$('#sm-ev-mine .sm-ev')).length >= 1);
       await p.click('#sm-ev-bar .ls-chip[data-k="week"]'); await p.waitForTimeout(150);
       await p.click('#sm-ev-mine .sm-ev'); await p.waitForTimeout(400);
-      assert.equal(await p.textContent('#st-back'), '‹ Events');
+      assert.equal(await p.textContent('#st-back'), 'Back');
       await p.click('#st-back'); await p.waitForTimeout(200);
       assert.equal(await p.isVisible('#sm-events'), true);
       assert.deepEqual(errs, []); await ctx.close();

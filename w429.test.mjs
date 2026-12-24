@@ -44,7 +44,7 @@ else {
   await t('sidebar: the Earn RM1 group above Team with counts on Members and Cash outs', async () => {
     await go('earn');
     const side = await p.locator('#dk-side').innerText();
-    assert.match(side, /Campaigns\s*5\s*Places/); assert.match(await p.locator('#pn-sec').innerText(), /‹ Campaigns/);   // P-014: opened from Campaigns
+    assert.match(side, /Campaigns\s*5\s*Places/); assert.match(await p.locator('#pn-sec').innerText(), /Back/);   // P-014: opened from Campaigns
     assert.match(await p.locator('#pn-tabs').innerText(), /Overview\s*Venues\s*Members\s*3\s*Cash outs\s*2\s*Settings/);   // W-439a: Earn RM1 is one page, its six entries are tabs
   });
   await t('Overview: on with Pause for everyone, the budget, four counts, ending soon', async () => {
@@ -66,7 +66,7 @@ else {
     await p.locator('[data-er-x]').click();
     await p.locator('tr[data-er-venue]').first().click(); await p.waitForTimeout(600);
     const v = await p.locator('#er-main').innerText();
-    assert.match(v, /‹ Venues\s*Kopi Kaki Collective[\s\S]*Open\s*Edit\s*Pause\s*End now/); assert.match(v, /QR code for this venue[\s\S]*Download to print\s*Make a new code/); assert.match(v, /Scans[\s\S]*@aina\.k\s*[\s\S]*Logged first\s*RM1\s*Waiting for you[\s\S]*@jun\.wei\s*[\s\S]*Scanned\s*RM0\.10\s*Next scan/); assert.match(await p.locator('.er-qr img.code').getAttribute('src'), /^https:\/\/unaryx\.com\/api\/qr\?rm1=kopikaki2026$/); assert.match(v, /It opens app\.unaryx\.com\/rm1\/kopikaki2026 in Suna\./);
+    assert.match(v, /Back\s*Kopi Kaki Collective[\s\S]*Open\s*Edit\s*Pause\s*End now/); assert.match(v, /QR code for this venue[\s\S]*Download to print\s*Make a new code/); assert.match(v, /Scans[\s\S]*@aina\.k\s*[\s\S]*Logged first\s*RM1\s*Waiting for you[\s\S]*@jun\.wei\s*[\s\S]*Scanned\s*RM0\.10\s*Next scan/); assert.match(await p.locator('.er-qr img.code').getAttribute('src'), /^https:\/\/unaryx\.com\/api\/qr\?rm1=kopikaki2026$/); assert.match(v, /It opens app\.unaryx\.com\/rm1\/kopikaki2026 in Suna\./);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/venue-page-1440.png` });
     await p.locator('[data-vp="code"]').click(); assert.equal((await calls('earn_venue_new_code')).length, 0, 'first tap asks');
     await p.locator('[data-vp="code"]').click(); await p.waitForTimeout(300); assert.equal((await calls('earn_venue_new_code')).length, 1);
