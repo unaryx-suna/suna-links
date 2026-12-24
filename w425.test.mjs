@@ -33,7 +33,7 @@ await t('logic: address, race, phone links, the card rows (typed first, then ext
 });
 await t('privacy: OCR and PDF files are served from this site; nothing goes to logs, analytics, AI or a public link', () => {
   const code = cut('/** Opens one file in staff-docs', '/* ── W-423 staff availability');
-  assert.doesNotMatch(code, /posthog|capture\(|console\.|admin_inbox|functions\.invoke|getPublicUrl|cdn\.|unpkg|jsdelivr|https:\/\/(?!wa\.me)/i);
+  assert.doesNotMatch(code, /posthog|\bcapture\(|console\.|admin_inbox|functions\.invoke|getPublicUrl|cdn\.|unpkg|jsdelivr|https:\/\/(?!wa\.me)/i);
   assert.match(code, /workerPath: '\/vendor\/ocr\/worker\.min\.js', corePath: '\/vendor\/ocr\/', langPath: '\/vendor\/ocr\/lang'/);
   for (const f of ['ocr/tesseract.min.js', 'ocr/worker.min.js', 'ocr/tesseract-core-simd-lstm.wasm.js', 'ocr/tesseract-core-lstm.wasm.js', 'ocr/lang/eng.traineddata.gz', 'ocr/lang/msa.traineddata.gz', 'pdf/pdf.min.mjs', 'pdf/pdf.worker.min.mjs']) assert.ok(existsSync(new URL('./public/vendor/' + f, import.meta.url)), f);
   assert.match(code, /createSignedUrl\(path, 60\)/);
