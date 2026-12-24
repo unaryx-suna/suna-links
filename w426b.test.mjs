@@ -65,7 +65,7 @@ else {
     assert.match(await p.locator('#tp-wk-label').textContent(), /^Week of \d{1,2} \w{3}$/);
     const list = await p.locator('#tp-hours-list').innerText();
     assert.match(list, /Day\s*Shift\s*In\s*Out\s*Worked\s*Paid/);
-    assert.match(list, /10 AM to 4 PM\s*(Shift 6 h, paid 5 h 37 min\s*)?10:23 AM\s*Edit\s*Edited by you, was 10:06 AM\s*(✎\s*)?4:40 PM\s*Edit\s*(At WORQ Bangsar, 74 m\s*)?6 h 17 min\s*5 h 37 min\s*23 min late, not paid\s*40 min extra\s*Approve 40 min after the shift \(4 PM to 4:40 PM\)\. Aina’s 23 min late stays unpaid\.\s*Not approved\s*Approve/);   // W-460
+    assert.match(list, /10 AM to 4 PM\s*(Shift 6 h, paid 5 h 37 min\s*)?10:23 AM\s*Edit\s*Edited by you, was 10:06 AM\s*(✎\s*)?4:40 PM\s*Edit\s*(At Studio Angsana, 74 m\s*)?6 h 17 min\s*5 h 37 min\s*23 min late, not paid\s*40 min extra\s*Approve 40 min after the shift \(4 PM to 4:40 PM\)\. Aina’s 23 min late stays unpaid\.\s*Not approved\s*Approve/);   // W-460
     assert.match(await p.locator('#tp-sec-hours').innerText(), /Paid is the time worked in the shift plus approved extra\./);
     const paid = await p.locator('#tp-hours-list .hr-row').nth(1).locator('[data-l="Paid"]').evaluate((e) => e.getBoundingClientRect().height); assert.ok(paid < 30, 'OD-web-W426b-1: Paid on one line');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/person-hours-1440.png` });
@@ -116,7 +116,7 @@ else {
     await p.locator('#sm-hours-open').click(); await p.waitForTimeout(700);
     const pg = await p.locator('#sm-hours-page').innerText();
     assert.match(pg, /Back\s*Hours\s*12 h 19 min\s*This week\s*32 h 10 min\s*This month\s*Week of/);
-    assert.match(pg, /Shift 10 AM to 4 PM\s*10:23 AM\s*(Added by an admin\s*✎\s*)?4:40 PM\s*(At WORQ Bangsar, 74 m\s*)?6 h 17 min\s*23 min late\s*40 min extra\s*Waiting for Brian\s*In changed by Brian/);
+    assert.match(pg, /Shift 10 AM to 4 PM\s*10:23 AM\s*(Added by an admin\s*✎\s*)?4:40 PM\s*(At Studio Angsana, 74 m\s*)?6 h 17 min\s*23 min late\s*40 min extra\s*Waiting for Brian\s*In changed by Brian/);
     assert.match(pg, /Wrong time\? Ask Brian to fix it\./); assert.equal(await p.locator('#sm-hours-page [data-hr-ed], #sm-hours-page [data-hr-x]').count(), 0, 'read-only');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/staff-hours-${scheme}-390.png` });
     assert.deepEqual(errs, []); await ctx.close();

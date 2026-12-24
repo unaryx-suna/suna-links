@@ -30,7 +30,7 @@ else {
       const { ctx, p, errs } = await open(w, theme, '/panel/events/suna'); await p.waitForTimeout(700);
       assert.equal(await p.locator('#pane-suna').isVisible(), true);
       if (w > 900) assert.equal(await p.locator('#pn-tabs .pn-tab').first().innerText(), 'Suna events');
-      assert.equal(await p.textContent('#pn-act'), w > 900 ? 'New Suna event' : '+ Event'); assert.equal(await p.isVisible('#pn-act'), true);
+      assert.equal(await p.textContent('#pn-act'), w > 900 ? 'New Suna event' : 'New event'); assert.equal(await p.isVisible('#pn-act'), true);
       const rows = await p.$$eval('#sn-main tr[data-sn-row]', (e) => e.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
       assert.equal(rows.length, 2, 'P-001 (10): the [QA test] event only with Show test data on');
       assert.match(rows[0], /^Suna Sunset Walk: Bangsar Lake Sat 9 Jan 2027, 6:00 PM to 8:00 PM Live 38 of 50/);

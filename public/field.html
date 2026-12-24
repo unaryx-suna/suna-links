@@ -1510,7 +1510,7 @@
   .dp-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
   .dp-t { display: flex; align-items: center; gap: 8px; } #er-main .dp-row select { width: auto; padding: 8px 10px; font-size: 16px; font-weight: 700; border-radius: 10px; }
   @media (max-width: 600px) { .dp-t { gap: 6px; } #er-main .dp-row select { padding: 8px 2px 8px 6px; font-size: 16px; } .dp-row { gap: 4px 10px; } } .dp-row .dp-to { color: var(--muted); }
-  .dp-row .linkish { margin-left: auto; width: auto; } .dp-add { margin-top: 12px; width: auto; }
+  .dp-row .hm-b { margin-left: auto; } #dp-box .hm-b { min-height: 44px; } .dp-add { margin-top: 12px; width: auto; }
   .dp-n { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .dp-n:last-child { border-bottom: 0; } .dp-n small { color: var(--muted); font-size: 14px; text-align: right; } .dp-n.open small { color: #9FE3A6; font-weight: 700; }
   html.pnl .dp-n.open small { color: #1E6B2A; }
   .er-bud { padding: 16px 18px; } .er-bar { position: relative; height: 10px; border-radius: 6px; background: rgba(127,127,127,.25); margin: 12px 0 8px; } .er-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: #9FE3A6; }
@@ -3280,7 +3280,7 @@
     <label for="nt-for">For</label><select id="nt-for"></select>
     <div class="sc-times"><div><label for="nt-due">Due</label><input id="nt-due" type="date"></div><div><label for="nt-event">Event</label><select id="nt-event"><option value="">No event</option></select></div></div>
     <label for="nt-note">Note</label><textarea id="nt-note" maxlength="2000" placeholder="Shot list, who to ask for, anything to know"></textarea>
-    <label class="tk-drop" for="nt-files">+ Add files</label><input id="nt-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="nt-files-line" style="margin:6px 0 0"></p>
+    <label class="tk-drop" for="nt-files">Add files</label><input id="nt-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="nt-files-line" style="margin:6px 0 0"></p>
     <p class="err" id="nt-note-err" hidden></p>
     <button class="primary" type="submit" id="nt-send" style="margin-top:16px;width:100%">Add task</button>
     <button class="linkish" type="button" id="nt-close" style="margin-top:10px">Cancel</button>
@@ -3359,7 +3359,7 @@
     <p class="sub" id="sm-ev-none" hidden>No events for you this week.</p>
   </section>
   <section id="sm-tasks" hidden>
-    <div class="sm-top"><h1>Tasks</h1><button type="button" class="ghost st-newbtn" id="st-new">+ New task</button></div>
+    <div class="sm-top"><h1>Tasks</h1><button type="button" class="ghost st-newbtn" id="st-new">New task</button></div>
     <span class="lb-chips" id="st-chips"><button type="button" class="chip" data-g="mine">Mine</button><button type="button" class="chip" data-g="given">Given by me</button></span>
     <div id="sm-task-list"></div>
   </section>
@@ -3375,7 +3375,7 @@
       <button class="primary sm-btn" type="button" id="st-here-btn">I’m here</button>
       <p class="sm-line" id="st-here-ask" hidden>Can’t get closer? Ask Brian.</p>
     </div>
-    <button class="st-add" type="button" id="st-add">+ Add photos and videos<small>From your camera roll, up to 500 MB each</small></button>
+    <button class="st-add" type="button" id="st-add">Add photos and videos<small>From your camera roll, up to 500 MB each</small></button>
     <input id="st-input" type="file" accept="image/*,video/*" multiple hidden>
     <form class="st-drive" id="st-drive-form"><input id="st-drive" type="url" inputmode="url" placeholder="Video too big? Paste a Google Drive link" aria-label="Google Drive link" autocomplete="off"><button class="ghost" type="submit">Send</button></form>
     <p class="sm-msg" id="st-msg" role="status" hidden></p>
@@ -3393,7 +3393,7 @@
       <label>What they want</label>
       <div id="sl-wants"><button class="chip" type="button" data-w="list_events">List events</button><button class="chip" type="button" data-w="partner">Partner</button><button class="chip" type="button" data-w="content_kit">Content kit</button><button class="chip" type="button" data-w="not_sure">Not sure</button></div>
       <label for="sl-text">Note</label><textarea id="sl-text" maxlength="2000"></textarea>
-      <label class="tk-drop" for="sl-photos">+ Add photos</label><input id="sl-photos" type="file" accept="image/*" multiple hidden><p class="sub" id="sl-photos-line" style="margin:6px 0 0"></p>
+      <label class="tk-drop" for="sl-photos">Add photos</label><input id="sl-photos" type="file" accept="image/*" multiple hidden><p class="sub" id="sl-photos-line" style="margin:6px 0 0"></p>
       <p class="err" id="sl-note" hidden></p>
       <button class="primary" type="submit" id="sl-send" style="margin-top:18px;width:100%">Send to Brian</button>
     </form>
@@ -3433,7 +3433,7 @@
     <p class="sub" id="sm-link-hint" hidden>Share it or show the code. What it brings in shows here.</p>
     <p class="sa-h" id="sm-leads-h" hidden>Leads</p>
     <div id="sm-leads"></div>
-    <button class="sm-new-lead" type="button" id="sm-lead-new" hidden>+ New business lead</button>
+    <button class="sm-new-lead" type="button" id="sm-lead-new" hidden>New business lead</button>
     <p class="sm-msg" id="sm-lead-msg" role="status" hidden></p>
     <div id="sm-me-hours" hidden></div>   <!-- W-456: Hours is a row under the bank card now -->
     <button class="ghost" type="button" id="sm-signout" style="width:100%;min-height:48px;margin-top:28px">Sign out</button>
@@ -3504,7 +3504,7 @@
     <label for="sn-due">Due</label><div class="er-date"><span class="er-date-t" data-empty="No due date">No due date</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="er-date-in" id="sn-due" type="date" aria-label="Due"></div>
     <label for="sn-remind">Remind me</label><div class="er-date"><span class="er-date-t" data-empty="No reminder">No reminder</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="er-date-in" id="sn-remind" type="datetime-local" aria-label="Remind me"></div>
     <label for="sn-note">Note</label><textarea id="sn-note" maxlength="2000" placeholder="Anything to know"></textarea>
-    <label class="tk-drop" for="sn-files" id="sn-files-l">+ Add files</label><input id="sn-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="sn-files-line" style="margin:6px 0 0"></p>
+    <label class="tk-drop" for="sn-files" id="sn-files-l">Add files</label><input id="sn-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="sn-files-line" style="margin:6px 0 0"></p>
     <p class="err" id="sn-err" hidden></p>
     <button class="primary" type="submit" id="sn-send" style="margin-top:16px;width:100%">Add task</button>
     <button class="danger" type="button" id="sn-delete" style="margin-top:10px;width:100%" hidden>Delete task</button>
@@ -4366,7 +4366,7 @@ function renderHours() {
       if (periods.length < 2) {
         const add = document.createElement('button');
         add.className = 'hadd';
-        add.textContent = '+ second period (lunch & dinner)';
+        add.textContent = 'Add a second period (lunch and dinner)';
         add.onclick = () => { periods.push({ from: '17:00', to: '23:00' }); commit(); renderHours(); };
         body.appendChild(add);
       }
@@ -19516,7 +19516,7 @@ function qtRender() {
   $('qt-cards').innerHTML = tmStaff.map((p) => {
     const sh = tmPersonShift(p.id, today), mine = tkTasks.filter((t) => t.assignee === p.id && (t.status !== 'done' || tmDay(Date.parse(t.done_at || t.updated_at || 0)) === today));
     mine.sort((a, b) => (qtNew.has(b.id) - qtNew.has(a.id)) || ((a.status === 'done') - (b.status === 'done')) || String(a.remind_at || a.due_on || '').localeCompare(String(b.remind_at || b.due_on || '')));
-    return '<div class="card qt-card"><div class="qt-ch"><span class="sa-av">' + escapeHtml(p.name.slice(0, 1).toUpperCase()) + '</span><span><button type="button" class="linkish qt-name" data-qt-open="' + escapeHtml(p.id) + '">' + escapeHtml(p.name.split(' ')[0]) + '</button><small>' + ((ln) => (ln.dot ? '<i class="tm-dot" aria-hidden="true"></i>' : '') + escapeHtml(ln.text))(tmStatusLine(sh, tmLast(tmEvents, p.id), Date.now())) + (tmHours[p.id] ? '. ' + escapeHtml(tmDur(tmHours[p.id])) + ' this week' : '') + '</small>' + (tmDocWait[p.id] ? '<small class="tm-chk">' + tmDocWait[p.id] + ' to check</small>' : '') + '</span><button type="button" class="linkish qt-plus" data-qt-pick="' + escapeHtml(p.id) + '">+ Task</button></div>'
+    return '<div class="card qt-card"><div class="qt-ch"><span class="sa-av">' + escapeHtml(p.name.slice(0, 1).toUpperCase()) + '</span><span><button type="button" class="linkish qt-name" data-qt-open="' + escapeHtml(p.id) + '">' + escapeHtml(p.name.split(' ')[0]) + '</button><small>' + ((ln) => (ln.dot ? '<i class="tm-dot" aria-hidden="true"></i>' : '') + escapeHtml(ln.text))(tmStatusLine(sh, tmLast(tmEvents, p.id), Date.now())) + (tmHours[p.id] ? '. ' + escapeHtml(tmDur(tmHours[p.id])) + ' this week' : '') + '</small>' + (tmDocWait[p.id] ? '<small class="tm-chk">' + tmDocWait[p.id] + ' to check</small>' : '') + '</span><button type="button" class="linkish qt-plus" data-qt-pick="' + escapeHtml(p.id) + '">Add a task</button></div>'
       + mine.slice(0, 6).map((t) => '<div class="qt-t' + (t.status === 'done' ? ' done' : '') + (qtNew.has(t.id) ? ' new' : '') + '"><i aria-hidden="true"></i><span>' + escapeHtml(t.title) + '</span>' + (qtNew.has(t.id) ? '<em class="er-st open">New</em>' : '') + '<small>' + escapeHtml(qtDueLabel(t)) + '</small></div>').join('')
       + '</div>';
   }).join('');
@@ -19728,8 +19728,8 @@ function dpDraw(msg) {
       + '<select data-dp-f="dow" aria-label="Day">' + opt(x.dow, [1, 2, 3, 4, 5, 6, 7], (n) => DP_DAY[n]) + '</select>'
       + '<select data-dp-f="starts" aria-label="From">' + opt(String(x.starts).slice(0, 5), dpTimes(), dpClock) + '</select><span class="dp-to">to</span>'
       + '<select data-dp-f="ends" aria-label="To">' + opt(String(x.ends).slice(0, 5), dpTimes().concat('23:59'), (t) => t === '23:59' ? 'Midnight' : dpClock(t)) + '</select></span>'
-      + '<button class="linkish" type="button" data-dp-del>Remove</button></div>').join('')
-      + '<button class="linkish dp-add" type="button" data-dp-add>Add a time</button></section>'
+      + '<button class="hm-b no" type="button" data-dp-del>Remove</button></div>').join('')
+      + '<button class="hm-b dp-add" type="button" data-dp-add>Add a time</button></section>'
       + '<section class="card dp-next"><h2>Next 8 days</h2>' + (next.length ? next.map((x) => '<p class="dp-n' + (x.open ? ' open' : '') + '"><span>' + escapeHtml(x.when) + '</span><small>' + escapeHtml(x.state) + '</small></p>').join('')
         : '<p class="sub">' + ((d.slots || []).length ? 'Drops are made each hour. They show here soon.' : 'Add a time to make drops.') + '</p>') + '</section></div>' : '')
     + '<p class="err" id="dp-msg"' + (msg ? '' : ' hidden') + '>' + escapeHtml(msg || '') + '</p>';
@@ -20790,7 +20790,7 @@ function snSheet(errs = {}, top = '') {
     + '<div class="sn-2">' + f('price', 'Price', '<input type="text" inputmode="decimal" id="sn-price" value="' + v(e.ticket_price) + '" placeholder="Free with RSVP"' + (locked ? ' disabled' : '') + '>', locked ? 'Locked: someone has paid.' : 'Blank is free with RSVP.') + f('fee', 'Booking fee', '<input type="text" inputmode="decimal" id="sn-fee" value="' + v(e.booking_fee) + '">') + '</div>'
     + '<div class="sn-2">' + f('duitnow', 'DuitNow discount', '<input type="text" inputmode="decimal" id="sn-dn" value="' + v(e.direct_pay_discount) + '">') + f('capacity', 'Capacity', '<input type="text" inputmode="numeric" id="sn-cap" value="' + v(e.capacity) + '">') + '</div>'
     + f('sales', 'Sales open', '<input type="datetime-local" id="sn-sales" value="' + v(snKL(e.on_sale_from)) + '">', 'Blank: now')
-    + '<div class="sn-f"><span>Sessions</span>' + sess + '<button class="linkish" type="button" id="sn-sadd">+ Add a session</button><small>A session with sales stays.</small></div>'
+    + '<div class="sn-f"><span>Sessions</span>' + sess + '<button class="linkish" type="button" id="sn-sadd">Add a session</button><small>A session with sales stays.</small></div>'
     + '<label class="sn-sw"><span><b>Invite only</b><small>Only people with the link can book</small></span><input type="checkbox" role="switch" id="sn-inv"' + (e.invite_only ? ' checked' : '') + '></label>'
     + '<label class="sn-sw"><span><b>Test event</b><small>' + (locked ? 'Locked: someone has paid.' : 'Test payments only. Shows as [QA test]') + '</small></span><input type="checkbox" role="switch" id="sn-test"' + (e.is_test ? ' checked' : '') + (locked && !e.is_test ? ' disabled' : '') + '></label>'
     + '<div class="sn-btns"><button class="ghost" type="button" id="sn-draft">Save draft</button><button class="primary" type="button" id="sn-pub">' + (e.status === 'approved' ? 'Save' : 'Publish') + '</button></div>'
@@ -21841,7 +21841,7 @@ function pnHead(which) {
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
   act.classList.toggle('hm-b', ['inbox', 'plead', 'camp', 'spots'].includes(which)); act.classList.toggle('go', ['plead', 'camp', 'spots'].includes(which)); act.classList.toggle('primary', !['inbox', 'plead', 'camp', 'spots'].includes(which));   // P-010: Mark all read is a quiet button
   const plIn = (which === 'plead' && !!plPath()) || (which === 'camp' && !!cmPath()) || (which === 'spots' && !['', 'find'].includes(pzPath()));   // P-012: a business's own page and Add a lead have their own buttons
-  act.hidden = plIn || which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'camp' && which !== 'spots'; act.textContent = which === 'spots' ? 'Add a place' : which === 'camp' ? (DK.matches ? 'New campaign' : '+ New') : which === 'suna' ? (DK.matches ? 'New Suna event' : '+ Event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : '+ Venue') : p[0] === 'leads' ? (DK.matches ? 'Add a lead' : '+ Lead') : DK.matches ? 'Add a task' : '+ Task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
+  act.hidden = plIn || which === 'expenses' || !['team', 'leads', 'earn'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'camp' && which !== 'spots'; act.textContent = which === 'spots' ? 'Add a place' : which === 'camp' ? (DK.matches ? 'New campaign' : 'New') : which === 'suna' ? (DK.matches ? 'New Suna event' : 'New event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : 'Add') : p[0] === 'leads' ? 'Add a lead' : 'Add a task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab === 'plead') { plCsv(); return; } if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
   act2.textContent = p[0] === 'leads' ? 'Export' : 'Add a person'; act2.classList.toggle('hm-b', p[0] === 'leads'); act2.classList.toggle('ghost', p[0] !== 'leads'); act2.hidden = plIn || which === 'expenses' || !((p[0] === 'team' || p[0] === 'leads') && DK.matches);   // W439b-2: Add a person beside Add a task
   requestAnimationFrame(() => { const fb = $('pn-find-btn'), fd = $('pn-find'), a2 = $('pn-act2'); if (fb) fb.style.right = act.hidden || DK.matches ? '16px' : (act.offsetWidth + 24) + 'px';   // W-439c: Find left of the page's actions

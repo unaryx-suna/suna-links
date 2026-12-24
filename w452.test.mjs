@@ -97,7 +97,7 @@ else {
       assert.deepEqual(ov, [], 'nothing under the Find box');
       assert.ok(await p.evaluate(() => [...document.querySelectorAll('#tp-hours-list .hr-acts button')].every((b) => b.getBoundingClientRect().right <= document.getElementById('tp-hours-list').getBoundingClientRect().right + 1)), 'Approve stays inside the card');
       const pl = await p.$$eval('#tp-hours-list .hr-pl', (e) => e.map((x) => x.textContent));
-      assert.deepEqual(pl, ['At WORQ Bangsar, 74 m', '1.3 km from Emspaced @ KL Eco City', 'Auto at shift end', 'At Coffee for follows, 30 m'], 'admin rows say "Edited by you" instead of the admin line');
+      assert.deepEqual(pl, ['At Studio Angsana, 74 m', '1.3 km from Rumah Cempaka', 'Auto at shift end', 'At Coffee for follows, 30 m'], 'admin rows say "Edited by you" instead of the admin line');
       assert.equal(await p.$$eval('#tp-hours-list .hr-note', (e) => e.length), 2, 'two notes');
       assert.ok(!(await p.$eval('#tp-hours-list', (e) => e.textContent)).includes('·'), 'no middots');
       if (SHOTS) await p.screenshot({ path: `${SHOTS}/${theme}-${w}-person.png` });
@@ -111,7 +111,7 @@ else {
     await p.goto(base + '&as=staff'); await p.waitForTimeout(1200);
     await p.evaluate(() => smhOpen()); await p.waitForTimeout(800);
     const pl = await p.$$eval('#smh-list .hr-pl', (e) => e.map((x) => x.textContent));
-    assert.deepEqual(pl, ['Added by an admin', 'At WORQ Bangsar, 74 m', '1.3 km from Emspaced @ KL Eco City', 'Auto at shift end', 'At Coffee for follows, 30 m']);
+    assert.deepEqual(pl, ['Added by an admin', 'At Studio Angsana, 74 m', '1.3 km from Rumah Cempaka', 'Auto at shift end', 'At Coffee for follows, 30 m']);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/staff-390-hours.png`, fullPage: true });
     assert.deepEqual(errs, []); await ctx.close();
   });

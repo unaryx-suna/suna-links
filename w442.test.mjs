@@ -85,7 +85,7 @@ else {
       const cells = await p.$$eval('.sh-cell.k-place', (els) => els.map((e) => e.textContent));
       assert.ok(cells.length >= 2 && cells.every((x) => /MSpace/.test(x)), 'Thursday at MSpace: ' + cells.join(' | '));
       assert.ok(await p.$$eval('.sh-cell.k-event', (els) => els.some((e) => /Coffee for follows/.test(e.textContent))), 'Saturday at the event');
-      assert.ok(await p.$$eval('.sh-cell.k-office', (els) => els.some((e) => /WORQ Bangsar/.test(e.textContent))), 'the office short name');
+      assert.ok(await p.$$eval('.sh-cell.k-office', (els) => els.some((e) => /Studio Angsana/.test(e.textContent))), 'the office short name');
       assert.deepEqual(await p.$$eval('.sh-key span', (els) => els.map((e) => e.textContent)), ['Office', 'Another place', 'Suna event']);
       await shot(p, `${w}-shifts-grid`);
       assert.deepEqual(errs, []); await ctx.close();
