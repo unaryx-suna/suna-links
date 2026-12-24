@@ -395,7 +395,7 @@
   .opt.known { border-color: rgba(246,203,148,.45); }
   .opt.known small { color: var(--sand); }
   #credit-sheet .chips { flex-wrap: wrap; overflow: visible; }
-  .saved-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0 0; } .saved-next .linkish { font-size: 16px; font-weight: 700; } .saved-next b { flex-basis: 100%; font-size: 18px; } .saved-next .hm-b { min-height: 44px; margin: 0; } .saved-next .note { flex-basis: 100%; margin: 0; }
+  .saved-next { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin: 8px 0 0; } .saved-next .linkish { font-size: 16px; font-weight: 700; } .saved-next b { flex-basis: 100%; font-size: 18px; } .saved-next .hm-b { min-height: 44px; margin: 0; } .saved-next .note { flex-basis: 100%; margin: 0; } .savebar .saved-next { margin: 0 0 12px; gap: 8px 10px; } .savebar .saved-next .note:empty { display: none; } .savebar:has(.saved-next:not([hidden])) { background: #111312; } html.pnl .savebar, html.pnl .savebar:has(.saved-next:not([hidden])) { background: #F5F5F3; } html.pnl .savebar .why { color: var(--muted); }
   .hint-eg { margin: 0 0 8px; padding-left: 18px; color: var(--dim); font-size: 14px; } .hint-eg li + li { margin-top: 4px; }
   .opt.far { cursor: default; } .opt.far .linkish { margin-top: 6px; font-size: 16px; } .osm-hint { margin: 8px 0 0; }
   /* W-88: the server's far-city line after a hand-add. */
@@ -836,7 +836,7 @@
     .dk-cap > .r { flex: 1; min-width: 0; padding-top: 6px; }
     .dk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
     .dk-cap .savebar { position: static; background: none; border: 0; padding: 22px 0 0; display: flex; align-items: center; gap: 12px; }
-    .dk-cap .savebar .primary { width: 220px; flex: none; } .dk-cap .savebar .why { text-align: left; margin: 0; }
+    .dk-cap .savebar .primary { width: 220px; flex: none; } .dk-cap .savebar .why { text-align: left; margin: 0; } .dk-cap .savebar { flex-wrap: wrap; } .dk-cap .savebar .saved-next { flex: 0 0 100%; }
     #pane-capture .doors { max-width: 460px; }
   }
 
@@ -1692,7 +1692,7 @@
   /* Suna's own date and time picker (Brian: never the browser's box). dtpField() draws it; it fires 'dtp' with the new value. */
   /* P-010 Home, priorities first */
   .hm-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 26px; }
-  @media (min-width: 900px) { .hm-tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } }   /* P-026 */
+  @media (min-width: 900px) { .hm-tiles.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .hm-tiles.six { grid-template-columns: repeat(6, minmax(0, 1fr)); } }   /* P-026, P-027 */
   .hm-tile { display: block; width: 100%; min-height: 0; margin: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); text-align: left; font: inherit; box-shadow: none; }
   .hm-tile b { display: block; font-size: 28px; line-height: 32px; font-weight: 800; } .hm-tile span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; font-weight: 600; }
   .hm-tile:first-child { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl .hm-tile:first-child { background: #5A44C8; border-color: #5A44C8; color: #fff; } .hm-tile:first-child span, html.pnl .hm-tile:first-child span { color: #fff; }
@@ -1708,6 +1708,8 @@
   .hm-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; } .hm-bar h2 { margin: 0; font-size: 20px; line-height: 26px; } .hm-none { margin: 24px 0; color: var(--muted); font-size: 16px; } .hm-more { margin: 14px 0; }
   .hm-one { max-width: 640px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .hm-one h2 { margin: 2px 0 10px; font-size: 22px; line-height: 28px; overflow-wrap: anywhere; } .hm-lab { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; } .hm-say { margin: 0 0 14px; font-size: 16px; line-height: 23px; white-space: pre-wrap; overflow-wrap: anywhere; } .hm-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .hm-acts .hm-b { min-height: 44px; }
   .hm-hide { display: block; margin: 14px 0 0; }
+  /* P-027 a business's request */
+  .rq-dl { padding: 4px 16px; } .rq-dl p { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; margin: 0; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; } .rq-dl p:first-child { border-top: 0; } .rq-dl span { color: var(--muted); } .rq-dl b { overflow-wrap: anywhere; } .rq-dl a { color: inherit; text-decoration: underline; } .rq-s { margin: 26px 0 0; }
   /* P-012 Leads */
   .c7 > div { grid-template-columns: 1.9fr 1.5fr .8fr 1.2fr 1.2fr 1.7fr 84px; } .pl-red { color: #FF8A8E; } html.pnl .pl-red { color: #B3261E; } .pl-ph { display: none; } .pl-ph, .pl-dk { font-style: normal; }
   .pl-t { border-color: currentColor; color: var(--muted); } .pl-t.new { color: #C9BFFF; } html.pna:not(.pnl) .pl-t.new { color: #fff; } html.pna:not(.pnl) #pane-earn .linkish { color: #A9DDB6; } html.pna:not(.pnl) #pane-explore .xp-l.p { background: #2E5B3B; color: #fff; } html.pna:not(.pnl) #pane-explore .chip[aria-pressed="true"] { background: #2E5B3B; color: #fff; } .pl-t.fol { color: #F0B37E; } .pl-t.pay { color: #A9DDB6; } html.pnl .pl-t { border-color: currentColor; color: #545867; } html.pnl .pl-t.new { color: #5A44C8; } html.pnl .pl-t.fol { color: #8A5200; } html.pnl .pl-t.pay { color: #2E5B3B; }
@@ -2168,8 +2170,6 @@
 
     <!-- Item 6 — shown after a save, so the next place on the same walk is one
          tap rather than a cold form. -->
-    <!-- W-485 (OPS-441 (9)): the place just saved, one tap away. -->
-    <p class="saved-next" id="saved-next" role="status" hidden><b id="saved-name"></b><button type="button" class="hm-b go" id="saved-open">Open the place</button><button type="button" class="hm-b" id="saved-menu">Add its menu</button><button type="button" class="hm-b" id="another-nearby" hidden>Add another nearby</button><span class="note" id="saved-next-note" aria-live="polite"></span></p>
 
     <!-- §1 — shoot first. Standing in front of a place, the photograph is the
          thing you have and the name is the thing you are least sure how to
@@ -2893,6 +2893,8 @@
   </div>
 
   <div class="savebar" id="savebar">
+    <!-- W-485: the place just saved, one tap away. In the bar with Save (R3-7), so it is on screen when Save is pressed. -->
+    <p class="saved-next" id="saved-next" role="status" hidden><b id="saved-name"></b><button type="button" class="hm-b go" id="saved-open">Open the place</button><button type="button" class="hm-b" id="saved-menu">Add its menu</button><button type="button" class="hm-b" id="another-nearby" hidden>Add another nearby</button><span class="note" id="saved-next-note" aria-live="polite"></span></p>
     <button class="primary" id="btn-save">Save place</button>
     <span class="why" id="save-why"></span>
   </div>
@@ -7216,7 +7218,7 @@ async function doSave() {
 let savedNext = null;
 function showSavedNext(p) {
   savedNext = p && p.id ? p : null;
-  $('saved-next').hidden = !savedNext; $('saved-next-note').textContent = ''; $('saved-name').textContent = savedNext ? p.name + ' is saved' : ''; renderSaveState();
+  $('saved-next').hidden = !savedNext; $('saved-next-note').textContent = ''; $('saved-name').textContent = savedNext ? p.name + ' is saved' : ''; renderSaveState(); if (savedNext) $('saved-next').scrollIntoView({ block: 'nearest' });
 }
 async function savedNextGo(kind) {
   const p = savedNext; if (!p) return;
@@ -13420,6 +13422,7 @@ async function loadWait(render) {
       Promise.resolve().then(() => db.rpc('panel_waiting_reads')).then((r) => { if (!r.error) reads = r.data || []; }).catch(() => { /* not deployed yet */ }),
       wtLoadTeam().catch(() => { /* W-423: before its SQL, nothing */ }),
       pcLoad(),   // P-026
+      pzBizLoad(),   // P-027: New places on Home
     ];
     const [ev, live, rp, fl] = await Promise.all([
       db.from('world_events').select('id,name,user_id,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser_id,organiser:organisers(name)')
@@ -14388,7 +14391,7 @@ const pcWho = (c) => c.name + ({ owner: ', owner', manager: ', manager', staff: 
 function pcGo(id) { pmChip = 'claims'; pmSel = 'c:' + id; pmAsk = id; if (pnTab === 'pmenu') pmRender(); else switchTab('pmenu'); }
 function hmCount() {   // the two tabs' numbers; Home's in the side menu is both
   const set = (id, n) => { const b = $(id); if (b && b.textContent !== String(n)) { b.textContent = String(n); b.classList.toggle('zero', !n); } };
-  set('wait-count', hmLeads().length + hmEvents().length + pcRows.length + hmPaid().length); set('inbox-count', hmUnread().length);
+  set('wait-count', hmLeads().length + hmEvents().length + pzBiz.requests.length + pcRows.length + hmPaid().length); set('inbox-count', hmUnread().length);
 }
 const hmBtn = (to, label, cls) => '<button type="button" class="hm-b' + (cls ? ' ' + cls : '') + '" data-hm="' + hmE(to) + '">' + label + '</button>';
 const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.tag ? '<i class="hm-tag">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
@@ -14413,11 +14416,12 @@ function hmDraw() {
   hmCount();
   $('hm-pr').hidden = $('hm-in').hidden = !!hmView; $('hm-all').hidden = !(hmView && hmView.g); $('hm-page').hidden = !(hmView && !hmView.g);
   const ev = hmEvents(), ld = hmLeads(), pd = hmPaid(), rest = hmRest(), more = rest.reduce((a, x) => a + x[2], 0);
-  const tiles = [['leads', 'New leads', ld.length], ['events', 'Event requests', ev.length], ['pclaims', 'Place claims', pcRows.length], ['paid', 'Paid', pd.length], ['rest', 'Everything else', more]].filter((x) => x[2]);
+  const tiles = [['leads', 'New leads', ld.length], ['events', 'Event requests', ev.length], ['newplaces', 'New places', pzBiz.requests.length], ['pclaims', 'Place claims', pcRows.length], ['paid', 'Paid', pd.length], ['rest', 'Everything else', more]].filter((x) => x[2]);
   $('hm-pr').innerHTML = !tiles.length ? (wtBusy ? $('hm-pr').innerHTML : '<p class="hm-none">Nothing needs you.</p>')
-    : '<div class="hm-tiles' + (tiles.length > 4 ? ' five' : '') + '">' + tiles.map(([to, name, n]) => '<button type="button" class="hm-tile" data-hm-to="hm-' + to + '"><b>' + n + '</b><span>' + name + '</span></button>').join('') + '</div>'
+    : '<div class="hm-tiles' + (tiles.length > 5 ? ' six' : tiles.length > 4 ? ' five' : '') + '">' + tiles.map(([to, name, n]) => '<button type="button" class="hm-tile" data-hm-to="hm-' + to + '"><b>' + n + '</b><span>' + name + '</span></button>').join('') + '</div>'
       + (ld.length ? hmSec('leads', 'New leads', ld.length, 'tab:plead', hmTable('c4', ['Business', 'Contact', 'From', 'When'], ld.slice(0, 3).map(hmLeadRow))) : '')
       + (ev.length ? hmSec('events', 'Event requests', ev.length, 'g:listings', hmTable('c3', ['Event', 'Organiser', 'Date'], ev.slice(0, 3).map(hmEventRow))) : '')
+      + (pzBiz.requests.length ? hmSec('newplaces', 'New places', pzBiz.requests.length, 'tab:spots', hmTable('c4', ['Place', 'Who', 'Address', 'When'], pzBiz.requests.slice(0, 3).map((r) => hmRow(r.name || 'A place', [pzWho(r), pzHouse(r.address), wtDay(r.at)], hmBtn('preq:' + r.id, 'Open'))))) : '')
       + (pcRows.length ? hmSec('pclaims', 'Place claims', pcRows.length, 'pclaims', hmTable('c4', ['Place', 'Who', 'Proof', 'When'], pcRows.slice(0, 3).map((c) => hmRow(c.place || 'A place', [pcWho(c), pmMethod(c), wtDay(c.created_at)], hmBtn('pclaim:' + c.id, 'Open'))))) : '')
       + (pd.length ? hmSec('paid', 'Paid', pd.length, 't:paid', hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], pd.slice(0, 3).map(hmPaidRow))) : '')
       + (rest.length ? hmSec('rest', 'Everything else', 0, '', '<div class="hm-rest">' + rest.map(([to, name, n]) => '<div class="hm-mini"><b>' + n + '</b><span>' + name + '</span>' + hmBtn(to, 'Open') + '</div>').join('') + '</div>') : '');
@@ -14481,6 +14485,7 @@ async function hmClick(ev) {
   const b = ev.target.closest('[data-hm]'); if (!b || b.disabled) return;
   const s = b.dataset.hm, i = s.indexOf(':'), k = i < 0 ? s : s.slice(0, i), id = i < 0 ? '' : s.slice(i + 1), from = hmView && hmView.t ? hmView : null;
   if (k === 'tab') { switchTab(id); return; }
+  if (k === 'preq') { pzGo('request-' + id); return; }   // P-027
   if (k === 'pclaim') { pcGo(id); return; } if (k === 'pclaims') { pmChip = 'claims'; pmSel = null; switchTab('pmenu'); return; }
   if (k === 'g') { hmGo({ g: id }); return; }
   if (k === 't') { hmDone = false; hmGo({ t: id }); return; }
@@ -21693,7 +21698,7 @@ function pzCredBad(c) { if (!c.who) return 'Say whose photo it is.'; if (c.who =
 /** The same, in the columns a cover keeps. */
 function pzCred(c, place, me) { const link = c.link.trim() ? pzLink(c.link) : ''; return c.who === 'us' ? { cover_source: 'user', cover_source_ref: null, photographer_name: me || null } : { cover_source: c.who === 'biz' ? 'business' : 'other', cover_source_ref: link || '', photographer_name: c.who === 'biz' ? place : c.name.trim() }; }
 /* P016-LOGIC-END */
-const PZ_PATH = /^\/panel\/places\/(find|business|fixed(?:-\w+)?|p-[0-9a-f-]{36})\/?$/;
+const PZ_PATH = /^\/panel\/places\/(find|business|request-[0-9a-f-]{36}|fixed(?:-\w+)?|p-[0-9a-f-]{36})\/?$/;
 let pzNeed = 0, pzHome = null, pzSub = '', pzKeep = '', pzQ = '', pzSt = '', pzMenu = false, pzRows = null, pzMsg = '', pzCur = null, pzEd = null, pzAsk = '', pzOpen = null, pzBusy = false, pzList = [];
 const pzPath = () => { if (!location.pathname.startsWith('/panel')) return pzSub; const m = PZ_PATH.exec(location.pathname); return m ? m[1] : ''; };
 /** A place's own page from the search, a save or a link in an email. */
@@ -21709,13 +21714,33 @@ const pzCan = (p) => p.hidden && p.can_back !== false, pzFound = (r) => (r.hours
 const pzErr = '<p class="err">Couldn’t load. <button class="linkish" type="button" data-pz-again>Try again</button></p>', pzWait = '<div class="pn-skel"></div><div class="pn-skel"></div>';
 const pzBox = () => '<form class="pz-find" id="pz-find" role="search"><input type="search" id="pz-q" aria-label="Find a place" placeholder="' + (DK.matches ? 'Find a place by name, area or link' : 'Name, area or link') + '" autocomplete="off" maxlength="600" value="' + hmE(pzQ) + '"><button type="submit" class="hm-b">Search</button></form>';
 const pzBar = (t, to, tag, right) => '<div class="hm-bar pl-bar">' + cmB('data-pz-go="' + to + '"', 'Back') + '<h2>' + hmE(t) + '</h2>' + (tag || '') + (right ? '<span class="hm-a">' + right + '</span>' : '') + '</div>';
-function pzRender() { const sub = pzPath(); pzSub = sub; if (!sub) return pzHomeDraw(); if (sub === 'find') return pzFind(); if (sub === 'business') return pzBizDraw(); if (sub.startsWith('fixed')) return pzFixed(sub.slice(6)); return pzPlace(sub.slice(2)); }
+function pzRender() { const sub = pzPath(); pzSub = sub; if (!sub) return pzHomeDraw(); if (sub === 'find') return pzFind(); if (sub === 'business') return pzBizDraw(); if (sub.startsWith('request-')) return pzReqPage(sub.slice(8)); if (sub.startsWith('fixed')) return pzFixed(sub.slice(6)); return pzPlace(sub.slice(2)); }
 async function pzCountLoad() { const [h] = await Promise.all([pzRpc('panel_places_home'), pcLoad(), pzBizLoad()]); if (h) { pzHome = h; pzCount(); pnSide(); } return h; }
 /* W-520: what businesses added themselves, and the few with no listing that we add for them. */
 let pzBiz = { places: [], requests: [] }, pzReq = null;
 const PZ_BS = { photo: 'Waiting for a photo', live: 'Live', hidden: 'Hidden' }, pzHouse = (x) => String(x || '').split(',')[0];
 function pzCount() { pzNeed = ((pzHome && pzHome.need) || []).length + pcRows.length + pzBiz.requests.length; }
-async function pzBizLoad() { const d = await pzRpc('panel_biz_places'); if (d) pzBiz = { places: d.places || [], requests: d.requests || [] }; return d; }
+let pzBizBusy = null;   // Home and Places can ask at the same moment: one read serves both
+function pzBizLoad() { return pzBizBusy || (pzBizBusy = pzRpc('panel_biz_places').then((d) => { pzBizBusy = null; if (d) { pzBiz = { places: d.places || [], requests: d.requests || [] }; pzCount(); pnSide(); hmDraw(); } return d; })); }
+/** One request (R3-8): add the place, or find it when it is already on Suna. Both end with 'Link to this business'. From Home, Places, or the staff email (/field.html#request=<id>). */
+let pzRq = { id: '', q: '', rows: null, bad: false };
+async function pzReqPage(id) {
+  if (pzRq.id !== id) pzRq = { id, q: '', rows: null, bad: false }; const box = $('pz-main'), has = () => pzBiz.requests.find((x) => x.id === id); if (!has()) box.innerHTML = pzWait; else pzReqDraw(has());
+  const d = await pzBizLoad(); if (pnTab !== 'spots' || pzPath() !== 'request-' + id) return; const r = has(); if (r) { if (!$('pz-rq')) pzReqDraw(r); return; }
+  box.innerHTML = pzBar('New place', '') + (d ? '<p class="hm-none">That request is answered</p>' : pzErr);
+}
+function pzReqDraw(r) {
+  const dl = (l, v) => (v ? '<p><span>' + l + '</span><b>' + v + '</b></p>' : ''), was = document.activeElement && document.activeElement.id === 'pz-rq', L = pzRq.rows, map = /^https:\/\//.test(r.maps_link || '') ? '<a href="' + hmE(r.maps_link) + '" target="_blank" rel="noopener">Open the map</a>' : '';
+  $('pz-main').innerHTML = pzBar(r.name || 'New place', '') + '<div class="pl-card rq-dl">' + dl('Address', hmE(r.address)) + dl('Map', map) + dl('Business', hmE(r.by)) + dl('Email', hmE(r.email)) + dl('Sent', hmE(plWhen(r.at))) + '</div>'
+    + '<section class="rq-s"><div class="hm-h"><h3>Not on Suna yet</h3></div>' + cmB('data-pz-radd="' + hmE(r.id) + '"', 'Add the place', 'go') + '</section>'
+    + '<section class="rq-s"><div class="hm-h"><h3>It’s already on Suna</h3></div><form class="pz-find" id="pz-rfind" role="search"><input type="search" id="pz-rq" aria-label="Find the place on Suna" placeholder="' + (DK.matches ? 'Find it by name or area' : 'Name or area') + '" autocomplete="off" maxlength="200" value="' + hmE(pzRq.q) + '"><button type="submit" class="hm-b">Search</button></form>'
+    + (pzRq.bad ? '<p class="err">Couldn’t search. Try again.</p>' : !L ? '' : L.length ? '<div class="hm-t c12">' + L.map((p) => '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><b>' + hmE(p.name) + '</b><small>' + hmE(p.area || '') + '</small></span><span class="pz-t">' + (p.hidden ? pzTag(p) : '') + '</span><span class="hm-a">' + cmB('data-pz-rlink="' + hmE(p.id) + '" aria-label="Link ' + hmE(p.name) + ' to this business"', 'Link to this business') + '</span></div>').join('') + '</div>' : '<p class="hm-none">No place found</p>') + '</section>';
+  if (was) { const q = $('pz-rq'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+}
+async function pzReqFind() {
+  const q = $('pz-rq').value.trim(), id = pzRq.id; pzRq.q = q; if (!q) { pzRq.rows = null; pzRq.bad = false; const r0 = pzBiz.requests.find((x) => x.id === id); if (r0) pzReqDraw(r0); return; }
+  const d = await pzRpc('panel_places_find', { p_q: q, p_lat: null, p_lng: null }); if (pzRq.id !== id || pzRq.q !== q || pnTab !== 'spots' || pzPath() !== 'request-' + id) return; pzRq.bad = !d; pzRq.rows = d; const r = pzBiz.requests.find((x) => x.id === id); if (r) pzReqDraw(r);
+}
 async function pzBizDraw() {
   const box = $('pz-main'); if (!pzBiz.places.length) box.innerHTML = pzWait; const d = await pzBizLoad(); if (pnTab !== 'spots' || pzPath() !== 'business') return; const L = pzBiz.places;
   box.innerHTML = pzBar('Added by businesses', '') + (!d ? pzErr : L.length ? '<div class="hm-t c12">' + L.map((p) => '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(pzHouse(p.address)) + '</small></span><span class="pz-t"><b>' + PZ_BS[p.state] + '</b><small>' + (p.by ? hmE(p.by) + '<br>' : '') + seDay(p.at) + '</small></span><span class="hm-a">' + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>').join('') + '</div>' : '<p class="hm-none">None yet</p>');
@@ -21724,8 +21749,8 @@ async function pzBizDraw() {
 function pzReqAdd(id) { const r = pzBiz.requests.find((x) => x.id === id); if (!r) return; switchTab('capture'); resetForm(); showSavedNext(null); pzReq = r; cap.name = r.name; $('f-name').value = r.name; if (r.address) { cap.address = r.address; $('f-address').value = r.address; } renderSaveState(); window.scrollTo(0, 0); }
 const pzWho = (r) => r.by || r.email || 'the business';
 function pzLinkCard(p) { return pzReq && !(p.owners || []).some((o) => o.role === 'owner') ? '<div class="pl-card pz-now"><span class="pz-t"><b>' + hmE(pzWho(pzReq)) + ' asked us to add ' + hmE(pzReq.name) + '</b><small>They can add photos and a menu once it’s theirs</small></span>' + cmB('data-pz-link', 'Link to this business', 'go') + '</div>' : ''; }
-function pzReqAsk() { const r = pzReq, p = pzCur; if (!r || !p) return; cmBox('Link ' + p.name + ' to ' + pzWho(r) + '?', 'They asked us to add ' + r.name, 'Link', async () => pzReqLink(r, p)); const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); d.querySelector('[data-no]').textContent = 'Not now'; }
-async function pzReqLink(r, p) { const { error } = await db.rpc('panel_place_request_link', { p_request: r.id, p_id: p.id }).then((x) => x, () => ({ error: {} })); if (error && !/answered/.test(error.message || '')) return /owned/.test(error.message || '') ? 'Another business has this place' : 'Didn’t link. Try again.'; pzReq = null; pzBiz.requests = pzBiz.requests.filter((x) => x.id !== r.id); pzCount(); pnSide(); plToast(error ? 'That request is answered' : 'Linked to ' + pzWho(r)); if (pnTab === 'spots') pzRender(); }
+function pzReqAsk(r = pzReq, p = pzCur) { if (!r || !p) return; cmBox('Link ' + p.name + ' to ' + pzWho(r) + '?', 'They asked us to add ' + r.name, 'Link', async () => pzReqLink(r, p)); const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); d.querySelector('[data-no]').textContent = 'Not now'; }
+async function pzReqLink(r, p) { const { error } = await db.rpc('panel_place_request_link', { p_request: r.id, p_id: p.id }).then((x) => x, () => ({ error: {} })); if (error && !/answered/.test(error.message || '')) return /owned/.test(error.message || '') ? 'Another business has this place' : 'Didn’t link. Try again.'; pzReq = null; pzBiz.requests = pzBiz.requests.filter((x) => x.id !== r.id); pzCount(); pnSide(); hmDraw(); plToast(error ? 'That request is answered' : 'Linked. They haven’t been emailed yet'); if (pnTab === 'spots') { if (pzPath() === 'p-' + p.id) pzRender(); else pzGo('p-' + p.id, 'replaceState'); } }   // W-533: the email's action goes here when Web names it
 async function pzOwnerSet(id, who, on) { const { error } = await db.rpc('panel_place_owner_set', { p_id: id, p_organiser: who, p_on: on }).then((x) => x, () => ({ error: {} })); return error ? (/owned/.test(error.message || '') ? 'Another business has this place' : on ? 'Didn’t undo. Try again.' : 'Didn’t save. Try again.') : ''; }
 function pzOwnerAsk(who) { const p = pzCur, o = (p.owners || []).find((x) => x.organiser_id === who); if (!o) return; cmBox('Remove ' + o.name + ' from ' + p.name + '?', 'They can’t change this place any more', 'Remove owner', async () => { const bad = await pzOwnerSet(p.id, who, false); if (bad) return bad; plToast('Owner removed', async () => { const no = await pzOwnerSet(p.id, who, true); plToast(no || 'Undone'); if (!no && pnTab === 'spots') pzRender(); }); if (pnTab === 'spots') pzRender(); }); }
 /** The other Places screens. A row with nothing in it is left out; one whose number isn't in yet stays. */
@@ -21737,7 +21762,7 @@ async function pzHomeDraw() {
   const box = $('pz-main'); if (!pzHome) box.innerHTML = pzBox() + pzWait; const h = await pzCountLoad(); if (pnTab !== 'spots' || pzPath()) return; const typed = $('pz-q') && document.activeElement === $('pz-q'); if (typed) pzQ = $('pz-q').value; if (!h) { box.innerHTML = pzBox() + pzErr; return; }
   const n = pzNeed, fx = Object.values(h.fixed || {}).reduce((a, b) => a + (Number(b) || 0), 0), N = (x) => Number(x).toLocaleString('en-US');
   box.innerHTML = pzBox() + '<div class="pz-tiles">' + (n ? '<div class="pz-tile" aria-current="true"><b class="red">' + N(n) + '</b><span>Need you</span></div>' : '') + (fx ? '<button type="button" class="pz-tile" data-pz-go="fixed"><b>' + N(fx) + '</b><span>Fixed by Suna this week</span></button>' : '') + (h.total ? '<div class="pz-tile"><b>' + N(h.total) + '</b><span>Places on Suna</span></div>' : '') + '</div>'
-    + (n ? '<div class="hm-h"><h3>Need you</h3></div><div class="hm-t c12">' + pcRows.map((c) => '<div class="hm-r">' + pzPic('') + '<span class="pz-t"><button type="button" class="hm-n" data-pz-claim="' + hmE(c.id) + '">' + hmE(c.place) + '</button><small>' + hmE(String(c.address || '').split(',')[0]) + '</small></span><span class="pz-t"><b>Somebody claims it</b><small>' + hmE(pcWho(c)) + '</small></span><span class="hm-a">' + cmB('data-pz-claim="' + hmE(c.id) + '" aria-label="Open the claim on ' + hmE(c.place) + '"', 'Open the claim') + '</span></div>').join('') + pzBiz.requests.map((r) => '<div class="hm-r">' + pzPic('') + '<span class="pz-t"><b>' + hmE(r.name) + '</b><small>' + hmE(pzHouse(r.address)) + '</small></span><span class="pz-t"><b>New place to add</b><small>' + hmE(pzWho(r)) + '</small></span><span class="hm-a">' + cmB('data-pz-req="' + hmE(r.id) + '" aria-label="Add ' + hmE(r.name) + '"', 'Add the place', 'go') + '</span></div>').join('') + (h.need || []).map((r) => { const p = r.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + hmE(r.why || '') + '</b><small>' + pzFound(r) + '</small></span><span class="hm-a">' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + hmE(r.key) + '" aria-label="' + PZ_ACT[r.kind] + ', ' + hmE(p.name) + '"', PZ_ACT[r.kind], 'go') : '') + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing needs you</p>')
+    + (n ? '<div class="hm-h"><h3>Need you</h3></div><div class="hm-t c12">' + pcRows.map((c) => '<div class="hm-r">' + pzPic('') + '<span class="pz-t"><button type="button" class="hm-n" data-pz-claim="' + hmE(c.id) + '">' + hmE(c.place) + '</button><small>' + hmE(String(c.address || '').split(',')[0]) + '</small></span><span class="pz-t"><b>Somebody claims it</b><small>' + hmE(pcWho(c)) + '</small></span><span class="hm-a">' + cmB('data-pz-claim="' + hmE(c.id) + '" aria-label="Open the claim on ' + hmE(c.place) + '"', 'Open the claim') + '</span></div>').join('') + pzBiz.requests.map((r) => '<div class="hm-r">' + pzPic('') + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="request-' + hmE(r.id) + '">' + hmE(r.name) + '</button><small>' + hmE(pzHouse(r.address)) + '</small></span><span class="pz-t"><b>New place to add</b><small>' + hmE(pzWho(r)) + '</small></span><span class="hm-a">' + cmB('data-pz-go="request-' + hmE(r.id) + '" aria-label="Open the request for ' + hmE(r.name) + '"', 'Open') + '</span></div>').join('') + (h.need || []).map((r) => { const p = r.place || {}; return '<div class="hm-r">' + pzPic(p.photo) + '<span class="pz-t"><button type="button" class="hm-n" data-pz-go="p-' + p.id + '">' + hmE(p.name) + '</button><small>' + hmE(p.area || '') + '</small></span><span class="pz-t"><b>' + hmE(r.why || '') + '</b><small>' + pzFound(r) + '</small></span><span class="hm-a">' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + hmE(r.key) + '" aria-label="' + PZ_ACT[r.kind] + ', ' + hmE(p.name) + '"', PZ_ACT[r.kind], 'go') : '') + cmB('data-pz-go="p-' + p.id + '" aria-label="Open ' + hmE(p.name) + '"', 'Open') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing needs you</p>')
     + '<div id="pz-more">' + pzMore() + '</div>';
   if (typed) { const q = $('pz-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 }
@@ -21831,13 +21856,13 @@ function pzHeld() {
   const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); d.querySelector('[data-no]').textContent = 'Not now';
 }
 async function pzHideDo(id, on, why, word) { const r = await pzHide(id, on, why); if (!r && pzStays) { pzHeld(); return false; } if (!r) { plToast(on ? 'Didn’t hide. Try again.' : 'Didn’t come back. Try again.'); return false; } plToast(word, async () => { if (await pzHide(id, !on, why)) { if (pnTab === 'spots') pzRender(); } else plToast('Didn’t undo. Try again.'); }); if (pnTab === 'spots') pzRender(); return true; }
-$('pane-spots').addEventListener('submit', (ev) => { ev.preventDefault(); pzSearch(); });
+$('pane-spots').addEventListener('submit', (ev) => { ev.preventDefault(); if (ev.target.id === 'pz-rfind') pzReqFind(); else pzSearch(); });
 $('pane-spots').addEventListener('click', async (ev) => {
   const el = ev.target.closest('button'); if (!el || el.disabled || el.type === 'submit') return; const d = el.dataset, e = pzEd, name = (id) => ((pzRows || []).find((p) => p.id === id) || pzCur || {}).name || 'this place';
   if (d.pzGo && el.closest('#pz-main .c12') && !(e && e.dirty) && npRows.some((r) => 'p-' + r.id === d.pzGo)) { history.pushState({ pn: 'newp' }, '', '/panel/places/waiting/' + d.pzGo.slice(2) + location.search); switchTab('newp'); return; }   // a place somebody added opens P-007's page, where it can be approved, matched or not approved with a reason
   if ('pzGo' in d) { if (e && e.dirty) { pzAsk = d.pzGo || ' '; pzFoot(); return; } pzGo(d.pzGo); return; } if ('pzNo' in d) { pzAsk = ''; pzFoot(); return; } if ('pzLeave' in d) { const to = pzAsk.trim(); pzGo(to); return; }
   if ('pzCancel' in d) { const to = pzRows || pzFresh ? 'find' : ''; if (e.dirty) { pzAsk = to || ' '; pzFoot(); } else pzGo(to); return; } if ('pzSave' in d) { pzSave(); return; }
-  if ('pzAgain' in d) { pzMsg = ''; pzRender(); return; } if (d.pzTab) { switchTab(d.pzTab); return; } if (d.pzClaim) { pcGo(d.pzClaim); return; } if (d.pzReq) { pzReqAdd(d.pzReq); return; } if (d.pzOwner) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzOwnerAsk(d.pzOwner); return; } if ('pzLink' in d) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzReqAsk(); return; } if (d.pzOk) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzSettle(d.pzOk, el); return; } if (d.pzUndo) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzUndo(d.pzUndo, el); return; }
+  if ('pzAgain' in d) { pzMsg = ''; pzRender(); return; } if (d.pzTab) { switchTab(d.pzTab); return; } if (d.pzClaim) { pcGo(d.pzClaim); return; } if (d.pzRadd) { pzReqAdd(d.pzRadd); return; } if (d.pzRlink) { pzReqAsk(pzBiz.requests.find((x) => x.id === pzRq.id), (pzRq.rows || []).find((x) => x.id === d.pzRlink)); return; } if (d.pzOwner) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzOwnerAsk(d.pzOwner); return; } if ('pzLink' in d) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzReqAsk(); return; } if (d.pzOk) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzSettle(d.pzOk, el); return; } if (d.pzUndo) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } pzUndo(d.pzUndo, el); return; }
   if (d.pzNeed) { const k = d.pzNeed; if (k === 'pin') { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } openExisting(pzCur.id); return; } const f = k === 'photo' ? $('pz-file').parentElement : $('pz-' + k); f.scrollIntoView({ block: 'center' }); if (k === 'photo') $('pz-file').click(); else f.focus(); return; }
   if ('pzShow' in d) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } el.disabled = true; const p = pzCur, r = await pzShow(p); plToast(r === 'live' ? 'It’s on Suna now' : r === 'kept' ? 'A check keeps it off Suna' : r === 'back' ? 'It isn’t on Suna yet' : 'Didn’t show. Try again.'); if (r === 'live' || r === 'back') { pzStale(); pzEd = null; if (pnTab === 'spots') pzRender(); } else el.disabled = false; return; }
   if (d.pzWho) { e.cred.who = d.pzWho; e.dirty = true; const b = $('pz-cr'); b.outerHTML = pzCredHTML(e); const n = document.querySelector('#pz-cr [data-pz-who="' + d.pzWho + '"]'); if (n) n.focus(); return; }
@@ -22003,6 +22028,7 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
   window.pnForward = function () {
     if (!pnOn() || !location.pathname.startsWith('/field') || /[?&](fixture|staff)=1/.test(location.search)) return;
     const pl = /^#place=([0-9a-f-]{36})$/i.exec(location.hash); if (pl) { history.replaceState(null, '', '/panel/places' + location.search); pzGo('p-' + pl[1].toLowerCase()); return; }   // W-520: the link staff get by email
+    const pr = /^#request=([0-9a-f-]{36})$/i.exec(location.hash); if (pr) { history.replaceState(null, '', '/panel/places' + location.search); pzGo('request-' + pr[1].toLowerCase()); return; }   // P-027: the staff email for a new place (W-533)
     const pc = /^#claim=([0-9a-f-]{36})$/i.exec(location.hash); if (pc) { history.replaceState(null, '', '/panel/places/menus' + location.search); pcGo(pc[1].toLowerCase()); return; }   // P-026: the link in the staff email (W-528)
     const t = pnFromHash(location.hash) || 'wait'; history.replaceState(null, '', pnPath(t) + location.search + (/^#event=/.test(location.hash) ? location.hash : ''));
   };
