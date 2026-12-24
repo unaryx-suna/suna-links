@@ -88,7 +88,7 @@ else {
     const card = await p.locator('#tp-det-list').innerText();
     assert.match(card, /Full name\s*AINA BINTI RAHMAN\s*Read from IC\s*Edit\s*Looks right\s*Sign-in email\s*aina@example\.com\s*Copy[\s\S]*Race\s*Malay[\s\S]*Citizen or PR\s*Citizen[\s\S]*IC number\s*•••• 5678\s*Read from IC\s*Edit\s*Looks right[\s\S]*Account number\s*•••• 8901\s*Show\s*Copy[\s\S]*EPF\s*Not given[\s\S]*LINDUNG 24 Jam\s*Not given/);
     assert.doesNotMatch(card, /990101-14-5678|512345678901/, 'OD-web-W425-3: masked until Show');
-    const ln = await p.locator('#tp-det-list a').first().evaluate((a) => { const c = getComputedStyle(a); return [c.color, c.textDecorationLine]; }); assert.deepEqual(ln, ['rgb(201, 191, 255)', 'none'], 'OD-web-W425-2');
+    const ln = await p.locator('#tp-det-list a').first().evaluate((a) => { const c = getComputedStyle(a); return [c.color, c.textDecorationLine]; }); assert.deepEqual(ln, ['rgb(169, 221, 182)', 'none'], 'OD-web-W425-2');
     const ic = p.locator('.md-r', { hasText: 'Account number' }); await ic.locator('[data-show]').click(); assert.match(await ic.innerText(), /512345678901\s*Hide/);
     await ic.locator('[data-show]').click(); assert.match(await ic.innerText(), /•••• 8901/);
     const em = await p.locator('.md-r', { hasText: 'Personal email' }).locator('.v').evaluate((v) => v.getClientRects().length && v.innerHTML); assert.match(em, /@<wbr>/);
@@ -103,7 +103,7 @@ else {
     await p.locator('[data-tp-ex="ic"]').click(); await p.waitForTimeout(400);
     assert.equal(await p.locator('#ex-ic_name').inputValue(), 'AINA BINTI RAHMAN');
     assert.equal(await p.locator('#ex-sub').textContent(), 'Aina’s IC'); assert.equal(await p.locator('#ex-state').textContent(), '');
-    await p.locator('#ex-ic_number').focus(); assert.equal(await p.locator('#ex-ic_number').evaluate((e) => getComputedStyle(e).outlineColor), 'rgb(201, 191, 255)', 'OD-web-W425-4'); assert.equal(await p.locator('#ex-ic_number').inputValue(), '990101-14-5678');
+    await p.locator('#ex-ic_number').focus(); assert.equal(await p.locator('#ex-ic_number').evaluate((e) => getComputedStyle(e).outlineColor), 'rgb(169, 221, 182)', 'OD-web-W425-4'); assert.equal(await p.locator('#ex-ic_number').inputValue(), '990101-14-5678');
     await p.locator('#ex-ic_name').fill('AINA BINTI RAHMAN ALI');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/extract-text-1440.png` });
     await p.locator('#ex-save').click(); await p.waitForTimeout(400);

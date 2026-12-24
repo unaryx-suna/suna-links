@@ -5,5 +5,5 @@ const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8
 assert.match(html, /const ib = stat\(hc\('inbox'\), 'new in the inbox'\); ib\.classList\.add\('dk-ib'\); if \(hc\('inbox'\) > 0\) ib\.classList\.add\('on'\);/);
 assert.match(html, /ib\.onclick = \(\) => switchTab\('inbox'\);/);
 assert.match(html, /stats\.append\(ib, stat\(hc\('payments'\)/);
-assert.match(html, /\.dk-ib\.on b \{ color: #B3A6FF; \}/);
+assert.match(html, /\.dk-ib\.on b \{ color: var\(--lil2\); \}/);
 console.log('w314-panel: all passed');
