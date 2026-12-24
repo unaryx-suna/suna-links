@@ -63,7 +63,7 @@ else {
   });
   for (const [th, w] of [['light', 1440], ['dark', 1440], ['light', 390], ['dark', 390]]) await t(th + ' ' + w + ': No location yet on the row; what they added shows on the request', async () => {
     const g = '-' + th + '-' + w, { ctx, p } = await open(th, w, '&bizd=1'); await wire(p, 'ok'); await p.evaluate(() => { categories = ['Cafe & Workspace', 'Museum']; renderCategories(); }); assert.match(await txt(p, '#pz-main'), /Warung Kak Ros Lorong Haji Taib 2 No location yet New place to add/); await fine(p, w, 'places' + g);
-    await p.click('#pz-main .hm-b[data-pz-go^="request-"]'); await p.waitForSelector('#pz-ra'); assert.match(await txt(p, '#pz-main'), /Location No location yet Category Cafe & Workspace Phone \+60 3 0000 0000 Hours .*8 AM to 5 PM.* Photo Open Photo by Ros Business Warung Kak Ros/); await fine(p, w, 'request' + g);
+    await p.click('#pz-main .hm-b[data-pz-go^="request-"]'); await p.waitForSelector('#pz-ra'); assert.match(await txt(p, '#pz-main'), /Location No location yet .*Kind Cafe & Workspace Photos 3 Open Photos by Ros Hours .*8 AM to 5 PM.* Phone \+60 3 0000 0000/); await fine(p, w, 'request' + g);
     await ctx.close();
   });
   await t('no page errors', () => assert.deepEqual(errs, []));
