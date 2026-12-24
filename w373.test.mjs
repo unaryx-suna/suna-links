@@ -282,7 +282,7 @@ await t('a refused row says so and the others still land', async () => {
 await t('the page: Add an event + Import from a CSV in Events, an Edit on every row, busy states, no double send', () => {
   assert.match(H, /<button class="ghost" type="button" id="ev-add">Add an event<\/button><button class="ghost" type="button" id="ev-csv">Import from a CSV<\/button>/);
   assert.match(H, /edit\.onclick = \(\) => openEventEditor\(row\.id\);/);
-  assert.match(H, /'<div class="ed-acts"><button class="primary" type="button" id="ed-pub">Publish<\/button><button class="ghost" type="button" id="ed-draft">Save as draft<\/button>' \+ \(ed\.id \? '<button class="ghost" type="button" id="ed-del">Delete<\/button>' : ''\) \+ '<\/div>'/);
+  assert.match(H, /'<div class="ed-acts"><button class="primary" type="button" id="ed-pub">Publish<\/button><button class="ghost" type="button" id="ed-draft">Save as draft<\/button>' \+ \(ed\.id && EV_DEL \? '<button class="ghost" type="button" id="ed-del">Delete<\/button>' : ''\) \+ '<\/div>'/);
   assert.match(H, /if \(edBusy \|\| !ed\) return;/); assert.match(H, /btn\.textContent = 'One moment…';/);
   assert.match(H, /if \(csvBusy \|\| !csvRows\.some\(\(x\) => x\.verdict === 'ready' && !x\.added\)\) return;\n  csvBusy = true; const b = \$\('csv-add'\); b\.disabled = true; b\.textContent = 'One moment…';/);
   assert.match(H, /<h1 id="csv-h">Import events from a CSV<\/h1>/);
