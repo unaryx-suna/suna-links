@@ -1185,7 +1185,7 @@
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
-    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-camp, #app > #pane-newp, #app > #pane-spots, #app > #pane-users, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
+    #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-camp, #app > #pane-newp, #app > #pane-spots, #app > #pane-users, #app > #pane-lands, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
     #te-sheet { align-items: stretch; justify-content: flex-end; }   /* OD-web-W423-6 */
     #ex-sheet, #md-sheet, #ce-sheet, #fd-sheet { align-items: stretch; justify-content: flex-end; }   /* W-425 / W-426: side panels at 1440 */
@@ -1698,6 +1698,20 @@
   .us-cols { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 28px; align-items: start; } .us-dl { padding: 4px 16px; } .us-dl p { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; margin: 0; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; } .us-dl p:first-child { border-top: 0; } .us-dl span { color: var(--muted); } .us-dl b { overflow-wrap: anywhere; }
   .us-act { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .us-act div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); } .us-act b { display: block; font-size: 24px; line-height: 30px; } .us-act span { color: var(--muted); font-size: 14px; }
   .us-card { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); } .us-card span { flex: 1; min-width: 0; } .us-card b, .us-card small { display: block; overflow-wrap: anywhere; } .us-card small { color: var(--muted); font-size: 14px; }
+  /* P-053 Countries */
+  .cy-find { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; } #pane-lands .cy-find input { flex: 1; min-width: 0; width: auto; min-height: 48px; margin: 0; } .cy-find .hm-b { min-height: 48px; padding: 0 22px; } #cy-n { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+  .cy-list { padding: 0 16px; } .cy-list > div { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; } .cy-list > div + div, .cy-r + .cy-r, .cy-lg + .cy-lg { border-top: 1px solid var(--line); } .cy-list > div > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .cy-list b { font-size: 16px; }
+  .cy-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; align-items: start; } .cy-cols > div { min-width: 0; } .cy-card { padding: 4px 16px; } .cy-p { margin: 0; padding: 12px 0; font-size: 15px; line-height: 23px; overflow-wrap: anywhere; } .cy-no { margin: 0; padding: 14px 0; color: var(--muted); font-size: 15px; }
+  .cy-r { display: flex; align-items: center; gap: 8px; min-height: 58px; padding: 10px 0; } .cy-r > .t { flex: 1; min-width: 0; font-size: 15px; line-height: 21px; overflow-wrap: anywhere; } .cy-r .t .hm-tag { display: table; margin: 5px 0 0; padding: 3px 8px; } .cy-a { display: flex; align-items: center; gap: 4px; flex: none; } .cy-a .hm-b { min-height: 36px; padding: 0 9px; } .cy-a .hm-b:disabled { opacity: .4; }
+  .cy-ph { flex: none; width: 56px; height: 56px; border-radius: 12px; object-fit: cover; } span.cy-ph { border: 1px dashed #8A8796; }
+  .cy-sw { display: inline-flex; flex: none; width: auto; min-height: 32px; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--muted); font: 700 14px/1 var(--font); box-shadow: none; } .cy-sw i { display: flex; align-items: center; padding: 0 9px; font-style: normal; } .cy-sw[aria-checked="true"] i:first-child { background: #2E5B3B; color: #fff; } .cy-sw[aria-checked="false"] i:last-child { background: rgba(255,255,255,.14); color: var(--text); } html.pnl .cy-sw[aria-checked="true"] i:first-child { background: #5A44C8; } html.pnl .cy-sw[aria-checked="false"] i:last-child { background: #ECE9FA; color: #140F2E; }
+  .cy-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0; } .cy-chips > span { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 6px 0 14px; border-radius: 999px; background: rgba(255,255,255,.1); font-size: 14px; font-weight: 700; } html.pnl .cy-chips > span { background: #ECE9FA; } .cy-chips .hm-b { min-height: 30px; padding: 0 10px; } html:not(.pnl) .cy-chips .hm-b { background: var(--card); }
+  .cy-cur { display: grid; grid-template-columns: 110px minmax(0, 1fr) 90px; gap: 0 12px; padding: 0 0 14px; } .cy-cur em { grid-column: 1 / -1; }
+  .cy-lg { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 8px 0; font-size: 15px; } .cy-lg span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .cy-lg small { flex: none; color: var(--muted); font-size: 14px; }
+  .cy-box textarea { width: 100%; min-height: 104px; margin: 0; box-sizing: border-box; } .cy-box .cy-ct { margin: 6px 0 0; text-align: right; font-size: 14px; } .cy-box .pl-acts { justify-content: flex-start; margin-top: 18px; } html:not(.pnl) .cy-box :is(input, textarea):focus { outline: 2px solid #A9DDB6; outline-offset: 0; } .cy-box .cy-sr { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; color: var(--muted); font-size: 14px; font-weight: 600; } .cy-box .cy-pr { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; } .cy-box .cy-pr .cy-ph { width: 72px; height: 72px; } .cy-box > div { max-height: calc(100dvh - 40px); overflow-y: auto; box-sizing: border-box; }
+  .cy-ticks { max-height: min(300px, 40dvh); margin: 10px 0 0; overflow-y: auto; } .cy-ticks label { display: flex; align-items: center; gap: 12px; min-height: 46px; margin: 0; color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; } .cy-ticks label + label { border-top: 1px solid var(--line); } .cy-ticks input { flex: none; width: 22px !important; height: 22px; min-height: 0 !important; margin: 0; accent-color: #2E5B3B; } html:not(.pnl) .cy-ticks input { color-scheme: dark; } html.pnl .cy-ticks input { accent-color: #5A44C8; }
+  @media (max-width: 1399px) { .cy-cols { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 899px) { #cy-main { padding-top: 12px; } .cy-r { flex-wrap: wrap; } .cy-r:has(.cy-ph) > .t { flex-basis: 90px; } .cy-r:not(:has(.cy-ph)) > .t { flex-basis: 100%; } .cy-a { flex: 1 0 100%; flex-wrap: wrap; } .cy-a .hm-b, .cy-sw, .cy-chips .hm-b { min-height: 44px; } .cy-a { gap: 6px; } .cy-a .hm-b { padding: 0 12px; } .cy-r > .cy-sw + .cy-a { margin: 0; } #cy-main .us-top { flex-wrap: nowrap; } #cy-main .us-top > div { min-width: 0; } #cy-main .us-top .hm-a { flex: none; margin-left: auto; } .cy-chips > span { min-height: 48px; padding-right: 2px; } .cy-cur { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .cy-cur label:nth-child(2) { grid-column: 1 / -1; grid-row: 2; } .cy-lg { flex-wrap: wrap; } .cy-lg span { flex-basis: 100%; } .cy-lg small { flex: 1; } }
   @media (max-width: 899px) { #us-main { padding-top: 12px; } .us-find { flex-wrap: wrap; } .us-find small { flex-basis: 100%; } #pane-users .hm-th { display: none; } #pane-users .c15 .hm-r { grid-template-columns: minmax(0, 1fr); gap: 6px 12px; padding: 12px 14px; } #pane-users .c15 .hm-r > .us-who { grid-column: 1; } #pane-users .c15 .hm-r > .hm-a { grid-column: 1; grid-row: auto; order: 9; margin-top: 6px; } #pane-users .c15 .us-c { grid-column: 1 / -1; white-space: normal; font-size: 14px; } .us-c[data-l]::before { content: attr(data-l) ' '; color: var(--muted); } .us-c:empty, .us-tags:empty { display: none; } .us-dl p { grid-template-columns: 96px minmax(0, 1fr); } .us-cols { grid-template-columns: minmax(0, 1fr); gap: 22px; } .us-act { grid-template-columns: repeat(2, minmax(0, 1fr)); } .us-top .hm-a { margin-left: 0; flex-basis: 100%; min-width: 0; flex-wrap: wrap; justify-content: flex-start; } }
   .us-c { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* P-012 Leads */
@@ -1893,8 +1907,8 @@
   .sm-notice { max-height: 86vh; overflow-y: auto; } .sm-notice a { color: var(--lil); } .sm-notice p { margin: 0 0 12px; } .sm-notice h2 { font-size: 18px; margin: 24px 0 12px; }   /* Themis's notice, English then BM */
 
   /* ── W-407 (Ops - Design 10 Dec, Brian approved 16:21): one spacing rule for the Team pages and the staff app ── */
-  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-spots, #pane-users, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
-  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-spots, #pane-users, #pane-suna { padding-left: 32px; padding-right: 32px; } }
+  #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-spots, #pane-users, #pane-lands, #pane-suna, #staff-app { padding-left: 20px; padding-right: 20px; }
+  @media (min-width: 900px) { #pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #pane-explore, #pane-earn, #pane-lboard, #pane-plead, #pane-biz, #pane-camp, #pane-newp, #pane-spots, #pane-users, #pane-lands, #pane-suna { padding-left: 32px; padding-right: 32px; } }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads) .tm-head, :is(#pane-leads) > .sub { margin-bottom: 24px; }
   :is(#pane-team, #pane-shifts, #pane-photos, #pane-links, #pane-leads, #staff-app) .home-h { margin: 32px 0 12px; }
   #ld-list > * + *, #ph-groups > * + *, #lk-list > * + * { margin-top: 12px; }   /* lists; grids (people, board) use gap */
@@ -2534,7 +2548,8 @@
   <div class="wrap" id="pane-biz" hidden><div id="bz-main"></div></div>
   <div class="wrap" id="pane-newp" hidden><div id="np-main"></div></div>   <!-- P-007 places people add: waiting, and not approved -->
   <div class="wrap" id="pane-spots" hidden><div id="pz-main"></div></div>   <!-- P-016 Places -->
-  <div class="wrap" id="pane-users" hidden><div id="us-main"></div></div>   <!-- P-029 Users -->
+  <div class="wrap" id="pane-lands" hidden><div id="cy-main"></div></div>   <!-- P-053 Countries -->
+<div class="wrap" id="pane-users" hidden><div id="us-main"></div></div>   <!-- P-029 Users -->
   <div class="wrap" id="pane-camp" hidden><div id="cm-main"></div><div id="cm-notice" hidden><div id="cm-nbar"></div><div class="pl-cols"><section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card wn-side" id="wn-side"><div id="wn-bd"></div><div class="wn-ft" id="wn-ft"></div></div></section><div id="cm-nside"></div></div></div></div>   <!-- P-014 Campaigns; the App notice form (P-006) sits in its own page -->
   <div class="wrap" id="pane-expenses" hidden><div class="sx-grid" id="sx-grid"><div class="sx-main" id="sx-main"></div><aside class="sx-pane" id="sx-pane" aria-label="Expense" hidden></aside></div></div>   <!-- P-003 Team > Expenses (admin only) -->
   <div class="wrap" id="pane-pay" hidden><div id="py-main"></div></div>   <!-- W-456 Team > Pay (admin only) -->   <!-- W-444 Business (admin only) -->
@@ -3568,7 +3583,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v250';
+const BUILD = 'field-v251';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -8452,6 +8467,7 @@ function switchTab(which) {
   $('pane-camp').hidden = which !== 'camp';   // P-014 Campaigns
   $('pane-spots').hidden = which !== 'spots';   // P-016 Places
   $('pane-users').hidden = which !== 'users';   // P-029 Users
+  $('pane-lands').hidden = which !== 'lands';   // P-053 Countries
   $('pane-pay').hidden = which !== 'pay';   // W-456 Team > Pay
   $('pane-expenses').hidden = which !== 'expenses';   // P-003 Team > Expenses
   $('pane-pmenu').hidden = which !== 'pmenu';   // W-465 Places > Menus and claims
@@ -8492,6 +8508,7 @@ function switchTab(which) {
   if (which === 'camp') cmRender();   // P-014
   if (which === 'spots') setTimeout(() => { if (pnTab === 'spots') pzRender(); }, 0);   // P-016: after the address is set
   if (which === 'users') setTimeout(() => { if (pnTab === 'users') usRender(); }, 0);   // P-029: after the address is set
+  if (which === 'lands') setTimeout(() => { if (pnTab === 'lands') cyRender(); }, 0);   // P-053: after the address is set
   if (which === 'pay') pyLoad();   // W-456
   if (which === 'expenses') sxLoad();   // P-003
   if (which === 'pmenu') pmRender();   // W-465
@@ -22235,6 +22252,130 @@ $('pane-users').addEventListener('click', (ev) => {
   if (d.usBiz) { ogSel = d.usBiz; ogFilter = 'all'; switchTab('orgs'); if (ogRows.length) ogDetail(); else loadOrgs().then(() => { if (pnTab === 'orgs') ogDetail(); }); }
 });
 
+/* ── P-053 Countries (P-019; Brian approved the frames 25 Dec 18:34, Figma 4218:1128). Admin only: every call below is refused by the server for anyone else.
+   One Save for the whole page: only the parts that changed are sent, with the 'rev' the page was opened with, so nobody writes over a newer save. ── */
+const CY_PATH = /^\/panel\/countries\/([a-z]{2})\/?$/i, CY_PARTS = ['known_for', 'fun_facts', 'animals', 'official_languages', 'languages_spoken', 'currency_code', 'currency_name', 'currency_symbol', 'foods'];
+let cySub = '', cyKeep = '', cyQ = '', cyRows = null, cyEd = null, cySeq = 0;
+const cyPath = () => { if (!location.pathname.startsWith('/panel')) return cySub; const m = CY_PATH.exec(location.pathname); return m ? m[1].toUpperCase() : ''; };
+const cyRpc = (n, a) => db.rpc(n, a).then((r) => (r.error ? { bad: 1 } : { data: r.data }), () => ({ bad: 1 }));
+const cyErr = '<p class="err">Couldn’t load. <button class="linkish" type="button" data-cy-again>Try again</button></p>', cyWait = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>';
+const cyFold = (s) => String(s || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+const cyDiff = (e) => CY_PARTS.filter((k) => JSON.stringify(e.now[k]) !== JSON.stringify(e.was[k])), cyDirty = () => !!cyEd && cyDiff(cyEd).length > 0;
+function cyGo(code, how) {
+  cySub = code; cyEd = null; if (location.pathname.startsWith('/panel')) { const to = '/panel/countries' + (code ? '/' + code.toLowerCase() : '') + location.search; if (location.pathname + location.search !== to) history[how || 'pushState']({ pn: 'lands' }, '', to); }
+  if (pnTab === 'lands') { cyRender(); pnHead('lands'); window.scrollTo(0, 0); } else { cyKeep = code; switchTab('lands'); }
+}
+/** Leaving with changes asks once. */
+function cyLeave(go) { if (!cyDirty()) { go(); return; } cyBox('Leave without saving?', '', 'Leave', () => { cyEd = null; go(); return ''; }, 'Keep editing'); }
+function cyRender() { const c = cyPath(); cySub = c; if (cyEd && cyEd.code !== c) cyEd = null; return c ? cyOne(c) : cyList(); }
+async function cyList() {
+  const seq = ++cySeq; if (cyRows) cyTable(); else $('cy-main').innerHTML = cyWait; const r = await cyRpc('panel_countries_list'); if (seq !== cySeq || pnTab !== 'lands' || cyPath()) return;
+  if (r.bad || !r.data) { if (!cyRows) $('cy-main').innerHTML = cyErr; return; } cyRows = r.data.slice().sort((a, b) => a.name.localeCompare(b.name)); cyTable();
+}
+function cyTable() {
+  const q = cyFold(cyQ), L = cyRows.filter((c) => cyFold(c.name).includes(q)), n = cyRows.length, had = document.activeElement && document.activeElement.id === 'cy-q';
+  $('cy-main').innerHTML = '<form class="cy-find" id="cy-find" role="search"><input type="search" id="cy-q" aria-label="Find a country" placeholder="Search countries" autocomplete="off" spellcheck="false" maxlength="60" value="' + hmE(cyQ) + '"><button type="submit" class="hm-b go">Search</button></form>'
+    + (L.length ? '<p id="cy-n">' + (q ? L.length + ' of ' : '') + n + (n === 1 ? ' country' : ' countries') + '</p><div class="pl-card cy-list">' + L.map((c) => '<div><span><b>' + hmE(c.name) + '</b>' + (c.facts ? '' : seTag('', 'No facts yet')) + '</span>' + cmB('data-cy="' + hmE(c.code) + '" aria-label="Open ' + hmE(c.name) + '"', 'Open') + '</div>').join('') + '</div>' : '<p class="hm-none">No country matches that.</p>'); if (had) $('cy-q').focus();
+}
+async function cyOne(code, fresh) {
+  const seq = ++cySeq, top = '<div class="us-top">' + cmB('data-cy-back', 'Back') + '</div>'; if (cyEd && !fresh) { cyPage(); return; } if (!cyEd) $('cy-main').innerHTML = top + cyWait;
+  const r = await cyRpc('panel_country_facts_get', { p_code: code }); if (seq !== cySeq || pnTab !== 'lands' || cyPath() !== code) return;
+  if (r.bad || !r.data) { if (cyEd) { plToast('Couldn’t load. Try again.'); return; } $('cy-main').innerHTML = top + (r.bad ? cyErr : '<p class="hm-none">We couldn’t find that country.</p>'); return; }
+  const d = r.data, was = {}; for (const k of CY_PARTS) was[k] = /^(fun_facts|animals|.*languages.*|foods)$/.test(k) ? d[k] || [] : d[k] || ''; cyEd = { code, name: d.name, rev: d.rev, was, now: JSON.parse(JSON.stringify(was)), langs: d.languages || [], curs: d.currencies || [], log: d.changes || [], err: {} }; cyPage();
+}
+const CY_L = { fun_facts: ['a fun fact', 'the fun facts'], animals: ['the animal', 'the animals'], foods: ['the dish', 'the dishes'] };
+/** One save in a few words, from what was stored before and after it. */
+function cySaid(g) {
+  const b = g.before || {}, a = g.after || {}, out = [], many = []; const cur = Object.keys(a).filter((k) => /^currency/.test(k)).length;
+  for (const k of ['known_for', 'fun_facts', 'foods', 'animals', 'official_languages', 'languages_spoken']) { if (!(k in a)) continue; const L = CY_L[k];
+    if (!L) { const w = { known_for: 'Known for', official_languages: 'the official languages', languages_spoken: 'the languages spoken' }[k]; out.push('changed ' + w); many.push(w); continue; } many.push(L[1]);
+    const key = (x) => (k === 'foods' ? x.id : k === 'animals' ? x.name : x), nm = (x) => (k === 'fun_facts' ? '' : ' ' + x.name), B = b[k] || [], A = a[k] || [], gone = B.filter((x) => !A.some((y) => key(y) === key(x))), came = A.filter((x) => !B.some((y) => key(y) === key(x))), same = (x) => { const { sort_order, created_at, ...r } = typeof x === 'string' ? { x } : x; return JSON.stringify(r); }, diff = A.filter((x) => { const y = B.find((z) => key(z) === key(x)); return y && same(y) !== same(x); });
+    if (came.length === 1 && gone.length === 1 && !diff.length && k !== 'foods') out.push('changed ' + L[0] + nm(came[0])); else if (came.length === 1 && !gone.length && !diff.length) out.push('added ' + L[0] + nm(came[0])); else if (gone.length === 1 && !came.length && !diff.length) out.push('removed ' + L[0] + nm(gone[0])); else if (diff.length === 1 && !came.length && !gone.length) out.push('changed ' + L[0] + nm(diff[0])); else if (!came.length && !gone.length && !diff.length) out.push('changed the order of ' + L[1]); else out.push('changed ' + L[1]); }
+  if (cur) { out.push('changed the currency'); many.push('the currency'); }
+  return out.length === 1 ? out[0] : 'changed ' + many.slice(0, -1).join(', ') + ' and ' + many[many.length - 1];
+}
+function cyPage() {
+  const e = cyEd, n = e.now, E = hmE, sec = (id, t, btn, b) => '<section class="hm-sec" id="cy-s-' + id + '"><div class="hm-h"><h2>' + t + '</h2>' + btn + '</div>' + b + '</section>', card = (b, none) => '<div class="pl-card cy-card">' + (b || '<p class="cy-no">' + none + '</p>') + '</div>';
+  const acts = (k, i, L, nm) => cmB('data-cy-up="' + k + '" data-i="' + i + '" aria-label="Move ' + E(nm) + ' up"' + (i ? '' : ' disabled'), 'Up') + cmB('data-cy-dn="' + k + '" data-i="' + i + '" aria-label="Move ' + E(nm) + ' down"' + (i < L.length - 1 ? '' : ' disabled'), 'Down') + cmB('data-cy-ed="' + k + '" data-i="' + i + '" aria-label="Edit ' + E(nm) + '"', 'Edit') + cmB('data-cy-rm="' + k + '" data-i="' + i + '" aria-label="Remove ' + E(nm) + '"', 'Remove', 'no');
+  const rows = (k, nm) => n[k].map((x, i, L) => '<div class="cy-r"><span class="t">' + E(nm(x)) + '</span><span class="cy-a">' + acts(k, i, L, nm(x)) + '</span></div>').join(''), add = (k, l) => cmB('data-cy-add="' + k + '" aria-label="' + l + '"', 'Add');
+  const dishes = n.foods.map((x, i, L) => '<div class="cy-r">' + (x.image_url ? '<img class="cy-ph" alt="" loading="lazy" src="' + E(x.image_url) + '">' : '<span class="cy-ph"></span>') + '<span class="t">' + E(x.name) + (x.image_url ? '' : seTag('', 'No photo')) + '</span>' + cySw('data-cy-on="' + i + '"', x.is_active !== false, 'Show ' + x.name + ' in the app') + '<span class="cy-a">' + acts('foods', i, L, x.name) + '</span></div>').join('');
+  const chips = (k) => (n[k].length ? '<div class="cy-chips">' + n[k].map((x, i) => '<span>' + E(x) + cmB('data-cy-rm="' + k + '" data-i="' + i + '" aria-label="Remove ' + E(x) + '"', 'Remove') + '</span>').join('') + '</div>' : ''), pick = (k, t) => cmB('data-cy-pick="' + k + '" aria-label="Pick ' + t + '"', 'Pick languages');
+  const cs = e.curs.some((c) => c.code === n.currency_code) || !n.currency_code ? e.curs : [{ code: n.currency_code }, ...e.curs], f = (l, b) => '<label class="wn-f"><span>' + l + '</span>' + b + '</label>', inp = (k, max) => '<input type="text" id="cy-' + k + '" maxlength="' + max + '" autocomplete="off" spellcheck="false" value="' + E(n[k]) + '">';
+  $('cy-main').innerHTML = '<div class="us-top">' + cmB('data-cy-back', 'Back') + '<div><h2>' + E(e.name) + '</h2></div><span class="hm-a">' + cmB('data-cy-save', e.busy ? 'Saving…' : 'Save', 'go') + '</span></div><p class="err" id="cy-bad" role="alert"' + (e.msg ? '' : ' hidden') + '>' + E(e.msg || '') + '</p><div class="cy-cols"><div>'
+    + sec('known', 'Known for', cmB('data-cy-known aria-label="' + (n.known_for ? 'Edit' : 'Add') + ' Known for"', n.known_for ? 'Edit' : 'Add'), card(n.known_for && '<p class="cy-p">' + E(n.known_for) + '</p>', 'Nothing yet'))
+    + sec('facts', 'Fun facts', add('fun_facts', 'Add a fun fact'), card(rows('fun_facts', (x) => x), 'No fun facts yet')) + sec('foods', 'Dishes', add('foods', 'Add a dish'), card(dishes, 'No dishes yet')) + '</div><div>'
+    + sec('animals', 'Animals', add('animals', 'Add an animal'), card(rows('animals', (x) => x.name), 'No animals yet'))
+    + sec('off', 'Official languages', pick('official_languages', 'official languages'), card(chips('official_languages'), 'None yet')) + sec('spoken', 'Languages spoken', pick('languages_spoken', 'languages spoken'), card(chips('languages_spoken'), 'None yet'))
+    + sec('cur', 'Currency', '', '<div class="pl-card cy-card"><div class="cy-cur">' + f('Code', '<select id="cy-currency_code">' + (n.currency_code ? '' : '<option value="">Pick</option>') + cs.map((c) => '<option value="' + E(c.code) + '"' + (c.code === n.currency_code ? ' selected' : '') + '>' + E(c.code) + '</option>').join('') + '</select>') + f('Name', inp('currency_name', 60)) + f('Symbol', inp('currency_symbol', 12)) + '</div></div>')
+    + (e.log.length ? sec('log', 'Changes', '', card(e.log.map((g) => '<div class="cy-lg"><span><b>' + E(g.who || 'Someone') + '</b> ' + E(cySaid(g)) + '</span><small>' + E(plWhen(g.at)) + '</small>' + (g.undone ? '<small>Undone</small>' : g.can_undo ? cmB('data-cy-undo="' + g.id + '" aria-label="Undo, ' + E(cySaid(g)) + '"', 'Undo') : '') + '</div>').join(''))) : '') + '</div></div>';
+  if (e.busy) for (const b of $('cy-main').querySelectorAll('button, input, select')) b.disabled = true;
+}
+const cySw = (a, on, l) => '<button type="button" class="cy-sw" role="switch" aria-checked="' + !!on + '" aria-label="' + hmE(l) + '" ' + a + '><i>On</i><i>Off</i></button>';
+/** After a row moves or goes, the same button keeps the keyboard. */
+function cyAgain(sel) { const y = scrollY; cyPage(); scrollTo(0, y); const b = sel && $('cy-main').querySelector(sel); if (b) b.focus({ preventScroll: true }); }
+/** A small box with its own fields. run(box) gives '' when done, or what's wrong. The main button comes first, as drawn. */
+function cyBox(t, body, yes, run, no, wide) {
+  const was = document.activeElement, d = document.createElement('div'); d.className = 'cm-box cy-box'; d.innerHTML = '<div role="dialog" aria-modal="true" aria-label="' + hmE(t) + '"><h3>' + hmE(t) + '</h3>' + body + '<p class="wn-err" role="alert" hidden></p><div class="pl-acts">' + cmB('data-yes', yes, 'go') + cmB('data-no', no || 'Cancel') + '</div></div>'; document.body.appendChild(d);
+  const shut = () => { d.remove(); if (was && was.isConnected) was.focus(); }; (d.querySelector('input:not([type=file]), textarea') || d.querySelector('[data-yes]')).focus();
+  d.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); shut(); return; } if (ev.key !== 'Tab') return; const b = [...d.querySelectorAll('button, input:not([hidden]), textarea')].filter((x) => !x.disabled && x.offsetParent), i = b.indexOf(document.activeElement); ev.preventDefault(); b[(i + (ev.shiftKey ? b.length - 1 : 1)) % b.length].focus(); });
+  d.addEventListener('click', async (ev) => { if (ev.target === d && !wide || ev.target.closest('[data-no]')) { shut(); return; } const y = ev.target.closest('[data-yes]'); if (!y || y.disabled) return; const bad = await run(d); if (!bad) { d.remove(); return; } const m = d.querySelector('.wn-err'); m.hidden = false; m.textContent = bad; });
+  return d;
+}
+const cyBad = (s) => /[\u{0}-\u{1f}\u{7f}]/u.test(s), cyOneLine = (s) => String(s).replace(/\s+/g, ' ').trim();
+/** A box with one text and its count. */
+function cyText(t, v, max, yes, put) {
+  const d = cyBox(t, '<textarea id="cy-t" maxlength="' + max + '" aria-label="' + hmE(t) + '" style="margin-top:12px">' + hmE(v) + '</textarea><p class="cy-ct"></p>', yes, () => { const s = cyOneLine($('cy-t').value); if (!s) return 'Write something first.'; put(s); cyAgain(); return ''; }, '', 1), c = () => { const n = $('cy-t').value.length; d.querySelector('.cy-ct').textContent = n ? n + ' of ' + max : ''; }; d.addEventListener('input', c); c();
+}
+const cyF = (l, b) => '<label class="wn-f"><span>' + l + '</span>' + b + '</label>', cyI = (id, v, max) => '<input type="text" id="' + id + '" maxlength="' + max + '" autocomplete="off" value="' + hmE(v || '') + '">';
+function cyAnimal(i) {
+  const L = cyEd.now.animals, x = i == null ? {} : L[i]; cyBox(i == null ? 'Add an animal' : 'Edit ' + x.name, cyF('Name', cyI('cy-an', x.name, 60)) + cyF('Note', cyI('cy-ao', x.note, 200)), i == null ? 'Add it' : 'Done', () => { const name = cyOneLine($('cy-an').value), note = cyOneLine($('cy-ao').value); if (!name) return 'Add a name.'; if (L.some((y, j) => j !== i && cyFold(y.name) === cyFold(name))) return 'That animal is already here.'; const y = note ? { name, note } : { name }; if (i == null) L.push(y); else L[i] = y; cyAgain(); return ''; }, '', 1);
+}
+function cyDish(i) {
+  const e = cyEd, L = e.now.foods, x = i == null ? { id: crypto.randomUUID(), name: '', note: null, image_url: null, image_credit: null, is_active: true } : { ...L[i] }; let up = false;
+  const pic = () => (x.image_url ? '<img class="cy-ph" alt="" src="' + hmE(x.image_url) + '">' : '<span class="cy-ph"></span>') + cmB('data-ph', up ? 'Uploading…' : x.image_url ? 'Change the photo' : 'Choose a photo') + (x.image_url && !up ? cmB('data-pr', 'Remove the photo') : '');
+  const d = cyBox(i == null ? 'Add a dish' : 'Edit ' + x.name, cyF('Name', cyI('cy-dn', x.name, 80)) + cyF('Note', cyI('cy-do', x.note, 200)) + '<div class="wn-lb">Photo</div><div class="cy-pr">' + pic() + '</div><input type="file" id="cy-df" accept="image/jpeg,image/png,image/webp" hidden><div id="cy-dcw"' + (x.image_url ? '' : ' hidden') + '>' + cyF('Photo credit', cyI('cy-dc', x.image_credit, 120)) + '</div><div class="cy-sr">Shown in the app' + cySw('data-son', x.is_active !== false, 'Shown in the app') + '</div>', i == null ? 'Add it' : 'Done', () => {
+    if (up) return 'Wait for the photo to finish.'; const name = cyOneLine($('cy-dn').value), note = cyOneLine($('cy-do').value), cr = cyOneLine($('cy-dc').value); if (!name) return 'Add a name.'; if (L.some((y, j) => j !== i && cyFold(y.name) === cyFold(name))) return 'That dish is already here.'; if (x.image_url && !cr) return 'Say who took the photo.';
+    Object.assign(x, { name, note: note || null, image_credit: x.image_url ? cr : null }); if (i == null) L.push(x); else L[i] = x; cyAgain(); return ''; }, '', 1), re = () => { d.querySelector('.cy-pr').innerHTML = pic(); d.querySelector('[data-ph]').disabled = up; $('cy-dcw').hidden = !x.image_url; }, no = (s) => { const m = d.querySelector('.wn-err'); m.hidden = !s; m.textContent = s; };
+  d.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; if ('ph' in b.dataset) $('cy-df').click(); else if ('pr' in b.dataset) { x.image_url = null; $('cy-dc').value = ''; re(); d.querySelector('[data-ph]').focus(); } else if ('son' in b.dataset) { x.is_active = x.is_active === false; b.setAttribute('aria-checked', String(x.is_active)); } });
+  d.addEventListener('change', async (ev) => {
+    if (ev.target.id !== 'cy-df') return; const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; no(''); up = true; re();
+    const img = await reencode(f).then((r) => r.blob, () => null), path = e.code + '/foods/' + x.id + '-' + Date.now() + '.jpg', r = !img ? { error: 1 } : await db.storage.from('country-media').upload(path, img, { contentType: 'image/jpeg', upsert: false }).then((q) => q, () => ({ error: 1 })); up = false; if (!d.isConnected) return;
+    if (r.error) { re(); no(img ? 'That photo didn’t upload. Try again.' : 'That photo didn’t open. Try another.'); return; } x.image_url = db.storage.from('country-media').getPublicUrl(path).data.publicUrl; $('cy-dc').value = ''; re(); $('cy-dc').focus(); });
+}
+function cyLangs(k) {
+  const e = cyEd, on = new Set(e.now[k]), had = [...on], all = [...new Set([...e.langs, ...had])].sort((a, b) => a.localeCompare(b)), t = k === 'official_languages' ? 'Official languages' : 'Languages spoken';
+  const d = cyBox(t, '<input type="search" id="cy-lq" aria-label="Find a language" placeholder="Search languages" autocomplete="off" style="width:100%;margin:12px 0 0;box-sizing:border-box"><div class="cy-ticks"></div>', 'Use these', () => { if (on.size > 20) return 'Pick 20 at most.'; e.now[k] = [...had.filter((x) => on.has(x)), ...all.filter((x) => on.has(x) && !had.includes(x))]; cyAgain(); return ''; }, '', 1), draw = () => {
+    const q = cyFold($('cy-lq').value), L = all.filter((x) => cyFold(x).includes(q)); L.sort((a, b) => (q ? cyFold(b).startsWith(q) - cyFold(a).startsWith(q) : had.includes(b) - had.includes(a)) || a.localeCompare(b));
+    d.querySelector('.cy-ticks').innerHTML = L.map((x) => '<label><input type="checkbox" value="' + hmE(x) + '"' + (on.has(x) ? ' checked' : '') + '>' + hmE(x) + '</label>').join('') || '<p>No language matches that.</p>'; };
+  d.addEventListener('input', (ev) => { if (ev.target.id === 'cy-lq') draw(); }); d.addEventListener('change', (ev) => { if (ev.target.type === 'checkbox') on[ev.target.checked ? 'add' : 'delete'](ev.target.value); }); draw();
+}
+async function cySave() {
+  const e = cyEd, n = e.now, ch = cyDiff(e); if (e.busy) return; if (!ch.length) { plToast('Nothing to save'); return; } e.msg = '';
+  for (const k of ['currency_name', 'currency_symbol']) n[k] = cyOneLine(n[k]); if (ch.some((k) => /^currency/.test(k)) && !(n.currency_code && n.currency_name && n.currency_symbol)) { e.msg = 'Fill in the currency’s code, name and symbol.'; cyAgain(); $('cy-bad').scrollIntoView({ block: 'center' }); return; }
+  e.busy = true; cyAgain(); const p = {}; for (const k of cyDiff(e)) p[k] = k === 'foods' ? n.foods.map(({ id, name, note, image_url, image_credit, is_active }) => ({ id, name, note, image_url, image_credit, is_active })) : n[k];
+  const r = await cyRpc('panel_country_facts_save', { p_code: e.code, p_patch: p, p_rev: e.rev }), er = r.bad ? 'net' : (r.data || {}).error; e.busy = false; if (cyEd !== e || pnTab !== 'lands') return;
+  if (er === 'changed') { cyAgain('[data-cy-save]'); cyBox((r.data.who || 'Someone') + ' saved this page first', '', 'Load the newer version', () => { cyEd = null; cyOne(e.code); return ''; }); return; }
+  if (er) { e.msg = er === 'net' ? 'Didn’t save. Try again.' : 'Something in ' + ({ known_for: 'Known for', fun_facts: 'Fun facts', animals: 'Animals', foods: 'Dishes', official_languages: 'Official languages', languages_spoken: 'Languages spoken' }[er] || 'Currency') + ' can’t be saved.'; cyAgain('[data-cy-save]'); $('cy-bad').scrollIntoView({ block: 'center' }); return; }
+  const c = (cyRows || []).find((x) => x.code === e.code); if (c && n.known_for) c.facts = true; plToast('Saved'); await cyOne(e.code, true);
+}
+async function cyUndo(id, b) {
+  if (cyDirty()) { plToast('Save your changes first'); return; } const e = cyEd; b.disabled = true; const r = await cyRpc('panel_country_facts_undo', { p_id: Number(id) }), er = r.bad ? 'net' : (r.data || {}).error; if (cyEd !== e || pnTab !== 'lands') return;
+  plToast(!er ? 'Put back' : er === 'net' ? 'Didn’t undo. Try again.' : 'It has changed since. Nothing was undone.'); if (er === 'net') b.disabled = false; else await cyOne(e.code, true);
+}
+$('pane-lands').addEventListener('submit', (ev) => { ev.preventDefault(); cyQ = $('cy-q').value.trim(); cyTable(); });
+$('pane-lands').addEventListener('input', (ev) => { const t = ev.target, k = /^cy-(currency_name|currency_symbol)$/.exec(t.id); if (k) cyEd.now[k[1]] = t.value; else if (t.id === 'cy-q' && !t.value && cyQ) { cyQ = ''; cyTable(); } });
+$('pane-lands').addEventListener('change', (ev) => { if (ev.target.id !== 'cy-currency_code') return; const n = cyEd.now, c = cyEd.curs.find((x) => x.code === ev.target.value); n.currency_code = ev.target.value; if (c && c.name) { n.currency_name = c.name; n.currency_symbol = c.symbol || ''; } cyAgain('#cy-currency_code'); });
+$('pane-lands').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, i = Number(d.i);
+  if (d.cy) { cyGo(d.cy); return; } if ('cyBack' in d) { cyLeave(() => cyGo('')); return; } if ('cyAgain' in d) { cyRender(); return; } if ('cySave' in d) { cySave(); return; } if (!cyEd) return; const n = cyEd.now;
+  if (d.cyUp || d.cyDn) { const k = d.cyUp || d.cyDn, j = d.cyUp ? i - 1 : i + 1; [n[k][i], n[k][j]] = [n[k][j], n[k][i]]; const w = (a) => '[data-cy-' + a + '="' + k + '"][data-i="' + j + '"]:not(:disabled)', a = d.cyUp ? 'up' : 'dn'; cyAgain(w(a)); if (!document.activeElement.dataset || !document.activeElement.dataset.i) { const o = $('cy-main').querySelector(w(a === 'up' ? 'dn' : 'up')); if (o) o.focus({ preventScroll: true }); } return; }
+  if (d.cyRm) { const x = n[d.cyRm].splice(i, 1)[0], k = d.cyRm, e = cyEd; cyAgain(); plToast('Removed', () => { if (cyEd !== e || e.busy) return; e.now[k].splice(i, 0, x); cyAgain(); }); return; }
+  if (d.cyOn) { const x = n.foods[Number(d.cyOn)]; x.is_active = x.is_active === false; b.setAttribute('aria-checked', String(x.is_active)); return; }
+  if ('cyKnown' in d) { cyText('Known for', n.known_for, 400, 'Done', (s) => { n.known_for = s; }); return; } if (d.cyPick) { cyLangs(d.cyPick); return; } if (d.cyUndo) { cyUndo(d.cyUndo, b); return; }
+  const k = d.cyAdd || d.cyEd; if (!k) return; const at = d.cyAdd ? null : i; if (k === 'foods') cyDish(at); else if (k === 'animals') cyAnimal(at); else cyText(at == null ? 'Add a fun fact' : 'Edit the fun fact', at == null ? '' : n.fun_facts[at], 120, at == null ? 'Add it' : 'Done', (s) => { if (at == null) n.fun_facts.push(s); else n.fun_facts[at] = s; });
+});
+window.addEventListener('beforeunload', (ev) => { if (cyDirty()) ev.preventDefault(); });
+
 const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Priorities', 'priorities'], ['inbox', 'Inbox', 'inbox']]],   // P-010
   ['business', 'Business', 'business', [['biz', 'Business', 'overview']]],   // W-444: second, admin only
@@ -22245,6 +22386,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Report', 'pilot-report']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Leaderboard', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payout', 'payouts']]],
   ['places', 'Places', 'places', [['spots', 'Places', 'all'] /* P-016: opens on what needs you; the rest open from it or keep their addresses */, ['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Places missing details', 'finish'], ['credits', 'Photos missing a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Photos waiting to upload', 'queue'], ['country', 'City welcome lines', 'welcome'], ['newp', 'Waiting on you', 'waiting'], ['notp', 'Not approved', 'not-approved'] /* P-007 */]],
+  ['lands', 'Countries', 'countries', [['lands', 'Countries', 'all']]],   // P-053: below Places
   ['users', 'Users', 'users', [['users', 'Users', 'all']]],   // P-029: above Team
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['expenses', 'Expenses', 'expenses'] /* P-003 */, ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
@@ -22261,7 +22403,7 @@ const pnFirst = (p) => pnTabs(p)[0][0];
 const pnTopCount = (p) => (p[0] === 'home' ? pnCount('wait') + pnCount('inbox') : p[0] === 'campaigns' ? pnPageCount(PN_PAGES.find((x) => x[0] === 'earn')) : p[0] === 'places' ? pzNeed : pnPageCount(p));
 let pnPop = false, pnTab = null;
 const pnOn = () => !!(profile && profile.is_admin);
-const pnTabs = (p) => p[3].filter(([t]) => NP_TABS.includes(t) ? npReady === true || (npReady == null && pnTab === t) : t === 'capture' || t === 'camp' || t === 'spots' || t === 'users' || ($('menu-' + t) && !$('menu-' + t).hidden));
+const pnTabs = (p) => p[3].filter(([t]) => NP_TABS.includes(t) ? npReady === true || (npReady == null && pnTab === t) : t === 'capture' || t === 'camp' || t === 'spots' || t === 'users' || t === 'lands' || ($('menu-' + t) && !$('menu-' + t).hidden));
 function pnPage(which) { for (const p of PN_PAGES) { const t = p[3].find((x) => x[0] === which); if (t) return [p, t]; } return [null, null]; }
 function pnPath(which) { const [p, t] = pnPage(which); if (!p) return null; const first = pnTabs(p)[0]; return '/panel' + (p[2] ? '/' + p[2] : '') + (first && first[0] === which ? '' : '/' + t[2]); }
 function pnFromPath(path) {
@@ -22358,6 +22500,9 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
       if (which === 'camp' && pnTab === 'camp' && !pnPop && cmPath()) { cmGo(''); return; }
       if (which === 'spots' && pnTab === 'spots' && !pnPop && pzPath()) { pzGo(''); return; }
       if (which === 'users' && pnTab === 'users' && !pnPop && usPath()) { usGo(''); return; }   // P-029
+      if (pnTab === 'lands' && !pnPop && cyDirty()) { cyLeave(() => switchTab(which)); return; }   // P-053: never drops changes without asking
+      if (which === 'lands' && pnTab === 'lands' && !pnPop && cyPath()) { cyGo(''); return; }
+      if (which === 'lands' && pnTab !== 'lands') { cySub = cyKeep; cyKeep = ''; }
       if (which === 'users' && pnTab !== 'users') { usSub = usKeep; usKeep = ''; }
       if (which === 'spots' && pnTab !== 'spots') { pzSub = pzKeep; pzKeep = ''; pzEd = null; }
       if (which === 'camp' && pnTab !== 'camp') { cmSub = cmKeep; cmKeep = ''; cmMenu = null; cmCur = cmEd = null; cmDirty = false; cmLoaded = false; }
@@ -22368,7 +22513,7 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
     pnTab = which;   // W-440's New count preload moved into pnBadges (W-439c)
     pnHead(which); pnSide();
     if (which === 'events') erFromPath();   // W-442: /panel/events/<event>/team opens the results
-    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'camp' && /^\/panel\/campaigns\/./.test(location.pathname)) { /* a campaign's own address stays */ } else if (which === 'newp' && NP_PATH.test(location.pathname)) { /* P-007: a place's own address stays */ } else if (which === 'users' && US_PATH.test(location.pathname)) { /* P-029: a person's own address stays */ } else if (which === 'spots' && PZ_PATH.test(location.pathname)) { /* a place's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
+    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'camp' && /^\/panel\/campaigns\/./.test(location.pathname)) { /* a campaign's own address stays */ } else if (which === 'newp' && NP_PATH.test(location.pathname)) { /* P-007: a place's own address stays */ } else if (which === 'lands' && CY_PATH.test(location.pathname)) { /* P-053: a country's own address stays */ } else if (which === 'users' && US_PATH.test(location.pathname)) { /* P-029: a person's own address stays */ } else if (which === 'spots' && PZ_PATH.test(location.pathname)) { /* a place's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
   };
   const rs = renderSide; renderSide = async function () { if (pnSide()) return; return rs(); };
   // Counts arrive after the page draws: when a *-count badge changes, the sidebar and the tabs redraw (once a frame).
@@ -22377,7 +22522,9 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
     if (!pnOn() || pnQ || !ms.some((m) => { const el = m.target.nodeType === 3 ? m.target.parentElement : m.target; return el && el.id && /-count$|^queue-badge$/.test(el.id); })) return;
     pnQ = true; requestAnimationFrame(() => { pnQ = false; pnSide(); if (pnTab) pnHead(pnTab); });
   }).observe(document.body, { subtree: true, childList: true, characterData: true });
-  window.addEventListener('popstate', () => { if (!pnOn() || !location.pathname.startsWith('/panel')) return; pnPop = true; try { switchTab(pnFromPath(location.pathname)); } finally { pnPop = false; } erFromPath(); });
+  window.addEventListener('popstate', () => { if (!pnOn() || !location.pathname.startsWith('/panel')) return;
+    if (pnTab === 'lands' && cyDirty()) { history.pushState({ pn: 'lands' }, '', '/panel/countries/' + cyEd.code.toLowerCase() + location.search); cyLeave(() => history.back()); return; }   // P-053: the browser's Back asks too
+    pnPop = true; try { switchTab(pnFromPath(location.pathname)); } finally { pnPop = false; } erFromPath(); });
   // An admin on an old /field address moves to the new one (not in the local test copy, which only serves /field).
   window.pnForward = function () {
     if (!pnOn() || !location.pathname.startsWith('/field') || /[?&](fixture|staff)=1/.test(location.search)) return;
