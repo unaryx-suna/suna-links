@@ -6,7 +6,7 @@
 //           phone), the scan photo, Get Suna (Play carries earn_token=<token> in the install referrer; App Store on iPhone),
 //           'I have Suna. Open it' (suna://rm1/<code>?t=<token>), 'How Scan and Earn works' to unaryx.com/kl/scan-and-earn.
 //   taken   the same page: the RM0.10 bonus is off, so a taken venue still saves the scan for the welcome gift.
-//   retired Pipi with the old code, 'This code has retired', 'RM1 is still near you'
+//   retired Pipi with the old code, 'This code has retired', 'See other venues'
 //   venue_paused  her own Pause (W-550): 'This venue has paused Scan and Earn', and the ones near it
 //   off     'Scan and Earn is on a break', the wallet card, the map, 'Things to do near you are still on'
 // A computer gets the stage on the right and a QR of this same link. Never who scanned, never the code on screen. Before the
@@ -59,7 +59,7 @@ export function render({ data = null, ua = '', link = '', code = '' } = {}) {
   if (st === 'retired') {
     body = `<div class="empty"><img class="pip" src="/rm1/pipi.png" alt="">${qr ? `<div class="oldqr"><img src="${esc(qr)}" alt=""></div>` : ''}</div>
 <h1 style="text-align:center;font-size:34px">This code has <span class="shim">retired</span></h1>
-${nearHTML('RM1 is still near you')}${cta}`;
+${nearHTML('See other venues')}${cta}`;
   } else if (st === 'venue_paused') {   // W-550: her own Pause (words: Ops - Design 25 Dec 09:09). No amount for this venue, nothing saved
     body = `<div class="empty"><img class="pip" src="/rm1/pipi.png" alt=""></div>
 <h1 style="text-align:center;font-size:34px">This venue has <span class="shim">paused</span> Scan and Earn</h1>

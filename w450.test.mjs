@@ -42,9 +42,9 @@ await t('taken: the same v3 page (the RM0.10 bonus is off); Google Play first on
   assert.match(h, /Join Scan and Earn<br>and get <span>RM5<\/span>/); assert.doesNotMatch(visible(h), /RM0\.10|Bonus|Still RM1/);
   assert.match(h, /id="get" href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.unaryx\.suna&referrer=utm_source%3Drm1[^"]*"/);
 });
-await t("retired: Pipi, 'This code has retired', 'RM1 is still near you'; off: 'on a break', the wallet card, the map, things to do still on", () => {
+await t("retired: Pipi, 'This code has retired', 'See other venues'; off: 'on a break', the wallet card, the map, things to do still on", () => {
   const r = visible(render({ data: STATES.retired, ua: IPHONE, code: CODE, link: 'x' }));
-  assert.match(r, /This code has\s+retired\s+RM1 is still near you/);
+  assert.match(r, /This code has\s+retired\s+See other venues/);
   const o = visible(render({ data: STATES.off, ua: IPHONE, code: CODE, link: 'x' }));
   assert.match(o, /Scan and Earn is\s+on a break\s+Your earnings\s+Safe\s+Cash out any time\s+In the app[\s\S]*Things to do near you are still on/);
 });
