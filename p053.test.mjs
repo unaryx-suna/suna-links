@@ -66,6 +66,8 @@ else {
     const { ctx, p } = await panel('light', 1440, P); try { await p.evaluate(() => { const s = window.__cyDb.db.MY.s, x = '<img src=x onerror="window.__xss=1">'; s.fun_facts = [x]; s.known_for = x; s.animals = [{ name: x, note: x }]; s.foods[0].name = x; s.languages_spoken = [x]; s.currency_name = x; window.__cyDb.log[1].who = x; }); await p.click('[data-cy="MY"]'); await p.waitForTimeout(500); await p.locator('[data-cy-ed="animals"]').click(); await p.keyboard.press('Escape'); await p.click('[data-cy-pick="languages_spoken"]'); await p.waitForTimeout(200); assert.equal(await p.evaluate(() => window.__xss), undefined); assert.equal(await p.locator('img[src="x"]').count(), 0); } finally { await ctx.close(); } });
   await t('staff never see Countries', async () => {
     const { ctx, p } = await panel('light', 1440, '/field', '&as=staff'); try { assert.equal(await p.locator('.dk-nav, .pn-row', { hasText: 'Countries' }).count(), 0); } finally { await ctx.close(); } });
+  await t('staff who type the address get their own app, and nothing asks the server for countries', async () => {
+    for (const a of [P, M]) { const { ctx, p } = await panel('light', 1440, a, '&as=staff'); try { assert.equal(await p.locator('#cy-main').isVisible(), false); assert.equal((await p.innerHTML('#cy-main')).length, 0); assert.equal(await p.evaluate(() => (window.__cy || []).length), 0); assert.equal(await p.locator('.dk-nav, .pn-row, .menu-row', { hasText: 'Countries' }).count(), 0); assert.doesNotMatch(await at(p), /countries/); } finally { await ctx.close(); } } });
   await t('no page errors', async () => assert.deepEqual(errs, []));
   await browser.close(); srv.close();
 }
