@@ -547,6 +547,7 @@
     oe8(5, { event: 'Sentul Book Swap', status: 'undone', fields: { venue: 'Sentul Depot', latitude: 3.18 }, before: { venue: 'Sentul Depot', latitude: 3.17 } }),
     oe8(6, { event: 'Kite Morning', status: 'turned_down', note: 'The new place is closed that day', fields: { venue: 'Titiwangsa' }, before: { venue: 'Metropolitan Park' } })];
   var PZ = null;   // P-016 Places: the server part is the Mac session's; this is what it should answer
+  var DRAWN = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64"><path d="M8 56h48v4H8zM12 30h40v24h-6V42a6 6 0 0 0-12 0v12h-4V42a6 6 0 0 0-12 0v12h-6zM10 28 32 8l22 20z"/></svg>'), STAMPS = {}; STAMPS[id(2502)] = DRAWN;   // P-018
   function placesRpc(fn, b) {
     (window.__pz = window.__pz || []).push([fn, b]); if (window.__pzFail) return { message: 'x' };
     var wk = function (a, z, d) { return d.map(function (x) { return { open: { day: x, hour: a, minute: 0 }, close: { day: z <= a ? (x + 1) % 7 : x, hour: z, minute: 0 } }; }); }, wd = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], all = [1, 2, 3, 4, 5, 6, 0];
@@ -730,6 +731,10 @@
     if (!init && input && input.method) init = { method: input.method, headers: input.headers };
     var p = url.pathname;
     var m;
+    if (p === '/rest/v1/place_stamps') { if (/[?&]nost=1/.test(location.search)) return json({ code: 'PGRST205', message: 'no table' }, 404); var st1 = STAMPS[(url.searchParams.get('landmark_id') || '').replace('eq.', '')]; return json(st1 ? [{ drawing_url: st1 }] : []); }   // P-018
+    if (/^\/storage\/v1\/object\/place-stamps\//.test(p)) { (window.__up = window.__up || []).push(p); return window.__upNo ? json({ message: 'no' }, 500) : json({ Id: '1', Key: p.slice(19) }); }
+    if ((m = /^\/rest\/v1\/rpc\/(panel_place_stamps?_(?:set|list))$/.exec(p))) { if (/[?&]nost=1/.test(location.search) || window.__stNo) return json({ code: 'PGRST202', message: 'no function' }, 404); placesRpc('panel_places_home', {}); if (m[1] === 'panel_place_stamps_list') return json(PZ.p.filter(function (x) { return STAMPS[x.id]; }).map(function (x) { return Object.assign({}, x, { stamp: STAMPS[x.id] }); }));
+      var st2 = JSON.parse(init.body); if (st2.p_path) STAMPS[st2.p_id] = DRAWN; else delete STAMPS[st2.p_id]; return json({ ok: true, drawing_url: st2.p_path ? DRAWN : null }); }
     if (raw === 'https://unaryx.com/api/cache-clear') { (window.__web = window.__web || []).push(JSON.parse(init.body)); return json(window.__webNo ? { error: 'clear' } : { ok: true }, window.__webNo || 200); }   // W-540
     if ((m = /^\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(p))) {   // W-446: names with digits (panel_leads_v2)
       if (m[1] === 'staff_doc_check') { var cb = {}; try { cb = JSON.parse(init && init.body) || {}; } catch (e) { cb = {}; }   // Dex 15:5x: Mark checked sticks, so the count clears
