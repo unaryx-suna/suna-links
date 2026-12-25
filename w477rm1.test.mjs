@@ -19,7 +19,7 @@ await t('the page hands the script the code, the store and the server; no script
 });
 await t('W-550: her own Pause has its own words, no amount for her venue and no save; the ones near it stay', () => {
   const h = render({ data: { ...DATA, state: 'venue_paused', first_sen: 100, near: [{ name: 'Mee Tarik House', m: 400, first_sen: 100 }] }, ua: ANDROID, code: CODE, link: 'x' }), w = h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  assert.match(h, /<title>This venue has paused Scan and Earn/); assert.match(w, /This venue has paused Scan and Earn See other venues RM1 Mee Tarik House 400 m/); assert.doesNotMatch(w, /on a break|retired|Join Scan and Earn|Saving|RM5/);
+  assert.match(h, /<title>This venue has paused Scan and Earn/); assert.match(w, /This venue has paused Scan and Earn See other venues Mee Tarik House 400 m/); assert.doesNotMatch(w, /on a break|retired|Join Scan and Earn|Saving|RM\d/);
   assert.doesNotMatch(render({ data: { state: 'venue_paused' }, ua: ANDROID, code: CODE, link: 'x' }), /See other venues/, 'none near: no empty heading');
 });
 let chromium = null;

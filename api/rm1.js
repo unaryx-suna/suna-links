@@ -51,9 +51,9 @@ export function render({ data = null, ua = '', link = '', code = '' } = {}) {
   const badge = android
     ? `<a href="${PLAY}" rel="noopener"><img class="badge" src="/rm1/google-play.png" alt="Get it on Google Play" style="height:76px;margin:-11px 0"></a>`
     : `<a href="${APPLE}" rel="noopener"><img class="badge" src="/rm1/app-store.svg" alt="Download on the App Store"></a>`;
-  const other = android ? `<a class="l" href="${APPLE}" rel="noopener">On iPhone? App Store</a>` : `<a class="l" href="${PLAY}" rel="noopener">On Android? Google Play</a>`;
+  const other = android ? `<a class="btn s" href="${APPLE}" rel="noopener" style="width:100%">On iPhone? App Store</a>` : `<a class="btn s" href="${PLAY}" rel="noopener" style="width:100%">On Android? Google Play</a>`;
   const cta = `<div class="cta mob">${badge}${open ? `<a class="btn s" id="open" href="${esc(open)}" style="width:100%">I have Suna. Open it</a>` : ''}${other}</div>`;
-  const nearHTML = (title) => near.length ? `<h2>${esc(title)}</h2><div class="near">${near.map((x) => `<div class="nc"><div class="ph"><img src="${esc(safeImg(x.photo_url) || '/rm1/cam.jpg')}" alt=""><span class="t">${esc(rm(x.first_sen || 100))}</span></div><b>${esc(String(x.name || '').slice(0, 40))}</b><small>${esc(dist(x.m))}</small></div>`).join('')}</div>` : '';
+  const nearHTML = (title) => near.length ? `<h2>${esc(title)}</h2><div class="near">${near.map((x) => `<div class="nc"><div class="ph"><img src="${esc(safeImg(x.photo_url) || '/rm1/cam.jpg')}" alt=""></div><b>${esc(String(x.name || '').slice(0, 40))}</b><small>${esc(dist(x.m))}</small></div>`).join('')}</div>` : '';
   const dq = qr ? `<div class="dq"><img src="${esc(qr)}" alt="QR code of this page"><div><b>Scan with your phone</b><small>Then follow the steps there</small></div></div>` : '';
   let body;
   if (st === 'retired') {
