@@ -14210,7 +14210,7 @@ $('hm-all').addEventListener('click', (ev) => {
     ev.stopPropagation();
     const it = wtItems.find((x) => x.key === d.dataset.wt); if (!it || d.disabled) return;
     if (d.dataset.wtDo === 'approve') { if (it.e.latitude == null) return; wtDecide(it, 'approve'); return; }
-    if (d.dataset.wtDo === 'hide') { if (d.dataset.sure) { wtDecide(it, 'hide'); return; } d.dataset.sure = '1'; d.textContent = 'Remove it and tell them'; return; }   // P-010: a second tap confirms
+    if (d.dataset.wtDo === 'hide') { cmBox('Remove this post?', '', 'Remove it and tell them', async () => { wtDecide(it, 'hide'); return ''; }); return; }   // Ops - Design 25 Dec 14:42
     if (d.dataset.wtDo === 'notok' || d.dataset.wtDo === 'fixed') { wtDecide(it, d.dataset.wtDo); return; }   // W-413 (2)
     if (d.dataset.wtDo === 'down') { wtSel = it.key; wtDetail(); $('wt-why-box').hidden = false; $('wt-why').focus(); return; }
     if (d.dataset.wtDo === 'down-go') { const why = $('wt-why').value.trim(); if (!why) { $('wt-why').focus(); return; } wtDecide(it, 'down', why); return; }
