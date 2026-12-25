@@ -3568,7 +3568,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v249';
+const BUILD = 'field-v250';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -22135,7 +22135,7 @@ function usGo(id, how, edit) {
 }
 const usDay = (t, long) => { if (!t) return ''; const d = new Date(t), y = (x) => new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone: 'Asia/Kuala_Lumpur' }).format(x); return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur', ...(long ? { weekday: 'short', year: 'numeric' } : y(d) !== y(new Date()) ? { year: 'numeric' } : {}) }).format(d).replace(',', ''); };
 const usAv = (u, c) => (/^https?:|^data:image\//.test(u.photo || '') ? '<img class="us-av' + (c || '') + '" alt="" loading="lazy" src="' + hmE(u.photo) + '">' : '<span class="us-av' + (c || '') + '" aria-hidden="true">' + hmE((u.username || '?').slice(0, 1).toUpperCase()) + '</span>');
-const usTags = (u) => [[u.suspended || u.banned, 'bad', 'Suspended'], [u.leaving, 'bad', u.ours ? 'Closed by an admin' : 'Asked to delete'], [u.creator, 'new', 'Creator'], [u.pro, 'new', 'Pro'], [u.earn, '', 'Scan and Earn'], [u.tester, '', 'Tester'], [u.admin, '', 'Admin'], [u.staff, '', 'Staff']].filter((x) => x[0]).map((x) => seTag(x[1], x[2])).join('');
+const usTags = (u) => [[u.suspended || u.banned, 'bad', 'Suspended'], [u.leaving, 'bad', u.ours ? 'Closed by an admin' : 'Asked to delete'], [u.paused, '', 'Paused'], [u.creator, 'new', 'Creator'], [u.pro, 'new', 'Pro'], [u.earn, '', 'Scan and Earn'], [u.tester, '', 'Tester'], [u.admin, '', 'Admin'], [u.staff, '', 'Staff']].filter((x) => x[0]).map((x) => seTag(x[1], x[2])).join('');
 const usErr = '<p class="err">Couldn’t load. <button class="linkish" type="button" data-us-again>Try again</button></p>', usWait = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>';
 function usRender() { const id = usPath(); usSub = id; usEdOn = usEdPath(); if (!id || !usEdOn) usEd = null; return id ? usOne(id) : usList(); }
 function usDraw(body) {
