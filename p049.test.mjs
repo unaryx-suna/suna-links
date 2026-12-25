@@ -40,7 +40,7 @@ else {
     assert.equal(await p.evaluate(async () => (await fdSearch('lina.hid')).some((x) => x.t === '@lina.hidden')), true); assert.equal(await p.evaluate(async () => (await fdSearch('tess.hid')).some((x) => x.t === '@tess.hidden')), false, 'a tester stays out of search'); await ctx.close();
   });
   await t('before its SQL runs, everything reads as it did', async () => {
-    const { ctx, p } = await panel('light', 1440, '/panel/home');
+    const { ctx, p } = await panel('light', 1440, '/panel/home', '&nopp=1');
     assert.ok((await asked(p, 'panel_people')).length, 'asked first'); assert.equal(await p.evaluate(async () => { await loadCreators(); return crCurrent.some((x) => x.username === 'fixture-creator'); }), true);
     assert.equal(await p.evaluate(async (i) => { await erHandles([i]); return erWho(i, 'x'); }, id('0800')), '@fixture-creator'); assert.equal(await p.evaluate(async () => (await fdSearch('fixture-cre')).some((x) => x.t === '@fixture-creator')), true); await ctx.close();
   });
