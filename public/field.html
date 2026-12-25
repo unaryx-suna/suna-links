@@ -588,8 +588,8 @@
   .wt-chip { display: inline-block; padding: 3px 7px; border-radius: 6px; background: #2A2C2B; color: #fff !important; font-weight: 800; }
   .wt-rep-h { margin: 10px 0 2px; font-size: 22px; } .wt-rep-sub { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
   .wt-rep { padding-top: 6px; } .wt-rep-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; margin-bottom: 12px; }
-  .wt-rep-by { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 800; } .wt-rep-av { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #2A2C2B; font-size: 11px; }
-  .wt-rep-cap { margin: 0 0 12px; color: #D9DCDA; }
+  .wt-rep-by { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-weight: 800; } .wt-rep-av { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #2A2C2B; color: #FFFFFF; font-size: 11px; }
+  .wt-rep-cap { margin: 0 0 12px; color: inherit; }
   .wt-rep-dl { margin: 6px 0 0; } .wt-rep-dl div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.08); font-size: 13.5px; } .wt-rep-dl dt { color: var(--muted); } .wt-rep-dl dd { margin: 0; text-align: right; font-weight: 700; } html.pnl .wt-rep-dl div { border-top-color: rgba(23,16,46,.1); } .wt-dtop .wt-rep-dl div:first-child { border-top: 0; }
   .wt-rep-link { margin-top: 14px; padding: 0; border: 0; background: none; color: var(--p2); font-weight: 800; font-size: 13.5px; cursor: pointer; }
   .wt-rep-map { position: relative; margin-bottom: 8px; } .wt-rep-map svg { display: block; width: 100%; border-radius: 12px; }
@@ -3563,7 +3563,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v246';
+const BUILD = 'field-v247';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -12300,8 +12300,8 @@ let crSeq = 0;
 async function loadCreators() {
   const note = $('cr-current-note');
   note.hidden = false; note.textContent = 'Loading…';
-  const { data, error } = await db.from('profiles').select(CR_COLS)
-    .eq('is_creator', true).order('creator_since', { ascending: false, nullsFirst: false }).limit(200);
+  const { data, error } = await pnPeople('creators', null, null, () => db.from('profiles').select(CR_COLS)
+    .eq('is_creator', true).order('creator_since', { ascending: false, nullsFirst: false }).limit(200));
   if (error) { listFail(note, 'creators', () => loadCreators()); return; }
   await pnLoadTesters(); crCurrent = pnHideTest(data || [], pnTestUser);   // P-001 (10)
   note.hidden = crCurrent.length > 0;
@@ -12319,8 +12319,8 @@ async function searchCreators() {
   const seq = ++crSeq;
   if (q.length < 2) { crResults = []; renderCreatorRows($('cr-results'), []); note.hidden = true; return; }
   note.hidden = false; note.textContent = 'Searching…';
-  const { data, error } = await db.from('profiles').select(CR_COLS)
-    .ilike('username', crLike(q)).order('username').limit(20);
+  const { data, error } = await pnPeople('search', null, q, () => db.from('profiles').select(CR_COLS)
+    .ilike('username', crLike(q)).order('username').limit(20));
   if (seq !== crSeq) return;            // a newer keystroke's search owns the list
   if (error) { note.textContent = 'Could not search. ' + error.message; return; }
   crResults = data || [];
@@ -13333,8 +13333,13 @@ function pnTestVenue(v) { v = v || {}; return v.is_test === true || pnTestWords(
 function pnTestStaff(p) { p = p || {}; return pnTestUser({ id: p.id, email: p.email }) || pnTestWords(p.name) || /^suna qa\d*$/i.test(String(p.name || '').trim()); }
 /** Tester ids and usernames, read once (profiles.is_tester). A failed read leaves the name rule. */
 let pnTestersP = null;
+/** People by id, all testers, all creators or a username search, through our own call: a suspended or leaving person is hidden from a straight read of profiles
+    (I-904). Before its SQL runs, or for a list this person may not see, the straight read answers as it did. */
+async function pnPeople(what, ids, q, old) { const r = await Promise.resolve().then(() => db.rpc('panel_people', { p_what: what, p_ids: ids || null, p_q: q || null })).catch(() => null); return r && !r.error && Array.isArray(r.data) ? { data: r.data, error: null } : old(); }
+/** Reported posts by id, a hidden person's too. */
+async function pnPosts(ids) { const r = await Promise.resolve().then(() => db.rpc('panel_reported_posts', { p_ids: ids })).catch(() => null); if (r && !r.error && Array.isArray(r.data)) return r.data; return db.from('community_posts').select('id,username,user_id,landmark_id,photo_url,caption').in('id', ids).then((x) => x.data || [], () => []); }
 function pnLoadTesters() {
-  if (!pnTestersP) pnTestersP = Promise.resolve().then(() => db.from('profiles').select('id,username,is_tester').eq('is_tester', true).limit(1000))
+  if (!pnTestersP) pnTestersP = Promise.resolve().then(() => pnPeople('testers', null, null, () => db.from('profiles').select('id,username,is_tester').eq('is_tester', true).limit(1000)))
     .then((r) => { const d = ((r && r.data) || []).filter((x) => x.is_tester === true); /* the flag itself, never only the filter */ pnTesters = { ids: new Set(d.map((x) => x.id)), names: new Set(d.map((x) => String(x.username || '').toLowerCase()).filter(Boolean)) }; }, () => {});
   return pnTestersP;
 }
@@ -13477,7 +13482,7 @@ async function loadWait(render) {
     const flIds = [...new Set((fl.data || []).map((f) => f.place_id).filter(Boolean))];
     const flPlaces = new Map();
     if (flIds.length) { const lq = await db.from('landmarks').select('id,name,address,merged_into').in('id', flIds); for (const l of ((lq && lq.data) || [])) flPlaces.set(l.id, l); }
-    if (rpUsers.length) { const tq = await db.from('profiles').select('id').in('id', rpUsers).eq('is_tester', true); testers = new Set(((tq && tq.data) || []).map((x) => x.id)); }
+    if (rpUsers.length) { const tq = await pnPeople('ids', rpUsers, null, () => db.from('profiles').select('id,is_tester').in('id', rpUsers).eq('is_tester', true)); testers = new Set(((tq && tq.data) || []).filter((x) => x.is_tester).map((x) => x.id)); }
     // Dex 7 Dec 23:4x (2): the queue drew nothing until claims, orders and panel_waiting_reads had also come
     // back, one after another (about 3 s warm, 7 s with cold functions). They now start with the reads above
     // (sidePs), the listings draw as soon as those land, and each of the three redraws the queue when it arrives.
@@ -14124,7 +14129,7 @@ async function wtReportDetail(it, box, list, i) {
     const x = it.x;
     draw('', wtRows([['Reason', wtWord(x.detail || 'No reason given')], ['Reported by', x.reports > 1 ? x.reports + ' people' : '1 person'], ['Reported', wtWhenLong(x.at)]]));
     const [pq, rq] = await Promise.all([
-      db.from('community_posts').select('photo_url,caption,username').eq('id', x.id).maybeSingle().then((r) => r, () => ({ data: null })),
+      pnPosts([x.id]).then((r) => ({ data: r[0] || null }), () => ({ data: null })),
       db.rpc('panel_post_reporters', { p_post: x.id }).then((r) => r, () => ({ data: null })),
     ]);
     const post = pq.data, who = (rq.data || []).map((r) => r.username ? '@' + r.username : null).filter(Boolean);
@@ -14138,7 +14143,7 @@ async function wtReportDetail(it, box, list, i) {
     draw('', wtRows([['Reason', wtWord(r.issue_type || 'Something is wrong')], ['Reported', wtWhenLong(r.created_at)]]));
     const [lq, uq] = await Promise.all([
       r.landmark_id ? db.from('landmarks').select('id,name,address,latitude,longitude,operating_hours').eq('id', r.landmark_id).maybeSingle().then((x) => x, () => ({ data: null })) : Promise.resolve({ data: null }),
-      r.user_id ? db.from('profiles').select('username').eq('id', r.user_id).maybeSingle().then((x) => x, () => ({ data: null })) : Promise.resolve({ data: null }),
+      r.user_id ? pnPeople('ids', [r.user_id], null, () => db.from('profiles').select('id,username').in('id', [r.user_id])).then((x) => ({ data: (x.data || [])[0] || null }), () => ({ data: null })) : Promise.resolve({ data: null }),
     ]);
     const l = lq.data, u = uq.data, wd = l && l.operating_hours && l.operating_hours.weekdayDescriptions;
     it.place = l || null;
@@ -14355,7 +14360,7 @@ async function loadInbox() {
   await pnLoadTesters();   // P-001 (10)
   const postIds = [...new Set(ibRows.filter((x) => x.kind === 'post_reported' && x.detail && x.detail.post).map((x) => x.detail.post))].filter((x) => !ibPosts.has(x));
   if (postIds.length) {   // P-001 (8): the post's place and poster
-    const pq = await db.from('community_posts').select('id,username,user_id,landmark_id').in('id', postIds).then((r) => r.data || [], () => []);
+    const pq = await pnPosts(postIds);
     const lids = [...new Set(pq.map((x) => x.landmark_id).filter(Boolean))];
     const lq = lids.length ? await db.from('landmarks').select('id,name').in('id', lids).then((r) => r.data || [], () => []) : [];
     const ln = new Map(lq.map((l) => [l.id, l.name]));
@@ -15643,7 +15648,7 @@ async function xpOpenEntry(id) {
   const e = xpById(id); if (!e) return; const mine = (xpScoresBy[id] || []).find((s) => s.judge_id === xpMe()) || {};
   xpSel = e; xpUrls = {}; xpOther = []; xpAge = ''; xpMy = { photos: mine.photos == null ? null : Number(mine.photos), captions: mine.captions == null ? null : Number(mine.captions), note: mine.note || '', dirty: false }; xpRender(); window.scrollTo(0, 0);
   const paths = (xpChecks[id] || []).map((c) => c.photo_path).filter(Boolean);
-  const [u, o, pr] = await Promise.all([paths.length ? db.storage.from(XP_BUCKET).createSignedUrls(paths, 3600).then((r) => r.data, () => null) : null, db.rpc('explore_entry_scores', { p_entry_id: id }).then((r) => r.data, () => null), db.from('profiles').select('created_at').eq('id', e.user_id).maybeSingle().then((r) => r.data, () => null)]);
+  const [u, o, pr] = await Promise.all([paths.length ? db.storage.from(XP_BUCKET).createSignedUrls(paths, 3600).then((r) => r.data, () => null) : null, db.rpc('explore_entry_scores', { p_entry_id: id }).then((r) => r.data, () => null), pnPeople('ids', [e.user_id], null, () => db.from('profiles').select('id,created_at').in('id', [e.user_id])).then((r) => (r.data || [])[0] || null, () => null)]);
   if (!xpSel || xpSel.id !== id) return; for (const s of u || []) if (s && s.signedUrl) xpUrls[s.path] = s.signedUrl; xpOther = (o || []).filter((x) => x.judge_id !== xpMe());
   if (pr && pr.created_at) { const d = Math.max(1, Math.round((Date.now() - Date.parse(pr.created_at)) / 86400000)); xpAge = d + (d === 1 ? ' day old' : ' days old'); } if (!xpAsk) xpEntryPage();
 }
@@ -19158,7 +19163,7 @@ document.addEventListener('click', (ev) => { const i = ev.target.closest && ev.t
 const erHandleMap = {};
 async function erHandles(ids) {
   const need = [...new Set(ids.filter((x) => x && !(x in erHandleMap)))];
-  if (need.length) { const { data } = await db.from('profiles').select('id,username').in('id', need).then((r) => r, () => ({ data: [] })); for (const id of need) erHandleMap[id] = null; for (const r of data || []) erHandleMap[r.id] = r.username ? '@' + r.username : null; }
+  if (need.length) { const { data } = await pnPeople('ids', need, null, () => db.from('profiles').select('id,username').in('id', need)).then((r) => r, () => ({ data: [] })); for (const id of need) erHandleMap[id] = null; for (const r of data || []) erHandleMap[r.id] = r.username ? '@' + r.username : null; }
 }
 const erWho = (id, fallback) => erHandleMap[id] || fallback || 'No username yet';
 const ER_STATE = { draft: ['Draft', ''], scheduled: ['Scheduled', 'sched'], open: ['Open', 'open'], claimed: ['Claimed', ''], ended: ['Ended', ''], paused: ['Paused', ''] };
@@ -20939,7 +20944,7 @@ async function fdSearch(raw) {
     db.from('staff').select('id,name,email').ilike('name', '%' + q + '%').limit(4).then((r) => r.data || [], () => []),
     db.from('world_events').select('id,name,start_time,status').ilike('name', '%' + q + '%').in('status', ['approved', 'pending']).order('start_time', { ascending: false }).limit(4).then((r) => r.data || [], () => []),
     db.from('organisers').select('id,name,city,plan').ilike('name', '%' + q + '%').order('name').limit(4).then((r) => r.data || [], () => []),
-    db.from('profiles').select('id,username').ilike('username', '%' + q.replace(/^@/, '') + '%').order('username').limit(3).then((r) => r.data || [], () => []),
+    pnPeople('search', null, q.replace(/^@/, ''), () => db.from('profiles').select('id,username').ilike('username', '%' + q.replace(/^@/, '') + '%').order('username').limit(3)).then((r) => (r.data || []).slice(0, 3), () => []),
   ]);
   const out = [], orgNames = new Set(orgs.map((o) => String(o.name || '').toLowerCase()));
   for (const p of places) out.push({ g: 'Places', k: 'place', id: p.id, t: p.name, h: !!(p.hidden || p.is_hidden), s: [p.kind || p.category, p.area || (cities.find((c) => c.id === p.city_id) || {}).name].filter(Boolean).join(' in ') });   // W-483 (OPS-441 (11)): the city tells branches apart
