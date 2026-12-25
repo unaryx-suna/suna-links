@@ -3563,7 +3563,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v245';
+const BUILD = 'field-v246';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -13986,7 +13986,7 @@ function wtDecide(it, what, why) {
   const left = mates(), next = left[Math.min(at, left.length - 1)] || null;   // P-010: the next one of the same kind
   wtSel = next ? next.key : null;
   renderWait(); wtBadge();   // W-413 (2): the badge drops on the tap, not after the Undo window
-  const words = what === 'approve' ? 'Approved' : what === 'hide' ? 'Post hidden' : what === 'notok' ? 'Marked not a problem' : what === 'fixed' ? 'Marked fixed' : 'Turned down';
+  const words = what === 'approve' ? 'Approved' : what === 'hide' ? 'Post removed' : what === 'notok' ? 'Marked not a problem' : what === 'fixed' ? 'Marked fixed' : 'Turned down';
   const t = document.createElement('div'); t.className = 'wt-toast'; t.setAttribute('role', 'status');
   t.append(wtToastText(what === 'notok' || what === 'fixed' || what === 'hide' ? words : words + ': ' + String(it.title).slice(0, 40)));   // W-413 (2): the frame's toast is the words alone
   const u = document.createElement('button'); u.type = 'button'; u.textContent = 'Undo'; t.appendChild(u);
@@ -14001,7 +14001,7 @@ async function wtCommit(p) {
     let r;
     if (p.what === 'approve') r = await db.from('world_events').update({ status: 'approved' }).eq('id', p.it.e.id).eq('status', 'pending').select('id');
     else if (p.what === 'down') r = await db.from('world_events').update({ status: 'rejected', review_note: p.why }).eq('id', p.it.e.id).eq('status', 'pending').select('id');
-    else if (p.what === 'hide') { const h = await db.rpc('admin_set_post_status', { p_post_id: p.it.x.id, p_status: 'hidden' }); r = h.error ? h : await wtDecideReport(p.it, 'fixed'); }   // P-010
+    else if (p.what === 'hide') { const h = await db.rpc('panel_post_remove', { p_post: p.it.x.id }), gone = !h.error && h.data && h.data.error === 'post'; r = h.error ? h : !gone && !(h.data && h.data.ok) ? { error: { message: 'try again' } } : await wtDecideReport(p.it, 'fixed'); }   // P-010, Dex 25 Dec 13:57: removed, the place page's photo too, and she is told. One she deleted herself is gone already
     else if (p.what === 'notok' || p.what === 'fixed') r = await wtDecideReport(p.it, p.what);
     if (r && r.error) throw new Error(r.error.message);
     if (r && (!r.data || !r.data.length)) throw new Error('nothing changed (already decided?)');
@@ -14118,7 +14118,7 @@ async function wtReportDetail(it, box, list, i) {
   const key = it.key, head = (sub) => '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
     + '<p class="wt-tx" style="margin:0"><small class="wt-chip">' + escapeHtml(it.label) + '</small></p><h2 class="wt-rep-h">' + escapeHtml(hmAbout(it)) + '</h2>' + (sub ? '<p class="wt-rep-sub">' + escapeHtml(sub) + '</p>' : '');
   const foot = '<div class="wt-foot wt-rep-foot"><button type="button" class="wt-btn" data-wt-do="notok" data-wt="' + escapeHtml(key) + '">Not a problem</button><button type="button" class="wt-btn w" data-wt-do="fixed" data-wt="' + escapeHtml(key) + '">Fixed</button></div>';
-  const hide = it.kind === 'post' ? '<button type="button" class="wt-btn hm-hide" data-wt-do="hide" data-wt="' + escapeHtml(key) + '">Hide the post</button>' : '';   // P-010: Brian can take it down
+  const hide = it.kind === 'post' ? '<button type="button" class="wt-btn hm-hide" data-wt-do="hide" data-wt="' + escapeHtml(key) + '">Remove the post</button>' : '';   // P-010: Brian can take it down
   const draw = (sub, body) => { if (wtSel !== key) return; box.innerHTML = head(sub) + '<div class="wt-rep">' + body + '</div>' + hide + foot; box.hidden = false; wtMountMaps(box); };
   if (it.kind === 'post') {
     const x = it.x;
@@ -14205,7 +14205,7 @@ $('hm-all').addEventListener('click', (ev) => {
     ev.stopPropagation();
     const it = wtItems.find((x) => x.key === d.dataset.wt); if (!it || d.disabled) return;
     if (d.dataset.wtDo === 'approve') { if (it.e.latitude == null) return; wtDecide(it, 'approve'); return; }
-    if (d.dataset.wtDo === 'hide') { if (d.dataset.sure) { wtDecide(it, 'hide'); return; } d.dataset.sure = '1'; d.textContent = 'Hide it from everyone'; return; }   // P-010: a second tap confirms
+    if (d.dataset.wtDo === 'hide') { if (d.dataset.sure) { wtDecide(it, 'hide'); return; } d.dataset.sure = '1'; d.textContent = 'Remove it and tell them'; return; }   // P-010: a second tap confirms
     if (d.dataset.wtDo === 'notok' || d.dataset.wtDo === 'fixed') { wtDecide(it, d.dataset.wtDo); return; }   // W-413 (2)
     if (d.dataset.wtDo === 'down') { wtSel = it.key; wtDetail(); $('wt-why-box').hidden = false; $('wt-why').focus(); return; }
     if (d.dataset.wtDo === 'down-go') { const why = $('wt-why').value.trim(); if (!why) { $('wt-why').focus(); return; } wtDecide(it, 'down', why); return; }

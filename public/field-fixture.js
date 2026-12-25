@@ -462,7 +462,7 @@
     panel_finish_hidden_place: { id: id(4) },
     panel_waiting_reads: [],
     panel_home_inbox: { feedback: [{ id: id(990), at: iso(NOW - 3 * H), kind: 'idea', message: 'Fixture feedback: the map is great.', email: null, username: 'fixture-creator', is_test: false, screen: 'Home', city: 'Kuala Lumpur', app_version: '3.2.9', ios_version: '27.2', device: 'iPhone', status: 'new', about: null }], requests: [], seen: [] },   // P-010
-    panel_home_seen: { ok: true }, panel_feedback_set: true, admin_set_post_status: null,
+    panel_home_seen: { ok: true }, panel_feedback_set: true, panel_post_remove: { ok: true },
     panel_place_matches: [],
     check_place_decisions: [],
     admin_place_use_counts: [{ landmark_id: id(1), uses: 12 }, { landmark_id: id(2), uses: 3 }],
