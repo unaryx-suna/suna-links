@@ -7,6 +7,7 @@
 //           'I have Suna. Open it' (suna://rm1/<code>?t=<token>), 'How Scan and Earn works' to unaryx.com/kl/scan-and-earn.
 //   taken   the same page: the RM0.10 bonus is off, so a taken venue still saves the scan for the welcome gift.
 //   retired Pipi with the old code, 'This code has retired', 'RM1 is still near you'
+//   venue_paused  her own Pause (W-550): 'This venue has paused Scan and Earn', and the ones near it
 //   off     'Scan and Earn is on a break', the wallet card, the map, 'Things to do near you are still on'
 // A computer gets the stage on the right and a QR of this same link. Never who scanned, never the code on screen. Before the
 // read exists (or if it fails) the page is the open state without venue details. Store links carry ct=rm1.
@@ -40,7 +41,7 @@ const TICK = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><pa
 
 /** The whole page for a state. ua: the visitor's User-Agent (which store comes first); link: this page's own address (the QR). */
 export function render({ data = null, ua = '', link = '', code = '' } = {}) {
-  const st = data && ['open', 'taken', 'retired', 'off', 'paused'].includes(data.state) ? (data.state === 'paused' ? 'off' : data.state) : 'open';   // earn_code_page: paused shows the break page too
+  const st = data && ['open', 'taken', 'retired', 'off', 'paused', 'venue_paused'].includes(data.state) ? (data.state === 'paused' ? 'off' : data.state) : 'open';   // earn_code_page: paused shows the break page too
   const v = data && data.venue ? data.venue : null;
   const vName = v && v.name ? String(v.name).slice(0, 60) : '', vArea = v && v.area ? String(v.area).slice(0, 40) : '', vImg = safeImg(v && v.photo_url) || '/rm1/cam.jpg';
   const android = /Android/i.test(ua);
@@ -59,6 +60,10 @@ export function render({ data = null, ua = '', link = '', code = '' } = {}) {
     body = `<div class="empty"><img class="pip" src="/rm1/pipi.png" alt="">${qr ? `<div class="oldqr"><img src="${esc(qr)}" alt=""></div>` : ''}</div>
 <h1 style="text-align:center;font-size:34px">This code has <span class="shim">retired</span></h1>
 ${nearHTML('RM1 is still near you')}${cta}`;
+  } else if (st === 'venue_paused') {   // W-550: her own Pause (words: Ops - Design 25 Dec 09:09). No amount for this venue, nothing saved
+    body = `<div class="empty"><img class="pip" src="/rm1/pipi.png" alt=""></div>
+<h1 style="text-align:center;font-size:34px">This venue has <span class="shim">paused</span> Scan and Earn</h1>
+${nearHTML('See other venues')}${cta}`;
   } else if (st === 'off') {
     body = `<div class="empty"><img class="pip" src="/rm1/pipi.png" alt=""></div>
 <h1 style="text-align:center;font-size:34px">Scan and Earn is <span class="shim">on a break</span></h1>
@@ -76,7 +81,7 @@ ${card}<img class="v3-ph" src="/rm1/scan.jpg" alt="A phone scanning the Suna cod
 ${dq}</div></div>`;
   }
   const giftT = data && Number(data.welcome_gift_sen) > 0 ? ` and get ${rm(data.welcome_gift_sen)}` : '';
-  const title = st === 'retired' ? 'This code has retired' : st === 'off' ? 'Scan and Earn is on a break' : `Join Scan and Earn${giftT}`;
+  const title = st === 'retired' ? 'This code has retired' : st === 'venue_paused' ? 'This venue has paused Scan and Earn' : st === 'off' ? 'Scan and Earn is on a break' : `Join Scan and Earn${giftT}`;
   const v3 = st === 'open' || st === 'taken';
   return `<!doctype html>
 <html lang="en">

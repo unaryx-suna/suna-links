@@ -25,7 +25,7 @@
     if (d.result === 'saved' || d.result === 'claimed') return say('Your scan here is saved', 'sv-ok');
     if (d.problem === 'too_far') return say('Your scan saves when you\u2019re here. Tap to try again', 'sv-try');
     if (d.problem === 'busy') return say('Lots of scans right now. Tap to try again', 'sv-try');
-    if (d.problem === 'code_unknown') return say('This code isn\u2019t taking scans', 'sv-wait');
+    if (d.problem === 'code_unknown' || d.problem === 'venue_paused') return say('This code isn\u2019t taking scans', 'sv-wait');
     return say('We couldn\u2019t save your scan. Tap to try again', 'sv-try');
   };
   var locate = function () {

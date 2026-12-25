@@ -15,7 +15,12 @@ await t('the page hands the script the code, the store and the server; no script
   const h = render({ data: DATA, ua: ANDROID, code: CODE, link: 'x' });
   assert.match(h, /window\.RM1=\{"code":"kopikaki01","android":true,"url":"https:\/\/voogrbonwmvfwtgzzrxc\.supabase\.co","key":"sb_publishable_[^"]+","play":"https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.unaryx\.suna"\}/);
   assert.match(h, /<script src="\/rm1\/save\.js" defer><\/script>/);
-  for (const st of ['off', 'retired', 'paused']) assert.doesNotMatch(render({ data: { state: st }, ua: ANDROID, code: CODE, link: 'x' }), /save\.js/, st);
+  for (const st of ['off', 'retired', 'paused', 'venue_paused']) assert.doesNotMatch(render({ data: { state: st }, ua: ANDROID, code: CODE, link: 'x' }), /save\.js/, st);
+});
+await t('W-550: her own Pause has its own words, no amount for her venue and no save; the ones near it stay', () => {
+  const h = render({ data: { ...DATA, state: 'venue_paused', first_sen: 100, near: [{ name: 'Mee Tarik House', m: 400, first_sen: 100 }] }, ua: ANDROID, code: CODE, link: 'x' }), w = h.replace(/<(script|style)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(h, /<title>This venue has paused Scan and Earn/); assert.match(w, /This venue has paused Scan and Earn See other venues RM1 Mee Tarik House 400 m/); assert.doesNotMatch(w, /on a break|retired|Join Scan and Earn|Saving|RM5/);
+  assert.doesNotMatch(render({ data: { state: 'venue_paused' }, ua: ANDROID, code: CODE, link: 'x' }), /See other venues/, 'none near: no empty heading');
 });
 let chromium = null;
 try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ }
