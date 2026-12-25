@@ -8122,9 +8122,16 @@ async function coverAlreadyLanded(err, path, blob) {
   const status = err && (err.statusCode || err.status);
   const msg = String((err && err.message) || '');
   const networkish = !status && /load failed|network|fetch|timeout|abort/i.test(msg);
-  if (!networkish) return false;
+  // Only an admin may replace a file (panel-2512-cover-files.sql), so a staff account's retry of a save whose photo already landed is refused. Same bytes up there means it landed; anything else stays refused.
+  const denied = Number(status) === 403 || /row-level security/i.test(msg);
+  if (!networkish && !denied) return false;
   try {
     const url = db.storage.from('landmark-covers').getPublicUrl(path).data.publicUrl;
+    if (denied) {
+      const g = await fetch(url + '?probe=' + Date.now(), { cache: 'no-store' }); if (!g.ok || !blob) return false;
+      const a = new Uint8Array(await g.arrayBuffer()), b = new Uint8Array(await blob.arrayBuffer());
+      return a.length > 0 && a.length === b.length && a.every((x, i) => x === b[i]);
+    }
     const r = await fetch(url + '?probe=' + Date.now(), { method: 'HEAD', cache: 'no-store' });
     if (!r.ok) return false;
     const len = r.headers.get('content-length');
