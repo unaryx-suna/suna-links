@@ -617,6 +617,14 @@
     if (b.p_do === 'join') { var o = LEADS.find(function (x) { return x.id === b.p_other; }); LEADS_OUT[o.id] = [o, r.people, r.same]; r.people = r.people.concat(o.people); r.same = []; LEADS = LEADS.filter(function (x) { return x !== o; }); return true; }
     var u = LEADS_OUT[b.p_other]; LEADS.push(u[0]); r.people = u[1]; r.same = u[2]; return true;
   }
+  // P-038 Flagged posts: three public posts somebody reported, one of them reported by a tester. Made-up people.
+  if (/[?&]fp=1/.test(Q)) {
+    T.landmarks[0].name = 'Kasturi Walk'; T.landmarks[1].name = 'Central Market'; T.landmarks[2].name = 'Kopi Lorong';
+    T.community_posts = [['7101', 1, 'aina.travels', 'Mornings here are quiet.'], ['7102', 2, 'mei.weekends', 'Batik on the first floor <b>and up</b>'], ['7103', 3, 'rizal.goes', ''], ['7104', null, 'daniel.eats', 'No place on this one'], ['7105', 1, 'someone.else', 'From a tester']].map(function (x) { return { id: id(Number(x[0])), landmark_id: x[1] ? id(x[1]) : null, username: x[2], user_id: id(5002), photo_url: x[0] === '7103' ? null : PIC, caption: x[3] }; });
+    var fpNow = new Date(NOW + 8 * H), fpAgo = function (h) { return iso(NOW - Math.min(h, fpNow.getUTCHours() * 0.4 + 0.01 * h) * H); };
+    RPC.panel_waiting_reads = [{ kind: 'post', id: id(7101), at: fpAgo(2), title: 'Mornings here are quiet.', detail: 'spam', reports: 1, test: false }, { kind: 'post', id: id(7102), at: fpAgo(3), title: 'Batik', detail: 'not this place, spam', reports: 2, test: false }, { kind: 'post', id: id(7103), at: iso(NOW - 50 * H), title: 'A post by @rizal.goes', detail: '', reports: 1, test: false }, { kind: 'post', id: id(7104), at: iso(NOW - 80 * H), title: 'No place', detail: 'spam', reports: 1, test: false }, { kind: 'post', id: id(7105), at: fpAgo(1), title: 'From a tester', detail: 'spam', reports: 1, test: true }, { kind: 'edit', id: id(6201), at: iso(NOW - 6 * H), title: 'Bangsar Makers Market', detail: 'its time', ref_id: id(501) }];
+    if (/[?&]fp0=1/.test(Q)) RPC.panel_waiting_reads = []; RPC.panel_decide_report = 1; RPC.panel_post_reporters = [{ username: 'harith.k', reason: 'spam', at: iso(NOW - 2 * H) }];
+  }
   // P-010 Home: the approved picture's rows (claude/design/panel-home-2312/panel-home-priorities.jpg). Made-up people and businesses.
   if (/[?&]p010=1/.test(Q)) {
     NEWP = [];   // P-007's places have their own sample; the approved Home picture has none
