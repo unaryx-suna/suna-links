@@ -3587,7 +3587,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v252';
+const BUILD = 'field-v253';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -14402,7 +14402,12 @@ async function loadInbox() {
 let hmView = null, hmBox = null, hmDone = false;
 const HM_FROM = { partner: 'Partner page', business_chat: 'Business chat', contact_form: 'Contact form', earn_venue: 'Scan and Earn', staff_lead: 'Met by staff' };
 const HM_FB = { broken: 'Something’s broken', wrong_info: 'Wrong info', idea: 'Idea', other: 'Other' };
-const HM_ALERT = { payment_failed: ['pay', 'Payment failed'], price_mismatch: ['pay', 'Checkout refused'], refund_asked: ['refund', 'Refund asked'], plan_cancelled: ['cancel', 'Plan cancelled'], subscription_cancelled: ['cancel', 'Plan cancelled'] };
+const HM_ALERT = { payment_failed: ['pay', 'Payment failed'], price_mismatch: ['pay', 'Checkout refused'], refund_asked: ['refund', 'Refund asked'], plan_cancelled: ['cancel', 'Plan cancelled'], subscription_cancelled: ['cancel', 'Plan cancelled'],
+  // Plans and their emails that need a look (Dex 26 Dec 14:50): the alerts Web's checkout writes that Home left out.
+  pay_email_failed: ['pay', 'A payment email didn’t send'], pending_plan_stuck: ['pay', 'Approved plan not started'], pending_plan_dropped: ['pay', 'Saved plan not started'], charge_record_missing: ['pay', 'Charge missing from the invoice'],
+  plan_change_stuck: ['pay', 'Plan change stuck'], plan_change_shape: ['pay', 'Plan needs a look'], plan_change_renewed: ['pay', 'Plan renewed mid-change'] };
+const HM_WHY = { plan_ended: 'Their plan ended', replaced: 'Another plan took its place', venue_taken: 'Another business has this place', charge_refused: 'The card was refused', plan_full: 'Their plan is full', outside_area: 'The place is outside their area' };
+const HM_MAIL = { approved: 'Their plan has started', refunded: 'Refund', renews: 'Their plan renews soon', card: 'Their card is ending', copy: 'Our own copy' };
 const HM_ALERTS = [['pay', 'Payment problems'], ['refund', 'Refunds asked'], ['cancel', 'Plans cancelled']];
 const hmE = (x) => escapeHtml(String(x == null ? '' : x));
 const hmNew = (a, b) => String(b.at || '').localeCompare(String(a.at || ''));
@@ -14523,7 +14528,7 @@ function hmPage() {
   }
   const a = ibRows.find((x) => x.id === v.id); if (!a || a.read_at) { hmGo(null); return; }
   const d = a.detail || {}, plan = a.kind === 'partner_joined';
-  card(plan ? 'Partner plan' : HM_ALERT[a.kind][1], a.title || '', [['Plan', d.plan ? wtWord(d.plan) : ''], ['Paid', plan ? hmPlanPaid(a) : d.amount || ''], ['Venues', d.outlets], ['Country', { MY: 'Malaysia', SG: 'Singapore', AU: 'Australia' }[d.country] || d.country], ['Reason', d.reason || d.keys], ['When', wtWhenLong(a.created_at)]], '',
+  card(plan ? 'Partner plan' : HM_ALERT[a.kind][1], a.title || '', [['Plan', d.plan ? wtWord(d.plan) : ''], ['Paid', plan ? hmPlanPaid(a) : d.amount || ''], ['Venues', d.outlets], ['Country', { MY: 'Malaysia', SG: 'Singapore', AU: 'Australia' }[d.country] || d.country], ['Place', d.place], ['Reason', HM_WHY[d.reason] || d.reason || d.keys], ['Email', a.kind === 'pay_email_failed' ? HM_MAIL[d.email] || wtWord(d.email || '') : ''], ['Invoice', d.invoice], ['Check', d.check], ['When', wtWhenLong(a.created_at)]], '',
     (plan ? hmBtn('partner:' + (a.title || ''), 'Open their page') : '') + hmBtn('read:' + a.id, 'Done', 'go'));
 }
 /** Go to a view (null = Home). The two shared boxes move to the tab that opened them. Browser back returns to Home. */
