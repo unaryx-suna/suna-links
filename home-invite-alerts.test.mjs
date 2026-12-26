@@ -19,7 +19,7 @@ else {
     await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; }); return { ctx, p }; };
   const text = (p, s) => p.innerText(s).then((x) => x.replace(/\s+/g, ' '));
   const wide = (p) => p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1);
-  const WANT = [['80% of the money for invites is used', 'Invite budget', [/Budget\s*RM500/]], ['The money for invites is used up', 'Invite budget', [/Now\s*Invites go on and are still paid/]], ['Someone has invited more than 10 approved friends', 'Check this person', []]];
+  const WANT = [['80% of the money for invites is used', 'RM508 of RM500', [/Used so far\s*RM508 of RM500/]], ['The money for invites is used up', 'RM508 of RM500', [/Used so far\s*RM508 of RM500/, /Now\s*Invites go on and are still paid/]], ['Someone has invited more than 10 approved friends', 'Check this person', []]];
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(theme + ' ' + w + ': all three show under Invites, open and close', async () => {
     const { ctx, p } = await panel(theme, w, '/panel', '&p010=1&invites=1'), tag = theme + '-' + w;
     const tile = p.locator('#hm-rest .hm-mini', { hasText: 'Invites' });
@@ -45,7 +45,9 @@ else {
     assert.match(await text(p, '#er-side'), /Earnings/); assert.ok(await wide(p)); if (SHOTS) await p.screenshot({ path: SHOTS + '/invite-person-' + tag + '.png', fullPage: true });
     await ctx.close();
   });
-  await t('no alert, no Invites', async () => { const { ctx, p } = await panel('light', 1440); assert.equal(await p.locator('#hm-rest .hm-mini', { hasText: 'Invites' }).count(), 0); await ctx.close(); });
+  await t('before iPhone’s server part is live: the budget itself, never RM0 or NaN', async () => { const { ctx, p } = await panel('light', 390, '/panel', '&p010=1&invites=1&noused=1'); await p.locator('#hm-rest .hm-mini', { hasText: 'Invites' }).locator('button').click(); await p.waitForTimeout(300);
+    assert.match(await text(p, '#hm-page'), /Invite budget/); assert.doesNotMatch(await text(p, '#hm-page'), /RM|NaN/); await p.locator('#hm-page .hm-r', { hasText: '80%' }).locator('[data-hm]').click(); await p.waitForTimeout(250); assert.match(await text(p, '#hm-page'), /Budget\s*RM500/); assert.doesNotMatch(await text(p, '#hm-page'), /Used so far|NaN/); await ctx.close(); });
+  await t('no alert, no Invites, no extra read', async () => { const { ctx, p } = await panel('light', 1440); assert.equal(await p.locator('#hm-rest .hm-mini', { hasText: 'Invites' }).count(), 0); assert.equal(await p.evaluate(() => hmInv), null); await ctx.close(); });
   assert.deepEqual(errs, []); await browser.close(); srv.close();
 }
 console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);

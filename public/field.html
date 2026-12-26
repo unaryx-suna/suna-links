@@ -14384,6 +14384,7 @@ async function loadInbox() {
   try { out = await orCall({ action: 'inbox_list' }); } catch (e) { return; }
   ibRows = out.items || [];
   await pnLoadTesters();   // P-001 (10)
+  if (ibRows.some((x) => /^invite_budget_/.test(x.kind) && !x.read_at)) db.rpc('earn_pilot_report').then((r) => { if (r.error || !r.data) return; hmInv = r.data; hmDraw(); }, () => {});
   const postIds = [...new Set(ibRows.filter((x) => x.kind === 'post_reported' && x.detail && x.detail.post).map((x) => x.detail.post))].filter((x) => !ibPosts.has(x));
   if (postIds.length) {   // P-001 (8): the post's place and poster
     const pq = await pnPosts(postIds);
@@ -14399,7 +14400,7 @@ async function loadInbox() {
    Newest first, three a section, a section or tile with nothing is left out. hmView: null = Home itself; {g} = one kind's list and page
    (renderWait); {t} = a whole table; {one, id} = one row's own page. The server part is claude/sql/panel-2312-home.sql
    (panel_home_inbox, panel_home_seen, panel_feedback_set); until it runs, requests, feedback and Mark all read stay out. ── */
-let hmView = null, hmBox = null, hmDone = false;
+let hmView = null, hmBox = null, hmDone = false, hmInv = null;   // hmInv: what invites have cost so far, read only while a budget alert waits
 const HM_FROM = { partner: 'Partner page', business_chat: 'Business chat', contact_form: 'Contact form', earn_venue: 'Scan and Earn', staff_lead: 'Met by staff' };
 const HM_FB = { broken: 'Something’s broken', wrong_info: 'Wrong info', idea: 'Idea', other: 'Other' };
 /** An answer from unaryx.com/emails (Dex 26 Dec 18:28): it arrives as 'other', the ticked reasons on the first lines, then their own words. Pure. */
@@ -14422,6 +14423,8 @@ const HM_MAIL = { approved: 'Their plan has started', refunded: 'Refund', renews
 const hmBought = (s) => String(s || '').split(',').filter(Boolean).map((p) => { const [k, n] = p.split(':'); return (OR_ITEM[k] || wtWord(k)) + (n > 1 ? ' × ' + n : ''); }).join(', ');
 /** Money taken with no order saved comes first: a person has to act at once. Then the newest. Pure. */
 const hmFirst = (a, b) => (b.x.kind === 'order_not_saved') - (a.x.kind === 'order_not_saved') || hmNew(a, b);
+/** 'RM420 of RM500': what invites have cost by now, not when the alert was written (Dex 26 Dec 23:31). Empty until iPhone's server part is live. Pure. */
+const hmInvUsed = (x, r) => (/^invite_budget_/.test(x.kind) && r && r.invite_spent_sen != null ? hmMoney(r.invite_spent_sen / 100) + (r.invite_cap_sen > 0 ? ' of ' + hmMoney(r.invite_cap_sen / 100) : '') : '');
 const HM_ALERTS = [['pay', 'Payment problems'], ['refund', 'Refunds asked'], ['cancel', 'Plans cancelled'], ['invite', 'Invites']];
 const hmE = (x) => escapeHtml(String(x == null ? '' : x));
 const hmNew = (a, b) => String(b.at || '').localeCompare(String(a.at || ''));
@@ -14496,7 +14499,7 @@ const HM_REQ = { delete_account: 'Delete my account', data_request: 'Data reques
 const hmReqRow = (x) => hmRow(HM_REQ[x.kind] || 'Request', [x.username || 'No username', hmWhen(x.at)], hmBtn('req:' + x.key, 'Open'));
 const hmFbWho = (f) => (f.username ? '@' + f.username : f.email || (hmUnsub(f) ? 'No username' : 'Not signed in'));
 const hmFbRow = (f) => hmRow(((u) => (u ? [u.why, u.words].filter(Boolean).join(': ') : f.message))(hmUnsub(f)) || 'No words', [hmFbKind(f), hmFbWho(f), hmWhen(f.at)], hmBtn('fb:' + f.id, 'Open'));
-const hmAlertRow = (a) => hmRow(a.x.title || HM_ALERT[a.x.kind][1], [HM_ALERT[a.x.kind][1], hmWhen(a.at)], hmBtn('alert:' + a.id, 'Open'));
+const hmAlertRow = (a) => hmRow(a.x.title || HM_ALERT[a.x.kind][1], [((u) => (u ? u + ' used' : HM_ALERT[a.x.kind][1]))(hmInvUsed(a.x, hmInv)), hmWhen(a.at)], hmBtn('alert:' + a.id, 'Open'));
 function hmDraw() {
   if (!$('hm-pr') || !pnOn()) return;
   hmCount();
@@ -14543,7 +14546,7 @@ function hmPage() {
   }
   const a = ibRows.find((x) => x.id === v.id); if (!a || a.read_at) { hmGo(null); return; }
   const d = a.detail || {}, plan = a.kind === 'partner_joined';
-  card(plan ? 'Partner plan' : HM_ALERT[a.kind][1], a.title || '', [['Plan', d.plan ? wtWord(d.plan) : ''], ['Paid', plan ? hmPlanPaid(a) : d.amount || ''], ['Venues', d.outlets], ['Country', { MY: 'Malaysia', SG: 'Singapore', AU: 'Australia' }[d.country] || d.country], ['Place', d.place], ['Reason', HM_WHY[d.reason] || d.reason || d.keys], ['Email', a.kind === 'pay_email_failed' ? HM_MAIL[d.email] || wtWord(d.email || '') : ''], ['Invoice', d.invoice], ['Bought', hmBought(d.items)], ['Event', d.event_date ? wtDayLong(d.event_date) : ''], ['Stripe', a.kind === 'order_not_saved' ? a.ref : ''], ['Runs', a.kind === 'job_failed' ? d.runs : ''], ['Budget', d.budget_sen > 0 ? hmMoney(d.budget_sen / 100) : ''], ['Now', a.kind === 'invite_budget_full' ? d.what : ''], ['Check', d.check], ['When', wtWhenLong(a.created_at)]], '',
+  card(plan ? 'Partner plan' : HM_ALERT[a.kind][1], a.title || '', [['Plan', d.plan ? wtWord(d.plan) : ''], ['Paid', plan ? hmPlanPaid(a) : d.amount || ''], ['Venues', d.outlets], ['Country', { MY: 'Malaysia', SG: 'Singapore', AU: 'Australia' }[d.country] || d.country], ['Place', d.place], ['Reason', HM_WHY[d.reason] || d.reason || d.keys], ['Email', a.kind === 'pay_email_failed' ? HM_MAIL[d.email] || wtWord(d.email || '') : ''], ['Invoice', d.invoice], ['Bought', hmBought(d.items)], ['Event', d.event_date ? wtDayLong(d.event_date) : ''], ['Stripe', a.kind === 'order_not_saved' ? a.ref : ''], ['Runs', a.kind === 'job_failed' ? d.runs : ''], ['Used so far', hmInvUsed(a, hmInv)], ['Budget', !hmInvUsed(a, hmInv) && d.budget_sen > 0 ? hmMoney(d.budget_sen / 100) : ''], ['Now', a.kind === 'invite_budget_full' ? d.what : ''], ['Check', d.check], ['When', wtWhenLong(a.created_at)]], '',
     (plan ? hmBtn('partner:' + (a.title || ''), 'Open their page') : a.kind === 'invite_many_friends' && a.ref ? hmBtn('member:' + a.ref, 'Open their page') : '') + hmBtn('read:' + a.id, 'Done', 'go'));
 }
 /** Go to a view (null = Home). The two shared boxes move to the tab that opened them. Browser back returns to Home. */
