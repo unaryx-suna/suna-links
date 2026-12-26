@@ -45,7 +45,7 @@ else {
     assert.doesNotMatch(await p.locator('#sm-task-list').innerText(), /Send Mei the venue photos/);
     await p.locator('#st-new').click(); await p.waitForTimeout(200);
     assert.deepEqual(await p.locator('#sn-for option').allTextContents(), ['Me', 'Mei']);
-    await p.fill('#sn-title', 'Call the Sentul cafes'); await p.selectOption('#sn-for', { label: 'Mei' }); await p.fill('#sn-due', '2026-12-20'); await p.fill('#sn-remind', '2026-12-20T09:00'); await p.fill('#sn-note', 'Ask about Saturday');
+    await p.fill('#sn-title', 'Call the Sentul cafes'); await p.selectOption('#sn-for', { label: 'Mei' }); await p.$eval('#sn-due', (e) => { e.value = '2026-12-20'; }); await p.$eval('#sn-remind', (e) => { e.value = '2026-12-20T09:00'; }); await p.fill('#sn-note', 'Ask about Saturday');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/new-task-${scheme}-390.png` });
     await p.locator('#sn-send').click(); await p.waitForTimeout(600);
     const c = (await p.evaluate(() => window.__rpc)).find((x) => x[0] === 'staff_task_create');

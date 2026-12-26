@@ -623,8 +623,6 @@
     position: sticky; bottom: 0; z-index: 3; background: var(--bg, #0F1110); }   /* W-314 OD-web-W315-3: the actions always on screen */
   .wt-detail .wt-foot { margin: 18px -18px -18px; padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid rgba(255,255,255,.12); border-radius: 0 0 18px 18px;
     background: linear-gradient(rgba(255,255,255,.03), rgba(255,255,255,.03)), var(--bg, #0F1110); }   /* OD-web-W315-15: the card's own colour, full width, a 1 px top line */
-  .wt-dp { position: relative; display: block; } .wt-dp input { color: transparent; } .wt-dp input::-webkit-datetime-edit { color: transparent; }
-  .wt-dp-t { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); pointer-events: none; font: 15px inherit; color: #fff; } .wt-dp-t.empty { color: var(--muted); }
   .wt-wrow select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: #fff; font: 15px inherit; width: 100%; }
   .wt-fixme { margin: 14px 0 0; border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
   .wt-fixme > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; list-style: none; }
@@ -632,10 +630,10 @@
   .wt-fixme > summary::after { content: ' +'; margin-left: 4px; } .wt-fixme[open] > summary::after { content: ' –'; }
   .wt-detail details.wt-fixme { border: 0; padding: 0; margin: 0; } .wt-detail details.wt-fixme > summary { display: none; }   /* OD-web-W315-16: one 'Fix it myself' (the footer button opens these) */
   .wt-detail details.wt-fixme[open] { margin: 14px 0 24px; }   /* OD-web-W315-18: room under the map, so the footer never sits on it */
-  .wt-wrow > .wt-dp { grid-column: 1 / -1; } .wt-dp input { width: 100%; }
+
   .wt-foot p { flex: 1 1 200px; margin: 0; color: var(--muted); font-size: 13.5px; }
   .wt-foot.wt-lfoot p { flex-basis: 100%; } .wt-foot.wt-lfoot [data-wt-do="approve"] { margin-left: auto; }   /* P-001 (2): the line on top, Turn down / Fix it myself / Approve on one row */
-  @media (max-width: 600px) { .wt-foot.wt-lfoot .wt-btn { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; } .wt-when .wt-wrow2 { grid-template-columns: auto minmax(0, 1fr) minmax(0, 6.6em); gap: 8px; } .wt-when .wt-wrow2 .wt-dp { padding: 0 10px; } .wt-when .wt-wrow2 select { padding: 0 6px; } }
+  @media (max-width: 600px) { .wt-foot.wt-lfoot .wt-btn { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; } .wt-when .wt-wrow2 { grid-template-columns: auto minmax(0, 1fr) minmax(0, 6.6em); gap: 8px; } .wt-when .wt-wrow2 .dtp-b { padding: 0 10px; } .wt-when .wt-wrow2 select { padding: 0 6px; } }
   .wt-nofm { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
   .wt-edit { display: grid; gap: 10px; margin: 16px 0 0; }
   @media (min-width: 900px) { .wt-edit { grid-template-columns: 1fr 1fr; } .wt-edit .wt-saved { grid-column: 1 / -1; } }
@@ -645,10 +643,6 @@
      invisible, so its own text is never drawn over them (it read 'Fri' over '4'). */
   .wt-wrow2 { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 9.5em); gap: 8px 10px; align-items: center; }
   .wt-wl { color: var(--muted); font-size: 14px; min-width: 3.2em; }
-  .wt-wrow2 .wt-dp { position: relative; display: flex; align-items: center; min-height: 44px; padding: 0 13px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); }
-  .wt-wrow2 .wt-dp-t { position: static; transform: none; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wt-wrow2 .wt-dp input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; padding: 0; border: 0; cursor: pointer; }
-  .wt-wrow2 .wt-dp:focus-within { outline: 2px solid var(--sel, #fff); outline-offset: 1px; }
   .wt-wrow2 select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: inherit; font-size: 16px; width: 100%; }
   .wt-photo-st { margin: 8px 0 0; font-size: 14px; } .wt-photo-st:empty { display: none; } .wt-photo-st.bad { color: var(--danger, #FF8A80); }
   .wt-drop.busy { opacity: .6; pointer-events: none; }
@@ -1038,7 +1032,7 @@
   .sn-f { display: block; margin: 0 0 12px; } .sn-f > span { display: block; margin: 0 0 6px; color: var(--muted); font-size: 14px; font-weight: 600; } .sn-f input, .sn-f textarea { width: 100%; box-sizing: border-box; } .sn-f textarea { min-height: 84px; }
   .sn-f small { display: block; margin: 4px 0 0; color: var(--muted); font-size: 14px; } .sn-f.bad input { border-color: #E5484D; } .sn-err { display: block; margin: 4px 0 0; color: #FF8A8E; font-style: normal; font-size: 14px; } html.pnl .sn-err { color: #C4282E; }
   .sn-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; } .sn-f input { min-width: 0; max-width: 100%; } .sn-pl { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; } .sn-opt { min-height: 40px; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font: 600 14px/1.2 inherit; cursor: pointer; }
-  .sn-sess { display: grid; grid-template-columns: 1.2fr 1fr 1fr 70px auto; gap: 6px; margin: 0 0 8px; align-items: center; }
+  .sn-sess { display: grid; grid-template-columns: minmax(0, 1fr) 70px auto; gap: 6px; margin: 0 0 14px; align-items: center; } .sn-sess > suna-when { order: 1; grid-column: 1 / -1; }
   .sn-sw { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; } .sn-sw small { display: block; color: var(--muted); font-size: 14px; } .sn-sw input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; min-width: 46px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 999px; background: rgba(127,127,127,.35); cursor: pointer; transition: background .2s; }
   .sn-sw input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
   .sn-sw input:checked { background: #2E5B3B; } html.pnl .sn-sw input:checked { background: #5A44C8; } .sn-sw input:checked::after { transform: translateX(18px); } .sn-sw input:disabled { opacity: .5; cursor: default; }
@@ -1048,13 +1042,13 @@
   @keyframes snconf { to { transform: translateY(105vh) rotate(540deg); } }
   #sn-side .shake { animation: snshake .35s; } @keyframes snshake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
   @media (prefers-reduced-motion: reduce) { .sn-bar > i { transition: none; } #sn-side .shake { animation: none; } }
-  @media (max-width: 899px) { .sn-tiles { grid-template-columns: 1fr 1fr; } .sn-hero { flex-direction: column; } .sn-hero img { width: 100%; height: 180px; } .sn-sess { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 899px) { .sn-tiles { grid-template-columns: 1fr 1fr; } .sn-hero { flex-direction: column; } .sn-hero img { width: 100%; height: 180px; }
     #pane-suna .sn-tbl, #pane-suna .sn-tbl tbody { display: block; } #pane-suna .sn-tbl tr:first-child { display: none; }
     #pane-suna .sn-tbl tr { display: block; position: relative; padding: 14px 16px; } #pane-suna .sn-tbl td { display: block; padding: 0; border: 0; }
     #pane-suna .sn-tbl td:nth-child(2) { position: absolute; top: 24px; right: 26px; } #pane-suna .sn-tbl td:nth-child(3) { margin: 8px 0 0; } #pane-suna .sn-tbl td:nth-child(4), #pane-suna .sn-tbl td:nth-child(5) { display: none; }
     #pane-suna .sn-ev { flex-direction: column; align-items: stretch; } #pane-suna .sn-ev img, #pane-suna .sn-ev .sn-noimg { width: 100%; height: 150px; } .sn-bar { width: 100%; } }
   /* W-439c: the Waiting on you listing detail, read by the W-445 probe now that it opens first: light colours and the 14 px floor */
-  html.pnl .wt-btn:not(.w):not([disabled]) { color: var(--text); } html.pnl .wt-dp-t:not(.empty) { color: var(--text); } html.pnl .wt-miss span { background: #FFF1D6; color: #7A4F00; }
+  html.pnl .wt-btn:not(.w):not([disabled]) { color: var(--text); } html.pnl .wt-miss span { background: #FFF1D6; color: #7A4F00; }
   html.pnl .wt-mv { color: #4A37B0; } html.pna .wt-drop small { font-size: 14px; }
   /* W-439c Find */
   html:has(.sheet:not([hidden])) #app.pn .pn-find { z-index: 10; }   /* W451-5: an open sheet sits over the Find box */
@@ -1183,7 +1177,6 @@
   #shift-cell-sheet select { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: var(--text); font-size: 16px; }
   html.pnl #shift-cell-sheet select { background: #fff; border-color: #E4E4E0; color: #140F2E; }
   .sc-times { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  input[type=time], input[type=date], input[type=datetime-local] { width: 100%; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 600; font-size: 16px; color-scheme: dark; min-height: 48px; }
   @media (min-width: 900px) {
     #app > #pane-team, #app > #pane-shifts, #app > #pane-photos, #app > #pane-links, #app > #pane-leads, #app > #pane-explore, #app > #pane-earn, #app > #pane-lboard, #app > #pane-plead, #app > #pane-biz, #app > #pane-camp, #app > #pane-newp, #app > #pane-spots, #app > #pane-users, #app > #pane-lands, #app > #pane-suna, #app > #pane-pmenu { max-width: none; }
     #team-person-sheet { left: 260px; }   /* W-426b: one page beside the menu */
@@ -1425,11 +1418,7 @@
   .er-f :is(input, select, textarea):focus { outline: 2px solid var(--lil); outline-offset: 0; border-color: transparent; }
   .er-f .hint { font-size: 12px; color: var(--muted); margin: -2px 0 0; } .er-f .acts { display: flex; gap: 8px; margin-top: 10px; } .er-f .acts button { width: auto; flex: 1; min-height: 42px; }
   .er-f .sw { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-weight: 700; } .er-f .chk { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-weight: 700; } .er-f .chk input { width: 18px; height: 18px; padding: 0; margin: 0; flex: none; appearance: auto; background: none; border: 0; accent-color: var(--lil); }
-  .er-side { min-width: 0; overflow-x: hidden; } .er-f .two > *, .er-f :is(input, select) { min-width: 0; max-width: 100%; box-sizing: border-box; } .er-f input[type="datetime-local"] { font-size: 16px; padding: 10px; }
-  .er-f .two:has(.er-date) { grid-template-columns: 1fr; }   /* stacked so 'Sat 19 Dec 10:00 PM' stays on one line */
-  .er-date { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 13px; min-height: 46px; font-weight: 600; color: var(--text); }
-  .er-date svg { color: var(--muted); flex: none; } .er-date:focus-within { outline: 2px solid var(--lil); border-color: transparent; }
-  .er-date .er-date-in, .er-f .er-date .er-date-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; font-size: 16px; }
+  .er-side { min-width: 0; overflow-x: hidden; } .er-f .two > *, .er-f :is(input, select) { min-width: 0; max-width: 100%; box-sizing: border-box; }
   #eb-go { width: auto !important; min-height: 38px; padding: 0 22px; justify-self: start; } .er-cols > div { min-width: 0; }
   .er-picks { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; } .er-picks button { display: block; width: 100%; text-align: left; background: var(--card); border: 0; border-top: 1px solid var(--line); padding: 9px 12px; color: var(--text); font: inherit; font-size: 13.5px; min-height: 0; border-radius: 0; }
   .er-picks button:first-child { border-top: 0; } .er-picks small { display: block; color: var(--muted); font-size: 12px; }
@@ -1479,7 +1468,7 @@
   #er-main .es-in.es-note { width: auto; white-space: nowrap; border: 1px solid var(--line); color: var(--text); }
   #er-main .es-in { width: 120px; flex: none; padding: 9px 12px; font-size: 16px; font-weight: 700; text-align: right; border-radius: 10px; }
   .es-btn { background: var(--card); color: var(--text); border: 1px solid var(--line); cursor: pointer; font-family: inherit; }
-  .es-r .er-date { width: 190px; flex: none; } .es-r:has(.dtp) { flex-wrap: wrap; } .es-r .dtp { flex: 1 1 230px; max-width: 290px; }
+  .es-r:has(.dtp) { flex-wrap: wrap; } .es-r .dtp { flex: 1 1 230px; max-width: 290px; }
   .es-mails textarea { width: 100%; margin: 4px 0 8px; font-size: 16px; }
   .es-foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; margin-top: 16px; } .es-foot .primary { width: auto; min-width: 120px; padding: 0 28px; } .es-msg { margin: 0; color: var(--muted); font-weight: 600; } .es-msg.err { color: #FF8A8A; }
   html.pnl .es-msg.err { color: #B3261E; }
@@ -1561,8 +1550,8 @@
   html.pnl .chip[aria-pressed="true"], html.pnl .ls-chip[aria-pressed="true"], html.pnl .er-chips2 .chip[aria-pressed="true"] { background: #5A44C8; color: #fff; border-color: transparent; }
   html.pnl .qt-who .chip[aria-pressed="true"] { background: #5A44C8; border-color: #5A44C8; color: #fff; }
   html.pnl .seg { background: #fff; border-color: #E4E4E0; } html.pnl .seg > * { color: #545867; } html.pnl .seg > [aria-pressed="true"], html.pnl .seg > .on { background: #5A44C8; color: #fff; }
-  html.pnl input, html.pnl select, html.pnl textarea, html.pnl .er-date { background: #fff; color: #140F2E; border-color: #D6D6D2; }
-  html.pnl input:focus, html.pnl select:focus, html.pnl textarea:focus, html.pnl .er-date:focus-within { outline: 2px solid #5A44C8; outline-offset: 1px; border-color: transparent; }
+  html.pnl input, html.pnl select, html.pnl textarea { background: #fff; color: #140F2E; border-color: #D6D6D2; }
+  html.pnl input:focus, html.pnl select:focus, html.pnl textarea:focus { outline: 2px solid #5A44C8; outline-offset: 1px; border-color: transparent; }
   html.pnl .sheet > div, html.pnl .sheet > form, html.pnl .pn-sheet { background: #fff; border-color: #E4E4E0; color: #140F2E; }
   html.pnl .pn-row { color: #140F2E; border-color: #E4E4E0; } html.pnl .pn-row span { color: #545867; }
   html.pnl a, html.pnl .linkish { color: #5A44C8; } html.pnl .qt-plus { color: #5A44C8; }
@@ -1587,7 +1576,7 @@
   /* W-439b Team quick task */
   .qt { padding: 14px 16px; margin-bottom: 14px; } .qt-row { display: flex; gap: 10px; align-items: center; } .qt-row > input { flex: 1; min-width: 0; }
   #app.pn #pane-team .tm-head .sub { display: none; }
-  .qt .qt-due { width: auto; flex: none; min-height: 44px; } .qt .qt-due .er-date-in { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; } .qt-row > button { width: auto; flex: none; padding: 0 20px; min-height: 44px; }
+  .qt .qt-due { position: relative; width: 270px; flex: none; min-height: 44px; } .qt .qt-due .dtp-pop { position: absolute; z-index: 40; top: 100%; right: 0; width: 360px; } #qt-sh-due { margin-top: 10px; } .qt-row > button { width: auto; flex: none; padding: 0 20px; min-height: 44px; }
   .qt-who { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .qt-who .chip[aria-pressed="true"] { background: #2E5E3E; border-color: #2E5E3E; color: #fff; }
   .qt-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 18px; }
   .qt-card { padding: 14px; margin: 0; } .qt-ch { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .qt-ch > span:nth-child(2) { flex: 1; min-width: 0; } .qt-ch small { display: block; color: var(--muted); font-size: 12px; }
@@ -1746,7 +1735,16 @@
   .dtp-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; row-gap: 2px; } .dtp-g span { padding: 4px 0; color: var(--muted); font-size: 14px; font-weight: 600; } .dtp-g button { width: 38px; max-width: 100%; height: 38px; min-height: 0; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 50%; background: none; color: inherit; font: 600 15px/1 var(--font); } .dtp-g button.now { border-color: var(--muted); } .dtp-g button:disabled { opacity: .35; }
   .dtp-pop button[aria-pressed="true"], .dtp-pop [aria-selected="true"] { background: #2E5B3B; color: #fff; } html.pnl .dtp-pop button[aria-pressed="true"], html.pnl .dtp-pop [aria-selected="true"] { background: #5A44C8; color: #fff; }
   @media (prefers-color-scheme: light) { html.staff .dtp-b[aria-expanded="true"] { border-color: #5A44C8; } html.staff .dtp-pop button[aria-pressed="true"], html.staff .dtp-pop [aria-selected="true"] { background: #5A44C8; color: #fff; } }   /* Ops - Design 23 Dec 19:45: forest is dark's colour */
-  .dtp .dtp-pop.dtp-t { display: block; } .dtp-t { max-height: 240px; overflow-y: auto; padding: 6px; } .dtp-t button { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: 600 16px/1.2 var(--font); text-align: left; } .dtp-no { width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; font: 700 14px/1.2 var(--font); }
+  /* Brian 27 Dec, Figma 4301:1128 screens 3 and 7: the month on the left, both arrows on the right, a soft card. */
+  suna-when { display: block; min-width: 0; } .dtp-c { max-width: 400px; box-sizing: border-box; padding: 18px; border-radius: 24px; box-shadow: 0 14px 34px rgba(20,15,46,.12); white-space: normal; } html.pnl .dtp-c { border-color: #E4E4E0; } .dtp-c .dtp-m { justify-content: flex-start; gap: 8px; margin: 0 0 10px; font-size: 19px; } .dtp-c .dtp-m span { flex: 1; min-width: 0; text-align: left; } .dtp-c .dtp-m button { flex: none; border: 0; background: rgba(255,255,255,.09); font-size: 0; display: flex; align-items: center; justify-content: center; } .dtp-m button::before { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 0 0 2px; transform: translateX(2px) rotate(-45deg); } .dtp-m button + button::before { transform: translateX(-2px) rotate(135deg); } html.pnl .dtp-c .dtp-m button { background: #F0EEFA; } .dtp-c .dtp-g button { width: 44px; height: 44px; font-size: 16px; font-weight: 700; }
+  @media (prefers-color-scheme: light) { html.staff .dtp-c .dtp-m button { background: #F0EEFA; } }
+  .wt-wrow2 .dtp-pop { scroll-margin-bottom: 130px; } :is(.sc-times, .wn-2, .wt-wrow2, .ed-form) > :is(:has(.dtp-pop), .dtp:has(.dtp-pop)) { grid-column: 1 / -1; } @media (max-width: 480px) { .dtp-c { padding: 14px 10px; } .dtp-pop.dtp-t { padding: 12px; gap: 6px; } .dtp-t button { font-size: 14px; } }   /* the calendar needs the row */
+  /* Brian 27 Dec 01:46, Figma 4302:1128: one tap on a tile picks the time; screen 7 for an exact minute. */
+  .dtp-pop.dtp-t { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-height: 270px; overflow-y: auto; overscroll-behavior: contain; } .dtp-t, .dtp-x { max-width: 400px; box-sizing: border-box; padding: 14px; border-radius: 24px; box-shadow: 0 14px 34px rgba(20,15,46,.12); } html.pnl :is(.dtp-t, .dtp-x) { border-color: #E4E4E0; }
+  .dtp-x > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .dtp-x > span { display: block; margin: 12px 0 6px; color: var(--muted); font-weight: 600; font-size: 14px; } .dtp-x > span:first-child { margin-top: 0; }
+  :is(.dtp-t, .dtp-x) button { display: grid; place-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0 2px; border: 0; border-radius: 12px; background: rgba(255,255,255,.09); color: inherit; font: 700 15px/1.2 var(--font); text-align: center; white-space: nowrap; } html.pnl :is(.dtp-t, .dtp-x) button:not([aria-selected="true"], [aria-pressed="true"]) { background: #F0EEFA; } .dtp-x button:disabled { opacity: .4; }
+  @media (prefers-color-scheme: light) { html.staff :is(.dtp-t, .dtp-x) button:not([aria-selected="true"], [aria-pressed="true"]) { background: #F0EEFA; } }
+  .dtp-no { width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; font: 700 14px/1.2 var(--font); }
   .c8 > div { grid-template-columns: minmax(0, 1.9fr) 122px 184px 128px 78px 228px; gap: 12px; } .c8 .hm-a { justify-content: flex-end; } .cm-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; margin: 18px 0 0; } .cm-more b { font-size: 15px; }
   /* P-015 Scan and Earn */
   .c9 > div { grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1.5fr) 166px 226px; gap: 12px; } .c9 .hm-m > .tms { white-space: normal; line-height: 20px; } .tms i { display: block; font-style: normal; } .c10 > div { grid-template-columns: minmax(0, 1.6fr) 120px 110px 100px 270px; gap: 12px; } .c11 > div { grid-template-columns: minmax(0, 1.6fr) 90px 120px 100px 290px; gap: 12px; } #er-main .hm-r .hm-a .hm-b, #er-main .vr-a .sm { min-height: 44px; } #er-main .vr-a a.sm { display: inline-flex; align-items: center; }
@@ -1755,7 +1753,7 @@
   .se-look { display: inline-block; min-width: 260px; max-width: 100%; padding: 18px; border-radius: 18px; background: #2E5B3B; color: #fff; } html.pnl .se-look { background: #5A44C8; } .se-look b { display: block; font-size: 18px; line-height: 24px; overflow-wrap: anywhere; } .se-look span { display: inline-block; margin-top: 10px; padding: 9px 14px; border-radius: 999px; background: #fff; color: #140F2E; font-size: 14px; font-weight: 700; }
   .se-ph { display: flex; align-items: center; min-height: 48px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); overflow: hidden; } .se-ph i { flex: none; align-self: stretch; display: flex; align-items: center; padding: 0 12px; border-right: 1px solid var(--line); color: var(--muted); font-style: normal; font-weight: 700; } .wn-f .se-ph input { flex: 1; min-width: 0; min-height: 46px; margin: 0; border: 0; background: none; } html.pnl .se-ph { background: #fff; border-color: #D6D6D2; }
   .se-day { display: grid; grid-template-columns: 50px 48px minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--line); } .se-day:first-child { border-top: 0; } .se-day > .sc-sw { margin-top: 9px; } .se-day > b { line-height: 44px; } .se-day.off > b { color: var(--muted); } .se-w { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .se-w + .se-w, .se-w + em + .se-w { margin-top: 8px; } .se-day em { display: block; margin: 6px 0 0; color: #FF8A8E; font-style: normal; font-size: 14px; font-weight: 600; } html.pnl .se-day em { color: #B3261E; }
-  .se-t { position: relative; } .se-t .dtp-b { width: 118px; } .se-t .dtp-pop { position: absolute; z-index: 40; top: 100%; left: 0; width: 150px; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+  .se-t { position: relative; } .se-t .dtp-b { width: 118px; } .se-day:has(.dtp-pop) { position: relative; } .se-t:has(.dtp-pop) { position: static; } .se-t .dtp-pop { position: absolute; z-index: 40; left: 0; right: 0; margin-top: 6px; }
   .se-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } #pane-earn .se-day { grid-template-columns: 46px 36px minmax(0, 1fr) auto; column-gap: 10px; } #pane-earn .se-t .dtp-b { width: 100px; padding: 0 10px; gap: 4px; font-size: 15px; } .se-w > span:not(.se-t) { font-size: 14px; color: var(--muted); } #pane-earn .se-w { gap: 7px; } #pane-earn .se-w .hm-b, #pane-earn .se-day > .hm-b { min-height: 44px; padding: 0 12px; } #se-copy { margin-left: auto; }
   .wn-f .se-ph { display: flex; margin: 0; } html:not(.pnl) #pane-earn .sc-sw[aria-checked="true"] { background: #2E5B3B; } #pane-earn .vr-a .primary { background: #2E5B3B; color: #fff; box-shadow: none; } html.pnl #pane-earn .vr-a .primary { background: #5A44C8; }
   html.pnl #pane-earn .sc-sw[aria-checked="false"] { background: #C9C9C5; } @media (max-width: 480px) { #pane-earn .se-cols .wn-2 { grid-template-columns: minmax(0, 1fr); } #pane-earn .se-t .dtp-b { width: 96px; } }
@@ -2528,7 +2526,7 @@
   <div class="wrap" id="pane-team" hidden>
     <!-- W-439b (Brian approved 16 Dec 10:47; team-quick-task.png): one line to give someone a task -->
     <form class="card qt" id="qt" autocomplete="off"><div class="qt-row"><input type="text" id="qt-title" maxlength="200" placeholder="What needs doing?" aria-label="What needs doing?">
-      <div class="er-date qt-due"><span class="qt-due-t" id="qt-due-t">Today 6:00 PM</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="er-date-in" type="datetime-local" id="qt-due" aria-label="Due"></div>
+      <suna-when class="qt-due" id="qt-due" label="Due" time="18:00" near must></suna-when>
       <button class="primary" type="submit" id="qt-add">Add</button></div><button type="button" class="linkish qt-more" id="qt-more">More options</button><div class="qt-who" id="qt-who"></div><p class="err" id="qt-err" hidden></p></form>
     <div class="qt-cards" id="qt-cards"></div>
     <div class="qt-toast" id="qt-toast" role="status" hidden></div>
@@ -3124,7 +3122,7 @@
   <form role="dialog" aria-labelledby="ce-h" class="av-sheet" id="ce-form">
     <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="ce-h" style="margin-top:0"></h1><p class="sub" id="ce-sub"></p></div><button class="linkish" type="button" id="ce-x">Close</button></div>
     <select id="ce-kind" aria-label="In or out"><option value="in">Clock-in</option><option value="out">Clock-out</option></select>
-    <div class="sc-times"><div><label for="ce-day">Date</label><input type="date" id="ce-day" required></div><div><label for="ce-time">Time</label><input type="time" id="ce-time" required></div></div>
+    <div class="sc-times"><div><label for="ce-day">Date</label><suna-when id="ce-day" label="Date" must></suna-when></div><div><label for="ce-time">Time</label><suna-when id="ce-time" label="Time" clock exact></suna-when></div></div>
     <label for="ce-why">Reason</label><input id="ce-why" maxlength="200" placeholder="e.g. Set-up on day 1" required>
     <button class="primary" type="submit">Save</button>
     <p class="sd-msg" id="ce-msg" role="status" hidden></p>
@@ -3133,7 +3131,7 @@
 <div class="sheet" id="fd-sheet" hidden>
   <form role="dialog" aria-labelledby="fd-h" class="av-sheet" id="fd-form">
     <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="fd-h" style="margin-top:0">Fix a day</h1><p class="sub">Everyone with a shift that day</p></div><button class="linkish" type="button" id="fd-x">Close</button></div>
-    <label for="fd-day">Date</label><input type="date" id="fd-day" required>
+    <label for="fd-day">Date</label><suna-when id="fd-day" label="Date" must></suna-when>
     <label class="fd-ck"><input type="checkbox" id="fd-in" checked> In at their shift start</label>
     <label class="fd-ck"><input type="checkbox" id="fd-out"> Out at their shift end</label>
     <label for="fd-why">Reason</label><input id="fd-why" maxlength="200" placeholder="e.g. Set-up on day 1" required>
@@ -3241,9 +3239,9 @@
         <label for="ea-name">Name</label><input id="ea-name" type="text" maxlength="140" autocomplete="off">
         <label for="ea-place">Place</label><input id="ea-place" type="text" maxlength="140" autocomplete="off">
         <div id="ea-link-wrap"><label for="ea-link">Link (optional)</label><input id="ea-link" type="url" inputmode="url" maxlength="300" autocomplete="off"></div>
-        <label for="ea-day">Day</label><input id="ea-day" type="date">
+        <label for="ea-day">Day</label><suna-when id="ea-day" label="Day" must></suna-when>
       </div>
-      <div class="sc-times"><div><label for="ea-from">From</label><input id="ea-from" type="time" step="900"></div><div><label for="ea-to">To</label><input id="ea-to" type="time" step="900"></div></div>
+      <div class="sc-times"><div><label for="ea-from">From</label><suna-when id="ea-from" label="From" clock next="ea-to"></suna-when></div><div><label for="ea-to">To</label><suna-when id="ea-to" label="To" clock late></suna-when></div></div>
       <p class="sub ea-inside" id="ea-inside" hidden></p>
       <label for="ea-why">Why this one? (optional)</label><input id="ea-why" type="text" maxlength="500" autocomplete="off" placeholder="Why this one?">
       <p class="err" id="ea-err-s" role="alert" hidden></p>
@@ -3276,7 +3274,7 @@
     <h1 id="nt-h" style="margin-top:0">New task</h1>
     <label for="nt-title">What</label><input id="nt-title" type="text" maxlength="140" autocomplete="off" required>
     <label for="nt-for">For</label><select id="nt-for"></select>
-    <div class="sc-times"><div><label for="nt-due">Due</label><input id="nt-due" type="date"></div><div><label for="nt-event">Event</label><select id="nt-event"><option value="">No event</option></select></div></div>
+    <div class="sc-times"><div><label for="nt-due">Due</label><suna-when id="nt-due" label="Due" empty="No due date"></suna-when></div><div><label for="nt-event">Event</label><select id="nt-event"><option value="">No event</option></select></div></div>
     <label for="nt-note">Note</label><textarea id="nt-note" maxlength="2000" placeholder="Shot list, who to ask for, anything to know"></textarea>
     <label class="tk-drop" for="nt-files">Add files</label><input id="nt-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="nt-files-line" style="margin:6px 0 0"></p>
     <p class="err" id="nt-note-err" hidden></p>
@@ -3340,8 +3338,8 @@
       <label for="sa-day">Day</label><select id="sa-day"></select>
       <label>Instead</label>
       <div class="seg" id="sa-kind"><button type="button" data-k="time">Different time</button><button type="button" data-k="day">Different day</button><button type="button" data-k="off">Day off</button></div>
-      <div id="sa-newday-wrap" hidden><label for="sa-newday">New day</label><input id="sa-newday" type="date"></div>
-      <div class="sc-times" id="sa-times"><div><label for="sa-from">From</label><input id="sa-from" type="time" step="900" value="12:00"></div><div><label for="sa-to">To</label><input id="sa-to" type="time" step="900" value="18:00"></div></div>
+      <div id="sa-newday-wrap" hidden><label for="sa-newday">New day</label><suna-when id="sa-newday" label="New day" must></suna-when></div>
+      <div class="sc-times" id="sa-times"><div><label for="sa-from">From</label><suna-when id="sa-from" label="From" clock value="12:00"></suna-when></div><div><label for="sa-to">To</label><suna-when id="sa-to" label="To" clock late value="18:00"></suna-when></div></div>
       <label for="sa-why">Why (optional)</label><input id="sa-why" type="text" maxlength="200" autocomplete="off">
       <p class="err" id="sa-note" hidden></p>
       <button class="primary" type="submit" id="sa-send" style="margin-top:18px;width:100%">Send request</button>
@@ -3499,8 +3497,8 @@
     <h1 id="st-new-h" style="margin-top:0">New task</h1>
     <label for="sn-title">What</label><input id="sn-title" type="text" maxlength="200" autocomplete="off" required>
     <label for="sn-for">For</label><select id="sn-for"></select>
-    <label for="sn-due">Due</label><div class="er-date"><span class="er-date-t" data-empty="No due date">No due date</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="er-date-in" id="sn-due" type="date" aria-label="Due"></div>
-    <label for="sn-remind">Remind me</label><div class="er-date"><span class="er-date-t" data-empty="No reminder">No reminder</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input class="er-date-in" id="sn-remind" type="datetime-local" aria-label="Remind me"></div>
+    <label for="sn-due">Due</label><suna-when id="sn-due" label="Due" empty="No due date"></suna-when>
+    <label for="sn-remind">Remind me</label><suna-when id="sn-remind" label="Remind me" empty="No reminder" time="09:00"></suna-when>
     <label for="sn-note">Note</label><textarea id="sn-note" maxlength="2000" placeholder="Anything to know"></textarea>
     <label class="tk-drop" for="sn-files" id="sn-files-l">Add files</label><input id="sn-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="sn-files-line" style="margin:6px 0 0"></p>
     <p class="err" id="sn-err" hidden></p>
@@ -3588,7 +3586,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v257';
+const BUILD = 'field-v258';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -12074,7 +12072,7 @@ async function openEventEditor(id) {
 function edRender() {
   const v = (x) => escapeHtml(x == null ? '' : String(x));
   const c = edCity(ed.city), sym = c && ED_CUR[c.cc] ? ED_CUR[c.cc][1] : '';
-  const dp = (id, val, ph) => '<span class="wt-dp"><input type="date" id="' + id + '" value="' + v(val) + '"><span class="wt-dp-t' + (val ? '' : ' empty') + '" id="' + id + '-t">' + escapeHtml(val ? wtDayLong(val) : ph) + '</span></span>';
+  const dp = (id, val, lab) => '<suna-when id="' + id + '" value="' + v(val) + '" label="' + lab + '" year must></suna-when>';
   const seg = (k, l) => '<button type="button" data-ed-price="' + k + '" aria-pressed="' + (ed.price === k) + '">' + l + '</button>';
   $('ev-edit-screen').innerHTML = '<button class="linkish" id="ed-back">&larr; All events</button>'
     + '<div class="ed-cols"><div><div class="ed-head"><h1 id="ed-h">' + (ed.id ? 'Edit the event' : 'Add an event') + '</h1><button class="ghost" type="button" id="ed-csv">Import from a CSV</button></div>'
@@ -12084,7 +12082,7 @@ function edRender() {
     + '<label><span>Area</span><input id="ed-area" value="' + v(ed.area) + '" list="ed-areas" autocomplete="off"><datalist id="ed-areas"></datalist></label>'
     + '<label><span>Kind</span><select id="ed-kind">' + ED_KINDS.map((k) => '<option' + (k === ed.kind ? ' selected' : '') + '>' + k + '</option>').join('') + (ED_KINDS.includes(ed.kind) ? '' : '<option selected>' + v(ed.kind) + '</option>') + '</select></label>'
     + '<p class="og-sec ed-full">When</p>'
-    + '<label><span>Starts</span>' + dp('ed-start', ed.start, 'Pick a date') + '</label><label><span>Ends</span>' + dp('ed-end', ed.end, 'Pick a date') + '</label>'
+    + '<label><span>Starts</span>' + dp('ed-start', ed.start, 'Starts') + '</label><label><span>Ends</span>' + dp('ed-end', ed.end, 'Ends') + '</label>'
     + '<div class="ed-full" id="ed-hours"></div>'
     + '<p class="og-sec ed-full">Where</p>'
     + '<label><span>Venue</span><input id="ed-venue" value="' + v(ed.venue) + '" autocomplete="off"></label>'
@@ -12225,7 +12223,7 @@ async function edSave(publish) {
     if (id === 'ed-start' || id === 'ed-end') {
       ed[id === 'ed-start' ? 'start' : 'end'] = t.value;
       if (id === 'ed-start' && (!ed.end || ed.end < ed.start)) ed.end = t.value;
-      for (const k of ['start', 'end']) { const l = $('ed-' + k + '-t'); l.textContent = ed[k] ? wtDayLong(ed[k]) : 'Pick a date'; l.classList.toggle('empty', !ed[k]); $('ed-' + k).value = ed[k]; }
+      if ($('ed-end').value !== ed.end) $('ed-end').value = ed.end;
       edHours(); edLive(); return;
     }
     if (t.dataset.edDay) {
@@ -13816,10 +13814,10 @@ function wtEditHTML(it) {
   const pin = e.latitude != null && e.longitude != null ? Number(e.latitude).toFixed(5) + ', ' + Number(e.longitude).toFixed(5) : '';
   const tz = wtTz(e), a = e.start_time ? wtLocal(e.start_time, tz) : { day: '', hm: '' }, b = e.end_time ? wtLocal(e.end_time, tz) : { day: '', hm: '' };
   // W315-6: When, in the event's own city time. P-001 (5): a start date and an end date, so a run (Fri 4 Dec to Fri 12 Feb)
-  // saves as a run, not one day. The date's words sit on a button over a hidden native field, never drawn over its text.
-  const dp = (id, day, lab) => '<span class="wt-dp"><span class="wt-dp-t' + (day ? '' : ' empty') + '" id="' + id + '-t">' + escapeHtml(day ? wtDayLong(day) : 'Pick a date') + '</span><input type="date" id="' + id + '" value="' + v(day) + '" aria-label="' + lab + '"></span>';
+  // saves as a run, not one day.
+  const dp = (id, day, lab, none) => '<suna-when id="' + id + '" value="' + v(day) + '" label="' + lab + '"' + (none ? ' empty="' + none + '"' : ' must') + ' year></suna-when>';
   const when = '<div class="wt-when"><span>When</span><span class="wt-wrow2"><span class="wt-wl">Starts</span>' + dp('wt-day', a.day, 'Start date') + '<select id="wt-t1" aria-label="Start time">' + wtClockOptions(a.hm, 'Start time') + '</select>'
-    + '<span class="wt-wl">Ends</span>' + dp('wt-day2', b.day || '', 'End date') + '<select id="wt-t2" aria-label="End time">' + wtClockOptions(b.hm, 'Add end time') + '</select></span></div>';
+    + '<span class="wt-wl">Ends</span>' + dp('wt-day2', b.day || '', 'End date', 'No end date') + '<select id="wt-t2" aria-label="End time">' + wtClockOptions(b.hm, 'Add end time') + '</select></span></div>';
   // W315-5: a map with the pin and the paste-a-link field; raw coordinates only behind 'Enter coordinates'.
   // Dex 7 Dec 23:4x (2): no pin yet, the map still draws the listing's city (no pin on it) instead of nothing.
   const town = pin ? null : wtCityFor(e);
@@ -13953,7 +13951,6 @@ function wtWhenFrom(day, t1, day2, t2, tz, say) {
 function wtWhenPatch(it) {
   return wtWhenFrom($('wt-day').value, $('wt-t1').value, ($('wt-day2') || {}).value || '', $('wt-t2').value, wtTz(it.e), (m) => { $('wt-saved').textContent = m; });
 }
-function wtDayText(inp) { const t = $(inp.id + '-t'); if (t) { t.textContent = inp.value ? wtDayLong(inp.value) : 'Pick a date'; t.classList.toggle('empty', !inp.value); } }
 function wtField(ev) {
   if (/^wt-pl-/.test(ev.target.id || '')) { wtPlaceField(ev); return; }   // W-417
   const it = wtItems.find((x) => x.key === wtSel); if (!it || !it.e) return;
@@ -13961,7 +13958,7 @@ function wtField(ev) {
   if (id === 'wt-pt') { $('wt-pa').hidden = ev.target.value !== 'paid'; wtSave(it, { price_type: ev.target.value || null, price_amount: ev.target.value === 'paid' ? (Number($('wt-pa').value) || null) : null }); return; }
   if (id === 'wt-et') { wtSave(it, { entry_type: ev.target.value || null }); return; }   // W-410
   const map = { 'wt-pa': () => ({ price_amount: Number(ev.target.value) || null }), 'wt-cr': () => ({ image_credit: ev.target.value.trim() || null }), 'wt-cat': () => ({ category: ev.target.value.trim() || null }), 'wt-ven': () => ({ venue: ev.target.value.trim() || null }),
-    'wt-day': () => { wtDayText(ev.target); return wtWhenPatch(it); }, 'wt-day2': () => { wtDayText(ev.target); return wtWhenPatch(it); }, 'wt-t1': () => wtWhenPatch(it), 'wt-t2': () => wtWhenPatch(it),
+    'wt-day': () => wtWhenPatch(it), 'wt-day2': () => wtWhenPatch(it), 'wt-t1': () => wtWhenPatch(it), 'wt-t2': () => wtWhenPatch(it),
     'wt-pinxy': () => { const p = wtPinFrom(ev.target.value); if (!p) { $('wt-saved').textContent = ev.target.value.trim() ? "That isn't a pin: lat, lng" : ''; return null; } return p; } };
   if (id === 'wt-pin') { wtPinPaste(it, ev); return; }   // P-009
   if (!map[id]) return;
@@ -14246,7 +14243,6 @@ $('hm-all').addEventListener('click', (ev) => {
 });
 $('hm-all').addEventListener('input', wtField);
 $('hm-all').addEventListener('change', (ev) => { if (ev.target.id === 'wt-photo') wtPhoto(ev.target.files && ev.target.files[0], ev.target); else wtField(ev); });
-$('hm-all').addEventListener('click', (ev) => { const d = ev.target.closest('.wt-dp input[type=date]'); if (d && typeof d.showPicker === 'function') { try { d.showPicker(); } catch (e) { /* not from this gesture */ } } });   // P-001 (5)
 $('hm-all').addEventListener('dragover', (ev) => { if (ev.target.closest('.wt-drop')) ev.preventDefault(); });
 $('hm-all').addEventListener('drop', (ev) => { const d = ev.target.closest('.wt-drop'); if (!d) return; ev.preventDefault(); wtPhoto(ev.dataTransfer.files && ev.dataTransfer.files[0]); });
 $('hm-all').addEventListener('keydown', (ev) => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.wt-row[data-wt]')) { ev.preventDefault(); ev.target.click(); } });
@@ -14611,7 +14607,7 @@ function orForm(id, action) {
   }
   const field = action === 'drafts_sent' ? '<label>Drafts link (https://…)</label><input id="or-v-' + id + '" placeholder="https://drive.google.com/…" autocapitalize="off">'
     : action === 'delivered' ? '<label>Delivered: a link, a URL or a courier number</label><input id="or-v-' + id + '" autocapitalize="off">'
-    : action === 'set_ready_by' ? '<label>New ready-by date (the buyer may cancel for a full refund)</label><input id="or-v-' + id + '" type="date">'
+    : action === 'set_ready_by' ? '<label>New ready-by date (the buyer may cancel for a full refund)</label><suna-when id="or-v-' + id + '" label="New ready-by date" must></suna-when>'
     : '<p class="sub" style="margin:0">Refund ' + (OR_SYM[String(o.currency).toLowerCase()] || '') + (Number(o.amount_total || 0) / 100) + ' in full through Stripe? This can\'t be undone here.</p>';
   slot.innerHTML = '<div class="cl-form">' + field + '<div class="cl-actions"><button type="button" class="' + (action === 'refund' ? 'danger' : 'primary') + '" style="width:auto" data-or-go="' + action + '" data-id="' + clEsc(id) + '">'
     + ({ drafts_sent: 'Send the drafts link', delivered: 'Mark delivered', set_ready_by: 'Set the date', refund: 'Yes, refund' }[action]) + '</button><button type="button" class="ghost" data-or-cancel="' + clEsc(id) + '">Cancel</button></div></div>';
@@ -15033,7 +15029,7 @@ function rvToggleCard(row, p) {
     + '<button class="ghost" type="button" data-act="edit">Edit hours, cover, description and tips</button>'
     + '<label>Hours source <small>a link, or “contacted: WhatsApp 7 Nov”</small></label>'
     + '<input type="text" data-f="src" maxlength="300" autocomplete="off" placeholder="https://… or contacted: …">'
-    + '<label>Hours checked on</label><input type="date" data-f="on" max="' + today + '">'
+    + '<label>Hours checked on</label><suna-when data-f="on" label="Hours checked on" max="' + today + '" must></suna-when>'
     + '<button class="ghost" type="button" data-act="src">Save hours source</button>'
     + '<label>Open or closed</label><select data-f="st"><option value="OPERATIONAL">Open</option>'
     + '<option value="CLOSED_TEMPORARILY">Closed for now</option><option value="CLOSED_PERMANENTLY">Closed for good</option></select>'
@@ -17038,7 +17034,6 @@ function stOpenSheet(id) {
   $('st-new-h').textContent = t ? 'Edit task' : 'New task'; $('sn-send').textContent = t ? 'Save' : 'Add task'; $('sn-delete').hidden = !t;
   $('sn-title').value = t ? t.title : ''; sel.value = t ? t.assignee : tmMe.id; $('sn-due').value = t && t.due_on ? t.due_on : ''; $('sn-note').value = t && t.note ? t.note : '';
   $('sn-remind').value = t && t.remind_at ? new Date(Date.parse(t.remind_at) + 8 * 3600000).toISOString().slice(0, 16) : '';
-  for (const id of ['sn-due', 'sn-remind']) { const i = $(id), tx = i.parentNode.querySelector('.er-date-t'); tx.textContent = erDateText(i.value, tx.dataset.empty); }   // PQA-10
   $('sn-files-l').hidden = !!t; stNewFiles = []; $('sn-files-line').textContent = ''; $('sn-err').hidden = true;
   $('st-new-sheet').hidden = false; $('sn-title').focus();
 }
@@ -18821,7 +18816,7 @@ async function tpDetailsClick(ev, p, rows) {
   if (e.t === 'c') inp = '<select class="ed-in" data-f="v">' + opt(e.o, e.raw) + '</select>';
   else if (e.t === 'race') inp = '<select class="ed-in" data-f="v">' + opt(MD_RACES, e.raw) + '</select><input class="ed-in" data-f="o" maxlength="60" placeholder="Type the race" value="' + tmEsc(e.other) + '" style="margin-top:6px">';
   else if (e.t === 'ec') inp = '<input class="ed-in" data-f="v" maxlength="120" placeholder="Name" value="' + tmEsc(e.raw) + '"><input class="ed-in" data-f="r" maxlength="60" placeholder="Relationship" value="' + tmEsc(e.rel) + '" style="margin-top:6px">';
-  else if (e.t === 's') inp = '<input class="ed-in" data-f="v" type="date" value="' + tmEsc(e.raw) + '">';
+  else if (e.t === 's') inp = '<suna-when class="ed-in" data-f="v" label="' + tmEsc(row[0]) + '" value="' + tmEsc(e.raw) + '" empty="Not given"></suna-when>';
   else inp = '<input class="ed-in" data-f="v" maxlength="200" value="' + tmEsc(e.raw) + '">';
   el.innerHTML = '<span class="k">' + tmEsc(row[0]) + '</span><span class="v">' + inp + '</span><span class="sd-act"><button type="button" class="ghost" data-ed-x>Cancel</button><button type="button" class="primary" data-ed-save="' + i + '">Save</button></span>';
   const f = el.querySelector('.ed-in'); if (f) f.focus();
@@ -19211,14 +19206,6 @@ function erBanMessage(why, payChecked, checkedSen) {
 /** CSV text for the cash-out list. Pure. */
 function erCsv(rows) { const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; return ['Asked,Name,Amount (RM),Method,Bank,Account,Touch n Go,Account name'].concat(rows.map((r) => [r.created_at, r.full_name, (r.amount_sen / 100).toFixed(2), r.payout_method, r.bank_name, r.bank_account, r.tng_phone, r.account_name].map(q).join(','))).join('\n'); }
 /* ER2-LOGIC-END */
-/* OD-web-W429-1: a styled date field ('Fri 19 Dec 6:00 PM' + a calendar mark) over the browser's own picker */
-function erDateText(v, empty) { if (!v) return empty || 'Pick a date'; const t = Date.parse(v.length === 10 ? v + 'T12:00:00+08:00' : v + ':00+08:00'); if (isNaN(t)) return empty || 'Pick a date'; return tmDayShort(tmDay(t)) + (v.length > 10 ? ' ' + hrClock(t) : ''); }
-function erDateHTML(id, val, kind, empty) {
-  return '<div class="er-date"><span class="er-date-t" data-empty="' + escapeHtml(empty || '') + '">' + escapeHtml(erDateText(val, empty)) + '</span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
-    + '<input class="er-date-in" type="' + (kind === 'date' ? 'date' : 'datetime-local') + '" id="' + id + '" value="' + escapeHtml(val || '') + '" aria-label="' + escapeHtml(empty || 'Date') + '"></div>';
-}
-document.addEventListener('input', (ev) => { const i = ev.target.closest && ev.target.closest('.er-date-in'); if (!i) return; const t = i.parentNode.querySelector('.er-date-t'); t.textContent = erDateText(i.value, t.dataset.empty); });
-document.addEventListener('click', (ev) => { const i = ev.target.closest && ev.target.closest('.er-date-in'); if (i && i.showPicker) { try { i.showPicker(); } catch (e) { /* the browser opens it */ } } });
 /* OD-web-W429-3: members show as @username (Suna name); the IC name only in the side panel */
 const erHandleMap = {};
 async function erHandles(ids) {
@@ -19587,7 +19574,6 @@ function qtRender() {
   const who = $('qt-who'); if (!who || !tmStaff.length) { if ($('qt')) $('qt').hidden = !tmStaff.length; return; }
   $('qt').hidden = false;
   if (!$('qt-due').value) $('qt-due').value = qtDefault();
-  $('qt-due-t').textContent = qtDueText($('qt-due').value);
   if (qtWho && qtWho !== 'all' && !tmStaff.some((p) => p.id === qtWho)) qtWho = null;
   if (!qtWho) qtWho = tmStaff[0].id;
   who.innerHTML = [['all', 'Everyone']].concat(tmStaff.map((p) => [p.id, p.name.split(' ')[0]])).map(([id, n]) => '<button type="button" class="chip" data-qt-who="' + escapeHtml(id) + '" aria-pressed="' + (qtWho === id) + '">' + escapeHtml(n) + '</button>').join('');
@@ -19625,7 +19611,6 @@ function qtToast(text, ids) {
   qtUndo = setTimeout(() => { box.hidden = true; }, 5000);
 }
 $('qt').onsubmit = async (ev) => { ev.preventDefault(); const b = $('qt-add'); b.disabled = true; if (await qtAdd($('qt-title').value, qtWho, $('qt-due').value)) { $('qt-title').value = ''; $('qt-title').focus(); } b.disabled = false; };
-$('qt-due').addEventListener('input', () => { $('qt-due-t').textContent = qtDueText($('qt-due').value); });
 $('qt-more').onclick = () => $('tm-newtask').click();   // W439b-2: the full form (files, event) as More options
 $('qt-who').onclick = (ev) => { const c = ev.target.closest('[data-qt-who]'); if (c) { qtWho = c.dataset.qtWho; qtRender(); $('qt-title').focus(); } };
 $('qt-cards').onclick = (ev) => { const o = ev.target.closest('[data-qt-open]'); if (o) { tmOpenPerson(o.dataset.qtOpen); return; } const c = ev.target.closest('[data-qt-pick]'); if (!c) return; qtWho = c.dataset.qtPick; qtRender(); if (DK.matches) { $('qt-title').focus(); $('qt').scrollIntoView({ block: 'nearest' }); } else qtSheet(); };
@@ -19638,7 +19623,7 @@ function qtSheet() {
     sh.innerHTML = '<form class="pn-sheet qt-sh" id="qt-sh-form"><b class="pn-sheet-h">New task</b><input type="text" id="qt-sh-title" maxlength="200" placeholder="What needs doing?" aria-label="What needs doing?" value="' + escapeHtml(sh.dataset.v || '') + '">'
       + '<p class="qt-lab">For</p><div class="qt-who">' + [['all', 'Everyone']].concat(tmStaff.map((p) => [p.id, p.name.split(' ')[0]])).map(([id, n]) => '<button type="button" class="chip" data-qs-who="' + escapeHtml(id) + '" aria-pressed="' + (qtWho === id) + '">' + escapeHtml(n) + '</button>').join('') + '</div>'
       + '<p class="qt-lab">Due</p><div class="qt-who">' + [['today', 'Today 6:00 PM'], ['tomorrow', 'Tomorrow'], ['pick', 'Pick a date']].map(([k, l]) => '<button type="button" class="chip" data-qs-due="' + k + '" aria-pressed="' + (due === k) + '">' + l + '</button>').join('') + '</div>'
-      + (due === 'pick' ? '<div class="er-date"><span class="er-date-t" data-empty="Pick a date">' + escapeHtml(erDateText(sh.dataset.d || '', 'Pick a date')) + '</span>' + '<input class="er-date-in" type="datetime-local" id="qt-sh-due" value="' + escapeHtml(sh.dataset.d || '') + '" aria-label="Due"></div>' : '')
+      + (due === 'pick' ? '<suna-when id="qt-sh-due" label="Due" time="18:00" must value="' + escapeHtml(sh.dataset.d || '') + '"></suna-when>' : '')
       + '<button class="primary" type="submit" style="width:100%;margin-top:14px">Send to ' + escapeHtml(nm) + '</button><button type="button" class="linkish" id="qt-sh-more" style="width:100%;margin-top:6px;min-height:44px">More options</button><p class="err" id="qt-sh-err" hidden></p></form>';
     sh.hidden = false;
     $('qt-sh-title').oninput = (e) => { sh.dataset.v = e.target.value; };
@@ -19827,7 +19812,7 @@ function seTimes(focus) {
   box.innerHTML = [1, 2, 3, 4, 5, 6, 7].map((d) => { const w = e.days[d] || []; return '<div class="se-day' + (w.length ? '' : ' off') + '"><button type="button" class="sc-sw" role="switch" data-sd="' + d + '" aria-checked="' + !!w.length + '" aria-label="' + SE_DAY[d] + '"></button><b>' + SE_DAY[d] + '</b><div class="se-ws">' + w.map((t, i) => '<div class="se-w">' + pick(d, i, 'starts', t.starts) + '<span>to</span>' + pick(d, i, 'ends', t.ends) + (w.length > 1 ? cmB('data-sx="' + d + '.' + i + '" aria-label="Remove ' + SE_DAY[d] + ' ' + seHour(t.starts) + '"', 'Remove') : '') + '</div>').join('') + (bad[d] ? '<em>' + bad[d] + '</em>' : '') + '</div>' + (w.length ? cmB('data-sa="' + d + '" aria-label="Add a time on ' + SE_DAY[d] + '"', 'Add a time') : '<span></span>') + '</div>'; }).join('');
   $('se-copy').innerHTML = (e.days[1] || []).length ? cmB('data-sv="copy"', 'Copy Mon to every day') : '';
   const f = [1, 2, 3, 4, 5, 6, 7].map((d) => (e.days[d] || [])[0]).find(Boolean); $('se-push').innerHTML = e.tell ? '<b>' + hmE((e.place && e.place.name) || e.q || 'The venue') + ' is live now</b><small>' + (f ? 'Scan there before ' + seHour(f.ends) : 'Add a down time to send it') + '</small>' : ''; $('se-push').hidden = !e.tell;
-  const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-st="' + focus + '"]'); if (b) b.focus(); }
+  const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); on.parentElement.scrollIntoView({ block: 'nearest' }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-st="' + focus + '"]'); if (b) b.focus(); }
 }
 function seFoot(msg) {
   const el = $('se-ft'), e = seEd; if (!el || !e) return; const v = e.v; if (v && v.gone) { el.innerHTML = ''; return; } const keep = v && (v.active || v.opened || v.scans);
@@ -19987,7 +19972,7 @@ function seCashSide(x) {
 }
 function erMark(x, paid) {
   const sd = erSide(erSideHead(paid ? 'Mark paid' : 'Decline') + '<div class="er-big" style="font-size:28px">' + erRM(x.amount_sen) + '</div><p class="sub" style="margin:2px 0 12px">to ' + escapeHtml(x.name) + ', ' + escapeHtml(x.paid_to || '') + (erBankLine(x.v3) ? '<br><b>' + escapeHtml(erBankLine(x.v3)) + '</b><br>' + ER_FOREIGN_PAY : '') + '</p><div class="er-f">'
-    + (paid ? '<label for="em-ref">Reference from your bank or app</label><input id="em-ref" maxlength="80"><label for="em-on">Paid on</label>' + erDateHTML('em-on', tmDay(Date.now()), 'date', 'Pick a day') + '<div class="acts"><button class="primary" type="button" id="em-go">Mark paid</button></div><p class="hint">They get a push and the wallet says Paid.</p>'
+    + (paid ? '<label for="em-ref">Reference from your bank or app</label><input id="em-ref" maxlength="80"><label for="em-on">Paid on</label>' + '<suna-when id="em-on" label="Paid on" value="' + tmDay(Date.now()) + '" must></suna-when>' + '<div class="acts"><button class="primary" type="button" id="em-go">Mark paid</button></div><p class="hint">They get a push and the wallet says Paid.</p>'
       : '<label for="em-why">Why</label><input id="em-why" maxlength="200" placeholder="e.g. Account number doesn’t exist"><div class="acts"><button class="danger" type="button" id="em-go">Decline</button></div><p class="hint">The money goes back to their wallet and they’re asked to check where we pay them.</p>')
     + '<p class="err" id="em-m" hidden></p></div>');
   $('em-go').onclick = async () => { const g = (id) => $(id) ? $(id).value.trim() : '';
@@ -20622,7 +20607,7 @@ function pyDraw() {
   const changed = d.mode !== pyData.mode || (d.mode === 'set_date' && Number(d.day) !== Number(pyData.day_of_month)) || (d.mode === 'every_2_weeks' && d.anchor !== pyData.anchor);
   $('py-main').innerHTML = '<div class="card" style="padding:22px 24px"><h2 style="margin:0 0 10px;font-size:16px">Payday</h2><div class="py-seg" role="group" aria-label="Payday">' + M.map(([k, t]) => '<button type="button" data-py-mode="' + k + '" aria-pressed="' + (d.mode === k) + '">' + t + '</button>').join('') + '</div>'
     + (d.mode === 'set_date' ? '<div class="py-f"><label for="py-day">Day of the month</label><input id="py-day" type="number" inputmode="numeric" min="1" max="28" value="' + tmEsc(String(d.day || 5)) + '"></div>' : '')
-    + (d.mode === 'every_2_weeks' ? '<div class="py-f"><label for="py-anchor">One payday</label><input id="py-anchor" type="date" value="' + tmEsc(d.anchor || '') + '"></div>' : '')
+    + (d.mode === 'every_2_weeks' ? '<div class="py-f"><label for="py-anchor">One payday</label><suna-when id="py-anchor" label="One payday" value="' + tmEsc(d.anchor || '') + '" must></suna-when></div>' : '')
     + '<div class="py-tiles"><div class="card py-tile"><small>Next payday</small><b id="py-next">' + (n.payday ? payDateLine(n.payday) : '…') + '</b></div><div class="card py-tile"><small>Covers</small><b id="py-covers">' + (n.covers_from ? payRange(n.covers_from, n.covers_to) : '…') + '</b></div>'
     + '<button class="primary" type="button" id="py-save"' + (changed ? '' : ' disabled') + '>Save</button></div>'
     + '<p class="py-note">' + payNote(d.mode) + '</p><p class="err" id="py-msg" role="status" hidden></p></div><div class="card py-evs" id="py-evs"></div>';
@@ -20904,16 +20889,16 @@ function snSheet(errs = {}, top = '') {
   const e = snEdit, E = tmEsc, sold = Number(e.sold) || 0, locked = sold > 0;
   const f = (k, label, input, why) => '<label class="sn-f' + (errs[k] ? ' bad' : '') + '" data-k="' + k + '"><span>' + label + '</span>' + input + (errs[k] ? '<em class="sn-err">' + E(errs[k]) + '</em>' : why ? '<small>' + E(why) + '</small>' : '') + '</label>';
   const v = (x) => (x == null ? '' : E(String(x)));
-  const sess = e.sessions.map((s, i) => '<div class="sn-sess" data-i="' + i + '"><input type="text" data-s="label" value="' + v(s.label) + '" placeholder="Morning walk" aria-label="Session name"><input type="datetime-local" data-s="starts_at" value="' + v(snKL(s.starts_at)) + '" aria-label="Starts"><input type="datetime-local" data-s="ends_at" value="' + v(snKL(s.ends_at)) + '" aria-label="Ends"><input type="text" inputmode="numeric" data-s="capacity" value="' + v(s.capacity) + '" placeholder="Places" aria-label="Places">' + (s.id ? '' : '<button class="linkish" type="button" data-sn-sx="' + i + '">Remove</button>') + '</div>').join('');
+  const sess = e.sessions.map((s, i) => '<div class="sn-sess" data-i="' + i + '"><input type="text" data-s="label" value="' + v(s.label) + '" placeholder="Morning walk" aria-label="Session name"><suna-when data-s="starts_at" label="Starts" empty="Starts" time="10:00" value="' + v(snKL(s.starts_at)) + '"></suna-when><suna-when data-s="ends_at" label="Ends" empty="Ends" time="18:00" value="' + v(snKL(s.ends_at)) + '"></suna-when><input type="text" inputmode="numeric" data-s="capacity" value="' + v(s.capacity) + '" placeholder="Places" aria-label="Places">' + (s.id ? '' : '<button class="linkish" type="button" data-sn-sx="' + i + '">Remove</button>') + '</div>').join('');
   const html = erSideHead(e.id ? e.name : 'New Suna event') + (top ? '<p class="sn-top" role="alert">' + E(top) + '</p>' : '')
     + '<div class="sn-photo">' + (e.image_url ? '<img src="' + E(e.image_url) + '" alt="">' : '<span class="sn-noimg"></span>') + '<div><button class="ghost" type="button" id="sn-ph-btn">' + (e.image_url ? 'Change photo' : 'Add a photo') + '</button><small>Wide photo, at least 1200 px</small><input type="file" id="sn-ph" accept="image/jpeg,image/png,image/webp" hidden></div></div>'
     + f('name', 'Name', '<input type="text" id="sn-name" maxlength="140" value="' + v(e.name) + '">')
     + f('description', 'Description', '<textarea id="sn-desc" maxlength="2000">' + v(e.description) + '</textarea>')
-    + '<div class="sn-1">' + f('start', 'Starts', '<input type="datetime-local" id="sn-start" value="' + v(snKL(e.start_time)) + '">') + f('end', 'Ends', '<input type="datetime-local" id="sn-end" value="' + v(snKL(e.end_time)) + '">', 'Blank: 3 hours after the start') + '</div>'
+    + '<div class="sn-1">' + f('start', 'Starts', '<suna-when id="sn-start" label="Starts" time="19:00" must value="' + v(snKL(e.start_time)) + '"></suna-when>') + f('end', 'Ends', '<suna-when id="sn-end" label="Ends" empty="Not set" time="22:00" value="' + v(snKL(e.end_time)) + '"></suna-when>', 'Blank: 3 hours after the start') + '</div>'
     + f('place', 'Place', '<input type="search" id="sn-place" placeholder="Search a place or drop a pin" autocomplete="off" value="' + v(e.venue) + '"><span class="sn-pl" id="sn-pl"></span>', e.latitude != null ? 'Pin set' + (e.venue_landmark_id ? ' from our places' : '') + '.' : 'Search our places, or type a pin as 3.1579, 101.7116.')
     + '<div class="sn-2">' + f('price', 'Price', '<input type="text" inputmode="decimal" id="sn-price" value="' + v(e.ticket_price) + '" placeholder="Free with RSVP"' + (locked ? ' disabled' : '') + '>', locked ? 'Locked: someone has paid.' : 'Blank is free with RSVP.') + f('fee', 'Booking fee', '<input type="text" inputmode="decimal" id="sn-fee" value="' + v(e.booking_fee) + '">') + '</div>'
     + '<div class="sn-2">' + f('duitnow', 'DuitNow discount', '<input type="text" inputmode="decimal" id="sn-dn" value="' + v(e.direct_pay_discount) + '">') + f('capacity', 'Capacity', '<input type="text" inputmode="numeric" id="sn-cap" value="' + v(e.capacity) + '">') + '</div>'
-    + f('sales', 'Sales open', '<input type="datetime-local" id="sn-sales" value="' + v(snKL(e.on_sale_from)) + '">', 'Blank: now')
+    + f('sales', 'Sales open', '<suna-when id="sn-sales" label="Sales open" empty="Not set" time="09:00" value="' + v(snKL(e.on_sale_from)) + '"></suna-when>', 'Blank: now')
     + '<div class="sn-f"><span>Sessions</span>' + sess + '<button class="linkish" type="button" id="sn-sadd">Add a session</button><small>A session with sales stays.</small></div>'
     + '<label class="sn-sw"><span><b>Invite only</b><small>Only people with the link can book</small></span><input type="checkbox" role="switch" id="sn-inv"' + (e.invite_only ? ' checked' : '') + '></label>'
     + '<label class="sn-sw"><span><b>Test event</b><small>' + (locked ? 'Locked: someone has paid.' : 'Test payments only. Shows as [QA test]') + '</small></span><input type="checkbox" role="switch" id="sn-test"' + (e.is_test ? ' checked' : '') + (locked && !e.is_test ? ' disabled' : '') + '></label>'
@@ -21312,37 +21297,60 @@ const dtpNow = (now = Date.now()) => new Date(now + 8 * 3600000).toISOString().s
 function dtpDay(day, now = Date.now()) { const d = new Date(day + 'T00:00:00Z'), far = (d - now) / 86400000; return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + DTP_MON[d.getUTCMonth()].slice(0, 3) + (far > 330 || far < -330 ? ' ' + d.getUTCFullYear() : ''); }
 /** '15:00' as '3 PM', '22:30' as '10:30 PM'. */
 const dtpHour = (hm) => { const [h, m] = hm.split(':').map(Number); return (h % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + ' ' + (h < 12 ? 'AM' : 'PM'); };
-/** The half hours of a day, and the saved time when it's between two. */
-function dtpHours(hm) { const o = []; for (let i = 0; i < 48; i++) o.push(String(i >> 1).padStart(2, '0') + (i % 2 ? ':30' : ':00')); if (hm && !o.includes(hm)) o.push(hm); return o.sort(); }
+/** The half hours of a day, and the saved time when it's between two. late: from 6 AM round to the small hours, for a time something ends. */
+function dtpHours(hm, late) { const o = []; for (let i = 0; i < 48; i++) o.push(String(i >> 1).padStart(2, '0') + (i % 2 ? ':30' : ':00')); if (hm && !o.includes(hm)) o.push(hm); o.sort(); return late ? o.filter((x) => x >= '06:00').concat(o.filter((x) => x < '06:00')) : o; }
+/** A time on its own tile: midnight is said in words. */
+const dtpTile = (hm) => (hm === '00:00' ? 'Midnight' : dtpHour(hm));
+/** The minutes for an exact time, by fives, and the saved one when it's between two. */
+function dtpMins(hm) { const o = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')), m = String(hm || '').slice(3); if (m && !o.includes(m)) o.push(m); return o.sort(); }
 /** A month from Monday: null for the blanks before the 1st, then 'YYYY-MM-DD'. */
 function dtpMonth(ym) { const [y, m] = ym.split('-').map(Number), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; return [...Array(lead).fill(null), ...Array.from({ length: n }, (_, i) => ym + '-' + String(i + 1).padStart(2, '0'))]; }
 const dtpStep = (ym, by) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7); };
 /* P006-LOGIC-END */
+/** <suna-when>: Suna's calendar and time tiles with a field's manners, so a form reads .value and hears 'input' and 'change'. A day alone ('2026-12-27'); with time="18:00" (the first time it takes) a day and a time ('2026-12-27T18:00'); with clock a time alone ('18:00').
+    label, value, empty (its words with nothing picked; also takes a date off), must (can't be emptied), min, max; exact: hours and minutes, not half hours; late: a time something ends; next: the field to open after this one, when that's empty; near: says Today and Tomorrow; year: always says the year. */
+customElements.define('suna-when', class extends HTMLElement {
+  connectedCallback() {
+    if (this.dataset.on) return; const g = (k) => this.getAttribute(k) || '', s = this.dataset; this.classList.add('dtp'); this.setAttribute('role', 'group'); this.setAttribute('aria-label', g('label'));
+    Object.assign(s, { on: '1', only: g('time') ? '' : '1', v: g('value'), label: g('label'), empty: g('empty') || (this.hasAttribute('clock') ? 'Pick a time' : 'Pick a date'), min: g('min'), max: g('max'), time: g('time'), next: g('next') }); for (const k of ['must', 'clock', 'exact', 'late', 'near', 'year']) if (this.hasAttribute(k)) s[k] = '1'; dtpDraw(this, false);
+    this.addEventListener('dtp', () => { for (const n of ['input', 'change']) this.dispatchEvent(new Event(n, { bubbles: true })); });
+    this.addEventListener('click', (ev) => { if (!ev.target.closest('button')) ev.preventDefault(); });   // inside a <label>, a tap between two days isn't a tap on the field
+  }
+  get value() { return this.dataset.on ? this.dataset.v : this.getAttribute('value') || ''; }
+  set value(v) { if (!this.dataset.on) { this.setAttribute('value', v || ''); return; } this.dataset.v = v || ''; this.dataset.open = ''; dtpDraw(this, false); }
+  focus(o) { const b = this.querySelector('button'); if (b) b.focus(o); }
+});
 let wnRows = [], wnReady = null, wnEd = null, wnPeople = null, wnAsk = '', wnDirty = false, wnSeq = 0;
 /** One date and time field. o: label, empty (what no date reads), time (used when a first date is picked), min (earliest day), max (latest), only (a day with no time), must (can't be emptied), ro. */
 function dtpField(id, val, o) { return '<div class="dtp" role="group" id="' + id + '" aria-label="' + escapeHtml(o.label) + '" data-v="' + (val || '') + '" data-label="' + escapeHtml(o.label) + '" data-empty="' + escapeHtml(o.empty) + '" data-time="' + o.time + '" data-min="' + (o.min || '') + '" data-max="' + (o.max || '') + '"' + (o.only ? ' data-only="1"' : '') + (o.must ? ' data-must="1"' : '') + (o.ro ? ' data-ro="1"' : '') + '>' + dtpInner({ v: val || '', label: o.label, empty: o.empty, min: o.min || '', only: o.only, ro: o.ro }) + '</div>'; }
 function dtpInner(s) {
-  const E = escapeHtml, day = s.v.slice(0, 10), hm = s.v.slice(11, 16), ro = s.ro ? ' disabled' : '', btn = (k, t, none) => '<button type="button" class="dtp-b' + (none ? ' none' : '') + '" data-dtp="' + k + '" aria-expanded="' + (s.open === k) + '" aria-label="' + E(s.label + (k === 'd' ? ' date, ' : ' time, ') + t) + '"' + ro + '>' + E(t) + '</button>';
+  const E = escapeHtml, day = s.clock ? '' : s.v.slice(0, 10), hm = s.clock ? s.v : s.v.slice(11, 16), ro = s.ro ? ' disabled' : '', btn = (k, t, none) => '<button type="button" class="dtp-b' + (none ? ' none' : '') + '" data-dtp="' + k + '" aria-expanded="' + (s.open === k) + '" aria-label="' + E(s.label + (k === 'd' ? ' date, ' : ' time, ') + t) + '"' + ro + '>' + E(t) + '</button>';
   let pop = '';
   if (s.open === 'd') { const ym = s.mon, min = s.min, today = dtpNow().slice(0, 10);
-    pop = '<div class="dtp-pop"><div class="dtp-m"><button type="button" data-dtp-mon="-1" aria-label="Month before"' + (min && ym <= min.slice(0, 7) ? ' disabled' : '') + '>‹</button><span aria-live="polite">' + DTP_MON[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4) + '</span><button type="button" data-dtp-mon="1" aria-label="Next month"' + (s.max && ym >= s.max.slice(0, 7) ? ' disabled' : '') + '>›</button></div><div class="dtp-g">'
+    pop = '<div class="dtp-pop dtp-c"><div class="dtp-m"><span aria-live="polite">' + DTP_MON[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4) + '</span><button type="button" data-dtp-mon="-1" aria-label="Month before"' + (min && ym <= min.slice(0, 7) ? ' disabled' : '') + '></button><button type="button" data-dtp-mon="1" aria-label="Next month"' + (s.max && ym >= s.max.slice(0, 7) ? ' disabled' : '') + '></button></div><div class="dtp-g">'
       + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => '<span aria-hidden="true">' + x + '</span>').join('') + dtpMonth(ym).map((d) => (d ? '<button type="button" data-dtp-day="' + d + '" aria-label="' + dtpDay(d) + '" aria-pressed="' + (d === day) + '"' + (d === today ? ' class="now"' : '') + ((min && d < min) || (s.max && d > s.max) ? ' disabled' : '') + '>' + Number(d.slice(8)) + '</button>' : '<i></i>')).join('') + '</div>' + (day && !s.must ? '<button type="button" class="dtp-no" data-dtp-no>' + E(s.empty) + '</button>' : '') + '</div>'; }
-  else if (s.open === 't') pop = '<div class="dtp-pop dtp-t" role="listbox" aria-label="' + E(s.label) + ' time">' + dtpHours(hm).map((x) => '<button type="button" role="option" data-dtp-hm="' + x + '" aria-selected="' + (x === hm) + '">' + dtpHour(x) + '</button>').join('') + '</div>';
-  return '<div class="dtp-r' + (day && !s.only ? '' : ' one') + '">' + btn('d', day ? dtpDay(day) : s.empty, !day) + (day && !s.only ? btn('t', dtpHour(hm)) : '') + '</div>' + pop;
+  else if (s.open === 't' && s.exact) { const H = Number(hm.slice(0, 2)), on = !!hm, opt = (k, v, t, sel, off) => '<button type="button" data-dtp-' + k + '="' + v + '" aria-pressed="' + sel + '"' + (off ? ' disabled' : '') + ' aria-label="' + (k === 'h' ? dtpHour(v + ':00') : t.slice(1) + ' minutes') + '">' + t + '</button>', half = (from) => '<div>' + Array.from({ length: 12 }, (_, i) => opt('h', String(from + i).padStart(2, '0'), String(i || 12), on && H === from + i)).join('') + '</div>';
+    pop = '<div class="dtp-pop dtp-x"><span>AM</span>' + half(0) + '<span>PM</span>' + half(12) + '<span>Minutes</span><div>' + dtpMins(hm).map((m) => opt('mi', m, ':' + m, on && hm.slice(3) === m, !on)).join('') + '</div></div>'; }
+  else if (s.open === 't') pop = '<div class="dtp-pop dtp-t" role="listbox" aria-label="' + E(s.label) + ' time">' + dtpHours(hm, s.late).map((x) => '<button type="button" role="option" data-dtp-hm="' + x + '" aria-selected="' + (x === hm) + '">' + dtpTile(x) + '</button>').join('') + '</div>';
+  if (s.clock) return '<div class="dtp-r one">' + btn('t', hm ? dtpTile(hm) : s.empty, !hm) + '</div>' + pop;
+  const near = s.near && day && { [dtpNow().slice(0, 10)]: 'Today', [dtpNow(Date.now() + 864e5).slice(0, 10)]: 'Tomorrow' }[day];
+  return '<div class="dtp-r' + (day && !s.only ? '' : ' one') + '">' + btn('d', day ? near || dtpDay(day) + (s.year && !/\d{4}$/.test(dtpDay(day)) ? ' ' + day.slice(0, 4) : '') : s.empty, !day) + (day && !s.only ? btn('t', dtpTile(hm)) : '') + '</div>' + pop;
 }
-function dtpDraw(el, focus) { const s = el.dataset; el.innerHTML = dtpInner({ v: s.v, label: s.label, empty: s.empty, min: s.min, max: s.max, only: s.only, must: s.must, ro: s.ro, open: s.open, mon: s.mon }); const l = el.querySelector('.dtp-t'), on = l && (l.querySelector('[aria-selected="true"]') || l.firstChild); if (on) l.scrollTop = on.offsetTop - l.offsetTop - 90; const f = focus && el.querySelector(focus); if (f) f.focus({ preventScroll: true }); if (s.open && focus !== false) { const p = el.querySelector('.dtp-pop'); if (p) p.scrollIntoView({ block: 'nearest' }); } }
+function dtpDraw(el, focus) { const s = el.dataset; el.innerHTML = dtpInner({ v: s.v, label: s.label, empty: s.empty, min: s.min, max: s.max, only: s.only, must: s.must, ro: s.ro, open: s.open, mon: s.mon, clock: s.clock, exact: s.exact, late: s.late, near: s.near, year: s.year }); const l = el.querySelector('.dtp-t'), on = l && (l.querySelector('[aria-selected="true"]') || l.querySelector('[data-dtp-hm="' + (s.late ? '18:00' : '06:00') + '"]')); if (on) l.scrollTop += on.getBoundingClientRect().top - l.getBoundingClientRect().top - 30; const f = focus && el.querySelector(focus); if (f) f.focus({ preventScroll: true }); if (s.open && focus !== false) { const p = el.querySelector('.dtp-pop'); if (p) p.scrollIntoView({ block: 'nearest' }); } }
 function dtpShut(but) { let n = 0; for (const x of document.querySelectorAll('.dtp[data-open]')) if (x !== but && x.dataset.open) { const k = x.dataset.open; x.dataset.open = ''; dtpDraw(x, x.contains(document.activeElement) ? '[data-dtp="' + k + '"]' : false); n++; } return n; }
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest('.dtp'), b = el && ev.target.closest('button'); dtpShut(el); if (!b || b.disabled) return; const s = el.dataset, set = (v, f) => { s.v = v; s.open = ''; dtpDraw(el, f); el.dispatchEvent(new CustomEvent('dtp', { bubbles: true, detail: v })); };
   if (b.dataset.dtp) { const k = b.dataset.dtp; s.open = s.open === k ? '' : k; if (k === 'd') { const d = s.v.slice(0, 7), m = s.min.slice(0, 7); s.mon = d || m || dtpNow().slice(0, 7); } dtpDraw(el, '[data-dtp="' + k + '"]'); }
   else if (b.dataset.dtpMon) { s.mon = dtpStep(s.mon, Number(b.dataset.dtpMon)); dtpDraw(el, '[data-dtp-mon="' + b.dataset.dtpMon + '"]:not(:disabled)'); }
   else if (b.dataset.dtpDay) set(b.dataset.dtpDay + (s.only ? '' : 'T' + (s.v.slice(11, 16) || s.time)), '[data-dtp="d"]');
-  else if (b.dataset.dtpHm) set(s.v.slice(0, 11) + b.dataset.dtpHm, '[data-dtp="t"]');
+  else if (b.dataset.dtpHm) { set((s.clock ? '' : s.v.slice(0, 11)) + b.dataset.dtpHm, '[data-dtp="t"]'); const n = s.next && $(s.next); if (n && !n.value) { n.dataset.open = 't'; dtpDraw(n, '[data-dtp="t"]'); } }
+  else if (b.dataset.dtpH) { set((s.clock ? '' : s.v.slice(0, 11)) + b.dataset.dtpH + ':' + ((s.clock ? s.v.slice(3) : s.v.slice(14, 16)) || '00'), false); s.open = 't'; dtpDraw(el, '[data-dtp-h="' + b.dataset.dtpH + '"]'); }
+  else if (b.dataset.dtpMi) set(s.v.slice(0, -2) + b.dataset.dtpMi, '[data-dtp="t"]');
   else if ('dtpNo' in b.dataset) set('', '[data-dtp="d"]');
 });
 window.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') { if (dtpShut()) ev.stopPropagation(); return; }
-  const a = document.activeElement, by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key]; if (!by || !a || !a.closest('.dtp-pop')) return; const list = [...a.closest('.dtp-pop').querySelectorAll('[data-dtp-day], [data-dtp-hm]')], i = list.indexOf(a), to = i >= 0 && list[i + (a.dataset.dtpHm ? Math.sign(by) : by)]; ev.preventDefault(); if (to && !to.disabled) to.focus();
+  const a = document.activeElement, by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key]; if (!by || !a || !a.closest('.dtp-pop')) return; const list = [...a.closest('.dtp-pop').querySelectorAll('[data-dtp-day], [data-dtp-hm], [data-dtp-h], [data-dtp-mi]')], i = list.indexOf(a), to = i >= 0 && list[i + (Math.abs(by) === 7 && !a.dataset.dtpDay ? Math.sign(by) * (a.dataset.dtpHm ? 4 : 6) : by)]; ev.preventDefault(); if (to && !to.disabled) to.focus();
 }, true);
 async function wnFetch() {   // P-014: also says whether App notices can be made yet (I-846)
   try { if (sessionStorage.getItem('wn-off') === BUILD) { wnReady = false; return false; } } catch (e) { /* private mode */ }   // asked once a session
@@ -22146,7 +22154,7 @@ function pzWeek(focus) {
   const pick = (d, i, k, t) => { const key = d + '.' + i + '.' + k, on = pzOpen === key, end = k === 'ends', opts = end ? pzEnds(e.days[d][i].starts, t) : dtpHours(t); return '<span class="se-t"><button type="button" class="dtp-b" data-zt="' + key + '" aria-expanded="' + on + '" aria-label="' + SE_DAY[d] + (end ? ' to ' : ' from ') + lab(t, end) + '">' + lab(t, end) + '</button>' + (on ? '<span class="dtp-pop dtp-t" role="listbox" aria-label="' + SE_DAY[d] + '">' + opts.map((x) => '<button type="button" role="option" data-zh="' + x + '" aria-selected="' + (x === t) + '">' + lab(x, end) + '</button>').join('') + '</span>' : '') + '</span>'; };
   box.innerHTML = [1, 2, 3, 4, 5, 6, 7].map((d) => { const w = e.days[d], on = !!(w && w.length); return '<div class="se-day' + (on ? '' : ' off') + '"><button type="button" class="sc-sw" role="switch" data-zd="' + d + '" aria-checked="' + on + '" aria-label="' + SE_DAY[d] + '"></button><b>' + SE_DAY[d] + '</b><div class="se-ws">' + (on ? w.map((t, i) => '<div class="se-w">' + pick(d, i, 'starts', t.starts) + '<span>to</span>' + pick(d, i, 'ends', t.ends) + (w.length > 1 ? cmB('data-zx="' + d + '.' + i + '" aria-label="Remove ' + SE_DAY[d] + ' ' + seHour(t.starts) + '"', 'Remove') : '') + '</div>').join('') : '<p>' + (w ? 'Closed' : 'Not known') + '</p>') + (bad[d] ? '<em class="err">' + bad[d] + '</em>' : '') + '</div>' + (on ? cmB('data-za="' + d + '" aria-label="Add a time on ' + SE_DAY[d] + '"', 'Add a time') : '<span></span>') + '</div>'; }).join('') + ((e.days[1] || []).length ? '<div class="pz-cp">' + cmB('data-zc', 'Copy Mon to every day') + '</div>' : '');
   const t = pzText(e.days); $('pz-ht').textContent = t.length > 1 ? 'Different each day' : t[0] || 'Not known';
-  const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-zt="' + focus + '"]'); if (b) b.focus(); }
+  const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); on.parentElement.scrollIntoView({ block: 'nearest' }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-zt="' + focus + '"]'); if (b) b.focus(); }
 }
 function pzLook() { const e = pzEd, a = (cities.find((c) => c.id === e.area) || {}).name || pzCur.area || '', t = pzText(e.days); $('pz-look').innerHTML = pzPic([...(pzCur.photos || []), ...e.added][0], 'p') + '<div><b>' + hmE(e.name || 'Name') + '</b><p>' + hmE(e.kind && a ? e.kind + ' in ' + a : e.kind || a) + '</p>' + t.map((x) => '<strong>' + hmE(x.replace(/^Every day /, '')) + '</strong>').join('') + '</div>'; }
 function pzFoot(msg) { const el = $('pz-ft'); if (el) el.innerHTML = (msg ? '<p class="wn-err" role="alert">' + hmE(msg) + '</p>' : '') + (pzAsk ? '<p><b>Leave without saving?</b></p><div>' + cmB('data-pz-no', 'Keep writing') + cmB('data-pz-leave', 'Leave', 'go') + '</div>' : '<div>' + cmB('data-pz-cancel', 'Cancel') + cmB('data-pz-save', 'Save', 'go') + '</div>'); if (el && pzAsk) el.scrollIntoView({ block: 'nearest' }); }

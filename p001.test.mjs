@@ -100,10 +100,9 @@ else {
       assert.match(pane, /Turn down\s*Fix it myself\s*Approve/); assert.doesNotMatch(pane, /AI/);
       assert.ok(await p.$('#wt-detail [data-wt-do="approve"]:not([disabled])'));
       await p.click('#wt-detail [data-wt-fixme]'); await p.waitForTimeout(500);
-      assert.equal(await p.inputValue('#wt-day'), '2026-12-04'); assert.equal(await p.inputValue('#wt-day2'), '2027-02-12');
+      assert.equal(await p.$eval('#wt-day', (e) => e.value), '2026-12-04'); assert.equal(await p.$eval('#wt-day2', (e) => e.value), '2027-02-12');
       assert.match(await p.innerText('.wt-wrow2'), /Starts\s*Fri 4 Dec 2026[\s\S]*Ends\s*Fri 12 Feb 2027/);
-      const ov = await p.evaluate(() => { const t = document.getElementById('wt-day-t').getBoundingClientRect(), i = document.getElementById('wt-day'); return { op: getComputedStyle(i).opacity, w: t.width, fits: t.right <= i.getBoundingClientRect().right + 1 }; });
-      assert.equal(ov.op, '0', 'the native field never draws its own text over the words'); assert.ok(ov.fits);
+      assert.deepEqual(await p.$$eval('.wt-wrow2 .dtp-b', (e) => e.filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent)), [], 'the date’s words fit');
       assert.ok(await p.$('#wt-fixme [data-wt-map]') || await p.$('#wt-fixme img.wt-map'), 'a map, not blocks');
       await shot(p, `p001-fixme-${tag}`, w < 600);
       // A bad file says why; a real JPG says Photo added.

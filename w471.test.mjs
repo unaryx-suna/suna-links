@@ -51,7 +51,7 @@ else {
       ['24 hours', 'RM2', '3', '2', '5', 'RM800', '3 km', '1', '3']);
     assert.equal(await p.getAttribute('#es-drop_push_on', 'aria-checked'), 'false'); assert.equal(await p.getAttribute('#es-id_ai_check', 'aria-checked'), 'false');
     assert.equal(await p.textContent('[data-es-mails]'), '2 people');
-    assert.match(await p.innerText('#er-main .es-card >> nth=0'), /^Budget\s*Most to spend in a month\s*Weekly and friend rewards stop at\s*Spending counts from\s*Fri 1 Jan\s*12 AM$/); assert.doesNotMatch(await p.innerText('#er-main'), /gemini|pilot|drop push|themis/i);
+    assert.match(await p.innerText('#er-main .es-card >> nth=0'), /^Budget\s*Most to spend in a month\s*Weekly and friend rewards stop at\s*Spending counts from\s*Fri 1 Jan\s*Midnight$/); assert.doesNotMatch(await p.innerText('#er-main'), /gemini|pilot|drop push|themis/i);
     assert.deepEqual(await p.evaluate(low, '#er-main'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-${theme}-${w}-settings.png`, fullPage: true });
     assert.deepEqual(errs, []); await ctx.close();

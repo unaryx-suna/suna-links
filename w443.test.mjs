@@ -77,10 +77,10 @@ else {
       await shot(p, `${w}-attend-pick`);
       await p.click('#ea-list .ea-opt >> text=Christmas Lights at Pavilion'); await p.click('#ea-next'); await p.waitForTimeout(300);
       assert.match(await p.textContent('#ea-inside'), /^Inside 7 PM to 10 PM\./);
-      await p.fill('#ea-from', '18:00'); await p.click('#ea-send'); await p.waitForTimeout(200);
+      await p.$eval('#ea-from', (e) => { e.value = '18:00'; }); await p.click('#ea-send'); await p.waitForTimeout(200);
       assert.equal(await p.textContent('#ea-err-s'), 'Pick a time inside 7 PM to 10 PM.');
       assert.equal((await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'staff_event_request_create').length, 0);
-      await p.fill('#ea-from', '20:00'); await p.fill('#ea-to', '21:00'); await p.fill('#ea-why', 'Big crowd for the QR.');
+      await p.$eval('#ea-from', (e) => { e.value = '20:00'; }); await p.$eval('#ea-to', (e) => { e.value = '21:00'; }); await p.fill('#ea-why', 'Big crowd for the QR.');
       await shot(p, `${w}-attend-time`);
       await p.click('#ea-send'); await p.waitForTimeout(300);
       const c = (await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'staff_event_request_create');
@@ -93,7 +93,7 @@ else {
       await p.evaluate(() => { smTab = 'events'; smRender(); }); await p.click('#sm-ask-ev'); await p.waitForTimeout(300);
       await p.click('#ea-notsuna'); await p.waitForTimeout(200);
       assert.equal(await p.textContent('#ea-h'), 'Add an event'); assert.equal(await p.isVisible('#ea-link'), true);
-      await p.fill('#ea-name', 'Night market at Taman Connaught'); await p.fill('#ea-place', 'Jalan Cerdas, Cheras'); await p.fill('#ea-from', '18:00'); await p.fill('#ea-to', '20:00');
+      await p.fill('#ea-name', 'Night market at Taman Connaught'); await p.fill('#ea-place', 'Jalan Cerdas, Cheras'); await p.$eval('#ea-from', (e) => { e.value = '18:00'; }); await p.$eval('#ea-to', (e) => { e.value = '20:00'; });
       await shot(p, `${w}-not-on-suna`);
       await p.click('#ea-send'); await p.waitForTimeout(300);
       assert.equal(await p.textContent('#ea-err-s'), 'You’ve already asked for this one.');

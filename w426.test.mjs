@@ -46,7 +46,7 @@ else {
     assert.match(await p.locator('#sc-clock').innerText(), /Clock\s*In [\s\S]*Edit[\s\S]*Add a missing in or out/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-day-clock-1440.png` });
     await p.locator('#sc-close').click();
-    await p.locator('#sh-fix').click(); await p.locator('#fd-day').fill('2026-12-14'); await p.locator('#fd-out').check(); await p.locator('#fd-why').fill('Day 1 set-up');
+    await p.locator('#sh-fix').click(); await p.locator('#fd-day').evaluate((e) => { e.value = '2026-12-14'; }); await p.locator('#fd-out').check(); await p.locator('#fd-why').fill('Day 1 set-up');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/fix-a-day-1440.png` });
     await p.locator('#fd-form button[type=submit]').click(); await p.waitForTimeout(400);
     assert.deepEqual((await p.evaluate(() => window.__c)).find((c) => c[0] === 'staff_clock_fix_day')[1], { p_day: '2026-12-14', p_in: true, p_out: true, p_reason: 'Day 1 set-up' });

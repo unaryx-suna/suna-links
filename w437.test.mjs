@@ -67,7 +67,7 @@ else {
     await s.evaluate(() => { smTab = 'tasks'; smRender(); }); await s.waitForTimeout(500);
     await s.locator('#st-new').click(); await s.waitForTimeout(300);
     const fw = (await s.locator('#st-new-form').boundingBox()).width; assert.ok(fw <= 481, 'centred 480 on desktop: ' + fw);
-    assert.equal(await s.locator('#st-new-form .er-date').count(), 2); assert.match(await s.locator('#st-new-form').innerText(), /Due\s*No due date[\s\S]*Remind me\s*No reminder/);
+    assert.equal(await s.locator('#st-new-form suna-when').count(), 2); assert.match(await s.locator('#st-new-form').innerText(), /Due\s*No due date[\s\S]*Remind me\s*No reminder/);
     if (SHOTS) await s.screenshot({ path: `${SHOTS}/staff-newtask-1440.png` });
     await s.locator('#sn-close').click();
     await s.evaluate(() => smOpenTask(tkTasks.find((x) => x.created_by === tmMe.id).id)); await s.waitForTimeout(600);

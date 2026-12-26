@@ -32,7 +32,7 @@ else {
     await p.evaluate(() => { window.__w = []; const f = db.from.bind(db); db.from = (tb) => { const q = f(tb); if (tb !== 'staff_tasks') return q; const ins = q.insert.bind(q), del = q.delete.bind(q); q.insert = (r) => { window.__w.push(['insert', r]); return ins(r); }; q.delete = () => { window.__w.push(['delete']); return del(); }; return q; }; });
     assert.equal(await p.locator('#pn-tabs .on').innerText(), 'People');
     assert.equal(await p.locator('#qt-title').getAttribute('placeholder'), 'What needs doing?');
-    assert.match(await p.locator('#qt-due-t').innerText(), /^(Today|Tomorrow|\w{3} \d{1,2} \w{3}) 6:00 PM$|^\w{3} \d{1,2} \w{3} 6:00 PM$/);
+    assert.match((await p.locator('#qt-due').innerText()).replace(/\s+/g, ' '), /^(Today|Tomorrow) 6 PM$/);
     assert.match(await p.locator('#qt-who').innerText(), /^Everyone\s*Aina\s*Mei$/);
     assert.equal(await p.locator('#qt-who [aria-pressed="true"]').innerText(), 'Aina', 'someone is picked');
     const cards = await p.locator('#qt-cards').innerText(); assert.match(cards, /Aina\s*(In since [\s\S]*?|Shift [\s\S]*?|On shift [\s\S]*?|Off today)[^\n]*\n[\s\S]*?Add a task[\s\S]*Mei\s*(In since [\s\S]*?|Shift [\s\S]*?|On shift [\s\S]*?|Off today)[^\n]*\n[\s\S]*?Add a task/);
