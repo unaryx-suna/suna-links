@@ -32,10 +32,15 @@ export function targetFrom(rawURL) {
   const e = encodeURIComponent(p);
   return e.length <= 200 ? e : '';
 }
-export const playURL = (ct, target = '') => {
+// W-555 (Dex 26 Dec 18:59): the inviter's own key (?k=, 18 hex from invite_keys) rides beside it, so an install from Play can open
+// the invite. Its own field, not inside suna_target: an app that doesn't know it still opens the profile. Only with a clean profile.
+export function keyFrom(rawURL) {
+  try { const k = new URL(String(rawURL || ''), 'https://app.unaryx.com').searchParams.get('k') || ''; return /^[0-9a-f]{18}$/.test(k) && targetFrom(rawURL) ? k : ''; } catch { return ''; }
+}
+export const playURL = (ct, target = '', key = '') => {
   const camp = CT.test(String(ct || '')) ? ct : '';
   if (!camp && !target) return PLAY;
-  return `${PLAY}&referrer=${encodeURIComponent(`utm_source=suna${camp ? `&utm_campaign=${camp}` : ''}${target ? `&suna_target=${target}` : ''}`)}`;
+  return `${PLAY}&referrer=${encodeURIComponent(`utm_source=suna${camp ? `&utm_campaign=${camp}` : ''}${target ? `&suna_target=${target}` : ''}${target && key ? `&suna_invite_key=${key}` : ''}`)}`;
 };
 
 /** 'ios', 'android' or 'desktop'. Android first, as /get does. */
@@ -58,9 +63,9 @@ export function ctFrom(rawURL) {
   return q.get('via') === 'qr' ? 'invite-qr' : 'invite-link';
 }
 
-export function targetFor(device, ct, target = '') {
+export function targetFor(device, ct, target = '', key = '') {
   if (device === 'ios') return STORE(CT.test(ct) ? ct : 'invite-link');
-  if (device === 'android') return playURL(CT.test(ct) ? ct : 'invite-link', target);
+  if (device === 'android') return playURL(CT.test(ct) ? ct : 'invite-link', target, key);
   // QA W3: a computer keeps the link's own ct too (a creator's /u/ link was counted as invite-link on desktop).
   return `https://unaryx.com/get?ct=${encodeURIComponent(CT.test(ct) ? ct : 'invite-link')}`;
 }
@@ -127,10 +132,10 @@ export function chips(inv) {
   return [n(inv.countries, 'country', 'countries'), n(inv.places, 'place', 'places')].filter(Boolean);
 }
 const sized = (u, w) => `${String(u).replace('/storage/v1/object/public/', '/storage/v1/render/image/public/')}?width=${w}&quality=70`;
-export function invitePage(inv, { device, ct, target, url }) {
+export function invitePage(inv, { device, ct, target, key = '', url }) {
   const n = `@${inv.username}`, c = CT.test(ct) ? ct : 'invite-link';
-  const store = targetFor(device, ct, target);
-  const ios = STORE(c), play = playURL(c, target);
+  const store = targetFor(device, ct, target, key);
+  const ios = STORE(c), play = playURL(c, target, key);
   const ch = chips(inv);
   const saves = inv.saves.map((x) => `<figure><img src="${esc(sized(x.image, 360))}" alt="" width="180" height="200" loading="lazy" onerror="this.onerror=null;this.src='${esc(x.image)}'"><figcaption>${esc(x.name)}</figcaption></figure>`).join('');
   const qr = `https://unaryx.com/api/qr?u=${encodeURIComponent(inv.username)}`;
@@ -181,7 +186,7 @@ body.iv-light { background: #F4F3EF; color: #140F2E; }
 }
 
 export default async function handler(req, res) {
-  const device = deviceFrom(req.headers && req.headers['user-agent']), ct = ctFrom(req.url), target = targetFrom(req.url);
+  const device = deviceFrom(req.headers && req.headers['user-agent']), ct = ctFrom(req.url), target = targetFrom(req.url), key = keyFrom(req.url);
   let name = '';
   try { name = (new URL(String(req.url || ''), 'https://app.unaryx.com').pathname.match(/^\/u\/([^/]+)\/?$/) || [])[1] || ''; } catch { name = ''; }
   let dec = ''; try { dec = decodeURIComponent(name); } catch { dec = ''; }   // a malformed name keeps the redirect
@@ -193,10 +198,10 @@ export default async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex');
   if (!inv) {
     res.setHeader('Cache-Control', 'private, no-store');
-    res.status(302).setHeader('Location', targetFor(device, ct, target)).end();
+    res.status(302).setHeader('Location', targetFor(device, ct, target, key)).end();
     return;
   }
   res.setHeader('Cache-Control', 'private, no-store');   // the buttons depend on the phone
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.status(200).send(invitePage(inv, { device, ct, target, url: `https://app.unaryx.com/u/${encodeURIComponent(inv.username)}` }));
+  res.status(200).send(invitePage(inv, { device, ct, target, key, url: `https://app.unaryx.com/u/${encodeURIComponent(inv.username)}` }));
 }

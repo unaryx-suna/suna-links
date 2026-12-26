@@ -113,6 +113,14 @@ await t('Android: Get Suna, free is Google Play with the profile in the install 
   const r = await withFetch(() => call('/u/aina', UA.android), cardFetch(CARD));
   assert.match(r.body, /<a class="iv-get" href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.unaryx\.suna&amp;referrer=[^"]*suna_target%3D%252Fu%252Faina/);
 });
+await t('W-555: the inviter\'s key goes to Google Play as its own field, on the button, the top link and the redirect; a bad key, no key or a bad name: as before; never to Apple', async () => {
+  const K = '0123456789abcdef01', ref = (u) => new URL(u).searchParams.get('referrer'), want = `utm_source=suna&utm_campaign=invite-link&suna_target=%2Fu%2Faina`;
+  const r = await withFetch(() => call(`/u/aina?via=link&k=${K}`, UA.android), cardFetch(CARD)), hrefs = [...r.body.matchAll(/href="(https:\/\/play[^"]+)"/g)].map((m) => ref(m[1].replace(/&amp;/g, '&')));
+  assert.ok(hrefs.length >= 2); for (const h of hrefs) { assert.equal(h, `${want}&suna_invite_key=${K}`); const q = new URLSearchParams(h); assert.deepEqual([q.get('suna_target'), q.get('suna_invite_key')], ['/u/aina', K]); }
+  assert.equal(ref((await call(`/u/aina?k=${K}`, UA.android)).h.Location), `${want}&suna_invite_key=${K}`);
+  for (const k of ['', 'abc123', K + '0', K.toUpperCase().replace(/[0-9]/g, 'G'), '%26x%3D1', '<b>']) assert.equal(ref((await call(`/u/aina?k=${k}`, UA.android)).h.Location), want, k);
+  assert.doesNotMatch((await call(`/u/bad%20name?k=${K}`, UA.android)).h.Location, /invite_key/); assert.doesNotMatch((await call(`/u/aina?k=${K}`, UA.iphone)).h.Location, /0123456789/); assert.doesNotMatch((await call(`/u/aina?k=${K}`, UA.mac)).h.Location, /0123456789/);
+});
 await t('a computer: both stores and the QR, no single phone button', async () => {
   const r = await withFetch(() => call('/u/aina', UA.mac || 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)'), cardFetch(CARD));
   assert.match(r.body, /<img src="https:\/\/unaryx\.com\/api\/qr\?u=aina"/); assert.match(r.body, /data-cta="invite-ios">App Store<\/a><a class="iv-store" href="https:\/\/play\.google\.com/);
