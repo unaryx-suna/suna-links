@@ -23,28 +23,28 @@ const STATES = {
 };
 const visible = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
 
-await t("open (W-477 v3): 'Join Scan and Earn and get RM5' from welcome_gift_sen, the venue card, the scan photo, Get Suna (App Store on an iPhone), 'I have Suna. Open it', How Scan and Earn works", () => {
+await t("open (W-477 v3): 'Join Scan and Earn' with no amount (Brian 26 Dec), the venue card, the scan photo, Get Suna (App Store on an iPhone), 'I have Suna. Open it', How Scan and Earn works", () => {
   const h = render({ data: { ...STATES.open, welcome_gift_sen: 500 }, ua: IPHONE, link: `https://app.unaryx.com/rm1/${CODE}`, code: CODE });
-  assert.match(h, /<h1 class="v3-h">Join Scan and Earn<br>and get <span>RM5<\/span><\/h1>/);
+  assert.match(h, /<h1 class="v3-h">Join Scan and Earn<\/h1>/);
   assert.match(h, /<div class="sv-card"><img src="[^"]+" alt=""><div><b>Kopi Tepi Tasik<\/b><small id="sv-line" class="sv-wait">Saving your scan here<\/small><\/div><\/div>/);
   assert.match(h, /<img class="v3-ph" src="\/rm1\/scan\.jpg"/);
   assert.match(h, /<a class="v3-b p" id="get" href="https:\/\/apps\.apple\.com\/app\/id6759053765\?pt=128539200&ct=rm1&mt=8" rel="noopener">Get Suna<\/a>/);
   assert.match(h, /<a class="v3-b s" id="open" href="suna:\/\/rm1\/[^"]+">I have Suna\. Open it<\/a><a class="v3-how" href="https:\/\/unaryx\.com\/kl\/scan-and-earn">How Scan and Earn works<\/a>/);
   assert.doesNotMatch(visible(h), /RM1|RM0\.10|people/);
-  assert.match(h, /<title>Join Scan and Earn and get RM5 · Suna<\/title>/);
-  assert.equal(render({ data: { ...STATES.open, welcome_gift_sen: 800 }, ua: IPHONE, code: CODE, link: 'x' }).includes('and get <span>RM8</span>'), true, 'amount from the server');
+  assert.match(h, /<title>Join Scan and Earn · Suna<\/title>/);
+  assert.equal(render({ data: { ...STATES.open, welcome_gift_sen: 800 }, ua: IPHONE, code: CODE, link: 'x' }).includes('RM8'), false, 'the server\'s amount is never shown');
 });
 await t('never the code on screen; never who scanned', () => {
   for (const [k, d] of Object.entries(STATES)) { const h = render({ data: d, ua: IPHONE, link: `https://app.unaryx.com/rm1/${CODE}`, code: CODE }); assert.doesNotMatch(visible(h), new RegExp(CODE), k); }
 });
 await t('taken: the same v3 page (the RM0.10 bonus is off); Google Play first on Android', () => {
   const h = render({ data: { ...STATES.taken, welcome_gift_sen: 500 }, ua: ANDROID, code: CODE, link: 'x' });
-  assert.match(h, /Join Scan and Earn<br>and get <span>RM5<\/span>/); assert.doesNotMatch(visible(h), /RM0\.10|Bonus|Still RM1/);
+  assert.match(h, /<h1 class=\"v3-h\">Join Scan and Earn<\/h1>/); assert.doesNotMatch(visible(h), /RM0\.10|Bonus|Still RM1/);
   assert.match(h, /id="get" href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.unaryx\.suna&referrer=utm_source%3Drm1[^"]*"/);
 });
-await t("retired: Pipi, 'This code has retired', 'RM1 is still near you'; off: 'on a break', the wallet card, the map, things to do still on", () => {
+await t("retired: Pipi, 'This code has retired', 'Still near you'; off: 'on a break', the wallet card, the map, things to do still on", () => {
   const r = visible(render({ data: STATES.retired, ua: IPHONE, code: CODE, link: 'x' }));
-  assert.match(r, /This code has\s+retired\s+RM1 is still near you/);
+  assert.match(r, /This code has\s+retired\s+Still near you/);
   const o = visible(render({ data: STATES.off, ua: IPHONE, code: CODE, link: 'x' }));
   assert.match(o, /Scan and Earn is\s+on a break\s+Your earnings\s+Safe\s+Cash out any time\s+In the app[\s\S]*Things to do near you are still on/);
 });

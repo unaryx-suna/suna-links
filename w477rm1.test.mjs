@@ -17,6 +17,12 @@ await t('the page hands the script the code, the store and the server; no script
   assert.match(h, /<script src="\/rm1\/save\.js" defer><\/script>/);
   for (const st of ['off', 'retired', 'paused']) assert.doesNotMatch(render({ data: { state: st }, ua: ANDROID, code: CODE, link: 'x' }), /save\.js/, st);
 });
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+await t('no amount anywhere, in any state; an iPhone is told to come back after installing, Android is not (Google passes the scan on)', () => {
+  const near = [{ name: 'Kopi Dua', m: 400, first_sen: 100 }];
+  for (const state of ['open', 'taken', 'retired', 'off', 'paused']) for (const ua of [IPHONE, ANDROID]) { const h = render({ data: { ...DATA, state, near }, ua, code: CODE, link: 'x' }).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' '); assert.doesNotMatch(h, /RM ?\d|and get/, state); }
+  const ios = render({ data: DATA, ua: IPHONE, code: CODE, link: 'x' }); assert.match(ios, /Get Suna<\/a><p class="v3-back">Come back to this page after you install<\/p><a class="v3-b s" id="open"/); assert.match(ios, /<title>Join Scan and Earn · Suna/); assert.doesNotMatch(render({ data: DATA, ua: ANDROID, code: CODE, link: 'x' }), /Come back/);
+});
 let chromium = null;
 try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ }
 if (!chromium) console.log('  skip the browser checks: no Playwright');
@@ -55,6 +61,7 @@ else {
     assert.match(await c.p.textContent('#sv-line'), /^(Allow location to save your scan\. Tap to try again|Saving your scan here)$/); await c.ctx.close();
     const d = await phone({ reply: () => 500 }); assert.equal(await d.p.textContent('#sv-line'), 'We couldn\u2019t save your scan. Tap to try again'); await d.ctx.close();
   });
+  if (process.env.SHOTS) await t('picture on an iPhone', async () => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, userAgent: IPHONE, isMobile: true }); await ctx.route('**/rest/v1/rpc/earn_save_scan', (rt) => rt.fulfill({ contentType: 'application/json', body: JSON.stringify(SAVED) })); const p = await ctx.newPage(); await p.goto(URL0); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.screenshot({ path: process.env.SHOTS + '/rm1-iphone-390.png', fullPage: true }); await ctx.close(); });
   await t('computer: no save, no line; the QR block shows', async () => {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } }); const calls = []; await ctx.route('**/rest/v1/rpc/earn_save_scan', (rt) => { calls.push(1); rt.fulfill({ body: '{}' }); });
     const p = await ctx.newPage(); await p.goto(URL0); await p.waitForTimeout(700);
