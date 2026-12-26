@@ -633,7 +633,7 @@
 
   .wt-foot p { flex: 1 1 200px; margin: 0; color: var(--muted); font-size: 13.5px; }
   .wt-foot.wt-lfoot p { flex-basis: 100%; } .wt-foot.wt-lfoot [data-wt-do="approve"] { margin-left: auto; }   /* P-001 (2): the line on top, Turn down / Fix it myself / Approve on one row */
-  @media (max-width: 600px) { .wt-foot.wt-lfoot .wt-btn { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; } .wt-when .wt-wrow2 { grid-template-columns: auto minmax(0, 1fr) minmax(0, 6.6em); gap: 8px; } .wt-when .wt-wrow2 .dtp-b { padding: 0 10px; } .wt-when .wt-wrow2 select { padding: 0 6px; } }
+  @media (max-width: 600px) { .wt-foot.wt-lfoot .wt-btn { flex: 1 1 0; min-width: 0; margin: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; } .wt-when .wt-wrow2 { grid-template-columns: auto minmax(0, 1fr) minmax(0, 6.6em); gap: 8px; } .wt-when .wt-wrow2 .dtp-b { padding: 0 9px; font-size: 14.5px; gap: 4px; } }
   .wt-nofm { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 12px; }
   .wt-edit { display: grid; gap: 10px; margin: 16px 0 0; }
   @media (min-width: 900px) { .wt-edit { grid-template-columns: 1fr 1fr; } .wt-edit .wt-saved { grid-column: 1 / -1; } }
@@ -643,7 +643,6 @@
      invisible, so its own text is never drawn over them (it read 'Fri' over '4'). */
   .wt-wrow2 { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 9.5em); gap: 8px 10px; align-items: center; }
   .wt-wl { color: var(--muted); font-size: 14px; min-width: 3.2em; }
-  .wt-wrow2 select { min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.04); color: inherit; font-size: 16px; width: 100%; }
   .wt-photo-st { margin: 8px 0 0; font-size: 14px; } .wt-photo-st:empty { display: none; } .wt-photo-st.bad { color: var(--danger, #FF8A80); }
   .wt-drop.busy { opacity: .6; pointer-events: none; }
   .pn-testsw { margin: 12px 0 4px; } .pn-testsw small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
@@ -737,7 +736,7 @@
   #ed-hours { display: grid; gap: 8px; }
   .ed-day { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; align-items: center; } .ed-day > span:first-child { font-size: 13.5px; }
   .ed-day > :nth-child(2) { grid-row: 2; grid-column: 1; } .ed-day > :nth-child(3) { grid-row: 2; grid-column: 2; } .ed-day > :nth-child(4) { grid-row: 1; grid-column: 2; justify-self: end; }
-  .ed-day select { min-height: 44px; padding: 0 8px; } .ed-day .ed-tg { gap: 6px; font-size: 13px; } .ed-day .ed-tg .tog { width: 40px; height: 24px; } .ed-day .ed-tg .tog::after { width: 18px; height: 18px; }
+  .ed-day .ed-tg { gap: 6px; font-size: 13px; } .ed-day .ed-tg .tog { width: 40px; height: 24px; } .ed-day .ed-tg .tog::after { width: 18px; height: 18px; }
   .ed-day [aria-pressed="true"] > .tog::after { left: 19px; }
   .ed-drop { min-height: 150px; border: 1px dashed var(--line); border-radius: 14px; display: flex !important; align-items: center; justify-content: center; color: var(--muted); font-size: 14px; overflow: hidden; }
   .ed-drop img { width: 100%; height: 100%; max-height: 220px; object-fit: cover; display: block; }
@@ -1738,9 +1737,10 @@
   /* Brian 27 Dec, Figma 4301:1128 screens 3 and 7: the month on the left, both arrows on the right, a soft card. */
   suna-when { display: block; min-width: 0; } .dtp-c { max-width: 400px; box-sizing: border-box; padding: 18px; border-radius: 24px; box-shadow: 0 14px 34px rgba(20,15,46,.12); white-space: normal; } html.pnl .dtp-c { border-color: #E4E4E0; } .dtp-c .dtp-m { justify-content: flex-start; gap: 8px; margin: 0 0 10px; font-size: 19px; } .dtp-c .dtp-m span { flex: 1; min-width: 0; text-align: left; } .dtp-c .dtp-m button { flex: none; border: 0; background: rgba(255,255,255,.09); font-size: 0; display: flex; align-items: center; justify-content: center; } .dtp-m button::before { content: ''; width: 8px; height: 8px; border: solid currentColor; border-width: 2px 0 0 2px; transform: translateX(2px) rotate(-45deg); } .dtp-m button + button::before { transform: translateX(-2px) rotate(135deg); } html.pnl .dtp-c .dtp-m button { background: #F0EEFA; } .dtp-c .dtp-g button { width: 44px; height: 44px; font-size: 16px; font-weight: 700; }
   @media (prefers-color-scheme: light) { html.staff .dtp-c .dtp-m button { background: #F0EEFA; } }
-  .wt-wrow2 .dtp-pop { scroll-margin-bottom: 130px; } :is(.sc-times, .wn-2, .wt-wrow2, .ed-form) > :is(:has(.dtp-pop), .dtp:has(.dtp-pop)) { grid-column: 1 / -1; } @media (max-width: 480px) { .dtp-c { padding: 14px 10px; } .dtp-pop.dtp-t { padding: 12px; gap: 6px; } .dtp-t button { font-size: 14px; } }   /* the calendar needs the row */
+  .wt-wrow2, .ed-day { position: relative; } :is(.wt-wrow2, .ed-day) .dtp-pop { position: absolute; z-index: 40; left: 0; right: 0; margin-top: 6px; } .wt-wrow2 .dtp-pop { scroll-margin-bottom: 130px; } .dtp-t button.dtp-no { grid-column: 1 / -1; position: sticky; bottom: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card) !important; box-shadow: 0 8px 0 8px var(--card); } .dtp-pop.dtp-t button { margin: 0; }
+  :is(.sc-times, .wn-2, .ed-form) > :is(:has(.dtp-pop), .dtp:has(.dtp-pop)) { grid-column: 1 / -1; } @media (max-width: 480px) { .dtp-c { padding: 14px 10px; } .dtp-pop.dtp-t { padding: 12px; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(max(74px, (100% - 18px) / 4), 1fr)); } .dtp-t button { font-size: 14px; } }   /* the calendar needs the row */
   /* Brian 27 Dec 01:46, Figma 4302:1128: one tap on a tile picks the time; screen 7 for an exact minute. */
-  .dtp-pop.dtp-t { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-height: 270px; overflow-y: auto; overscroll-behavior: contain; } .dtp-t, .dtp-x { max-width: 400px; box-sizing: border-box; padding: 14px; border-radius: 24px; box-shadow: 0 14px 34px rgba(20,15,46,.12); } html.pnl :is(.dtp-t, .dtp-x) { border-color: #E4E4E0; }
+  .dtp-pop.dtp-t { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(70px, (100% - 24px) / 4), 1fr)); gap: 8px; max-height: 270px; overflow-y: auto; overscroll-behavior: contain; } .dtp-t, .dtp-x { max-width: 400px; box-sizing: border-box; padding: 14px; border-radius: 24px; box-shadow: 0 14px 34px rgba(20,15,46,.12); } html.pnl :is(.dtp-t, .dtp-x) { border-color: #E4E4E0; }
   .dtp-x > div { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .dtp-x > span { display: block; margin: 12px 0 6px; color: var(--muted); font-weight: 600; font-size: 14px; } .dtp-x > span:first-child { margin-top: 0; }
   :is(.dtp-t, .dtp-x) button { display: grid; place-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0 2px; border: 0; border-radius: 12px; background: rgba(255,255,255,.09); color: inherit; font: 700 15px/1.2 var(--font); text-align: center; white-space: nowrap; } html.pnl :is(.dtp-t, .dtp-x) button:not([aria-selected="true"], [aria-pressed="true"]) { background: #F0EEFA; } .dtp-x button:disabled { opacity: .4; }
   @media (prefers-color-scheme: light) { html.staff :is(.dtp-t, .dtp-x) button:not([aria-selected="true"], [aria-pressed="true"]) { background: #F0EEFA; } }
@@ -1922,6 +1922,7 @@
   :is(#team-person-sheet, #team-add-sheet, #shift-cell-sheet, #new-task-sheet, #admin-task-sheet, #link-week-sheet, #office-sheet) > :is(form, div) { padding: 28px 24px calc(32px + env(safe-area-inset-bottom, 0px)); }
   :is(#team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet, #office-sheet) label { margin: 20px 0 8px; display: block; }
   :is(#team-add-sheet, #shift-cell-sheet, #new-task-sheet, #link-week-sheet, #office-sheet) button + button { margin-top: 12px; }
+  :is(#shift-cell-sheet, #new-task-sheet) .dtp-pop button + button:not(.dtp-no) { margin-top: 0; }
   #shift-cell-sheet :is(.seg, .sc-count, .sc-evs, .sc-saved, .sc-hd, .sc-discard > div) > button + button { margin-top: 0; }   /* W-451: rows of options sit on one line */
   #staff-app section { padding-bottom: 24px; }
   /* Search on long lists */
@@ -2526,7 +2527,7 @@
   <div class="wrap" id="pane-team" hidden>
     <!-- W-439b (Brian approved 16 Dec 10:47; team-quick-task.png): one line to give someone a task -->
     <form class="card qt" id="qt" autocomplete="off"><div class="qt-row"><input type="text" id="qt-title" maxlength="200" placeholder="What needs doing?" aria-label="What needs doing?">
-      <suna-when class="qt-due" id="qt-due" label="Due" time="18:00" near must></suna-when>
+      <suna-when class="qt-due" id="qt-due" label="Due" min="today" time="18:00" near must></suna-when>
       <button class="primary" type="submit" id="qt-add">Add</button></div><button type="button" class="linkish qt-more" id="qt-more">More options</button><div class="qt-who" id="qt-who"></div><p class="err" id="qt-err" hidden></p></form>
     <div class="qt-cards" id="qt-cards"></div>
     <div class="qt-toast" id="qt-toast" role="status" hidden></div>
@@ -3153,7 +3154,7 @@
 <div class="sheet" id="shift-cell-sheet" hidden>
   <form id="sc-form" role="dialog" aria-labelledby="sc-title">
     <div class="sc-hd"><h1 id="sc-title" style="margin-top:0"></h1><button type="button" class="sc-x" id="sc-x" aria-label="Close">×</button></div>
-    <div class="sc-times"><div><label for="sc-from">From</label><select id="sc-from" required></select></div><div><label for="sc-to">To</label><select id="sc-to" required></select></div></div>
+    <div class="sc-times"><div><label for="sc-from">From</label><suna-when id="sc-from" label="From" clock must></suna-when></div><div><label for="sc-to">To</label><suna-when id="sc-to" label="To" clock late must></suna-when></div></div>
     <!-- W-442 (Ops - Design 15:1x, Brian approved 15:17; claude/design/shift-place-1612/): each shift has a place -->
     <label>Where</label>
     <div class="seg" id="sc-where" role="group" aria-label="Where"><button type="button" data-k="office">Office</button><button type="button" data-k="place">Another place</button><button type="button" data-k="event">Suna event</button></div>
@@ -3192,7 +3193,7 @@
     <div class="sc-hd"><button type="button" class="sc-x" id="sc-n-back" aria-label="Back">‹</button><h1 id="sc-n-h" style="margin:0;flex:1">New Suna event</h1><button type="button" class="sc-x" id="sc-n-x" aria-label="Close">×</button></div>
     <button type="button" class="sc-ph" id="sc-n-ph-btn">Add a photo</button><input type="file" id="sc-n-ph" accept="image/jpeg,image/png,image/webp" hidden>
     <label for="sc-n-name">Name</label><input id="sc-n-name" type="text" maxlength="140" autocomplete="off">
-    <div class="sc-times"><div><label for="sc-n-start">Starts</label><select id="sc-n-start"></select></div><div><label for="sc-n-end">Ends</label><select id="sc-n-end"></select></div></div>
+    <div class="sc-times"><div><label for="sc-n-start">Starts</label><suna-when id="sc-n-start" label="Starts" clock must></suna-when></div><div><label for="sc-n-end">Ends</label><suna-when id="sc-n-end" label="Ends" clock late must></suna-when></div></div>
     <label for="sc-n-place">Place</label><input id="sc-n-place" type="search" placeholder="Search a place or drop a pin" autocomplete="off"><div class="of-res sc-res" id="sc-n-pres"></div><p class="sub" id="sc-n-pin"></p>
     <label for="sc-n-price">Price</label><input id="sc-n-price" type="text" inputmode="decimal" placeholder="Free">
     <label>Hosted by</label><div class="sc-count" id="sc-n-host" role="group" aria-label="Hosted by"><button type="button" data-h="one" aria-pressed="true"></button><button type="button" data-h="day" aria-pressed="false"></button></div>
@@ -3239,7 +3240,7 @@
         <label for="ea-name">Name</label><input id="ea-name" type="text" maxlength="140" autocomplete="off">
         <label for="ea-place">Place</label><input id="ea-place" type="text" maxlength="140" autocomplete="off">
         <div id="ea-link-wrap"><label for="ea-link">Link (optional)</label><input id="ea-link" type="url" inputmode="url" maxlength="300" autocomplete="off"></div>
-        <label for="ea-day">Day</label><suna-when id="ea-day" label="Day" must></suna-when>
+        <label for="ea-day">Day</label><suna-when id="ea-day" label="Day" min="today" must></suna-when>
       </div>
       <div class="sc-times"><div><label for="ea-from">From</label><suna-when id="ea-from" label="From" clock next="ea-to"></suna-when></div><div><label for="ea-to">To</label><suna-when id="ea-to" label="To" clock late></suna-when></div></div>
       <p class="sub ea-inside" id="ea-inside" hidden></p>
@@ -3263,7 +3264,7 @@
   <div role="dialog" aria-labelledby="tq-h" class="av-sheet">
     <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="tq-h" style="margin-top:0"></h1><p class="sub" id="tq-sub"></p></div><button class="linkish" type="button" id="tq-x">Close</button></div>
     <span class="lb-chips" id="tq-days"></span>
-    <div class="sc-times"><div><label for="tq-from">From</label><select id="tq-from"></select></div><div><label for="tq-to">To</label><select id="tq-to"></select></div></div>
+    <div class="sc-times"><div><label for="tq-from">From</label><suna-when id="tq-from" label="From" clock must></suna-when></div><div><label for="tq-to">To</label><suna-when id="tq-to" label="To" clock must></suna-when></div></div>
     <p class="sub" id="tq-note" style="margin:14px 0 0">Everyone agrees. Then Brian approves.</p>
     <button class="primary" type="button" id="tq-go" style="margin-top:10px">Propose</button>
     <p class="sd-msg" id="tq-msg" role="status" hidden></p>
@@ -3274,7 +3275,7 @@
     <h1 id="nt-h" style="margin-top:0">New task</h1>
     <label for="nt-title">What</label><input id="nt-title" type="text" maxlength="140" autocomplete="off" required>
     <label for="nt-for">For</label><select id="nt-for"></select>
-    <div class="sc-times"><div><label for="nt-due">Due</label><suna-when id="nt-due" label="Due" empty="No due date"></suna-when></div><div><label for="nt-event">Event</label><select id="nt-event"><option value="">No event</option></select></div></div>
+    <div class="sc-times"><div><label for="nt-due">Due</label><suna-when id="nt-due" label="Due" min="today" empty="No due date"></suna-when></div><div><label for="nt-event">Event</label><select id="nt-event"><option value="">No event</option></select></div></div>
     <label for="nt-note">Note</label><textarea id="nt-note" maxlength="2000" placeholder="Shot list, who to ask for, anything to know"></textarea>
     <label class="tk-drop" for="nt-files">Add files</label><input id="nt-files" type="file" multiple accept="image/*,video/*,application/pdf" hidden><p class="sub" id="nt-files-line" style="margin:6px 0 0"></p>
     <p class="err" id="nt-note-err" hidden></p>
@@ -3338,7 +3339,7 @@
       <label for="sa-day">Day</label><select id="sa-day"></select>
       <label>Instead</label>
       <div class="seg" id="sa-kind"><button type="button" data-k="time">Different time</button><button type="button" data-k="day">Different day</button><button type="button" data-k="off">Day off</button></div>
-      <div id="sa-newday-wrap" hidden><label for="sa-newday">New day</label><suna-when id="sa-newday" label="New day" must></suna-when></div>
+      <div id="sa-newday-wrap" hidden><label for="sa-newday">New day</label><suna-when id="sa-newday" label="New day" min="today" must></suna-when></div>
       <div class="sc-times" id="sa-times"><div><label for="sa-from">From</label><suna-when id="sa-from" label="From" clock value="12:00"></suna-when></div><div><label for="sa-to">To</label><suna-when id="sa-to" label="To" clock late value="18:00"></suna-when></div></div>
       <label for="sa-why">Why (optional)</label><input id="sa-why" type="text" maxlength="200" autocomplete="off">
       <p class="err" id="sa-note" hidden></p>
@@ -12118,9 +12119,8 @@ function edAreas() {
 }
 function edHours() {
   const days = edDates(ed.start, ed.end), lab = (d) => escapeHtml(edDayShort(d));
-  const close = (hm) => wtClockOptions(hm === 'late' ? '' : hm, 'Closes').replace('</option>', '</option><option value="late"' + (hm === 'late' ? ' selected' : '') + '>Till late</option>');
-  const row = (d, x, label) => '<div class="ed-day"><span>' + label + '</span><select data-ed-day="' + d + '" data-k="open" aria-label="Opens">' + wtClockOptions(x.open, 'Opens') + '</select>'
-    + '<select data-ed-day="' + d + '" data-k="close" aria-label="Closes">' + close(x.close) + '</select>'
+  const row = (d, x, label) => '<div class="ed-day"><span>' + label + '</span><suna-when data-ed-day="' + d + '" data-k="open" label="Opens" empty="Opens" none="Not known" clock value="' + escapeHtml(x.open || '') + '"></suna-when>'
+    + '<suna-when data-ed-day="' + d + '" data-k="close" label="Closes" empty="Closes" none="Not known" more="late:Till late" clock late value="' + escapeHtml(x.close || '') + '"></suna-when>'
     + (d === '*' ? '<span></span>' : '<button type="button" class="ed-tg" data-ed-closed="' + d + '" aria-pressed="' + Boolean(x.closed) + '"><i class="tog"></i>Closed</button>') + '</div>';
   let h = '<button type="button" class="ed-tg" id="ed-same" aria-pressed="' + Boolean(ed.same) + '"><i class="tog"></i>Same hours every day</button>';
   if (ed.same || days.length <= 1) h += row('*', { open: ed.same ? ed.open : (ed.days[days[0]] || {}).open || ed.open, close: ed.same ? ed.close : (ed.days[days[0]] || {}).close || ed.close }, days.length === 1 ? lab(days[0]) : 'Every day');
@@ -13401,13 +13401,6 @@ function wtAge(at, now) {
 /** OD-web-W315-17: 'Sat 30 Jan 2027' for a 'YYYY-MM-DD'. */
 function wtDayLong(day) { const d = new Date(day + 'T12:00:00Z'); return isNaN(d) ? day : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace(',', ''); }
 /** A 15-minute time list, '7:00 PM', with an empty first choice; a stored time off the grid is kept as a choice. */
-function wtClockOptions(hm, empty) {
-  const lab = (h, m) => ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM');
-  const opts = [];
-  for (let i = 0; i < 96; i++) { const h = Math.floor(i / 4), m = (i % 4) * 15; opts.push([String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0'), lab(h, m)]); }
-  if (hm && !opts.some((o) => o[0] === hm)) { const [h, m] = hm.split(':').map(Number); opts.push([hm, lab(h, m)]); opts.sort((x, y) => (x[0] < y[0] ? -1 : 1)); }
-  return '<option value="">' + empty + '</option>' + opts.map(([val, l]) => '<option value="' + val + '"' + (val === hm ? ' selected' : '') + '>' + l + '</option>').join('');
-}
 /** W315-6: an event's own time zone: the nearest Suna city to its pin (events carry no zone); KL without a pin. */
 function wtTz(e) {
   const cs = typeof EV_CITIES !== 'undefined' ? EV_CITIES : [];
@@ -13816,8 +13809,8 @@ function wtEditHTML(it) {
   // W315-6: When, in the event's own city time. P-001 (5): a start date and an end date, so a run (Fri 4 Dec to Fri 12 Feb)
   // saves as a run, not one day.
   const dp = (id, day, lab, none) => '<suna-when id="' + id + '" value="' + v(day) + '" label="' + lab + '"' + (none ? ' empty="' + none + '"' : ' must') + ' year></suna-when>';
-  const when = '<div class="wt-when"><span>When</span><span class="wt-wrow2"><span class="wt-wl">Starts</span>' + dp('wt-day', a.day, 'Start date') + '<select id="wt-t1" aria-label="Start time">' + wtClockOptions(a.hm, 'Start time') + '</select>'
-    + '<span class="wt-wl">Ends</span>' + dp('wt-day2', b.day || '', 'End date', 'No end date') + '<select id="wt-t2" aria-label="End time">' + wtClockOptions(b.hm, 'Add end time') + '</select></span></div>';
+  const when = '<div class="wt-when"><span>When</span><span class="wt-wrow2"><span class="wt-wl">Starts</span>' + dp('wt-day', a.day, 'Start date') + '<suna-when id="wt-t1" label="Start time" empty="Start time" clock must value="' + v(a.hm) + '"></suna-when>'
+    + '<span class="wt-wl">Ends</span>' + dp('wt-day2', b.day || '', 'End date', 'No end date') + '<suna-when id="wt-t2" label="End time" empty="End time" none="No end time" clock late value="' + v(b.hm) + '"></suna-when></span></div>';
   // W315-5: a map with the pin and the paste-a-link field; raw coordinates only behind 'Enter coordinates'.
   // Dex 7 Dec 23:4x (2): no pin yet, the map still draws the listing's city (no pin on it) instead of nothing.
   const town = pin ? null : wtCityFor(e);
@@ -15857,8 +15850,8 @@ function tmDueLabel(task, today, eventDay) {
   if (task.status === 'done') return { text: 'Done ' + (task.done_at ? tmDayShort(tmDay(Date.parse(task.done_at))).replace(/^\w+ /, '') : ''), cls: '' };
   if (eventDay && eventDay === today) return { text: 'Event today', cls: '' };
   if (!task.due_on) return { text: '', cls: '' };
-  // OD-web-W439b-6: the time when there is one (the quick task line writes it as remind_at): 'Due today 5:00 PM'.
-  const at = task.remind_at && tmDay(Date.parse(task.remind_at)) === task.due_on ? ' ' + tmHm(Date.parse(task.remind_at)) + (tmKL(Date.parse(task.remind_at)).h < 12 ? ' AM' : ' PM') : '';
+  // OD-web-W439b-6: the time when there is one (the quick task line writes it as remind_at): 'Due today 5 PM'.
+  const at = task.remind_at && tmDay(Date.parse(task.remind_at)) === task.due_on ? ' ' + tmClock(Date.parse(task.remind_at)) : '';
   if (task.due_on === today) return { text: 'Due today' + at, cls: 'bad' };
   if (task.due_on < today) return { text: 'Due ' + tmDayShort(task.due_on).replace(/^\w+ /, ''), cls: 'bad' };
   const days = Math.round((tmDayMs(task.due_on) - tmDayMs(today)) / 86400000);
@@ -16418,13 +16411,8 @@ $('sh-publish').onclick = async () => {
   $('sh-note').hidden = !error; if (error) $('sh-note').textContent = 'Didn’t publish. Try again.';
   await tmLoadTeam().catch(() => {}); renderShifts();
 };
-/* W451-3: times read '10:00 AM' / '4:00 PM' (and 'Mon 14 Dec, 10:00 AM'), in 15-minute steps; the value stays 'HH:MM'. */
-function scTimeLabel(v) { const [h, m] = v.split(':').map(Number); return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); }
-function scTimeSel(el, v, prefix = '') {
-  const vals = []; for (let i = 0; i < 96; i++) vals.push(String(Math.floor(i / 4)).padStart(2, '0') + ':' + String((i % 4) * 15).padStart(2, '0'));
-  if (v && !vals.includes(v)) { vals.push(v); vals.sort(); }
-  el.innerHTML = vals.map((x) => '<option value="' + x + '">' + tmEsc(prefix + scTimeLabel(x)) + '</option>').join(''); el.value = v || '10:00';
-}
+/* A shift's times: '10 AM' (and 'Mon 14 Dec, 10 AM' on a new event); the value stays 'HH:MM'. */
+function scTimeSel(el, v, prefix = '') { el.dataset.pre = prefix; el.value = v || '10:00'; }
 function tmOpenCell(p, day, s) {
   tmCell = { p, day, s };
   $('sc-title').textContent = p.name.split(' ')[0] + ', ' + tmDayShort(day);
@@ -17032,7 +17020,7 @@ function stOpenSheet(id) {
   const sel = $('sn-for'); sel.replaceChildren();
   for (const m of stForList(tmMe.id, stMates)) { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; sel.appendChild(o); }
   $('st-new-h').textContent = t ? 'Edit task' : 'New task'; $('sn-send').textContent = t ? 'Save' : 'Add task'; $('sn-delete').hidden = !t;
-  $('sn-title').value = t ? t.title : ''; sel.value = t ? t.assignee : tmMe.id; $('sn-due').value = t && t.due_on ? t.due_on : ''; $('sn-note').value = t && t.note ? t.note : '';
+  $('sn-title').value = t ? t.title : ''; sel.value = t ? t.assignee : tmMe.id; $('sn-due').value = t && t.due_on ? t.due_on : ''; $('sn-due').dataset.min = $('sn-remind').dataset.min = t ? '' : 'today'; $('sn-note').value = t && t.note ? t.note : '';
   $('sn-remind').value = t && t.remind_at ? new Date(Date.parse(t.remind_at) + 8 * 3600000).toISOString().slice(0, 16) : '';
   $('sn-files-l').hidden = !!t; stNewFiles = []; $('sn-files-line').textContent = ''; $('sn-err').hidden = true;
   $('st-new-sheet').hidden = false; $('sn-title').focus();
@@ -19557,17 +19545,17 @@ function plCsv() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.map((x) => x.map(q).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'suna-leads-' + tmDay(Date.now()) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
 /* ── W-439b (Brian approved 16 Dec 10:47; claude/design/panel-pages-1612/team-quick-task.png): Team > People opens on one line:
-   what needs doing, who (or Everyone), when (Today 6:00 PM by default), Add or Enter. The person picked last stays picked.
+   what needs doing, who (or Everyone), when (Today 6 PM by default), Add or Enter. The person picked last stays picked.
    One card per person: today's shift and open tasks (done ones crossed out), '+ Task' picks them. After Add: the task at the top
    of their card with New, 'Task sent to Mei' + Undo for 5 s. Uses the existing staff_tasks table (admins write it); the due moment
    is due_on + remind_at (the table has no due time). The 'New task from Brian' push needs a sender (FOR DEX). */
 let qtWho = null, qtNew = new Set(), qtUndo = null;
 function qtDefault() { const now = Date.now(), d = tmDay(now), six = Date.parse(d + 'T18:00:00+08:00'); return new Date((now < six ? six : six + 86400000) + 8 * 3600000).toISOString().slice(0, 16); }
-function qtDueText(local) { if (!local) return 'Pick a time'; const ms = Date.parse(local + ':00+08:00'), d = tmDay(ms), today = tmDay(Date.now()); return (d === today ? 'Today' : d === tmAddDays(today, 1) ? 'Tomorrow' : tmDayShort(d)) + ' ' + hrClock(ms); }
+function qtDueText(local) { if (!local) return 'Pick a time'; const ms = Date.parse(local + ':00+08:00'), d = tmDay(ms), today = tmDay(Date.now()); return (d === today ? 'Today' : d === tmAddDays(today, 1) ? 'Tomorrow' : tmDayShort(d)) + ' ' + tmClock(ms); }
 function qtDueLabel(t) {
   if (t.status === 'done') return 'Done';
   const today = tmDay(Date.now());
-  if (t.remind_at) { const ms = Date.parse(t.remind_at), d = tmDay(ms); return (d === today ? 'Today' : d === tmAddDays(today, 1) ? 'Tomorrow' : tmDayShort(d).replace(/^\w+ /, '')) + ' ' + hrClock(ms); }
+  if (t.remind_at) { const ms = Date.parse(t.remind_at), d = tmDay(ms); return (d === today ? 'Today' : d === tmAddDays(today, 1) ? 'Tomorrow' : tmDayShort(d).replace(/^\w+ /, '')) + ' ' + tmClock(ms); }
   return t.due_on ? (t.due_on === today ? 'Today' : tmDayShort(t.due_on).replace(/^\w+ /, '')) : '';
 }
 function qtRender() {
@@ -19614,7 +19602,7 @@ $('qt').onsubmit = async (ev) => { ev.preventDefault(); const b = $('qt-add'); b
 $('qt-more').onclick = () => $('tm-newtask').click();   // W439b-2: the full form (files, event) as More options
 $('qt-who').onclick = (ev) => { const c = ev.target.closest('[data-qt-who]'); if (c) { qtWho = c.dataset.qtWho; qtRender(); $('qt-title').focus(); } };
 $('qt-cards').onclick = (ev) => { const o = ev.target.closest('[data-qt-open]'); if (o) { tmOpenPerson(o.dataset.qtOpen); return; } const c = ev.target.closest('[data-qt-pick]'); if (!c) return; qtWho = c.dataset.qtPick; qtRender(); if (DK.matches) { $('qt-title').focus(); $('qt').scrollIntoView({ block: 'nearest' }); } else qtSheet(); };
-/* Phone: '+ Task' opens a sheet: the field, For chips, Due chips (Today 6:00 PM, Tomorrow, Pick a date), Send to <name>. */
+/* Phone: '+ Task' opens a sheet: the field, For chips, Due chips (Today 6 PM, Tomorrow, Pick a date), Send to <name>. */
 function qtSheet() {
   let sh = $('qt-sheet'); if (!sh) { sh = document.createElement('div'); sh.className = 'sheet'; sh.id = 'qt-sheet'; document.body.appendChild(sh); sh.onclick = (e) => { if (e.target === sh) sh.hidden = true; }; }
   let due = 'today';
@@ -19622,8 +19610,8 @@ function qtSheet() {
     const nm = qtWho === 'all' ? 'everyone' : (tmStaff.find((p) => p.id === qtWho) || { name: '' }).name.split(' ')[0];
     sh.innerHTML = '<form class="pn-sheet qt-sh" id="qt-sh-form"><b class="pn-sheet-h">New task</b><input type="text" id="qt-sh-title" maxlength="200" placeholder="What needs doing?" aria-label="What needs doing?" value="' + escapeHtml(sh.dataset.v || '') + '">'
       + '<p class="qt-lab">For</p><div class="qt-who">' + [['all', 'Everyone']].concat(tmStaff.map((p) => [p.id, p.name.split(' ')[0]])).map(([id, n]) => '<button type="button" class="chip" data-qs-who="' + escapeHtml(id) + '" aria-pressed="' + (qtWho === id) + '">' + escapeHtml(n) + '</button>').join('') + '</div>'
-      + '<p class="qt-lab">Due</p><div class="qt-who">' + [['today', 'Today 6:00 PM'], ['tomorrow', 'Tomorrow'], ['pick', 'Pick a date']].map(([k, l]) => '<button type="button" class="chip" data-qs-due="' + k + '" aria-pressed="' + (due === k) + '">' + l + '</button>').join('') + '</div>'
-      + (due === 'pick' ? '<suna-when id="qt-sh-due" label="Due" time="18:00" must value="' + escapeHtml(sh.dataset.d || '') + '"></suna-when>' : '')
+      + '<p class="qt-lab">Due</p><div class="qt-who">' + [['today', 'Today 6 PM'], ['tomorrow', 'Tomorrow'], ['pick', 'Pick a date']].map(([k, l]) => '<button type="button" class="chip" data-qs-due="' + k + '" aria-pressed="' + (due === k) + '">' + l + '</button>').join('') + '</div>'
+      + (due === 'pick' ? '<suna-when id="qt-sh-due" label="Due" min="today" time="18:00" must value="' + escapeHtml(sh.dataset.d || '') + '"></suna-when>' : '')
       + '<button class="primary" type="submit" style="width:100%;margin-top:14px">Send to ' + escapeHtml(nm) + '</button><button type="button" class="linkish" id="qt-sh-more" style="width:100%;margin-top:6px;min-height:44px">More options</button><p class="err" id="qt-sh-err" hidden></p></form>';
     sh.hidden = false;
     $('qt-sh-title').oninput = (e) => { sh.dataset.v = e.target.value; };
@@ -19812,7 +19800,7 @@ function seTimes(focus) {
   box.innerHTML = [1, 2, 3, 4, 5, 6, 7].map((d) => { const w = e.days[d] || []; return '<div class="se-day' + (w.length ? '' : ' off') + '"><button type="button" class="sc-sw" role="switch" data-sd="' + d + '" aria-checked="' + !!w.length + '" aria-label="' + SE_DAY[d] + '"></button><b>' + SE_DAY[d] + '</b><div class="se-ws">' + w.map((t, i) => '<div class="se-w">' + pick(d, i, 'starts', t.starts) + '<span>to</span>' + pick(d, i, 'ends', t.ends) + (w.length > 1 ? cmB('data-sx="' + d + '.' + i + '" aria-label="Remove ' + SE_DAY[d] + ' ' + seHour(t.starts) + '"', 'Remove') : '') + '</div>').join('') + (bad[d] ? '<em>' + bad[d] + '</em>' : '') + '</div>' + (w.length ? cmB('data-sa="' + d + '" aria-label="Add a time on ' + SE_DAY[d] + '"', 'Add a time') : '<span></span>') + '</div>'; }).join('');
   $('se-copy').innerHTML = (e.days[1] || []).length ? cmB('data-sv="copy"', 'Copy Mon to every day') : '';
   const f = [1, 2, 3, 4, 5, 6, 7].map((d) => (e.days[d] || [])[0]).find(Boolean); $('se-push').innerHTML = e.tell ? '<b>' + hmE((e.place && e.place.name) || e.q || 'The venue') + ' is live now</b><small>' + (f ? 'Scan there before ' + seHour(f.ends) : 'Add a down time to send it') + '</small>' : ''; $('se-push').hidden = !e.tell;
-  const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); on.parentElement.scrollIntoView({ block: 'nearest' }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-st="' + focus + '"]'); if (b) b.focus(); }
+  const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); dtpRows(box.querySelector('.dtp-t')); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); on.parentElement.scrollIntoView({ block: 'nearest' }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-st="' + focus + '"]'); if (b) b.focus(); }
 }
 function seFoot(msg) {
   const el = $('se-ft'), e = seEd; if (!el || !e) return; const v = e.v; if (v && v.gone) { el.innerHTML = ''; return; } const keep = v && (v.active || v.opened || v.scans);
@@ -20186,8 +20174,8 @@ function tpOpen(e) {
   $('tq-days').hidden = Boolean(e);
   const base = op && !e ? { days: op.days, start: String(op.start_time).slice(0, 5), end: String(op.end_time).slice(0, 5) } : avHours;
   $('tq-days').innerHTML = [1, 2, 3, 4, 5, 6, 7].map((d) => '<button type="button" class="chip" data-d="' + d + '" aria-pressed="' + base.days.map(Number).includes(d) + '">' + AV_DAY[d] + '</button>').join('');
-  if (e) { const t = avTimes(e.start_time, e.end_time); const o = (sel) => t.map((x, i) => '<option value="' + x + '"' + (i === sel ? ' selected' : '') + '>' + tmClock(Date.parse(x)) + '</option>').join(''); $('tq-from').innerHTML = o(0); $('tq-to').innerHTML = o(t.length - 1); }
-  else { const o = (sel) => Array.from({ length: 18 }, (_, i) => i + 6).map((h) => { const v = String(h).padStart(2, '0') + ':00'; return '<option value="' + v + '"' + (v === sel ? ' selected' : '') + '>' + avClock(v) + '</option>'; }).join(''); $('tq-from').innerHTML = o(base.start); $('tq-to').innerHTML = o(base.end); }
+  if (e) { const t = avTimes(e.start_time, e.end_time); $('tq-from').opts = $('tq-to').opts = t.map((x) => [x, tmClock(Date.parse(x))]); $('tq-from').value = t[0]; $('tq-to').value = t[t.length - 1]; }
+  else { $('tq-from').opts = $('tq-to').opts = Array.from({ length: 18 }, (_, i) => String(i + 6).padStart(2, '0') + ':00').map((v) => [v, avClock(v)]); $('tq-from').value = base.start; $('tq-to').value = base.end; }
   $('tq-msg').hidden = true; $('av-join-sheet').hidden = true; $('tq-sheet').hidden = false;
 }
 $('tq-days').onclick = (ev) => { const b = ev.target.closest('[data-d]'); if (b) b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); };
@@ -20894,7 +20882,7 @@ function snSheet(errs = {}, top = '') {
     + '<div class="sn-photo">' + (e.image_url ? '<img src="' + E(e.image_url) + '" alt="">' : '<span class="sn-noimg"></span>') + '<div><button class="ghost" type="button" id="sn-ph-btn">' + (e.image_url ? 'Change photo' : 'Add a photo') + '</button><small>Wide photo, at least 1200 px</small><input type="file" id="sn-ph" accept="image/jpeg,image/png,image/webp" hidden></div></div>'
     + f('name', 'Name', '<input type="text" id="sn-name" maxlength="140" value="' + v(e.name) + '">')
     + f('description', 'Description', '<textarea id="sn-desc" maxlength="2000">' + v(e.description) + '</textarea>')
-    + '<div class="sn-1">' + f('start', 'Starts', '<suna-when id="sn-start" label="Starts" time="19:00" must value="' + v(snKL(e.start_time)) + '"></suna-when>') + f('end', 'Ends', '<suna-when id="sn-end" label="Ends" empty="Not set" time="22:00" value="' + v(snKL(e.end_time)) + '"></suna-when>', 'Blank: 3 hours after the start') + '</div>'
+    + '<div class="sn-1">' + f('start', 'Starts', '<suna-when id="sn-start" label="Starts" time="19:00" must' + (e.id ? '' : ' min="today"') + ' value="' + v(snKL(e.start_time)) + '"></suna-when>') + f('end', 'Ends', '<suna-when id="sn-end" label="Ends" empty="Not set" time="22:00"' + (e.id ? '' : ' min="today"') + ' value="' + v(snKL(e.end_time)) + '"></suna-when>', 'Blank: 3 hours after the start') + '</div>'
     + f('place', 'Place', '<input type="search" id="sn-place" placeholder="Search a place or drop a pin" autocomplete="off" value="' + v(e.venue) + '"><span class="sn-pl" id="sn-pl"></span>', e.latitude != null ? 'Pin set' + (e.venue_landmark_id ? ' from our places' : '') + '.' : 'Search our places, or type a pin as 3.1579, 101.7116.')
     + '<div class="sn-2">' + f('price', 'Price', '<input type="text" inputmode="decimal" id="sn-price" value="' + v(e.ticket_price) + '" placeholder="Free with RSVP"' + (locked ? ' disabled' : '') + '>', locked ? 'Locked: someone has paid.' : 'Blank is free with RSVP.') + f('fee', 'Booking fee', '<input type="text" inputmode="decimal" id="sn-fee" value="' + v(e.booking_fee) + '">') + '</div>'
     + '<div class="sn-2">' + f('duitnow', 'DuitNow discount', '<input type="text" inputmode="decimal" id="sn-dn" value="' + v(e.direct_pay_discount) + '">') + f('capacity', 'Capacity', '<input type="text" inputmode="numeric" id="sn-cap" value="' + v(e.capacity) + '">') + '</div>'
@@ -21308,45 +21296,51 @@ function dtpMonth(ym) { const [y, m] = ym.split('-').map(Number), n = new Date(D
 const dtpStep = (ym, by) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + by, 1)).toISOString().slice(0, 7); };
 /* P006-LOGIC-END */
 /** <suna-when>: Suna's calendar and time tiles with a field's manners, so a form reads .value and hears 'input' and 'change'. A day alone ('2026-12-27'); with time="18:00" (the first time it takes) a day and a time ('2026-12-27T18:00'); with clock a time alone ('18:00').
-    label, value, empty (its words with nothing picked; also takes a date off), must (can't be emptied), min, max; exact: hours and minutes, not half hours; late: a time something ends; next: the field to open after this one, when that's empty; near: says Today and Tomorrow; year: always says the year. */
+    label, value, empty (its words with nothing picked; also takes a date off), must (can't be emptied), min ('today' too), max; none: the words that take a time off; more: one more tile ('late:Till late'); exact: hours and minutes, not half hours; late: a time something ends; next: the field to open after this one, when that's empty; near: says Today and Tomorrow; year: always says the year. */
 customElements.define('suna-when', class extends HTMLElement {
   connectedCallback() {
     if (this.dataset.on) return; const g = (k) => this.getAttribute(k) || '', s = this.dataset; this.classList.add('dtp'); this.setAttribute('role', 'group'); this.setAttribute('aria-label', g('label'));
-    Object.assign(s, { on: '1', only: g('time') ? '' : '1', v: g('value'), label: g('label'), empty: g('empty') || (this.hasAttribute('clock') ? 'Pick a time' : 'Pick a date'), min: g('min'), max: g('max'), time: g('time'), next: g('next') }); for (const k of ['must', 'clock', 'exact', 'late', 'near', 'year']) if (this.hasAttribute(k)) s[k] = '1'; dtpDraw(this, false);
+    Object.assign(s, { on: '1', only: g('time') ? '' : '1', v: g('value'), label: g('label'), empty: g('empty') || (this.hasAttribute('clock') ? 'Pick a time' : 'Pick a date'), min: g('min'), max: g('max'), time: g('time'), next: g('next'), more: g('more'), none: g('none') }); for (const k of ['must', 'clock', 'exact', 'late', 'near', 'year']) if (this.hasAttribute(k)) s[k] = '1'; dtpDraw(this, false);
     this.addEventListener('dtp', () => { for (const n of ['input', 'change']) this.dispatchEvent(new Event(n, { bubbles: true })); });
     this.addEventListener('click', (ev) => { if (!ev.target.closest('button')) ev.preventDefault(); });   // inside a <label>, a tap between two days isn't a tap on the field
   }
   get value() { return this.dataset.on ? this.dataset.v : this.getAttribute('value') || ''; }
   set value(v) { if (!this.dataset.on) { this.setAttribute('value', v || ''); return; } this.dataset.v = v || ''; this.dataset.open = ''; dtpDraw(this, false); }
+  /** Its own tiles, [[value, words]], in place of the half hours. */
+  set opts(o) { this.dataset.opts = JSON.stringify(o); dtpDraw(this, false); }
   focus(o) { const b = this.querySelector('button'); if (b) b.focus(o); }
 });
 let wnRows = [], wnReady = null, wnEd = null, wnPeople = null, wnAsk = '', wnDirty = false, wnSeq = 0;
 /** One date and time field. o: label, empty (what no date reads), time (used when a first date is picked), min (earliest day), max (latest), only (a day with no time), must (can't be emptied), ro. */
 function dtpField(id, val, o) { return '<div class="dtp" role="group" id="' + id + '" aria-label="' + escapeHtml(o.label) + '" data-v="' + (val || '') + '" data-label="' + escapeHtml(o.label) + '" data-empty="' + escapeHtml(o.empty) + '" data-time="' + o.time + '" data-min="' + (o.min || '') + '" data-max="' + (o.max || '') + '"' + (o.only ? ' data-only="1"' : '') + (o.must ? ' data-must="1"' : '') + (o.ro ? ' data-ro="1"' : '') + '>' + dtpInner({ v: val || '', label: o.label, empty: o.empty, min: o.min || '', only: o.only, ro: o.ro }) + '</div>'; }
 function dtpInner(s) {
-  const E = escapeHtml, day = s.clock ? '' : s.v.slice(0, 10), hm = s.clock ? s.v : s.v.slice(11, 16), ro = s.ro ? ' disabled' : '', btn = (k, t, none) => '<button type="button" class="dtp-b' + (none ? ' none' : '') + '" data-dtp="' + k + '" aria-expanded="' + (s.open === k) + '" aria-label="' + E(s.label + (k === 'd' ? ' date, ' : ' time, ') + t) + '"' + ro + '>' + E(t) + '</button>';
+  const E = escapeHtml, day = s.clock ? '' : s.v.slice(0, 10), hm = s.clock ? s.v : s.v.slice(11, 16), ro = s.ro ? ' disabled' : '', of = (x) => (s.opts ? (JSON.parse(s.opts).find((o) => o[0] === x) || [x, x])[1] : s.more && x === s.more.split(':')[0] ? s.more.split(':')[1] : (s.clock && s.pre || '') + dtpTile(x)), btn = (k, t, none) => '<button type="button" class="dtp-b' + (none ? ' none' : '') + '" data-dtp="' + k + '" aria-expanded="' + (s.open === k) + '" aria-label="' + E(s.label + (k === 'd' ? ' date, ' : ' time, ') + t) + '"' + ro + '>' + E(t) + '</button>';
   let pop = '';
-  if (s.open === 'd') { const ym = s.mon, min = s.min, today = dtpNow().slice(0, 10);
+  if (s.open === 'd') { const ym = s.mon, min = dtpMin(s.min), today = dtpNow().slice(0, 10);
     pop = '<div class="dtp-pop dtp-c"><div class="dtp-m"><span aria-live="polite">' + DTP_MON[Number(ym.slice(5)) - 1] + ' ' + ym.slice(0, 4) + '</span><button type="button" data-dtp-mon="-1" aria-label="Month before"' + (min && ym <= min.slice(0, 7) ? ' disabled' : '') + '></button><button type="button" data-dtp-mon="1" aria-label="Next month"' + (s.max && ym >= s.max.slice(0, 7) ? ' disabled' : '') + '></button></div><div class="dtp-g">'
       + ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => '<span aria-hidden="true">' + x + '</span>').join('') + dtpMonth(ym).map((d) => (d ? '<button type="button" data-dtp-day="' + d + '" aria-label="' + dtpDay(d) + '" aria-pressed="' + (d === day) + '"' + (d === today ? ' class="now"' : '') + ((min && d < min) || (s.max && d > s.max) ? ' disabled' : '') + '>' + Number(d.slice(8)) + '</button>' : '<i></i>')).join('') + '</div>' + (day && !s.must ? '<button type="button" class="dtp-no" data-dtp-no>' + E(s.empty) + '</button>' : '') + '</div>'; }
   else if (s.open === 't' && s.exact) { const H = Number(hm.slice(0, 2)), on = !!hm, opt = (k, v, t, sel, off) => '<button type="button" data-dtp-' + k + '="' + v + '" aria-pressed="' + sel + '"' + (off ? ' disabled' : '') + ' aria-label="' + (k === 'h' ? dtpHour(v + ':00') : t.slice(1) + ' minutes') + '">' + t + '</button>', half = (from) => '<div>' + Array.from({ length: 12 }, (_, i) => opt('h', String(from + i).padStart(2, '0'), String(i || 12), on && H === from + i)).join('') + '</div>';
     pop = '<div class="dtp-pop dtp-x"><span>AM</span>' + half(0) + '<span>PM</span>' + half(12) + '<span>Minutes</span><div>' + dtpMins(hm).map((m) => opt('mi', m, ':' + m, on && hm.slice(3) === m, !on)).join('') + '</div></div>'; }
-  else if (s.open === 't') pop = '<div class="dtp-pop dtp-t" role="listbox" aria-label="' + E(s.label) + ' time">' + dtpHours(hm, s.late).map((x) => '<button type="button" role="option" data-dtp-hm="' + x + '" aria-selected="' + (x === hm) + '">' + dtpTile(x) + '</button>').join('') + '</div>';
-  if (s.clock) return '<div class="dtp-r one">' + btn('t', hm ? dtpTile(hm) : s.empty, !hm) + '</div>' + pop;
+  else if (s.open === 't') pop = '<div class="dtp-pop dtp-t" role="listbox" aria-label="' + E(s.label) + ' time">' + (s.opts ? JSON.parse(s.opts) : [...dtpHours(/^\d/.test(hm) ? hm : '', s.late).map((x) => [x, dtpTile(x)]), ...(s.more ? [s.more.split(':')] : [])]).map(([x, l]) => '<button type="button" role="option" data-dtp-hm="' + x + '" aria-selected="' + (x === hm) + '">' + E(l) + '</button>').join('') + (s.clock && hm && !s.must ? '<button type="button" class="dtp-no" data-dtp-no>' + E(s.none || s.empty) + '</button>' : '') + '</div>';
+  if (s.clock) return '<div class="dtp-r one">' + btn('t', hm ? of(hm) : s.empty, !hm) + '</div>' + pop;
   const near = s.near && day && { [dtpNow().slice(0, 10)]: 'Today', [dtpNow(Date.now() + 864e5).slice(0, 10)]: 'Tomorrow' }[day];
   return '<div class="dtp-r' + (day && !s.only ? '' : ' one') + '">' + btn('d', day ? near || dtpDay(day) + (s.year && !/\d{4}$/.test(dtpDay(day)) ? ' ' + day.slice(0, 4) : '') : s.empty, !day) + (day && !s.only ? btn('t', dtpTile(hm)) : '') + '</div>' + pop;
 }
-function dtpDraw(el, focus) { const s = el.dataset; el.innerHTML = dtpInner({ v: s.v, label: s.label, empty: s.empty, min: s.min, max: s.max, only: s.only, must: s.must, ro: s.ro, open: s.open, mon: s.mon, clock: s.clock, exact: s.exact, late: s.late, near: s.near, year: s.year }); const l = el.querySelector('.dtp-t'), on = l && (l.querySelector('[aria-selected="true"]') || l.querySelector('[data-dtp-hm="' + (s.late ? '18:00' : '06:00') + '"]')); if (on) l.scrollTop += on.getBoundingClientRect().top - l.getBoundingClientRect().top - 30; const f = focus && el.querySelector(focus); if (f) f.focus({ preventScroll: true }); if (s.open && focus !== false) { const p = el.querySelector('.dtp-pop'); if (p) p.scrollIntoView({ block: 'nearest' }); } }
+const dtpMin = (m) => (m === 'today' ? dtpNow().slice(0, 10) : m || '');
+/** Four to a row, each row on an even hour (6, 6:30, 7, 7:30), so the tiles read the same everywhere. A list of whole hours, or three to a row, runs on. */
+function dtpRows(l) { if (!l) return; const b = [...l.querySelectorAll('[role="option"]')], v = (x) => x.dataset.dtpHm || x.dataset.zh || x.dataset.sh || ''; if (getComputedStyle(l).gridTemplateColumns.split(' ').length !== 4 || !b.some((x) => /:30$/.test(v(x)))) return; const odd = b.find((x) => /^\d\d:/.test(v(x)) && !/:[03]0$/.test(v(x))), top = odd && b.find((x) => v(x) === String(Number(v(odd).slice(0, 2)) & ~1).padStart(2, '0') + ':00'); if (top) { top.before(odd); odd.style.gridColumn = '1 / -1'; }   /* a saved odd time has a row of its own */
+  for (const x of b) if (/^\d\d:[03]0$/.test(v(x))) x.style.gridColumnStart = (Number(v(x).slice(0, 2)) % 2) * 2 + (v(x)[3] === '3' ? 2 : 1); }
+function dtpDraw(el, focus) { const s = el.dataset; el.innerHTML = dtpInner({ v: s.v, label: s.label, empty: s.empty, min: s.min, max: s.max, only: s.only, must: s.must, ro: s.ro, open: s.open, mon: s.mon, clock: s.clock, exact: s.exact, late: s.late, near: s.near, year: s.year, opts: s.opts, more: s.more, none: s.none, pre: s.pre }); const l = el.querySelector('.dtp-t'); dtpRows(l); const on = l && (l.querySelector('[aria-selected="true"]') || l.querySelector('[data-dtp-hm="' + (s.late ? '18:00' : '06:00') + '"]')); if (on) l.scrollTop += on.getBoundingClientRect().top - l.getBoundingClientRect().top - 30; const f = focus && el.querySelector(focus); if (f) f.focus({ preventScroll: true }); if (s.open && focus !== false) { const p = el.querySelector('.dtp-pop'); if (p) p.scrollIntoView({ block: 'nearest' }); } }
 function dtpShut(but) { let n = 0; for (const x of document.querySelectorAll('.dtp[data-open]')) if (x !== but && x.dataset.open) { const k = x.dataset.open; x.dataset.open = ''; dtpDraw(x, x.contains(document.activeElement) ? '[data-dtp="' + k + '"]' : false); n++; } return n; }
 document.addEventListener('click', (ev) => {
   const el = ev.target.closest('.dtp'), b = el && ev.target.closest('button'); dtpShut(el); if (!b || b.disabled) return; const s = el.dataset, set = (v, f) => { s.v = v; s.open = ''; dtpDraw(el, f); el.dispatchEvent(new CustomEvent('dtp', { bubbles: true, detail: v })); };
-  if (b.dataset.dtp) { const k = b.dataset.dtp; s.open = s.open === k ? '' : k; if (k === 'd') { const d = s.v.slice(0, 7), m = s.min.slice(0, 7); s.mon = d || m || dtpNow().slice(0, 7); } dtpDraw(el, '[data-dtp="' + k + '"]'); }
+  if (b.dataset.dtp) { const k = b.dataset.dtp; s.open = s.open === k ? '' : k; if (k === 'd') { const d = s.v.slice(0, 7), m = dtpMin(s.min).slice(0, 7); s.mon = d || m || dtpNow().slice(0, 7); } dtpDraw(el, '[data-dtp="' + k + '"]'); }
   else if (b.dataset.dtpMon) { s.mon = dtpStep(s.mon, Number(b.dataset.dtpMon)); dtpDraw(el, '[data-dtp-mon="' + b.dataset.dtpMon + '"]:not(:disabled)'); }
   else if (b.dataset.dtpDay) set(b.dataset.dtpDay + (s.only ? '' : 'T' + (s.v.slice(11, 16) || s.time)), '[data-dtp="d"]');
   else if (b.dataset.dtpHm) { set((s.clock ? '' : s.v.slice(0, 11)) + b.dataset.dtpHm, '[data-dtp="t"]'); const n = s.next && $(s.next); if (n && !n.value) { n.dataset.open = 't'; dtpDraw(n, '[data-dtp="t"]'); } }
   else if (b.dataset.dtpH) { set((s.clock ? '' : s.v.slice(0, 11)) + b.dataset.dtpH + ':' + ((s.clock ? s.v.slice(3) : s.v.slice(14, 16)) || '00'), false); s.open = 't'; dtpDraw(el, '[data-dtp-h="' + b.dataset.dtpH + '"]'); }
   else if (b.dataset.dtpMi) set(s.v.slice(0, -2) + b.dataset.dtpMi, '[data-dtp="t"]');
-  else if ('dtpNo' in b.dataset) set('', '[data-dtp="d"]');
+  else if ('dtpNo' in b.dataset) set('', '[data-dtp="' + (s.clock ? 't' : 'd') + '"]');
 });
 window.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') { if (dtpShut()) ev.stopPropagation(); return; }
@@ -22154,7 +22148,7 @@ function pzWeek(focus) {
   const pick = (d, i, k, t) => { const key = d + '.' + i + '.' + k, on = pzOpen === key, end = k === 'ends', opts = end ? pzEnds(e.days[d][i].starts, t) : dtpHours(t); return '<span class="se-t"><button type="button" class="dtp-b" data-zt="' + key + '" aria-expanded="' + on + '" aria-label="' + SE_DAY[d] + (end ? ' to ' : ' from ') + lab(t, end) + '">' + lab(t, end) + '</button>' + (on ? '<span class="dtp-pop dtp-t" role="listbox" aria-label="' + SE_DAY[d] + '">' + opts.map((x) => '<button type="button" role="option" data-zh="' + x + '" aria-selected="' + (x === t) + '">' + lab(x, end) + '</button>').join('') + '</span>' : '') + '</span>'; };
   box.innerHTML = [1, 2, 3, 4, 5, 6, 7].map((d) => { const w = e.days[d], on = !!(w && w.length); return '<div class="se-day' + (on ? '' : ' off') + '"><button type="button" class="sc-sw" role="switch" data-zd="' + d + '" aria-checked="' + on + '" aria-label="' + SE_DAY[d] + '"></button><b>' + SE_DAY[d] + '</b><div class="se-ws">' + (on ? w.map((t, i) => '<div class="se-w">' + pick(d, i, 'starts', t.starts) + '<span>to</span>' + pick(d, i, 'ends', t.ends) + (w.length > 1 ? cmB('data-zx="' + d + '.' + i + '" aria-label="Remove ' + SE_DAY[d] + ' ' + seHour(t.starts) + '"', 'Remove') : '') + '</div>').join('') : '<p>' + (w ? 'Closed' : 'Not known') + '</p>') + (bad[d] ? '<em class="err">' + bad[d] + '</em>' : '') + '</div>' + (on ? cmB('data-za="' + d + '" aria-label="Add a time on ' + SE_DAY[d] + '"', 'Add a time') : '<span></span>') + '</div>'; }).join('') + ((e.days[1] || []).length ? '<div class="pz-cp">' + cmB('data-zc', 'Copy Mon to every day') + '</div>' : '');
   const t = pzText(e.days); $('pz-ht').textContent = t.length > 1 ? 'Different each day' : t[0] || 'Not known';
-  const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); on.parentElement.scrollIntoView({ block: 'nearest' }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-zt="' + focus + '"]'); if (b) b.focus(); }
+  const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); dtpRows(box.querySelector('.dtp-t')); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); on.parentElement.scrollIntoView({ block: 'nearest' }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-zt="' + focus + '"]'); if (b) b.focus(); }
 }
 function pzLook() { const e = pzEd, a = (cities.find((c) => c.id === e.area) || {}).name || pzCur.area || '', t = pzText(e.days); $('pz-look').innerHTML = pzPic([...(pzCur.photos || []), ...e.added][0], 'p') + '<div><b>' + hmE(e.name || 'Name') + '</b><p>' + hmE(e.kind && a ? e.kind + ' in ' + a : e.kind || a) + '</p>' + t.map((x) => '<strong>' + hmE(x.replace(/^Every day /, '')) + '</strong>').join('') + '</div>'; }
 function pzFoot(msg) { const el = $('pz-ft'); if (el) el.innerHTML = (msg ? '<p class="wn-err" role="alert">' + hmE(msg) + '</p>' : '') + (pzAsk ? '<p><b>Leave without saving?</b></p><div>' + cmB('data-pz-no', 'Keep writing') + cmB('data-pz-leave', 'Leave', 'go') + '</div>' : '<div>' + cmB('data-pz-cancel', 'Cancel') + cmB('data-pz-save', 'Save', 'go') + '</div>'); if (el && pzAsk) el.scrollIntoView({ block: 'nearest' }); }

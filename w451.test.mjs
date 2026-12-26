@@ -93,7 +93,7 @@ else {
       await p.click('.sh-cell.k-office >> nth=0'); await p.mouse.click(4, 4); await p.waitForTimeout(100);
       if (w > 900) assert.equal(await p.isHidden('#shift-cell-sheet'), true, 'a tap outside closes');
       else await p.keyboard.press('Escape');
-      await p.click('.sh-cell.k-office >> nth=0'); await p.selectOption('#sc-from', '11:00'); await p.click('#sc-close');
+      await p.click('.sh-cell.k-office >> nth=0'); await p.$eval('#sc-from', (e) => { e.value = '11:00'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.click('#sc-close');
       assert.equal(await p.isVisible('#sc-discard'), true, 'asks once'); assert.match(await p.textContent('#sc-discard'), /Discard changes\?\s*Keep editingDiscard/);
       await p.click('#sc-discard-keep'); assert.equal(await p.isVisible('#shift-cell-sheet'), true, 'Keep editing stays');
       await p.click('#sc-x'); await p.click('#sc-discard-go'); assert.equal(await p.isHidden('#shift-cell-sheet'), true, 'Discard closes');
@@ -115,7 +115,7 @@ else {
       assert.equal((await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_shift_set_place').length, 0, 'nothing saved');
       await p.click('#sc-new-go'); await p.waitForTimeout(150);
       assert.equal(await p.isVisible('#sc-new'), true); assert.equal(await p.isHidden('#sc-form'), true);
-      assert.equal(await p.inputValue('#sc-n-start'), '10:00'); assert.match(await p.$eval('#sc-n-start', (e) => e.selectedOptions[0].textContent), /^\w{3} \d+ \w{3}, 10:00 AM$/); assert.equal(await p.$eval('#sc-n-end', (e) => e.selectedOptions[0].textContent), '4:00 PM'); assert.equal(await p.$eval('#sc-from', (e) => e.selectedOptions[0].textContent), '10:00 AM');
+      assert.equal(await p.$eval('#sc-n-start', (e) => e.value), '10:00'); assert.match(await p.innerText('#sc-n-start'), /^\w{3} \d+ \w{3}, 10 AM$/); assert.equal(await p.innerText('#sc-n-end'), '4 PM'); assert.equal(await p.$eval('#sc-from', (e) => e.textContent), '10 AM');
       assert.match(await p.textContent('#sc-n-host'), /^\w+Everyone on \w{3} \d+$/);
       await p.fill('#sc-n-name', 'Free coffee for follows');
       assert.equal(await p.$eval('.sc-maprow', (e) => getComputedStyle(e, '::after').content), 'none', 'no stray knob on the map row');

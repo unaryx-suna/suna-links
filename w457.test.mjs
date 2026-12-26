@@ -94,7 +94,7 @@ else {
   await t("an existing event whose host is Everyone: picking it and saving adds everyone too (staff_event_hosts)", async () => {
     const { ctx, p, errs } = await open('&everyone=1', 1440); await goShifts(p); await hook(p);
     await p.click('.sh-cell.k-event >> nth=0'); await p.waitForTimeout(500);
-    await p.selectOption('#sc-to', '17:00'); await p.click('#sc-form button[type="submit"]'); await p.waitForTimeout(700);
+    await p.$eval('#sc-to', (e) => { e.value = '17:00'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.click('#sc-form button[type="submit"]'); await p.waitForTimeout(700);
     assert.ok((await p.evaluate(() => window.__rpc)).some((r) => r[0] === 'staff_event_hosts'), 'asks who hosts');
     assert.match(await p.textContent('#sh-note'), /^(Added to \d+ (person|people)\.|Everyone is already on it\.)/);
     assert.deepEqual(errs, []); await ctx.close();

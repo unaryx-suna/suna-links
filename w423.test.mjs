@@ -71,8 +71,8 @@ else {
     assert.equal(await p.locator('#av-join-prop').textContent(), 'Propose a time'); assert.equal(await p.locator('#av-join-leave').isVisible(), true);
     await p.locator('#av-join-prop').click(); await p.waitForTimeout(200);
     assert.equal(await p.locator('#tq-days').isVisible(), false);
-    assert.deepEqual(await p.locator('#tq-from option').allTextContents(), ['7 PM', '8 PM', '9 PM', '10 PM']);
-    await p.locator('#tq-from').selectOption({ index: 1 });
+    assert.deepEqual(await p.$eval('#tq-from', (e) => JSON.parse(e.dataset.opts).map((x) => x[1])), ['7 PM', '8 PM', '9 PM', '10 PM']);
+    await p.locator('#tq-from [data-dtp="t"]').click(); await p.locator('#tq-from [data-dtp-hm]').nth(1).click(); assert.equal(await p.innerText('#tq-from'), '8 PM');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/event-propose-time-${scheme}-390.png` });
     await p.locator('#tq-go').click(); await p.waitForTimeout(300);
     const pe = (await p.evaluate(() => window.__rpc)).find((x) => x[0] === 'team_propose_event')[1]; assert.match(pe.p_start, /T12:00:00/); assert.match(pe.p_end, /T14:00:00/);

@@ -77,7 +77,7 @@ await t('part 2: task card lines: Due Fri, Due today (red), Event today, Done 8 
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-11' }, '2026-12-10', null), { text: 'Due Fri', cls: '' });
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-10' }, '2026-12-10', null), { text: 'Due today', cls: 'bad' });
   // OD-web-W439b-6: the time when there is one
-  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-10', remind_at: '2026-12-10T17:00:00+08:00' }, '2026-12-10', null), { text: 'Due today 5:00 PM', cls: 'bad' });
+  assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-10', remind_at: '2026-12-10T17:00:00+08:00' }, '2026-12-10', null), { text: 'Due today 5 PM', cls: 'bad' });
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-11', remind_at: '2026-12-11T09:30:00+08:00' }, '2026-12-10', null), { text: 'Due Fri 9:30 AM', cls: '' });
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-10', remind_at: '2026-12-09T17:00:00+08:00' }, '2026-12-10', null), { text: 'Due today', cls: 'bad' }, 'a reminder on another day is not the due time');
   assert.deepEqual(L.tmDueLabel({ status: 'todo', due_on: '2026-12-08' }, '2026-12-10', null), { text: 'Due 8 Dec', cls: 'bad' });
