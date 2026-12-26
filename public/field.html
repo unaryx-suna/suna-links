@@ -3587,7 +3587,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v254';
+const BUILD = 'field-v255';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -14402,6 +14402,12 @@ async function loadInbox() {
 let hmView = null, hmBox = null, hmDone = false;
 const HM_FROM = { partner: 'Partner page', business_chat: 'Business chat', contact_form: 'Contact form', earn_venue: 'Scan and Earn', staff_lead: 'Met by staff' };
 const HM_FB = { broken: 'Something’s broken', wrong_info: 'Wrong info', idea: 'Idea', other: 'Other' };
+/** An answer from unaryx.com/emails (Dex 26 Dec 18:28): it arrives as 'other', the ticked reasons on the first lines, then their own words. Pure. */
+const HM_UNSUB = ['Too many emails', 'Not near me', 'I stopped using Suna', 'Something else'];
+const hmUnsub = (f) => { if (f.screen !== 'Unsubscribe page') return null; const l = String(f.message || '').split('\n'), why = []; while (l.length && HM_UNSUB.includes(l[0]) && !why.includes(l[0])) why.push(l.shift());
+  const e = f.emails, say = why.map((w, i) => (i && !/^I /.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w)).join(', '), words = l.join('\n').trim();
+  return { why: say, words, emails: !e ? '' : [e.events && 'Events near you', e.news && 'News from Suna'].filter(Boolean).join(', ') || 'None' }; };
+const hmFbKind = (f) => (hmUnsub(f) ? 'Unsubscribe page' : HM_FB[f.kind] || 'Other');
 const HM_ALERT = { payment_failed: ['pay', 'Payment failed'], price_mismatch: ['pay', 'Checkout refused'], refund_asked: ['refund', 'Refund asked'], plan_cancelled: ['cancel', 'Plan cancelled'], subscription_cancelled: ['cancel', 'Plan cancelled'],
   // Plans and their emails that need a look (Dex 26 Dec 14:50): the alerts Web's checkout writes that Home left out.
   pay_email_failed: ['pay', 'A payment email didn’t send'], pending_plan_stuck: ['pay', 'Approved plan not started'], pending_plan_dropped: ['pay', 'Saved plan not started'], charge_record_missing: ['pay', 'Charge missing from the invoice'],
@@ -14486,8 +14492,8 @@ const hmPaidRow = (p) => hmRow(p.what, [p.who, p.amount, { tag: p.next }], hmBtn
 const hmReportRow = (it) => hmRow(it.label, [hmAbout(it), hmWhen(it.at)], hmBtn('rep:' + it.key, 'Open'));
 const HM_REQ = { delete_account: 'Delete my account', data_request: 'Data request', appeal: 'Appeal' };
 const hmReqRow = (x) => hmRow(HM_REQ[x.kind] || 'Request', [x.username || 'No username', hmWhen(x.at)], hmBtn('req:' + x.key, 'Open'));
-const hmFbWho = (f) => (f.username ? '@' + f.username : f.email || 'Not signed in');
-const hmFbRow = (f) => hmRow(f.message || 'No words', [HM_FB[f.kind] || 'Other', hmFbWho(f), hmWhen(f.at)], hmBtn('fb:' + f.id, 'Open'));
+const hmFbWho = (f) => (f.username ? '@' + f.username : f.email || (hmUnsub(f) ? 'No username' : 'Not signed in'));
+const hmFbRow = (f) => hmRow(((u) => (u ? [u.why, u.words].filter(Boolean).join(': ') : f.message))(hmUnsub(f)) || 'No words', [hmFbKind(f), hmFbWho(f), hmWhen(f.at)], hmBtn('fb:' + f.id, 'Open'));
 const hmAlertRow = (a) => hmRow(a.x.title || HM_ALERT[a.x.kind][1], [HM_ALERT[a.x.kind][1], hmWhen(a.at)], hmBtn('alert:' + a.id, 'Open'));
 function hmDraw() {
   if (!$('hm-pr') || !pnOn()) return;
@@ -14524,7 +14530,8 @@ function hmPage() {
   const card = (label, title, rows, text, acts) => { box.innerHTML = bar('') + '<div class="hm-one"><p class="hm-lab">' + hmE(label) + '</p><h2>' + hmE(title) + '</h2>' + (text ? '<p class="hm-say">' + hmE(text) + '</p>' : '') + wtRows(rows) + (acts ? '<div class="hm-acts">' + acts + '</div>' : '') + '<p class="err" id="hm-err" hidden></p></div>'; };
   if (v.one === 'fb') {
     const f = ((hmBox && hmBox.feedback) || []).find((x) => String(x.id) === v.id); if (!f) { hmGo(null); return; }
-    card(HM_FB[f.kind] || 'Feedback', hmFbWho(f), [['Email', f.username ? f.email : ''], ['About', f.about], ['Screen', f.screen], ['City', f.city], ['Phone', [f.device, f.ios_version && 'iOS ' + f.ios_version].filter(Boolean).join(' on ')], ['Suna', f.app_version], ['Sent', wtWhenLong(f.at)]], f.message,
+    const u = hmUnsub(f);
+    card(u ? 'Unsubscribe page' : HM_FB[f.kind] || 'Feedback', hmFbWho(f), [['Emails they still get', u && u.emails], ['Why', u && u.why], ['Email', f.username ? f.email : ''], ['About', f.about], ['Screen', u ? '' : f.screen], ['City', f.city], ['Phone', [f.device, f.ios_version && 'iOS ' + f.ios_version].filter(Boolean).join(' on ')], ['Suna', f.app_version], ['Sent', wtWhenLong(f.at)]], u ? u.words : f.message,
       (f.email ? '<a class="hm-b" href="mailto:' + hmE(f.email) + '">Reply</a>' : '') + (f.status === 'done' ? hmBtn('fbset:new', 'Put it back') : hmBtn('fbset:done', 'Done', 'go'))); return;
   }
   if (v.one === 'req') {
