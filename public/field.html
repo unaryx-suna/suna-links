@@ -3587,7 +3587,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v255';
+const BUILD = 'field-v256';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -14413,14 +14413,16 @@ const HM_ALERT = { payment_failed: ['pay', 'Payment failed'], price_mismatch: ['
   pay_email_failed: ['pay', 'A payment email didn’t send'], pending_plan_stuck: ['pay', 'Approved plan not started'], pending_plan_dropped: ['pay', 'Saved plan not started'], charge_record_missing: ['pay', 'Charge missing from the invoice'],
   plan_change_stuck: ['pay', 'Plan change stuck'], plan_change_shape: ['pay', 'Plan needs a look'], plan_change_renewed: ['pay', 'Plan renewed mid-change'],
   // Dex 26 Dec 16:29 and 16:53, with Web's content kit and 15-minute job.
-  order_not_saved: ['pay', 'Paid but the order wasn’t saved'], kit_not_charged: ['pay', 'Content kit removed and not charged'], job_failed: ['pay', 'A job we run by itself failed'] };
+  order_not_saved: ['pay', 'Paid but the order wasn’t saved'], kit_not_charged: ['pay', 'Content kit removed and not charged'], job_failed: ['pay', 'A job we run by itself failed'],
+  // Dex 26 Dec 22:37, iPhone's invites (I-931). The first two are written once for each size of budget, the last once a person.
+  invite_budget_80: ['invite', 'Invite budget'], invite_budget_full: ['invite', 'Invite budget'], invite_many_friends: ['invite', 'Check this person'] };
 const HM_WHY = { plan_ended: 'Their plan ended', replaced: 'Another plan took its place', venue_taken: 'Another business has this place', charge_refused: 'The card was refused', plan_full: 'Their plan is full', outside_area: 'The place is outside their area' };
 const HM_MAIL = { approved: 'Their plan has started', refunded: 'Refund', renews: 'Their plan renews soon', card: 'Their card is ending', copy: 'Our own copy', paid: 'Receipt', refused: 'Payment failed', pauses: 'Their membership pauses soon', paused: 'Their membership is paused', kit_off: 'Content kit removed' };
 /** What was bought, as Web writes it ('content_kit:1,qr_kit:2'), in words. Pure. */
 const hmBought = (s) => String(s || '').split(',').filter(Boolean).map((p) => { const [k, n] = p.split(':'); return (OR_ITEM[k] || wtWord(k)) + (n > 1 ? ' × ' + n : ''); }).join(', ');
 /** Money taken with no order saved comes first: a person has to act at once. Then the newest. Pure. */
 const hmFirst = (a, b) => (b.x.kind === 'order_not_saved') - (a.x.kind === 'order_not_saved') || hmNew(a, b);
-const HM_ALERTS = [['pay', 'Payment problems'], ['refund', 'Refunds asked'], ['cancel', 'Plans cancelled']];
+const HM_ALERTS = [['pay', 'Payment problems'], ['refund', 'Refunds asked'], ['cancel', 'Plans cancelled'], ['invite', 'Invites']];
 const hmE = (x) => escapeHtml(String(x == null ? '' : x));
 const hmNew = (a, b) => String(b.at || '').localeCompare(String(a.at || ''));
 const hmWhen = (at) => (Date.now() - Date.parse(at || 0) < WT_DAY ? wtAge(at, Date.now()) : at ? wtDay(at) : '');
@@ -14449,7 +14451,7 @@ function hmPlanPaid(a) {   // 'MYR 1520.00' on the payment's own alert
   const slug = (a.detail || {}).slug, p = slug && ibRows.find((x) => x.kind === 'payment_received' && (x.detail || {}).slug === slug), m = p && /^([A-Z]{3})\s+([\d.]+)$/.exec(String((p.detail || {}).amount || ''));
   return m ? hmMoney(m[2], m[1]) : '';
 }
-const hmAlerts = (g) => ibRows.filter((x) => (HM_ALERT[x.kind] || [])[0] === g && !x.read_at && hmShown(ibTest(x) || (x.detail || {}).mode === 'test')).map((x) => ({ k: 'alert', id: x.id, at: x.created_at, x })).sort(hmFirst);
+const hmAlerts = (g) => ibRows.filter((x) => (HM_ALERT[x.kind] || [])[0] === g && !x.read_at && hmShown(ibTest(x) || (x.detail || {}).mode === 'test' || (x.kind === 'invite_many_friends' && pnTestUser({ id: x.ref })))).map((x) => ({ k: 'alert', id: x.id, at: x.created_at, x })).sort(hmFirst);
 const hmReports = () => wtItems.filter((x) => wtGroup(x) === 'reported').sort(hmNew);
 const hmReqs = () => ((hmBox && hmBox.requests) || []).filter((x) => hmShown(x.is_test)).sort(hmNew);
 const hmFbs = (done) => ((hmBox && hmBox.feedback) || []).filter((x) => hmShown(x.is_test) && (x.status === 'done') === !!done).sort(hmNew);
@@ -14523,7 +14525,7 @@ function hmPage() {
     const done = hmFbs(true), T = { paid: ['Paid', () => hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], hmPaid().map(hmPaidRow)), hmPaid().length], requests: ['Requests to Unaryx', () => hmTable('c3i', ['What', 'From', 'When'], hmReqs().map(hmReqRow)), hmReqs().length],
       feedback: ['Feedback', () => (hmFbs(false).length ? hmTable('c4f', ['What they said', 'Kind', 'From', 'When'], hmFbs(false).map(hmFbRow)) : '<p class="hm-none">Nothing to read.</p>')
         + (done.length ? '<p class="hm-more">' + hmBtn('done', hmDone ? 'Hide done' : 'Show ' + done.length + ' done') + '</p>' + (hmDone ? hmTable('c4f', ['What they said', 'Kind', 'From', 'When'], done.map(hmFbRow)) : '') : ''), 1] };
-    const al = HM_ALERTS.find((x) => x[0] === v.t), d = al ? [al[1], () => hmTable('c3i', ['Who', 'What', 'When'], hmAlerts(v.t).map(hmAlertRow)), hmAlerts(v.t).length] : T[v.t];
+    const al = HM_ALERTS.find((x) => x[0] === v.t), d = al ? [al[1], () => hmTable('c3i', v.t === 'invite' ? ['What', 'About', 'When'] : ['Who', 'What', 'When'], hmAlerts(v.t).map(hmAlertRow)), hmAlerts(v.t).length] : T[v.t];
     if (!d || !d[2]) { hmGo(null); return; }
     box.innerHTML = bar(d[0]) + d[1](); return;
   }
@@ -14541,8 +14543,8 @@ function hmPage() {
   }
   const a = ibRows.find((x) => x.id === v.id); if (!a || a.read_at) { hmGo(null); return; }
   const d = a.detail || {}, plan = a.kind === 'partner_joined';
-  card(plan ? 'Partner plan' : HM_ALERT[a.kind][1], a.title || '', [['Plan', d.plan ? wtWord(d.plan) : ''], ['Paid', plan ? hmPlanPaid(a) : d.amount || ''], ['Venues', d.outlets], ['Country', { MY: 'Malaysia', SG: 'Singapore', AU: 'Australia' }[d.country] || d.country], ['Place', d.place], ['Reason', HM_WHY[d.reason] || d.reason || d.keys], ['Email', a.kind === 'pay_email_failed' ? HM_MAIL[d.email] || wtWord(d.email || '') : ''], ['Invoice', d.invoice], ['Bought', hmBought(d.items)], ['Event', d.event_date ? wtDayLong(d.event_date) : ''], ['Stripe', a.kind === 'order_not_saved' ? a.ref : ''], ['Runs', a.kind === 'job_failed' ? d.runs : ''], ['Check', d.check], ['When', wtWhenLong(a.created_at)]], '',
-    (plan ? hmBtn('partner:' + (a.title || ''), 'Open their page') : '') + hmBtn('read:' + a.id, 'Done', 'go'));
+  card(plan ? 'Partner plan' : HM_ALERT[a.kind][1], a.title || '', [['Plan', d.plan ? wtWord(d.plan) : ''], ['Paid', plan ? hmPlanPaid(a) : d.amount || ''], ['Venues', d.outlets], ['Country', { MY: 'Malaysia', SG: 'Singapore', AU: 'Australia' }[d.country] || d.country], ['Place', d.place], ['Reason', HM_WHY[d.reason] || d.reason || d.keys], ['Email', a.kind === 'pay_email_failed' ? HM_MAIL[d.email] || wtWord(d.email || '') : ''], ['Invoice', d.invoice], ['Bought', hmBought(d.items)], ['Event', d.event_date ? wtDayLong(d.event_date) : ''], ['Stripe', a.kind === 'order_not_saved' ? a.ref : ''], ['Runs', a.kind === 'job_failed' ? d.runs : ''], ['Budget', d.budget_sen > 0 ? hmMoney(d.budget_sen / 100) : ''], ['Now', a.kind === 'invite_budget_full' ? d.what : ''], ['Check', d.check], ['When', wtWhenLong(a.created_at)]], '',
+    (plan ? hmBtn('partner:' + (a.title || ''), 'Open their page') : a.kind === 'invite_many_friends' && a.ref ? hmBtn('member:' + a.ref, 'Open their page') : '') + hmBtn('read:' + a.id, 'Done', 'go'));
 }
 /** Go to a view (null = Home). The two shared boxes move to the tab that opened them. Browser back returns to Home. */
 function hmGo(v) {
@@ -14583,6 +14585,7 @@ async function hmClick(ev) {
   if (k === 'ticket') { $('tk-find').value = id; switchTab('payments'); return; }
   if (k === 'alert' || k === 'req' || k === 'fb') { hmGo({ one: k, id, from }); if (k === 'req') hmSeen([id]); return; }
   if (k === 'partner') { await loadOrgs(); const o = ogRows.find((x) => x.name === id); ogSel = o ? o.id : null; switchTab('orgs'); if (o) { renderOrgs(); ogDetail(); } return; }
+  if (k === 'member') { erMemberFilter = null; switchTab('emembers'); setTimeout(() => erMember(id), 0); return; }   // as Users' own button
   if (k === 'read') { const a = ibRows.find((x) => x.id === id); if (!a) return; b.disabled = true;
     const r = await orCall({ action: 'inbox_read', id }).then(() => 1, () => 0); if (!r) { b.disabled = false; $('hm-err').hidden = false; $('hm-err').textContent = 'Didn’t save. Try again.'; return; } a.read_at = new Date().toISOString(); hmBack(); hmDraw(); return; }
   if (k === 'fbset') { const f = hmBox.feedback.find((x) => String(x.id) === hmView.id); b.disabled = true;
