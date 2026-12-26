@@ -655,6 +655,8 @@
         .concat(/[?&]unsub=1/.test(Q) ? [['mei.w', 'Not near me\nToo many emails\nI stopped using Suna\nThe events are all in KL.\nI live in Ipoh.', { events: false, news: true }], ['jun.wei', 'Too many emails', { events: false, news: false }], ['sam.lim', 'Only on Fridays please.', { events: true, news: true }], [null, 'Something else', undefined]].map(function (u, i) { return { id: id(6420 + i), at: iso(NOW - (2 + i) * H), kind: 'other', message: u[1], email: null, username: u[0], is_test: false, screen: 'Unsubscribe page', emails: u[2], status: 'new' }; }) : [])
         .concat([{ id: id(6410), at: iso(NOW - H), kind: 'other', message: 'QA test message', email: null, username: 'suna_qa', is_test: true, status: 'new' }]),
       requests: [{ key: 'del:' + id(6500), kind: 'delete_account', username: 'mei.w', at: iso(NOW - 30 * H), is_test: false }], seen: [] };
+    var st7 = (/[?&]stopped=(\d+),(\d+)/.exec(Q) || []); if (st7[0]) RPC.panel_home_inbox.stopped = { events: Number(st7[1]), news: Number(st7[2]) };
+    if (/[?&]nofb=1/.test(Q)) RPC.panel_home_inbox.feedback = [];
   }
   if (/[?&]p001=1/.test(Q)) {
     T.profiles.push({ id: id(5001), username: 'suna_qa', is_tester: true }, { id: id(5002), username: 'fixture-person', is_tester: false }, { id: id(5003), username: 'booak55', is_tester: true });

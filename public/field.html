@@ -1687,6 +1687,7 @@
   .hm-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; } .hm-bar h2 { margin: 0; font-size: 20px; line-height: 26px; } .hm-none { margin: 24px 0; color: var(--muted); font-size: 16px; } .hm-more { margin: 14px 0; }
   .hm-one { max-width: 640px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .hm-one dd { min-width: 0; overflow-wrap: anywhere; } .hm-one h2 { margin: 2px 0 10px; font-size: 22px; line-height: 28px; overflow-wrap: anywhere; } .hm-lab { margin: 0; color: var(--muted); font-size: 14px; font-weight: 700; } .hm-say { margin: 0 0 14px; font-size: 16px; line-height: 23px; white-space: pre-wrap; overflow-wrap: anywhere; } .hm-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .hm-acts .hm-b { min-height: 44px; }
   .hm-hide { display: block; margin: 14px 0 0; }
+  .hm-stop { max-width: 520px; margin: 0 0 32px; } .hm-stop h3 { margin: 0 0 10px; font-size: 15px; line-height: 20px; } .hm-stop p { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 14px; border: 1px solid var(--line); border-bottom: 0; background: var(--card); font-size: 15px; line-height: 20px; } .hm-stop h3 + p { border-radius: 14px 14px 0 0; } .hm-stop p:last-child { border-bottom: 1px solid var(--line); border-radius: 0 0 14px 14px; } .hm-stop h3 + p:last-child { border-radius: 14px; }
   /* P-027 a business's request */
   #saved-next { scroll-margin-bottom: 110px; } .rq-dl { padding: 4px 16px; } .rq-dl p { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; margin: 0; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; } .rq-dl p:first-child { border-top: 0; } .rq-pin { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; } .rq-pin > span:first-child { flex: 0 0 110px; } .rq-pin .np-map { flex: 1 0 100%; height: 220px; } select.pz-need:has(option[value=""]:checked) { border-color: #FF8A8E; } html.pnl select.pz-need:has(option[value=""]:checked) { border-color: #B3261E; } .pz-st { margin: 0; font-size: 15px; line-height: 23px; white-space: pre-line; overflow-wrap: anywhere; } .pz-st:not([hidden]) ~ .pz-st { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); } .pz-st.no { color: var(--muted); } .rq-dl span { color: var(--muted); } .rq-dl b a.hm-b { margin-left: 10px; } .rq-2 .pl-s { margin-bottom: 0; } @media (max-width: 899px) { .rq-2 .pl-s + .pl-s { margin-top: 22px; } } .rq-dl b { overflow-wrap: anywhere; } .rq-dl a.hm-b { min-height: 44px; margin: -6px 0; } .rq-dl p:has(a.hm-b) { align-items: center; } .rq-s { margin: 26px 0 0; } .rq-why { display: grid; gap: 8px; margin: 6px 0 16px; } .rq-why .hm-b { width: 100%; min-width: 0; white-space: normal; padding: 8px 16px; min-height: 44px; justify-content: flex-start; text-align: left; } .cm-box:has(.rq-why) [data-yes]:disabled { opacity: 1; background: #2A2C2B; border-color: transparent; color: #A9ADAB; } html.pnl .cm-box:has(.rq-why) [data-yes]:disabled { background: #E4E4E0; color: #5C5C66; } .cm-box p + p { margin-top: 2px; } .rq-a { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; } #pane-spots .hm-tag.bad { color: #FF8A8E; border-color: currentColor; } html.pnl #pane-spots .hm-tag.bad { color: #B3261E; } .hm-t.c4n > div { grid-template-columns: 1.5fr 1.2fr 1.3fr .7fr 252px; } @media (max-width: 899px) { .hm-t.c4n > .hm-r { grid-template-columns: minmax(0, 1fr); } .hm-t.c4n .hm-a { grid-column: 1; grid-row: auto; margin-top: 8px; } .hm-t.c4n .hm-a .hm-b { flex: 1 1 auto; } }
   /* P-029 Users */
@@ -3587,7 +3588,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v256';
+const BUILD = 'field-v257';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -14497,6 +14498,9 @@ const hmPaidRow = (p) => hmRow(p.what, [p.who, p.amount, { tag: p.next }], hmBtn
 const hmReportRow = (it) => hmRow(it.label, [hmAbout(it), hmWhen(it.at)], hmBtn('rep:' + it.key, 'Open'));
 const HM_REQ = { delete_account: 'Delete my account', data_request: 'Data request', appeal: 'Appeal' };
 const hmReqRow = (x) => hmRow(HM_REQ[x.kind] || 'Request', [x.username || 'No username', hmWhen(x.at)], hmBtn('req:' + x.key, 'Open'));
+/** How many people stopped each kind of email (Brian 27 Dec 01:03, Figma 4293:1128). Counts only, testers left out by the server; a kind nobody stopped has no row. Pure. */
+const hmStops = (b) => [['events', 'Events near you'], ['news', 'News from Suna']].map(([k, w]) => [w, Number(((b || {}).stopped || {})[k]) || 0]).filter((x) => x[1] > 0);
+const hmStopBox = (b) => { const s = hmStops(b); return s.length ? '<section class="hm-stop"><h3>Stopped these emails</h3>' + s.map(([w, n]) => '<p><span>' + w + '</span><b>' + n.toLocaleString('en-US') + (n === 1 ? ' person' : ' people') + '</b></p>').join('') + '</section>' : ''; };
 const hmFbWho = (f) => (f.username ? '@' + f.username : f.email || (hmUnsub(f) ? 'No username' : 'Not signed in'));
 const hmFbRow = (f) => hmRow(((u) => (u ? [u.why, u.words].filter(Boolean).join(': ') : f.message))(hmUnsub(f)) || 'No words', [hmFbKind(f), hmFbWho(f), hmWhen(f.at)], hmBtn('fb:' + f.id, 'Open'));
 const hmAlertRow = (a) => hmRow(a.x.title || HM_ALERT[a.x.kind][1], [((u) => (u ? u + ' used' : HM_ALERT[a.x.kind][1]))(hmInvUsed(a.x, hmInv)), hmWhen(a.at)], hmBtn('alert:' + a.id, 'Open'));
@@ -14514,7 +14518,7 @@ function hmDraw() {
       + (pcRows.length ? hmSec('pclaims', 'Place claims', pcRows.length, 'pclaims', hmTable('c4', ['Place', 'Who', 'Proof', 'When'], pcRows.slice(0, 3).map((c) => hmRow(c.place || 'A place', [pcWho(c), pmMethod(c), wtDay(c.created_at)], hmBtn('pclaim:' + c.id, 'Open'))))) : '')
       + (pd.length ? hmSec('paid', 'Paid', pd.length, 't:paid', hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], pd.slice(0, 3).map(hmPaidRow))) : '')
       + (rest.length ? hmSec('rest', 'Everything else', 0, '', '<div class="hm-rest">' + rest.map(([to, name, n]) => '<div class="hm-mini"><b>' + n + '</b><span>' + name + '</span>' + hmBtn(to, 'Open') + '</div>').join('') + '</div>') : '');
-  const rp = hmReports(), rq = hmReqs(), fb = hmFbs(false), fbAny = fb.length || hmFbs(true).length;
+  const rp = hmReports(), rq = hmReqs(), fb = hmFbs(false), fbAny = fb.length || hmFbs(true).length || hmStops(hmBox).length;
   $('hm-in').innerHTML = (rp.length ? hmSec('reports', 'Reports', rp.length, 'g:reported', hmTable('c3i', ['What', 'About', 'When'], rp.slice(0, 3).map(hmReportRow))) : '')
     + (rq.length ? hmSec('reqs', 'Requests to Unaryx', rq.length, 't:requests', hmTable('c3i', ['What', 'From', 'When'], rq.slice(0, 3).map(hmReqRow))) : '')
     + (fbAny ? hmSec('fb', 'Feedback', fb.length, 't:feedback', '') : '') || (wtBusy ? '' : '<p class="hm-none">Nothing new.</p>');
@@ -14526,7 +14530,7 @@ function hmPage() {
   const box = $('hm-page'), v = hmView, bar = (t) => '<div class="hm-bar"><button type="button" class="hm-b" data-hm-home>Back</button><h2>' + t + '</h2></div>';
   if (v.t) {
     const done = hmFbs(true), T = { paid: ['Paid', () => hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], hmPaid().map(hmPaidRow)), hmPaid().length], requests: ['Requests to Unaryx', () => hmTable('c3i', ['What', 'From', 'When'], hmReqs().map(hmReqRow)), hmReqs().length],
-      feedback: ['Feedback', () => (hmFbs(false).length ? hmTable('c4f', ['What they said', 'Kind', 'From', 'When'], hmFbs(false).map(hmFbRow)) : '<p class="hm-none">Nothing to read.</p>')
+      feedback: ['Feedback', () => hmStopBox(hmBox) + (hmFbs(false).length ? hmTable('c4f', ['What they said', 'Kind', 'From', 'When'], hmFbs(false).map(hmFbRow)) : '<p class="hm-none">Nothing to read.</p>')
         + (done.length ? '<p class="hm-more">' + hmBtn('done', hmDone ? 'Hide done' : 'Show ' + done.length + ' done') + '</p>' + (hmDone ? hmTable('c4f', ['What they said', 'Kind', 'From', 'When'], done.map(hmFbRow)) : '') : ''), 1] };
     const al = HM_ALERTS.find((x) => x[0] === v.t), d = al ? [al[1], () => hmTable('c3i', v.t === 'invite' ? ['What', 'About', 'When'] : ['Who', 'What', 'When'], hmAlerts(v.t).map(hmAlertRow)), hmAlerts(v.t).length] : T[v.t];
     if (!d || !d[2]) { hmGo(null); return; }
