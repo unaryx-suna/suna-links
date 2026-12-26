@@ -138,7 +138,7 @@ export function invitePage(inv, { device, ct, target, key = '', url }) {
   const ios = STORE(c), play = playURL(c, target, key);
   const ch = chips(inv);
   const saves = inv.saves.map((x) => `<figure><img src="${esc(sized(x.image, 360))}" alt="" width="180" height="200" loading="lazy" onerror="this.onerror=null;this.src='${esc(x.image)}'"><figcaption>${esc(x.name)}</figcaption></figure>`).join('');
-  const qr = `https://unaryx.com/api/qr?u=${encodeURIComponent(inv.username)}`;
+  const qr = `https://unaryx.com/api/qr?u=${encodeURIComponent(inv.username)}${key ? `&k=${key}` : ''}`;   // W-555: the phone that scans it keeps the key
   const get = device === 'desktop'
     ? `<div class="iv-desk"><img src="${esc(qr)}" width="132" height="132" alt="QR code to open this on your phone"><div><b>Get Suna, free</b><span>Point your phone's camera at the code, or:</span>
        <p><a class="iv-store" href="${esc(ios)}" data-cta="invite-ios">App Store</a><a class="iv-store" href="${esc(play)}" data-cta="invite-android">Google Play</a></p></div></div>`

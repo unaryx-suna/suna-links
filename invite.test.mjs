@@ -119,6 +119,10 @@ await t('W-555: the inviter\'s key goes to Google Play as its own field, on the 
   assert.ok(hrefs.length >= 2); for (const h of hrefs) { assert.equal(h, `${want}&suna_invite_key=${K}`); const q = new URLSearchParams(h); assert.deepEqual([q.get('suna_target'), q.get('suna_invite_key')], ['/u/aina', K]); }
   assert.equal(ref((await call(`/u/aina?k=${K}`, UA.android)).h.Location), `${want}&suna_invite_key=${K}`);
   for (const k of ['', 'abc123', K + '0', K.toUpperCase().replace(/[0-9]/g, 'G'), '%26x%3D1', '<b>']) assert.equal(ref((await call(`/u/aina?k=${k}`, UA.android)).h.Location), want, k);
+  // a computer's page: the QR and its Google Play link carry the key; the App Store link never; no key, the QR as before
+  const d = (await withFetch(() => call(`/u/aina?k=${K}`, UA.mac), cardFetch(CARD))).body, d0 = (await withFetch(() => call('/u/aina', UA.mac), cardFetch(CARD))).body;
+  assert.ok(d.includes(`src="https://unaryx.com/api/qr?u=aina&amp;k=${K}"`)); assert.ok(d0.includes('src="https://unaryx.com/api/qr?u=aina"'));
+  assert.match(d, new RegExp(`href="https://play[^"]*suna_invite_key%3D${K}"`)); assert.doesNotMatch(d.match(/href="https:\/\/apps\.apple[^"]*"/)[0], /0123456789/);
   assert.doesNotMatch((await call(`/u/bad%20name?k=${K}`, UA.android)).h.Location, /invite_key/); assert.doesNotMatch((await call(`/u/aina?k=${K}`, UA.iphone)).h.Location, /0123456789/); assert.doesNotMatch((await call(`/u/aina?k=${K}`, UA.mac)).h.Location, /0123456789/);
 });
 await t('a computer: both stores and the QR, no single phone button', async () => {
