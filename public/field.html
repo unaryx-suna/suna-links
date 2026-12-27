@@ -358,7 +358,7 @@
   .evrow .evstate { display: flex; }   /* beats `.evrow small`, which is block */
   .evstate .ok { font-size: inherit; }
   .evstate .wait { color: var(--sand); } .evstate .evink { color: var(--text); }
-  .evstate .none { color: var(--muted); }
+  .evstate .none { color: var(--muted); } .evstate::after { content: ''; order: 1; flex-basis: 100%; } .evstate > button { order: 2; margin: 6px 0 4px; min-height: 44px; width: auto; }
   /* W-27: a creator row: the avatar, the @handle, the switch. */
   .crrow { display: flex; gap: 10px; align-items: center; cursor: default; }
   .crrow .cravatar {
@@ -2600,7 +2600,7 @@
        "Claim this page" on unaryx.com, for an admin on the go. Everything
        goes through the event-claim function's admin actions, which check
        is_admin against this session's own token: the same list, decisions
-       and emails as Event Review (W-121, W-184). Nothing here is readable by
+       and emails (W-121, W-184). Nothing here is readable by
        anyone else; the menu row is only shown to admins as a courtesy. -->
   <div class="wrap" id="pane-claims" hidden>
     <h1>Claims</h1>
@@ -3588,7 +3588,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v259';
+const BUILD = 'field-v260';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -11076,7 +11076,10 @@ function evDistanceKm(aLat, aLng, bLat, bLng) {
  * and picking the wrong event is the one mistake this screen must not help
  * anyone make. `/events` on the website dates events the same way.
  */
+/** Over more than one day (a late night isn't). */
+const evRuns = (e) => Boolean(e && e.end_time) && Date.parse(e.end_time) - Date.parse(e.start_time) > 864e5;
 function evDateLine(row) {
+  if (evRuns(row)) return wtWhen(row);
   try {
     const city = evCity(row);
     const opts = { weekday: 'short', day: 'numeric', month: 'short' };
@@ -11240,7 +11243,7 @@ function renderEventList() {
     const town = document.createElement('small'); town.textContent = evCityName(row) || '';
     const state = document.createElement('small');
     state.className = 'evstate';
-    // No Event Review link in the list: the row is a button, and a link
+    // No 'Approve or turn down' in the list: the row is a button, and a link
     // inside a button is two targets in one. It is on the photo screen.
     evRenderState(state, evPhotoState(row), row, false);
     body.appendChild(name);
@@ -11267,15 +11270,6 @@ function renderEventList() {
     list.appendChild(line2);
   }
 }
-
-/**
- * Where "Approve in Event Review" goes, as a function of the event id — or
- * null, which is today: Event Review has no address that opens one event
- * (it is the Events tab of admin/index.html, which is not deployed and
- * reads nothing from its URL). Until it does, the line names the place to
- * go without linking anywhere — a link to the wrong page is worse.
- */
-const EVENT_REVIEW_URL = null;   // e.g. (id) => 'https://…/admin#event=' + id
 
 /** The photo's own state, which has nothing to do with the event's. */
 function evPhotoState(row) {
@@ -11305,16 +11299,10 @@ function evRenderState(el, photo, row, withAction) {
   if (!row) return;
   if (row.status === 'pending') {
     add('Event: waiting for approval', 'evink');
-    if (withAction) {
-      const url = EVENT_REVIEW_URL ? EVENT_REVIEW_URL(row.id) : null;
-      if (url) {
-        const a = document.createElement('a');
-        a.href = url; a.target = '_blank'; a.rel = 'noopener';
-        a.textContent = 'Approve in Event Review';
-        el.appendChild(a);
-      } else {
-        add('Approve it in Event Review', 'none');
-      }
+    if (withAction && profile && profile.is_admin && evWaits(row)) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'hm-b go'; b.textContent = 'Approve or turn down';
+      b.onclick = async () => { b.disabled = true; if (!(await evReview(row.id))) { switchTab('events'); showEventScreen('photo'); plToast('It isn’t waiting any more.'); } b.disabled = false; };
+      el.appendChild(b);
     }
   } else if (row.status === 'approved') {
     add('Event: live', 'ok');
@@ -11607,7 +11595,7 @@ window.addEventListener('queue-item', (e) => {
 /**
  * `#event=<id>` lands straight on the photo screen.
  *
- * Ops puts this link beside each row in Event Review, so it is usually
+ * The staff email about a new event links here, so it is usually
  * opened on a phone that is signed out. Nothing navigates during sign-in —
  * the login pane just hides — so the hash is still there afterwards, and
  * `showApp` is where this is called from.
@@ -11617,10 +11605,28 @@ window.addEventListener('queue-item', (e) => {
  * meant a truncated link dropped you on the capture screen with no
  * explanation, which reads as the link being broken rather than wrong.
  */
+/** A waiting event opens on Home, as the card with Approve and Turn down. False when it isn't waiting (live, over, turned
+ *  down, unknown), or she can't approve. Home is waited for: picked before its rows are in, the card would be another event's. */
+let evAsk = 0;
+async function evReview(id) {
+  if (!profile || !profile.is_admin || !pnOn() || !/^[0-9a-f-]{36}$/i.test(id)) return false;
+  const my = ++evAsk, r = await db.from('world_events').select('id,status,end_time').eq('id', id).maybeSingle().then((x) => x, () => ({})), e = r && r.data;
+  if (my !== evAsk) return true;
+  if (!evWaits(e)) return false;
+  if (/^#event=/.test(location.hash)) history.replaceState(history.state, '', location.pathname + location.search);   // Back never opens it again
+  switchTab('wait'); const key = 'ev:' + e.id, find = () => wtItems.find((x) => x.key === key);
+  for (let i = 0; i < 100 && !find() && (wtBusy || i < 5); i++) await new Promise((ok) => setTimeout(ok, 150));
+  if (my !== evAsk || pnTab !== 'wait') return true;   // she went somewhere else meanwhile
+  const it = find(); if (!it) return false;
+  hmGo({ g: wtGroup(it), row: 1, sel: key }); return true;
+}
+/** Waiting for a yes or no, and not over. */
+const evWaits = (e) => Boolean(e && e.status === 'pending' && Date.parse(e.end_time) >= Date.now());
 async function evOpenFromHash() {
   const m = (location.hash || '').match(/^#event=(.+)$/);
   if (!m) return false;
   const id = decodeURIComponent(m[1]).trim();
+  if (await evReview(id)) return true;
   switchTab('events');
   await loadEventList();
   let row = evRows.find((r) => r.id === id);
@@ -11699,7 +11705,7 @@ window.addEventListener('paste', (e) => {
      organizer_name · description (300) · photo → image_url + storage_path in `event-photos` (events/<id>-<ms>.jpg, as
      uploadEventPhoto), image_credit; its source link → image_source_url only once that column exists (staged for Dex).
    Publish = status 'approved' (needs a pin: world_events_approved_needs_coords); Save as draft = 'pending' (what
-   Event Review lists). An edit sends only the columns that changed, so Ops's own hours_text stays until the hours do. */
+   Ops's lists). An edit sends only the columns that changed, so Ops's own hours_text stays until the hours do. */
 // W-373 logic begin (pure; w373.test.mjs runs these in a vm)
 const ED_CUR = { MY: ['MYR', 'RM'], SG: ['SGD', 'S$'], AU: ['AUD', 'A$'] };
 const ED_KINDS = ['Music', 'Art', 'Festival', 'Market', 'Culture', 'Theatre', 'Sport', 'Nightlife', 'Food', 'Pop-up', 'Comedy', 'Craft', 'Other'];
@@ -11745,7 +11751,7 @@ function edValidate(ed, publish, orig) {
   const sched = edSchedule(ed), open = sched.filter((d) => !d.closed);
   if (days.length && !open.length) m.push(['hours', 'Every day is closed']);
   if (open.some((d) => d.close && !d.open)) m.push(['hours', 'No opening time']);
-  if (open.some((d) => d.open && d.close && d.close !== 'late' && d.close <= d.open)) m.push(['hours', 'Closes before it opens']);
+  if (open.some((d) => d.open && d.close && d.close !== 'late' && d.close !== '00:00' && d.close <= d.open)) m.push(['hours', 'Closes before it opens']);
   if (ed.price === 'paid' && !/^\d+(\.\d{1,2})?$/.test(String(ed.amount || '').trim())) m.push(['amount', 'Price not a number']);
   if (String(ed.link || '').trim() && !edHttps(ed.link)) m.push(['link', 'Link must start with https://']);
   if (String(ed.description || '').trim().length > ED_DESC_MAX && !(orig && ed.description === orig.description)) m.push(['description', 'Over 300 characters']);
@@ -11789,7 +11795,7 @@ function edWindow(ed) {
   const start_time = wtIso(a.date, a.open || '00:00', tz);
   let end_time;
   if (b.close === 'late') end_time = wtIso(b.date, '23:59', tz);
-  else if (b.close) end_time = wtIso(b.date, b.close, tz);
+  else if (b.close) end_time = wtIso(b.close === '00:00' ? new Date(Date.parse(b.date + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10) : b.date, b.close, tz);   // Midnight ends that day
   else if (b.open) end_time = new Date(Date.parse(wtIso(b.date, b.open, tz)) + 3 * 3600e3).toISOString();
   else end_time = wtIso(b.date, '23:59', tz);
   return { start_time, end_time };
@@ -11859,7 +11865,7 @@ function edFromRow(row) {
     ed.close = row.daily_end_time ? String(row.daily_end_time).slice(0, 5) : (/till late/i.test(row.hours_text || '') ? 'late' : '');
   } else {
     ed.same = true; ed.open = a.hm && a.hm !== '00:00' ? a.hm : '';
-    ed.close = /till late/i.test(row.hours_text || '') ? 'late' : (b.hm && ed.open && b.hm > ed.open && (b.day === a.day || ed.end > ed.start) ? b.hm : '');
+    ed.close = /till late/i.test(row.hours_text || '') ? 'late' : (b.hm && ed.open && (b.hm === '00:00' ? b.day > a.day : b.hm > ed.open && (b.day === a.day || ed.end > ed.start)) ? b.hm : '');
   }
   const parts = String(row.venue || '').split(',').map((x) => x.trim()).filter(Boolean), last = parts[parts.length - 1] || '';
   if (parts.length >= 2 && last.length <= 24 && !/\d/.test(last) && (!c || edNorm(last) !== edNorm(c.name))) { ed.area = last; ed.venue = parts.slice(0, -1).join(', '); }
@@ -13148,8 +13154,8 @@ async function showApp(s) {
 
   // **The deep link is honoured AFTER sign-in, not before.**
   //
-  // `app.unaryx.com/field#event=<id>` is the link Ops puts next to each row
-  // in Event Review. Someone tapping it on a phone is usually signed out,
+  // `app.unaryx.com/field#event=<id>` is the link in the staff email about a
+  // new event. Someone tapping it on a phone is usually signed out,
   // and the hash survives the sign-in because nothing navigates — the login
   // pane just hides. So the only correct place to read it is here, once
   // there is a session and a profile to check `is_admin` against.
@@ -13416,6 +13422,8 @@ function wtLocal(iso, tz) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
   return { day: p.year + '-' + p.month + '-' + p.day, hm: p.hour + ':' + p.minute };
 }
+/** An end at 12 AM belongs to the day before it: { day, hm } with that day. */
+function wtLastDay(b, first) { return b.hm === '00:00' && b.day > first ? { day: new Date(Date.parse(b.day + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10), hm: b.hm } : b; }
 /** The instant of a local date and time in a zone (two passes for daylight saving). */
 function wtIso(day, hm, tz) {
   let t = Date.parse(day + 'T' + hm + ':00Z'); if (isNaN(t)) return null;
@@ -13429,6 +13437,9 @@ function wtWhen(e) {
     const clock = (d) => d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }).replace(':00', '').replace(/\s*([ap])m$/i, (m, x) => ' ' + x.toUpperCase() + 'M');   // '6 PM' (Ops - Design 23 Dec 21:55: AM and PM in capitals)
     const a = new Date(e.start_time); if (isNaN(a)) return '';
     const b = e.end_time ? new Date(e.end_time) : null;
+    if (b && b > a && wtLocal(e.end_time, tz).hm === '00:00') {   // 12 AM ends the evening before it: 'Fri 22 to Sun 24 Jan, 6 PM to 12 AM'
+      const x = dayOf(a), y = dayOf(new Date(b - 1)); return (x === y ? x : (x.slice(-3) === y.slice(-3) && b - a < 28 * 864e5 ? x.slice(0, -4) : x) + ' to ' + y) + ', ' + clock(a) + ' to ' + clock(b);
+    }
     const end = !b || isNaN(b) || b <= a ? '' : ' to ' + (dayOf(b) === dayOf(a) ? '' : dayOf(b) + ', ') + clock(b);   // W315-6: '6 pm to 10 pm'
     return dayOf(a) + ', ' + clock(a) + end;
   } catch (err) { return ''; }
@@ -13806,7 +13817,7 @@ async function wtMountMaps(root) {
 function wtEditHTML(it) {
   const e = it.e, v = (x) => escapeHtml(x == null ? '' : String(x));
   const pin = e.latitude != null && e.longitude != null ? Number(e.latitude).toFixed(5) + ', ' + Number(e.longitude).toFixed(5) : '';
-  const tz = wtTz(e), a = e.start_time ? wtLocal(e.start_time, tz) : { day: '', hm: '' }, b = e.end_time ? wtLocal(e.end_time, tz) : { day: '', hm: '' };
+  const tz = wtTz(e), a = e.start_time ? wtLocal(e.start_time, tz) : { day: '', hm: '' }, b = e.end_time ? wtLastDay(wtLocal(e.end_time, tz), a.day) : { day: '', hm: '' };
   // W315-6: When, in the event's own city time. P-001 (5): a start date and an end date, so a run (Fri 4 Dec to Fri 12 Feb)
   // saves as a run, not one day.
   const dp = (id, day, lab, none) => '<suna-when id="' + id + '" value="' + v(day) + '" label="' + lab + '"' + (none ? ' empty="' + none + '"' : ' must') + ' year></suna-when>';
@@ -13938,6 +13949,7 @@ function wtWhenFrom(day, t1, day2, t2, tz, say) {
   if (day2 && day2 < day) { say('The end date is before the start.'); return null; }
   if (!t2) return day2 && day2 !== day ? (say('Pick an end time.'), null) : { start_time: start };
   let end = wtIso(day2 || day, t2, tz); if (!end) return null;
+  if (t2 === '00:00' && day2 && day2 !== day) end = wtIso(new Date(Date.parse(day2 + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10), t2, tz);   // Midnight is the end of the day picked
   if (Date.parse(end) <= Date.parse(start)) { if ((day2 || day) !== day) { say('The end is before the start.'); return null; } end = new Date(Date.parse(end) + 86400000).toISOString(); }
   return { start_time: start, end_time: end };
 }
@@ -14697,7 +14709,7 @@ $('pane-orders').addEventListener('click', (e) => {
 });
 
 /* ── Claims (W-202, Ops OPS-138) ───────────────────────────────────────────
-   W-184's Event Review panel, for the Panel Brian carries. The list, the
+   W-184's panel, for the Panel Brian carries. The list, the
    decisions and the emails are the event-claim function's admin actions:
    list, approve, turn_down, ask_proof, resend_approved. It checks is_admin
    on this session's token, so a non-admin who opens #claims gets an error
@@ -16513,7 +16525,7 @@ function scWhereDraw() {
   const cur = scWhere.eventId && !list.some((x) => x.id === scWhere.eventId) ? tmShiftEvents.concat(scEvFound).find((x) => x.id === scWhere.eventId) : null;
   for (const e of (cur ? [cur] : []).concat(list)) {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(scWhere.eventId === e.id));
-    b.innerHTML = tmEsc(e.name) + '<small>' + tmEsc(tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time) + (e.venue ? '. ' + String(e.venue).split(',')[0] : '')) + '</small>';
+    b.innerHTML = tmEsc(e.name) + '<small>' + tmEsc((evRuns(e) ? wtWhen(e) : tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time)) + (e.venue ? '. ' + String(e.venue).split(',')[0] : '')) + '</small>';
     b.onclick = () => { scWhere.eventId = e.id; scWhereDraw(); };
     ev.appendChild(b);
   }
@@ -16545,7 +16557,7 @@ $('sc-eq').oninput = () => {
   if (q.length < 3) { box.replaceChildren(); return; }
   scEvTyping = setTimeout(async () => {
     const my = ++scEvSeq, from = tmIso(tmCell.day, '00:00'), to = tmIso(tmAddDays(tmCell.day, 1), '00:00');
-    let rq = db.from('world_events').select('id,name,start_time,end_time,venue').eq('status', 'approved').not('latitude', 'is', null).lt('start_time', to).gte('end_time', from);
+    let rq = db.from('world_events').select('id,name,start_time,end_time,venue').eq('status', 'approved').not('latitude', 'is', null).lt('start_time', to).gt('end_time', from);   // one that ended at 12 AM isn't on this day
     for (const w of PF_WORDS(q)) rq = rq.ilike('name', '%' + w + '%');
     const { data } = await rq.limit(6).then((r) => r, () => ({ data: [] }));
     if (my !== scEvSeq) return;
@@ -16606,7 +16618,7 @@ function scPickedCard(e) {
   const first = String(e.name || '?').trim().charAt(0).toUpperCase();
   box.hidden = false;
   box.innerHTML = '<span class="sc-ec-img">' + (e.image_url ? '<img src="' + tmEsc(e.image_url) + '" alt="">' : '<b>' + tmEsc(first) + '</b>') + '</span>'
-    + '<span class="sc-ec-tx"><b>' + tmEsc(e.name) + '</b><small>' + tmEsc(tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time)) + '</small>'
+    + '<span class="sc-ec-tx"><b>' + tmEsc(e.name) + '</b><small>' + tmEsc((evRuns(e) ? wtWhen(e) : tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time))) + '</small>'
     + (scHost(e) ? '<small>Hosted by ' + tmEsc(scHost(e)) + '</small>' : '') + '</span><button type="button" class="linkish" id="sc-ec-change">Change</button>';
   $('sc-ec-change').onclick = () => { scWhere.eventId = null; scMade = null; scWhereDraw(); };
 }
@@ -17248,7 +17260,7 @@ function eaList() {
   if (!eaState.found.length) { box.innerHTML = '<p class="sub">No Suna events by that name in the next 60 days.</p>'; }
   for (const e of eaState.found) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'ea-opt'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(!!eaState.ev && eaState.ev.id === e.id));
-    b.innerHTML = (e.image_url ? '<img alt="" loading="lazy" src="' + tmEsc(e.image_url) + '">' : '<span class="ea-ph"></span>') + '<span><b>' + tmEsc(e.name) + '</b><small>' + tmEsc(tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time)) + '</small></span><i aria-hidden="true"></i>';
+    b.innerHTML = (e.image_url ? '<img alt="" loading="lazy" src="' + tmEsc(e.image_url) + '">' : '<span class="ea-ph"></span>') + '<span><b>' + tmEsc(e.name) + '</b><small>' + tmEsc((evRuns(e) ? wtWhen(e) : tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time))) + '</small></span><i aria-hidden="true"></i>';
     const im = b.querySelector('img'); if (im) im.onerror = () => { im.replaceWith(Object.assign(document.createElement('span'), { className: 'ea-ph' })); };
     b.onclick = () => { eaState.ev = e; eaList(); };
     box.appendChild(b);
@@ -17258,7 +17270,7 @@ function eaList() {
 async function eaForm() {
   eaShow('form'); const e = eaState.ev, newEv = eaState.newEv;
   $('ea-new').hidden = !newEv; $('ea-link-wrap').hidden = eaState.kind === 'host';
-  $('ea-evcard').innerHTML = e ? '<div class="ea-card">' + (e.image_url ? '<img alt="" src="' + tmEsc(e.image_url) + '" onerror="this.remove()">' : '') + '<span><b>' + tmEsc(e.name) + '</b><small>' + tmEsc(tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time)) + '</small></span></div>' : '';
+  $('ea-evcard').innerHTML = e ? '<div class="ea-card">' + (e.image_url ? '<img alt="" src="' + tmEsc(e.image_url) + '" onerror="this.remove()">' : '') + '<span><b>' + tmEsc(e.name) + '</b><small>' + tmEsc((evRuns(e) ? wtWhen(e) : tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmRange(e.start_time, e.end_time || e.start_time))) + '</small></span></div>' : '';
   $('ea-h').textContent = eaState.kind === 'host' ? 'Ask to go or host' : newEv ? 'Add an event' : 'Attend';
   $('ea-inside').hidden = !e; $('ea-err-s').hidden = true;
   if (e) {
@@ -19531,7 +19543,6 @@ async function plOpenSrc(h) {
   if (h.kind === 'place_claim') { switchTab('claims'); return; }
   if (h.kind === 'earn_venue') { switchTab('evenues'); return; }
   if (h.kind === 'organiser' || h.kind === 'partner') { await loadOrgs(); const o = ogRows.find((x) => x.id === h.id || x.slug === h.id); ogSel = o ? o.id : null; switchTab('orgs'); if (o) { renderOrgs(); ogDetail(); } return; }
-  if (h.ev_status === 'pending') { switchTab('wait'); hmGo({ g: 'listings', row: 1, sel: 'ev:' + h.ev_id }); return; }
   history.replaceState(history.state, '', location.pathname + location.search + '#event=' + encodeURIComponent(h.ev_id)); evOpenFromHash();
 }
 function plToast(text, undo) {
@@ -20137,7 +20148,7 @@ function avTimes(start, end) {
 /* AV-LOGIC-END */
 let avHours = { days: [1, 2, 3, 4, 5], start: '10:00', end: '18:00' }, avEvents = [], avJoined = new Set(), avProps = [], avJoin = null, tpFor = null;
 const avHoursLine = () => avClock(avHours.start) + ' to ' + avClock(avHours.end);
-const avWhen = (e) => tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmClock(Date.parse(e.start_time)) + ' to ' + tmClock(e.end_time ? Date.parse(e.end_time) : Date.parse(e.start_time) + 3 * 3600000);
+const avWhen = (e) => evRuns(e) ? wtWhen(e) : tmDayShort(tmDay(Date.parse(e.start_time))) + ', ' + tmClock(Date.parse(e.start_time)) + ' to ' + tmClock(e.end_time ? Date.parse(e.end_time) : Date.parse(e.start_time) + 3 * 3600000);
 const avWin = (p) => tmClock(Date.parse(p.starts_at)) + ' to ' + tmClock(Date.parse(p.ends_at));
 const avOfficeLine = (p) => avDaysLabel(p.days) + ' ' + avClock(String(p.start_time).slice(0, 5)) + ' to ' + avClock(String(p.end_time).slice(0, 5));
 const avStepHtml = (p) => { const w = avStep(p); return '<span class="av-st' + (w === 'Approved' ? ' ok' : w === 'Not approved' ? ' no' : '') + '">' + (p.status === 'agreeing' ? p.agreed.length + ' of ' + p.people + ' agreed' : w) + '</span>'; };
@@ -20810,8 +20821,9 @@ function snWhen(e) {
   const a = Date.parse(e.start_time), b = Date.parse(e.end_time); if (!Number.isFinite(a)) return '';
   const day = (t) => { const k = tmKL(t); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][k.wd] + ' ' + k.d + ' ' + TM_MON[k.m].slice(0, 3) + ' ' + k.y; };
   const hm = (t) => { const k = tmKL(t); const h = k.h % 12 || 12; return h + (k.min ? ':' + String(k.min).padStart(2, '0') : ':00') + ' ' + (k.h < 12 ? 'AM' : 'PM'); };
-  const same = Number.isFinite(b) && day(a) === day(b);
+  const mid = b > a && tmKL(b).h === 0 && tmKL(b).min === 0, same = Number.isFinite(b) && day(a) === day(mid ? b - 1 : b);
   const s = (e.sessions || []).length > 1 ? ', ' + e.sessions.length + ' sessions' : '';
+  if (mid && !same) return day(a) + ' to ' + day(b - 1) + ', ' + hm(a) + ' to ' + hm(b) + s;   // 12 AM ends the evening before it
   return day(a) + ', ' + hm(a) + (Number.isFinite(b) ? ' to ' + (same ? '' : day(b) + ', ') + hm(b) : '') + s;
 }
 const snRM = (v) => { const n = Number(v); return 'RM' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); };

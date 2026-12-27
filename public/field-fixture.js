@@ -202,6 +202,9 @@
   // W-402 part 2: tasks on the board, one tied to an event, files sent for review.
   var EV1 = event(9, { start_time: at(TODAY, '19:00'), end_time: at(TODAY, '22:00'), name: 'Christmas Lights at Pavilion', venue: 'Pavilion KL', gallery: [] });
   T.world_events.push(EV1, COFFEE);
+  // The staff email's link: a waiting run kept as ending at 12 AM on the Monday, the same one live, and a waiting one that's over.
+  if (/[?&]evmid=1/.test(location.search)) { var RUN = { start_time: '2027-01-22T10:00:00Z', end_time: '2027-01-24T16:00:00Z', recurrence_type: 'period', daily_start_time: '18:00:00', daily_end_time: '00:00:00', image_url: PIC, hours_text: 'Fri 22 to Sun 24 Jan, 6pm–12am daily' };
+    T.world_events.push(event(90, Object.assign({ status: 'pending', name: 'Riverside Night Market' }, RUN)), event(91, Object.assign({ name: 'Live Night Market' }, RUN)), event(92, { status: 'pending', name: 'Finished market', start_time: iso(NOW - 3 * D), end_time: iso(NOW - 2 * D) })); }
   T.staff_tasks = [
     { id: id(1900), title: 'Photograph 5 cafes on Jalan Petaling', assignee: AINA, status: 'todo', due_on: addDay(TODAY, 1), note: null, event_id: null, created_at: iso(NOW - 5 * H), created_by: AINA },   // PQA-11: one she made herself
     { id: id(1901), title: 'Shot list: the tree, the crowd, 3 stalls, one reel', assignee: AINA, status: 'todo', due_on: TODAY, note: 'Ask for Farah at the info desk.', event_id: EV1.id, remind_at: at(TODAY, '17:00'), reminder_sent_at: null, created_at: iso(NOW - 4 * H) },
@@ -504,7 +507,7 @@
     lead12(1, 'Kopi Kaki Collective', ['business_chat', 'event_submission', 'order', 'staff_lead'], [['Mei', 'Owner'], ['Daniel', '', undefined, '']], 'new', 48, { k: 'none', d: 2 }, { k: 'reply', to: 'business_chat' }, { from: 'business_chat', plan: null, same: [{ id: id(7109), name: 'Kopi Kaki', city: 'Kuala Lumpur' }], history: [
       { kind: 'business_chat', id: 'c1', at: iso(NOW - 48 * H), said: [{ role: 'visitor', text: 'Do you have a partner plan?' }, { role: 'suna', text: 'Yes. Here is what it includes.' }] }, { kind: 'event_submission', id: 's1', at: iso(NOW - 72 * H), ev_id: id(502), ev_name: 'Saturday Market', ev_status: 'approved' },
       { kind: 'order', id: 'o1', at: iso(NOW - 96 * H), amount: 26500, currency: 'myr', step: 'closed', items: [{ key: 'content_kit' }] }, { kind: 'staff_lead', id: 'l1', at: iso(NOW - 130 * H), by: 'Hana Aziz', said: null }] }),
-    lead12(2, 'Lantern Studio', ['event_submission'], [['Daniel']], 'new', 30, { k: 'none', d: 1 }, { k: 'event', id: id(501), name: 'Paper lanterns' }, { with: HANA, city: 'Singapore' }),
+    lead12(2, 'Lantern Studio', ['event_submission'], [['Daniel']], 'new', 30, { k: 'none', d: 1 }, { k: 'event', id: id(503), name: 'Paper lanterns' }, { with: HANA, city: 'Singapore' }),
     lead12(3, 'Rumah Batik Studio', ['staff_lead'], [['Nadia']], 'following_up', 200, { k: 'quiet', d: 5, late: true }, { k: 'follow' }, { with: HANA, last_contact_at: iso(NOW - 120 * H) }),
     lead12(4, 'Riverside Jazz Nights', ['contact_form'], [['Sam']], 'following_up', 3, { k: 'replied' }, { k: 'reply', to: 'contact_form' }, { with: ZUL, city: 'Melbourne', last_contact_at: iso(NOW - 60 * H) }),
     lead12(5, 'Sentul Arts Collective', ['order', 'organiser'], [['Aina']], 'paying', 100, { k: 'ok' }, { k: 'order', id: 'cs_fixture', step: 'details_in', due: addDay(TODAY, 2) }, { with: ZUL }),
