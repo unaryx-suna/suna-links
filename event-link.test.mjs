@@ -73,6 +73,15 @@ else {
     assert.deepEqual(r.back, [['2027-01-22', '2027-01-24', '', true, true], ['2027-01-22', '2027-01-22', '', true, true], ['2027-01-22', '2027-01-24', '', true, true]]); assert.deepEqual(r.box, [['2027-01-24', '01:00', true], ['2027-01-22', '02:00', true], ['2027-01-24', '02:00', true]]);
     assert.deepEqual(r.dh.map((x) => x.end), ['01:00', '23:00', '02:00']); assert.equal(r.d, '01:00'); assert.deepEqual(r.no, ['Closes before it opens']);
   } finally { await ctx.close(); } });
+  await t('a shift’s event search clears the last names it found, and offers a late event on its last night only (Dex 27 Dec 14:34)', async () => { const { ctx, p } = await open('light', 1440, '/field', ''); try {
+    await p.evaluate(() => switchTab('shifts')); await p.waitForTimeout(900); await p.locator('.sh-cell').filter({ visible: true }).first().click(); await p.waitForTimeout(400);
+    await p.evaluate(() => { const T = (d, h) => new Date('2027-01-' + d + 'T' + h + ':00+08:00').toISOString(), E = ['Night Market One', 'Night Market Two', 'Lantern Walk'].map((name, i) => ({ id: 'e' + i, name, venue: 'Hall', start_time: T('22', '18:00'), end_time: T('25', '01:00') })), f = window.fetch;
+      window.fetch = async (...a) => { const u = decodeURIComponent(String(a[0].url || a[0])).replace(/\+/g, ' '); if (!/world_events/.test(u) || !/ilike/.test(u)) return f(...a); const w = [...u.matchAll(/ilike\.[%*]([^%*&]+)[%*]/g)].map((m) => m[1].toLowerCase()); return new Response(JSON.stringify(E.filter((e) => w.every((x) => e.name.toLowerCase().includes(x)))), { status: 200, headers: { 'content-type': 'application/json' } }); };
+      tmCell.day = '2027-01-24'; scWhere.kind = 'event'; scWhereDraw(); });
+    const type = async (s) => { await p.fill('#sc-eq', s); await p.waitForTimeout(700); return p.evaluate(() => [$('sc-eres').querySelectorAll('button').length, $('sc-eres').querySelectorAll('p').length]); };
+    assert.deepEqual(await type('night'), [2, 0]); assert.deepEqual(await type('night market'), [2, 0], 'the same two, not four'); assert.deepEqual(await type('lantern'), [1, 0]); assert.match(await p.innerText('#sc-eres'), /Lantern Walk/); assert.deepEqual(await type('nothing here'), [0, 1], 'only the line that says none');
+    await p.evaluate(() => { tmCell.day = '2027-01-25'; }); assert.deepEqual(await type('night'), [0, 1], 'not the morning after');
+  } finally { await ctx.close(); } });
   await t('midnight to midnight, or to 11:59 PM, reads as all day', async () => { const { ctx, p } = await open('light', 1440, '/panel/events', '&evmid=1'); try {
     const r = await p.evaluate(() => [['22', '24T23:59'], ['22', '25T00:00'], ['22', '22T23:59'], ['22', '23T00:00']].map(([s, n]) => { const e = { latitude: 3.1478, longitude: 101.6953, start_time: '2027-01-' + s + 'T00:00:00+08:00', end_time: '2027-01-' + n + ':00+08:00' }; return [wtWhen(e), avWhen(e), evDateLine(e)]; }));
     const run = 'Fri 22 to Sun 24 Jan, all day', one = 'Fri 22 Jan, all day'; assert.deepEqual(r[0], [run, run, run]); assert.deepEqual(r[1], [run, run, run]); assert.equal(r[2][0], one); assert.equal(r[3][0], one); assert.equal(r[2][2], 'Fri 22 Jan');

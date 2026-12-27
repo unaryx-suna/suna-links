@@ -16568,7 +16568,8 @@ $('sc-eq').oninput = () => {
     for (const w of PF_WORDS(q)) rq = rq.ilike('name', '%' + w + '%');
     const { data } = await rq.limit(20).then((r) => r, () => ({ data: [] }));
     if (my !== scEvSeq) return;
-    scEvFound = (data || []).filter((e) => { const s = wtLocal(e.start_time, 'Asia/Kuala_Lumpur'); return !e.end_time || wtLastDay(wtLocal(e.end_time, 'Asia/Kuala_Lumpur'), s.day, wtOpens(e, s.hm)).day >= tmCell.day; }).slice(0, 6);   // its last night, not the morning after box.replaceChildren();
+    scEvFound = (data || []).filter((e) => { const s = wtLocal(e.start_time, 'Asia/Kuala_Lumpur'); return !e.end_time || wtLastDay(wtLocal(e.end_time, 'Asia/Kuala_Lumpur'), s.day, wtOpens(e, s.hm)).day >= tmCell.day; }).slice(0, 6);   // its last night, not the morning after
+    box.replaceChildren();
     if (!scEvFound.length) { const n = document.createElement('p'); n.className = 'sub'; n.textContent = 'No event with a map pin by that name that day.'; box.appendChild(n); return; }
     for (const e of scEvFound) { const b = document.createElement('button'); b.type = 'button';
       b.innerHTML = '<b>' + tmEsc(e.name) + '</b><small>' + tmEsc(tmRange(e.start_time, e.end_time || e.start_time) + (e.venue ? '. ' + String(e.venue).split(',')[0] : '')) + '</small>';
