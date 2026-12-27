@@ -78,7 +78,7 @@ else {
     const free = cell.others.filter((o) => !o[2]), busy = cell.others.filter((o) => o[2]);
     if (free.length) { assert.equal(up.length, 1, 'one upsert'); assert.deepEqual(up[0][1].map((r) => r.staff_id), free.map((o) => o[0])); assert.match(up[0][2], /ignore-duplicates/); for (const r of up[0][1]) { assert.equal(r.place_kind, 'event'); assert.equal(r.day, cell.day); assert.equal(r.event_id, '5e000003-0000-4000-8000-000000000003'); } }
     else assert.equal(up.length, 0);
-    assert.equal(await p.textContent('#sh-note'), L.tmEveryoneLine(free.length, busy.map((o) => o[1].split(' ')[0])));
+    assert.equal((await p.textContent('#pl-toast')).trim(), L.tmEveryoneLine(free.length, busy.map((o) => o[1].split(' ')[0])));
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}-everyone.png` });
     assert.deepEqual(errs, []); await ctx.close();
   });
@@ -96,7 +96,7 @@ else {
     await p.click('.sh-cell.k-event >> nth=0'); await p.waitForTimeout(500);
     await p.$eval('#sc-to', (e) => { e.value = '17:00'; e.dispatchEvent(new Event('change', { bubbles: true })); }); await p.click('#sc-form button[type="submit"]'); await p.waitForTimeout(700);
     assert.ok((await p.evaluate(() => window.__rpc)).some((r) => r[0] === 'staff_event_hosts'), 'asks who hosts');
-    assert.match(await p.textContent('#sh-note'), /^(Added to \d+ (person|people)\.|Everyone is already on it\.)/);
+    assert.match(await p.textContent('#pl-toast'), /^(Added to \d+ (person|people)\.|Everyone is already on it\.)/);
     assert.deepEqual(errs, []); await ctx.close();
   });
   await browser.close(); srv.close();
