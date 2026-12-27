@@ -13,7 +13,7 @@ console.log('w455-access');
 
 await t('markup: the access rows take the theme text; Light has its own off track and knob', () => {
   assert.match(html, /\.tm-acc, \.tm-person \{ color: var\(--text\); \}/);
-  assert.match(html, /html\.pnl \.tog \{ background: #CFCDC6; \}/);
+  assert.match(html, /> \.tog \{ background: #D3D2CD; \}/);
   assert.match(html, /html\.pnl \[aria-pressed="true"\] > \.tog \{ background: #5A44C8; \}/);
 });
 
@@ -46,7 +46,7 @@ else {
       assert.deepEqual(rows.map((r) => r[0]), ['Tasks, shifts and hours', 'Events happening', 'Leads they send', 'Finish these (places)', 'Event photos', 'Claims and organisers', 'Orders and payments']);
       for (const r of rows) assert.equal(r[1], theme === 'light' ? 'rgb(20, 15, 46)' : 'rgb(255, 255, 255)', r[0] + ' label colour');
       const off = rows.filter((r) => r[2] === 'false'); assert.ok(off.length, 'the fixture has an off switch');
-      for (const r of off) assert.equal(r[3], theme === 'light' ? 'rgb(207, 205, 198)' : 'rgb(47, 50, 49)', r[0] + ' off track');
+      for (const r of off) assert.equal(r[3], theme === 'light' ? 'rgb(211, 210, 205)' : 'rgb(47, 50, 49)', r[0] + ' off track');
       assert.equal(rows[0][4], 'true', 'the always-on row stays disabled'); assert.equal(await p.$eval('#tp-access .tm-acc[aria-disabled="true"]', (e) => getComputedStyle(e).opacity), '0.7');
       if (SHOTS) { await p.evaluate(() => document.getElementById('tp-can').scrollIntoView({ block: 'center' })); await p.screenshot({ path: `${SHOTS}/${theme}-${w}-can-see.png` }); }
       assert.deepEqual(errs, []); await ctx.close();
