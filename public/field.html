@@ -13305,7 +13305,7 @@ function orDraftsBox(o, up = [], link = null, err = '') {
 /** Where the order is for and what the buyer sent (Web 27 Dec 21:59): the place she typed, or the event or place she picked on Suna (orPlaces). */
 function orSent(o) {
   const ln = (k, v, cp) => v ? '<div class="ln"><span class="k">' + k + '</span><span>' + v + '</span>' + (cp ? '<button type="button" class="cp" data-copy="' + clEsc(cp) + '">Copy</button>' : '') + '</div>' : '';
-  const place = o.venue_name || o.place_name || '', addr = o.venue_name ? o.venue_address : o.place_address, n = (o.detail_photos || []).length;
+  const pl = (typeof orPl !== 'undefined' && orPl[o.event_or_venue_id]) || {}, place = o.venue_name || pl.name || '', addr = o.venue_name ? o.venue_address : pl.address, n = (o.detail_photos || []).length;
   const links = (o.brand_links || []).filter((l) => /^https:\/\/[^\s"'<>]+$/i.test(l)).map((l) => '<a href="' + clEsc(l) + '" target="_blank" rel="noopener noreferrer">' + clEsc(l.replace(/^https:\/\/(www\.)?/i, '').replace(/\/$/, '')) + '</a>').join('<br>');
   const s = ln('Place', clEsc(place), place) + ln('Address', clEsc(addr || ''), addr) + ln('Date', clEsc(orDate(o.event_date))) + ln('Notes', clEsc(o.event_details || '').replace(/\r?\n/g, '<br>')) + ln('Links', links) + ln('Photos', n ? String(n) : '');
   return s ? '<div class="od-org od-for"><h2>Details</h2>' + s + '</div>' : '';
@@ -13324,7 +13324,7 @@ function orDetail(o) {
     return '<button type="button" class="od-ck' + (done ? ' done' : '') + '"' + (done || !act ? ' disabled' : ' data-or="' + act + '" data-id="' + id + '"') + '><i>' + (done ? '✓' : '') + '</i><span>' + label + '</span>' + note + '</button>'; }).join('');
   const ours = ck.filter((c) => !c.step).map((c) => '<button type="button" class="od-ck' + (c.done ? ' done' : '') + '"' + (c.done ? ' disabled' : ' data-or-check="' + clEsc(c.item + ':' + c.task) + '" data-id="' + id + '"') + '><i>' + (c.done ? '✓' : '') + '</i><span>' + clEsc(c.label) + '</span><em class="' + (c.overdue ? 'late' : '') + '">' + clEsc(c.due ? orDate(c.due) : '') + '</em></button>').join('');
   return '<button type="button" class="hm-b bk" data-or-close>Back</button>'
-    + '<div class="od-org"><h2>' + clEsc(orWho(o) || 'Order') + '</h2>' + ln('Name', o.contact_name) + ln('Email', o.email) + ln('Phone', o.phone) + ln('Post to', o.post_to || o.address) + '</div>' + orSent(o)
+    + '<div class="od-org"><h2>' + clEsc(orWho(o) || 'Order') + '</h2>' + ln('Name', o.contact_name) + ln('Email', o.email) + ln('Phone', o.phone) + ln('Post to', o.post_to || o.address) + '</div><div style="display:contents" data-or-for="' + clEsc(o.session_id) + '">' + orSent(o) + '</div>'
     + '<div class="od-ord"><div><small>Order</small><b>' + clEsc(items) + '</b></div>' + (dr ? '<div class="rd">' + (o.ready_by ? '<b>Ready by ' + clEsc(orDay(o.ready_by)) + '</b>' : '') + (o.round ? '<small>Round ' + Number(o.round.n) + ' of ' + Number(o.round.of) + '</small>' : '') + '</div>' : '<b>' + (o.ready_by ? 'Ready ' + clEsc(orDate(o.ready_by)) : '') + '</b>') + '</div>'
     + (dr ? '<div class="od-dr" data-or-dr="' + id + '">' + orDraftsBox(o, (orUp[o.session_id] || {}).up, (orUp[o.session_id] || {}).link, (orUp[o.session_id] || {}).err) + '</div><div id="or-form-' + id + '"></div>' : '')
     + '<p class="od-h">Steps</p>' + steps + (ours ? '<p class="od-h">We provide</p>' + ours : '')
@@ -14379,19 +14379,20 @@ async function orCall(body) {
   if (!res.ok) throw new Error(json.message || (json.error === 'step' ? 'Not at this step (it is ' + (OR_STEP[json.step] || json.step) + ').' : json.error) || ('oneoff-order ' + res.status));
   return json;
 }
-/** The order keeps only the id of an event or place picked on Suna: put its name and address on the row. A failed read leaves them off. */
-async function orPlaces(rows) {
-  const ids = [...new Set(rows.filter((o) => !o.venue_name && o.event_or_venue_id).map((o) => o.event_or_venue_id))]; if (!ids.length) return;
-  const get = (t, c) => db.from(t).select(c).in('id', ids).then((r) => r.data || [], () => []);
-  const [ev, lm] = await Promise.all([get('world_events', 'id,name,venue'), get('landmarks', 'id,name,address')]);
-  for (const o of rows) { const e = ev.find((x) => x.id === o.event_or_venue_id), l = lm.find((x) => x.id === o.event_or_venue_id); if (!o.venue_name && (e || l)) { o.place_name = (e || l).name; o.place_address = e ? e.venue : l.address; } }
+/** The order keeps only the id of an event or place picked on Suna. Its name is read when that order opens (the counts load orders on every page, so not there), then only the Details card is drawn again. */
+const orPl = {};
+async function orPlaceRead(o) {
+  const id = o.event_or_venue_id; if (o.venue_name || !id || id in orPl) return; orPl[id] = null;
+  const get = (t, c) => db.from(t).select(c).eq('id', id).limit(1).then((r) => (r.data || [])[0], () => null);
+  const [e, l] = await Promise.all([get('world_events', 'id,name,venue'), get('landmarks', 'id,name,address')]);
+  if (!e && !l) { delete orPl[id]; return; } orPl[id] = { name: (e || l).name, address: e ? e.venue : l.address };
+  for (const b of document.querySelectorAll('[data-or-for="' + o.session_id + '"]')) b.innerHTML = orSent(o);
 }
 async function loadOrders(render) {
   let out, qa = null;   // Web 27 Dec 20:18: with 'Show test data' on, Stripe's test orders come too; the server sends them only when asked
   try { [out, qa] = await Promise.all([orCall({ action: 'list' }), pnShowTest() ? orCall({ action: 'list', test: true }).catch(() => null) : null]); }
   catch (e) { if (render) { $('or-list').innerHTML = ''; $('or-note').hidden = false; listFail($('or-note'), 'orders', () => loadOrders(true)); } return; }
   orRows = out.orders || []; const had = new Set(orRows.map((x) => x.session_id)); for (const x of (qa && qa.orders) || []) if (orTest(x) && !had.has(x.session_id)) orRows.push(x);
-  await orPlaces(orRows);
   const n = Number(out.due_today) || 0;
   $('orders-count').textContent = String(n);
   $('orders-count').classList.toggle('zero', n === 0);
@@ -14404,7 +14405,7 @@ function renderOrders() {
   $('or-note').textContent = 'Nothing to deliver. When an organiser buys a package, it shows here with its next step.';   // W-446 PF-7
   const o = orOpen && orRows.find((x) => x.session_id === orOpen);
   // W-308 H/I: by ready-by, late first; one order opens its steps and what we provide.
-  $('or-list').innerHTML = o ? orDetail(o) : orSort(orRows).map((x) => orListCard(x)).join('');
+  $('or-list').innerHTML = o ? orDetail(o) : orSort(orRows).map((x) => orListCard(x)).join(''); if (o) orPlaceRead(o);
 }
 /* P-010: the alerts. Home shows only what somebody paid, a payment that went wrong, and a plan that ended; a report reads its post's
    place and poster from here. New listings, orders and organisers have their own rows on Home. */
@@ -20502,7 +20503,7 @@ function dkOrders() {
   const sel = rows.find((o) => o.session_id === dkOrSel);
   // The selected order is the phone's card, with all its actions (pane-orders' click handler runs them).
   // W-308 DEX-142 I: the same one-order view as the phone (organiser card, Steps, We provide, Ask for details again).
-  if (sel) { rp.innerHTML = orDetail(sel); const bk = rp.querySelector('[data-or-close]'); if (bk) bk.remove(); }
+  if (sel) { rp.innerHTML = orDetail(sel); orPlaceRead(sel); const bk = rp.querySelector('[data-or-close]'); if (bk) bk.remove(); }
   else rp.appendChild(dkEl('p', 'sub', 'Pick an order.'));
   wrap.append(l, rp); box.replaceChildren(wrap);
 }
