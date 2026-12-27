@@ -898,7 +898,7 @@
   html.pnl .sh-key i { background: #fff; } html.pnl .sh-key i.k-place { background: #EEEBFF; } html.pnl .sh-key i.k-event { background: #BFE0B4; }
   #shift-cell-sheet .sc-line { margin: 8px 0 0; }
   /* W-446 Leads: Clear popover, Undo toast, the folded 'No contact yet' row, Add details */
-  .pl-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 60; display: flex; gap: 14px; align-items: center; padding: 12px 18px; border-radius: 14px; background: #fff; color: #140F2E; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  .pl-toast { box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px); position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 60; display: flex; gap: 14px; align-items: center; padding: 12px 18px; border-radius: 14px; background: #fff; color: #140F2E; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
   .pl-toast .linkish { color: var(--pur); } .pl-toast .hm-b { min-height: 44px; margin: 0; border: 1px solid rgba(20,15,46,.35); background: #fff; color: #140F2E; }
   .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
   html.pna:not(.pnl) .tag.bad { background: rgba(229,72,77,.20); color: #FF8A8E; }   /* W-446 PF-13: the due label in dark */
@@ -16552,7 +16552,7 @@ $('sc-form').onsubmit = async (e) => {
     let line = all ? tmAllLine(rows, plan) : '';
     if (where === 'event' && !all) line = await tmEveryoneOnEvent({ staff_id: p.id, day, starts_at: t.starts_at, ends_at: t.ends_at, event_id: scWhere.eventId, count_kinds: scWhere.counts, published: s ? !!s.published : false });   // W-457
     scSnap = ''; scClose(true); await tmLoadTeam().catch(() => {}); renderShifts();
-    if (line) { $('sh-note').hidden = false; $('sh-note').textContent = line; }
+    if (line) { $('sh-note').hidden = false; $('sh-note').textContent = line; plToast(line); }   // the note is under the week; the bar is seen at once
   } finally { btn.disabled = false; scSaveState(); }
 };
 /* ── W-442: the Where / Who part of the shift sheet ── */
@@ -16762,7 +16762,7 @@ $('sc-n-draft').onclick = () => scNewSave(false);
 
 $('sc-off').onclick = async () => {
   const { s, day } = tmCell; if (!s) return; const bad = (m) => { $('sc-note').hidden = false; $('sc-note').textContent = m || 'Didn’t save. Try again.'; }; $('sc-note').hidden = true;
-  const done = async (line) => { scSnap = ''; scClose(true); await tmLoadTeam().catch(() => {}); renderShifts(); if (line) { $('sh-note').hidden = false; $('sh-note').textContent = line; } };
+  const done = async (line) => { scSnap = ''; scClose(true); await tmLoadTeam().catch(() => {}); renderShifts(); if (line) { $('sh-note').hidden = false; $('sh-note').textContent = line; plToast(line); } };
   if (scWhere.who !== 'day') { const { error } = await db.from('shifts').delete().eq('id', s.id); if (error) bad(); else await done(''); return; }
   // Everyone: the shifts of that day, but never one somebody has clocked in to (nor the QA staff's). Asks once, by name.
   const f = await tmDayFacts(day); if (!f) { bad(); return; }
