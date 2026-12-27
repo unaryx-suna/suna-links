@@ -877,6 +877,8 @@
         { id: id(1402), kind: 'partner_joined', title: 'Fixture Org joined', created_at: iso(NOW - 26 * H), read_at: null, test: true },
         { id: id(1403), kind: 'event_live', title: 'Lantern Studio’s Paper lanterns workshop is live', created_at: iso(NOW - 2 * H), read_at: null, test: false },   // W-446: information items
         { id: id(1404), kind: 'claim_approved', title: 'Priya Nair now runs Bangsar Makers Market’s page', created_at: iso(NOW - 3 * H), read_at: null, test: false }] });
+      if (ob && ob.action === 'list' && ob.test === true) return json({ ok: true, due_today: 0, orders: [{ session_id: 'cs_test_fixture2712', email: 'qa@example.test', business: 'QA Kit 2712 - delete me', country: 'MY', currency: 'myr', amount_total: 26500, livemode: false, step: 'details_in', created_at: iso(NOW - H),
+        items: [{ key: 'content_kit', qty: 1 }], ready_by: iso(NOW + 6 * D).slice(0, 10), guarantee: false, rounds_used: 0, extra_rounds_paid: 0, drafts_url: null, staff_note: '', checklist: [] }] });   // test orders, only when asked
       if (ob && ob.action === 'list') return json({ ok: true, due_today: 1, orders: [
         { session_id: 'cs_test_fixture0001', email: 'org@example.test', country: 'MY', currency: 'myr', amount_total: 20000, livemode: false, step: 'details_in',
           items: [{ key: 'content_kit', qty: 1 }], event_date: iso(NOW + 20 * D).slice(0, 10), ready_by: iso(NOW).slice(0, 10), guarantee: false, rounds_used: 0, extra_rounds_paid: 0,

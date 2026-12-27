@@ -149,6 +149,7 @@
   /* W-284: Orders (one-off packages, I-740) */
   .or-step { font-size: 12px; border-radius: 999px; padding: 3px 9px; background: rgba(var(--p1-r), .22); color: var(--p9); }
   .or-step.due { background: rgba(255,107,107,.18); color: var(--danger); }
+  .dk-tbl :is(.cl-tag, .or-test) { white-space: nowrap; }
   .or-test { font-size: 11px; font-weight: 800; letter-spacing: .06em; border-radius: 6px; padding: 2px 7px; margin-left: 6px; background: rgba(255,255,255,.14); color: var(--muted, #b9b4c9); vertical-align: middle; }
   .or-note { width: 100%; min-height: 60px; }
   /* W-308 DEX-142 G/H/I (Brian 12:28): Inbox, Orders by ready-by, one order with its ticks */
@@ -3592,7 +3593,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v264';
+const BUILD = 'field-v265';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -13224,7 +13225,7 @@ function orCard(o, today) {
     const next = orNext(o.step), cls = (a) => (a === next ? 'primary' : 'ghost');
     const row = (k, v) => v ? '<div class="cl-row"><span class="k">' + k + '</span><span>' + v + '</span></div>' : '';
     // W-307 (12): a Stripe TEST order says so (shown, never filtered out: Brian's test order must be findable).
-    const test = o.livemode === false || /^cs_test_/.test(String(o.session_id || ''));
+    const test = orTest(o);
     return '<div class="card cl-card"><div class="cl-top"><b>' + clEsc(orWho(o) || o.email || 'Order') + (test ? '<span class="or-test">Test</span>' : '') + '</b><span class="or-step' + (orDue(o, today) ? ' due' : '') + '">' + clEsc(OR_STEP[o.step] || o.step) + (orDue(o, today) ? ', due' : '') + '</span></div>'
       + row('Items', items)
       + row('Paid', cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (o.country ? ', ' + clEsc(o.country) : '') + (o.guarantee ? ', guarantee' : ''))
@@ -13253,8 +13254,9 @@ function orSort(rows) {
   const fin = (o) => ['delivered', 'closed', 'refunded'].includes(o.step) ? 1 : 0;
   return rows.slice().sort((a, b) => fin(a) - fin(b) || (orLate(b) - orLate(a)) || String(a.ready_by || '9999').localeCompare(String(b.ready_by || '9999')) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
 }
+const orTest = (o) => o.livemode === false || /^cs_test_/.test(String(o.session_id || ''));
 function orListCard(o) {
-  const late = orLate(o), nt = orNextTask(o), test = o.livemode === false || /^cs_test_/.test(String(o.session_id || ''));
+  const late = orLate(o), nt = orNextTask(o), test = orTest(o);
   const [w, k] = late ? ['Late', 'late'] : (OR_CHIP[o.step] || [String(o.step || '').toUpperCase(), '']);
   const items = (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(', ');
   const line = late && nt && nt.due ? nt.label.replace(/\s*\(.*\)$/, '').replace(/ sent$/, '') + ' due ' + orDate(nt.due) : o.ready_by ? 'Ready ' + orDate(o.ready_by) : '';
@@ -14372,10 +14374,10 @@ async function orCall(body) {
   return json;
 }
 async function loadOrders(render) {
-  let out;
-  try { out = await orCall({ action: 'list' }); }
+  let out, qa = null;   // Web 27 Dec 20:18: with 'Show test data' on, Stripe's test orders come too; the server sends them only when asked
+  try { [out, qa] = await Promise.all([orCall({ action: 'list' }), pnShowTest() ? orCall({ action: 'list', test: true }).catch(() => null) : null]); }
   catch (e) { if (render) { $('or-list').innerHTML = ''; $('or-note').hidden = false; listFail($('or-note'), 'orders', () => loadOrders(true)); } return; }
-  orRows = out.orders || [];
+  orRows = out.orders || []; const had = new Set(orRows.map((x) => x.session_id)); for (const x of (qa && qa.orders) || []) if (orTest(x) && !had.has(x.session_id)) orRows.push(x);
   const n = Number(out.due_today) || 0;
   $('orders-count').textContent = String(n);
   $('orders-count').classList.toggle('zero', n === 0);
@@ -20399,7 +20401,7 @@ function dkOrders() {
   if (!rows.some((o) => o.session_id === dkOrSel)) dkOrSel = rows[0] ? rows[0].session_id : null;
   const wrap = dkEl('div', 'dk-or'), l = dkEl('div', 'l'), rp = dkEl('div', 'rp');
   // W-446 (OD-web-PF-7): numbers on top only when there is something: orders to deliver, paid to us this month.
-  const month = tmDay(Date.now()).slice(0, 7), live = orRows.filter((o) => o.step !== 'refunded' && !o.test);
+  const month = tmDay(Date.now()).slice(0, 7), live = orRows.filter((o) => o.step !== 'refunded' && !orTest(o));
   const paid = live.filter((o) => String(o.created_at || '').slice(0, 7) === month).reduce((a, o) => a + Number(o.amount_total || 0), 0) / 100;
   const cur = (OR_SYM[String((live[0] || {}).currency || 'myr').toLowerCase()] || 'RM');
   const tiles = [[groups.todo.length, groups.todo.length === 1 ? 'Order to deliver' : 'Orders to deliver'], [paid ? cur + paid.toLocaleString('en-US') : 0, 'Paid to us this month']].filter(([n]) => n);
@@ -20422,7 +20424,7 @@ function dkOrders() {
     for (const o of rows) {
       const tag = dkOrStepTag(o), cur = OR_SYM[String(o.currency).toLowerCase()] || '';
       const tr = dkEl('tr', o.session_id === dkOrSel ? 'on' : '');
-      tr.innerHTML = '<td>' + clEsc(dkOrName(o)) + '</td><td>' + clEsc(orWho(o) || o.email || '') + '</td><td>' + clEsc(orDate(String(o.created_at || '').slice(0, 10))) + '</td>'
+      tr.innerHTML = '<td>' + clEsc(dkOrName(o)) + '</td><td>' + clEsc(orWho(o) || o.email || '') + (orTest(o) ? '<span class="or-test">Test</span>' : '') + '</td><td style="white-space:nowrap">' + clEsc(orDate(String(o.created_at || '').slice(0, 10))) + '</td>'
         + '<td>' + ((nt) => orLate(o) ? '<span class="cl-tag red">' + clEsc((nt ? nt.label.replace(/\s*\(.*\)$/, '').replace(/ sent$/, '') : tag[1]) + ' due' + ((nt && nt.due) || o.ready_by ? ' ' + orDate((nt && nt.due) || o.ready_by) : '')) + '</span>' : '<span class="cl-tag ' + tag[0] + '">' + clEsc(tag[1]) + '</span>')(orNextTask(o)) + '</td><td class="r">' + clEsc(cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })) + '</td>';
       tr.onclick = () => { dkOrSel = o.session_id; dkOrders(); };
       body.appendChild(tr);
