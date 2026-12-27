@@ -210,7 +210,7 @@
   .od-dr .t .chg { color: #FFB86B; font-weight: 700; } .od-dr .t .ok { color: #91f499; font-weight: 700; }
   .od-dr .say { margin: 4px 0 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
   .od-dr .lk, .od-org .cp { display: inline-flex; align-items: center; justify-content: center; width: auto; height: 36px; min-height: 36px; margin: 8px 8px 0 0; padding: 0 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; background: none; box-shadow: none; color: inherit; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer; }
-  .od-org .cp { margin: 0; flex: none; } html.pna.pnl .od-dr .lk, html.pna.pnl .od-org .cp { border-color: #140F2E; color: #140F2E; } html.pna:not(.pnl) .od-org .cp { color: #fff; }
+  .od-for a { color: inherit; } .od-org .ln .k { flex: 0 0 72px; } .od-org .cp { margin: 0; flex: none; } html.pna.pnl .od-dr .lk, html.pna.pnl .od-org .cp { border-color: #140F2E; color: #140F2E; } html.pna:not(.pnl) .od-org .cp { color: #fff; }
   .od-dr .big { color: rgba(255,255,255,.62); font-size: 14px; } html.pnl .od-dr .big { color: #545867; }
   .od-dr .add { display: grid; place-content: center; justify-items: center; gap: 4px; aspect-ratio: 15 / 11; margin: 0; border: 1px dashed rgba(255,255,255,.4); border-radius: 12px; color: rgba(255,255,255,.75); font-size: 14px; font-weight: 500; cursor: pointer; }
   .od-dr .add i { font-style: normal; font-size: 26px; line-height: 1; } .od-dr input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
@@ -3591,7 +3591,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v268';
+const BUILD = 'field-v269';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -13302,6 +13302,14 @@ function orDraftsBox(o, up = [], link = null, err = '') {
     + (!open ? '' : '<div class="cl-actions">' + (o.step === 'approved' ? '' : '<button type="button" class="' + (next === 'send' ? 'primary' : 'ghost') + '" style="width:auto" data-or-dr-send' + (busy ? ' disabled' : '') + '>Send drafts' + (who ? ' to ' + clEsc(who) : '') + '</button>')
       + '<button type="button" class="' + (next === 'delivered' ? 'primary' : 'ghost') + '" style="width:auto" data-or="delivered" data-id="' + id + '"' + (busy ? ' disabled' : '') + '>Mark delivered</button><button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button></div>');
 }
+/** Where the order is for and what the buyer sent (Web 27 Dec 21:59): the place she typed, or the event or place she picked on Suna (orPlaces). */
+function orSent(o) {
+  const ln = (k, v, cp) => v ? '<div class="ln"><span class="k">' + k + '</span><span>' + v + '</span>' + (cp ? '<button type="button" class="cp" data-copy="' + clEsc(cp) + '">Copy</button>' : '') + '</div>' : '';
+  const place = o.venue_name || o.place_name || '', addr = o.venue_name ? o.venue_address : o.place_address, n = (o.detail_photos || []).length;
+  const links = (o.brand_links || []).filter((l) => /^https:\/\/[^\s"'<>]+$/i.test(l)).map((l) => '<a href="' + clEsc(l) + '" target="_blank" rel="noopener noreferrer">' + clEsc(l.replace(/^https:\/\/(www\.)?/i, '').replace(/\/$/, '')) + '</a>').join('<br>');
+  const s = ln('Place', clEsc(place), place) + ln('Address', clEsc(addr || ''), addr) + ln('Date', clEsc(orDate(o.event_date))) + ln('Notes', clEsc(o.event_details || '').replace(/\r?\n/g, '<br>')) + ln('Links', links) + ln('Photos', n ? String(n) : '');
+  return s ? '<div class="od-org od-for"><h2>Details</h2>' + s + '</div>' : '';
+}
 function orDetail(o) {
   const dr = Array.isArray(o.drafts);
   const id = clEsc(o.session_id), cur = OR_SYM[String(o.currency).toLowerCase()] || '';
@@ -13316,7 +13324,7 @@ function orDetail(o) {
     return '<button type="button" class="od-ck' + (done ? ' done' : '') + '"' + (done || !act ? ' disabled' : ' data-or="' + act + '" data-id="' + id + '"') + '><i>' + (done ? '✓' : '') + '</i><span>' + label + '</span>' + note + '</button>'; }).join('');
   const ours = ck.filter((c) => !c.step).map((c) => '<button type="button" class="od-ck' + (c.done ? ' done' : '') + '"' + (c.done ? ' disabled' : ' data-or-check="' + clEsc(c.item + ':' + c.task) + '" data-id="' + id + '"') + '><i>' + (c.done ? '✓' : '') + '</i><span>' + clEsc(c.label) + '</span><em class="' + (c.overdue ? 'late' : '') + '">' + clEsc(c.due ? orDate(c.due) : '') + '</em></button>').join('');
   return '<button type="button" class="hm-b bk" data-or-close>Back</button>'
-    + '<div class="od-org"><h2>' + clEsc(orWho(o) || 'Order') + '</h2>' + ln('Name', o.contact_name) + ln('Email', o.email) + ln('Phone', o.phone) + ln('Post to', o.post_to || o.address) + '</div>'
+    + '<div class="od-org"><h2>' + clEsc(orWho(o) || 'Order') + '</h2>' + ln('Name', o.contact_name) + ln('Email', o.email) + ln('Phone', o.phone) + ln('Post to', o.post_to || o.address) + '</div>' + orSent(o)
     + '<div class="od-ord"><div><small>Order</small><b>' + clEsc(items) + '</b></div>' + (dr ? '<div class="rd">' + (o.ready_by ? '<b>Ready by ' + clEsc(orDay(o.ready_by)) + '</b>' : '') + (o.round ? '<small>Round ' + Number(o.round.n) + ' of ' + Number(o.round.of) + '</small>' : '') + '</div>' : '<b>' + (o.ready_by ? 'Ready ' + clEsc(orDate(o.ready_by)) : '') + '</b>') + '</div>'
     + (dr ? '<div class="od-dr" data-or-dr="' + id + '">' + orDraftsBox(o, (orUp[o.session_id] || {}).up, (orUp[o.session_id] || {}).link, (orUp[o.session_id] || {}).err) + '</div><div id="or-form-' + id + '"></div>' : '')
     + '<p class="od-h">Steps</p>' + steps + (ours ? '<p class="od-h">We provide</p>' + ours : '')
@@ -14371,11 +14379,19 @@ async function orCall(body) {
   if (!res.ok) throw new Error(json.message || (json.error === 'step' ? 'Not at this step (it is ' + (OR_STEP[json.step] || json.step) + ').' : json.error) || ('oneoff-order ' + res.status));
   return json;
 }
+/** The order keeps only the id of an event or place picked on Suna: put its name and address on the row. A failed read leaves them off. */
+async function orPlaces(rows) {
+  const ids = [...new Set(rows.filter((o) => !o.venue_name && o.event_or_venue_id).map((o) => o.event_or_venue_id))]; if (!ids.length) return;
+  const get = (t, c) => db.from(t).select(c).in('id', ids).then((r) => r.data || [], () => []);
+  const [ev, lm] = await Promise.all([get('world_events', 'id,name,venue'), get('landmarks', 'id,name,address')]);
+  for (const o of rows) { const e = ev.find((x) => x.id === o.event_or_venue_id), l = lm.find((x) => x.id === o.event_or_venue_id); if (!o.venue_name && (e || l)) { o.place_name = (e || l).name; o.place_address = e ? e.venue : l.address; } }
+}
 async function loadOrders(render) {
   let out, qa = null;   // Web 27 Dec 20:18: with 'Show test data' on, Stripe's test orders come too; the server sends them only when asked
   try { [out, qa] = await Promise.all([orCall({ action: 'list' }), pnShowTest() ? orCall({ action: 'list', test: true }).catch(() => null) : null]); }
   catch (e) { if (render) { $('or-list').innerHTML = ''; $('or-note').hidden = false; listFail($('or-note'), 'orders', () => loadOrders(true)); } return; }
   orRows = out.orders || []; const had = new Set(orRows.map((x) => x.session_id)); for (const x of (qa && qa.orders) || []) if (orTest(x) && !had.has(x.session_id)) orRows.push(x);
+  await orPlaces(orRows);
   const n = Number(out.due_today) || 0;
   $('orders-count').textContent = String(n);
   $('orders-count').classList.toggle('zero', n === 0);
