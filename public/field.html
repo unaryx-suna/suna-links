@@ -1796,7 +1796,7 @@
   .cm-ph { display: flex; align-items: center; gap: 12px; } .cm-ph img { width: 96px; height: 60px; border-radius: 12px; object-fit: cover; } .cm-ph .hm-b { min-height: 44px; cursor: pointer; margin: 0; } .cm-fix { margin: 0; min-height: 44px; display: flex; align-items: center; font-weight: 700; } .cm-note { margin: 12px 0 0; color: var(--muted); font-size: 14px; } .cm-ven { display: grid; gap: 2px; } .cm-ven label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 15px; color: var(--text); } .cm-ven input { width: 20px; height: 20px; margin: 0; } .cm-form .sn-sw { margin: 18px 0 0; }
   .cm-dev { display: flex; gap: 8px; margin-left: auto; } .cm-dev .hm-b { margin: 0; } .cm-web { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #F5F5F2; color: #140F2E; } .cm-web.ph { width: 260px; margin: 0 auto; } #app .cm-web > small { display: block; padding: 9px 16px; background: #E6E6E0; color: #45415E; font-size: 14px; } .cm-hero { position: relative; background: #2B2622; display: flex; align-items: center; min-height: 230px; padding: 22px; } .cm-hero .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.45); } .cm-hero div { position: relative; min-width: 0; overflow-wrap: anywhere; } #app .cm-hero b { display: block; color: #fff; font-size: 26px; line-height: 31px; } #app .cm-hero p { margin: 6px 0 0; color: #fff; font-size: 15px; } #app .cm-hero span { display: inline-block; margin: 12px 0 0; padding: 10px 16px; border-radius: 999px; background: #fff; color: #140F2E; font-size: 14px; font-weight: 700; } .cm-rest { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 14px; } .cm-rest i { height: 64px; border-radius: 10px; background: #E6E6E0; } .cm-web.ph .cm-rest { grid-template-columns: 1fr; }
   .cm-app { max-width: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .cm-app .top { display: block; width: 100%; height: 170px; object-fit: cover; background: rgba(127,127,127,.2); } .cm-app > div { padding: 14px 16px 16px; overflow-wrap: anywhere; } .cm-app b { font-size: 17px; } .cm-app p { margin: 2px 0 0; color: var(--muted); font-size: 14px; } .cm-app span { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-size: 14px; font-weight: 700; } .cm-app em { padding: 5px 10px; border-radius: 999px; background: #2E5B3B; color: #fff; font-style: normal; } html.pnl .cm-app em { background: #5A44C8; } #app .cm-app em.end { background: #C2362F; } .cm-earn { max-width: 340px; } html.pnl .cm-form .sn-sw input:not(:checked) { background: #BDBDB8; }
-  .cm-box { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.6); } .cm-box > div { width: min(420px, 100%); padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #1E1F1E; color: var(--text); } html.pnl .cm-box > div { background: #fff; } .cm-box h3 { margin: 0; font-size: 19px; line-height: 25px; overflow-wrap: anywhere; } .cm-box p { margin: 4px 0 0; color: var(--muted); font-size: 15px; } .cm-box .hm-b { min-height: 44px; }
+  .cm-box { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.6); } .cm-box > div { width: min(420px, 100%); padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #1E1F1E; color: var(--text); } html.pnl .cm-box > div { background: #fff; } .cm-box h3 { margin: 0; font-size: 19px; line-height: 25px; overflow-wrap: anywhere; } .cm-box p { margin: 4px 0 0; color: var(--muted); font-size: 15px; } .cm-box p.wn-err { margin-top: 8px; color: #FF8A8E; } html.pnl .cm-box p.wn-err { color: #C4282E; } .cm-box .hm-b { min-height: 44px; }
   @media (max-width: 1199px) { .cm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 899px) { .c8 .hm-a { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; margin-top: 8px; } .cm-more { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 480px) { .cm-form .wn-2:has(.cm-step) { grid-template-columns: minmax(0, 1fr); } .cm-cards { gap: 12px; } .cm-card { padding: 14px 10px; } .cm-hero { min-height: 200px; } }
@@ -3593,7 +3593,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v273';
+const BUILD = 'field-v274';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -14407,7 +14407,7 @@ async function loadOrders(render) {
   if (render && !(render === 'soft' && document.querySelector('#pane-orders :is(input, textarea):focus'))) renderOrders();   // the page's own late read never takes away what she is typing
 }
 /** Pick one order, on a phone and on a computer; orShow also goes there. */
-function orPick(id) { const o = orRows.find((x) => x.session_id === id); orOpen = dkOrSel = id; dkOrTab = !o || dkOrOpen(o) ? 'todo' : o.step === 'refunded' ? 'refunded' : 'delivered'; }
+function orPick(id) { const o = orRows.find((x) => x.session_id === id); orOpen = dkOrSel = id; dkOrTab = !o || dkOrOpen(o) ? 'todo' : o.step; }
 function orShow(id) { orPick(id); switchTab('orders'); }
 let orOpen = null;
 function renderOrders() {
@@ -14487,7 +14487,7 @@ function hmNext(o) {   // the order's one next step, with its day
 function hmPaid() {
   const out = [];
   for (const o of orRows.filter((x) => WT_OUR_MOVE.includes(x.step) && !orTest(x))) { const n   /* a test order is under Test data */ = (o.items || []).length;
-    out.push({ k: 'order', id: o.session_id, at: o.created_at || o.step_at, what: (OR_ITEM[((o.items || [])[0] || {}).key] || 'Order') + (n > 1 ? ' and ' + (n - 1) + ' more' : ''), who: orWho(o) || o.email || '', amount: o.amount_total == null ? '' : hmMoney(Number(o.amount_total) / 100, o.currency), next: hmNext(o) }); }
+    out.push({ k: 'order', id: o.session_id, at: o.created_at || o.step_at, what: (OR_ITEM[((o.items || [])[0] || {}).key] || 'Order') + (n > 1 ? ' and ' + (n - 1) + ' more' : ''), who: orWho(o) || o.email || '', amount: o.amount_total == null ? '' : hmMoney(Number(o.amount_total) / 100, o.currency), next: hmNext(o), late: orLate(o) }); }
   for (const a of ibRows.filter((x) => x.kind === 'partner_joined' && !x.read_at && hmShown(ibTest(x)))) out.push({ k: 'alert', id: a.id, at: a.created_at, what: 'Partner plan', who: a.title || '', amount: hmPlanPaid(a), next: 'Say hello' });
   const now = Date.now();
   for (const t of tkRows.filter((x) => tkState(x, now) === 'claimed' && hmShown(pnTestWords(x.event_name) || pnTestUser({ email: x.buyer_email })))) out.push({ k: 'ticket', id: t.pay_ref || '', at: t.claimed_paid_at, what: 'Ticket for ' + (t.event_name || 'an event'), who: t.buyer_name || t.buyer_email || '', amount: hmMoney(t.amount_due, 'myr'), next: 'Check the payment' });
@@ -14526,7 +14526,7 @@ function hmCount() {   // the two tabs' numbers; Home's in the side menu is both
   set('wait-count', hmLeads().length + hmEvents().length + pzBiz.requests.length + pcRows.length + hmPaid().length); set('inbox-count', hmUnread().length);
 }
 const hmBtn = (to, label, cls) => '<button type="button" class="hm-b' + (cls ? ' ' + cls : '') + '" data-hm="' + hmE(to) + '">' + label + '</button>';
-const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.two ? m.two.map(hmE).join('<br>') : m && m.tag ? '<i class="hm-tag' + (/ due /.test(m.tag) ? ' due' : '') + '">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
+const hmRow = (first, mids, acts) => '<div class="hm-r"><b>' + hmE(first) + '</b><span class="hm-m">' + mids.map((m) => '<span>' + (m && m.two ? m.two.map(hmE).join('<br>') : m && m.tag ? '<i class="hm-tag' + (m.late ? ' due' : '') + '">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
 const hmTable = (cls, cols, rows) => '<div class="hm-t ' + cls + '"><div class="hm-th">' + cols.map((c) => '<span>' + c + '</span>').join('') + '<span></span></div>' + rows.join('') + '</div>';
 const hmSec = (id, name, n, all, body) => '<section class="hm-sec" id="hm-' + id + '"><div class="hm-h"><h2>' + name + '</h2>' + (n ? '<em>' + n + '</em>' : '') + (all ? hmBtn(all, 'See all') : '') + '</div>' + body + '</section>';
 const hmLeadRow = (x) => hmRow(x.r.name, [plWho(x.r) === x.r.name ? '' : plWho(x.r), hmFrom(x.r), wtDay(x.at)], hmBtn('lead:' + x.id, 'Open'));
@@ -14536,7 +14536,7 @@ function hmEventRow(it) {
   return '<div class="hm-r"><button type="button" class="hm-n" data-hm="ev:' + k + '">' + hmE(it.title) + '</button><span class="hm-m"><span>' + hmE((e.organiser || {}).name) + '</span><span>' + hmE(day) + '</span></span><span class="hm-a"><button type="button" class="hm-b" data-hm-down="' + k + '">Turn down</button>'
     + (need ? hmBtn('ev:' + it.key, 'Add the ' + need) : '<button type="button" class="hm-b go" data-hm-ok="' + k + '">Approve</button>') + '</span></div>';
 }
-const hmPaidRow = (p) => hmRow(p.what, [p.who, p.amount, { tag: p.next }], hmBtn(p.k + ':' + p.id, 'Open'));
+const hmPaidRow = (p) => hmRow(p.what, [p.who, p.amount, { tag: p.next, late: p.late }], hmBtn(p.k + ':' + p.id, 'Open'));
 const hmReportRow = (it) => hmRow(it.label, [hmAbout(it), hmWhen(it.at)], hmBtn('rep:' + it.key, 'Open'));
 const HM_REQ = { delete_account: 'Delete my account', data_request: 'Data request', appeal: 'Appeal' };
 const hmReqRow = (x) => hmRow(HM_REQ[x.kind] || 'Request', [x.username || 'No username', hmWhen(x.at)], hmBtn('req:' + x.key, 'Open'));
@@ -14662,7 +14662,7 @@ function orForm(b) {
   if (action === 'delete_test') { orDelete(o); return; }
   const box = root.querySelector('[data-or-dr]'), files = Array.isArray(o.drafts), input = (l, ph) => '<label for="or-v"><span>' + l + '</span></label><input type="text" id="or-v" maxlength="500" autocapitalize="off" autocomplete="off"' + (ph ? ' placeholder="' + ph + '"' : '') + '>';
   if (action === 'refund') { orAsk('Refund ' + orMoney(o) + '?', 'This can’t be undone', 'Refund', '', () => ({ action }), 'Refunded', o); return; }
-  if (action === 'set_ready_by') { orAsk('New ready-by date', 'They’re told, and can cancel for a full refund', 'Set the date', '<suna-when id="or-v" label="New ready-by date" must></suna-when>', (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? { action, date: v } : 'Pick the date'), 'New date set', o); return; }
+  if (action === 'set_ready_by') { orAsk('New ready-by date', ['They get an email', 'They can cancel for a full refund'], 'Set the date', '<suna-when id="or-v" label="New ready-by date" must></suna-when>', (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? { action, date: v } : 'Pick the date'), 'New date set', o); return; }
   if (action === 'drafts_sent') { if (files) { if (box) box.scrollIntoView({ block: 'center' }); return; } orAsk('Send drafts', 'They get an email with the link', 'Send', input('Link to the drafts', 'https://'), (v) => (/^https:\/\//.test(v) ? { action, url: v } : 'Give a link that starts with https://'), 'Drafts sent', o); return; }
   if (files && o.drafts.some((d) => d.status === 'new') && o.step !== 'approved') { orDrState(id).err = OR_DR_ERR.new_drafts; orDrDraw(id); const er = root.querySelector('[data-or-dr] .er'); if (er) er.scrollIntoView({ block: 'center' }); return; }
   const n = files ? new Set(o.drafts.filter((d) => ['new', 'sent', 'approved'].includes(d.status)).map((d) => d.name)).size : 0;
@@ -20513,7 +20513,7 @@ function dkPay() {
 
 function dkOrders() {
   const box = $('dk-or'); if (!box) return; if (!DK.matches) { box.replaceChildren(); return; }
-  const groups = { todo: orRows.filter(dkOrOpen), delivered: orRows.filter((o) => ['delivered', 'closed'].includes(o.step)), refunded: orRows.filter((o) => o.step === 'refunded') };
+  const groups = { todo: orRows.filter(dkOrOpen), delivered: orRows.filter((o) => o.step === 'delivered'), closed: orRows.filter((o) => o.step === 'closed'), refunded: orRows.filter((o) => o.step === 'refunded') };
   const rows = orSort(groups[dkOrTab]);   // W-308 H: late first, then by ready-by
   if (!rows.some((o) => o.session_id === dkOrSel)) dkOrSel = rows[0] ? rows[0].session_id : null;
   const wrap = dkEl('div', 'dk-or'), l = dkEl('div', 'l'), rp = dkEl('div', 'rp');
@@ -20524,8 +20524,8 @@ function dkOrders() {
   const tiles = [[groups.todo.length, groups.todo.length === 1 ? 'Order to deliver' : 'Orders to deliver'], [paid ? cur + paid.toLocaleString('en-US') : 0, 'Paid to us this month']].filter(([n]) => n);
   if (tiles.length) { const tw = dkEl('div', 'or-tiles'); for (const [n, lab] of tiles) { const tl = dkEl('div', 'or-tile'); tl.append(dkEl('b', '', String(n)), dkEl('span', '', lab)); tw.appendChild(tl); } l.appendChild(tw); }
   const chips = dkEl('div', 'chips'); chips.style.marginBottom = '14px';
-  if (!groups.delivered.length && !groups.refunded.length) { dkOrTab = 'todo'; chips.hidden = true; }   // no history yet: no chips (never 'Delivered 0')
-  for (const [k, label] of [['todo', 'To do'], ['delivered', 'Delivered'], ['refunded', 'Refunded']]) {
+  if (!groups.delivered.length && !groups.closed.length && !groups.refunded.length) { dkOrTab = 'todo'; chips.hidden = true; }   // no history yet: no chips (never 'Delivered 0')
+  for (const [k, label] of [['todo', 'To do'], ['delivered', 'Delivered'], ['closed', 'Closed'], ['refunded', 'Refunded']]) {
     if (k !== 'todo' && !groups[k].length) continue;
     const c = dkEl('button', 'chip dk-chip', label); c.type = 'button'; c.setAttribute('aria-pressed', String(k === dkOrTab));
     if (groups[k].length) c.appendChild(dkEl('span', 'k', String(groups[k].length)));   // W441-6: never a 0
@@ -20542,7 +20542,7 @@ function dkOrders() {
       const tag = dkOrStepTag(o), cur = OR_SYM[String(o.currency).toLowerCase()] || '';
       const tr = dkEl('tr', o.session_id === dkOrSel ? 'on' : '');
       tr.innerHTML = '<td>' + clEsc(dkOrName(o)) + '</td><td>' + clEsc(orWho(o) || o.email || '') + (orTest(o) ? '<span class="or-test">Test</span>' : '') + '</td><td style="white-space:nowrap">' + clEsc(orDate(String(o.created_at || '').slice(0, 10))) + '</td>'
-        + '<td>' + ((nt) => orLate(o) ? '<span class="cl-tag red">' + clEsc((nt ? nt.label.replace(/\s*\(.*\)$/, '').replace(/ sent$/, '') : tag[1]) + ' due' + ((nt && nt.due) || o.ready_by ? ' ' + orDate((nt && nt.due) || o.ready_by) : '')) + '</span>' : '<span class="cl-tag ' + tag[0] + '">' + clEsc(tag[1]) + '</span>')(orNextTask(o)) + '</td><td class="r">' + clEsc(cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })) + '</td>';
+        + '<td>' + ((nt) => orLate(o) ? '<span class="cl-tag red">' + clEsc((nt ? nt.label.replace(/\s*\(.*\)$/, '').replace(/ sent$/, '') : tag[1]) + ' due' + ((nt && nt.due) || o.ready_by ? ' ' + orDate((nt && nt.due) || o.ready_by) : '')) + '</span>' : '<span class="cl-tag ' + tag[0] + '">' + clEsc(tag[1]) + '</span>')(((n) => (n && (n.overdue || !orDue(o)) ? n : null))(orNextTask(o))) + '</td><td class="r">' + clEsc(cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })) + '</td>';
       tr.onclick = () => { dkOrSel = o.session_id; dkOrders(); };
       body.appendChild(tr);
     }
