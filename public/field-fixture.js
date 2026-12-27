@@ -863,7 +863,7 @@
         items: [{ key: 'content_kit', qty: 1 }], ready_by: iso(NOW + 6 * D).slice(0, 10), guarantee: false, rounds_used: 0, extra_rounds_paid: 0, drafts_url: null, staff_note: '', checklist: [],
         contact_name: 'QA Tester', venue_name: 'QA Kit Night - delete me', venue_address: 'Central Market, Kuala Lumpur', event_date: iso(NOW + 58 * D).slice(0, 10), event_details: 'Doors open at 6 PM.\nLion dance at 8 PM.', brand_links: ['https://www.instagram.com/qakit/', 'javascript:alert(1)'], detail_photos: ['a', 'b'] }] });   // test orders, only when asked
       if (ob && ob.action === 'list') return json({ ok: true, due_today: 1, orders: [
-        { session_id: 'cs_test_fixture0001', event_or_venue_id: (T.world_events[0] || {}).id, email: 'org@example.test', country: 'MY', currency: 'myr', amount_total: 20000, livemode: false, step: 'details_in',
+        { session_id: 'cs_live_fixture0001', event_or_venue_id: (T.world_events[0] || {}).id, email: 'org@example.test', country: 'MY', currency: 'myr', amount_total: 20000, livemode: true, step: 'details_in',
           items: [{ key: 'content_kit', qty: 1 }], event_date: iso(NOW + 20 * D).slice(0, 10), ready_by: iso(NOW).slice(0, 10), guarantee: false, rounds_used: 0, extra_rounds_paid: 0,
           drafts_url: null, staff_note: '', checklist: [{ key: 'brief', label: 'Brief read', done: true, due: iso(NOW - D) }, { key: 'drafts', label: 'Drafts sent', done: false, due: iso(NOW + 2 * D) }] }] });
       return json({ ok: true, items: [], orders: [], payments: [] });

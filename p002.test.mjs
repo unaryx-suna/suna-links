@@ -50,13 +50,13 @@ else {
       await p.click(box + ' [data-or-dr-link]'); await p.fill(box + ' input[type=url]', 'drive.google.com/x'); await p.click(box + ' [data-or-dr-link-go]'); assert.match(await text(), /starts with https/); await shot('link');
       await p.fill(box + ' input[type=url]', 'https://drive.google.com/x'); await p.click(box + ' [data-or-dr-link-go]'); await wait(); assert.match(await text(), /Link 1/);
       const rm = box + ' [data-draft]:nth-child(5) [data-or-dr-rm]'; await p.click(rm); assert.equal(await p.innerText(rm), 'Tap again to remove'); assert.equal(await p.$$eval(box + ' [data-draft]', (x) => x.length), 5); await p.click(rm); await wait(); assert.doesNotMatch(await text(), /Link 1/);
-      await p.click(box + ' [data-or-dr-send]'); await wait(); assert.match(await text(), /Photo 1\s*Sent/); assert.match(await p.innerText('#or-note'), /Aina gets an email/);
+      await p.click(box + ' [data-or-dr-send]'); await wait(); assert.match(await text(), /Photo 1\s*Sent/); assert.match(await p.innerText('.pl-toast'), /Aina gets an email/);
       await p.evaluate(() => { const d = window.__p002Order.drafts; window.__p002Order.drafts = d.slice(0, 2); d[0].status = 'change'; d[0].change_text = 'Can the sign be brighter?'; });
       await step('changes', { rounds_used: 1, change_note: 'Photo 1: Can the sign be brighter?\nThe rest is great.' }); assert.match(await text(), /Aina asked for a change\s*The rest is great\.[\s\S]*Changes asked\s*Can the sign be brighter\?/); await shot('change');
       await p.setInputFiles(box + ' [data-replaces]', { name: 'c.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(700); assert.match(await text(), /New version added/);
       await p.click(box + ' [data-or-dr-send]'); await wait(); assert.equal(await p.$$eval(box + ' [data-draft]', (x) => x.length), 2); assert.doesNotMatch(await text(), /Changes asked|brighter/); assert.match(await text(), /Photo 1[\s\S]*Video 1/, 'the new version keeps its place');
       await p.evaluate(() => window.__p002Order.drafts.forEach((d) => { d.status = 'approved'; })); await step('approved'); assert.doesNotMatch(await text(), /Send drafts/); await shot('approved');
-      await p.click(box + ' [data-or="delivered"]'); assert.match(await p.innerText(desk ? '#dk-or' : '#or-list'), /Aina gets 2 files to download\./); await p.click('[data-or-go="delivered"]'); await wait();
+      await p.click(box + ' [data-or="delivered"]'); assert.match(await p.innerText('.cm-box'), /Aina gets 2 files to download/); await p.click('.cm-box [data-yes]'); await wait();
       assert.equal(await p.evaluate(() => window.__p002Order.step), 'delivered'); assert.equal(await p.evaluate(() => window.__p002Calls.filter((c) => c.action === 'delivered')[0].ref), undefined); assert.deepEqual(errs, []); await ctx.close();
     });
   }

@@ -210,6 +210,8 @@
   .od-dr .t .chg { color: #FFB86B; font-weight: 700; } .od-dr .t .ok { color: #91f499; font-weight: 700; }
   .od-dr .say { margin: 4px 0 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
   .od-dr .lk, .od-org .cp { display: inline-flex; align-items: center; justify-content: center; width: auto; height: 36px; min-height: 36px; margin: 8px 8px 0 0; padding: 0 14px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; background: none; box-shadow: none; color: inherit; font-family: inherit; font-size: 14px; font-weight: 600; line-height: 1; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .od-st { display: flex; gap: 8px; margin: 0 0 10px; } .od-st span { height: 26px; padding: 0 10px; border-radius: 8px; background: rgba(255,255,255,.12); font-size: 14px; font-weight: 700; line-height: 26px; } html.pnl .od-st span { background: #ECECEA; color: #3B3F4C; }
+  .od-am { margin: 14px 2px 0; } :is(html.pna, html.pna.pnl) .danger.od-rf { border: 1.5px solid currentColor; background: none; } .od-by { margin: 8px 0 0; font-size: 14px; scroll-margin: 20px; } .od-by.bad { color: var(--danger); } .cm-box .wn-f label span { display: block; margin: 0 0 6px; }
   .od-for a { color: inherit; } .od-org .ln .k { flex: 0 0 72px; } .od-org .cp { margin: 0; flex: none; } html.pna.pnl .od-dr .lk, html.pna.pnl .od-org .cp { border-color: #140F2E; color: #140F2E; } html.pna:not(.pnl) .od-org .cp { color: #fff; }
   .od-dr .big { color: rgba(255,255,255,.62); font-size: 14px; } html.pnl .od-dr .big { color: #545867; }
   .od-dr .add { display: grid; place-content: center; justify-items: center; gap: 4px; aspect-ratio: 15 / 11; margin: 0; border: 1px dashed rgba(255,255,255,.4); border-radius: 12px; color: rgba(255,255,255,.75); font-size: 14px; font-weight: 500; cursor: pointer; }
@@ -820,7 +822,7 @@
     .dk-card { padding: 0; overflow: hidden; }
     .dk-foot-note { color: var(--muted); font-size: 12.5px; margin-top: 12px; }
     .dk-or { display: grid; grid-template-columns: 1fr 430px; margin: -28px -36px -120px 0; min-height: 100vh; }
-    .dk-or > .l { padding: 28px 26px 120px 0; }
+    .dk-or > .l { padding: 28px 26px 40px 0; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; }   /* the list stays while the order scrolls */
     .dk-or > .rp { background: #151716; border-left: 1px solid var(--line); padding: 28px; }
     .dk-or > .rp .cl-card { background: none; border: 0; padding: 0; }
     .dk-or > .rp .cl-actions { flex-wrap: wrap; }
@@ -3591,7 +3593,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v271';
+const BUILD = 'field-v272';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -8503,7 +8505,7 @@ function switchTab(which) {
   if (which === 'claims') { if (clRows.length) renderClaims(); else pnSkel('cl-list'); loadClaims(true); oeLoad(); }
   if (which === 'review') openReview();
   if (which === 'payments') loadTickets('payments');
-  if (which === 'orders') { if (orRows.length) renderOrders(); else pnSkel('or-list'); loadOrders(true); }
+  if (which === 'orders') { if (orRows.length) renderOrders(); else pnSkel('or-list'); loadOrders('soft'); }
   if (which === 'inbox') { hmGo(null); loadWait(true); hmLoad(); loadInbox(); }   // P-010
   if (which === 'wait') { hmGo(null); if (!wtItems.length) pnSkel('hm-pr'); loadWait(true); if (ibRows.length) loadInbox(); } else if (which !== 'inbox') wtFlush();   // P-010
   if (which === 'orgs') { if (ogRows.length) renderOrgs(); else pnSkel('og-table'); loadOrgs(); }
@@ -13248,7 +13250,7 @@ const OR_CHIP = { paid: ['Needs details', ''], details_in: ['Details in', ''], c
   new_date_offered: ['New date offered', ''], delivered: ['Delivered', 'p'], closed: ['Closed', ''], refunded: ['Refunded', ''] };
 /** The first not-done task with a date (what's due next), or null. */
 function orNextTask(o) { return (o.checklist || []).find((c) => !c.done) || null; }
-function orLate(o) { return (o.checklist || []).some((c) => c.overdue) || orDue(o); }
+function orLate(o) { return !['delivered', 'closed', 'refunded'].includes(o.step) && ((o.checklist || []).some((c) => c.overdue) || orDue(o)); }
 /** Late first, then by ready-by (soonest), then the newest; finished ones last. */
 function orSort(rows) {
   const fin = (o) => ['delivered', 'closed', 'refunded'].includes(o.step) ? 1 : 0;
@@ -13312,9 +13314,10 @@ function orSent(o) {
   const s = ln('Place', clEsc(place), place) + ln('Address', clEsc(addr || ''), addr) + ln('Date', clEsc(orDate(o.event_date))) + ln('Notes', clEsc(o.event_details || '').replace(/\r?\n/g, '<br>')) + ln('Links', links) + ln('Photos', n ? String(n) : '');
   return s ? '<div class="od-org od-for"><h2>Details</h2>' + s + '</div>' : '';
 }
+const orMoney = (o) => (OR_SYM[String(o.currency).toLowerCase()] || '') + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
 function orDetail(o) {
-  const dr = Array.isArray(o.drafts);
-  const id = clEsc(o.session_id), cur = OR_SYM[String(o.currency).toLowerCase()] || '';
+  const dr = Array.isArray(o.drafts), over = ['closed', 'refunded'].includes(o.step);   // over: the word under the name says it, so no steps are left to do
+  const id = clEsc(o.session_id), money = orMoney(o);
   const ln = (k, v) => v ? '<div class="ln"><span class="k">' + k + '</span><span>' + clEsc(v) + '</span><button type="button" class="cp" data-copy="' + clEsc(v) + '">Copy</button></div>' : '';
   const items = (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(', ');
   const ck = o.checklist || [], firstOpen = OR_TL.find(([k]) => !orStepDone(o, k));
@@ -13326,15 +13329,14 @@ function orDetail(o) {
     return '<button type="button" class="od-ck' + (done ? ' done' : '') + '"' + (done || !act ? ' disabled' : ' data-or="' + act + '" data-id="' + id + '"') + '><i>' + (done ? '✓' : '') + '</i><span>' + label + '</span>' + note + '</button>'; }).join('');
   const ours = ck.filter((c) => !c.step).map((c) => '<button type="button" class="od-ck' + (c.done ? ' done' : '') + '"' + (c.done ? ' disabled' : ' data-or-check="' + clEsc(c.item + ':' + c.task) + '" data-id="' + id + '"') + '><i>' + (c.done ? '✓' : '') + '</i><span>' + clEsc(c.label) + '</span><em class="' + (c.overdue ? 'late' : '') + '">' + clEsc(c.due ? orDate(c.due) : '') + '</em></button>').join('');
   return '<button type="button" class="hm-b bk" data-or-close>Back</button>'
-    + '<div class="od-org"><h2>' + clEsc(orWho(o) || 'Order') + '</h2>' + ln('Name', o.contact_name) + ln('Email', o.email) + ln('Phone', o.phone) + ln('Post to', o.post_to || o.address) + '</div><div style="display:contents" data-or-for="' + clEsc(o.session_id) + '">' + orSent(o) + '</div>'
+    + '<div class="od-org"><h2>' + clEsc(orWho(o) || 'Order') + '</h2><p class="od-st"><span>' + clEsc(o.step === 'paid' ? 'Paid' : OR_STEP[o.step] || o.step) + '</span>' + (orTest(o) ? '<span>Test</span>' : '') + '</p>' + ln('Name', o.contact_name) + ln('Email', o.email) + ln('Phone', o.phone) + ln('Post to', o.post_to || o.address) + '</div><div style="display:contents" data-or-for="' + clEsc(o.session_id) + '">' + orSent(o) + '</div>'
     + '<div class="od-ord"><div><small>Order</small><b>' + clEsc(items) + '</b></div>' + (dr ? '<div class="rd">' + (o.ready_by ? '<b>Ready by ' + clEsc(orDay(o.ready_by)) + '</b>' : '') + (o.round ? '<small>Round ' + Number(o.round.n) + ' of ' + Number(o.round.of) + '</small>' : '') + '</div>' : '<b>' + (o.ready_by ? 'Ready ' + clEsc(orDate(o.ready_by)) : '') + '</b>') + '</div>'
-    + (dr ? '<div class="od-dr" data-or-dr="' + id + '">' + orDraftsBox(o, (orUp[o.session_id] || {}).up, (orUp[o.session_id] || {}).link, (orUp[o.session_id] || {}).err) + '</div><div id="or-form-' + id + '"></div>' : '')
-    + '<p class="od-h">Steps</p>' + steps + (ours ? '<p class="od-h">We provide</p>' + ours : '')
-    + (dr ? '' : '<div id="or-form-' + id + '"></div>')
+    + '<div class="cl-row od-am"><span class="k">Amount</span><span>' + money + (o.guarantee ? ', guarantee' : '') + '</span></div>'
+    + (dr ? '<div class="od-dr" data-or-dr="' + id + '">' + orDraftsBox(o, (orUp[o.session_id] || {}).up, (orUp[o.session_id] || {}).link, (orUp[o.session_id] || {}).err) + '</div>' : '')
+    + (over ? '' : '<p class="od-h">Steps</p>' + steps) + (ours && !over ? '<p class="od-h">We provide</p>' + ours : '')
     // W-308 DEX-142 I2/I3 (server I-759 (4) ask_details): pick what's missing, send to their email, logged on the order.
     + (['delivered', 'closed', 'refunded'].includes(o.step) ? '' : '<div id="or-ask-' + id + '"><button type="button" class="' + (dr && o.step !== 'paid' ? 'ghost' : 'primary') + ' od-ask" data-or-ask="' + id + '">Ask for details again</button></div>')
-    + '<div class="cl-row" style="margin-top:14px"><span class="k">Paid</span><span>' + cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 }) + (o.guarantee ? ', guarantee' : '') + '</span></div>'
-    + '<div class="cl-actions">' + (dr && !['delivered', 'closed', 'refunded'].includes(o.step) ? '' : '<button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button>') + (o.step !== 'refunded' ? '<button type="button" class="danger" data-or="refund" data-id="' + id + '">Refund</button>' : '') + '</div>'
+    + '<div class="cl-actions">' + (over || (dr && o.step !== 'delivered') ? '' : '<button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button>') + (o.step === 'refunded' ? '' : '<button type="button" class="danger od-rf" data-or="refund" data-id="' + id + '">Refund ' + money + '</button>') + '</div>'
     + '<div class="cl-form"><label for="or-n-' + id + '">Note (never shown to the buyer)</label><textarea class="or-note" id="or-n-' + id + '" maxlength="2000">' + clEsc(o.staff_note || '') + '</textarea>'
     + '<div class="cl-actions"><button type="button" class="ghost" data-or-go="note" data-id="' + id + '">Save note</button></div></div>';
 }
@@ -13561,7 +13563,7 @@ async function loadWait(render) {
       items.push({ key: 'cl:' + c.id, part: 'need', kind: 'claim', label: 'Claim', title: (c.event && c.event.name) || 'Claim', sub: c.domain_match ? 'Email matches the website' : (c.role ? 'Says they are the ' + String(c.role) : 'Organiser claim'), at: c.created_at, c });
     }
     for (const o of (typeof orRows !== 'undefined' ? orRows : []).filter((x) => WT_OUR_MOVE.includes(x.step))) {
-      items.push({ key: 'or:' + o.session_id, part: 'need', kind: 'order', label: 'Order', title: ((w) => w ? w + (o.business ? ' for ' + o.business : '') : (o.business || 'An order'))((o.items || []).map((i) => OR_ITEM[i.key]).filter(Boolean)[0]),   /* OD W437-3 */ sub: o.ready_by ? 'Ready by ' + wtDay(o.ready_by) : (o.step ? wtWord(o.step) : ''),   /* PQA-5 */ at: o.step_at || o.created_at, o });
+      items.push({ key: 'or:' + o.session_id, part: 'need', kind: 'order', label: 'Order', title: ((w) => w ? w + (o.business ? ' for ' + o.business : '') : (o.business || 'An order'))((o.items || []).map((i) => OR_ITEM[i.key]).filter(Boolean)[0]),   /* OD W437-3 */ sub: o.ready_by ? 'Ready by ' + wtDay(o.ready_by) : (o.step ? wtWord(o.step) : ''),   /* PQA-5 */ at: o.step_at || o.created_at, o, test: orTest(o) });
     }
     for (const x of wtServerItems(reads)) items.push(x);
     for (const x of wtTeamItems) items.push(x);   // W-423
@@ -14242,7 +14244,7 @@ $('hm-all').addEventListener('click', (ev) => {
   // OD-web-W315-5: 'Move the pin' swaps the snapshot for a live map with a draggable pin; dropping it saves.
   const mv = ev.target.closest('[data-wt-movepin]'); if (mv) { wtMovePin(mv); return; }
   const fx = ev.target.closest('[data-wt-fixme]'); if (fx) { const d = $('wt-fixme'); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); const f = d.querySelector('input,textarea,select'); if (f) f.focus({ preventScroll: true }); } return; }   // W-314 OD-web-W315-3: opens the fields in place
-  const go = ev.target.closest('[data-wt-go]'); if (go) { switchTab(go.dataset.wtGo); return; }
+  const go = ev.target.closest('[data-wt-go]'); if (go) { const it = wtItems.find((x) => x.key === wtSel); if (go.dataset.wtGo === 'orders' && it && it.o) orShow(it.o.session_id); else switchTab(go.dataset.wtGo); return; }
   const tp = ev.target.closest('[data-wt-tp]');
   if (tp) { const it = wtItems.find((x) => x.key === wtSel); if (!it || !(it.p || it.kind === 'extra') || tp.disabled) return; tp.disabled = true;   // W-423 / W-426b: Brian decides
     (it.kind === 'extra' ? db.rpc('staff_extra_decide', { p_staff: it.staff, p_day: it.day, p_approve: tp.dataset.wtTp === 'yes' }) : db.rpc('team_proposal_decide', { p_id: it.p.id, p_approve: tp.dataset.wtTp === 'yes' })).then(({ data, error }) => {
@@ -14398,8 +14400,13 @@ async function loadOrders(render) {
   const n = Number(out.due_today) || 0;
   $('orders-count').textContent = String(n);
   $('orders-count').classList.toggle('zero', n === 0);
-  if (render) renderOrders();
+  wtItems = wtItems.filter((x) => x.kind !== 'order' || orRows.some((o) => o.session_id === x.o.session_id && WT_OUR_MOVE.includes(o.step)));   // delivered, refunded or cleared: gone from Home now
+  hmDraw();
+  if (render && !(render === 'soft' && document.querySelector('#pane-orders :is(input, textarea):focus'))) renderOrders();   // the page's own late read never takes away what she is typing
 }
+/** Pick one order, on a phone and on a computer; orShow also goes there. */
+function orPick(id) { const o = orRows.find((x) => x.session_id === id); orOpen = dkOrSel = id; dkOrTab = !o || dkOrOpen(o) ? 'todo' : o.step === 'refunded' ? 'refunded' : 'delivered'; }
+function orShow(id) { orPick(id); switchTab('orders'); }
 let orOpen = null;
 function renderOrders() {
   $('or-note').onclick = null; $('or-note').style.cursor = '';
@@ -14407,7 +14414,8 @@ function renderOrders() {
   $('or-note').textContent = 'Nothing to deliver. When an organiser buys a package, it shows here with its next step.';   // W-446 PF-7
   const o = orOpen && orRows.find((x) => x.session_id === orOpen);
   // W-308 H/I: by ready-by, late first; one order opens its steps and what we provide.
-  $('or-list').innerHTML = o ? orDetail(o) : orSort(orRows).map((x) => orListCard(x)).join(''); if (o) orPlaceRead(o);
+  $('or-list').innerHTML = DK.matches ? '' : o ? orDetail(o) : orSort(orRows).map((x) => orListCard(x)).join('');   // a computer shows it in #dk-or: one copy in the page, so a press can't answer in a hidden one
+  if (o) orPlaceRead(o);
 }
 /* P-010: the alerts. Home shows only what somebody paid, a payment that went wrong, and a plan that ended; a report reads its post's
    place and poster from here. New listings, orders and organisers have their own rows on Home. */
@@ -14476,7 +14484,7 @@ function hmNext(o) {   // the order's one next step, with its day
 /** Everybody who paid and is waiting on us: content orders, a new partner plan nobody has said hello to, tickets somebody says they paid. */
 function hmPaid() {
   const out = [];
-  for (const o of orRows.filter((x) => WT_OUR_MOVE.includes(x.step))) { const n = (o.items || []).length;
+  for (const o of orRows.filter((x) => WT_OUR_MOVE.includes(x.step) && !orTest(x))) { const n   /* a test order is under Test data */ = (o.items || []).length;
     out.push({ k: 'order', id: o.session_id, at: o.created_at || o.step_at, what: (OR_ITEM[((o.items || [])[0] || {}).key] || 'Order') + (n > 1 ? ' and ' + (n - 1) + ' more' : ''), who: orWho(o) || o.email || '', amount: o.amount_total == null ? '' : hmMoney(Number(o.amount_total) / 100, o.currency), next: hmNext(o) }); }
   for (const a of ibRows.filter((x) => x.kind === 'partner_joined' && !x.read_at && hmShown(ibTest(x)))) out.push({ k: 'alert', id: a.id, at: a.created_at, what: 'Partner plan', who: a.title || '', amount: hmPlanPaid(a), next: 'Say hello' });
   const now = Date.now();
@@ -14620,7 +14628,7 @@ async function hmClick(ev) {
   if (k === 'lead') { plGo(id); return; }
   if (k === 'ev') { hmGo({ g: 'listings', row: 1, sel: id }); return; }
   if (k === 'rep') { hmGo({ g: 'reported', row: 1, sel: id }); hmSeen([id]); return; }
-  if (k === 'order') { orOpen = id; switchTab('orders'); return; }
+  if (k === 'order') { orShow(id); return; }
   if (k === 'ticket') { $('tk-find').value = id; switchTab('payments'); return; }
   if (k === 'alert' || k === 'req' || k === 'fb') { hmGo({ one: k, id, from }); if (k === 'req') hmSeen([id]); return; }
   if (k === 'partner') { await loadOrgs(); const o = ogRows.find((x) => x.name === id); ogSel = o ? o.id : null; switchTab('orgs'); if (o) { renderOrgs(); ogDetail(); } return; }
@@ -14632,34 +14640,39 @@ async function hmClick(ev) {
 }
 for (const id of ['hm-pr', 'hm-in', 'hm-page']) $(id).addEventListener('click', hmClick);
 $('pn-test').addEventListener('change', (e) => { try { localStorage.setItem('suna-panel-show-test', e.target.checked ? '1' : '0'); } catch (err) { /* private mode */ } location.reload(); });   // P-001 (10)
-function orForm(id, action) {
-  const slot = $('or-form-' + id);
-  const o = orRows.find((x) => x.session_id === id); if (!o || !slot) return;
-  if (Array.isArray(o.drafts) && action === 'drafts_sent') { const g = document.querySelector('[data-or-dr="' + id + '"]'); if (g) g.scrollIntoView({ block: 'center' }); return; }
-  if (Array.isArray(o.drafts) && action === 'delivered') {
-    if (o.drafts.some((d) => d.status === 'new') && o.step !== 'approved') { orDrState(id).err = OR_DR_ERR.new_drafts; orDrDraw(id); return; }
-    const names = new Set(o.drafts.filter((d) => ['new', 'sent', 'approved'].includes(d.status)).map((d) => d.name));
-    if (names.size) { slot.innerHTML = '<div class="cl-form"><p style="margin:0">' + clEsc((orFirst(o) || 'The client') + ' gets ' + names.size + (names.size === 1 ? ' file' : ' files') + ' to download' + (o.step === 'drafts_sent' ? ', and hasn’t approved yet.' : '.')) + '</p><div class="cl-actions"><button type="button" class="primary" style="width:auto" data-or-go="delivered" data-id="' + clEsc(id) + '">Mark delivered</button><button type="button" class="ghost" data-or-cancel="' + clEsc(id) + '">Cancel</button></div></div>'; return; }
-  }
-  const field = action === 'drafts_sent' ? '<label>Drafts link (https://…)</label><input id="or-v-' + id + '" placeholder="https://drive.google.com/…" autocapitalize="off">'
-    : action === 'delivered' ? '<label>Delivered: a link, a URL or a courier number</label><input id="or-v-' + id + '" autocapitalize="off">'
-    : action === 'set_ready_by' ? '<label>New ready-by date (the buyer may cancel for a full refund)</label><suna-when id="or-v-' + id + '" label="New ready-by date" must></suna-when>'
-    : '<p class="sub" style="margin:0">Refund ' + (OR_SYM[String(o.currency).toLowerCase()] || '') + (Number(o.amount_total || 0) / 100) + ' in full through Stripe? This can\'t be undone here.</p>';
-  slot.innerHTML = '<div class="cl-form">' + field + '<div class="cl-actions"><button type="button" class="' + (action === 'refund' ? 'danger' : 'primary') + '" style="width:auto" data-or-go="' + action + '" data-id="' + clEsc(id) + '">'
-    + ({ drafts_sent: 'Send the drafts link', delivered: 'Mark delivered', set_ready_by: 'Set the date', refund: 'Yes, refund' }[action]) + '</button><button type="button" class="ghost" data-or-cancel="' + clEsc(id) + '">Cancel</button></div></div>';
+/** What happened, right under the button that was pressed. */
+function orBy(b, text, bad) { const row = b.closest('.cl-actions') || b; let p = row.nextElementSibling; if (!p || !p.matches('.od-by')) { p = document.createElement('p'); p.setAttribute('role', 'status'); row.after(p); } p.className = 'od-by' + (bad ? ' bad' : ''); p.textContent = text; p.scrollIntoView({ block: 'nearest' }); }
+const orWhy = (e) => { const m = String((e && e.message) || ''); return m === 'no_payment' ? 'No payment to refund.' : /^Not at this step/.test(m) ? m : / /.test(m) && !/^oneoff-order |fetch/i.test(m) ? m : 'That didn’t work. Try again.'; };
+/** Every question about an order opens in the pop-up in the middle of the screen (Ops - Design 28 Dec 00:28), so it is always in view. field: its one input. */
+function orAsk(t, line, yes, field, body, said, o) {
+  cmBox(t, line, yes, async () => {
+    const b = body(field ? String($('or-v').value || '').trim() : ''); if (typeof b === 'string') return b;
+    try { await orCall({ ...b, session_id: o.session_id }); } catch (e) { return orWhy(e); }
+    if (b.action === 'refund') o.step = 'refunded'; if (b.action === 'delivered') o.step = 'delivered';   // true even if the read below fails
+    await loadOrders(false); orPick(o.session_id); renderOrders(); window.scrollTo(0, 0); orLine(said); return '';   // the same order stays open, with its new state on top
+  }, b0(yes), yes + '…');
+  const d = [...document.querySelectorAll('.cm-box')].pop(); if (yes !== 'Refund') d.querySelector('[data-yes]').classList.replace('no', 'go');
+  if (field) { const w = document.createElement('div'); w.className = 'wn-f'; w.innerHTML = field; d.querySelector('.wn-err').before(w); const i = w.querySelector('input'); if (i && i.id === 'or-v') i.focus(); }
 }
-async function orGo(id, action) {
-  const v = $('or-v-' + id) ? $('or-v-' + id).value.trim() : '';
-  const body = { action, session_id: id };
-  if (action === 'drafts_sent') { if (!/^https:\/\//.test(v)) return orLine('Give the drafts link (https://…).'); body.url = v; }
-  if (action === 'delivered' && $('or-v-' + id)) { if (!v) return orLine('Give the link, URL or courier number.'); body.ref = v; }
-  if (action === 'set_ready_by') { if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return orLine('Pick the date.'); body.date = v; }
-  if (action === 'note') body.text = $('or-n-' + id).value;
-  try { await orCall(body); } catch (e) { orLine(e.message); return; }
-  await loadOrders(true);   // W-308 Role A: reload first, then say what happened (the reload hid the line)
-  orLine({ drafts_sent: 'Drafts sent: the buyer is emailed the link.', delivered: 'Marked delivered.', set_ready_by: 'New date set: the buyer is told.', refund: 'Refunded through Stripe.', note: 'Note saved.' }[action]);
+const b0 = (yes) => (yes === 'Refund' ? 'Keep it' : 'Not now');
+function orForm(b) {
+  const id = b.dataset.id, action = b.dataset.or, root = b.closest('#or-list, #dk-or'), o = orRows.find((x) => x.session_id === id); if (!o || !root) return;
+  const box = root.querySelector('[data-or-dr]'), files = Array.isArray(o.drafts), input = (l, ph) => '<label for="or-v"><span>' + l + '</span></label><input type="text" id="or-v" maxlength="500" autocapitalize="off" autocomplete="off"' + (ph ? ' placeholder="' + ph + '"' : '') + '>';
+  if (action === 'refund') { orAsk('Refund ' + orMoney(o) + '?', 'This can’t be undone', 'Refund', '', () => ({ action }), 'Refunded', o); return; }
+  if (action === 'set_ready_by') { orAsk('New ready-by date', 'They’re told, and can cancel for a full refund', 'Set the date', '<suna-when id="or-v" label="New ready-by date" must></suna-when>', (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? { action, date: v } : 'Pick the date'), 'New date set', o); return; }
+  if (action === 'drafts_sent') { if (files) { if (box) box.scrollIntoView({ block: 'center' }); return; } orAsk('Send drafts', 'They get an email with the link', 'Send', input('Link to the drafts', 'https://'), (v) => (/^https:\/\//.test(v) ? { action, url: v } : 'Give a link that starts with https://'), 'Drafts sent', o); return; }
+  if (files && o.drafts.some((d) => d.status === 'new') && o.step !== 'approved') { orDrState(id).err = OR_DR_ERR.new_drafts; orDrDraw(id); const er = root.querySelector('[data-or-dr] .er'); if (er) er.scrollIntoView({ block: 'center' }); return; }
+  const n = files ? new Set(o.drafts.filter((d) => ['new', 'sent', 'approved'].includes(d.status)).map((d) => d.name)).size : 0;
+  if (n) orAsk('Mark delivered?', [(orFirst(o) || 'The client') + ' gets ' + n + (n === 1 ? ' file' : ' files') + ' to download'].concat(o.step === 'drafts_sent' ? 'They haven’t approved yet' : []), 'Mark delivered', '', () => ({ action }), 'Marked delivered', o);
+  else orAsk('Mark delivered?', 'They get an email', 'Mark delivered', input('Link or courier number'), (v) => (v ? { action, ref: v } : 'Add a link or a courier number'), 'Marked delivered', o);
 }
-function orLine(text) { $('or-note').hidden = false; $('or-note').textContent = text; $('or-note').scrollIntoView({ block: 'nearest' }); }
+/** The note, saved where it was typed. */
+async function orNote(b) {
+  const o = orRows.find((x) => x.session_id === b.dataset.id), text = b.closest('.cl-form').querySelector('textarea').value; if (!o || b.disabled) return; b.disabled = true;
+  try { await orCall({ action: 'note', session_id: o.session_id, text }); } catch (e) { b.disabled = false; orBy(b, orWhy(e), 1); return; }
+  b.disabled = false; o.staff_note = text; orBy(b, 'Saved');
+}
+function orLine(text) { plToast(text); }
 /* P-002: drafts on the order */
 const orDrState = (id) => orUp[id] || (orUp[id] = { up: [], link: null, err: '' });
 function orDrDraw(id) { const o = orRows.find((x) => x.session_id === id), s = orDrState(id); if (o) for (const g of document.querySelectorAll('[data-or-dr="' + id + '"]')) g.innerHTML = orDraftsBox(o, s.up, s.link, s.err); }
@@ -14723,19 +14736,18 @@ $('pane-orders').addEventListener('click', (e) => {
   if (b.dataset.orAskCancel) { const id = b.dataset.orAskCancel; b.closest('[id^="or-ask-"]').innerHTML = '<button type="button" class="primary od-ask" data-or-ask="' + clEsc(id) + '">Ask for details again</button>'; return; }
   if (b.dataset.orAskGo) { const id = b.dataset.orAskGo, slot = b.closest('[id^="or-ask-"]'), o = orRows.find((x) => x.session_id === id);
     const missing = [...slot.querySelectorAll('input:checked')].map((x) => x.value);
-    if (!missing.length) { orLine('Pick at least one thing.'); return; }
+    if (!missing.length) { orBy(b, 'Pick at least one thing.', 1); return; }
     b.disabled = true; b.textContent = 'Sending…';
     orCall({ action: 'ask_details', session_id: id, missing }).then((r) => {
       slot.innerHTML = '<div class="od-sent"><i>✓</i>' + (r.emailed === false ? 'Logged. No email on this order' : 'Sent to ' + clEsc((o && o.email) || 'their email')) + '</div>';
       // W-308: the desktop pane and the phone list are both in the page; keep to the one on screen.
       const desk = typeof DK !== 'undefined' && DK.matches;
       return loadOrders(false).then(() => { if (!desk) orOpen = id; renderOrders(); const s2 = document.querySelector((desk ? '#dk-or' : '#or-list') + ' [id="or-ask-' + id + '"]'); if (s2) s2.innerHTML = slot.innerHTML; });
-    }).catch((err) => { b.disabled = false; b.textContent = 'Send'; orLine(err.message); }); return; }
+    }).catch((err) => { b.disabled = false; b.textContent = 'Send'; orBy(b, orWhy(err), 1); }); return; }
   if (b.dataset.orCheck) { const [item, task] = b.dataset.orCheck.split(':'); b.disabled = true;
-    orCall({ action: 'check', session_id: b.dataset.id, item, task }).then(() => loadOrders(true)).then(() => orLine('Ticked: the organiser is told.')).catch((err) => { b.disabled = false; orLine(err.message); }); return; }
-  if (b.dataset.or) orForm(b.dataset.id, b.dataset.or);
-  else if (b.dataset.orGo) orGo(b.dataset.id, b.dataset.orGo);
-  else if (b.dataset.orCancel) { const s = $('or-form-' + b.dataset.orCancel); if (s) s.innerHTML = ''; }
+    orCall({ action: 'check', session_id: b.dataset.id, item, task }).then(() => loadOrders(true)).then(() => orLine('Ticked. They get an email.')).catch((err) => { b.disabled = false; orBy(b, orWhy(err), 1); }); return; }
+  if (b.dataset.or) orForm(b);
+  else if (b.dataset.orGo) orNote(b);
 });
 
 /* ── Claims (W-202, Ops OPS-138) ───────────────────────────────────────────
@@ -19653,7 +19665,7 @@ $('pl-main').addEventListener('click', async (ev) => {
 });
 /** Where a history line lives: a waiting event on Home, any other event in Events, an order, a claim, an organiser. */
 async function plOpenSrc(h) {
-  if (h.kind === 'order') { orOpen = h.id; switchTab('orders'); return; }
+  if (h.kind === 'order') { orShow(h.id); return; }
   if (h.kind === 'place_claim') { switchTab('claims'); return; }
   if (h.kind === 'earn_venue') { switchTab('evenues'); return; }
   if (h.kind === 'organiser' || h.kind === 'partner') { await loadOrgs(); const o = ogRows.find((x) => x.id === h.id || x.slug === h.id); ogSel = o ? o.id : null; switchTab('orgs'); if (o) { renderOrgs(); ogDetail(); } return; }
@@ -20488,7 +20500,7 @@ function dkPay() {
 }
 
 function dkOrders() {
-  const box = $('dk-or'); if (!box || !DK.matches) return;
+  const box = $('dk-or'); if (!box) return; if (!DK.matches) { box.replaceChildren(); return; }
   const groups = { todo: orRows.filter(dkOrOpen), delivered: orRows.filter((o) => ['delivered', 'closed'].includes(o.step)), refunded: orRows.filter((o) => o.step === 'refunded') };
   const rows = orSort(groups[dkOrTab]);   // W-308 H: late first, then by ready-by
   if (!rows.some((o) => o.session_id === dkOrSel)) dkOrSel = rows[0] ? rows[0].session_id : null;
@@ -20589,7 +20601,7 @@ function dkAfter(which) {
   const rp = renderPayments; renderPayments = function () { rp(); dkPay(); if (dkTab === 'home') renderDkHome(); };
   const ro = renderOrders; renderOrders = function () { ro(); dkOrders(); if (dkTab === 'home') renderDkHome(); };
   const rh = renderHome; renderHome = async function () { await rh(); renderSide(); if (dkTab === 'home') renderDkHome(); };
-  DK.addEventListener('change', () => { if (!$('app').hidden) dkAfter(dkTab); });
+  DK.addEventListener('change', () => { if (!$('app').hidden) dkAfter(dkTab); if (dkTab === 'orders') renderOrders(); });
 }
 
 
@@ -21137,7 +21149,7 @@ async function fdOpen(r) {
   if (r.k === 'place') { pzOpenAt(r.id); return; }
   if (r.k === 'staff') { switchTab('team'); setTimeout(() => tmOpenPerson(r.id).catch(() => {}), 300); return; }
   if (r.k === 'lead') { plGo(r.id); return; }
-  if (r.k === 'order') { orOpen = r.id; switchTab('orders'); return; }
+  if (r.k === 'order') { orShow(r.id); return; }
   if (r.k === 'ticket') { $('tk-find').value = r.id || ''; switchTab('payments'); return; }
   if (r.k === 'org') { await loadOrgs(); ogSel = r.id; switchTab('orgs'); renderOrgs(); ogDetail(); return; }   // P-010
   if (r.k === 'user') { window.open('https://app.unaryx.com/u/' + encodeURIComponent(r.id), '_blank', 'noopener'); return; }
@@ -21612,7 +21624,7 @@ async function cmSave(how) {
 function cmBox(t, line, yes, run, keep, wait) {   // wait: the word on the button while a slow answer comes; the box then stays until it does
   const was = document.activeElement, d = document.createElement('div'); d.className = 'cm-box'; d.innerHTML = '<div role="dialog" aria-modal="true" aria-label="' + hmE(t) + '"><h3>' + hmE(t) + '</h3>' + [].concat(line || []).map((x) => '<p>' + hmE(x) + '</p>').join('') + '<p class="wn-err" role="alert" hidden></p><div class="pl-acts">' + cmB('data-no', keep || 'Keep it') + cmB('data-yes', yes, 'no') + '</div></div>'; document.body.appendChild(d);
   const shut = () => { if (d.dataset.wait) return; d.remove(); if (was && was.isConnected) was.focus(); }; d.querySelector('[data-no]').focus();
-  d.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); shut(); } else if (ev.key === 'Tab') { const b = [...d.querySelectorAll('button')], i = b.indexOf(document.activeElement); ev.preventDefault(); b[(i + (ev.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } });
+  d.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); shut(); } else if (ev.key === 'Tab') { const b = [...d.querySelectorAll('button, input, textarea, select, a[href]')].filter((x) => x.offsetParent && !x.disabled), i = b.indexOf(document.activeElement); ev.preventDefault(); b[(i + (ev.shiftKey ? b.length - 1 : 1)) % b.length].focus(); } });
   d.onclick = async (ev) => { if (ev.target === d || ev.target.closest('[data-no]')) { shut(); return; } const y = ev.target.closest('[data-yes]'); if (!y || y.disabled) return; y.disabled = true; if (wait) { d.dataset.wait = '1'; y.textContent = wait; d.querySelector('[data-no]').disabled = true; } const bad = await run(); if (wait) { delete d.dataset.wait; y.textContent = yes; d.querySelector('[data-no]').disabled = false; } if (Array.isArray(bad)) { d.querySelectorAll('[role=dialog] > p:not(.wn-err)').forEach((x) => x.remove()); d.querySelector('.wn-err').hidden = true; d.querySelector('h3').insertAdjacentHTML('afterend', bad.map((x) => '<p>' + hmE(x) + '</p>').join('')); y.remove(); d.querySelector('[data-no]').focus(); } else if (bad) { y.disabled = false; const m = d.querySelector('.wn-err'); m.hidden = false; m.textContent = bad; } else d.remove(); };
 }
 const cmOff = (r) => (r.status === 'live' ? 'It leaves ' + (r.kind === 'banner' ? 'the website' : 'the app') + ' now' : '');
