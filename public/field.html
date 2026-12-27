@@ -3592,7 +3592,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v262';
+const BUILD = 'field-v263';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -13590,7 +13590,7 @@ async function loadWait(render) {
 function wtServerItems(rows) {
   const out = [];
   for (const x of rows || []) {
-    if (x.kind === 'edit') out.push({ key: 'ed:' + x.id, part: 'need', kind: 'edit', label: 'Organiser edit', title: x.title || 'An event', sub: x.detail ? 'Changed ' + x.detail : 'Changed their event', at: x.at, x });
+    if (x.kind === 'edit') out.push({ key: 'ed:' + x.id, part: 'need', kind: 'edit', label: 'Organiser edit', title: x.title || 'An event', sub: x.detail ? 'Changed ' + oeWords(x.detail) : 'Changed their event', at: x.at, x });
     else if (x.kind === 'post') out.push({ key: 'po:' + x.id, part: 'need', kind: 'post', label: 'Reported post', title: x.title || 'A post', sub: (x.reports > 1 ? x.reports + ' reports. ' : '') + wtWord(x.detail || 'No reason given'), at: x.at, x , test: x.test === true });   // W-413 (1): every reporter a tester
   }
   return out;
@@ -13762,7 +13762,7 @@ function wtDetail() {
   if (it.kind === 'ready' || it.kind === 'fix') actions = '<p>' + escapeHtml(it.miss ? wtMissLine(it.miss) : 'Nothing goes live without your Approve.') + '</p><button type="button" class="wt-btn" data-wt-do="down" data-wt="' + k + '">Turn down</button>' + fixBtn
     + '<button type="button" class="wt-btn w" data-wt-do="approve" data-wt="' + k + '"' + (e.latitude == null || blocked.length ? ' disabled title="Add the ' + (blocked.join(' and ') || 'pin') + ' first"' : '') + '>Approve</button>';
   else if (it.kind === 'claim') actions = '<p>Claims are decided in Claims, with the proof.</p><button type="button" class="wt-btn w" data-wt-go="claims">Open in Claims</button>';
-  else if (it.kind === 'edit') actions = '<p>The organiser changed ' + escapeHtml(it.sub || 'their event') + '.</p><button type="button" class="wt-btn w" onclick="switchTab(\'claims\')">See the change</button>';
+  else if (it.kind === 'edit') actions = '<p>' + escapeHtml(it.sub) + '</p><button type="button" class="wt-btn w" onclick="switchTab(\'claims\')">See the change</button>';
   else if (it.kind === 'post') actions = '<p>Reported ' + it.x.reports + (it.x.reports === 1 ? ' time' : ' times') + ': ' + escapeHtml(it.x.detail || '') + '. Hiding a post from the Panel comes next; until then tell Dex the post id ' + escapeHtml(String(it.x.id).slice(0, 8)) + '.</p>';
   else if (it.kind === 'order') actions = '<p>Its checklist and the organiser\'s messages are in Orders.</p><button type="button" class="wt-btn w" data-wt-go="orders">Open in Orders</button>';
   else actions = '<button type="button" class="wt-btn" data-wt-go="review">Fix it myself</button>';
@@ -14813,14 +14813,21 @@ function clOrgFilter(q) {
 const OE_ST = { pending: ['Waiting', 'new'], applied: ['Live', 'pay'], approved: ['Live', 'pay'], undone: ['Undone', ''], turned_down: ['Turned down', ''] };
 const OE_PART = { name: 'Name', about: 'About', link: 'Link', when: 'Date and time', where: 'Place', photos: 'Photos' };
 const oeAt = (iso) => { if (!iso || !Number.isFinite(Date.parse(iso))) return ''; const v = dtpNow(Date.parse(iso)); return dtpDay(v.slice(0, 10)) + ' ' + dtpHour(v.slice(11, 16)); };
+/** An event's hours in words: each day's own, one a line; our written line; or the same every day. */
+const oeHours = (o) => { const d = (Array.isArray(o.day_hours) ? o.day_hours : []).filter((x) => x && x.date && x.start).sort((x, y) => (x.date < y.date ? -1 : 1)), t = (v) => dtpHour(String(v).slice(0, 5));
+  return d.length ? d.map((x) => dtpDay(x.date) + ' ' + t(x.start) + (x.late ? ' till late' : x.end ? ' to ' + t(x.end) : '')).join('\n') : o.hours_text ? String(o.hours_text) : o.daily_start_time ? t(o.daily_start_time) + (o.daily_end_time ? ' to ' + t(o.daily_end_time) : '') + ' every day' : ''; };
 /** The parts of one change as {label, was, now}. A pin or daily hours that moved with the rest aren't rows of their own. */
 function oeRows(x) {
   const f = x.fields || {}, b = x.before || {}, out = [], add = (label, was, now) => out.push({ label, was: String(was == null ? '' : was), now: String(now == null ? '' : now) });
   if ('name' in f) add('Name', b.name, f.name); if ('start_time' in f) add('Starts', oeAt(b.start_time), oeAt(f.start_time)); if ('end_time' in f) add('Ends', oeAt(b.end_time), oeAt(f.end_time));
+  if ('day_hours' in f || 'hours_text' in f) { const was = oeHours(b), now = oeHours(f); if (was || now) add('Hours', was, now || 'Taken out'); }
   if ('venue' in f || 'latitude' in f) { const same = (b.venue || '') === (f.venue || b.venue || ''); add('Place', same ? '' : b.venue, same ? 'The pin moved' : f.venue); }
   if ('description' in f) add('About', b.description, f.description || 'Taken out'); if ('source_url' in f) add('Link', b.source_url, f.source_url);
-  if (x.photos > 0) add('Photos', '', x.photos + ' added'); return out;
+  if (x.photos > 0) add('Photos', '', x.photos + ' added'); { const p = (g) => (Array.isArray(g) ? g : []).map((v) => v && v.path), kept = 'gallery' in f ? p(f.gallery) : [], off = 'gallery' in f ? p(b.gallery).filter((v) => !kept.includes(v)).length : 0; if (off) add('Photos', '', off + ' taken off'); } return out;
 }
+/** The database's own names ('day_hours, start_time') as the words on the card, each once. */
+const OE_WORD = { description: 'about', source_url: 'link', start_time: 'date and time', end_time: 'date and time', daily_start_time: 'hours', daily_end_time: 'hours', day_hours: 'hours', hours_text: 'hours', latitude: 'place', longitude: 'place', venue: 'place', venue_landmark_id: 'place', gallery: 'photos', image_url: 'photos', storage_path: 'photos' };
+const oeWords = (s) => [...new Set(String(s || '').split(',').map((v) => v.trim()).filter(Boolean).map((v) => OE_WORD[v] || v))].join(', ');
 /** What an undo leaves as it is, one line a part. */
 const oeKept = (keep) => (keep || []).map((k) => (k.why === 'passed' ? 'The old date has passed' : OE_PART[k.part] + ' changed again later'));
 const oeSold = (n) => (n === 1 ? '1 ticket is sold' : Number(n).toLocaleString('en-US') + ' tickets are sold');

@@ -8,7 +8,7 @@ const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8
 const sql = readFileSync(new URL('../../claude/sql/20261129030000_q8_panel_waiting_reads.sql', import.meta.url), 'utf8');
 const grab = (re) => { const m = html.match(re); assert.ok(m, 'missing ' + re); return m[0]; };
 const ctx = {};
-vm.runInNewContext([grab(/const wtWord = [^\n]+/), grab(/const wtGroup = [^\n]+/), grab(/function wtServerItems\(rows\) \{[\s\S]*?\n\}/)].join('\n') + '\nthis.wtServerItems = wtServerItems; this.wtGroup = wtGroup;', ctx);
+vm.runInNewContext([grab(/const wtWord = [^\n]+/), grab(/const WT_KIND = [^\n]+/), grab(/const wtGroup = [^\n]+/), grab(/const OE_WORD = [^\n]+/), grab(/const oeWords = [^\n]+/), grab(/function wtServerItems\(rows\) \{[\s\S]*?\n\}/)].join('\n') + '\nthis.wtServerItems = wtServerItems; this.wtGroup = wtGroup;', ctx);
 let bad = 0;
 const t = (n, f) => { try { f(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
 const rows = [
@@ -22,7 +22,7 @@ t('an edit and two reported posts, all Needs you (the badge counts them); unknow
   assert.deepEqual(it.map((x) => [x.key, x.part, x.kind]), [['ed:e1', 'need', 'edit'], ['po:p1', 'need', 'post'], ['po:p2', 'need', 'post']]);
 });
 t('the edit says what changed; it sits under the Edits chip', () => {
-  assert.equal(it[0].label, 'Organiser edit'); assert.equal(it[0].sub, 'Changed description, start_time, photos'); assert.equal(ctx.wtGroup(it[0]), 'edits');
+  assert.equal(it[0].label, 'Organiser edit'); assert.equal(it[0].sub, 'Changed about, date and time, photos'); assert.equal(ctx.wtGroup(it[0]), 'edits');
 });
 t('a post reported 3 times says so; posts sit under Reported', () => {
   assert.equal(it[1].label, 'Reported post'); assert.match(it[1].sub, /^3 reports\. /);   // PQA-6: the count moves to the line under assert.equal(it[2].label, 'Reported post'); assert.equal(ctx.wtGroup(it[1]), 'reported');

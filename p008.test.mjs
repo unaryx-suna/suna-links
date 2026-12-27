@@ -8,12 +8,19 @@ let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('p008');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8'), P6 = html.split('/* P006-LOGIC-START */')[1].split('/* P006-LOGIC-END */')[0];
-const L = new Function(P6 + html.split('/* P008-LOGIC-START */')[1].split('/* P008-LOGIC-END */')[0] + '; return { oeRows, oeKept, oeSold, oeAt, oeMoves };')();
+const L = new Function(P6 + html.split('/* P008-LOGIC-START */')[1].split('/* P008-LOGIC-END */')[0] + '; return { oeRows, oeKept, oeSold, oeAt, oeMoves, oeWords };')();
 await t('each part before and after; no rows for the pin or daily hours alone; what stays', () => {
   assert.deepEqual(L.oeRows({ fields: { name: 'B', daily_start_time: '10:00', venue_landmark_id: 'x' }, before: { name: 'A' } }), [{ label: 'Name', was: 'A', now: 'B' }]);
   assert.deepEqual(L.oeRows({ fields: { venue: 'Hall', latitude: 1 }, before: { venue: 'Hall', latitude: 2 } }), [{ label: 'Place', was: '', now: 'The pin moved' }]); assert.deepEqual(L.oeRows({ fields: { gallery: [] }, before: {}, photos: 2 }), [{ label: 'Photos', was: '', now: '2 added' }]);
   assert.match(L.oeRows({ fields: { start_time: '2027-01-16T10:30:00Z' }, before: {} })[0].now, /^Sat 16 Jan( 2027)? 6:30 PM$/); assert.equal(L.oeAt(null), '');
   assert.deepEqual(L.oeKept([{ part: 'name', why: 'later' }, { part: 'when', why: 'passed' }]), ['Name changed again later', 'The old date has passed']); assert.deepEqual(L.oeKept(null), []); assert.equal(L.oeSold(1), '1 ticket is sold'); assert.equal(L.oeMoves({ fields: { name: 1 } }), false);
+});
+await t('Dex 27 Dec 19:04: old and new hours in words; taken out; photos taken off; no database names', () => {
+  const D = [{ date: '2027-01-30', start: '11:00', end: '01:00' }, { date: '2027-01-29', start: '18:00', end: '22:00' }, { date: '2027-01-31', start: '17:00', end: '23:59', late: true }], one = (f, b) => L.oeRows({ fields: f, before: b });
+  const r = one({ day_hours: D, hours_text: 'x', daily_start_time: null, daily_end_time: null }, { day_hours: null, hours_text: null, daily_start_time: '18:00:00', daily_end_time: '22:00:00' }); assert.equal(r.length, 1); assert.equal(r[0].label, 'Hours'); assert.equal(r[0].was, '6 PM to 10 PM every day'); assert.equal(r[0].now.split('\n').length, 3); assert.match(r[0].now, /^Fri 29 Jan.* 6 PM to 10 PM\nSat 30 Jan.* 11 AM to 1 AM\nSun 31 Jan.* 5 PM till late$/);
+  assert.deepEqual(one({ day_hours: null, hours_text: null }, { day_hours: null, hours_text: '6pm to 10pm daily. RM100' }), [{ label: 'Hours', was: '6pm to 10pm daily. RM100', now: 'Taken out' }]); assert.deepEqual(one({ hours_text: null }, { hours_text: null }), []);
+  assert.deepEqual(one({ gallery: [{ path: 'a' }] }, { gallery: [{ path: 'a' }, { path: 'b' }] }), [{ label: 'Photos', was: '', now: '1 taken off' }]); assert.deepEqual(one({ gallery: null }, { gallery: null }), []);
+  assert.equal(L.oeWords('day_hours, end_time, hours_text, start_time, photos'), 'hours, date and time, photos'); assert.equal(L.oeWords(null), '');
 });
 let chromium = null;
 try { ({ chromium } = await import('playwright')); } catch { try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ } }
@@ -52,6 +59,8 @@ else {
     const { ctx, p } = await panel('dark', 390), c = card(p, 'Jazz on the Rooftop'); await c.locator('[data-oe-no]').click(); await p.click(box + ' [data-yes]'); assert.match(await txt(p, box), /Add a reason\./); await shot(p, 'turn-down'); await p.click(box + ' [data-no]');
     await c.locator('[data-oe-yes]').click(); assert.match(await txt(p, box), /^Approve this change\? 9 tickets are sold People with tickets aren’t told Email them first Not now Approve$/); assert.deepEqual(await p.$$eval(box + ' .oe-k', (e) => e.map((x) => [x.textContent, getComputedStyle(x).color])), [['People with tickets aren’t told', 'rgb(240, 179, 126)'], ['Email them first', 'rgb(240, 179, 126)']]); await shot(p, 'approve'); await p.click(box + ' [data-yes]'); await p.waitForTimeout(600); assert.match(await ct(p, 'Jazz on the Rooftop'), /Live.*Undo$/); await ctx.close();
   });
+  for (const [theme, w] of [['light', 1440], ['dark', 1440], ['light', 390], ['dark', 390]]) await t(theme + ' ' + w + ': a waiting change shows the old and new hours before Approve', async () => { const { ctx, p } = await panel(theme, w, '/panel/events/claims', '&oehours=1'); await p.waitForSelector('[data-oe]'); await p.locator('[data-oe]').first().scrollIntoViewIfNeeded(); const x = (await p.locator('[data-oe]').first().innerText()).replace(/\s+/g, ' '), y = (await p.locator('[data-oe]').nth(1).innerText()).replace(/\s+/g, ' ');
+    assert.match(x, /Hours/); assert.match(x, /RM100 to RM500/); assert.match(x, /11 AM to 1 AM/); assert.match(x, /Approve/); assert.match(y, /Taken out/); assert.doesNotMatch(x + y, /day_hours|hours_text|null|undefined/); assert.equal(await wide(p), true); await shot(p, 'change-hours-' + theme + '-' + w); await ctx.close(); });
   await t('no page errors', () => assert.deepEqual(errs, []));
   await browser.close(); srv.close();
 }
