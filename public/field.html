@@ -3588,7 +3588,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v260';
+const BUILD = 'field-v261';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -11751,7 +11751,7 @@ function edValidate(ed, publish, orig) {
   const sched = edSchedule(ed), open = sched.filter((d) => !d.closed);
   if (days.length && !open.length) m.push(['hours', 'Every day is closed']);
   if (open.some((d) => d.close && !d.open)) m.push(['hours', 'No opening time']);
-  if (open.some((d) => d.open && d.close && d.close !== 'late' && d.close !== '00:00' && d.close <= d.open)) m.push(['hours', 'Closes before it opens']);
+  if (open.some((d) => d.open && d.close && d.close !== 'late' && !wtLate(d.open, d.close) && d.close <= d.open)) m.push(['hours', 'Closes before it opens']);
   if (ed.price === 'paid' && !/^\d+(\.\d{1,2})?$/.test(String(ed.amount || '').trim())) m.push(['amount', 'Price not a number']);
   if (String(ed.link || '').trim() && !edHttps(ed.link)) m.push(['link', 'Link must start with https://']);
   if (String(ed.description || '').trim().length > ED_DESC_MAX && !(orig && ed.description === orig.description)) m.push(['description', 'Over 300 characters']);
@@ -11795,7 +11795,7 @@ function edWindow(ed) {
   const start_time = wtIso(a.date, a.open || '00:00', tz);
   let end_time;
   if (b.close === 'late') end_time = wtIso(b.date, '23:59', tz);
-  else if (b.close) end_time = wtIso(b.close === '00:00' ? new Date(Date.parse(b.date + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10) : b.date, b.close, tz);   // Midnight ends that day
+  else if (b.close) end_time = wtIso(wtLate(b.open, b.close) ? new Date(Date.parse(b.date + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10) : b.date, b.close, tz);   // a late close ends that evening
   else if (b.open) end_time = new Date(Date.parse(wtIso(b.date, b.open, tz)) + 3 * 3600e3).toISOString();
   else end_time = wtIso(b.date, '23:59', tz);
   return { start_time, end_time };
@@ -11851,7 +11851,7 @@ function edFromRow(row) {
   ed.id = row.id; ed.shows = !!row.shows_children; ed.status = row.status || null; ed.title = row.name || ''; ed.kind = row.category || 'Other';
   const a = row.start_time ? wtLocal(row.start_time, tz) : { day: '', hm: '' }, b = row.end_time ? wtLocal(row.end_time, tz) : { day: '', hm: '' };
   ed.start = a.day; let endDay = b.day || a.day;
-  if (b.hm === '00:00' && endDay > a.day) endDay = new Date(Date.parse(endDay + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10);
+  endDay = wtLastDay({ day: endDay, hm: b.hm }, a.day, wtOpens(row, a.hm)).day;
   ed.end = endDay < ed.start ? ed.start : endDay;
   const dh = Array.isArray(row.day_hours) ? row.day_hours.filter((x) => x && x.date && x.start) : [];
   if (dh.length) {
@@ -11865,7 +11865,7 @@ function edFromRow(row) {
     ed.close = row.daily_end_time ? String(row.daily_end_time).slice(0, 5) : (/till late/i.test(row.hours_text || '') ? 'late' : '');
   } else {
     ed.same = true; ed.open = a.hm && a.hm !== '00:00' ? a.hm : '';
-    ed.close = /till late/i.test(row.hours_text || '') ? 'late' : (b.hm && ed.open && (b.hm === '00:00' ? b.day > a.day : b.hm > ed.open && (b.day === a.day || ed.end > ed.start)) ? b.hm : '');
+    ed.close = /till late/i.test(row.hours_text || '') ? 'late' : (b.hm && ed.open && (wtLate(ed.open, b.hm) ? b.day > a.day : b.hm > ed.open && (b.day === a.day || ed.end > ed.start)) ? b.hm : '');
   }
   const parts = String(row.venue || '').split(',').map((x) => x.trim()).filter(Boolean), last = parts[parts.length - 1] || '';
   if (parts.length >= 2 && last.length <= 24 && !/\d/.test(last) && (!c || edNorm(last) !== edNorm(c.name))) { ed.area = last; ed.venue = parts.slice(0, -1).join(', '); }
@@ -13422,8 +13422,13 @@ function wtLocal(iso, tz) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(d).map((x) => [x.type, x.value]));
   return { day: p.year + '-' + p.month + '-' + p.day, hm: p.hour + ':' + p.minute };
 }
-/** An end at 12 AM belongs to the day before it: { day, hm } with that day. */
-function wtLastDay(b, first) { return b.hm === '00:00' && b.day > first ? { day: new Date(Date.parse(b.day + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10), hm: b.hm } : b; }
+/** Dex 27 Dec 14:06, the same on the site, the server and both phones: a close at or before 5 AM that is earlier than the opening
+ *  belongs to the evening before. 12 AM always does. The end that's kept is the real moment. */
+function wtLate(open, close) { return close === '00:00' || Boolean(close && close <= '05:00' && open && close < open); }
+/** The opening on an event's last day: its own hours, then every day's, then its start. */
+function wtOpens(e, hm) { const dh = (Array.isArray(e.day_hours) ? e.day_hours : []).filter((x) => x && x.date && x.start).sort((x, y) => (x.date < y.date ? 1 : -1))[0]; return dh ? String(dh.start).slice(0, 5) : e.daily_start_time ? String(e.daily_start_time).slice(0, 5) : hm; }
+/** The last day of an event, { day, hm }, with a late close on its own evening. */
+function wtLastDay(b, first, open) { return wtLate(open, b.hm) && b.day > first ? { day: new Date(Date.parse(b.day + 'T12:00:00Z') - 864e5).toISOString().slice(0, 10), hm: b.hm } : b; }
 /** The instant of a local date and time in a zone (two passes for daylight saving). */
 function wtIso(day, hm, tz) {
   let t = Date.parse(day + 'T' + hm + ':00Z'); if (isNaN(t)) return null;
@@ -13437,8 +13442,10 @@ function wtWhen(e) {
     const clock = (d) => d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: tz }).replace(':00', '').replace(/\s*([ap])m$/i, (m, x) => ' ' + x.toUpperCase() + 'M');   // '6 PM' (Ops - Design 23 Dec 21:55: AM and PM in capitals)
     const a = new Date(e.start_time); if (isNaN(a)) return '';
     const b = e.end_time ? new Date(e.end_time) : null;
-    if (b && b > a && wtLocal(e.end_time, tz).hm === '00:00') {   // 12 AM ends the evening before it: 'Fri 22 to Sun 24 Jan, 6 PM to 12 AM'
-      const x = dayOf(a), y = dayOf(new Date(b - 1)); return (x === y ? x : (x.slice(-3) === y.slice(-3) && b - a < 28 * 864e5 ? x.slice(0, -4) : x) + ' to ' + y) + ', ' + clock(a) + ' to ' + clock(b);
+    const s = wtLocal(e.start_time, tz), n = b && b > a ? wtLocal(e.end_time, tz) : null, l = n && wtLastDay(n, s.day, wtOpens(e, s.hm)), all = n && s.hm === '00:00' && (n.hm === '00:00' || n.hm === '23:59');
+    if (n && (all || l.day !== n.day)) {   // 'Fri 22 to Sun 24 Jan, 6 PM to 1 AM'; midnight to midnight is 'all day'
+      const x = dayOf(a), y = dayOf(new Date(wtIso(l.day, '12:00', tz)));
+      return (x === y ? x : (x.slice(-3) === y.slice(-3) && b - a < 28 * 864e5 ? x.slice(0, -4) : x) + ' to ' + y) + ', ' + (all ? 'all day' : clock(a) + ' to ' + clock(b));
     }
     const end = !b || isNaN(b) || b <= a ? '' : ' to ' + (dayOf(b) === dayOf(a) ? '' : dayOf(b) + ', ') + clock(b);   // W315-6: '6 pm to 10 pm'
     return dayOf(a) + ', ' + clock(a) + end;
@@ -13817,7 +13824,7 @@ async function wtMountMaps(root) {
 function wtEditHTML(it) {
   const e = it.e, v = (x) => escapeHtml(x == null ? '' : String(x));
   const pin = e.latitude != null && e.longitude != null ? Number(e.latitude).toFixed(5) + ', ' + Number(e.longitude).toFixed(5) : '';
-  const tz = wtTz(e), a = e.start_time ? wtLocal(e.start_time, tz) : { day: '', hm: '' }, b = e.end_time ? wtLastDay(wtLocal(e.end_time, tz), a.day) : { day: '', hm: '' };
+  const tz = wtTz(e), a = e.start_time ? wtLocal(e.start_time, tz) : { day: '', hm: '' }, b = e.end_time ? wtLastDay(wtLocal(e.end_time, tz), a.day, wtOpens(e, a.hm)) : { day: '', hm: '' };
   // W315-6: When, in the event's own city time. P-001 (5): a start date and an end date, so a run (Fri 4 Dec to Fri 12 Feb)
   // saves as a run, not one day.
   const dp = (id, day, lab, none) => '<suna-when id="' + id + '" value="' + v(day) + '" label="' + lab + '"' + (none ? ' empty="' + none + '"' : ' must') + ' year></suna-when>';
@@ -13949,7 +13956,7 @@ function wtWhenFrom(day, t1, day2, t2, tz, say) {
   if (day2 && day2 < day) { say('The end date is before the start.'); return null; }
   if (!t2) return day2 && day2 !== day ? (say('Pick an end time.'), null) : { start_time: start };
   let end = wtIso(day2 || day, t2, tz); if (!end) return null;
-  if (t2 === '00:00' && day2 && day2 !== day) end = wtIso(new Date(Date.parse(day2 + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10), t2, tz);   // Midnight is the end of the day picked
+  if (wtLate(t1, t2) && day2 && day2 !== day) end = wtIso(new Date(Date.parse(day2 + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10), t2, tz);   // a late close is the end of the evening picked
   if (Date.parse(end) <= Date.parse(start)) { if ((day2 || day) !== day) { say('The end is before the start.'); return null; } end = new Date(Date.parse(end) + 86400000).toISOString(); }
   return { start_time: start, end_time: end };
 }
@@ -16557,11 +16564,11 @@ $('sc-eq').oninput = () => {
   if (q.length < 3) { box.replaceChildren(); return; }
   scEvTyping = setTimeout(async () => {
     const my = ++scEvSeq, from = tmIso(tmCell.day, '00:00'), to = tmIso(tmAddDays(tmCell.day, 1), '00:00');
-    let rq = db.from('world_events').select('id,name,start_time,end_time,venue').eq('status', 'approved').not('latitude', 'is', null).lt('start_time', to).gt('end_time', from);   // one that ended at 12 AM isn't on this day
+    let rq = db.from('world_events').select('id,name,start_time,end_time,venue,daily_start_time,day_hours').eq('status', 'approved').not('latitude', 'is', null).lt('start_time', to).gt('end_time', from);   // one that ended at 12 AM isn't on this day
     for (const w of PF_WORDS(q)) rq = rq.ilike('name', '%' + w + '%');
-    const { data } = await rq.limit(6).then((r) => r, () => ({ data: [] }));
+    const { data } = await rq.limit(20).then((r) => r, () => ({ data: [] }));
     if (my !== scEvSeq) return;
-    scEvFound = data || []; box.replaceChildren();
+    scEvFound = (data || []).filter((e) => { const s = wtLocal(e.start_time, 'Asia/Kuala_Lumpur'); return !e.end_time || wtLastDay(wtLocal(e.end_time, 'Asia/Kuala_Lumpur'), s.day, wtOpens(e, s.hm)).day >= tmCell.day; }).slice(0, 6);   // its last night, not the morning after box.replaceChildren();
     if (!scEvFound.length) { const n = document.createElement('p'); n.className = 'sub'; n.textContent = 'No event with a map pin by that name that day.'; box.appendChild(n); return; }
     for (const e of scEvFound) { const b = document.createElement('button'); b.type = 'button';
       b.innerHTML = '<b>' + tmEsc(e.name) + '</b><small>' + tmEsc(tmRange(e.start_time, e.end_time || e.start_time) + (e.venue ? '. ' + String(e.venue).split(',')[0] : '')) + '</small>';
@@ -20821,9 +20828,10 @@ function snWhen(e) {
   const a = Date.parse(e.start_time), b = Date.parse(e.end_time); if (!Number.isFinite(a)) return '';
   const day = (t) => { const k = tmKL(t); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][k.wd] + ' ' + k.d + ' ' + TM_MON[k.m].slice(0, 3) + ' ' + k.y; };
   const hm = (t) => { const k = tmKL(t); const h = k.h % 12 || 12; return h + (k.min ? ':' + String(k.min).padStart(2, '0') : ':00') + ' ' + (k.h < 12 ? 'AM' : 'PM'); };
-  const mid = b > a && tmKL(b).h === 0 && tmKL(b).min === 0, same = Number.isFinite(b) && day(a) === day(mid ? b - 1 : b);
+  const KL = 'Asia/Kuala_Lumpur', x = wtLocal(e.start_time, KL), y = b > a ? wtLocal(e.end_time, KL) : null, l = y && wtLastDay(y, x.day, x.hm), mid = Boolean(y && l.day !== y.day), last = mid ? b - 864e5 : b;   // a late close ends the evening before it
+  const same = Number.isFinite(b) && day(a) === day(last);
   const s = (e.sessions || []).length > 1 ? ', ' + e.sessions.length + ' sessions' : '';
-  if (mid && !same) return day(a) + ' to ' + day(b - 1) + ', ' + hm(a) + ' to ' + hm(b) + s;   // 12 AM ends the evening before it
+  if (mid && !same) return day(a) + ' to ' + day(last) + ', ' + hm(a) + ' to ' + hm(b) + s;
   return day(a) + ', ' + hm(a) + (Number.isFinite(b) ? ' to ' + (same ? '' : day(b) + ', ') + hm(b) : '') + s;
 }
 const snRM = (v) => { const n = Number(v); return 'RM' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); };

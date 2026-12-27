@@ -106,7 +106,7 @@ t('W315-9: rows read as words: 6 PM, Ready by 7 Dec, codes capitalised', () => {
 
 t('W315-6: the line gives start to end; local time round-trips in KL and in Sydney summer time', () => {
   assert.equal(L.wtWhen({ start_time: '2027-01-13T10:00:00Z', end_time: '2027-01-13T14:00:00Z' }), 'Wed 13 Jan, 6 PM to 10 PM');
-  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:00:00Z', end_time: '2027-01-14T18:00:00Z' }), 'Wed 13 Jan, 6 PM to Fri 15 Jan, 2 AM');
+  assert.equal(L.wtWhen({ start_time: '2027-01-13T10:00:00Z', end_time: '2027-01-14T18:00:00Z' }), 'Wed 13 to Thu 14 Jan, 6 PM to 2 AM', 'a late close belongs to the evening before (Dex 27 Dec 14:06)');
   assert.equal(L.wtIso('2027-01-13', '18:00', 'Asia/Kuala_Lumpur'), '2027-01-13T10:00:00.000Z');
   assert.equal(L.wtIso('2027-01-13', '18:00', 'Australia/Sydney'), '2027-01-13T07:00:00.000Z');
   assert.deepEqual(L.wtLocal('2027-01-13T07:00:00Z', 'Australia/Sydney'), { day: '2027-01-13', hm: '18:00' });
