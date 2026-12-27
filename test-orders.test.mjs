@@ -28,7 +28,7 @@ else {
   });
   await t('Find finds it by its business name', async () => { const { ctx, p } = await open('light', 1440, 1); const q = p.getByPlaceholder(/Find a place, person/).first(); await q.fill('QA Kit 2712'); await p.waitForTimeout(1200); assert.doesNotMatch(await body(p), /Nothing matches/); assert.match(await body(p), /Orders/); await ctx.close(); });
   await t('if the test list fails, the real orders still show', async () => { const { ctx, p } = await open('light', 1440, 1); await p.evaluate(async () => { const c = orCall; orCall = (b) => (b.test ? Promise.reject(new Error('x')) : c(b)); await loadOrders(true); }); assert.equal(await p.evaluate(() => orRows.length), 1); await ctx.close(); });
-  await t('390 and 1440, light and dark: fits', async () => { for (const th of ['light', 'dark']) for (const w of [390, 1440]) { const { ctx, p } = await open(th, w, 1); assert.ok(await wide(p)); assert.match(await body(p), /QA Kit 2712/); await shot(p, 'payments-' + th + '-' + w); await ctx.close(); } });
+  await t('390 and 1440, light and dark: fits', async () => { for (const th of ['light', 'dark']) for (const w of [390, 1440]) { const { ctx, p } = await open(th, w, 1); assert.ok(await wide(p)); assert.match(await body(p), /QA Kit 2712/); if (w === 1440 && th === 'dark') { const c = await p.evaluate(() => { const td = document.querySelector('.dk-tbl tr.on td'), s = getComputedStyle(td); return (s.backgroundColor.match(/[\d.]+/g) || []).map(Number); }); assert.ok(c[1] > c[2] && c[1] > c[0], 'the picked row is green at night: ' + c); } await shot(p, 'payments-' + th + '-' + w); await ctx.close(); } });
   await t('no page errors', () => assert.deepEqual(errs, []));
   await browser.close(); srv.close();
 }
