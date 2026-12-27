@@ -3591,7 +3591,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v269';
+const BUILD = 'field-v270';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -15880,11 +15880,24 @@ function tmHoursRows(shifts, events) {
   }
   return rows.sort((a, b) => (a.day < b.day ? 1 : -1));
 }
-/** Copy last week: last week's shifts moved 7 days on, for anyone who has no shift on that day yet. */
-function tmCopyWeek(lastWeek, thisWeek) {
-  const have = new Set((thisWeek || []).map((s) => s.staff_id + '|' + s.day));
-  return (lastWeek || []).map((s) => ({ staff_id: s.staff_id, day: tmAddDays(s.day, 7), starts_at: new Date(Date.parse(s.starts_at) + 7 * 86400000).toISOString(), ends_at: new Date(Date.parse(s.ends_at) + 7 * 86400000).toISOString(), published: false }))
-    .filter((s) => !have.has(s.staff_id + '|' + s.day));
+/** Copy last week: last week's shifts moved 7 days on, with their place, event and counts, for active people who have no shift on that day yet (Dex 27 Dec 22:33).
+ *  An event that is over by then, or a place that was removed, isn't copied: those shifts keep only their times and are named. staff, places, events are what's there now. Pure. */
+function tmCopyWeek(lastWeek, thisWeek, staff, places, events) {
+  const have = new Set((thisWeek || []).map((s) => s.staff_id + '|' + s.day)), on = (t) => new Date(Date.parse(t) + 7 * 86400000).toISOString(), out = { rows: [], over: [], gone: [] };
+  for (const s of lastWeek || []) {
+    const day = tmAddDays(s.day, 7), who = (staff || []).find((p) => p.id === s.staff_id); if (!who || have.has(s.staff_id + '|' + day)) continue;
+    const r = { staff_id: s.staff_id, day, starts_at: on(s.starts_at), ends_at: on(s.ends_at), published: false, place_kind: 'office', place_id: null, event_id: null, count_kinds: [] }, name = who.name.split(' ')[0];
+    const add = (list, k) => { let g = list.find((x) => x.what === k); if (!g) list.push(g = { what: k, names: [] }); if (!g.names.includes(name)) g.names.push(name); };
+    if (s.place_kind === 'place') { if ((places || []).some((p) => p.id === s.place_id)) { r.place_kind = 'place'; r.place_id = s.place_id; } else add(out.gone, ''); }
+    if (s.place_kind === 'event') { const e = (events || []).find((x) => x.id === s.event_id), end = e && Date.parse(e.end_time || e.start_time); if (e && !(end <= Date.parse(r.starts_at))) { r.place_kind = 'event'; r.event_id = s.event_id; r.count_kinds = s.count_kinds || []; } else add(out.over, e ? e.name : 'The event'); }
+    out.rows.push(r);
+  }
+  return out;
+}
+/** 'Copied 8 shifts. Coffee for follows is over, so Mei has only the times.' Pure. */
+function tmCopyLine(c) {
+  return 'Copied ' + c.rows.length + (c.rows.length === 1 ? ' shift.' : ' shifts.') + c.over.map((g) => ' ' + g.what + ' is over, so ' + tmNamesLine(g.names) + (g.names.length === 1 ? ' has' : ' have') + ' only the times.').join('')
+    + c.gone.map((g) => ' A saved place was removed, so ' + tmNamesLine(g.names) + (g.names.length === 1 ? ' is' : ' are') + ' at the office.').join('');
 }
 const TM_ACCESS = [['events', 'Events happening'], ['leads', 'Leads they send'], ['finish', 'Finish these (places)'], ['event_photos', 'Event photos'], ['claims', 'Claims and organisers'], ['orders', 'Orders and payments']];
 const TM_REASON = {
@@ -16464,13 +16477,17 @@ function renderShifts() {
 }
 $('sh-prev').onclick = () => { tmWeekMon = tmAddDays(tmWeekMon, -7); renderShifts(); };
 $('sh-next').onclick = () => { tmWeekMon = tmAddDays(tmWeekMon, 7); renderShifts(); };
-$('sh-copy').onclick = async () => {
-  const days = tmWeek(tmWeekMon), prev = tmWeek(tmAddDays(tmWeekMon, -7));
-  const rows = tmCopyWeek(tmShifts.filter((s) => s.day >= prev[0] && s.day <= prev[6]), tmShifts.filter((s) => s.day >= days[0] && s.day <= days[6]));
-  if (!rows.length) { $('sh-note').hidden = false; $('sh-note').textContent = 'Nothing to copy: last week is empty or this week is already set.'; return; }
-  const { error } = await db.from('shifts').insert(rows);
-  $('sh-note').hidden = !error; if (error) $('sh-note').textContent = 'Didn’t copy. Try again.';
-  await tmLoadTeam().catch(() => {}); renderShifts();
+$('sh-copy').onclick = async (e) => {
+  const days = tmWeek(tmWeekMon), prev = tmWeek(tmAddDays(tmWeekMon, -7)), b = e.currentTarget, say = (t) => { $('sh-note').hidden = false; $('sh-note').textContent = t; plToast(t); }, get = (q) => q.then((r) => (r.error ? null : r.data || []), () => null); b.disabled = true;
+  try {   // read it all again first: nothing is copied on a guess
+    const [sh, pl] = await Promise.all([get(db.from('shifts').select('*').gte('day', prev[0]).lte('day', days[6])), get(db.rpc('panel_places'))]); if (!sh || !pl) { say('Didn’t copy. Try again.'); return; }
+    const last = sh.filter((s) => prev.includes(s.day)), ids = [...new Set(last.filter((s) => s.event_id).map((s) => s.event_id))];
+    const evs = ids.length ? await get(db.from('world_events').select('id,name,start_time,end_time').in('id', ids)) : []; if (!evs) { say('Didn’t copy. Try again.'); return; }
+    const c = tmCopyWeek(last, sh.filter((s) => days.includes(s.day)), tmStaff, pl, evs);
+    if (!c.rows.length) { say('Nothing to copy: last week is empty or this week is already set.'); return; }
+    const { error } = await db.from('shifts').insert(c.rows).then((r) => r, () => ({ error: true })); if (error) { say('Didn’t copy. Try again.'); return; }
+    say(tmCopyLine(c)); await tmLoadTeam().catch(() => {}); renderShifts();
+  } finally { b.disabled = false; }
 };
 $('sh-publish').onclick = async () => {
   const days = tmWeek(tmWeekMon);

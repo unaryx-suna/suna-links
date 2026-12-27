@@ -68,7 +68,7 @@ await t('hours rows (frame 11): Shift 10-4, in 9:58-4:00, inside the shift only'
 });
 await t('Copy last week: moved 7 days, unpublished, never over a day already set', () => {
   const last = [{ ...SH, day: '2026-12-07', starts_at: at('2026-12-07', '10:00'), ends_at: at('2026-12-07', '16:00') }, { ...SH, day: '2026-12-08', starts_at: at('2026-12-08', '10:00'), ends_at: at('2026-12-08', '16:00') }];
-  const out = L.tmCopyWeek(last, [{ staff_id: 'a', day: '2026-12-15' }]);
+  const out = L.tmCopyWeek(last, [{ staff_id: 'a', day: '2026-12-15' }], [{ id: 'a', name: 'Aina R' }], [], []).rows;
   assert.equal(out.length, 1); assert.equal(out[0].day, '2026-12-14'); assert.equal(out[0].published, false);
   assert.equal(Date.parse(out[0].starts_at), Date.parse(at('2026-12-14', '10:00')));
 });
