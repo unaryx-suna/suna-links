@@ -1,0 +1,38 @@
+// Web 27 Dec 20:18: Stripe's test orders show in Payments and in Find when 'Show test data' is on, marked Test, and never count as money.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+let bad = 0;
+const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
+console.log('order-delete');
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch { try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ } }
+if (!chromium) console.log('  skip the browser checks: no Playwright');
+else {
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+  const srv = createServer((req, res) => { let p = new URL(req.url, 'http://x').pathname; if (p === '/field' || p === '/panel' || p.startsWith('/panel/')) p = '/field.html'; const f = new URL('./public' + p, import.meta.url); if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[(p.match(/\.[a-z]+$/) || [''])[0]] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch(), SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const root = 'http://localhost:' + srv.address().port, errs = [];
+  const road = (l) => '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300"><rect width="640" height="300" fill="' + (l ? '#E9EFE6' : '#1E2A23') + '"/><g stroke="' + (l ? '#fff' : '#35443B') + '" stroke-width="12"><path d="M0 40 640 90M0 200 640 120M220 0 150 300M470 0 560 300"/></g></svg>', maps = [];
+  const open = async (theme, w, n, h, q = '') => { const ctx = await browser.newContext({ viewport: { width: w, height: h || (w < 600 ? 844 : 900) }, colorScheme: theme }); await ctx.addInitScript((x) => { localStorage.setItem('suna-panel-theme', x[0]); if (x[1]) localStorage.setItem('suna-panel-show-test', '1'); }, [theme, n]); await ctx.route('**/api/map?*', (r) => { maps.push(new URL(r.request().url()).searchParams); return r.fulfill({ contentType: 'image/svg+xml', body: road(/scheme=light/.test(r.request().url())) }); }); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(root + '/panel/payments?fixture=1' + q); await p.waitForTimeout(1900);
+    await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; });  return { ctx, p }; };
+  const shot = async (p, n, full) => { if (SHOTS) { if (full) await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(250); await p.screenshot({ path: SHOTS + '/' + n + '.png', fullPage: !!full }); } };
+  const at = (p) => p.evaluate(() => location.pathname), wide = (p) => p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1);
+  const body = async (p) => (await p.innerText('body')).replace(/\s+/g, ' ');
+  const K = 'cs_test_fixture2712', YES = '.cm-box [data-yes]', NO = '.cm-box [data-no]', calls = (p) => p.evaluate(() => window.__calls.filter((b) => !/list$/.test(b.action)));
+  const go = async (th, w, step) => { const x = await open(th, w, 1); await x.p.evaluate(async (s) => { if (s) window.__or2712 = s; window.__calls = []; const g = orCall; orCall = (b) => { window.__calls.push(b); return g(b); }; await loadOrders(true); }, step); return x; };
+  const home = async (p) => { await p.evaluate(async () => { switchTab('wait'); await loadWait(true); }); await p.waitForTimeout(400); await p.evaluate(() => { hmGo({ g: 'test' }); renderWait(); }); await p.waitForTimeout(200); };
+  await t('Home, Test data: Delete asks once, Keep it keeps it, Delete takes it away for good, with that one call', async () => { for (const th of ['light', 'dark']) for (const w of [1440, 390]) { const { ctx, p } = await go(th, w); await home(p); assert.ok(await wide(p)); await shot(p, 'test-data-' + th + '-' + w); const n = await p.evaluate(() => wtItems.filter((x) => x.test).length), row = p.locator('.wt-row[data-wt="or:' + K + '"]');
+    if (w === 390) { await row.click(); await p.waitForTimeout(200); await shot(p, 'test-order-' + th + '-' + w); } const b = w === 390 ? p.locator('#wt-detail [data-or-del]') : row.locator('[data-or-del]'); await b.click(); assert.match(await p.innerText('.cm-box'), /^Delete this test order\?\s*Keep it\s*Delete$/); await shot(p, 'delete-from-Home-' + th + '-' + w); await p.click(NO); assert.deepEqual(await calls(p), []); await b.click(); await p.locator(YES).dblclick(); await p.waitForTimeout(500);
+    assert.deepEqual(await calls(p), [{ action: 'delete_test', session_id: K }]); assert.equal(await p.evaluate(() => wtItems.filter((x) => x.test).length), n - 1); assert.match(await p.innerText('.pl-toast'), /Deleted/); assert.equal(await p.locator('.cm-box').count(), 0); assert.doesNotMatch(await body(p), /QA Kit 2712/); await ctx.close(); } });
+  await t('its page, at any step: refunded, delivered or closed too; the list no longer has it', async () => { for (const [th, w, s] of [['light', 1440, ''], ['dark', 390, ''], ['dark', 1440, 'refunded'], ['light', 390, 'delivered'], ['light', 1440, 'closed']]) { const { ctx, p } = await go(th, w, s); await p.evaluate((k) => orShow(k), K); await p.waitForTimeout(500); const pane = w === 1440 ? '#dk-or .rp' : '#or-list', b = p.locator(pane + ' [data-or="delete_test"]'); assert.equal(await b.count(), 1); await b.scrollIntoViewIfNeeded(); assert.ok(await wide(p)); await b.click(); await shot(p, 'delete-from-Payments-' + (s || 'open') + '-' + th + '-' + w); await p.click(YES); await p.waitForTimeout(500); assert.deepEqual(await calls(p), [{ action: 'delete_test', session_id: K }]); assert.equal(await p.evaluate((k) => orRows.some((o) => o.session_id === k), K), false); assert.doesNotMatch(await body(p), /QA Kit 2712/); await ctx.close(); } });
+  await t('a real order has no Delete, and a call for one is never sent', async () => { for (const s of ['details_in', 'refunded']) { const { ctx, p } = await go('light', 1440); await p.evaluate((x) => { orRows.find((o) => o.session_id === 'cs_live_fixture0001').step = x; orPick('cs_live_fixture0001'); switchTab('orders'); }, s); assert.equal(await p.locator('#dk-or .rp [data-or="delete_test"]').count(), 0); await p.evaluate(() => orDelete(orRows.find((o) => o.session_id === 'cs_live_fixture0001'))); assert.equal(await p.locator('.cm-box').count(), 0); assert.deepEqual(await calls(p), []); await ctx.close(); } });
+  await t('if it fails it says so in the pop-up, and the order stays', async () => { const { ctx, p } = await go('dark', 1440); await p.evaluate(() => { window.__delFails = 1; }); await home(p); await p.locator('.wt-row [data-or-del]').click(); await p.click(YES); await p.waitForTimeout(300); assert.match(await p.innerText('.cm-box'), /Didn’t delete\. Try again\./); assert.ok(await p.evaluate((k) => orRows.some((o) => o.session_id === k), K)); await ctx.close(); });
+  await t('the forwarder passes delete_test', () => { assert.ok(createRequire(import.meta.url)('./api/panel-order.js').ADMIN.has('delete_test')); });
+  await t('no page errors', () => assert.deepEqual(errs, []));
+  await browser.close(); srv.close();
+}
+console.log(bad ? '\n' + bad + ' failed' : '\nall passed');
+process.exit(bad ? 1 : 0);

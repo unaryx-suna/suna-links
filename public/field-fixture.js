@@ -859,7 +859,9 @@
         { id: id(1402), kind: 'partner_joined', title: 'Fixture Org joined', created_at: iso(NOW - 26 * H), read_at: null, test: true },
         { id: id(1403), kind: 'event_live', title: 'Lantern Studio’s Paper lanterns workshop is live', created_at: iso(NOW - 2 * H), read_at: null, test: false },   // W-446: information items
         { id: id(1404), kind: 'claim_approved', title: 'Priya Nair now runs Bangsar Makers Market’s page', created_at: iso(NOW - 3 * H), read_at: null, test: false }] });
-      if (ob && ob.action === 'list' && ob.test === true) return json({ ok: true, due_today: 0, orders: [{ session_id: 'cs_test_fixture2712', email: 'qa@example.test', business: 'QA Kit 2712 - delete me', country: 'MY', currency: 'myr', amount_total: 26500, livemode: false, step: 'details_in', created_at: iso(NOW - H),
+      if (ob && ob.action === 'delete_test') { if (window.__delFails || !/^cs_test_/.test(ob.session_id)) return json({ error: 'live_order' }, 409); window.__orGone = true; return json({ ok: true }); }   // a test order, for good
+      if (ob && ob.action === 'list' && ob.test === true && window.__orGone) return json({ ok: true, due_today: 0, orders: [] });
+      if (ob && ob.action === 'list' && ob.test === true) return json({ ok: true, due_today: 0, orders: [{ session_id: 'cs_test_fixture2712', email: 'qa@example.test', business: 'QA Kit 2712 - delete me', country: 'MY', currency: 'myr', amount_total: 26500, livemode: false, step: window.__or2712 || 'details_in', created_at: iso(NOW - H),
         items: [{ key: 'content_kit', qty: 1 }], ready_by: iso(NOW + 6 * D).slice(0, 10), guarantee: false, rounds_used: 0, extra_rounds_paid: 0, drafts_url: null, staff_note: '', checklist: [],
         contact_name: 'QA Tester', venue_name: 'QA Kit Night - delete me', venue_address: 'Central Market, Kuala Lumpur', event_date: iso(NOW + 58 * D).slice(0, 10), event_details: 'Doors open at 6 PM.\nLion dance at 8 PM.', brand_links: ['https://www.instagram.com/qakit/', 'javascript:alert(1)'], detail_photos: ['a', 'b'] }] });   // test orders, only when asked
       if (ob && ob.action === 'list') return json({ ok: true, due_today: 1, orders: [

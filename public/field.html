@@ -3593,7 +3593,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v272';
+const BUILD = 'field-v273';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -13336,7 +13336,7 @@ function orDetail(o) {
     + (over ? '' : '<p class="od-h">Steps</p>' + steps) + (ours && !over ? '<p class="od-h">We provide</p>' + ours : '')
     // W-308 DEX-142 I2/I3 (server I-759 (4) ask_details): pick what's missing, send to their email, logged on the order.
     + (['delivered', 'closed', 'refunded'].includes(o.step) ? '' : '<div id="or-ask-' + id + '"><button type="button" class="' + (dr && o.step !== 'paid' ? 'ghost' : 'primary') + ' od-ask" data-or-ask="' + id + '">Ask for details again</button></div>')
-    + '<div class="cl-actions">' + (over || (dr && o.step !== 'delivered') ? '' : '<button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button>') + (o.step === 'refunded' ? '' : '<button type="button" class="danger od-rf" data-or="refund" data-id="' + id + '">Refund ' + money + '</button>') + '</div>'
+    + '<div class="cl-actions">' + (over || (dr && o.step !== 'delivered') ? '' : '<button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button>') + (o.step === 'refunded' ? '' : '<button type="button" class="danger od-rf" data-or="refund" data-id="' + id + '">Refund ' + money + '</button>') + (orTest(o) ? '<button type="button" class="danger od-rf" data-or="delete_test" data-id="' + id + '">Delete</button>' : '') + '</div>'
     + '<div class="cl-form"><label for="or-n-' + id + '">Note (never shown to the buyer)</label><textarea class="or-note" id="or-n-' + id + '" maxlength="2000">' + clEsc(o.staff_note || '') + '</textarea>'
     + '<div class="cl-actions"><button type="button" class="ghost" data-or-go="note" data-id="' + id + '">Save note</button></div></div>';
 }
@@ -13613,10 +13613,11 @@ function wtRowHTML(it, now) {
   const red = it.part === 'need' && now - Date.parse(it.at || 0) > WT_DAY;
   const th = it.thumb ? '<img src="' + escapeHtml(it.thumb) + '" alt="" loading="lazy">' : (it.kind === 'fix' || it.kind === 'ready' ? '<svg viewBox="0 0 24 24" width="22" height="22" aria-label="No photo"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="9" cy="10" r="1.6" fill="currentColor"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' :   /* OD-web-W315-19: a photo glyph, letters only for non-listings */ escapeHtml(String(it.title || '?').trim().charAt(0).toUpperCase()));
   const quick = it.kind === 'ready' ? '<span class="wt-btns"><button type="button" class="wt-btn" data-wt-do="down" data-wt="' + escapeHtml(it.key) + '">Turn down</button><button type="button" class="wt-btn w" data-wt-do="approve" data-wt="' + escapeHtml(it.key) + '"' + (it.e.latitude == null ? ' disabled title="No pin yet"' : '') + '>Approve</button></span>' : '';
+  const del = it.kind === 'order' && it.test ? '<span class="wt-btns"><button type="button" class="wt-btn" data-or-del="' + escapeHtml(it.o.session_id) + '">Delete</button></span>' : '';
   const ai = '';   // W315-7, P-001 (3): no AI buttons anywhere while the AI fix is off
   return '<div class="wt-row' + (wtSel === it.key ? ' on' : '') + '" role="button" tabindex="0" data-wt="' + escapeHtml(it.key) + '"><span class="wt-th">' + th + '</span>'
     + '<span class="wt-tx">' + (it.kind === 'ready' || it.kind === 'fix' ? '' : '<small' + (it.kind === 'place' || it.kind === 'flag' || it.kind === 'post' ? ' class="grey"' : '') + '>' + escapeHtml(it.label) + '</small>') + '<b>' + escapeHtml(hmAbout(it)) + '</b><span>' + escapeHtml(it.sub || '') + '</span></span>'
-    + '<span class="wt-end"><span class="wt-age' + (red ? ' red' : '') + '">' + escapeHtml(wtAge(it.at, now)) + '</span>' + quick + ai + '</span></div>';
+    + '<span class="wt-end"><span class="wt-age' + (red ? ' red' : '') + '">' + escapeHtml(wtAge(it.at, now)) + '</span>' + quick + del + ai + '</span></div>';
 }
 function renderWait(keepDetail) {
   const now = Date.now(); hmDraw();
@@ -13776,7 +13777,7 @@ function wtDetail() {
   else if (it.kind === 'claim') actions = '<p>Claims are decided in Claims, with the proof.</p><button type="button" class="wt-btn w" data-wt-go="claims">Open in Claims</button>';
   else if (it.kind === 'edit') actions = '<p>' + escapeHtml(it.sub) + '</p><button type="button" class="wt-btn w" onclick="switchTab(\'claims\')">See the change</button>';
   else if (it.kind === 'post') actions = '<p>Reported ' + it.x.reports + (it.x.reports === 1 ? ' time' : ' times') + ': ' + escapeHtml(it.x.detail || '') + '. Hiding a post from the Panel comes next; until then tell Dex the post id ' + escapeHtml(String(it.x.id).slice(0, 8)) + '.</p>';
-  else if (it.kind === 'order') actions = '<p>Its checklist and the organiser\'s messages are in Orders.</p><button type="button" class="wt-btn w" data-wt-go="orders">Open in Orders</button>';
+  else if (it.kind === 'order') actions = (it.test ? '' : '<p>Its checklist and the organiser\'s messages are in Orders.</p>') + (it.test ? '<button type="button" class="wt-btn" data-or-del="' + escapeHtml(it.o.session_id) + '">Delete</button>' : '') + '<button type="button" class="wt-btn w" data-wt-go="orders">Open in Orders</button>';
   else actions = '<button type="button" class="wt-btn" data-wt-go="review">Fix it myself</button>';
   box.innerHTML = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>'
     + '<div class="wt-dtop">' + (e ? '<label class="wt-pic wt-drop" title="Drop a photo here, or tap to choose one">' + (it.thumb ? pic : 'No photo yet<br><small>Drop one here or tap to add</small>') + (e.shows_children ? '<span class="sc-kept">Kept off the website</span>' : '') + '<input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" id="wt-photo" hidden></label>' : '') + '<div>' + (e ? '' : '<p class="wt-tx" style="margin:0"><small>' + escapeHtml(it.label) + '</small></p>') + '<h2>' + escapeHtml(it.title) + '</h2>' + miss + (e ? facts : '<p class="sub" style="margin:0">' + escapeHtml(facts) + '</p>') + '</div></div>'
@@ -14244,6 +14245,7 @@ $('hm-all').addEventListener('click', (ev) => {
   // OD-web-W315-5: 'Move the pin' swaps the snapshot for a live map with a draggable pin; dropping it saves.
   const mv = ev.target.closest('[data-wt-movepin]'); if (mv) { wtMovePin(mv); return; }
   const fx = ev.target.closest('[data-wt-fixme]'); if (fx) { const d = $('wt-fixme'); if (d) { d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); const f = d.querySelector('input,textarea,select'); if (f) f.focus({ preventScroll: true }); } return; }   // W-314 OD-web-W315-3: opens the fields in place
+  const del = ev.target.closest('[data-or-del]'); if (del) { ev.stopPropagation(); const it = wtItems.find((x) => x.key === 'or:' + del.dataset.orDel); if (it) orDelete(it.o); return; }
   const go = ev.target.closest('[data-wt-go]'); if (go) { const it = wtItems.find((x) => x.key === wtSel); if (go.dataset.wtGo === 'orders' && it && it.o) orShow(it.o.session_id); else switchTab(go.dataset.wtGo); return; }
   const tp = ev.target.closest('[data-wt-tp]');
   if (tp) { const it = wtItems.find((x) => x.key === wtSel); if (!it || !(it.p || it.kind === 'extra') || tp.disabled) return; tp.disabled = true;   // W-423 / W-426b: Brian decides
@@ -14657,6 +14659,7 @@ function orAsk(t, line, yes, field, body, said, o) {
 const b0 = (yes) => (yes === 'Refund' ? 'Keep it' : 'Not now');
 function orForm(b) {
   const id = b.dataset.id, action = b.dataset.or, root = b.closest('#or-list, #dk-or'), o = orRows.find((x) => x.session_id === id); if (!o || !root) return;
+  if (action === 'delete_test') { orDelete(o); return; }
   const box = root.querySelector('[data-or-dr]'), files = Array.isArray(o.drafts), input = (l, ph) => '<label for="or-v"><span>' + l + '</span></label><input type="text" id="or-v" maxlength="500" autocapitalize="off" autocomplete="off"' + (ph ? ' placeholder="' + ph + '"' : '') + '>';
   if (action === 'refund') { orAsk('Refund ' + orMoney(o) + '?', 'This can’t be undone', 'Refund', '', () => ({ action }), 'Refunded', o); return; }
   if (action === 'set_ready_by') { orAsk('New ready-by date', 'They’re told, and can cancel for a full refund', 'Set the date', '<suna-when id="or-v" label="New ready-by date" must></suna-when>', (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? { action, date: v } : 'Pick the date'), 'New date set', o); return; }
@@ -14665,6 +14668,15 @@ function orForm(b) {
   const n = files ? new Set(o.drafts.filter((d) => ['new', 'sent', 'approved'].includes(d.status)).map((d) => d.name)).size : 0;
   if (n) orAsk('Mark delivered?', [(orFirst(o) || 'The client') + ' gets ' + n + (n === 1 ? ' file' : ' files') + ' to download'].concat(o.step === 'drafts_sent' ? 'They haven’t approved yet' : []), 'Mark delivered', '', () => ({ action }), 'Marked delivered', o);
   else orAsk('Mark delivered?', 'They get an email', 'Mark delivered', input('Link or courier number'), (v) => (v ? { action, ref: v } : 'Add a link or a courier number'), 'Marked delivered', o);
+}
+/** A test order only (Brian 28 Dec): it goes for good, with its steps and files. No email, no Stripe. The server refuses a real one. */
+function orDelete(o) {
+  if (!orTest(o)) return; const id = o.session_id;
+  cmBox('Delete this test order?', '', 'Delete', async () => {
+    try { await orCall({ action: 'delete_test', session_id: id }); } catch (e) { return 'Didn’t delete. Try again.'; }
+    orRows = orRows.filter((x) => x.session_id !== id); wtItems = wtItems.filter((x) => x.key !== 'or:' + id); if (orOpen === id) orOpen = null; if (wtSel === 'or:' + id) wtSel = null;
+    await loadOrders(true); if (hmView && hmView.g) renderWait(); plToast('Deleted'); return '';
+  }, 'Keep it', 'Deleting…');
 }
 /** The note, saved where it was typed. */
 async function orNote(b) {
