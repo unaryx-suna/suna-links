@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmPlaceKind, tmPlaceName, tmDayShiftIds, tmNamesLine, TM_COUNT };')();
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmPlaceKind, tmPlaceName, tmNamesLine, TM_COUNT };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w442');
@@ -23,9 +23,7 @@ await t('where a shift is: office by default; another place and a Suna event by 
   assert.equal(L.tmPlaceName({}, [], [], null), 'Office');
   assert.equal(L.tmPlaceName({ place_kind: 'place', place_id: 'gone' }, places, events, null), 'Another place');
 });
-await t("'Everyone on Thu 17': every shift that day, the opened one first; the names line", () => {
-  const sh = [{ id: 'a', day: 'd1' }, { id: 'b', day: 'd1' }, { id: 'c', day: 'd2' }];
-  assert.deepEqual(L.tmDayShiftIds(sh, 'd1', 'b'), ['b', 'a']); assert.deepEqual(L.tmDayShiftIds(sh, 'd1', 'new'), ['new', 'a', 'b']); assert.deepEqual(L.tmDayShiftIds(sh, 'd2'), ['c']);
+await t("the names line", () => {
   assert.equal(L.tmNamesLine(['Aina', 'Mei', 'Jun Wei']), 'Aina, Mei and Jun Wei'); assert.equal(L.tmNamesLine(['Aina']), 'Aina');
   assert.deepEqual(L.TM_COUNT, { follows: 'Follows', downloads: 'Downloads', coffees: 'Coffees given' });
 });

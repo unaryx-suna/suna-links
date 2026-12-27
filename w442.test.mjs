@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 const cut = (a, b) => html.slice(html.indexOf(a), html.indexOf(b));
-const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmPlaceKind, tmPlaceName, tmDayShiftIds, tmNamesLine, TM_COUNT };')();
+const L = new Function(cut('/* TEAM-LOGIC-START */', '/* TEAM-LOGIC-END */') + '\nreturn { tmPlaceKind, tmPlaceName, tmNamesLine, TM_COUNT };')();
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
 console.log('w442');
@@ -23,9 +23,7 @@ await t('where a shift is: office by default; another place and a Suna event by 
   assert.equal(L.tmPlaceName({}, [], [], null), 'Office');
   assert.equal(L.tmPlaceName({ place_kind: 'place', place_id: 'gone' }, places, events, null), 'Another place');
 });
-await t("'Everyone on Thu 17': every shift that day, the opened one first; the names line", () => {
-  const sh = [{ id: 'a', day: 'd1' }, { id: 'b', day: 'd1' }, { id: 'c', day: 'd2' }];
-  assert.deepEqual(L.tmDayShiftIds(sh, 'd1', 'b'), ['b', 'a']); assert.deepEqual(L.tmDayShiftIds(sh, 'd1', 'new'), ['new', 'a', 'b']); assert.deepEqual(L.tmDayShiftIds(sh, 'd2'), ['c']);
+await t("the names line", () => {
   assert.equal(L.tmNamesLine(['Aina', 'Mei', 'Jun Wei']), 'Aina, Mei and Jun Wei'); assert.equal(L.tmNamesLine(['Aina']), 'Aina');
   assert.deepEqual(L.TM_COUNT, { follows: 'Follows', downloads: 'Downloads', coffees: 'Coffees given' });
 });
@@ -97,11 +95,11 @@ else {
       assert.equal(await p.getAttribute('#sc-where [data-k="place"]', 'aria-pressed'), 'true');
       assert.equal(await p.inputValue('#sc-pname'), 'MSpace');
       assert.equal(await p.getAttribute('#sc-pr [data-m="150"]', 'aria-pressed'), 'true');
-      assert.match(await p.textContent('#sc-who [data-w="day"]'), /^Everyone on Thu \d+$/);
+      assert.match(await p.textContent('#sc-who [data-w="day"]'), /^Everyone$/);
       assert.match(await p.textContent('#sc-ppicked'), /MSpace/);
       await p.click('#sc-who [data-w="day"]');
       await shot(p, `${w}-shift-place`);
-      await p.click('#sc-form button[type="submit"]'); await p.waitForTimeout(500);
+      await p.click('#sc-form button[type="submit"]'); await p.waitForTimeout(500); assert.match(await p.innerText('#sc-ask-h'), /^Mei has /); await p.click('#sc-ask-yes'); await p.waitForTimeout(500);
       const set = (await p.evaluate(() => window.__rpc)).filter((r) => r[0] === 'panel_shift_set_place');
       assert.equal(set.length, 1); assert.equal(set[0][1].p_kind, 'place'); assert.equal(set[0][1].p_shift_ids.length, 2, 'Aina and Mei on Thursday');
       assert.ok(set[0][1].p_place_id); assert.deepEqual(set[0][1].p_count_kinds, []);

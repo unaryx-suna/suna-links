@@ -28,7 +28,7 @@ await t('a re-save adds nobody twice; someone with another shift that day is ski
   assert.equal(L.tmEveryoneLine(1, ['Xavier', 'Kevena']), 'Added to 1 person. Xavier and Kevena have another shift that day, so aren’t added.');
 });
 await t('one person: only their own shift (the page asks staff_event_hosts and adds nobody when host_everyone is false)', () => {
-  assert.match(html, /if \(!everyone\) return '';/); assert.match(html, /if \(where === 'event'\) line = await tmEveryoneOnEvent\(/);
+  assert.match(html, /if \(!everyone\) return '';/); assert.match(html, /if \(where === 'event' && !all\) line = await tmEveryoneOnEvent\(/);
   assert.match(html, /\.upsert\(rows, \{ onConflict: 'staff_id,day', ignoreDuplicates: true \}\)/, 'never overwrites a shift');
 });
 

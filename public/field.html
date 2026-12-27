@@ -1156,7 +1156,7 @@
   .sc-ec-img { flex: none; width: 64px; height: 52px; border-radius: 10px; overflow: hidden; display: grid; place-items: center; background: var(--pur-n); color: var(--lil); font-weight: 800; font-size: 22px; } .sc-ec-img img { width: 100%; height: 100%; object-fit: cover; }
   .sc-ec-tx { flex: 1; min-width: 0; } .sc-ec-tx b { display: block; } .sc-ec-tx small { display: block; color: var(--muted); font-size: 14px; }
   .sc-made { margin: 8px 0 0; color: #BFE0B4; font-weight: 700; font-size: 14px; } html.pnl .sc-made { color: #2E5B3B; }
-  .sc-discard { margin-top: 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); } .sc-discard div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; } .sc-discard button { margin: 0; }
+  .sc-discard { margin-top: 14px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); } .sc-discard div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; } .sc-discard button { margin: 0; } .sc-discard p { margin: 4px 0 0; }
   .sc-new > * + * { margin-top: 0; } .sc-new .sc-ph { margin-top: 16px; } .sc-new .sc-times { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } .sc-new .sc-times input { min-width: 0; } .sc-new .sc-maprow { width: 100%; box-sizing: border-box; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); } .sc-new label { display: block; margin: 16px 0 8px; } .sc-new input:not([type=checkbox]) { width: 100%; box-sizing: border-box; }
   .sc-maprow { display: flex; justify-content: space-between; align-items: center; font-weight: 700; } .sc-maprow .sc-sw { margin: 0 !important; }
   html:not(.pnl) #sc-new .sc-sw[aria-checked="true"] { background: #2E5B3B; }
@@ -3186,6 +3186,7 @@
     <label>Who</label>
     <div class="seg" id="sc-who" role="group" aria-label="Who"><button type="button" data-w="one"></button><button type="button" data-w="day"></button></div>
     <p class="err" id="sc-note" hidden></p>
+    <div class="sc-discard" id="sc-ask" role="alertdialog" aria-labelledby="sc-ask-h" aria-describedby="sc-ask-q" hidden><b id="sc-ask-h"></b><p id="sc-ask-q"></p><div><button type="button" class="ghost" id="sc-ask-no"></button><button type="button" class="primary" id="sc-ask-yes"></button></div></div>
     <button class="primary" type="submit" style="margin-top:16px;width:100%">Save</button>
     <div id="sc-clock"><h2 class="sec-h">Clock</h2><div class="card sd-list" id="sc-clock-list"></div><div class="md-foot"><button class="ghost" type="button" id="sc-clock-add">Add a missing in or out</button></div></div>
     <button class="txt-danger" type="button" id="sc-off">Make it a day off</button>
@@ -3590,7 +3591,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v266';
+const BUILD = 'field-v268';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -16012,11 +16013,6 @@ function tmPlaceName(sh, places, events, office) {
   if (k === 'event') { const e = (events || []).find((x) => x.id === sh.event_id); return e ? e.name : 'Suna event'; }
   return office && office.name ? String(office.name).split(' @ ')[0] : 'Office';
 }
-/** 'Everyone on Thu 17': the ids of every shift that day (the opened one first, even if it isn't saved in tmShifts yet). */
-function tmDayShiftIds(shifts, day, firstId) {
-  const ids = (shifts || []).filter((x) => x.day === day).map((x) => x.id);
-  return firstId ? [firstId].concat(ids.filter((x) => x !== firstId)) : ids;
-}
 /** The side panel's subtitle for the whole day: 'Aina, Mei and Jun Wei'. */
 function tmNamesLine(names) { const n = names.filter(Boolean); return n.length <= 1 ? (n[0] || '') : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
 const TM_COUNT = { follows: 'Follows', downloads: 'Downloads', coffees: 'Coffees given' };
@@ -16114,6 +16110,30 @@ function tmEveryoneRows(staff, dayShifts, base) {
 }
 /** 'Added to 2 people.' + who already has another shift. Pure. */
 function tmEveryoneLine(n, busy) { return (n ? 'Added to ' + n + (n === 1 ? ' person.' : ' people.') : busy.length ? '' : 'Everyone is already on it.') + (busy.length ? (n ? ' ' : '') + tmNamesLine(busy) + (busy.length === 1 ? ' has' : ' have') + ' another shift that day, so ' + (busy.length === 1 ? 'isn’t' : 'aren’t') + ' added.' : ''); }
+/* Brian 27 Dec 22:1x: 'Everyone' on a shift is every active person (never the QA staff), whether they had a shift that day or not. */
+/** Who a shift for everyone reaches. base: {staff_id (the opened cell), day, starts_at, ends_at, kind, event_id, published}; dayShifts, ins (clock-ins) and
+ *  asks (approved requests) are that day's. Someone who clocked in, or is on approved leave, stays as they are. 'other' has another time or another event. Pure. */
+function tmAllPlan(staff, dayShifts, ins, asks, base) {
+  const out = { rows: [], other: [], leave: [], clocked: [] };
+  for (const st of staff) {
+    const me = st.id === base.staff_id, name = st.name.split(' ')[0], has = dayShifts.find((x) => x.staff_id === st.id && x.day === base.day);
+    if (!me) {
+      if (st.active === false || TM_QA_STAFF.includes(st.id)) continue;
+      if (ins.some((c) => c.staff_id === st.id && c.kind === 'in' && ((has && c.shift_id === has.id) || tmDay(Date.parse(c.at)) === base.day))) { out.clocked.push(name); continue; }
+      if (asks.some((r) => r.staff_id === st.id && r.status === 'approved' && r.for_day === base.day && (r.kind === 'off' || (r.kind === 'day' && r.new_day !== base.day)))) { out.leave.push(name); continue; }
+    }
+    const same = has && Date.parse(has.starts_at) === Date.parse(base.starts_at) && Date.parse(has.ends_at) === Date.parse(base.ends_at), ev = !!has && has.place_kind === 'event' && !(base.kind === 'event' && has.event_id === base.event_id);
+    if (!me && has && (!same || ev)) out.other.push({ id: st.id, name, ev });
+    out.rows.push({ staff_id: st.id, name, had: !!has, id: has ? has.id : null, published: has ? !!has.published : !!base.published });
+  }
+  return out;
+}
+/** 'Aina and Mei have other times'. Pure. */
+function tmOtherLine(other) { return tmNamesLine(other.map((o) => o.name)) + (other.length === 1 ? ' has ' : ' have ') + (other.some((o) => o.ev) ? (other.length === 1 ? 'another shift' : 'other shifts') : 'other times'); }
+function tmKeptLine(leave, clocked) { const l = (n, w) => n.length ? ' ' + tmNamesLine(n) + w[n.length === 1 ? 0 : 1] : ''; return l(leave, [' is on leave, so stays off.', ' are on leave, so stay off.']) + l(clocked, [' has clocked in, so stays as is.', ' have clocked in, so stay as they are.']); }
+const tmPeople = (n) => n + (n === 1 ? ' person' : ' people');
+/** 'Added to 2 people, changed for 2. Jun is on leave, so stays off.' Pure. */
+function tmAllLine(rows, plan) { const add = rows.filter((r) => !r.had).length, ch = rows.length - add; return (add && ch ? 'Added to ' + tmPeople(add) + ', changed for ' + ch : add ? 'Added to ' + tmPeople(add) : 'Changed for ' + tmPeople(ch)) + '.' + tmKeptLine(plan.leave, plan.clocked); }
 /* TEAM-LOGIC-END */
 
 let tmEventFlatSen = 7000;   // W-458: staff_pay_settings.event_flat_sen, read with Team > Pay
@@ -16454,54 +16474,83 @@ function tmOpenCell(p, day, s) {
   $('sc-made').hidden = true; $('sc-discard').hidden = true; $('sc-new').hidden = true; $('sc-form').hidden = false; scMade = null;
   $('shift-cell-sheet').hidden = false; scSnapNow();   // W-451
 }
+/** That day as it is now: its shifts, clock-ins and approved requests. null when it can't be read, so nothing is saved on a guess. */
+async function tmDayFacts(day) {
+  const q = (r) => r.then((x) => (x.error ? null : x.data || []), () => null);
+  const [shifts, ins, asks] = await Promise.all([q(db.from('shifts').select('*').eq('day', day)),
+    q(db.from('clock_events').select('staff_id,shift_id,kind,at').eq('kind', 'in').gte('at', tmIso(day, '00:00')).lt('at', tmIso(tmAddDays(day, 1), '12:00'))),
+    q(db.from('shift_requests').select('*').eq('status', 'approved').eq('for_day', day))]);
+  return shifts && ins && asks ? { day, shifts, ins, asks } : null;
+}
+let scFacts = null, scAskFor = '', scAskSay = null;   // the day behind the button's count; which question was answered, and how
+const scPlan = (f) => { const { p, day, s } = tmCell; return tmAllPlan(tmStaff, f.shifts, f.ins, f.asks, { staff_id: p.id, day, ...tmShiftTimes(day, $('sc-from').value, $('sc-to').value), kind: scWhere.kind, event_id: scWhere.eventId, published: s ? !!s.published : false }); };
+const scLeft = (plan) => (scAskSay === 'leave' ? plan.rows.filter((r) => !plan.other.some((o) => o.id === r.staff_id)) : plan.rows);
+async function scFactsLoad() { const day = tmCell.day, f = await tmDayFacts(day); if (tmCell && tmCell.day === day && !$('shift-cell-sheet').hidden) { scFacts = f; scSaveState(); } }
+function scAsk(line, ask, yes, no, go) {
+  $('sc-ask-h').textContent = line; $('sc-ask-q').textContent = ask; $('sc-ask-yes').textContent = yes; $('sc-ask-no').textContent = no; $('sc-ask').hidden = false; $('sc-ask').scrollIntoView({ block: 'nearest' }); $('sc-ask-no').focus();
+  const end = (v) => { $('sc-ask').hidden = true; go(v); }; $('sc-ask-yes').onclick = () => end(true); $('sc-ask-no').onclick = () => end(false);
+}
 $('sc-form').onsubmit = async (e) => {
   e.preventDefault();
   const { p, day, s } = tmCell; const t = tmShiftTimes(day, $('sc-from').value, $('sc-to').value);
-  const say = (m) => { $('sc-note').hidden = false; $('sc-note').textContent = m; };
+  const say = (m) => { $('sc-note').hidden = false; $('sc-note').textContent = m; }; $('sc-note').hidden = true; $('sc-ask').hidden = true;
   // W-442: check the place before writing anything, so a half-filled 'Another place' never saves the times alone.
-  const where = scWhere.kind;
+  const where = scWhere.kind, all = scWhere.who === 'day';
   if (where === 'place' && !scWhere.placeId && !scWhere.pick) { say('Pick a place: search, paste a Maps link or use your location.'); $('sc-pq').focus(); return; }
   if (where === 'place' && !scWhere.placeId && !$('sc-pname').value.trim()) { say('Give the place a name.'); $('sc-pname').focus(); return; }
   if (where === 'event' && !scWhere.eventId) { $('sc-eq').focus(); return; }   // W-451: Save reads 'Pick an event to save' until then
   if (where === 'event' && (!scObj.items().length || $('sc-obj').classList.contains('ob-wait'))) { const pk = $('sc-obj').querySelector('[data-ob-pick]'); if (pk) pk.focus(); return; }   // W-463: at least one objective
   const btn = $('sc-form').querySelector('button[type="submit"]'); btn.disabled = true;
   try {
-    const r = s ? await db.from('shifts').update({ ...t, updated_at: new Date().toISOString() }).eq('id', s.id).select('id').single()
-      : await db.from('shifts').insert({ staff_id: p.id, day, ...t, published: false }).select('id').single();
+    let plan = null, rows = null;
+    if (all) {   // read the day again, then ask once before changing someone's own times
+      const f = await tmDayFacts(day); if (!f) { say('Didn’t save. Try again.'); return; } scFacts = f; plan = scPlan(f);
+      const key = JSON.stringify([t, where, scWhere.eventId, plan.other]);
+      if (plan.other.length && scAskFor !== key) { scAskSay = null; scAsk(tmOtherLine(plan.other), 'Change ' + (plan.other.length === 1 ? 'it' : 'them') + ' too?', plan.other.length === 1 ? 'Change it' : 'Change them', plan.other.length === 1 ? 'Leave it' : 'Leave them', (yes) => { scAskFor = key; scAskSay = yes ? 'change' : 'leave'; $('sc-form').requestSubmit(); }); return; }
+      rows = scLeft(plan);
+    }
+    let placeId = null;   // the place first: if it can't be saved, no shift is touched
+    if (where === 'place') {
+      placeId = scWhere.placeId;
+      const radius = ofSegVal('sc-pr') || 150;
+      if (!placeId || scWhere.pick) {   // a new place (or a saved one moved / renamed)
+        const pk = scWhere.pick || {}; const saved = tmPlaces.find((x) => x.id === placeId) || {};
+        const sv = await db.rpc('panel_place_save', { p: { id: placeId || undefined, name: $('sc-pname').value.trim(), address: pk.address || saved.address || null,
+          lat: pk.lat != null ? pk.lat : saved.lat, lng: pk.lng != null ? pk.lng : saved.lng, radius_m: radius } });
+        if (sv.error || !sv.data || sv.data.error) { say(({ name_needed: 'Give the place a name.', pin_needed: 'Pick a place first.', radius_100_150_250: 'Pick a distance.' })[sv.data && sv.data.error] || 'Didn’t save the place. Try again.'); return; }
+        placeId = sv.data.id;
+        scWhere.placeId = placeId; scWhere.pick = null; tmPlaces = tmPlaces.filter((x) => x.id !== placeId).concat({ ...saved, ...pk, id: placeId, name: $('sc-pname').value.trim(), address: pk.address || saved.address || null, radius_m: radius });   // pressed again after a later step fails: the same place, not a second one
+      } else if ((tmPlaces.find((x) => x.id === placeId) || {}).radius_m !== radius || $('sc-pname').value.trim() !== (tmPlaces.find((x) => x.id === placeId) || {}).name) {
+        const pl = tmPlaces.find((x) => x.id === placeId);
+        const sv = await db.rpc('panel_place_save', { p: { id: placeId, name: $('sc-pname').value.trim() || pl.name, address: pl.address, lat: pl.lat, lng: pl.lng, radius_m: radius } });
+        if (sv.error || !sv.data || sv.data.error) { say('Didn’t save the place. Try again.'); return; }
+      }
+    }
+    // One request for all of them: every shift is saved or none is.
+    const at = new Date().toISOString();
+    const r = all ? await db.from('shifts').upsert(rows.map((x) => ({ staff_id: x.staff_id, day, ...t, published: x.published, updated_at: at })), { onConflict: 'staff_id,day' }).select('id,staff_id')
+      : s ? await db.from('shifts').update({ ...t, updated_at: at }).eq('id', s.id).select('id').single()
+        : await db.from('shifts').insert({ staff_id: p.id, day, ...t, published: false }).select('id').single();
     if (r.error) { say(/check/.test(r.error.message || '') ? 'A shift is up to 16 hours.' : 'Didn’t save. Try again.'); return; }
-    const id = s ? s.id : r.data.id;
+    const id = s ? s.id : all ? (r.data.find((x) => x.staff_id === p.id) || {}).id : r.data.id;
     const was = s ? { kind: tmPlaceKind(s), placeId: s.place_id || null, eventId: s.event_id || null, counts: (s.count_kinds || []).join() } : { kind: 'office' };
-    const changed = !s || was.kind !== where || scWhere.who === 'day' || (where === 'place' && (was.placeId !== scWhere.placeId || scWhere.pick))
+    if (!s) tmCell.s = { id, staff_id: p.id, day, ...t, published: false, place_kind: 'office', count_kinds: [] };   // saved now, so pressing Save again changes it
+    const changed = !s || all || was.kind !== where || (where === 'place' && was.placeId !== placeId)
       || (where === 'event' && (was.eventId !== scWhere.eventId || was.counts !== scWhere.counts.join()));
     if (changed) {
-      let placeId = null;
-      if (where === 'place') {
-        placeId = scWhere.placeId;
-        const radius = ofSegVal('sc-pr') || 150;
-        if (!placeId || scWhere.pick) {   // a new place (or a saved one moved / renamed): save it first, then point the shift at it
-          const pk = scWhere.pick || {}; const saved = tmPlaces.find((x) => x.id === placeId) || {};
-          const sv = await db.rpc('panel_place_save', { p: { id: placeId || undefined, name: $('sc-pname').value.trim(), address: pk.address || saved.address || null,
-            lat: pk.lat != null ? pk.lat : saved.lat, lng: pk.lng != null ? pk.lng : saved.lng, radius_m: radius } });
-          if (sv.error || !sv.data || sv.data.error) { say(({ name_needed: 'Give the place a name.', pin_needed: 'Pick a place first.', radius_100_150_250: 'Pick a distance.' })[sv.data && sv.data.error] || 'Didn’t save the place. Try again.'); return; }
-          placeId = sv.data.id;
-        } else if ((tmPlaces.find((x) => x.id === placeId) || {}).radius_m !== radius || $('sc-pname').value.trim() !== (tmPlaces.find((x) => x.id === placeId) || {}).name) {
-          const pl = tmPlaces.find((x) => x.id === placeId);
-          const sv = await db.rpc('panel_place_save', { p: { id: placeId, name: $('sc-pname').value.trim() || pl.name, address: pl.address, lat: pl.lat, lng: pl.lng, radius_m: radius } });
-          if (sv.error || !sv.data || sv.data.error) { say('Didn’t save the place. Try again.'); return; }
-        }
-      }
-      const ids = scWhere.who === 'day' ? tmDayShiftIds(tmShifts, day, id) : [id];
+      const ids = all ? r.data.map((x) => x.id) : [id];
       const sp = await db.rpc('panel_shift_set_place', { p_shift_ids: ids, p_kind: where, p_place_id: placeId, p_event_id: where === 'event' ? scWhere.eventId : null,
-        p_count_kinds: where === 'event' ? scWhere.counts : [] });
-      if (sp.error || !sp.data || !sp.data.ok) { say(({ event_needs_pin: 'That event has no map pin yet, so clock-in can’t check it. Add the pin in Events first.', place_needed: 'Pick a place first.' })[sp.data && sp.data.error] || 'Saved the time, not the place. Try again.'); return; }
+        p_count_kinds: where === 'event' ? scWhere.counts : [] }).then((x) => x, () => ({ error: true }));
+      if (sp.error || !sp.data || !sp.data.ok) { const why = ({ event_needs_pin: 'That event has no map pin yet, so clock-in can’t check it. Add the pin in Events first.', place_needed: 'Pick a place first.' })[sp.data && sp.data.error];
+        say(all ? 'Saved the times, but not the place for ' + tmNamesLine(rows.map((x) => x.name)) + '. ' + (why || 'Try again.') : why || 'Saved the time, not the place. Try again.'); return; }
     }
     if (where === 'event' && scObjDirty) {   // W-463: the event's objectives for that day, shared by everyone on it
       const ob = await db.rpc('panel_objectives_set', { p_event: scWhere.eventId, p_day: day, p_items: obItems(scObj.items()) });
       if (ob.error || !ob.data || ob.data.error) { say(ob.data && ob.data.error === 'add_one' ? 'Add an objective to save.' : 'Saved the shift, not the objectives. Try again.'); return; }
       scObjDirty = false;
     }
-    let line = '';
-    if (where === 'event') line = await tmEveryoneOnEvent({ staff_id: p.id, day, starts_at: t.starts_at, ends_at: t.ends_at, event_id: scWhere.eventId, count_kinds: scWhere.counts, published: s ? !!s.published : false });   // W-457
+    let line = all ? tmAllLine(rows, plan) : '';
+    if (where === 'event' && !all) line = await tmEveryoneOnEvent({ staff_id: p.id, day, starts_at: t.starts_at, ends_at: t.ends_at, event_id: scWhere.eventId, count_kinds: scWhere.counts, published: s ? !!s.published : false });   // W-457
     scSnap = ''; scClose(true); await tmLoadTeam().catch(() => {}); renderShifts();
     if (line) { $('sh-note').hidden = false; $('sh-note').textContent = line; }
   } finally { btn.disabled = false; scSaveState(); }
@@ -16587,18 +16636,16 @@ $('sc-eq').oninput = () => {
   }, 350);
 };
 for (const b of document.querySelectorAll('#sc-where button')) b.onclick = () => { scWhere.kind = b.dataset.k; scWhereDraw(); };
-for (const b of document.querySelectorAll('#sc-who button')) b.onclick = () => { scWhere.who = b.dataset.w; scWhereDraw(); };
+for (const b of document.querySelectorAll('#sc-who button')) b.onclick = () => { scWhere.who = b.dataset.w; $('sc-ask').hidden = true; scWhereDraw(); if (scWhere.who === 'day') scFactsLoad(); };
 for (const b of document.querySelectorAll('#sc-count button')) b.onclick = () => { const c = b.dataset.c; scWhere.counts = scWhere.counts.includes(c) ? scWhere.counts.filter((x) => x !== c) : scWhere.counts.concat(c); scWhereDraw(); };
 for (const b of document.querySelectorAll('#sc-pr button')) b.onclick = () => ofSeg('sc-pr', Number(b.dataset.m));
 function scWhereOpen(p, day, s) {
   const k = s ? tmPlaceKind(s) : 'office', pl = s && s.place_id ? tmPlaces.find((x) => x.id === s.place_id) : null;
   scWhere = { kind: k, who: 'one', placeId: pl ? pl.id : null, pick: null, eventId: s && s.event_id ? s.event_id : null, counts: s && s.count_kinds ? s.count_kinds.slice() : [] };
-  scFinder.clear(); scEvFound = []; $('sc-eres').replaceChildren(); $('sc-eq').value = ''; scObjKey = null; scObjSeq++;
+  scFinder.clear(); scEvFound = []; $('sc-eres').replaceChildren(); $('sc-eq').value = ''; scObjKey = null; scObjSeq++; scFacts = null; scAskFor = ''; scAskSay = null; $('sc-ask').hidden = true;
   $('sc-pname').value = pl ? pl.name : ''; ofSeg('sc-pr', pl && [100, 150, 250].includes(pl.radius_m) ? pl.radius_m : 150);
-  const others = tmStaff.filter((x) => tmShifts.some((y) => y.staff_id === x.id && y.day === day)).map((x) => x.name.split(' ')[0]);
   const btns = document.querySelectorAll('#sc-who button');
-  btns[0].textContent = p.name.split(' ')[0]; btns[1].textContent = 'Everyone on ' + tmColHead(day);
-  btns[1].title = tmNamesLine([...new Set([p.name.split(' ')[0]].concat(others))]);
+  btns[0].textContent = p.name.split(' ')[0]; btns[1].textContent = 'Everyone';   // the title says the day
   scPicked(); scWhereDraw();
 }
 /* ── W-451 (Ops - Design 17 Dec 10:3x, Brian approved 10:31; claude/design/shift-event-1712/shift-event-create.png): the shift
@@ -16617,12 +16664,13 @@ $('sc-discard-go').onclick = () => scClose(true);
 $('sc-discard-keep').onclick = () => { $('sc-discard').hidden = true; };
 $('shift-cell-sheet').addEventListener('click', (e) => { if (e.target === $('shift-cell-sheet')) scClose(false); });
 document.addEventListener('keydown', (e) => { if (e.key !== 'Escape' || $('shift-cell-sheet').hidden) return; e.preventDefault();
-  if (!$('sc-discard').hidden) { $('sc-discard').hidden = true; return; } if (!$('sc-new').hidden) { scNewBack(); return; } scClose(false); });
+  if (!$('sc-discard').hidden) { $('sc-discard').hidden = true; return; } if (!$('sc-ask').hidden) { $('sc-ask').hidden = true; return; } if (!$('sc-new').hidden) { scNewBack(); return; } scClose(false); });
 /** The Save button: off ('Pick an event to save') while Suna event has none picked. */
 function scSaveState() {
   const b = $('sc-form').querySelector('button[type="submit"]'), noEv = scWhere.kind === 'event' && !scWhere.eventId;
   const noObj = scWhere.kind === 'event' && !!scWhere.eventId && scObjKey != null && !$('sc-obj').classList.contains('ob-wait') && !scObj.items().length, off = noEv || noObj;
-  b.classList.toggle('sc-off-btn', off); b.textContent = noEv ? 'Pick an event to save' : noObj ? 'Add an objective to save' : 'Save'; b.setAttribute('aria-disabled', String(off));
+  b.classList.toggle('sc-off-btn', off); b.textContent = noEv ? 'Pick an event to save' : noObj ? 'Add an objective to save' : scWhere.who !== 'day' ? 'Save' : scFacts ? 'Save for ' + tmPeople(scLeft(scPlan(scFacts)).length) : 'Save for everyone'; b.setAttribute('aria-disabled', String(off));
+  $('sc-off').textContent = scWhere.who === 'day' ? 'Make it a day off for everyone' : 'Make it a day off';
 }
 /** Who hosts it: what was picked here, else the event's host_staff_id / host_everyone (W-452d). */
 let scHosts = {};   // W-454b: event id → { host_name, host_everyone } from staff_event_hosts (Dex 15:5x)
@@ -16713,10 +16761,16 @@ $('sc-n-use').onclick = () => scNewSave(true);
 $('sc-n-draft').onclick = () => scNewSave(false);
 
 $('sc-off').onclick = async () => {
-  const { s } = tmCell; if (!s) return;
-  const { error } = await db.from('shifts').delete().eq('id', s.id);
-  if (error) { $('sc-note').hidden = false; $('sc-note').textContent = 'Didn’t save. Try again.'; return; }
-  $('shift-cell-sheet').hidden = true; await tmLoadTeam().catch(() => {}); renderShifts();
+  const { s, day } = tmCell; if (!s) return; const bad = (m) => { $('sc-note').hidden = false; $('sc-note').textContent = m || 'Didn’t save. Try again.'; }; $('sc-note').hidden = true;
+  const done = async (line) => { scSnap = ''; scClose(true); await tmLoadTeam().catch(() => {}); renderShifts(); if (line) { $('sh-note').hidden = false; $('sh-note').textContent = line; } };
+  if (scWhere.who !== 'day') { const { error } = await db.from('shifts').delete().eq('id', s.id); if (error) bad(); else await done(''); return; }
+  // Everyone: the shifts of that day, but never one somebody has clocked in to (nor the QA staff's). Asks once, by name.
+  const f = await tmDayFacts(day); if (!f) { bad(); return; }
+  const on = (x) => f.ins.some((c) => c.staff_id === x.staff_id && (c.shift_id === x.id || tmDay(Date.parse(c.at)) === day)), nm = (x) => tmStaff.find((y) => y.id === x.staff_id).name.split(' ')[0];
+  const mine = f.shifts.filter((x) => x.day === day && !TM_QA_STAFF.includes(x.staff_id) && tmStaff.some((y) => y.id === x.staff_id)), gone = mine.filter((x) => !on(x)), kept = tmKeptLine([], mine.filter(on).map(nm)).trim();
+  if (!gone.length) { bad(kept || 'Nobody has a shift that day.'); return; }
+  scAsk('Take away ' + (gone.length === 1 ? 'the shift of ' : 'the shifts of ') + tmNamesLine(gone.map(nm)) + '?', kept, 'Make it a day off', 'Keep them', async (yes) => { if (!yes) return;
+    const { error } = await db.from('shifts').delete().in('id', gone.map((x) => x.id)); if (error) { bad(); return; } await done('Day off for ' + tmPeople(gone.length) + '.' + (kept ? ' ' + kept : '')); });
 };
 async function tmShowAdmin(which) {
   if (!tmStaff.length && !tmShifts.length) pnSkel(which === 'team' ? 'tm-people' : 'sh-grid');
@@ -16929,7 +16983,8 @@ async function renderPhotos() {
   $('ph-dl-sel').textContent = 'Download selected' + (tkSel.size ? ' (' + tkSel.size + ')' : ''); $('ph-dl-sel').disabled = !tkSel.size;
   $('ph-dl-all').disabled = !groups.length;
   if (!groups.length) { box.innerHTML = '<p class="sub">Nothing yet. What the team sends from a task shows here.</p>'; return; }
-  const urls = await tkSigned(groups.flatMap((g) => g.files));
+  const has = { waiting: ['waiting'], used: ['content', 'event'], not_used: ['not_used'] }[f.chip], shown = (g) => (has ? g.files.filter((x) => has.includes(x.review)) : g.files);   // an answered photo never stays under Waiting
+  const urls = await tkSigned(groups.flatMap(shown));
   for (const g of groups) {
     const card = document.createElement('div'); card.className = 'card ph-group';
     const head = document.createElement('div'); head.className = 'ph-h';
@@ -16942,13 +16997,13 @@ async function renderPhotos() {
       box.appendChild(card); continue;
     }
     const grid = document.createElement('div'); grid.className = 'ph-grid';
-    for (const f of g.files) {
+    for (const f of shown(g)) {
       const tile = tkTile(f, urls, { select: () => renderPhotos() });
       if (f.kind === 'drive') { tile.classList.add('drive'); }
       grid.appendChild(tile);
     }
     card.appendChild(grid);
-    const sel = g.files.filter((f) => tkSel.has(f.id));
+    const sel = shown(g).filter((f) => tkSel.has(f.id));
     const acts = document.createElement('div'); acts.className = 'ph-acts';
     const act = (label, review, cls) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = cls || 'ghost'; b.textContent = label; b.disabled = !sel.length;
@@ -19563,9 +19618,9 @@ async function plOpenSrc(h) {
   if (h.kind === 'organiser' || h.kind === 'partner') { await loadOrgs(); const o = ogRows.find((x) => x.id === h.id || x.slug === h.id); ogSel = o ? o.id : null; switchTab('orgs'); if (o) { renderOrgs(); ogDetail(); } return; }
   history.replaceState(history.state, '', location.pathname + location.search + '#event=' + encodeURIComponent(h.ev_id)); evOpenFromHash();
 }
-function plToast(text, undo) {
+function plToast(text, undo, word = 'Undo') {
   let t = $('pl-toast'); if (!t) { t = document.createElement('div'); t.id = 'pl-toast'; t.className = 'pl-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.innerHTML = '<span>' + escapeHtml(text) + '</span>' + (undo ? '<button type="button" class="hm-b">Undo</button>' : ''); t.hidden = false; t.style.bottom = '';
+  t.innerHTML = '<span>' + escapeHtml(text) + '</span>' + (undo ? '<button type="button" class="hm-b">' + word + '</button>' : ''); t.hidden = false; t.style.bottom = '';
   const a = t.getBoundingClientRect(); for (const f of document.querySelectorAll('.wn-ft')) { const b = f.getBoundingClientRect(); if (b.height && b.top < a.bottom + 8 && b.bottom > a.top - 8 && b.top > a.height + 90) t.style.bottom = (innerHeight - b.top + 12) + 'px'; }   // never on top of Cancel and Save
   clearTimeout(plUndo); plUndo = setTimeout(() => { t.hidden = true; }, 6000);
   if (undo) t.querySelector('button').onclick = () => { clearTimeout(plUndo); t.hidden = true; undo(); };
@@ -21093,8 +21148,8 @@ function sxUsed(u) { if (!u) return { used: '', over: '' }; const lim = u.limit_
 function sxLeft(name, u, limit, month, thisMonth) { const when = month === thisMonth ? 'this month' : 'in ' + PAY_MONTH[Number(month.slice(5, 7)) - 1];
   if (limit == null) return u ? name + ' has used ' + payRM(u.used_sen) + ' ' + when : ''; const left = u ? u.left_sen : limit;
   return left < 0 ? name + ' is ' + payRM(-left) + ' over the limit ' + when : left === 0 ? name + ' has used all of ' + payRM(limit) + ' ' + when : name + ' has ' + payRM(left) + ' of ' + payRM(limit) + ' left ' + when; }
-/** Which rows a chip shows: Waiting also lists what's approved and to be paid (the frame). Pure. */
-function sxGroups(rows, chip) { const by = (s) => rows.filter((r) => r.status === s); return chip === 'waiting' ? [['', by('waiting')], ['approved', by('approved')]] : chip === 'all' ? [['', rows]] : [['', by(chip)]]; }
+/** Which rows a chip shows. Waiting is only what waits for an answer (Brian 27 Dec 22:1x). Pure. */
+function sxGroups(rows, chip) { const by = (s) => rows.filter((r) => r.status === s); return chip === 'all' ? [['', rows]] : [[chip === 'approved' ? 'approved' : '', by(chip)]]; }
 const sxSum = (rows) => rows.reduce((n, r) => n + Number(r.amount_sen || 0), 0);
 /** One CSV cell; a leading = + - @ can't run as a formula. Pure. */
 function sxCell(v) { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
@@ -21237,13 +21292,13 @@ function sxDraw() {
   const limTxt = sxA.limit == null ? 'No limit for transport or tickets. Only you see it.' : payRM(sxA.limit) + ' for transport. Tickets have none. Only you see it.';
   const keep = $('sx-lim-v') && sxA.lim ? $('sx-lim-v').value : null;
   $('sx-main').innerHTML = '<div class="sx-top"><div><h1>Expenses</h1><p class="sub">Approved expenses are paid with the next pay' + (th ? ', on the ' + th : on ? ',' + on : '') + '.</p></div><div class="r">'
-    + (dlRows.length ? '<button type="button" class="ghost sx-btn" data-sx="dl">Download ' + PAY_MONTH[Number(dl.slice(5)) - 1] + '</button>' : '') + (app.length ? '<button type="button" class="primary sx-btn" data-sx="paid">Mark paid</button>' : '') + '</div></div>'
-    + (sxA.ask && app.length ? '<div class="card sx-ask" role="alertdialog" aria-label="Mark paid"><p>Mark ' + plural(app.length, 'approved expense') + ', ' + payRM(sxSum(app)) + ', as paid today? This can’t be undone.</p><button type="button" class="ghost sx-btn" data-sx="paid-no">Cancel</button><button type="button" class="primary sx-btn" data-sx="paid-yes"' + (sxA.busy ? ' disabled' : '') + '>Mark paid</button></div>' : '')
+    + (dlRows.length ? '<button type="button" class="ghost sx-btn" data-sx="dl">Download ' + PAY_MONTH[Number(dl.slice(5)) - 1] + '</button>' : '') + (app.length && sxA.chip === 'approved' ? '<button type="button" class="primary sx-btn" data-sx="paid">Mark paid</button>' : '') + '</div></div>'
+    + (sxA.ask && app.length && sxA.chip === 'approved' ? '<div class="card sx-ask" role="alertdialog" aria-label="Mark paid"><p>Mark ' + plural(app.length, 'approved expense') + ', ' + payRM(sxSum(app)) + ', as paid today? This can’t be undone.</p><button type="button" class="ghost sx-btn" data-sx="paid-no">Cancel</button><button type="button" class="primary sx-btn" data-sx="paid-yes"' + (sxA.busy ? ' disabled' : '') + '>Mark paid</button></div>' : '')
     + (sxA.err ? '<p class="err" role="alert" style="margin:0 0 12px">' + tmEsc(sxA.err) + '</p>' : '')
-    + '<div class="sx-chips">' + [['waiting', 'Waiting'], ['approved', 'Approved'], ['paid', 'Paid'], ['not_approved', 'Not approved'], ['all', 'Everyone']].map(([k, l]) => '<button type="button" class="chip" data-sx-chip="' + k + '" aria-pressed="' + (sxA.chip === k) + '">' + l + '</button>').join('') + '</div>'
+    + '<div class="sx-chips">' + [['waiting', 'Waiting'], ['approved', 'Approved'], ['paid', 'Paid'], ['not_approved', 'Not approved'], ['all', 'All']].map(([k, l]) => '<button type="button" class="chip" data-sx-chip="' + k + '" aria-pressed="' + (sxA.chip === k) + '">' + l + '</button>').join('') + '</div>'
     + '<div class="sx-tiles">' + (wait.length ? '<div class="card"><small>Waiting</small><b class="n">' + payRM(sxSum(wait)) + '</b></div>' : '') + (app.length ? '<div class="card"><small>To pay' + on + '</small><b class="n">' + payRM(sxSum(app)) + '</b></div>' : '')
     + '<div class="card sx-lim"><div class="t"><b>Monthly limit, each person</b>' + (sxA.lim ? '' : '<button type="button" class="ghost sx-btn" data-sx="lim">Change</button>') + '</div>' + (sxA.lim ? '<form id="sx-lim-f"><input type="text" inputmode="decimal" id="sx-lim-v" aria-label="Monthly limit in RM" placeholder="No limit"><button type="submit" class="primary sx-btn">Save</button><button type="button" class="ghost sx-btn" data-sx="lim-no">Cancel</button></form><p id="sx-lim-m">For transport. Leave it empty for no limit.</p>' : '<p>' + limTxt + '</p>') + '</div></div>'
-    + (groups.length ? groups.map(([k, g]) => (k === 'approved' ? '<p class="sx-gh">Approved' + (pd ? ', paid' + on : '') + '</p>' : '') + g.map(row).join('')).join('') : '<p class="sub">' + none + '</p>');
+    + (groups.length ? groups.map(([k, g]) => (k === 'approved' && pd ? '<p class="sx-gh">Paid' + on + '</p>' : '') + g.map(row).join('')).join('') : '<p class="sub">' + none + '</p>');
   if (sxA.lim) { $('sx-lim-v').value = keep != null ? keep : sxA.limit == null ? '' : payRM(sxA.limit); $('sx-lim-f').onsubmit = sxLimSave; }
   sxPaneDraw();
 }
@@ -21259,7 +21314,9 @@ async function sxDecide(id, yes, why) {
   if (sxA.busy) return; sxA.busy = true; sxA.err = '';
   const { data, error } = await db.rpc('expense_decide', { p_id: id, p_approve: yes, p_reason: yes ? null : why }).then((r) => r, () => ({ error: true })); sxA.busy = false;
   if (error || !data || !data.ok) { const t = 'Didn’t save. Try again.'; if (sxA.open === id && $('sx-pane-err')) { $('sx-pane-err').hidden = false; $('sx-pane-err').textContent = t; } else { sxA.err = t; sxDraw(); } return; }
-  if (sxA.open === id) sxA.open = null; await sxFetch().then(sxUsage).catch(() => {}); sxDraw();
+  if (sxA.open === id) sxA.open = null; const to = yes ? 'approved' : 'not_approved', r = sxA.rows.find((x) => x.id === id); if (r) { r.status = to; r.reason = yes ? null : why; } sxBadge(); sxDraw();   // it leaves Waiting at once
+  plToast(yes ? 'Approved' : 'Not approved', sxA.chip === to ? null : () => { if (pnTab !== 'expenses') return; sxA.chip = to; sxA.open = null; sxDraw(); }, 'See it');
+  await sxFetch().then(sxUsage).catch(() => {}); sxDraw();
 }
 async function sxLimSave(e) {
   e.preventDefault(); const v = $('sx-lim-v').value.trim(), sen = v ? sxSen(v) : null; if (v && sen == null) { $('sx-lim-m').textContent = 'Type an amount, like 300.'; return; }
@@ -21275,7 +21332,7 @@ async function sxDownload(btn) {
   sxA.err = missed ? plural(missed, 'receipt') + ' didn’t download. The list says which.' : ''; sxDraw();
 }
 $('pane-expenses').addEventListener('click', async (e) => {
-  const chip = e.target.closest('[data-sx-chip]'); if (chip) { sxA.chip = chip.dataset.sxChip; sxA.open = null; sxDraw(); return; }
+  const chip = e.target.closest('[data-sx-chip]'); if (chip) { sxA.chip = chip.dataset.sxChip; sxA.open = null; sxA.ask = false; sxDraw(); return; }
   const b = e.target.closest('[data-sx]'), rw = e.target.closest('[data-sx-row]'), id = rw && rw.dataset.sxRow, act = b ? b.dataset.sx : rw ? 'open' : '';
   if (act === 'retry') sxLoad();
   else if (act === 'open') { sxA.open = id; sxDraw(); }
