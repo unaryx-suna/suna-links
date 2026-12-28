@@ -1807,6 +1807,7 @@
   .stk-nos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; } .stk-nos:empty { display: none; } .stk-nos button { width: auto; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 12px; background: var(--stk-s); color: var(--stk-t); font: 700 16px/1 var(--font); box-shadow: none; }
   .stk { position: fixed; inset: 0; z-index: 65; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(0,0,0,.6); } .stk.cam { background: #16151C; } .stk-cam { position: relative; flex: 1; min-height: 0; overflow: hidden; } .stk-cam video { width: 100%; height: 100%; object-fit: cover; } .stk-cam i { position: absolute; left: 50%; top: 50%; width: min(62vw, 240px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 4px solid #fff; border-radius: 22px; }
   .stk-sh { max-height: 88vh; overflow: auto; padding: 18px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--stk-b); color: var(--text); } .stk-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; } .stk-hd h3 { margin: 0; font-size: 21px; line-height: 27px; overflow-wrap: anywhere; } .stk-sh .hm-b { min-height: 48px; } .stk-sh p { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 21px; } .stk-sh p b { color: var(--text); } .stk-sh p.wn-err { color: var(--danger); font-weight: 600; } .stk-sh .hm-b:not(.ink):not(.no) { color: var(--text); }
+  .stk-sh input:focus, #stk-q:focus { outline: 2px solid var(--stk-r); outline-offset: 1px; }
   .stk-sh input { width: 100%; min-height: 52px; margin: 0 0 12px; } .stk-f { display: flex; align-items: flex-start; gap: 10px; } .stk-f input { flex: 1; min-width: 0; text-transform: uppercase; } .stk-f input::placeholder { text-transform: none; } .stk-f .hm-b { min-height: 52px; } .stk-vs { display: grid; gap: 8px; margin: 0 0 14px; max-height: 40vh; overflow: auto; }
   .stk-vs button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; margin: 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: 700 16px/21px var(--font); text-align: left; box-shadow: none; } .stk-vs small { display: block; color: var(--muted); font-size: 14px; font-weight: 500; } .stk-vs i { flex: none; width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 50%; } .stk-vs [aria-checked="true"] { border-color: transparent; background: var(--stk-s); } .stk-vs [aria-checked="true"] i { border: 7px solid var(--stk-r); }
   .stk-go { display: grid; gap: 10px; } .stk-go .hm-b { width: 100%; min-height: 52px; font-size: 16px; white-space: normal; }
@@ -17786,7 +17787,7 @@ function saPiece(row) { return (row.missing || [])[0] || null; }
 function saLine(area, n) {
   if (area === 'finish') return n > 0 ? n + (n === 1 ? ' place needs' : ' places need') + ' a photo, hours or a description' : 'Places near you and your events';
   if (area === 'event_photos') return n > 0 ? n + ' waiting for review' : 'Your photos from events';
-  if (area === 'claims') return 'On your events'; if (area === 'stickers') return 'Scan one and add its venue';
+  if (area === 'claims') return 'On your events'; if (area === 'stickers') return '';
   return 'Partner orders';
 }
 /** A photo's review label. Pure. */
@@ -17816,7 +17817,7 @@ async function saRenderMe() {
   $('sa-work-h').hidden = work.hidden = !on.length;
   const tabOf = { finish: 'finish', event_photos: 'photos', claims: 'claims', orders: 'orders' };
   for (const [k, label] of on) {
-    const row = saRow('<span class="sa-t"><b>' + tmEsc(label) + '</b><small data-sa-line="' + k + '">' + tmEsc(saLine(k, 0)) + '</small></span>' + saChev, () => { if (k === 'stickers') { stkOpen({}); return; } smTab = tabOf[k]; smRender(); });
+    const row = saRow('<span class="sa-t"><b>' + tmEsc(label) + '</b>' + (saLine(k, 0) ? '<small data-sa-line="' + k + '">' + tmEsc(saLine(k, 0)) + '</small>' : '') + '</span>' + saChev, () => { if (k === 'stickers') { stkOpen({}); return; } smTab = tabOf[k]; smRender(); });
     work.appendChild(row);
   }
   const more = $('sa-more'); more.replaceChildren();
@@ -21753,7 +21754,7 @@ function stkOpen({ code = null, venue = null, done = () => {} }) {
     const not = stkNot(r), used = r.state === 'venue', here = used && venue && r.venue_id === venue.id, can = !not && !here && (!used || admin);
     sh.innerHTML = head(r.code) + (not ? '<p>' + hmE(not) + '</p>' : used ? '<p>' + (here ? 'Already at ' : 'Now at ') + '<b>' + hmE(r.venue || 'a deleted venue') + '</b>' + (r.area ? '<br>' + hmE(r.area) : '') + (r.added_at ? '<br>Added ' + stkDay(r.added_at) + (r.added_by ? ' by ' + hmE(r.added_by) : '') : '') + '</p>' : '')
       + (can ? (venue ? '' : '<input type="search" data-vq placeholder="Search venues" aria-label="Search venues" autocomplete="off">') + '<div class="stk-vs" role="radiogroup" aria-label="Venue"></div>' : '') + err
-      + '<div class="stk-go">' + (can ? cmB('data-save', '', 'ink') : '') + (used && admin ? cmB('data-off', 'Take it off', 'no') : '') + (!can ? cmB('data-scan', 'Scan another') : '') + '</div>';
+      + '<div class="stk-go">' + (can ? cmB('data-save', '', 'ink') : '') + (used && admin ? cmB('data-off', 'Remove', 'no') : '') + (!can ? cmB('data-scan', 'Scan another') : '') + '</div>';
     say(msg); if (can) { if (venue) hits = [venue]; else find(''); list(); } const f = sh.querySelector('[data-vq]') || sh.querySelector('[data-save]') || sh.querySelector('[data-scan]'); if (f) f.focus();
   }
   function list(none) {
@@ -21776,7 +21777,7 @@ function stkOpen({ code = null, venue = null, done = () => {} }) {
       const to = pick, no = r.code; seq++; clearTimeout(t); for (const x of sh.querySelectorAll('button:not([data-x]), input')) x.disabled = true; b.textContent = 'Saving…'; const bad = await put(to);
       if (!bad) { close(); done(); plToast((r.state === 'venue' ? 'Changed to ' : 'Added to ') + to.name); return; } if (shut) return;
       if (/\bused\b|changed/.test(bad)) { done(); look(no, stkErr(bad)); return; } for (const x of sh.querySelectorAll('button, input')) x.disabled = false; list(); say(stkErr(bad)); if (/^venue$/.test(bad) && !venue) { pick = null; find(''); }
-    } else if ('off' in d) cmBox('Take ' + r.code + ' off ' + cmBare(r.venue || 'its venue') + '?', 'People who scan it can’t earn there', 'Take it off', async () => { const bad = await put(null); if (bad) return stkErr(bad); close(); done(); plToast('Taken off'); return ''; });
+    } else if ('off' in d) cmBox('Remove ' + r.code + ' from ' + cmBare(r.venue || 'its venue') + '?', 'People who scan it can’t earn there', 'Remove', async () => { const bad = await put(null); if (bad) return stkErr(bad); close(); done(); plToast('Removed'); return ''; });
   };
   box.onkeydown = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } else if (ev.key === 'Tab') { const f = [...sh.querySelectorAll('button, input')].filter((x) => x.offsetParent && !x.disabled), i = f.indexOf(document.activeElement); ev.preventDefault(); if (f.length) f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
   if (code) look(code); else scan();
