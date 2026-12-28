@@ -22140,8 +22140,8 @@ let pzDel = [];
 async function pzDelLoad() { const d = await pzRpc('panel_places_deleted', { p_ids: null }); if (d) pzDel = d; return d; }
 /** What the server found, without the deleted ones. */
 /** Imported places phones can't see yet: 'Not on Suna yet', never 'Live' (Dex 28 Dec 19:30). Server: panel-2812-not-on-suna-yet.sql. */
-async function pzOff(rows) { const ids = (rows || []).filter((p) => p && !p.hidden).map((p) => p.id); if (ids.length) { const d = await pzRpc('panel_places_off_phones', { p_ids: ids }); for (const p of rows) if (p) p.off = Array.isArray(d) && d.includes(p.id); } return rows; }
-const pzKept = async (rows) => (await Promise.all([pzNotDel(rows), pzOff(rows)]))[0];
+async function pzNotYet(rows) { const ids = (rows || []).filter((p) => p && !p.hidden).map((p) => p.id); if (ids.length) { const d = await pzRpc('panel_places_off_phones', { p_ids: ids }); for (const p of rows) if (p) p.off = Array.isArray(d) && d.includes(p.id); } return rows; }
+const pzKept = async (rows) => (await Promise.all([pzNotDel(rows), pzNotYet(rows)]))[0];
 async function pzNotDel(rows) { const ids = (rows || []).filter((p) => p.hidden).map((p) => p.id); if (!ids.length) return rows; const d = await pzRpc('panel_places_deleted', { p_ids: ids }); return d ? rows.filter((p) => !d.some((x) => x.id === p.id)) : null; }   // R5-13: not known which are deleted: it didn't load, never 'Hidden'
 /** Deleted by our team, by what the place's own page or the Deleted list says. */
 function pzGone(p) { if (!p.hidden) return false; const g = (p.changes || []).find((x) => !x.undone && (x.field === 'place_hidden' || x.field === 'place_shown')); return g ? g.field === 'place_hidden' && g.after === 'deleted' : pzDel.some((x) => x.id === p.id); }
@@ -22183,7 +22183,7 @@ let pzUn = [], pzUnBusy = null, pzUnJump = false;
 const pzUnAt = (iso) => { const t = new Date(iso), o = { timeZone: 'Asia/Kuala_Lumpur' }; return new Intl.DateTimeFormat('en-GB', { ...o, weekday: 'short', day: 'numeric', month: 'short' }).format(t).replace(',', '') + ' ' + new Intl.DateTimeFormat('en-US', { ...o, hour: 'numeric', minute: '2-digit' }).format(t).replace(/\s/g, ' ').replace(':00', ''); };
 function pzUnLoad() { return pzUnBusy || (pzUnBusy = pzRpc('panel_unopened').then((d) => { pzUnBusy = null; if (Array.isArray(d)) { pzUn = d; hmDraw(); } return d; })); }
 const pzUnActs = (r) => (r.again ? '' : cmB('data-pz-uagain="' + hmE(r.id) + '" aria-label="Send it again to ' + hmE(r.name) + '"', 'Send it again')) + cmB('data-pz-udel="' + hmE(r.id) + '" aria-label="Delete ' + hmE(r.name) + '"', 'Delete', 'no');
-const pzUnGroup = () => (pzUn.length ? '<section id="pz-un"><div class="hm-h"><h3 tabindex="-1">Email not opened</h3></div><div class="hm-t cun">' + pzUn.map((r) => '<div class="hm-r"><span class="pz-t"><button type="button" class="hm-n" data-pz-go="unopened-' + hmE(r.id) + '">' + hmE(r.name) + '</button><small>Sent ' + hmE(pzUnAt(r.sent_at)) + '</small></span><span class="hm-a">' + pzUnActs(r) + '</span></div>').join('') + '</div></section>' : '');
+const pzUnGroup = () => (pzUn.length ? '<section id="pz-un"><div class="hm-h"><h3 tabindex="-1">Email not opened</h3></div><div class="hm-t cun">' + pzUn.map((r) => '<div class="hm-r"><span class="pz-t"><button type="button" class="hm-n" data-pz-go="unopened-' + hmE(r.id) + '">' + hmE(r.name) + '</button><small>Sent ' + hmE(pzUnAt(r.sent_at)) + '</small></span><span class="hm-a">' + cmB('data-pz-go="unopened-' + hmE(r.id) + '" aria-label="Open ' + hmE(r.name) + '"', 'Open') + pzUnActs(r) + '</span></div>').join('') + '</div></section>' : '');
 async function pzUnPage(id) {
   const here = () => pnTab === 'spots' && pzPath() === 'unopened-' + id, box = $('pz-main'); if (!pzUn.some((x) => x.id === id)) box.innerHTML = pzWait; const d = await pzUnLoad(); if (!here()) return;
   const r = pzUn.find((x) => x.id === id), dl = (l, v) => (v ? '<p><span>' + l + '</span><b>' + hmE(v) + '</b></p>' : ''); if (!r) { box.innerHTML = pzBar('New place', '') + (d ? '<p class="hm-none">They have opened the email</p>' : pzErr); return; }
@@ -22192,7 +22192,7 @@ async function pzUnPage(id) {
 function pzUnAgain() { if (pnTab !== 'spots') return; const p = pzPath(); if (!p || p.startsWith('unopened-')) pzRender(); }
 async function pzUnSend(id, b) {
   const r = pzUn.find((x) => x.id === id); if (!r || b.disabled) return; b.disabled = true; b.textContent = 'Sending…'; let j = {};
-  try { const token = await amToken(), res = await fetch(SUPABASE_URL + '/functions/v1/organiser-link', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (token || SUPABASE_ANON_KEY) }, body: JSON.stringify(Object.assign({ action: 'place_link_again' }, r.kind === 'claim' ? { claim_id: id } : { request_id: id })) }); j = await res.json(); } catch (e) { j = {}; }
+  try { const token = await amToken(), res = await fetch(SUPABASE_URL + '/functions/v1/organiser-link', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (token || SUPABASE_ANON_KEY) }, body: JSON.stringify(Object.assign({ action: 'place_link_again' }, r.kind === 'claim' ? { kind: 'claim', claim_id: id } : { request_id: id })) }); j = await res.json(); } catch (e) { j = {}; }
   plToast(j.ok && j.sent ? 'Sent' : { opened: 'They have opened it', ended: 'It’s more than 7 days old', just_sent: 'It was sent in the last 10 minutes' }[j.error] || 'Didn’t send. Try again.');
   if (j.ok && j.sent) Object.assign(r, { again: true, sent_at: new Date().toISOString() }); else if (b.isConnected) { b.disabled = false; b.textContent = 'Send it again'; }
   if ((j.ok && j.sent) || j.error) { await pzUnLoad(); pzUnAgain(); }
