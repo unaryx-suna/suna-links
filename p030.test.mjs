@@ -43,6 +43,7 @@ else {
     await p.click('#ed-del'); await p.click('.cm-box [data-yes]'); await p.waitForSelector('#ev-list-screen:not([hidden])'); assert.ok(!(await names(p)).includes('Fixture event 2')); await p.click('#ev-add'); await p.waitForSelector('#ed-title'); assert.equal(await p.$('#ed-del'), null); await ctx.close();
   });
   await t('a failed load of the Deleted list says so', async () => { const { ctx, p } = await open('light', 390); await p.evaluate(() => { const r = db.rpc.bind(db); db.rpc = (n, a) => (n === 'panel_events_deleted' ? Promise.resolve({ error: { message: 'x' } }) : r(n, a)); }); await p.click('#ev-filter-deleted'); await p.waitForFunction(() => /Couldn’t load these/.test(document.getElementById('ev-list-note').textContent)); await ctx.close(); });
+  await t('Delete and the Deleted list show on live too, not only with the fake data', () => { const h = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8'); assert.doesNotMatch(h, /EV_DEL\b/); assert.doesNotMatch(h, /'ev-filter-deleted'\)\.hidden = true/); });
   await t('no page errors', () => assert.deepEqual(errs, []));
   await browser.close(); srv.close();
 }

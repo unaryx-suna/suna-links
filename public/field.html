@@ -3593,7 +3593,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v274';
+const BUILD = 'field-v275';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -11159,8 +11159,6 @@ function evSearch() {
   }, 300);
 }
 /* P-030: delete an event (panel-2412-event-delete.sql). It leaves Suna at once, nobody is told, and it can come back for 30 days. */
-const EV_DEL = !!window.__SUNA_FIXTURE__;   // off on live until panel-2412-event-delete.sql has run: no dead button. Never by the address alone (Dex 24 Dec)
-if (!EV_DEL) $('ev-filter-deleted').hidden = true;
 let evGone = null, evGoneBad = false;
 const EV_NODEL = [[/^paid$/, ['Someone has a ticket or an order', 'Cancel it so they are told and refunded']], [/^booked$/, ['Someone on the team is booked on this', 'Take them off first']], [/^message$/, ['A message about this is waiting to go out', 'Cancel the message first']]];
 const EV_NOBACK = [[/^too late$/, 'It was deleted over 30 days ago.'], [/^would tell people$/, 'It was cancelled, so bringing it back would message people.']];
@@ -11272,7 +11270,7 @@ function renderEventList() {
     gone.type = 'button'; gone.className = 'ghost ev-edit ev-del'; gone.textContent = 'Delete';
     gone.setAttribute('aria-label', 'Delete ' + (row.name || 'event'));
     gone.onclick = () => evDelete(row);
-    const acts = document.createElement('div'); acts.className = 'ev-acts'; acts.append(edit); if (EV_DEL) acts.append(gone);
+    const acts = document.createElement('div'); acts.className = 'ev-acts'; acts.append(edit, gone);
     line2.append(card, acts);
     list.appendChild(line2);
   }
@@ -12116,7 +12114,7 @@ function edRender() {
     + '<div class="ed-pcol"><label><span>Photo credit (optional)</span><input id="ed-credit" value="' + v(ed.credit) + '" placeholder="e.g. klpac" autocomplete="off"></label>'
     + '<label><span>Source link</span><input id="ed-source" value="' + v(ed.source) + '" placeholder="Where the photo is from" inputmode="url" autocomplete="off"></label></div>'
     + '<p class="ed-full ed-note" id="ed-credit-note">A credited photo needs its source link too.</p>'
-    + '<div class="ed-acts"><button class="primary" type="button" id="ed-pub">Publish</button><button class="ghost" type="button" id="ed-draft">Save as draft</button>' + (ed.id && EV_DEL ? '<button class="ghost" type="button" id="ed-del">Delete</button>' : '') + '</div>'
+    + '<div class="ed-acts"><button class="primary" type="button" id="ed-pub">Publish</button><button class="ghost" type="button" id="ed-draft">Save as draft</button>' + (ed.id ? '<button class="ghost" type="button" id="ed-del">Delete</button>' : '') + '</div>'
     + '<p class="wt-saved ed-full" id="ed-msg" role="status"></p>'
     + '</div></div><aside class="ed-side"><p class="og-sec">How it looks in the app</p><div class="ed-card" id="ed-card"></div></aside></div>';
   edAreas(); edHours(); edPin(); edDrop(); edLive();
