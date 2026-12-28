@@ -34,10 +34,10 @@ else {
   const rpc = async (p, name) => (await p.evaluate(() => window.__rpc)).filter((x) => x[0] === name).map((x) => x[1]);
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Venue requests ${theme} ${w}: above the venues, WhatsApp to wa.me, 4.5:1`, async () => {
     const { ctx, p, errs } = await go(theme, w, 'evenues');
-    const card = await p.innerText('.vr'); assert.match(card, /Venue requests/); assert.match(card, /Kopi Pagi Bangsar\s*Mei Ling Tan/); assert.match(card, /Roti Bakar Kampung\s*Hafiz Rahman/);
-    if (w === 1440) { assert.match(card, /Weekday afternoons\s*Today, 1:10 PM/); assert.match(card, /Weekends\s*Yesterday, 12:00 PM/); }
+    const card = await p.innerText('.vr'); assert.match(card, /Requests 2\s*Turned down/); assert.match(card, /Kopi Pagi Bangsar\s*Mei Ling Tan/); assert.match(card, /Roti Bakar Kampung\s*Hafiz Rahman/);
+    if (w === 1440) { assert.match(card, /Weekday afternoons\s*Today 1:10 PM/); assert.match(card, /Weekends\s*Yesterday 12 PM/); }
     assert.deepEqual(await p.$$eval('.vr-a a', (a) => a.map((x) => x.getAttribute('href'))), ['https://wa.me/60123456789', 'https://wa.me/60132223344']);
-    assert.ok(await p.evaluate(() => { const v = document.querySelector('.vr'), c = document.querySelector('#er-main .hm-t'); return v.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING; }), 'before the venue chips');
+    assert.ok(await p.evaluate(() => { const v = document.querySelector('.vr'), c = document.querySelector('#er-main .hm-t.c9'); return v.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING; }), 'before the venue chips');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/panel-vreq-${theme}-${w}.png`, fullPage: true });
     assert.deepEqual(await p.evaluate(low, '.vr'), []);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1 && [...document.querySelectorAll('.vr-a > *')].every((e) => e.getBoundingClientRect().right <= document.querySelector('.vr').getBoundingClientRect().right + 1)), 'buttons inside the card, no sideways scroll');
@@ -53,9 +53,9 @@ else {
     assert.doesNotMatch(await p.innerText('.vr'), /Kopi Pagi Bangsar/);
     await p.click('[data-vr]'); await p.waitForTimeout(200);
     const side = await p.innerText('#er-side'); assert.match(side, /Roti Bakar Kampung/); assert.match(side, /On Suna\s*No, typed in/); assert.match(side, /hafiz@example\.test/);
-    await p.click('[data-vr-dis]'); await p.waitForTimeout(500);
+    await p.click('#er-side [data-vr-do="off"]'); await p.click('.cm-box [data-yes]'); await p.waitForTimeout(700);
     assert.deepEqual((await rpc(p, 'earn_venue_request_mark')).pop(), { p_id: await p.evaluate(() => window.__vreqs[1].id), p_status: 'dismissed' });
-    assert.equal(await p.$('.vr'), null, 'no requests left: no card');
+    assert.match(await p.innerText('.vr'), /Requests\s*Turned down 1\s*No requests/);
     await p.click('[data-er-addv]').catch(() => {}); await p.waitForTimeout(100);
     assert.deepEqual(errs, []); await ctx.close();
   });
