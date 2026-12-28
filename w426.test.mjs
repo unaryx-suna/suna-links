@@ -39,9 +39,9 @@ else {
   await t('1440 admin: Shifts > a day lists the clock rows with Edit; Fix a day', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' });
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto(base); await p.waitForTimeout(1200); await spy(p);
+    await p.goto(base + '&state=done'); await p.waitForTimeout(1200); await spy(p);   // today, clocked in and out: the fake yesterday is empty on a Sunday and a Monday
     await p.evaluate(() => { tmWeekMon = tmMonday(tmDay(Date.now())); switchTab('shifts'); }); await p.waitForTimeout(900);
-    const day = await p.evaluate(() => tmAddDays(tmDay(Date.now()), -1));
+    const day = await p.evaluate(() => tmDay(Date.now()));
     await p.locator('#sh-grid .sh-cell[aria-label^="Aina, "]').nth(await p.evaluate((d) => tmWeek(tmWeekMon).indexOf(d), day)).click(); await p.waitForTimeout(600);
     assert.match(await p.locator('#sc-clock').innerText(), /Clock\s*In [\s\S]*Edit[\s\S]*Add a missing in or out/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-day-clock-1440.png` });
