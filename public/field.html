@@ -904,6 +904,12 @@
   #shift-cell-sheet .sc-line { margin: 8px 0 0; }
   /* W-446 Leads: Clear popover, Undo toast, the folded 'No contact yet' row, Add details */
   .pl-toast { white-space: pre-line; box-sizing: border-box; width: max-content; max-width: calc(100vw - 32px); position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 60; display: flex; gap: 14px; align-items: center; padding: 12px 18px; border-radius: 14px; background: #fff; color: #140F2E; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.3); }
+  /* v278: 'New version', ink by day and white at night */
+  .nv-bar { position: fixed; z-index: 59; left: 50%; bottom: 24px; transform: translateX(-50%); box-sizing: border-box; width: calc(100vw - 32px); max-width: 560px; min-height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px 12px 22px; border-radius: 16px; background: #fff; color: #140F2E; font-size: 16px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.3); } .nv-bar[hidden] { display: none; }
+  .nv-bar button { flex: none; min-height: 44px; margin: 0; padding: 0 20px; border: 0; border-radius: 999px; background: #140F2E; color: #fff; font: 700 16px/1.2 var(--font); cursor: pointer; } .nv-bar button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  html.pnl .nv-bar { background: #140F2E; color: #fff; } html.pnl .nv-bar button { background: #fff; color: #140F2E; }
+  @media (prefers-color-scheme: light) { html.staff .nv-bar { background: #140F2E; color: #fff; } html.staff .nv-bar button { background: #fff; color: #140F2E; } }
+  html.nv-on :is(.pl-toast, .qt-toast, .wt-toast) { bottom: var(--nv-up, 104px) !important; }
   .pl-toast .linkish { color: var(--pur); } .pl-toast .hm-b { min-height: 44px; margin: 0; border: 1px solid rgba(20,15,46,.35); background: #fff; color: #140F2E; }
   .er-st.bad { background: rgba(229,72,77,.2); color: #FF8A8E; } html.pnl .er-st.bad { background: #FBE4E5; color: #C4282E; }
   html.pna:not(.pnl) .tag.bad { background: rgba(229,72,77,.20); color: #FF8A8E; }   /* W-446 PF-13: the due label in dark */
@@ -12874,6 +12880,7 @@ function renderBuildStamp() {
 function showUpdateBar(theirs) {
   const bar = $('update-bar');
   if (!bar) return;
+  if (theirs && nvMine()) { bar.hidden = true; $('btn-menu').classList.remove('stale'); nvSeen(theirs); return; }   // v278: the Panel and staff have their own bar
   if (!theirs) { bar.hidden = true; $('btn-menu').classList.remove('stale'); return; }
   bar.textContent = 'This page is ' + BUILD.replace('field-', '')
     + ' but the app on this device is still ' + String(theirs).replace('field-', '')
@@ -20439,6 +20446,7 @@ async function showStaffApp(me) {
   $('sm-a2hs').hidden = standalone || dismissed || !hint;
   $('sm-a2hs-x').onclick = () => { $('sm-a2hs').hidden = true; try { localStorage.setItem('staff-a2hs-dismissed', '1'); } catch (e) { /* private mode */ } };
   try { await smLoad(); } catch (e) { /* drawn with what there is */ }
+  try { const t = sessionStorage.getItem('nv-tab'); sessionStorage.removeItem('nv-tab'); if (/^(today|events|tasks|me)$/.test(t || '')) smTab = t; } catch (e) { /* private mode */ }   // v278: a new version opens on the page she asked for
   smRender();
   clearInterval(smTimer);
   // Once a minute: the 15-minute card and the automatic clock-out show without a reload. No location is read here.
@@ -22819,6 +22827,58 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
   $('btn-menu').addEventListener('click', (ev) => { if (pnOn() && !DK.matches) { ev.stopImmediatePropagation(); pnSheet(); } }, true);
 }
 
+
+/* v278 (Dex 28 Dec 15:42; Ops - Design names-that-dont-match.png, Brian 16:00): an open tab learns that a newer version is out, on /panel and the
+   staff pages alike. The file worker only looks after /field, so a Panel tab stayed old until someone reloaded.
+   Nothing typed: the next page she opens is the new version. Something typed: a bar, and what she typed stays until she presses Refresh. */
+var nvNew = '', nvAt = 0, nvAsking = false, nvWrites = 0;
+const nvNum = (v) => { const m = /^field-v(\d+)$/.exec(String(v || '').trim()); return m ? Number(m[1]) : 0; };
+const nvStaff = () => document.documentElement.classList.contains('staff');   // the staff pages are on screen
+const nvMine = () => pnOn() || nvStaff();
+const nvWas = new WeakMap(), nvFields = new Set();
+{ const f = window.fetch.bind(window);   // a save on its way is never cut off by a refresh
+  window.fetch = (i, o) => { const w = !/^(GET|HEAD)$/i.test((o && o.method) || (i && i.method) || 'GET'), p = f(i, o); if (w) { nvWrites++; const d = () => { nvWrites--; }; p.then(d, d); } return p; }; }
+const nvVal = (el) => (el.type === 'checkbox' || el.type === 'radio' ? String(el.checked) : el.type === 'file' ? String(el.files.length) : el.isContentEditable ? el.textContent : el.value);
+const nvShown = (el) => !!(el && el.getClientRects().length);
+/** Is anything typed or changed and not saved? Text left in a box counts, also on a page she has left; a search counts while it is on screen. */
+function nvTyped() {
+  for (const el of nvFields) { if (!el.isConnected) { nvFields.delete(el); continue; } if (el.type === 'search' && !nvShown(el)) continue; if (nvVal(el) !== nvWas.get(el)) return true; }
+  if (seEd && (seEd.dirty || pvMoved(seEd)) && nvShown($('se-ft'))) return true;
+  return !!((pnTab === 'camp' && cmEd && cmDirty) || (pnTab === 'lands' && cyDirty()) || (pnTab === 'users' && usEd && usDirty(usEd).length) || (pnTab === 'spots' && pzEd && pzEd.dirty));
+}
+/** The bar: only while something is typed, above any Save, toast or tab bar. */
+function nvBar() {
+  let b = $('nv-bar'); const on = !!nvNew && nvMine() && nvTyped(); document.documentElement.classList.toggle('nv-on', on); if (!on) { if (b) b.hidden = true; return; }
+  if (!b) { b = document.createElement('div'); b.id = 'nv-bar'; b.className = 'nv-bar'; b.setAttribute('role', 'status'); b.innerHTML = '<span>New version</span><button type="button">Refresh</button>'; b.querySelector('button').onclick = () => nvLoad(); document.body.appendChild(b); }
+  b.hidden = false; b.style.bottom = ''; let low = innerHeight - b.getBoundingClientRect().bottom; const h = b.offsetHeight;
+  for (let i = 0; i < 4; i++) { let up = 0; for (const f of document.querySelectorAll('.wn-ft, .wt-rep-foot, #savebar, .sm-tabs, button.primary, button.save, button[type="submit"], button.ink, .hm-b.go')) { const r = f.getBoundingClientRect(); if (r.height && r.top < innerHeight - low + 8 && r.bottom > innerHeight - low - h - 8) up = Math.max(up, innerHeight - r.top + 12); } if (up <= low || up + h > innerHeight - 60) break; low = up; }
+  b.style.bottom = low + 'px'; document.documentElement.style.setProperty('--nv-up', (low + h + 12) + 'px');
+}
+/** Load it: once for each version, so a slow server can't send the page round and round. */
+function nvLoad(auto) {
+  try { if (auto && sessionStorage.getItem('nv-tried') === nvNew) return false; sessionStorage.setItem('nv-tried', nvNew); if (nvStaff()) sessionStorage.setItem('nv-tab', smTab); } catch (e) { if (auto) return false; }
+  if (location.pathname.startsWith('/field') && !window.__SUNA_FIXTURE__) forceUpdate(null); else location.reload(); return true;
+}
+function nvSeen(v) { if (nvNum(v) > nvNum(BUILD)) { nvNew = 'field-v' + nvNum(v); nvBar(); } }
+/** A few bytes, never the page. A failed answer changes nothing. */
+async function nvAsk(gap) {
+  if (nvAsking || nvNew || !nvMine() || !navigator.onLine || document.visibilityState !== 'visible' || Date.now() - nvAt < gap) return;
+  nvAsking = true; nvAt = Date.now();
+  try { const r = await fetch('/field-version.txt', { cache: 'no-store' }); if (r.ok) nvSeen((await r.text()).slice(0, 40)); } catch (e) { /* next time */ } finally { nvAsking = false; }
+}
+const nvKey = () => location.pathname + '|' + pnTab + '|' + (nvStaff() ? smTab : '');
+addEventListener('click', () => {   // a page she opens herself; never the move a save makes by itself
+  const was = nvKey(), busy = nvWrites; setTimeout(() => {
+    if (!nvMine()) return; if (nvKey() === was) { nvBar(); return; }
+    const t = $('pl-toast'), undo = t && !t.hidden && t.querySelector('button');
+    if (nvNew && !busy && !undo && !(document.activeElement && document.activeElement.closest('[role="dialog"]')) && !(nvStaff() && !/^(today|events|tasks|me)$/.test(smTab)) && !nvTyped() && nvLoad(true)) return;
+    nvBar(); nvAsk(30e3);
+  }, 0);
+}, true);
+addEventListener('focusin', (ev) => { const el = ev.target; if (el.matches && el.matches('input, textarea, select, [contenteditable="true"]') && !nvWas.has(el)) nvWas.set(el, nvVal(el)); });
+for (const k of ['input', 'change']) addEventListener(k, (ev) => { const el = ev.target; if (!el.matches || !el.matches('input, textarea, select, [contenteditable="true"]')) return; if (!nvWas.has(el)) nvWas.set(el, el.type === 'checkbox' || el.type === 'radio' ? String(el.defaultChecked) : el.defaultValue || ''); nvFields.add(el); setTimeout(nvBar, 0); });
+let nvQ = false; for (const k of ['scroll', 'resize']) addEventListener(k, () => { if (nvQ || !nvNew) return; nvQ = true; requestAnimationFrame(() => { nvQ = false; nvBar(); }); }, true);
+document.addEventListener('visibilitychange', () => nvAsk(30e3)); setInterval(() => { nvBar(); nvAsk(5 * 60e3); }, 60e3);
 
 /* Never a counter at zero, anywhere in the Panel (Brian 26 Nov 12:20): chip counts, section counts, badges and
    the nav's *-count are hidden at 0; a report tile whose number is 0 goes. One pass a frame after any change. */

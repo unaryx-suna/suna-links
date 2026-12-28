@@ -89,6 +89,7 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.endsWith('.supabase.co')
       || url.hostname.endsWith('.apple-mapkit.com')
       || url.hostname.endsWith('overpass-api.de')
+      || url.pathname === '/field-version.txt'     // v278: which version is live; an old answer would hide the new one
       || url.pathname.startsWith('/api/')) {
     return;                                    // let the browser do it, and fail honestly
   }
