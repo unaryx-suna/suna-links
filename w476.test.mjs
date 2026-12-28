@@ -49,7 +49,7 @@ else {
     assert.equal(await p.inputValue('#se-place'), 'Kopi Pagi Bangsar'); assert.equal(await p.inputValue('#se-contact'), 'Mei Ling Tan'); assert.equal(await p.inputValue('#se-phone'), '12 345 6789');
     await p.click('[data-sd="1"]'); await p.click('[data-sv="live"]'); await p.waitForTimeout(1200);   // v277: a real venue needs a time
     const mk = (await rpc(p, 'earn_venue_request_mark')).pop(); const req = await p.evaluate(() => window.__vreqs[0].id);
-    assert.equal(mk.p_id, req); assert.equal(mk.p_status, 'set_up'); assert.match(mk.p_venue, /^[0-9a-f-]{36}$/);
+    assert.equal(mk.p_id, req); assert.equal(mk.p_status, 'set_up'); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(() => window.__po.filter((x) => x.action === 'panel_earn_live')), [{ action: 'panel_earn_live', request_id: req }]); assert.match(mk.p_venue, /^[0-9a-f-]{36}$/);
     assert.doesNotMatch(await p.innerText('.vr'), /Kopi Pagi Bangsar/);
     await p.click('[data-vr]'); await p.waitForTimeout(200);
     const side = await p.innerText('#er-side'); assert.match(side, /Roti Bakar Kampung/); assert.match(side, /On Suna\s*No, typed in/); assert.match(side, /hafiz@example\.test/);
