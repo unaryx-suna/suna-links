@@ -63,12 +63,12 @@ export function render({ data = null, ua = '', link = '', code = '' } = {}) {
 ${nearHTML('Still near you')}${cta}`;
   } else if (st === 'off' || st === 'paused') {
     body = `<div class="empty"><img class="pip" src="/rm1/pipi.png" alt=""></div>
-<h1 style="text-align:center;font-size:34px">Scan and Earn ${st === 'off' ? '<span class="shim">starts soon</span>' : 'is <span class="shim">on a break</span>'}</h1>
+<h1 style="text-align:center;font-size:34px">Scan and Earn ${st === 'off' ? '<br><span class="shim">starts soon</span>' : 'is <span class="shim">on a break</span>'}</h1>
 ${st === 'off' ? '' : '<div class="wal"><small>Your earnings</small><b>Safe</b><div class="lk"><i></i></div><div class="row"><span>Cash out any time</span><span>In the app</span></div></div>'}
 <div class="mini" aria-hidden="true"><div class="rd" style="left:-10px;right:-10px;top:70px;height:16px"></div><div class="rd" style="left:150px;top:-10px;bottom:-10px;width:16px;transform:rotate(14deg)"></div>
 <span class="pin" style="left:60px;top:40px;animation-delay:.2s"></span><span class="pin" style="left:230px;top:96px;animation-delay:.45s;background:#406543"></span><span class="pin" style="left:120px;top:110px;animation-delay:.7s"></span>
 <span class="lab" style="left:200px;top:24px">Live music tonight</span><span class="lab" style="left:16px;top:130px">Night market</span></div>
-<h2 style="text-align:center;margin-top:18px">Things to do near you are ${st === 'off' ? 'on now' : 'still on'}</h2>${cta}`;
+<h2 style="text-align:center;margin-top:18px">${st === 'off' ? 'See what\'s on near you' : 'Things to do near you are still on'}</h2>${cta}`;
   } else {
     const card = vName ? `<div class="sv-card"><img src="${esc(vImg)}" alt=""><div><b>${esc(vName)}</b><small id="sv-line" class="sv-wait">Saving your scan here</small></div></div>` : '';
     body = `<div class="v3"><div class="v3-col"><h1 class="v3-h">Join Scan and Earn</h1>
