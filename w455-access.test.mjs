@@ -43,7 +43,7 @@ else {
       assert.equal(await p.evaluate(() => document.documentElement.classList.contains('pnl')), theme === 'light');
       for (const tab of ['hours', 'docs', 'details']) { await p.evaluate((x) => tpTabShow(x), tab); await p.waitForTimeout(300); assert.deepEqual(await p.evaluate(low), [], tab + ': text under 4.5:1'); }
       const rows = await p.$$eval('#tp-access .tm-acc', (r) => r.map((x) => [x.querySelector('span').textContent, getComputedStyle(x).color, x.getAttribute('aria-pressed'), getComputedStyle(x.querySelector('.tog')).backgroundColor, x.getAttribute('aria-disabled')]));
-      assert.deepEqual(rows.map((r) => r[0]), ['Tasks, shifts and hours', 'Events happening', 'Leads they send', 'Finish these (places)', 'Event photos', 'Claims and organisers', 'Orders and payments']);
+      assert.deepEqual(rows.map((r) => r[0]), ['Tasks, shifts and hours', 'Events happening', 'Leads they send', 'Finish these (places)', 'Event photos', 'Claims and organisers', 'Orders and payments', 'QR stickers']);
       for (const r of rows) assert.equal(r[1], theme === 'light' ? 'rgb(20, 15, 46)' : 'rgb(255, 255, 255)', r[0] + ' label colour');
       const off = rows.filter((r) => r[2] === 'false'); assert.ok(off.length, 'the fixture has an off switch');
       for (const r of off) assert.equal(r[3], theme === 'light' ? 'rgb(211, 210, 205)' : 'rgb(47, 50, 49)', r[0] + ' off track');

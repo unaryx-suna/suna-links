@@ -240,8 +240,8 @@ else {
       assert.equal(await p.isVisible('#office-sheet'), false, 'saved and closed');
       await p.click('.qt-card .qt-name'); await p.waitForTimeout(900);   // W439b-2: the person cards
       const sw = await p.$$eval('#tp-access .tm-acc', (b) => b.map((x) => [x.textContent, x.getAttribute('aria-pressed')]));
-      assert.deepEqual(sw.map((x) => x[0]), ['Tasks, shifts and hours', 'Events happening', 'Leads they send', 'Finish these (places)', 'Event photos', 'Claims and organisers', 'Orders and payments']);
-      assert.deepEqual(sw.map((x) => x[1]), ['true', 'true', 'true', 'true', 'false', 'false', 'false']);
+      assert.deepEqual(sw.map((x) => x[0]), ['Tasks, shifts and hours', 'Events happening', 'Leads they send', 'Finish these (places)', 'Event photos', 'Claims and organisers', 'Orders and payments', 'QR stickers']);
+      assert.deepEqual(sw.map((x) => x[1]), ['true', 'true', 'true', 'true', 'false', 'false', 'false', 'false']);
       await shot(p, `${w}-team-access`);
       await p.click('#tp-close'); await p.evaluate(() => $('tm-add').click()); await p.waitForTimeout(200);
       await shot(p, `${w}-team-add`);
