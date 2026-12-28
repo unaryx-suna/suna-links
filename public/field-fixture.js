@@ -891,6 +891,11 @@
     var r = answer(input, init);
     return r === null ? real(input, init) : Promise.resolve(r);
   };
+  // Pictures load past fetch, so a made-up file's link must not be on the live storage (Dex 28 Dec 11:04): here storage lives on this page's own address.
+  var lib; Object.defineProperty(window, 'supabase', { configurable: true, get: function () { return lib; }, set: function (v) {
+    lib = v; if (!v || !v.createClient) return; var make = v.createClient;
+    lib = Object.assign({}, v, { createClient: function () { var c = make.apply(v, arguments), s = c.storage; s.url = location.origin + '/storage/v1'; Object.defineProperty(c, 'storage', { configurable: true, writable: true, value: s }); return c; } });
+  } });
   window.__SUNA_FIXTURE__ = true;
   document.documentElement.setAttribute('data-fixture', '1');
 })();
