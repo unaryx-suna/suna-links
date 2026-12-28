@@ -3621,7 +3621,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v282';
+const BUILD = 'field-v283';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -14564,17 +14564,21 @@ function hmRest() {
 }
 /* P-026: place claims whose email is confirmed. They count on Home and in Places' Need you until somebody answers;
    one we asked for more waits for them, not for us. Test places show too: the team tries claims on them. */
-let pcRows = [];
+let pcRows = [], pcGot = false;
 const pcOpen = (rows) => (Array.isArray(rows) ? rows : []).filter((c) => c.status === 'checking' && c.email_confirmed !== false);
 let pcBusy = null;   // Home and the Places count ask at the same moment: one read serves both
-function pcLoad() { return pcBusy || (pcBusy = db.rpc('panel_place_claims', { p_status: 'open' }).then((r) => (r.error ? null : r.data), () => null).then((d) => { pcBusy = null; if (d) pcSet(d); })); }
+function pcLoad() { return pcBusy || (pcBusy = db.rpc('panel_place_claims', { p_status: 'open' }).then((r) => (r.error ? null : r.data), () => null).then((d) => { pcBusy = null; if (d && JSON.stringify(pcOpen(d)) !== JSON.stringify(pcRows)) pcSet(d); else if (d && !pcGot) pcSet(d); pcGot = pcGot || !!d; })); }
 function pcSet(d) { pcRows = pcOpen(d); pzCount(); pnSide(); hmDraw(); }
 const pcWho = (c) => c.name + ({ owner: ', owner', manager: ', manager', staff: ', staff' }[c.role] || '');
 /** Open one claim in Menus and claims: from Home, Places, or the link staff get by email (/field.html#claim=<id>). */
 function pcGo(id) { pmChip = 'claims'; pmSel = 'c:' + id; pmAsk = id; if (pnTab === 'pmenu') pmRender(); else switchTab('pmenu'); }
 /** Scan and Earn requests nobody has answered (Brian 28 Dec 17:29, Figma 4355:1128). Ours show too; the server leaves out only the test businesses. */
 let hmEarn = [], hmEarnBusy = null;
-function hmEarnLoad() { return hmEarnBusy || (hmEarnBusy = db.rpc('panel_earn_requests').then((r) => (r.error ? null : r.data), () => null).then((d) => { hmEarnBusy = null; if (Array.isArray(d)) { hmEarn = d; hmDraw(); pnSide(); } })); }
+function hmEarnLoad() { return hmEarnBusy || (hmEarnBusy = db.rpc('panel_earn_requests').then((r) => (r.error ? null : r.data), () => null).then((d) => { hmEarnBusy = null; if (Array.isArray(d) && JSON.stringify(d) !== JSON.stringify(hmEarn)) { hmEarn = d; hmDraw(); pnSide(); } })); }
+/** Home looks again for claims and requests while it is in front, every 20 seconds and on coming back to it (Dex 28 Dec 21:35). It redraws only when something changed. */
+let hmAt = 0;
+function hmLook(gap) { if (document.visibilityState !== 'visible' || !location.pathname.startsWith('/panel') || !/^(wait|inbox)$/.test(pnTab) || hmView || Date.now() - hmAt < gap) return; hmAt = Date.now(); pcLoad(); hmEarnLoad(); }
+setInterval(() => hmLook(19e3), 20e3); document.addEventListener('visibilitychange', () => hmLook(3e3));
 async function hmEarnOpen(id) { erVenueOpen = null; switchTab('evenues'); for (let i = 0; i < 40 && pnTab === 'evenues' && !vrRows.some((x) => x.id === id); i++) await new Promise((ok) => setTimeout(ok, 150)); const r = pnTab === 'evenues' && vrRows.find((x) => x.id === id); if (r) { if (vrTab !== 'new') { vrTab = 'new'; if (seRedraw) seRedraw(); } vrSide(r); } }
 function hmCount() {   // the two tabs' numbers; Home's in the side menu is both
   const set = (id, n) => { const b = $(id); if (b && b.textContent !== String(n)) { b.textContent = String(n); b.classList.toggle('zero', !n); } };
@@ -19939,8 +19943,9 @@ function seDelete(v) { cmBox('Delete ' + v.name + '?', v.active ? 'Its code stop
 /** A new venue, or a request to set up (W-476): the same page as an open one. */
 async function erAddVenue(v, req) {
   if (v) { erVenuePage(v.id); return; } erSide(null); const c = await seFind(), a = seCfg || await seAll(); if (!a) { plToast('Couldn’t load. Try again.'); return; } const day = (iso) => snKL(iso).slice(0, 10), now = dtpNow().slice(0, 10);
-  if (req && !req.landmark_id && !hmEarn.some((x) => x.id === req.id)) await hmEarnLoad(); const own = req && !req.landmark_id && (hmEarn.find((x) => x.id === req.id) || {}).own, place = req && req.landmark_id ? { id: req.landmark_id, name: req.place_name } : own ? { id: own.id, name: own.name, off: own.not_live, nopin: !own.pin } : null, s = c && day(c.starts), e = c && day(c.ends);
-  seEd = { v: null, req: req || null, camp: c, sc: [], place, q: place ? place.name : req ? req.place_name || '' : '', contact: (req && req.contact_name) || '', phone: seDigits(req && req.whatsapp), starts: s && s > now ? s : now, ends: e || '', tell: true, days: {}, errs: {}, dirty: false }; sePage();
+  if (req && !req.landmark_id && !hmEarn.some((x) => x.id === req.id)) await hmEarnLoad(); const own = req && !req.landmark_id && (hmEarn.find((x) => x.id === req.id) || {}).own, place = req && req.landmark_id ? { id: req.landmark_id, name: req.place_name } : own ? { id: own.id, name: own.name, off: own.not_live, nopin: !own.pin } : null, s = c && day(c.starts), e = c && day(c.ends), days = {};
+  if (req) for (const t of await db.rpc('panel_earn_request_times', { p_id: req.id }).then((r) => (Array.isArray(r.data) ? r.data : []), () => [])) (days[t.dow] = days[t.dow] || []).push({ starts: t.starts, ends: t.ends });   // the week she chose on her own page
+  seEd = { v: null, req: req || null, camp: c, sc: [], place, q: place ? place.name : req ? req.place_name || '' : '', contact: (req && req.contact_name) || '', phone: seDigits(req && req.whatsapp), starts: s && s > now ? s : now, ends: e || '', tell: true, days, errs: {}, dirty: false }; sePage();
 }
 async function erVenuePage(id) {
   erVenueOpen = id; erSide(null); const [c, a, sc, pin] = await Promise.all([seFind(), seAll(), db.rpc('panel_venue_scans', { p_venue: id }).then((r) => (Array.isArray(r.data) ? r.data : []), () => []), db.rpc('panel_venue_pin', { p_id: id }).then((r) => (r.error ? null : r.data), () => null)]); if (pnTab !== 'evenues') { if (ER_TABS.includes(pnTab)) switchTab('evenues'); else return; }
@@ -20071,7 +20076,7 @@ async function seSave(how) {
   if (error && /not_live/.test(error.message || '')) { seFoot(); seNotLive(); return; }
   if (error) { const m = error.message || '', o = /overlap_(\d)/.exec(m); if (o) { e.weekErr = { [o[1]]: 'Those times overlap.' }; seTimes(); } seFoot(o ? 'Check what’s marked above.' : seNoT(error) ? SE_NOT : seNoPl(error) ? 'Pick a Suna place first.' : /place/.test(m) ? 'That place has no pin on Suna. Add its pin first.' : /deleted/.test(m) ? 'This venue was deleted. Put it back first.' : 'Didn’t save. Try again.'); return; }
   if (e.req && data) await db.rpc('earn_venue_request_mark', { p_id: e.req.id, p_status: 'set_up', p_venue: data }).then((r) => { hmEarnLoad(); if (!r.error) pmCall({ action: 'panel_earn_live', request_id: e.req.id }).catch(() => {}); }, () => {});   // Web's one email, sent only when the venue is live (Brian 28 Dec 18:20)
-  plToast(pvNew(e) && e.pv && !v.test ? 'Pin moved to the new place' : 'Saved'); erVenues();   // a test venue keeps its own name and pin
+  plToast(pvNew(e) && e.pv && !v.test ? 'Pin moved to the new place' : 'Saved'); if (e.req && data && how === 'live') { await erVenuePage(data); const k = $('stk-ven'); if (k && seEd && seEd.v && seEd.v.id === data) k.scrollIntoView({ block: 'center' }); } else erVenues();   // a request set up and live: its page, at the stickers. A test venue keeps its own name and pin
 }
 function sePrint(v) { const w = window.open('', '_blank'); if (w) { w.document.write('<title>' + escapeHtml(v.name) + '</title><div style="font:800 30px system-ui;text-align:center;margin-top:12vh;color:#140F2E">' + escapeHtml(v.name) + '<img src="' + ER_QR + encodeURIComponent(v.code) + '&amp;label=1" alt="" style="width:62vmin;height:auto;margin:28px auto;display:block" onload="setTimeout(function(){print()},150)"><div style="font:700 22px system-ui">Scan with Suna to earn</div></div>'); w.document.close(); } }
 /* Members */
