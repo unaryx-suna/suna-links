@@ -3613,7 +3613,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v277';
+const BUILD = 'field-v278';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -6597,8 +6597,8 @@ function scheduleNameSearch() {
 /** The Panel's place search: Web's live rules (each word in the name, address or city; a city typed keeps to it; her own country first).
  *  null when it can't answer, and then the older search below does. claude/sql/panel-2812-place-search.sql */
 async function placeSearch(q, centre, hidden) {
-  if (!(profile && (profile.is_admin || tmMe))) return null;   // the database refuses anyone else
-  const { data, error } = await db.rpc('panel_place_search', { p_q: q, p_lat: centre ? centre.lat : null, p_lng: centre ? centre.lon : null, p_hidden: !!hidden }).then((r) => r, () => ({ error: true }));
+  if (!(profile && (profile.is_admin || tmMe))) return null;   // the database refuses anyone else. No location: from Kuala Lumpur (Dex 28 Dec 14:31)
+  const { data, error } = await db.rpc('panel_place_search', { p_q: q, p_lat: centre ? centre.lat : 3.139, p_lng: centre ? centre.lon : 101.687, p_hidden: !!hidden }).then((r) => r, () => ({ error: true }));
   return error || !Array.isArray(data) ? null : data;
 }
 /** A result's city, small, under its name: many places share one. */
