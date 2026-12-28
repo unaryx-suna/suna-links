@@ -1808,6 +1808,7 @@
   .stk { position: fixed; inset: 0; z-index: 65; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(0,0,0,.6); } .stk.cam { background: #16151C; } .stk-cam { position: relative; flex: 1; min-height: 0; overflow: hidden; } .stk-cam video { width: 100%; height: 100%; object-fit: cover; } .stk-cam i { position: absolute; left: 50%; top: 50%; width: min(62vw, 240px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 4px solid #fff; border-radius: 22px; }
   .stk-sh { max-height: 88vh; overflow: auto; padding: 18px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--stk-b); color: var(--text); } .stk-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; } .stk-hd h3 { margin: 0; font-size: 21px; line-height: 27px; overflow-wrap: anywhere; } .stk-sh .hm-b { min-height: 48px; } .stk-sh p { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 21px; } .stk-sh p b { color: var(--text); } .stk-sh p.wn-err { color: var(--danger); font-weight: 600; } .stk-sh .hm-b:not(.ink):not(.no) { color: var(--text); }
   .stk-sh input:focus, #stk-q:focus { outline: 2px solid var(--stk-r); outline-offset: 1px; }
+  html:not(.pnl):not(.staff) .wn-f :is(input, select):focus-visible { outline: 2px solid #8FD3A8; outline-offset: 1px; } @media (prefers-color-scheme: dark) { html.staff .wn-f :is(input, select):focus-visible { outline: 2px solid #8FD3A8; outline-offset: 1px; } }   /* night: green, never the browser's blue (Ops - Design 28 Dec 11:49) */
   .stk-sh input { width: 100%; min-height: 52px; margin: 0 0 12px; } .stk-f { display: flex; align-items: flex-start; gap: 10px; } .stk-f input { flex: 1; min-width: 0; text-transform: uppercase; } .stk-f input::placeholder { text-transform: none; } .stk-f .hm-b { min-height: 52px; } .stk-vs { display: grid; gap: 8px; margin: 0 0 14px; max-height: 40vh; overflow: auto; }
   .stk-vs button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; margin: 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: 700 16px/21px var(--font); text-align: left; box-shadow: none; } .stk-vs small { display: block; color: var(--muted); font-size: 14px; font-weight: 500; } .stk-vs i { flex: none; width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 50%; } .stk-vs [aria-checked="true"] { border-color: transparent; background: var(--stk-s); } .stk-vs [aria-checked="true"] i { border: 7px solid var(--stk-r); }
   .stk-go { display: grid; gap: 10px; } .stk-go .hm-b { width: 100%; min-height: 52px; font-size: 16px; white-space: normal; }
@@ -1815,6 +1816,7 @@
   @media (max-width: 899px) { .c20 .hm-a { grid-column: 2; grid-row: 1 / span 2; align-self: center; } .c20 .hm-m > span:empty { display: none; } .c20 .hm-m > span { grid-column: 1; } }
   @media (max-width: 899px) { .c8 .hm-a { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; margin-top: 8px; } .cm-more { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 480px) { .cm-form .wn-2:has(.cm-step) { grid-template-columns: minmax(0, 1fr); } .cm-cards { gap: 12px; } .cm-card { padding: 14px 10px; } .cm-hero { min-height: 200px; } }
+  :is(.wn-hits, .sn-pl, #sc-n-pres) button small { display: block; margin: 2px 0 0; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 18px; } .wn-hits button:has(small) { padding-top: 6px; padding-bottom: 6px; }
   .wn-hits { display: grid; gap: 6px; margin: 6px 0 0; } .wn-hits button { width: 100%; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--text); font: 600 14px/1.3 var(--font); text-align: left; }
 
   .wn-ft { margin: 18px 0 0; } .wn-ft > div .hm-b { min-height: 44px; } .wn-ft > div { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; } .wn-ft p { margin: 0 0 10px; }
@@ -3608,7 +3610,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v276';
+const BUILD = 'field-v277';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -6589,7 +6591,18 @@ function scheduleNameSearch() {
  *  That is the case it was right for: a bilingual `English\n中文` name where
  *  the typed words are split across the two halves and no single row contains
  *  them all. */
+/** The Panel's place search: Web's live rules (each word in the name, address or city; a city typed keeps to it; her own country first).
+ *  null when it can't answer, and then the older search below does. claude/sql/panel-2812-place-search.sql */
+async function placeSearch(q, centre, hidden) {
+  if (!(profile && (profile.is_admin || tmMe))) return null;   // the database refuses anyone else
+  const { data, error } = await db.rpc('panel_place_search', { p_q: q, p_lat: centre ? centre.lat : null, p_lng: centre ? centre.lon : null, p_hidden: !!hidden }).then((r) => r, () => ({ error: true }));
+  return error || !Array.isArray(data) ? null : data;
+}
+/** A result's city, small, under its name: many places share one. */
+const placeCity = (r) => (r.city ? '<small>' + escapeHtml(r.city) + '</small>' : '');
 async function searchCatalogue(q) {
+  const at = currentCentre(), found = await placeSearch(q, at);
+  if (found && found.length) return found.map((r) => ({ ...r, km: at && r.latitude != null ? haversineKm(at.lat, at.lon, r.latitude, r.longitude) : null }));
   const words = normaliseName(q).split(' ').filter((w) => w.length >= 2).slice(0, 4);
   if (!words.length) return [];
   const SEL = 'id,name,latitude,longitude,cover_image_url,category,city_id,is_hidden';
@@ -12669,8 +12682,9 @@ async function amSearchFill() {
   const seq = ++amFillSeq;
   const box = $('am-fill-results');
   if (q.length < 2) { box.innerHTML = ''; return; }
-  const { data, error } = await db.from('landmarks').select('id,name,address,google_place_id')
-    .ilike('name', crLike(q)).order('name').limit(8);
+  const found = await placeSearch(q, null, true), SEL = 'id,name,address,google_place_id';
+  const { data, error } = found && found.length ? await db.from('landmarks').select(SEL).in('id', found.slice(0, 8).map((r) => r.id)) : await db.from('landmarks').select(SEL).ilike('name', crLike(q)).order('name').limit(8);
+  if (data && found && found.length) { const at = (r) => found.findIndex((x) => x.id === r.id); data.sort((a, b) => at(a) - at(b)); }
   if (seq !== amFillSeq) return;
   box.innerHTML = '';
   if (error) { box.textContent = 'Could not search. ' + error.message; return; }
@@ -16792,7 +16806,7 @@ $('sc-n-place').oninput = () => {
   if (pin) { scNew.place = { name: '', lat: Number(pin[1]), lng: Number(pin[2]), id: null }; box.replaceChildren(); scNewDraw(); return; }
   if (q.length < 2) { box.replaceChildren(); return; }
   scNewT = setTimeout(async () => { const my = ++scNewSeq; const rows = (await searchCatalogue(q).catch(() => [])).filter((r) => !r.is_hidden).slice(0, 5); if (my !== scNewSeq) return;
-    box.replaceChildren(); for (const r of rows) { const b = document.createElement('button'); b.type = 'button'; b.textContent = r.name;
+    box.replaceChildren(); for (const r of rows) { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = escapeHtml(r.name) + placeCity(r);
       b.onclick = () => { scNew.place = { name: r.name, lat: r.latitude, lng: r.longitude, id: r.id }; $('sc-n-place').value = r.name; box.replaceChildren(); scNewDraw(); }; box.appendChild(b); } }, 250);
 };
 /** W-457: when the event is hosted by 'Everyone on <day>', give every active staff member (not QA) the same shift. Returns the line to show, or ''. */
@@ -17478,14 +17492,16 @@ function smTodayEvent() {
 const PF_WORDS = (q) => normaliseName(q).split(' ').filter((w) => w.length >= 2 || /^\d+$/.test(w)).slice(0, 5);
 async function searchOurPlaces(q, centre) {
   const words = PF_WORDS(q); if (!words.length) return [];
+  const found = ((await placeSearch(q, centre, true)) || []).filter((r) => r.latitude != null).map((r) => ({ id: r.id, name: String(r.name || '').split('\n')[0], address: r.address || r.city || '', lat: r.latitude, lon: r.longitude, ours: true, km: centre ? haversineKm(centre.lat, centre.lon, r.latitude, r.longitude) : null }));
+  if (found.length >= 5) return found.slice(0, 6);
   // Hidden rows count here (partner outlets like Emspaced @ KL Eco City are hidden from the public map); this finder is admin-only.
   let rq = db.from('landmarks').select('id,name,address,latitude,longitude').is('merged_into', null).not('latitude', 'is', null);
   for (const w of words) rq = rq.or('name.ilike.%' + w + '%,address.ilike.%' + w + '%');   // AND of (name OR address), word by word
   const { data, error } = await rq.limit(12);
   if (error) throw error;
-  return (data || []).map((r) => ({ name: String(r.name || '').split('\n')[0], address: r.address || '', lat: r.latitude, lon: r.longitude, ours: true,
+  return found.concat((data || []).filter((r) => !found.some((x) => x.id === r.id)).map((r) => ({ id: r.id, name: String(r.name || '').split('\n')[0], address: r.address || '', lat: r.latitude, lon: r.longitude, ours: true,
     km: centre ? haversineKm(centre.lat, centre.lon, r.latitude, r.longitude) : null }))
-    .sort((a, b) => (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km)).slice(0, 5);
+    .sort((a, b) => (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km))).slice(0, 6);   // a street alone ('mercu 3') is still found the older way
 }
 /** Ours, then Apple / OSM; a result within 60 m of one of ours with the same first word is the same place (ours wins). */
 async function searchPlaces(q, centre, stale) {
@@ -18490,8 +18506,9 @@ function pmFind(q) {
   pmFinding = true;
   const seq = ++pmFindSeq;
   pmFindT = setTimeout(async () => {
-    const { data } = await db.from('landmarks').select('id,name,category,address,cover_image_url,city_id')
-      .ilike('name', crLike(q)).eq('is_hidden', false).is('merged_into', null).order('name').limit(30);
+    const found = ((await placeSearch(q, null)) || []).filter((r) => !r.is_hidden);
+    const { data: named } = await db.from('landmarks').select('id,name,category,address,cover_image_url,city_id')
+      .ilike('name', crLike(q)).eq('is_hidden', false).is('merged_into', null).order('name').limit(30), data = found.concat((named || []).filter((r) => !found.some((x) => x.id === r.id)));
     if (seq !== pmFindSeq) return;
     pmFound = data || []; pmFoundQ = q; pmFinding = false;
     if (pmChip !== 'claims' && pmChip !== 'pins' && $('pm-q')) { const n = $('pm-q'), pos = n.selectionStart, had = document.activeElement === n; pmDraw(); if (had) { const m = $('pm-q'); m.focus(); try { m.setSelectionRange(pos, pos); } catch (e) { /* search */ } } }
@@ -19881,7 +19898,9 @@ async function erVenues() {
   };
 }
 const seNoPl = (x) => /no_place|has_place/.test((x && x.message) || '');   // panel_venue_save's own word, or the table's rule earn_venues_has_place
-const seBack = (x) => (seNoPl(x) ? 'Pick a Suna place first.' : 'Didn’t come back. Try again.');
+/** A real venue that is on has at least one time (Brian 28 Dec 12:41): the bubble shows only then. Test venues go without. claude/sql/panel-2812-venue-needs-time.sql */
+const SE_NOT = 'Add at least one time.', seNoTime = (e) => !(e.v && e.v.test) && !Object.values(e.days).some((w) => w.length), seNoT = (x) => /no_time/.test((x && x.message) || '');
+const seBack = (x) => (seNoPl(x) ? 'Pick a Suna place first.' : seNoT(x) ? 'It has no time, so it can’t come back on.' : 'Didn’t come back. Try again.');
 async function sePut(v, on) { const { error } = await cmRpc('panel_venue_delete', { p_id: v.id, p_on: on }); return error; }
 function seDelete(v) { cmBox('Delete ' + v.name + '?', v.active ? 'Its code stops working. What people earned stays.' : '', 'Delete', async () => { if (await sePut(v, true)) return 'Didn’t delete. Try again.'; erVenues(); plToast('Deleted', async () => { const x = await sePut(v, false); if (x) plToast(seBack(x)); else if (pnTab === 'evenues') erVenues(); }); return ''; }); }
 /** A new venue, or a request to set up (W-476): the same page as an open one. */
@@ -19979,7 +19998,7 @@ let seT = null;
 function seInput(ev) {
   const el = ev.target, e = seEd; if (!e) return; const em = el.closest('.wn-f') && el.closest('.wn-f').querySelector('em'); if (em) em.remove(); if (e.ask) { e.ask = ''; } e.dirty = true;
   if (el.id === 'se-contact') e.contact = el.value; else if (el.id === 'se-phone') { e.phone = seDigits(el.value); const end = el.selectionStart === el.value.length; if (end) el.value = sePhone(e.phone); else el.value = el.value.replace(/[^\d ]/g, ''); }
-  else if (el.id === 'se-place') { e.place = null; e.q = el.value; clearTimeout(seT); const q = el.value.trim(), box = $('se-hits'); if (q.length < 2) box.replaceChildren(); else seT = setTimeout(async () => { const rows = (await searchCatalogue(q).catch(() => [])).filter((x) => x.latitude != null && !x.is_hidden).slice(0, 6); if (seEd !== e || !el.isConnected || el.value.trim() !== q) return; e.hits = rows; box.innerHTML = rows.map((x, i) => '<button type="button" data-sp="' + i + '">' + hmE(x.name) + '</button>').join('') || '<small>Nothing found</small>'; }, 250); seTimes(); }
+  else if (el.id === 'se-place') { e.place = null; e.q = el.value; clearTimeout(seT); const q = el.value.trim(), box = $('se-hits'); if (q.length < 2) box.replaceChildren(); else seT = setTimeout(async () => { const rows = (await searchCatalogue(q).catch(() => [])).filter((x) => x.latitude != null && !x.is_hidden).slice(0, 6); if (seEd !== e || !el.isConnected || el.value.trim() !== q) return; e.hits = rows; box.innerHTML = rows.map((x, i) => '<button type="button" data-sp="' + i + '">' + hmE(x.name) + placeCity(x) + '</button>').join('') || '<small>Nothing found</small>'; }, 250); seTimes(); }
   seFoot();
 }
 $('er-main').addEventListener('dtp', (ev) => { const e = seEd, n = ev.target.id.slice(3); if (!e || !/^se-/.test(ev.target.id)) return; const em = ev.target.parentNode.querySelector('em'); if (em) em.remove(); e[n] = ev.detail; e.dirty = true; if (n === 'starts') { const now = dtpNow().slice(0, 10); $('se-ends').dataset.min = e.starts > now ? e.starts : now; } seFoot(); });
@@ -19998,17 +20017,18 @@ async function seClick(ev) {
   else if (k === 'all') { el.disabled = true; e.all = true; const top = window.scrollY; sePage(); window.scrollTo(0, top); } else if (k === 'print') sePrint(v); else if (k === 'code') { e.ask = 'code'; seFoot(); }
   else if (k === 'code2') { el.disabled = true; const { error } = await db.rpc('earn_venue_new_code', { p_venue: v.id }).then((r) => r, () => ({ error: true })); if (error) { e.ask = ''; seFoot('Didn’t make a new code. Try again.'); } else { plToast('New code made. Print it again.'); const keep = e; const a = await seAll(); if (a && seEd === keep) { const n = seRows.find((x) => x.id === v.id); if (n) { e.v = { ...v, code: n.code }; $('er-main').querySelector('.se-qr img').src = ER_QR + encodeURIComponent(n.code); } e.ask = ''; seFoot(); } } }
   else if (k === 'del') seDelete(v); else if (k === 'back') { el.disabled = true; const x = await sePut(v, false); if (x) { el.disabled = false; plToast(seBack(x)); } else erVenuePage(v.id); }
-  else if (k === 'pause' || k === 'resume') { if (e.dirty || pvMoved(e)) { seFoot('Save your changes first.'); return; } if (k === 'resume' && !v.landmark_id && !v.test) { seFoot('Pick a Suna place first.'); return; } el.disabled = true; const { error } = await cmRpc('panel_venue_save', { p_id: v.id, p: { active: k === 'resume' } }); if (error) { el.disabled = false; seFoot(seNoPl(error) ? 'Pick a Suna place first.' : 'Didn’t save. Try again.'); } else erVenuePage(v.id); }
+  else if (k === 'pause' || k === 'resume') { if (e.dirty || pvMoved(e)) { seFoot('Save your changes first.'); return; } if (k === 'resume' && !v.landmark_id && !v.test) { seFoot('Pick a Suna place first.'); return; } if (k === 'resume' && seNoTime(e)) { seFoot(SE_NOT); return; } el.disabled = true; const { error } = await cmRpc('panel_venue_save', { p_id: v.id, p: { active: k === 'resume' } }); if (error) { el.disabled = false; seFoot(seNoPl(error) ? 'Pick a Suna place first.' : seNoT(error) ? SE_NOT : 'Didn’t save. Try again.'); } else erVenuePage(v.id); }
   else if (['save', 'draft', 'live'].includes(k)) seSave(k);
 }
 async function seSave(how) {
   const e = seEd, v = e.v, x = {}; if (e.busy) return; if (!e.place && !(v && v.test && !v.landmark_id && !e.q.trim())) x.place = 'Pick a Suna place from the list.'; if (e.phone && e.phone.length < 8) x.phone = 'That number is too short.'; if (e.starts && e.ends && e.ends < e.starts) x.ends = 'The end is before the start.'; e.errs = x; e.weekErr = seWeek(e.days);
   if (Object.keys(x).length || Object.keys(e.weekErr).length) { const top = window.scrollY; sePage(); window.scrollTo(0, top); seFoot('Check what’s marked above.'); const f = document.querySelector('#er-main .wn-f em, #se-times em'); if (f) f.scrollIntoView({ block: 'center' }); return; }
+  if ((how === 'live' || (how === 'save' && v && v.active)) && seNoTime(e)) { seFoot(SE_NOT); return; }   // a draft or a paused one can wait
   const p = { ...(e.place ? { landmark_id: e.place.id } : {}), contact: e.contact.trim(), phone: e.phone ? '+60' + e.phone : '', tell: e.tell, times: Object.entries(e.days).flatMap(([d, w]) => w.map((t) => ({ dow: Number(d), starts: t.starts, ends: t.ends }))) };
   if (!v || e.starts !== e.s0) p.opens_at = e.starts ? e.starts + 'T00:00:00+08:00' : null; if (!v || e.ends !== e.e0) p.closes_at = e.ends ? e.ends + 'T23:59:59+08:00' : null; if (e.camp && (!v || !v.campaign_id)) p.campaign_id = e.camp.id; if (e.own) p.campaign_amounts = true; if (how !== 'save') p.active = how === 'live';
   e.busy = true; for (const b of $('se-ft').querySelectorAll('button')) b.disabled = true; if (pvMoved(e) && !pvNew(e)) { const r = await pvPut(v.id, e.pv.at); if (seEd !== e) return; if (!r) { e.busy = false; seFoot('Didn’t save. Try again.'); return; } pvSet(e, r); }   // P-036: Save keeps a pin moved and not saved yet
   const { data, error } = await cmRpc('panel_venue_save', { p_id: v ? v.id : null, p }); e.busy = false; if (seEd !== e) return;
-  if (error) { const m = error.message || '', o = /overlap_(\d)/.exec(m); if (o) { e.weekErr = { [o[1]]: 'Those times overlap.' }; seTimes(); } seFoot(o ? 'Check what’s marked above.' : seNoPl(error) ? 'Pick a Suna place first.' : /place/.test(m) ? 'That place has no pin on Suna. Add its pin first.' : /deleted/.test(m) ? 'This venue was deleted. Put it back first.' : 'Didn’t save. Try again.'); return; }
+  if (error) { const m = error.message || '', o = /overlap_(\d)/.exec(m); if (o) { e.weekErr = { [o[1]]: 'Those times overlap.' }; seTimes(); } seFoot(o ? 'Check what’s marked above.' : seNoT(error) ? SE_NOT : seNoPl(error) ? 'Pick a Suna place first.' : /place/.test(m) ? 'That place has no pin on Suna. Add its pin first.' : /deleted/.test(m) ? 'This venue was deleted. Put it back first.' : 'Didn’t save. Try again.'); return; }
   if (e.req && data) await db.rpc('earn_venue_request_mark', { p_id: e.req.id, p_status: 'set_up', p_venue: data }).then(() => {}, () => {});   // W-476
   plToast(pvNew(e) && e.pv && !v.test ? 'Pin moved to the new place' : 'Saved'); erVenues();   // a test venue keeps its own name and pin
 }
@@ -21081,7 +21101,7 @@ function snSheet(errs = {}, top = '') {
     if (pin) { Object.assign(snEdit, { latitude: Number(pin[1]), longitude: Number(pin[2]), venue_landmark_id: null }); $('sn-pl').innerHTML = '<small>Pin set at ' + tmEsc(q) + '. Type the place’s name after, or keep the pin.</small>'; return; }
     snEdit.venue = q; if (q.length < 2) { $('sn-pl').replaceChildren(); return; }
     pt = setTimeout(async () => { const rows = (await searchCatalogue(q).catch(() => [])).filter((r) => !r.is_hidden).slice(0, 6);
-      $('sn-pl').innerHTML = rows.map((r, i) => '<button type="button" class="sn-opt" data-pl="' + i + '">' + tmEsc(r.name) + '</button>').join('');
+      $('sn-pl').innerHTML = rows.map((r, i) => '<button type="button" class="sn-opt" data-pl="' + i + '">' + tmEsc(r.name) + placeCity(r) + '</button>').join('');
       for (const b of $('sn-pl').querySelectorAll('[data-pl]')) b.onclick = () => { const r = rows[Number(b.dataset.pl)]; read(); Object.assign(snEdit, { venue: r.name, latitude: r.latitude, longitude: r.longitude, venue_landmark_id: r.id }); snSheet(); }; }, 250); };
   $('sn-draft').onclick = () => { read(); snSave(false); };
   $('sn-pub').onclick = () => { read(); snSave(true); };
@@ -21681,7 +21701,7 @@ $('pane-camp').addEventListener('click', async (ev) => {
   if ('cmBack' in d) { el.disabled = true; const er = await cmPut(row(), false); if (er) { el.disabled = false; plToast('Didn’t come back. Try again.'); } else cmRender(); return; }
   if (d.cmDev) { cmDev = d.cmDev; for (const b of el.parentElement.children) { b.classList.toggle('go', b === el); b.setAttribute('aria-pressed', String(b === el)); } cmLook(); return; }
   if (d.cmStep) { const f = document.querySelector('#cm-main input[data-cm="' + d.cmStep + '"]'), n = Number(f.dataset.num); const v = Math.max(0, (Number(f.value.replace(/,/g, '')) || 0) + Number(d.by)); f.value = d.cmStep === 'budget' ? cmMoney(v * 100) : v.toFixed(n); cmEd[d.cmStep] = f.value; cmDirty = true; cmLook(); return; }
-  if (d.cmHit) { const [la, ln] = d.cmHit.split(','); cmEd.lat = Number(la); cmEd.lng = Number(ln); cmEd.centre = $('cm-centre').value = el.textContent; cmDirty = true; $('cm-hits').replaceChildren(); return; }
+  if (d.cmHit) { const [la, ln] = d.cmHit.split(','); cmEd.lat = Number(la); cmEd.lng = Number(ln); cmEd.centre = $('cm-centre').value = el.firstChild.textContent; cmDirty = true; $('cm-hits').replaceChildren(); return; }
   if ('cmNo' in d) { cmAsk = ''; cmFoot(); } else if ('cmLeave' in d) cmGo(''); else if ('cmCancel' in d) { if (cmDirty) { cmAsk = 'leave'; cmFoot(); } else cmGo(''); } else if (d.cmSave) cmSave(d.cmSave);
 });
 /* ── QR stickers (Ops - Design 28 Dec 11:30, Dex 11:31): printed codes, unaryx.com/c/<number>, each tied to a Scan and Earn venue.
@@ -21787,7 +21807,7 @@ $('cm-main').addEventListener('input', (ev) => {
   const el = ev.target; if (el.id === 'cm-q') { cmQ = el.value; const at = el.selectionStart; cmList(); const q = $('cm-q'); q.focus(); try { q.setSelectionRange(at, at); } catch (e) { /* search input */ } return; }
   if (!cmEd || el.id === 'cm-file') return; cmDirty = true; cmAsk = ''; const em = el.closest('.wn-f') && el.closest('.wn-f').querySelector('em'); if (em) em.remove();
   if (el.dataset.cm === 'centre') { cmEd.lat = cmEd.lng = null; clearTimeout(cmT); const q = el.value.trim(), e = cmEd, box = $('cm-hits'), mine = () => cmEd === e && el.isConnected && el.value.trim() === q; if (q.length < 2) box.replaceChildren(); else if (/^https?:|^-?\d+\.\d+\s*,/i.test(q)) { box.innerHTML = '<small>Reading the pin…</small>'; pinFromPaste(q).then((pin) => { if (!mine()) return; if (pin) { e.lat = pin.lat; e.lng = pin.lon; } box.innerHTML = '<small>' + (pin ? 'Pin found' : 'That link has no pin') + '</small>'; }, () => { if (mine()) box.innerHTML = '<small>Couldn’t read that link. Try again.</small>'; }); }
-    else cmT = setTimeout(async () => { const rows = (await searchCatalogue(q).catch(() => [])).filter((x) => x.latitude != null); if (mine()) box.innerHTML = rows.slice(0, 6).map((x) => '<button type="button" data-cm-hit="' + x.latitude + ',' + x.longitude + '">' + hmE(x.name) + '</button>').join('') || '<small>Nothing found</small>'; }, 250); cmEd.centre = el.value; }
+    else cmT = setTimeout(async () => { const rows = (await searchCatalogue(q).catch(() => [])).filter((x) => x.latitude != null); if (mine()) box.innerHTML = rows.slice(0, 6).map((x) => '<button type="button" data-cm-hit="' + x.latitude + ',' + x.longitude + '">' + hmE(x.name) + placeCity(x) + '</button>').join('') || '<small>Nothing found</small>'; }, 250); cmEd.centre = el.value; }
   else if (el.dataset.cm) { if (el.dataset.num) { const v = el.value.replace(el.dataset.num === '0' ? /\D/g : /[^\d.]/g, ''); if (v !== el.value) el.value = v; } cmEd[el.dataset.cm] = el.value; }
   cmLook(); cmFoot();
 });
