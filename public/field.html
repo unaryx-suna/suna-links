@@ -45,6 +45,9 @@
     padding: 13px 14px; font-size: 16px; /* 16 or iOS zooms on focus */
     font-family: inherit;
   }
+  /* The X in every search box: the box's own text colour, ink by day and white at night, never the browser's blue (Ops - Design 28 Dec 13:26). */
+  input[type=search]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin: 0 0 0 8px; cursor: pointer; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 4l10 10M14 4L4 14' stroke='%23000' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") center / 18px no-repeat; }
   textarea { min-height: 76px; resize: vertical; }
   /* The one description box grows with what is typed rather than scrolling
      inside 76px. */
@@ -19986,7 +19989,7 @@ function seTimes(focus) {
     return '<span class="se-t"><button type="button" class="dtp-b" data-st="' + k + '" aria-expanded="' + open + '" aria-label="' + SE_DAY[d] + (f === 'ends' ? ' to ' : ' from ') + lab(t) + '">' + lab(t) + '</button>' + (open ? '<span class="dtp-pop dtp-t" role="listbox" aria-label="' + SE_DAY[d] + '">' + opts.map((x) => '<button type="button" role="option" data-sh="' + x + '" aria-selected="' + (x === t) + '">' + lab(x) + '</button>').join('') + '</span>' : '') + '</span>'; };
   box.innerHTML = [1, 2, 3, 4, 5, 6, 7].map((d) => { const w = e.days[d] || []; return '<div class="se-day' + (w.length ? '' : ' off') + '"><button type="button" class="sc-sw" role="switch" data-sd="' + d + '" aria-checked="' + !!w.length + '" aria-label="' + SE_DAY[d] + '"></button><b>' + SE_DAY[d] + '</b><div class="se-ws">' + w.map((t, i) => '<div class="se-w">' + pick(d, i, 'starts', t.starts) + '<span>to</span>' + pick(d, i, 'ends', t.ends) + (w.length > 1 ? cmB('data-sx="' + d + '.' + i + '" aria-label="Remove ' + SE_DAY[d] + ' ' + seHour(t.starts) + '"', 'Remove') : '') + '</div>').join('') + (bad[d] ? '<em>' + bad[d] + '</em>' : '') + '</div>' + (w.length ? cmB('data-sa="' + d + '" aria-label="Add a time on ' + SE_DAY[d] + '"', 'Add a time') : '<span></span>') + '</div>'; }).join('');
   $('se-copy').innerHTML = (e.days[1] || []).length ? cmB('data-sv="copy"', 'Copy Mon to every day') : '';
-  const f = [1, 2, 3, 4, 5, 6, 7].map((d) => (e.days[d] || [])[0]).find(Boolean); $('se-push').innerHTML = e.tell ? '<b>' + hmE((e.place && e.place.name) || e.q || (e.v && e.v.name) || 'The venue') + ' is live now</b><small>' + (f ? 'Scan there before ' + seHour(f.ends) : 'Add a down time to send it') + '</small>' : ''; $('se-push').hidden = !e.tell;
+  const f = [1, 2, 3, 4, 5, 6, 7].map((d) => (e.days[d] || [])[0]).find(Boolean); $('se-push').innerHTML = e.tell ? '<b>' + hmE((e.place && e.place.name) || (e.v && e.v.name) || 'The venue') + ' is live now</b><small>' + (f ? 'Scan there before ' + seHour(f.ends) : 'Add a down time to send it') + '</small>' : ''; $('se-push').hidden = !e.tell;
   const on = box.querySelector('[role="listbox"] [aria-selected="true"]'); dtpRows(box.querySelector('.dtp-t')); if (on) { on.parentElement.scrollTop = on.offsetTop - 88; on.focus({ preventScroll: true }); on.parentElement.scrollIntoView({ block: 'nearest' }); } else if (focus) { const b = box.querySelector(focus.includes('[') ? focus : '[data-st="' + focus + '"]'); if (b) b.focus(); }
 }
 function seFoot(msg) {
