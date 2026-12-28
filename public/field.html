@@ -20514,6 +20514,7 @@ function dkPay() {
 function dkOrders() {
   const box = $('dk-or'); if (!box) return; if (!DK.matches) { box.replaceChildren(); return; }
   const groups = { todo: orRows.filter(dkOrOpen), delivered: orRows.filter((o) => o.step === 'delivered'), closed: orRows.filter((o) => o.step === 'closed'), refunded: orRows.filter((o) => o.step === 'refunded') };
+  if (!groups[dkOrTab].length) dkOrTab = 'todo';   // its last order was deleted: that tab is gone, so back to 'To do'
   const rows = orSort(groups[dkOrTab]);   // W-308 H: late first, then by ready-by
   if (!rows.some((o) => o.session_id === dkOrSel)) dkOrSel = rows[0] ? rows[0].session_id : null;
   const wrap = dkEl('div', 'dk-or'), l = dkEl('div', 'l'), rp = dkEl('div', 'rp');
