@@ -3621,7 +3621,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v283';
+const BUILD = 'field-v284';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -13560,7 +13560,7 @@ async function loadWait(render) {
       wtLoadTeam().catch(() => { /* W-423: before its SQL, nothing */ }),
       pcLoad(),   // P-026
       pzBizLoad(), pzUnLoad(),   // P-027: New places on Home
-      hmEarnLoad(),
+      hmEarnLoad(), hmPinLoad(),
     ];
     const [ev, live, rp, fl] = await Promise.all([
       db.from('world_events').select('id,name,user_id,start_time,end_time,venue,category,latitude,longitude,image_url,image_credit,gathered_by,shows_children,price_type,price_amount,entry_type,created_at,source_url,organiser_id,organiser:organisers(name)')
@@ -14577,12 +14577,15 @@ let hmEarn = [], hmEarnBusy = null;
 function hmEarnLoad() { return hmEarnBusy || (hmEarnBusy = db.rpc('panel_earn_requests').then((r) => (r.error ? null : r.data), () => null).then((d) => { hmEarnBusy = null; if (Array.isArray(d) && JSON.stringify(d) !== JSON.stringify(hmEarn)) { hmEarn = d; hmDraw(); pnSide(); } })); }
 /** Home looks again for claims and requests while it is in front, every 20 seconds and on coming back to it (Dex 28 Dec 21:35). It redraws only when something changed. */
 let hmAt = 0;
-function hmLook(gap) { if (document.visibilityState !== 'visible' || !location.pathname.startsWith('/panel') || !/^(wait|inbox)$/.test(pnTab) || hmView || Date.now() - hmAt < gap) return; hmAt = Date.now(); pcLoad(); hmEarnLoad(); }
+function hmLook(gap) { if (document.visibilityState !== 'visible' || !location.pathname.startsWith('/panel') || !/^(wait|inbox)$/.test(pnTab) || hmView || Date.now() - hmAt < gap) return; hmAt = Date.now(); pcLoad(); hmEarnLoad(); hmPinLoad(); }
+/** A pin its owner moved more than 200 m waits for us (Dex 28 Dec 22:32). 'Open' is the place, where 'Need you' has the answer. */
+let hmPins = [], hmPinBusy = null;
+function hmPinLoad() { return hmPinBusy || (hmPinBusy = db.rpc('panel_owner_pins').then((r) => (r.error ? null : r.data), () => null).then((d) => { hmPinBusy = null; if (Array.isArray(d) && JSON.stringify(d) !== JSON.stringify(hmPins)) { hmPins = d; hmDraw(); pnSide(); } })); }
 setInterval(() => hmLook(19e3), 20e3); document.addEventListener('visibilitychange', () => hmLook(3e3));
 async function hmEarnOpen(id) { erVenueOpen = null; switchTab('evenues'); for (let i = 0; i < 40 && pnTab === 'evenues' && !vrRows.some((x) => x.id === id); i++) await new Promise((ok) => setTimeout(ok, 150)); const r = pnTab === 'evenues' && vrRows.find((x) => x.id === id); if (r) { if (vrTab !== 'new') { vrTab = 'new'; if (seRedraw) seRedraw(); } vrSide(r); } }
 function hmCount() {   // the two tabs' numbers; Home's in the side menu is both
   const set = (id, n) => { const b = $(id); if (b && b.textContent !== String(n)) { b.textContent = String(n); b.classList.toggle('zero', !n); } };
-  set('wait-count', hmLeads().length + hmEvents().length + pzBiz.requests.length + pzLate().length + pcRows.length + hmPaid().length + hmEarn.length); set('inbox-count', hmUnread().length);
+  set('wait-count', hmLeads().length + hmEvents().length + pzBiz.requests.length + pzLate().length + pcRows.length + hmPins.length + hmPaid().length + hmEarn.length); set('inbox-count', hmUnread().length);
 }
 const hmBtn = (to, label, cls) => '<button type="button" class="hm-b' + (cls ? ' ' + cls : '') + '" data-hm="' + hmE(to) + '">' + label + '</button>';
 const hmRow = (first, mids, acts) => '<div class="hm-r">' + (first && first.two ? '<span class="pz-t"><b>' + hmE(first.two[0]) + '</b><small>' + hmE(first.two[1]) + '</small></span>' : '<b>' + hmE(first) + '</b>') + '<span class="hm-m">' + mids.map((m) => '<span>' + (m && m.two ? m.two.map(hmE).join('<br>') : m && m.tag ? '<i class="hm-tag' + (m.late ? ' due' : '') + '">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
@@ -14610,7 +14613,7 @@ function hmDraw() {
   hmCount();
   $('hm-pr').hidden = $('hm-in').hidden = !!hmView; $('hm-all').hidden = !(hmView && hmView.g); $('hm-page').hidden = !(hmView && !hmView.g);
   const ev = hmEvents(), ld = hmLeads(), pd = hmPaid(), rest = hmRest(), more = rest.reduce((a, x) => a + x[2], 0);
-  const tiles = [['leads', 'New leads', ld.length], ['earn', 'Scan and Earn requests', hmEarn.length], ['events', 'Event requests', ev.length], ['newplaces', 'New places', pzBiz.requests.length + pzLate().length], ['pclaims', 'Place claims', pcRows.length], ['paid', 'Paid', pd.length], ['rest', 'Everything else', more]].filter((x) => x[2]);
+  const tiles = [['leads', 'New leads', ld.length], ['earn', 'Scan and Earn requests', hmEarn.length], ['events', 'Event requests', ev.length], ['newplaces', 'New places', pzBiz.requests.length + pzLate().length], ['pclaims', 'Place claims', pcRows.length], ['pins', 'Moved pins', hmPins.length], ['paid', 'Paid', pd.length], ['rest', 'Everything else', more]].filter((x) => x[2]);
   $('hm-pr').innerHTML = !tiles.length ? (wtBusy ? $('hm-pr').innerHTML : '<p class="hm-none">Nothing needs you.</p>')
     : '<div class="hm-tiles' + (tiles.length > 6 ? '' : tiles.length > 5 ? ' six' : tiles.length > 4 ? ' five' : '') + '">' + tiles.map(([to, name, n]) => '<button type="button" class="hm-tile" data-hm-to="hm-' + to + '"><b>' + n + '</b><span>' + name + '</span></button>').join('') + '</div>'
       + (ld.length ? hmSec('leads', 'New leads', ld.length, 'tab:plead', hmTable('c4', ['Business', 'Contact', 'From', 'When'], ld.slice(0, 3).map(hmLeadRow))) : '')
@@ -14618,6 +14621,7 @@ function hmDraw() {
       + (ev.length ? hmSec('events', 'Event requests', ev.length, 'g:listings', hmTable('c3', ['Event', 'Organiser', 'Date'], ev.slice(0, 3).map(hmEventRow))) : '')
       + (pzBiz.requests.length + pzLate().length ? hmSec('newplaces', 'New places', pzBiz.requests.length + pzLate().length, 'tab:spots', hmTable('c4 c4n', ['Place', 'Who', 'Address', 'When'], pzLate().slice(0, 3).map((r) => hmRow({ two: [r.name, 'Their set-up didn’t copy'] }, [r.by || '', pzHouse(r.address), wtDay(r.at)], hmBtn('ptry:' + r.id, 'Try again'))).concat(pzBiz.requests.slice(0, 3).map((r) => hmRow(r.name || 'A place', [pzWho(r), r.located === false ? { two: [pzHouse(r.address), 'No location yet'] } : pzHouse(r.address), wtDay(r.at)], hmBtn('preq:' + r.id, 'Open') + hmBtn('preqno:' + r.id, 'Not a place for Suna')))))) : '')
       + (pcRows.length ? hmSec('pclaims', 'Place claims', pcRows.length, 'pclaims', hmTable('c4', ['Place', 'Who', 'Proof', 'When'], pcRows.slice(0, 3).map((c) => hmRow(c.place || 'A place', [pcWho(c), pmMethod(c), wtDay(c.created_at)], hmBtn('pclaim:' + c.id, 'Open'))))) : '')
+      + (hmPins.length ? hmSec('pins', 'Moved pins', hmPins.length, hmPins.length > 3 ? 'tab:spots' : '', hmTable('c4', ['Place', 'Who', 'Moved', 'When'], hmPins.slice(0, 3).map((r) => hmRow(r.place || 'A place', ['The owner', r.far, wtDay(r.at)], hmBtn('pin:' + r.id, 'Open'))))) : '')
       + (pd.length ? hmSec('paid', 'Paid', pd.length, 't:paid', hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], pd.slice(0, 3).map(hmPaidRow))) : '')
       + (rest.length ? hmSec('rest', 'Everything else', 0, '', '<div class="hm-rest">' + rest.map(([to, name, n]) => '<div class="hm-mini"><b>' + n + '</b><span>' + name + '</span>' + hmBtn(to, 'Open') + '</div>').join('') + '</div>') : '');
   const rp = hmReports(), rq = hmReqs(), fb = hmFbs(false), fbAny = fb.length || hmFbs(true).length || hmStops(hmBox).length;
@@ -14685,6 +14689,7 @@ async function hmClick(ev) {
   if (k === 'unop') { pzUnJump = true; pzGo(''); return; }
   if (k === 'ptry') { pzTry(id, b); return; } if (k === 'preq') { pzGo('request-' + id); return; }   // P-027
   if (k === 'earn') { hmEarnOpen(id); return; }
+  if (k === 'pin') { pzHome = null; pzGo('p-' + id); return; }   // its place, with 'Need you' read again
   if (k === 'pclaim') { pcGo(id); return; } if (k === 'pclaims') { pmChip = 'claims'; pmSel = null; switchTab('pmenu'); return; }
   if (k === 'g') { hmGo({ g: id }); return; }
   if (k === 't') { hmDone = false; hmGo({ t: id }); return; }
