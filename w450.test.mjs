@@ -42,15 +42,15 @@ await t('taken: the same v3 page (the RM0.10 bonus is off); Google Play first on
   assert.match(h, /<h1 class=\"v3-h\">Join Scan and Earn<\/h1>/); assert.doesNotMatch(visible(h), /RM0\.10|Bonus|Still RM1/);
   assert.match(h, /id="get" href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.unaryx\.suna&referrer=utm_source%3Drm1[^"]*"/);
 });
-await t("retired: Pipi, 'This code has retired', 'Still near you'; off: 'on a break', the wallet card, the map, things to do still on", () => {
+await t("retired: Pipi, 'This code has retired', 'Still near you'; off: 'starts soon', no wallet card, the map, things to do on now", () => {
   const r = visible(render({ data: STATES.retired, ua: IPHONE, code: CODE, link: 'x' }));
   assert.match(r, /This code has\s+retired\s+Still near you/);
   const o = visible(render({ data: STATES.off, ua: IPHONE, code: CODE, link: 'x' }));
-  assert.match(o, /Scan and Earn is\s+on a break\s+Your earnings\s+Safe\s+Cash out any time\s+In the app[\s\S]*Things to do near you are still on/);
+  assert.match(o, /Scan and Earn\s+starts soon[\s\S]*Things to do near you are on now/); assert.doesNotMatch(o, /on a break|Your earnings|still on/);
 });
 await t("paused (earn_code_page's own state) shows the break page, never 'Get RM1'", () => {
   const h = visible(render({ data: { state: 'paused' }, ua: IPHONE, code: CODE, link: 'x' }));
-  assert.match(h, /Scan and Earn is\s+on a break/); assert.doesNotMatch(h, /Get RM1/);
+  assert.match(h, /Scan and Earn is\s+on a break\s+Your earnings\s+Safe\s+Cash out any time\s+In the app[\s\S]*Things to do near you are still on/); assert.doesNotMatch(h, /Get RM1|starts soon/);
 });
 await t('before the read exists: the plain open state, no amount, no venue card; only our storage images', () => {
   const h = render({ data: null, ua: IPHONE, code: CODE, link: 'x' });

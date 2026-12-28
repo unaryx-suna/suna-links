@@ -9,7 +9,8 @@
 //           'I have Suna. Open it' (suna://rm1/<code>?t=<token>), 'How Scan and Earn works' to unaryx.com/kl/scan-and-earn.
 //   taken   the same page: the RM0.10 bonus is off, so a taken venue still saves the scan for the welcome gift.
 //   retired Pipi with the old code, 'This code has retired', 'Still near you'
-//   off     'Scan and Earn is on a break', the wallet card, the map, 'Things to do near you are still on'
+//   off     'Scan and Earn starts soon' (not switched on yet, Dex 28 Dec 21:35): no wallet card, nobody has earnings yet
+//   paused  'Scan and Earn is on a break', the wallet card, the map, 'Things to do near you are still on'
 // A computer gets the stage on the right and a QR of this same link. Never who scanned, never the code on screen. Before the
 // read exists (or if it fails) the page is the open state without venue details. Store links carry ct=rm1.
 import { LEGAL, LEGAL_CSS } from './_legal.js';
@@ -41,7 +42,7 @@ const TICK = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><pa
 
 /** The whole page for a state. ua: the visitor's User-Agent (which store comes first); link: this page's own address (the QR). */
 export function render({ data = null, ua = '', link = '', code = '' } = {}) {
-  const st = data && ['open', 'taken', 'retired', 'off', 'paused'].includes(data.state) ? (data.state === 'paused' ? 'off' : data.state) : 'open';   // earn_code_page: paused shows the break page too
+  const st = data && ['open', 'taken', 'retired', 'off', 'paused'].includes(data.state) ? data.state : 'open';   // off: not switched on yet. paused: a break
   const v = data && data.venue ? data.venue : null;
   const vName = v && v.name ? String(v.name).slice(0, 60) : '', vArea = v && v.area ? String(v.area).slice(0, 40) : '', vImg = safeImg(v && v.photo_url) || '/rm1/cam.jpg';
   const android = /Android/i.test(ua);
@@ -60,14 +61,14 @@ export function render({ data = null, ua = '', link = '', code = '' } = {}) {
     body = `<div class="empty"><img class="pip" src="/rm1/pipi.png" alt="">${qr ? `<div class="oldqr"><img src="${esc(qr)}" alt=""></div>` : ''}</div>
 <h1 style="text-align:center;font-size:34px">This code has <span class="shim">retired</span></h1>
 ${nearHTML('Still near you')}${cta}`;
-  } else if (st === 'off') {
+  } else if (st === 'off' || st === 'paused') {
     body = `<div class="empty"><img class="pip" src="/rm1/pipi.png" alt=""></div>
-<h1 style="text-align:center;font-size:34px">Scan and Earn is <span class="shim">on a break</span></h1>
-<div class="wal"><small>Your earnings</small><b>Safe</b><div class="lk"><i></i></div><div class="row"><span>Cash out any time</span><span>In the app</span></div></div>
+<h1 style="text-align:center;font-size:34px">Scan and Earn ${st === 'off' ? '<span class="shim">starts soon</span>' : 'is <span class="shim">on a break</span>'}</h1>
+${st === 'off' ? '' : '<div class="wal"><small>Your earnings</small><b>Safe</b><div class="lk"><i></i></div><div class="row"><span>Cash out any time</span><span>In the app</span></div></div>'}
 <div class="mini" aria-hidden="true"><div class="rd" style="left:-10px;right:-10px;top:70px;height:16px"></div><div class="rd" style="left:150px;top:-10px;bottom:-10px;width:16px;transform:rotate(14deg)"></div>
 <span class="pin" style="left:60px;top:40px;animation-delay:.2s"></span><span class="pin" style="left:230px;top:96px;animation-delay:.45s;background:#406543"></span><span class="pin" style="left:120px;top:110px;animation-delay:.7s"></span>
 <span class="lab" style="left:200px;top:24px">Live music tonight</span><span class="lab" style="left:16px;top:130px">Night market</span></div>
-<h2 style="text-align:center;margin-top:18px">Things to do near you are still on</h2>${cta}`;
+<h2 style="text-align:center;margin-top:18px">Things to do near you are ${st === 'off' ? 'on now' : 'still on'}</h2>${cta}`;
   } else {
     const card = vName ? `<div class="sv-card"><img src="${esc(vImg)}" alt=""><div><b>${esc(vName)}</b><small id="sv-line" class="sv-wait">Saving your scan here</small></div></div>` : '';
     body = `<div class="v3"><div class="v3-col"><h1 class="v3-h">Join Scan and Earn</h1>
@@ -75,7 +76,7 @@ ${card}<img class="v3-ph" src="/rm1/scan.jpg" alt="A phone scanning the Suna cod
 <div class="v3-cta mob"><a class="v3-b p" id="get" href="${android ? PLAY : APPLE}" rel="noopener">Get Suna</a>${android ? '' : '<p class="v3-back">Come back to this page after you install</p>'}${open ? `<a class="v3-b s" id="open" href="${esc(open)}">I have Suna. Open it</a>` : ''}<a class="v3-how" href="${HOW}">How Scan and Earn works</a></div>
 ${dq}</div></div>`;
   }
-  const title = st === 'retired' ? 'This code has retired' : st === 'off' ? 'Scan and Earn is on a break' : 'Join Scan and Earn';
+  const title = st === 'retired' ? 'This code has retired' : st === 'off' ? 'Scan and Earn starts soon' : st === 'paused' ? 'Scan and Earn is on a break' : 'Join Scan and Earn';
   const v3 = st === 'open' || st === 'taken';
   return `<!doctype html>
 <html lang="en">
