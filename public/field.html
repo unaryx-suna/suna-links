@@ -1798,6 +1798,18 @@
   .cm-app { max-width: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .cm-app .top { display: block; width: 100%; height: 170px; object-fit: cover; background: rgba(127,127,127,.2); } .cm-app > div { padding: 14px 16px 16px; overflow-wrap: anywhere; } .cm-app b { font-size: 17px; } .cm-app p { margin: 2px 0 0; color: var(--muted); font-size: 14px; } .cm-app span { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-size: 14px; font-weight: 700; } .cm-app em { padding: 5px 10px; border-radius: 999px; background: #2E5B3B; color: #fff; font-style: normal; } html.pnl .cm-app em { background: #5A44C8; } #app .cm-app em.end { background: #C2362F; } .cm-earn { max-width: 340px; } html.pnl .cm-form .sn-sw input:not(:checked) { background: #BDBDB8; }
   .cm-box { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0,0,0,.6); } .cm-box > div { width: min(420px, 100%); padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #1E1F1E; color: var(--text); } html.pnl .cm-box > div { background: #fff; } .cm-box h3 { margin: 0; font-size: 19px; line-height: 25px; overflow-wrap: anywhere; } .cm-box p { margin: 4px 0 0; color: var(--muted); font-size: 15px; } .cm-box p.wn-err { margin-top: 8px; color: #FF8A8E; } html.pnl .cm-box p.wn-err { color: #C4282E; } .cm-box .hm-b { min-height: 44px; }
   @media (max-width: 1199px) { .cm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* QR stickers (Ops - Design 28 Dec): the list, the sheet that scans and picks a venue, and the venue page's numbers */
+  :root { --stk-s: rgba(255,255,255,.12); --stk-r: #A9DDB6; --stk-t: #fff; --stk-g: #21392A; --stk-gt: #A9DDB6; --stk-b: #1E1F1E; } html.pnl { --stk-b: #F5F5F3; --stk-s: #ECE8FF; --stk-r: #5A44C8; --stk-t: #4A36B0; --stk-g: #DDEBDD; --stk-gt: #1F4A2B; } @media (prefers-color-scheme: light) { html.staff { --stk-b: #F5F5F3; --stk-s: #ECE8FF; --stk-r: #5A44C8; } html.staff .stk-sh .hm-b:not(.ink) { border-color: #D6D6D2; background: #fff; } }
+  .c20 > div { grid-template-columns: 110px minmax(0, 1.6fr) 120px minmax(0, 1fr) 150px; gap: 12px; } .hm-b.ink, html.pnl .hm-b.ink { border-color: var(--text); background: var(--text); color: var(--stk-b); } .hm-b:disabled { opacity: .45; }
+  .stk-un { display: inline-block; padding: 5px 12px; border-radius: 10px; background: var(--stk-g); color: var(--stk-gt); font-size: 14px; line-height: 18px; font-weight: 700; } #pane-camp .c20 .hm-b, .stk-ch .hm-b, #stk-ven .hm-b { min-height: 44px; } .stk-ch { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stk-nos { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; } .stk-nos:empty { display: none; } .stk-nos button { width: auto; min-height: 44px; margin: 0; padding: 0 16px; border: 0; border-radius: 12px; background: var(--stk-s); color: var(--stk-t); font: 700 16px/1 var(--font); box-shadow: none; }
+  .stk { position: fixed; inset: 0; z-index: 65; display: flex; flex-direction: column; justify-content: flex-end; background: rgba(0,0,0,.6); } .stk.cam { background: #16151C; } .stk-cam { position: relative; flex: 1; min-height: 0; overflow: hidden; } .stk-cam video { width: 100%; height: 100%; object-fit: cover; } .stk-cam i { position: absolute; left: 50%; top: 50%; width: min(62vw, 240px); aspect-ratio: 1; transform: translate(-50%, -50%); border: 4px solid #fff; border-radius: 22px; }
+  .stk-sh { max-height: 88vh; overflow: auto; padding: 18px 20px calc(20px + env(safe-area-inset-bottom)); border-radius: 26px 26px 0 0; background: var(--stk-b); color: var(--text); } .stk-hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; } .stk-hd h3 { margin: 0; font-size: 21px; line-height: 27px; overflow-wrap: anywhere; } .stk-sh .hm-b { min-height: 48px; } .stk-sh p { margin: 0 0 12px; color: var(--muted); font-size: 15px; line-height: 21px; } .stk-sh p b { color: var(--text); } .stk-sh p.wn-err { color: var(--danger); font-weight: 600; } .stk-sh .hm-b:not(.ink):not(.no) { color: var(--text); }
+  .stk-sh input { width: 100%; min-height: 52px; margin: 0 0 12px; } .stk-f { display: flex; align-items: flex-start; gap: 10px; } .stk-f input { flex: 1; min-width: 0; text-transform: uppercase; } .stk-f input::placeholder { text-transform: none; } .stk-f .hm-b { min-height: 52px; } .stk-vs { display: grid; gap: 8px; margin: 0 0 14px; max-height: 40vh; overflow: auto; }
+  .stk-vs button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 60px; margin: 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: 700 16px/21px var(--font); text-align: left; box-shadow: none; } .stk-vs small { display: block; color: var(--muted); font-size: 14px; font-weight: 500; } .stk-vs i { flex: none; width: 24px; height: 24px; border: 2px solid var(--muted); border-radius: 50%; } .stk-vs [aria-checked="true"] { border-color: transparent; background: var(--stk-s); } .stk-vs [aria-checked="true"] i { border: 7px solid var(--stk-r); }
+  .stk-go { display: grid; gap: 10px; } .stk-go .hm-b { width: 100%; min-height: 52px; font-size: 16px; white-space: normal; }
+  @media (min-width: 900px) { .stk, .stk.cam { align-items: center; justify-content: center; background: rgba(0,0,0,.6); } .stk-cam { flex: none; width: 440px; height: 320px; border-radius: 26px 26px 0 0; background: #16151C; } .stk-sh { width: 440px; border-radius: 26px; } .stk.cam .stk-sh { border-radius: 0 0 26px 26px; } }
+  @media (max-width: 899px) { .c20 .hm-a { grid-column: 2; grid-row: 1 / span 2; align-self: center; } .c20 .hm-m > span:empty { display: none; } .c20 .hm-m > span { grid-column: 1; } }
   @media (max-width: 899px) { .c8 .hm-a { grid-column: 1 / -1; grid-row: auto; justify-content: flex-start; margin-top: 8px; } .cm-more { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 480px) { .cm-form .wn-2:has(.cm-step) { grid-template-columns: minmax(0, 1fr); } .cm-cards { gap: 12px; } .cm-card { padding: 14px 10px; } .cm-hero { min-height: 200px; } }
   .wn-hits { display: grid; gap: 6px; margin: 6px 0 0; } .wn-hits button { width: 100%; min-height: 44px; margin: 0; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--text); font: 600 14px/1.3 var(--font); text-align: left; }
@@ -3593,7 +3605,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v275';
+const BUILD = 'field-v276';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -15927,7 +15939,7 @@ function tmCopyLine(c) {
   return [!c.rows.length ? 'Nothing copied' : 'Copied ' + c.rows.length + (c.rows.length === 1 ? ' shift' : ' shifts'), ...(left.length ? [tmNamesLine(left) + are(left) + ' on leave'] : []),
     ...c.over.map((g) => g.what + ' is over. ' + tmNamesLine(g.names) + (g.names.length === 1 ? ' has' : ' have') + ' the times only'), ...c.gone.map((g) => tmNamesLine(g.names) + are(g.names) + ' at the office. The saved place is gone')].join('\n');
 }
-const TM_ACCESS = [['events', 'Events happening'], ['leads', 'Leads they send'], ['finish', 'Finish these (places)'], ['event_photos', 'Event photos'], ['claims', 'Claims and organisers'], ['orders', 'Orders and payments']];
+const TM_ACCESS = [['events', 'Events happening'], ['leads', 'Leads they send'], ['finish', 'Finish these (places)'], ['event_photos', 'Event photos'], ['claims', 'Claims and organisers'], ['orders', 'Orders and payments'], ['stickers', 'QR stickers']];
 const TM_REASON = {
   not_at_office: 'You’re not at the office.', no_shift: 'No shift to clock in to right now.', already_in: 'You’re already clocked in.',
   not_in: 'You’re not clocked in.', no_location: 'Couldn’t read your location. Try again.',
@@ -17764,7 +17776,7 @@ $('sm-share').onclick = () => { const url = 'https://' + tmLinkUrl(tmMe.link_ct)
 /* ── W-416 staff areas (claude/design/staff-areas-1312/staff-areas.png, Brian 13 Dec 11:54). Each area shows only when its
    Access switch is on; the database answers only then too (staff_can), so a hidden row is never the only lock. ── */
 /* SA-LOGIC-START */
-const SA_AREAS = [['finish', 'Finish these'], ['event_photos', 'Event photos'], ['claims', 'Claims and organisers'], ['orders', 'Orders and payments']];
+const SA_AREAS = [['finish', 'Finish these'], ['event_photos', 'Event photos'], ['claims', 'Claims and organisers'], ['orders', 'Orders and payments'], ['stickers', 'QR stickers']];
 const SA_MISSING = { photo: 'No photo', hours: 'No hours', description: 'No description' };
 /** A place's first missing piece. Pure. */
 function saPiece(row) { return (row.missing || [])[0] || null; }
@@ -17772,7 +17784,7 @@ function saPiece(row) { return (row.missing || [])[0] || null; }
 function saLine(area, n) {
   if (area === 'finish') return n > 0 ? n + (n === 1 ? ' place needs' : ' places need') + ' a photo, hours or a description' : 'Places near you and your events';
   if (area === 'event_photos') return n > 0 ? n + ' waiting for review' : 'Your photos from events';
-  if (area === 'claims') return 'On your events';
+  if (area === 'claims') return 'On your events'; if (area === 'stickers') return 'Scan one and add its venue';
   return 'Partner orders';
 }
 /** A photo's review label. Pure. */
@@ -17802,7 +17814,7 @@ async function saRenderMe() {
   $('sa-work-h').hidden = work.hidden = !on.length;
   const tabOf = { finish: 'finish', event_photos: 'photos', claims: 'claims', orders: 'orders' };
   for (const [k, label] of on) {
-    const row = saRow('<span class="sa-t"><b>' + tmEsc(label) + '</b><small data-sa-line="' + k + '">' + tmEsc(saLine(k, 0)) + '</small></span>' + saChev, () => { smTab = tabOf[k]; smRender(); });
+    const row = saRow('<span class="sa-t"><b>' + tmEsc(label) + '</b><small data-sa-line="' + k + '">' + tmEsc(saLine(k, 0)) + '</small></span>' + saChev, () => { if (k === 'stickers') { stkOpen({}); return; } smTab = tabOf[k]; smRender(); });
     work.appendChild(row);
   }
   const more = $('sa-more'); more.replaceChildren();
@@ -19942,9 +19954,9 @@ function sePage() {
       + '<div class="wn-2"><label class="wn-f"><span>Contact</span><input type="text" id="se-contact" maxlength="80" value="' + E(e.contact) + '"></label><label class="wn-f"><span>Phone</span><span class="se-ph"><i>+60</i><input type="text" id="se-phone" inputmode="numeric" autocomplete="off" aria-label="Phone after +60" value="' + E(sePhone(e.phone)) + '"></span>' + er('phone') + '</label></div>'
       + '<div class="wn-2 dates">' + date('starts', 'Starts', 'No date') + date('ends', 'Ends', 'No end date') + '</div>' + (v && (v.first_sen != null || v.bonus_sen != null) ? '<p class="cm-note">' + (e.own ? 'It will pay what the campaign pays' : 'This venue pays ' + erRM(v.first_sen != null ? v.first_sen : seCfg.first_sen) + ' first and ' + erRM(v.bonus_sen != null ? v.bonus_sen : seCfg.bonus_sen) + ' later') + '</p>' + (e.own ? '' : cmB('data-sv="own"', 'Use the campaign’s amounts')) : '') + '</div>')
     + sec('Notification', '<div class="pl-card"><div class="pl-line"><b id="se-tl">Tell people nearby when it starts</b><button type="button" class="sc-sw" role="switch" data-sv="tell" aria-checked="' + e.tell + '" aria-labelledby="se-tl"></button></div><div class="se-push" id="se-push"></div></div>')
-    + (v ? sec('Code', '<div class="pl-card se-qr"><img src="' + ER_QR + encodeURIComponent(v.code) + '" alt="QR code for ' + E(v.name) + '" width="124" height="124"><div>' + cmB('data-sv="print"', 'Print the code', 'go') + cmB('data-sv="code"', 'Make a new code') + '</div></div>') : '') + '</div><div>'
+    + (v ? sec('Code', '<div class="pl-card se-qr"><img src="' + ER_QR + encodeURIComponent(v.code) + '" alt="QR code for ' + E(v.name) + '" width="124" height="124"><div>' + cmB('data-sv="print"', 'Print the code', 'go') + cmB('data-sv="code"', 'Make a new code') + '</div></div>') : '') + (v && !v.gone ? sec('QR stickers', '<div class="pl-card" id="stk-ven"><div class="stk-nos"></div>' + cmB('data-stk-add', 'Add a sticker') + '</div>') : '') + '</div><div>'
     + '<section class="pl-s"><div class="hm-h"><h3>Down times</h3><span id="se-copy"></span></div><div class="pl-card" id="se-times"></div></section><div class="wn-ft se-foot" id="se-ft"></div>' + scans + '</div></div>';
-  $('er-main').oninput = seInput; $('er-main').onclick = seClick; seTimes(); seFoot(); pvStart(); pvPlace(e);
+  $('er-main').oninput = seInput; $('er-main').onclick = seClick; seTimes(); seFoot(); pvStart(); pvPlace(e); stkVenue(v);
 }
 function seTimes(focus) {
   const e = seEd, box = $('se-times'); if (!e || !box) return; const bad = e.weekErr || {};
@@ -21540,7 +21552,7 @@ async function cmLoad() {
 }
 async function cmRender() {
   const main = $('cm-main'); let sub = cmPath(); if (sub === 'whats-happening' || sub === 'home') { cmF = { kind: sub === 'home' ? 'banner' : '', st: '' }; cmGo('', 'replaceState'); return; }   // the old tabs' addresses
-  cmSub = sub;
+  cmSub = sub; if (sub === 'stickers') { stkPage(); return; }
   if (!cmLoaded) { main.innerHTML = '<div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div>'; const ok = await cmLoad(); if (pnTab !== 'camp' || cmPath() !== sub) return; if (!ok) { main.innerHTML = '<p class="err">Couldn’t load the campaigns. <button class="linkish" type="button" data-cm-retry>Try again</button></p>'; return; } }
   if (!sub) { cmList(); return; } if (sub === 'new') { cmCards(); return; }
   const n = sub.match(/^new\/(banner|earn|explore)$/), m = sub.match(/^(banner|earn|explore)-([0-9a-f-]{36})$/);
@@ -21557,7 +21569,7 @@ function cmList() {
     + (n ? '<div class="hm-t c8"><div class="hm-th"><span>Name</span><span>Kind</span><span>Shows on</span><span>Dates</span><span>Status</span><span></span></div>' + rows.map((r) => '<div class="hm-r"><button type="button" class="hm-n" data-cm-open="' + r.kind + '-' + r.id + '">' + hmE(cmName(r)) + '</button><span class="hm-m"><span>' + CM_KINDS[r.kind][0] + '</span><span>' + CM_KINDS[r.kind][1] + '</span><span>' + cmDates(r.starts, r.ends) + '</span><span>' + cmTag(r.status) + '</span></span><span class="hm-a">'
       + cmB('data-cm-open="' + r.kind + '-' + r.id + '" aria-label="Open ' + hmE(cmName(r)) + '"', 'Open') + (r.status === 'deleted' ? cmB('data-cm-back="' + r.id + '"', 'Put it back') : cmB('data-cm-edit="' + r.kind + '-' + r.id + '" aria-label="Edit ' + hmE(cmName(r)) + '"', 'Edit') + cmB('data-cm-del="' + r.id + '" aria-label="Delete ' + hmE(cmName(r)) + '"', 'Delete', 'no')) + '</span></div>').join('') + '</div>'
       : '<p class="hm-none">' + (cmQ || cmF.kind || cmF.st ? 'Nothing matches' : 'No campaigns yet') + '</p>')
-    + (more.length && !cmQ && !cmF.st ? '<div class="cm-more">' + more.filter(([k]) => !cmF.kind || cmF.kind === k).map(([, t, tab, c]) => '<div class="hm-mini"><span>' + t + '</span>' + (c ? '<b>' + c + '</b>' : '') + cmB('data-cm-tab="' + tab + '" aria-label="Open ' + t + '"', 'Open') + '</div>').join('') + '</div>' : '');
+    + ((more.length || !cmF.kind) && !cmQ && !cmF.st ? '<div class="cm-more">' + more.filter(([k]) => !cmF.kind || cmF.kind === k).map(([, t, tab, c]) => '<div class="hm-mini"><span>' + t + '</span>' + (c ? '<b>' + c + '</b>' : '') + cmB('data-cm-tab="' + tab + '" aria-label="Open ' + t + '"', 'Open') + '</div>').join('') + (cmF.kind ? '' : '<div class="hm-mini"><span>QR stickers</span>' + cmB('data-cm-go="stickers" aria-label="Open QR stickers"', 'Open') + '</div>') + '</div>' : '');
 }
 const cmBar = (t, st, right, to) => '<div class="hm-bar pl-bar">' + cmB('data-cm-go="' + (to || '') + '"', 'Back') + '<h2>' + hmE(t) + '</h2>' + (st ? cmTag(st) : '') + (right ? '<span class="hm-a">' + right + '</span>' : '') + '</div>';
 const cmActs = (s) => (s === 'deleted' ? cmB('data-cm-back', 'Put it back') : (s === 'live' || s === 'coming' ? cmB('data-cm-end', 'End now') : '') + cmB('data-cm-del', 'Delete', 'no'));
@@ -21669,6 +21681,104 @@ $('pane-camp').addEventListener('click', async (ev) => {
   if (d.cmHit) { const [la, ln] = d.cmHit.split(','); cmEd.lat = Number(la); cmEd.lng = Number(ln); cmEd.centre = $('cm-centre').value = el.textContent; cmDirty = true; $('cm-hits').replaceChildren(); return; }
   if ('cmNo' in d) { cmAsk = ''; cmFoot(); } else if ('cmLeave' in d) cmGo(''); else if ('cmCancel' in d) { if (cmDirty) { cmAsk = 'leave'; cmFoot(); } else cmGo(''); } else if (d.cmSave) cmSave(d.cmSave);
 });
+/* ── QR stickers (Ops - Design 28 Dec 11:30, Dex 11:31): printed codes, unaryx.com/c/<number>, each tied to a Scan and Earn venue.
+   SQL: claude/sql/panel-2812-qr-stickers.sql. The database decides who may do what; the page only leaves out what it would refuse. ── */
+/* STK-LOGIC-START */
+/** The number in a scanned link, in any case, with or without www. Anything else is null. Pure. */
+function stkRead(raw) { const m = /^(?:https?:\/\/)?(?:www\.)?unaryx\.com\/c\/([a-z0-9]{2,6})\/?(?:[?#].*)?$/i.exec(String(raw || '').trim()); return m ? m[1].toUpperCase() : null; }
+const STK_WHAT = { checkpoint: 'Checkpoint', partner: 'Partner', event: 'Event', place: 'Place', page: 'Page' };
+/** What a number that can't be used is. Pure. */
+function stkNot(r) { return r.state === 'none' ? 'Not one of our stickers' : r.state === 'card' ? 'This is a card, not a sticker' : r.state === 'other' ? 'Already used for ' + ({ event: 'an event' }[r.what] || 'a ' + String(r.what || 'page')) : ''; }
+/** The database's refusals in words. Pure. */
+function stkErr(m) { m = String(m || ''); return /\bused\b/.test(m) ? 'Someone just added this one.' : /changed/.test(m) ? 'Someone just changed this one.' : /^venue$/.test(m) ? 'That venue is gone. Pick another.' : /^test$/.test(m) ? 'Test stickers only go on test venues.' : 'Didn’t save. Try again.'; }
+/* STK-LOGIC-END */
+const stkDay = (iso) => (iso ? dtpDay(new Date(Date.parse(iso) + 8 * 3600000).toISOString().slice(0, 10)) : '');
+let stkL = { state: 'all', q: '', d: null, rows: [], n: 0 }, stkT = null, stkUp = null;
+function stkPage() {
+  stkL = { state: 'all', q: '', d: null, rows: [], n: stkL.n + 1 };
+  $('cm-main').innerHTML = '<div class="hm-bar pl-bar">' + cmB('data-cm-go=""', 'Back') + '<h2>QR stickers</h2><span class="hm-a">' + cmB('data-stk-scan', 'Scan a sticker', 'go') + '</span></div><div class="pl-top"><div class="stk-ch" id="stk-ch"></div><input type="search" id="stk-q" placeholder="Search numbers and venues" aria-label="Search numbers and venues" autocomplete="off"></div><div id="stk-rows"><div class="pn-skel"></div><div class="pn-skel"></div><div class="pn-skel"></div></div>';
+  stkLoad();
+}
+/** more: the next 50 under what's shown. An answer to an older search is dropped. */
+async function stkLoad(more) {
+  const n = ++stkL.n, l = stkL, { data, error } = await cmRpc('panel_stickers_list', { p_state: l.state, p_q: l.q.trim() || null, p_test: pnShowTest(), p_offset: more ? l.rows.length : 0, p_limit: 50 });
+  if (stkL !== l || l.n !== n || !$('stk-rows')) return; if (error || !data) { if (more) { plToast('Couldn’t load more. Try again.'); stkDraw(); } else $('stk-rows').innerHTML = '<p class="err">Couldn’t load the stickers. <button class="linkish" type="button" data-stk-retry>Try again</button></p>'; return; }
+  l.d = data; l.rows = more ? l.rows.concat(data.rows.filter((r) => !l.rows.some((x) => x.code === r.code))) : data.rows; stkDraw();
+}
+function stkDraw() {
+  const { d, rows, state } = stkL;
+  $('stk-ch').innerHTML = [['all', 'All', d.all], ['unused', 'Unused', d.unused], ['used', 'In use', d.used]].map(([k, l, n]) => cmB('data-stk-state="' + k + '" aria-pressed="' + (k === state) + '"', l + ' ' + Number(n).toLocaleString('en-US'), k === state ? 'go' : '')).join('');
+  $('stk-rows').innerHTML = !rows.length ? '<p class="hm-none">' + (stkL.q.trim() ? 'Nothing matches' : state === 'used' ? 'None in use yet' : 'No stickers') + '</p>'
+    : '<div class="hm-t c20"><div class="hm-th"><span>Number</span><span>Venue</span><span>Added</span><span>Added by</span><span></span></div>' + rows.map((r) => '<div class="hm-r"><b>' + hmE(r.code) + '</b><span class="hm-m"><span>' + (r.state === 'unused' ? '<i class="stk-un" style="font-style:normal">Unused</i>' : r.state === 'other' ? hmE(STK_WHAT[r.what] || 'Other') : hmE(r.venue || 'Venue') + (r.gone ? ' <small class="pl-red">Deleted</small>' : '')) + '</span><span>' + stkDay(r.added_at) + '</span><span>' + hmE(r.added_by || '') + '</span></span><span class="hm-a">'
+      + (r.state === 'unused' ? cmB('data-stk-open="' + hmE(r.code) + '" aria-label="Add a venue to ' + hmE(r.code) + '"', 'Add a venue', 'ink') : r.state === 'venue' ? cmB('data-stk-open="' + hmE(r.code) + '" aria-label="Change ' + hmE(r.code) + '"', 'Change') : '') + '</span></div>').join('') + '</div>' + (rows.length < d.found ? '<div class="hm-more">' + cmB('data-stk-more', 'Show more') + '</div>' : '');
+}
+/** The venue page's own numbers. */
+async function stkVenue(v) {
+  const box = $('stk-ven'); if (!v || !box) return; const { data, error } = await cmRpc('panel_venue_stickers', { p_venue: v.id }); if (!box.isConnected) return;
+  box.querySelector('.stk-nos').innerHTML = error ? '<small class="pl-red">Couldn’t load the stickers</small>' : (data || []).map((r) => '<button type="button" data-stk-open="' + hmE(r.code) + '">' + hmE(r.code) + '</button>').join('');
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest && ev.target.closest('#pane-camp [data-stk-open], #pane-camp [data-stk-scan], #pane-camp [data-stk-state], #pane-camp [data-stk-more], #pane-camp [data-stk-retry], #stk-ven button'); if (!b || b.disabled) return; const d = b.dataset;
+  if (d.stkState) { stkL.state = d.stkState; stkLoad(); return; } if ('stkRetry' in d) { stkLoad(); return; } if ('stkMore' in d) { b.disabled = true; stkLoad(true); return; }
+  const v = b.closest('#stk-ven') && seEd && seEd.v, done = () => { if (v) stkVenue(v); else if ($('stk-rows')) stkLoad(); };
+  stkOpen({ code: d.stkOpen, venue: v && 'stkAdd' in d ? { id: v.id, name: v.name, area: seArea(v) } : null, done });
+});
+document.addEventListener('input', (ev) => { if (ev.target.id !== 'stk-q') return; stkL.q = ev.target.value; clearTimeout(stkT); stkT = setTimeout(stkLoad, 250); });
+window.addEventListener('popstate', () => { if (stkUp) stkUp(); });
+/** The sheet. No code: the camera, or the number typed. Then what the sticker is, and the venue to add. venue: already picked (from its page). */
+function stkOpen({ code = null, venue = null, done = () => {} }) {
+  if (stkUp) stkUp();
+  const was = document.activeElement, admin = !!(profile && profile.is_admin), box = document.createElement('div'); box.className = 'stk'; box.innerHTML = '<div class="stk-cam" hidden><video playsinline muted></video><i></i></div><div class="stk-sh" role="dialog" aria-modal="true" aria-label="QR sticker"></div>'; document.body.appendChild(box);
+  const sh = box.querySelector('.stk-sh'), cam = box.querySelector('.stk-cam'), vid = cam.querySelector('video'); let stream = null, timer = null, r = null, pick = null, hits = [], shut = false, seq = 0, t = null, camTry = 0;
+  const off = () => { camTry++; clearInterval(timer); timer = null; if (stream) stream.getTracks().forEach((x) => x.stop()); stream = null; vid.srcObject = null; cam.hidden = true; box.classList.remove('cam'); };
+  const close = () => { if (shut) return; shut = true; seq++; clearTimeout(t); off(); box.remove(); if (stkUp === close) stkUp = null; if (was && was.isConnected) was.focus(); }; stkUp = close;
+  const head = (x) => '<div class="stk-hd"><h3>' + hmE(x) + '</h3>' + cmB('data-x', 'Close') + '</div>', say = (m) => { const e = sh.querySelector('.wn-err'); if (e) { e.hidden = !m; e.textContent = m || ''; } }, err = '<p class="wn-err" role="alert" hidden></p>';
+  async function scan(msg) {
+    r = pick = null; off(); sh.innerHTML = head(venue ? 'Add a sticker' : 'Scan a sticker') + err + '<form class="stk-f"><input type="text" name="no" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Or type the number" aria-label="Sticker number">' + cmB('data-find', 'Find').replace('type="button"', 'type="submit"') + '</form>'; say(msg); sh.querySelector('[data-x]').focus();
+    const mine = ++camTry, live = () => !shut && mine === camTry; let read;
+    try { read = await drMakeReader(); if (!live()) return; const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); if (!live()) { s.getTracks().forEach((x) => x.stop()); return; } stream = s; }
+    catch (e) { if (live()) { say(msg || 'No camera. Type the number.'); sh.querySelector('input').focus(); } return; }
+    vid.srcObject = stream; cam.hidden = false; box.classList.add('cam'); vid.play().catch(() => {}); let busy = false, last = '';
+    timer = setInterval(async () => { if (busy || vid.readyState < 2) return; busy = true; let raw = ''; try { raw = await read(vid); } catch (e) { raw = ''; } busy = false; if (!live() || !raw || raw === last) return; last = raw; const c = stkRead(raw); if (c) look(c); else say('Not one of our stickers'); }, 350);
+  }
+  async function look(c, msg) {
+    off(); const n = ++seq; sh.innerHTML = head(c) + '<div class="pn-skel"></div>'; sh.querySelector('[data-x]').focus();
+    const { data, error } = await cmRpc('panel_sticker_get', { p_code: c }); if (shut || n !== seq) return;
+    if (error || !data) { sh.innerHTML = head(c) + '<p class="wn-err" role="alert">Couldn’t check it.</p><div class="stk-go">' + cmB('data-again="' + hmE(c) + '"', 'Try again') + '</div>'; return; }
+    r = data; pick = venue && r.venue_id !== venue.id ? venue : null; hits = []; draw(msg);
+  }
+  function draw(msg) {
+    const not = stkNot(r), used = r.state === 'venue', here = used && venue && r.venue_id === venue.id, can = !not && !here && (!used || admin);
+    sh.innerHTML = head(r.code) + (not ? '<p>' + hmE(not) + '</p>' : used ? '<p>' + (here ? 'Already at ' : 'Now at ') + '<b>' + hmE(r.venue || 'a deleted venue') + '</b>' + (r.area ? '<br>' + hmE(r.area) : '') + (r.added_at ? '<br>Added ' + stkDay(r.added_at) + (r.added_by ? ' by ' + hmE(r.added_by) : '') : '') + '</p>' : '')
+      + (can ? (venue ? '' : '<input type="search" data-vq placeholder="Search venues" aria-label="Search venues" autocomplete="off">') + '<div class="stk-vs" role="radiogroup" aria-label="Venue"></div>' : '') + err
+      + '<div class="stk-go">' + (can ? cmB('data-save', '', 'ink') : '') + (used && admin ? cmB('data-off', 'Take it off', 'no') : '') + (!can ? cmB('data-scan', 'Scan another') : '') + '</div>';
+    say(msg); if (can) { if (venue) hits = [venue]; else find(''); list(); } const f = sh.querySelector('[data-vq]') || sh.querySelector('[data-save]') || sh.querySelector('[data-scan]'); if (f) f.focus();
+  }
+  function list(none) {
+    const g = sh.querySelector('.stk-vs'), s = sh.querySelector('[data-save]'); if (!g) return;
+    g.innerHTML = hits.map((v) => '<button type="button" role="radio" data-v="' + v.id + '" aria-checked="' + !!(pick && pick.id === v.id) + '"><span>' + hmE(v.name) + (v.area ? '<small>' + hmE(v.area) + '</small>' : '') + '</span><i></i></button>').join('') || (none ? '<p>' + none + '</p>' : '');
+    s.disabled = !pick; s.textContent = pick ? (r.state === 'venue' ? 'Change to ' : 'Add to ') + pick.name : 'Pick a venue';
+  }
+  async function find(q) { const n = ++seq, { data, error } = await cmRpc('panel_sticker_venues', { p_code: r.code, p_q: q.trim() || null }); if (shut || n !== seq) return; hits = (data || []).filter((v) => v.id !== r.venue_id); if (pick && !hits.some((v) => v.id === pick.id)) pick = null; list(error ? 'Couldn’t load the venues.' : 'No venue matches'); }
+  async function put(to) {
+    const { data, error } = await cmRpc('panel_sticker_set', { p_code: r.code, p_venue: to ? to.id : null, p_was: r.venue_id || null });
+    if (error || !data) return error && error.message || 'x'; return '';
+  }
+  sh.onsubmit = (ev) => { ev.preventDefault(); const raw = ev.target.elements.no.value, c = stkRead(raw) || stickerCode(raw); if (c) look(c); else say('A number is 6 letters and digits.'); };
+  sh.oninput = (ev) => { if (!('vq' in ev.target.dataset)) return; clearTimeout(t); const q = ev.target.value; t = setTimeout(() => { if (!shut) find(q); }, 250); };
+  box.onclick = async (ev) => {
+    const b = ev.target.closest('button'); if (ev.target === box) { close(); return; } if (!b || b.disabled) return; const d = b.dataset;
+    if ('x' in d) close(); else if ('scan' in d) scan(); else if (d.again) look(d.again);
+    else if (d.v) { pick = hits.find((v) => v.id === d.v); list(); const f = sh.querySelector('[data-v="' + d.v + '"]'); if (f) f.focus(); }
+    else if ('save' in d) {
+      const to = pick, no = r.code; seq++; clearTimeout(t); for (const x of sh.querySelectorAll('button:not([data-x]), input')) x.disabled = true; b.textContent = 'Saving…'; const bad = await put(to);
+      if (!bad) { close(); done(); plToast((r.state === 'venue' ? 'Changed to ' : 'Added to ') + to.name); return; } if (shut) return;
+      if (/\bused\b|changed/.test(bad)) { done(); look(no, stkErr(bad)); return; } for (const x of sh.querySelectorAll('button, input')) x.disabled = false; list(); say(stkErr(bad)); if (/^venue$/.test(bad) && !venue) { pick = null; find(''); }
+    } else if ('off' in d) cmBox('Take ' + r.code + ' off ' + cmBare(r.venue || 'its venue') + '?', 'People who scan it can’t earn there', 'Take it off', async () => { const bad = await put(null); if (bad) return stkErr(bad); close(); done(); plToast('Taken off'); return ''; });
+  };
+  box.onkeydown = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } else if (ev.key === 'Tab') { const f = [...sh.querySelectorAll('button, input')].filter((x) => x.offsetParent && !x.disabled), i = f.indexOf(document.activeElement); ev.preventDefault(); if (f.length) f[(i + (ev.shiftKey ? f.length - 1 : 1)) % f.length].focus(); } };
+  if (code) look(code); else scan();
+}
 let cmT = null;
 $('cm-main').addEventListener('input', (ev) => {
   const el = ev.target; if (el.id === 'cm-q') { cmQ = el.value; const at = el.selectionStart; cmList(); const q = $('cm-q'); q.focus(); try { q.setSelectionRange(at, at); } catch (e) { /* search input */ } return; }
