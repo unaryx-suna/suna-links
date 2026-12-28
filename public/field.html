@@ -1812,6 +1812,10 @@
   .cm-box.nm2 h3 + p { color: var(--text); }
   @media (prefers-color-scheme: light) { html.staff .cm-box.nm2 > div { background: #fff; border-color: #E4E4E0; color: #140F2E; } html.staff .cm-box.nm2 :is(h3 + p, [data-yes]) { color: #140F2E; } html.staff .cm-box.nm2 [data-no] { border-color: #140F2E; background: #140F2E; color: #fff; } html.staff :is(input, select, textarea):focus { outline: 2px solid #5A44C8; outline-offset: 1px; } }
   @media (prefers-color-scheme: dark) { html.staff :is(input, select, textarea):focus { outline: 2px solid #8FD3A8; outline-offset: 1px; } }   /* never the browser's blue (Ops - Design 28 Dec 16:38) */
+  /* Delivered orders that nobody has read yet (Ops - Design 28 Dec, Brian 15:44) */
+  .or-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #8CD9A0; } html.pnl .or-dot { background: #2E7D46; } .dk-or.one { grid-template-columns: 1fr; margin-right: 0; } .dk-or.one > .l { padding-right: 0; position: static; max-height: none; overflow: visible; } .dk-or .chips { align-items: center; } .or-al { margin-left: auto; min-height: 44px; }
+  .dk-tbl.gv td { font-weight: 500; color: var(--muted); } .dk-tbl.gv tr.nw td { font-weight: 800; color: var(--text); } .dk-tbl.gv :is(td, th):first-child { padding-left: 34px; } .dk-tbl.gv td:first-child { position: relative; } .dk-tbl.gv .or-dot { position: absolute; left: 14px; top: 50%; margin-top: -4px; } .dk-tbl.gv .r .hm-b { min-height: 40px; border-radius: 999px; }
+  .or-nw { position: relative; margin: 0 0 10px; padding: 0 14px 14px; border: 1px solid rgba(255,255,255,.10); border-radius: 18px; background: #1A1D1B; text-align: right; } html.pnl .or-nw { background: #fff; border-color: #E4E4E0; } .or-nw .or2 { margin: 0; padding: 14px 0 6px; border: 0; background: none; } .or-nw .or-dot { position: absolute; right: 14px; top: 20px; } #or-list :is(.or-nw, .or-all) .hm-b, #dk-or .hm-b[data-or-read] { font: 700 14px/1 var(--font); border-color: rgba(255,255,255,.45); } #or-list :is(.or-nw, .or-all) .hm-b { min-height: 44px; } html.pnl :is(#or-list, #dk-or) .hm-b[data-or-read] { border-color: #8A8A94; } .or2.rd b { font-weight: 500; } .or-all { margin: 0 0 10px; text-align: right; }
   /* QR stickers (Ops - Design 28 Dec): the list, the sheet that scans and picks a venue, and the venue page's numbers */
   :root { --stk-s: rgba(255,255,255,.12); --stk-r: #A9DDB6; --stk-t: #fff; --stk-g: #21392A; --stk-gt: #A9DDB6; --stk-b: #1E1F1E; }
   html.pnl { --stk-b: #F5F5F3; --stk-s: #ECE8FF; --stk-r: #5A44C8; --stk-t: #4A36B0; --stk-g: #DDEBDD; --stk-gt: #1F4A2B; }
@@ -3624,7 +3628,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v278';
+const BUILD = 'field-v279';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -13281,7 +13285,7 @@ function orCard(o, today) {
       + '<button type="button" class="' + cls('drafts_sent') + '" data-or="drafts_sent" data-id="' + id + '">Send drafts</button>'
       + '<button type="button" class="' + cls('delivered') + '" data-or="delivered" data-id="' + id + '">Mark delivered</button>'
       + '<button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button>'
-      + (o.step !== 'refunded' ? '<button type="button" class="danger" data-or="refund" data-id="' + id + '">Refund</button>' : '')
+      + (o.step !== 'refunded' && Number(o.amount_total) !== 0 ? '<button type="button" class="danger" data-or="refund" data-id="' + id + '">Refund</button>' : '')
       + '</div><div id="or-form-' + id + '"></div>'
       + '<div class="cl-form"><label for="or-n-' + id + '">Note (never shown to the buyer)</label><textarea class="or-note" id="or-n-' + id + '" maxlength="2000">' + clEsc(o.staff_note || '') + '</textarea>'
       + '<div class="cl-actions"><button type="button" class="ghost" data-or-go="note" data-id="' + id + '">Save note</button></div></div></div>';
@@ -13295,17 +13299,21 @@ function orNextTask(o) { return (o.checklist || []).find((c) => !c.done) || null
 function orLate(o) { return !['delivered', 'closed', 'refunded'].includes(o.step) && ((o.checklist || []).some((c) => c.overdue) || orDue(o)); }
 /** Late first, then by ready-by (soonest), then the newest; finished ones last. */
 function orSort(rows) {
-  const fin = (o) => ['delivered', 'closed', 'refunded'].includes(o.step) ? 1 : 0;
-  return rows.slice().sort((a, b) => fin(a) - fin(b) || (orLate(b) - orLate(a)) || String(a.ready_by || '9999').localeCompare(String(b.ready_by || '9999')) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  const fin = (o) => (o.step === 'delivered' ? 1 : ['closed', 'refunded'].includes(o.step) ? 2 : 0);
+  return rows.slice().sort((a, b) => fin(a) - fin(b) || (a.step === 'delivered' && b.step === 'delivered' ? orGave(b).localeCompare(orGave(a)) : 0) || (orLate(b) - orLate(a)) || String(a.ready_by || '9999').localeCompare(String(b.ready_by || '9999')) || String(b.created_at || '').localeCompare(String(a.created_at || '')));
 }
+/* Ops - Design 28 Dec (Brian 15:44): a delivered order is new until an admin reads it. The server keeps it for all admins; null while it can't say, and then nothing is new. */
+let orReads = null;
+const orNew = (o) => !!(o && o.step === 'delivered' && orReads && orReads[o.session_id] && !orReads[o.session_id].read);
+const orGave = (o) => (orReads && orReads[o.session_id] ? String(orReads[o.session_id].at || '') : '');
 const orTest = (o) => o.livemode === false || /^cs_test_/.test(String(o.session_id || ''));
 function orListCard(o) {
-  const late = orLate(o), nt = orNextTask(o), test = orTest(o);
+  const late = orLate(o), nt = orNextTask(o), test = orTest(o), nw = orNew(o);
   const [w, k] = late ? ['Late', 'late'] : (OR_CHIP[o.step] || [String(o.step || '').toUpperCase(), '']);
   const items = (o.items || []).map((i) => OR_ITEM[i.key] || i.key).join(', ');
   const line = late && nt && nt.due ? nt.label.replace(/\s*\(.*\)$/, '').replace(/ sent$/, '') + ' due ' + orDate(nt.due) : o.ready_by ? 'Ready ' + orDate(o.ready_by) : '';
-  return '<button type="button" class="or2' + (late ? ' late' : '') + '" data-or-open="' + clEsc(o.session_id) + '"><span class="chip ' + k + '">' + w + '</span>' + (test ? '<span class="or-test">Test</span>' : '')
-    + '<b>' + clEsc(items || 'Order') + '</b><small>' + clEsc(orWho(o) || o.email || '') + '</small>' + (line ? '<span class="rb">' + clEsc(line) + '</span>' : '') + '</button>';
+  return (nw ? '<div class="or-nw"><i class="or-dot"></i>' : '') + '<button type="button" class="or2' + (late ? ' late' : '') + (orReads && o.step === 'delivered' && !nw ? ' rd' : '') + '" data-or-open="' + clEsc(o.session_id) + '"><span class="chip ' + k + '">' + w + '</span>' + (test ? '<span class="or-test">Test</span>' : '')
+    + '<b>' + clEsc(items || 'Order') + '</b><small>' + clEsc(orWho(o) || o.email || '') + '</small>' + (line ? '<span class="rb">' + clEsc(line) + '</span>' : '') + '</button>' + (nw ? '<button type="button" class="hm-b" data-or-read="' + clEsc(o.session_id) + '">Mark as read</button></div>' : '');
 }
 const OR_TL = [['paid', 'Paid'], ['details_in', 'Details in'], ['drafts_sent', 'Drafts sent'], ['approved', 'Approved'], ['delivered', 'Delivered']];
 const OR_ORDER = ['paid', 'details_in', 'drafts_sent', 'changes', 'approved', 'delivered', 'closed'];
@@ -13378,7 +13386,7 @@ function orDetail(o) {
     + (over ? '' : '<p class="od-h">Steps</p>' + steps) + (ours && !over ? '<p class="od-h">We provide</p>' + ours : '')
     // W-308 DEX-142 I2/I3 (server I-759 (4) ask_details): pick what's missing, send to their email, logged on the order.
     + (['delivered', 'closed', 'refunded'].includes(o.step) ? '' : '<div id="or-ask-' + id + '"><button type="button" class="' + (dr && o.step !== 'paid' ? 'ghost' : 'primary') + ' od-ask" data-or-ask="' + id + '">Ask for details again</button></div>')
-    + '<div class="cl-actions">' + (over || (dr && o.step !== 'delivered') ? '' : '<button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button>') + (o.step === 'refunded' ? '' : '<button type="button" class="danger od-rf" data-or="refund" data-id="' + id + '">Refund ' + money + '</button>') + (orTest(o) ? '<button type="button" class="danger od-rf" data-or="delete_test" data-id="' + id + '">Delete</button>' : '') + '</div>'
+    + '<div class="cl-actions">' + (over || (dr && o.step !== 'delivered') ? '' : '<button type="button" class="ghost" data-or="set_ready_by" data-id="' + id + '">New ready-by date</button>') + (o.step === 'refunded' || Number(o.amount_total) === 0 ? '' : '<button type="button" class="danger od-rf" data-or="refund" data-id="' + id + '">Refund ' + money + '</button>') + (orTest(o) ? '<button type="button" class="danger od-rf" data-or="delete_test" data-id="' + id + '">Delete</button>' : '') + '</div>'
     + '<div class="cl-form"><label for="or-n-' + id + '">Note (never shown to the buyer)</label><textarea class="or-note" id="or-n-' + id + '" maxlength="2000">' + clEsc(o.staff_note || '') + '</textarea>'
     + '<div class="cl-actions"><button type="button" class="ghost" data-or-go="note" data-id="' + id + '">Save note</button></div></div>';
 }
@@ -14436,11 +14444,16 @@ async function orPlaceRead(o) {
   if (!e && !l) { delete orPl[id]; return; } orPl[id] = { name: (e || l).name, address: e ? e.venue : l.address };
   for (const b of document.querySelectorAll('[data-or-for="' + o.session_id + '"]')) b.innerHTML = orSent(o);
 }
+/** Mark orders as read, for every admin. It shows at once and goes back if it didn't save. */
+async function orRead(ids) {
+  const L = ids.filter((i) => orReads && orReads[i] && !orReads[i].read); if (!L.length) return; const put = (on) => { for (const i of L) if (orReads && orReads[i]) orReads[i].read = on; if (pnTab === 'orders') { renderOrders(); if (DK.matches) dkOrders(); } };
+  put(true); const { error } = await db.rpc('panel_order_read', { p_ids: L }).then((x) => x, () => ({ error: {} })); if (error) { put(false); plToast('Didn’t save. Try again.'); }
+}
 async function loadOrders(render) {
-  let out, qa = null;   // Web 27 Dec 20:18: with 'Show test data' on, Stripe's test orders come too; the server sends them only when asked
-  try { [out, qa] = await Promise.all([orCall({ action: 'list' }), pnShowTest() ? orCall({ action: 'list', test: true }).catch(() => null) : null]); }
+  let out, rd, qa = null;   // Web 27 Dec 20:18: with 'Show test data' on, Stripe's test orders come too; the server sends them only when asked
+  try { [out, rd, qa] = await Promise.all([orCall({ action: 'list' }), profile && profile.is_admin ? db.rpc('panel_order_reads_list').then((r) => (r.error ? null : r.data), () => null) : null, pnShowTest() ? orCall({ action: 'list', test: true }).catch(() => null) : null]); }
   catch (e) { if (render) { $('or-list').innerHTML = ''; $('or-note').hidden = false; listFail($('or-note'), 'orders', () => loadOrders(true)); } return; }
-  orRows = out.orders || []; const had = new Set(orRows.map((x) => x.session_id)); for (const x of (qa && qa.orders) || []) if (orTest(x) && !had.has(x.session_id)) orRows.push(x);
+  orReads = Array.isArray(rd) ? Object.fromEntries(rd.map((x) => [x.id, x])) : null; orRows = out.orders || []; const had = new Set(orRows.map((x) => x.session_id)); for (const x of (qa && qa.orders) || []) if (orTest(x) && !had.has(x.session_id)) orRows.push(x);
   const n = Number(out.due_today) || 0;
   $('orders-count').textContent = String(n);
   $('orders-count').classList.toggle('zero', n === 0);
@@ -14450,7 +14463,7 @@ async function loadOrders(render) {
 }
 /** Pick one order, on a phone and on a computer; orShow also goes there. */
 function orPick(id) { const o = orRows.find((x) => x.session_id === id); orOpen = dkOrSel = id; dkOrTab = !o || dkOrOpen(o) ? 'todo' : o.step; }
-function orShow(id) { orPick(id); switchTab('orders'); }
+function orShow(id) { orPick(id); switchTab('orders'); orRead([id]); }
 let orOpen = null;
 function renderOrders() {
   $('or-note').onclick = null; $('or-note').style.cursor = '';
@@ -14458,7 +14471,7 @@ function renderOrders() {
   $('or-note').textContent = 'Nothing to deliver. When an organiser buys a package, it shows here with its next step.';   // W-446 PF-7
   const o = orOpen && orRows.find((x) => x.session_id === orOpen);
   // W-308 H/I: by ready-by, late first; one order opens its steps and what we provide.
-  $('or-list').innerHTML = DK.matches ? '' : o ? orDetail(o) : orSort(orRows).map((x) => orListCard(x)).join('');   // a computer shows it in #dk-or: one copy in the page, so a press can't answer in a hidden one
+  $('or-list').innerHTML = DK.matches ? '' : o ? orDetail(o) : ((L) => { const f = L.some(orNew) ? L.findIndex((x) => x.step === 'delivered') : -1; return L.map((x, i) => (i === f ? '<p class="or-all"><button type="button" class="hm-b" data-or-read="*">Mark all as read</button></p>' : '') + orListCard(x)).join(''); })(orSort(orRows));   // a computer shows it in #dk-or: one copy in the page, so a press can't answer in a hidden one
   if (o) orPlaceRead(o);
 }
 /* P-010: the alerts. Home shows only what somebody paid, a payment that went wrong, and a plan that ended; a report reads its post's
@@ -14783,7 +14796,8 @@ $('pane-orders').addEventListener('click', (e) => {
     else if (b.hasAttribute('data-or-dr-send')) { if (!(o.drafts || []).some((d) => d.status === 'new')) { s.err = OR_DR_ERR.no_drafts; orDrDraw(id); } else orDrDo(id, b, { action: 'drafts_send' }, 'Drafts sent. ' + (orFirst(o) || 'The client') + ' gets an email.'); }
     return;
   }
-  if (b.dataset.orOpen) { orOpen = b.dataset.orOpen; renderOrders(); window.scrollTo(0, 0); return; }
+  if (b.dataset.orRead) { orRead(b.dataset.orRead === '*' ? orRows.filter(orNew).map((x) => x.session_id) : [b.dataset.orRead]); return; }
+  if (b.dataset.orOpen) { orOpen = b.dataset.orOpen; renderOrders(); window.scrollTo(0, 0); orRead([orOpen]); return; }
   if (b.hasAttribute('data-or-close')) { orOpen = null; renderOrders(); return; }
   if (b.dataset.copy) { try { navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch (_) {} return; }
   if (b.dataset.orAsk) { const o = orRows.find((x) => x.session_id === b.dataset.orAsk); if (o) b.closest('[id^="or-ask-"]').innerHTML = orAskSheet(o); return; }
@@ -20565,8 +20579,9 @@ function dkOrders() {
   const groups = { todo: orRows.filter(dkOrOpen), delivered: orRows.filter((o) => o.step === 'delivered'), closed: orRows.filter((o) => o.step === 'closed'), refunded: orRows.filter((o) => o.step === 'refunded') };
   if (!groups[dkOrTab].length) dkOrTab = 'todo';   // its last order was deleted: that tab is gone, so back to 'To do'
   const rows = orSort(groups[dkOrTab]);   // W-308 H: late first, then by ready-by
-  if (!rows.some((o) => o.session_id === dkOrSel)) dkOrSel = rows[0] ? rows[0].session_id : null;
-  const wrap = dkEl('div', 'dk-or'), l = dkEl('div', 'l'), rp = dkEl('div', 'rp');
+  const gave = dkOrTab === 'delivered', news = groups.delivered.filter(orNew);
+  if (!rows.some((o) => o.session_id === dkOrSel)) dkOrSel = rows[0] && !gave ? rows[0].session_id : null;   // a delivered order opens only when she presses it: opening marks it as read
+  const wrap = dkEl('div', 'dk-or' + (gave && !dkOrSel ? ' one' : '')), l = dkEl('div', 'l'), rp = dkEl('div', 'rp');
   // W-446 (OD-web-PF-7): numbers on top only when there is something: orders to deliver, paid to us this month.
   const month = tmDay(Date.now()).slice(0, 7), live = orRows.filter((o) => o.step !== 'refunded' && !orTest(o));
   const paid = live.filter((o) => String(o.created_at || '').slice(0, 7) === month).reduce((a, o) => a + Number(o.amount_total || 0), 0) / 100;
@@ -20578,22 +20593,24 @@ function dkOrders() {
   for (const [k, label] of [['todo', 'To do'], ['delivered', 'Delivered'], ['closed', 'Closed'], ['refunded', 'Refunded']]) {
     if (k !== 'todo' && !groups[k].length) continue;
     const c = dkEl('button', 'chip dk-chip', label); c.type = 'button'; c.setAttribute('aria-pressed', String(k === dkOrTab));
-    if (groups[k].length) c.appendChild(dkEl('span', 'k', String(groups[k].length)));   // W441-6: never a 0
+    const n = k === 'todo' ? groups.todo.length : k === 'delivered' ? news.length : 0; if (n) c.appendChild(dkEl('span', 'k', String(n)));   // W441-6: never a 0; 'Delivered' counts the new ones only
     c.onclick = () => { dkOrTab = k; dkOrSel = null; dkOrders(); };
     chips.appendChild(c);
   }
+  if (gave && news.length) { const a = dkEl('button', 'hm-b or-al', 'Mark all as read'); a.type = 'button'; a.dataset.orRead = '*'; chips.appendChild(a); }
   l.appendChild(chips);
   if (!rows.length) { const e = dkEl('div', 'card or-empty'); e.append(dkEl('b', '', dkOrTab === 'todo' ? 'Nothing to deliver' : 'None yet'), dkEl('p', '', dkOrTab === 'todo' ? 'When an organiser buys a package, it shows here with its next step.' : 'They show here once there are some.')); l.appendChild(e); }
   else {
     const card = dkEl('div', 'card dk-card'), tbl = dkEl('table', 'dk-tbl');
-    tbl.innerHTML = '<thead><tr><th>Package</th><th>Buyer</th><th>Paid</th><th>Next step</th><th class="r">Amount</th></tr></thead>';
+    tbl.innerHTML = '<thead><tr><th>Package</th><th>Buyer</th><th>Paid</th><th>' + (gave ? 'Delivered' : 'Next step') + '</th><th class="r">Amount</th>' + (gave && news.length ? '<th></th>' : '') + '</tr></thead>'; if (gave) tbl.classList.add('gv');
     const body = dkEl('tbody');
     for (const o of rows) {
+      const nw = orNew(o);
       const tag = dkOrStepTag(o), cur = OR_SYM[String(o.currency).toLowerCase()] || '';
-      const tr = dkEl('tr', o.session_id === dkOrSel ? 'on' : '');
-      tr.innerHTML = '<td>' + clEsc(dkOrName(o)) + '</td><td>' + clEsc(orWho(o) || o.email || '') + (orTest(o) ? '<span class="or-test">Test</span>' : '') + '</td><td style="white-space:nowrap">' + clEsc(orDate(String(o.created_at || '').slice(0, 10))) + '</td>'
-        + '<td>' + ((nt) => orLate(o) ? '<span class="cl-tag red">' + clEsc((nt ? nt.label.replace(/\s*\(.*\)$/, '').replace(/ sent$/, '') : tag[1]) + ' due' + ((nt && nt.due) || o.ready_by ? ' ' + orDate((nt && nt.due) || o.ready_by) : '')) + '</span>' : '<span class="cl-tag ' + tag[0] + '">' + clEsc(tag[1]) + '</span>')(((n) => (n && (n.overdue || !orDue(o)) ? n : null))(orNextTask(o))) + '</td><td class="r">' + clEsc(cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })) + '</td>';
-      tr.onclick = () => { dkOrSel = o.session_id; dkOrders(); };
+      const tr = dkEl('tr', (o.session_id === dkOrSel ? 'on' : '') + (nw ? ' nw' : ''));
+      tr.innerHTML = '<td>' + (nw ? '<i class="or-dot"></i>' : '') + clEsc(dkOrName(o)) + '</td><td>' + clEsc(orWho(o) || o.email || '') + (orTest(o) ? '<span class="or-test">Test</span>' : '') + '</td><td style="white-space:nowrap">' + clEsc(orDate(String(o.created_at || '').slice(0, 10))) + '</td>'
+        + (gave ? '<td style="white-space:nowrap">' + clEsc(orGave(o) ? orDate(tmDay(Date.parse(orGave(o)))) : '') + '</td>' : '<td>' + ((nt) => orLate(o) ? '<span class="cl-tag red">' + clEsc((nt ? nt.label.replace(/\s*\(.*\)$/, '').replace(/ sent$/, '') : tag[1]) + ' due' + ((nt && nt.due) || o.ready_by ? ' ' + orDate((nt && nt.due) || o.ready_by) : '')) + '</span>' : '<span class="cl-tag ' + tag[0] + '">' + clEsc(tag[1]) + '</span>')(((n) => (n && (n.overdue || !orDue(o)) ? n : null))(orNextTask(o))) + '</td>') + '<td class="r">' + clEsc(cur + (Number(o.amount_total || 0) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })) + '</td>' + (gave && news.length ? '<td class="r">' + (nw ? '<button type="button" class="hm-b" data-or-read="' + clEsc(o.session_id) + '" aria-label="Mark ' + clEsc(dkOrName(o)) + ' for ' + clEsc(orWho(o) || o.email || '') + ' as read">Mark as read</button>' : '') + '</td>' : '');
+      tr.onclick = (ev) => { if (ev.target.closest('button')) return; dkOrSel = o.session_id; dkOrders(); orRead([o.session_id]); };
       body.appendChild(tr);
     }
     tbl.appendChild(body); card.appendChild(tbl); l.appendChild(card);
@@ -20603,7 +20620,7 @@ function dkOrders() {
   // W-308 DEX-142 I: the same one-order view as the phone (organiser card, Steps, We provide, Ask for details again).
   if (sel) { rp.innerHTML = orDetail(sel); orPlaceRead(sel); const bk = rp.querySelector('[data-or-close]'); if (bk) bk.remove(); }
   else rp.appendChild(dkEl('p', 'sub', 'Pick an order.'));
-  wrap.append(l, rp); box.replaceChildren(wrap);
+  if (wrap.classList.contains('one')) wrap.append(l); else wrap.append(l, rp); box.replaceChildren(wrap);
 }
 
 /* D1: on desktop the capture form is two columns (photos and location left, details right, the fold
@@ -22133,7 +22150,7 @@ let pzBiz = { places: [], requests: [] }, pzReq = null;
 const PZ_BS = { photo: 'Waiting for their set-up', live: 'Live', hidden: 'Hidden' }, pzHouse = (x) => String(x || '').split(',')[0];
 function pzCount() { pzNeed = ((pzHome && pzHome.need) || []).length + pcRows.length + pzBiz.requests.length; }
 let pzBizBusy = null;   // Home and Places can ask at the same moment: one read serves both
-function pzBizLoad() { return pzBizBusy || (pzBizBusy = pzRpc('panel_biz_places').then(async (d) => [d, d && (d.requests || []).length ? await pzRpc('panel_place_request_more') : null]).then(([d, more]) => { pzBizBusy = null; if (d) { for (const r of d.requests || []) { const m = (more || []).find((x) => x.id === r.id); if (m) Object.assign(r, { details: m.details, photo_path: m.photo_path, located: m.located, setup: m.setup, pin: m.pin }); } pzBiz = { places: d.places || [], requests: d.requests || [] }; pzCount(); pnSide(); hmDraw(); } return d; })); }
+function pzBizLoad() { return pzBizBusy || (pzBizBusy = pzRpc('panel_biz_places').then(async (d) => [d, d && (d.requests || []).length ? await pzRpc('panel_place_request_more') : null]).then(([d, more]) => { pzBizBusy = null; if (d) { for (const r of d.requests || []) { const m = (more || []).find((x) => x.id === r.id); if (m) Object.assign(r, { details: m.details, photo_path: m.photo_path, located: m.located, setup: m.setup, pin: m.pin, google_name: m.google_name }); } pzBiz = { places: d.places || [], requests: d.requests || [] }; pzCount(); pnSide(); hmDraw(); } return d; })); }
 /* P-034: a request that isn't a place for Suna. It leaves every list, nothing is deleted, nobody is emailed, and 'Turned down' keeps it. Server: panel-2412-request-refuse.sql. */
 const PZ_NO = [['test', 'A test'], ['other_business', 'Already on Suna under another business'], ['not_real', 'Not a real place'], ['outside', 'Outside where Suna is'], ['other', 'Other']];
 let pzNo = [];
@@ -22188,7 +22205,7 @@ async function pzPinFind() {
 function pzReqDraw(r) {
   const dl = (l, v) => (v ? '<p><span>' + l + '</span><b>' + v + '</b></p>' : ''), was = document.activeElement && /^(pz-rq|rq-pq)$/.test(document.activeElement.id) ? document.activeElement.id : '', at = pzPinOf(r), mine = at && at.pin, pin = r.pin || mine, kept = $('rq-map'), L = pzRq.rows, map = /^https:\/\//.test(r.maps_link || '') ? '<a href="' + hmE(r.maps_link) + '" target="_blank" rel="noopener" class="hm-b" aria-label="Open the map">Open</a>' : '';
   const s = r.setup || {}, d = r.details || {}, pic = pzReqPic(r), n = Number(s.photos) || (pic ? 1 : 0), yet = (l, v) => '<p><span>' + l + '</span>' + (v ? '<b>' + v + '</b>' : '<span>Not added yet</span>') + '</p>', offer = { products: 'Products', services: 'Services', tickets: 'Tickets' }[s.kind] || 'Menu';
-  $('pz-main').innerHTML = pzBar(r.name || 'New place', '', seTag('', 'New place')) + '<div class="pl-cols rq-2"><section class="pl-s"><div class="hm-h"><h3>What they sent</h3></div><div class="pl-card rq-dl">' + dl('Business', hmE(r.by)) + dl('Email', hmE(r.email)) + dl('Address', hmE(r.address)) + (r.pin ? '<div class="rq-pin"><span>Pin</span>' + (Number(r.pin.far_km) > 0 ? seTag('bad', 'Pin is far from the address') : '') + '<div class="np-map" id="rq-map" role="img" aria-label="Their pin on a map"></div></div>' : '') + (mine ? '<div class="rq-pin"><span>Pin</span><small>' + (at.own ? 'Added by you' : 'From the address') + '</small>' + cmB('data-pz-pin', 'Change') + '<div class="np-map" id="rq-map" role="img" aria-label="The pin on a map"></div></div>' : '') + dl('Map', map) + dl('Location', at && !at.pin ? (at.state === 'look' ? 'Looking for the pin…' : 'No location yet') : '') + dl('Sent', hmE(plWhen(r.at))) + '</div></section>'
+  $('pz-main').innerHTML = pzBar(r.name || 'New place', '', seTag('', 'New place')) + '<div class="pl-cols rq-2"><section class="pl-s"><div class="hm-h"><h3>What they sent</h3></div><div class="pl-card rq-dl">' + (r.google_name && !pzSame(r.google_name, r.name) ? dl('They typed', hmE(r.name)) + dl('Google calls it', hmE(r.google_name)) : '') + dl('Business', hmE(r.by)) + dl('Email', hmE(r.email)) + dl('Address', hmE(r.address)) + (r.pin ? '<div class="rq-pin"><span>Pin</span>' + (Number(r.pin.far_km) > 0 ? seTag('bad', 'Pin is far from the address') : '') + '<div class="np-map" id="rq-map" role="img" aria-label="Their pin on a map"></div></div>' : '') + (mine ? '<div class="rq-pin"><span>Pin</span><small>' + (at.own ? 'Added by you' : 'From the address') + '</small>' + cmB('data-pz-pin', 'Change') + '<div class="np-map" id="rq-map" role="img" aria-label="The pin on a map"></div></div>' : '') + dl('Map', map) + dl('Location', at && !at.pin ? (at.state === 'look' ? 'Looking for the pin…' : 'No location yet') : '') + dl('Sent', hmE(plWhen(r.at))) + '</div></section>'
     + '<section class="pl-s"><div class="hm-h"><h3>Their set-up so far</h3></div><div class="pl-card rq-dl">' + yet('Kind', hmE(d.category)) + yet('Photos', n ? n + (pic ? ' <a href="' + hmE(pic) + '" target="_blank" rel="noopener" class="hm-b" aria-label="Open the cover photo">Open</a>' : '') : '') + (n ? dl('Photos by', hmE(d.photo_by)) : '') + yet('Hours', d.hours ? pzText(pzDays(d.hours)).map(hmE).join('<br>') : '') + yet('Story', s.story ? 'Added' : '') + yet(offer, s.items ? String(Number(s.items)) : '') + yet('Phone', hmE(d.phone)) + '</div></section></div>'
     + pzPinAsk(r, at)
     + '<div class="rq-a" id="pz-ra">' + cmB('data-pz-radd="' + hmE(r.id) + '"', 'Approve', 'go') + cmB('data-pz-ron aria-expanded="' + pzRq.open + '"', 'It is already on Suna') + cmB('data-pz-reqno="' + hmE(r.id) + '"', 'Not a place for Suna', 'no') + '</div>'
@@ -22231,8 +22248,9 @@ function mbKeep(id, j) { if (!id || !j || !('plan' in j)) return null; delete mb
 function mbOf(id) { const m = mbPlans[id]; if (m && !/^(started|pay_failed|dropped)$/.test(m.plan || '') && Date.now() - m.at > 900000) { delete mbPlans[id]; return null; } return m || null; }
 function mbCard(m, name, area) { const [t, c] = MB[m.plan] || ['Not known yet', '']; return '<div class="mb"><div class="pl-card">' + (name ? '<p><span>Business</span><b>' + hmE(name) + '</b></p>' : '') + '<p><span>Membership</span><i class="mb-p' + c + '">' + t + '</i></p></div>' + (m.pin && !area ? cmB('data-mb-area', 'Set the area', 'mb-set') : '') + '</div>'; }
 function mbArea() { const a = $('pz-area'); if (!a) return; a.scrollIntoView({ block: 'center' }); a.focus({ preventScroll: true }); }
-async function pzCopy(id, req) { const keep = (on) => { const m = pzCopies(); if (on) m[id] = req; else delete m[id]; try { localStorage.setItem('pz-copy', JSON.stringify(m)); } catch (e) { /* private mode */ } }; keep(true); try { const j = await pmCall({ action: 'panel_setup_copy', request_id: req }); keep(false); mbKeep(id, j); return j; } catch (e) { keep(true); return null; } }
-const pzCopyCard = (p) => (pzCopies()[p.id] ? '<div class="pl-card pz-now"><span class="pz-t"><b>Their set-up didn’t copy</b></span>' + cmB('data-pz-copy', 'Try again', 'go') + '</div>' : '');
+function pzCopySet(id, req) { const m = pzCopies(); if (req) m[id] = req; else delete m[id]; try { localStorage.setItem('pz-copy', JSON.stringify(m)); } catch (e) { /* private mode */ } }
+async function pzCopy(id, req) { pzCopySet(id, req); try { const j = await pmCall({ action: 'panel_setup_copy', request_id: req }); pzCopySet(id); mbKeep(id, j); return j; } catch (e) { pzCopySet(id, req); return null; } }
+const pzCopyCard = (p) => (pzCopies()[p.id] && !(pzLk && pzLk.id === p.id) ? '<div class="pl-card pz-now"><span class="pz-t"><b>Their set-up didn’t copy</b></span>' + cmB('data-pz-copy', 'Try again', 'go') + '</div>' : '');
 /** Dex 25 Dec 15:33: the answer can take 20 seconds, so the button says what it is doing and nothing else on the request can be pressed. */
 function pzReqWait(r) { const a = document.querySelector('[data-pz-radd="' + r.id + '"]'); if (!a) return; a.textContent = r.busy ? 'Approving…' : 'Approve'; a.setAttribute('aria-busy', String(!!r.busy)); for (const x of document.querySelectorAll('#pz-ra button, [data-pz-rlink]')) x.disabled = !!r.busy; }
 async function pzApprove(id, b, anyway) {
@@ -22273,14 +22291,36 @@ function pzStory(p) {
   return '<section class="pl-s" id="pz-story"><div class="hm-h"><h3>Their story</h3>' + (both ? '<span class="cm-dev" role="group" aria-label="Language">' + [['en', 'English'], ['ms', 'Bahasa Melayu']].map(([k, t]) => cmB('data-pz-lang="' + k + '" aria-pressed="' + (k === on) + '"', t, k === on ? 'go' : '')).join('') + '</span>' : '') + '</div><div class="pl-card">' + (L.length ? L.map(([s, l, sw]) => '<p class="pz-st"' + (/^(en|ms)$/.test(l) ? ' lang="' + l + '"' : '') + (sw ? ' data-sw' + (l === on ? '' : ' hidden') : '') + '>' + hmE(s) + '</p>').join('') : '<p class="pz-st no">Not added yet</p>') + '</div></section>';
 }
 const pzWho = (r) => r.by || r.email || 'the business';
+const pzBare = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''), pzSame = (a, b) => pzBare(a) === pzBare(b);   // one name, whatever its capitals, accents and marks
 function pzLinkCard(p) { return pzReq && !(p.owners || []).some((o) => o.role === 'owner') ? '<div class="pl-card pz-now"><span class="pz-t"><b>' + hmE(pzWho(pzReq)) + ' asked us to add ' + hmE(pzReq.name) + '</b><small>They can add photos and a menu once it’s theirs</small></span>' + cmB('data-pz-link', 'Link to this business', 'go') + '</div>' : ''; }
-function pzReqAsk(r = pzReq, p = pzCur) { if (!r || !p) return; cmBox('Link ' + p.name + ' to ' + pzWho(r) + '?', 'They asked us to add ' + r.name, 'Link', async () => pzReqLink(r, p), 'Not now', 'Linking…'); const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); d.querySelector('[data-no]').textContent = 'Not now'; }
-async function pzReqLink(r, p) { const { error } = await db.rpc('panel_place_request_link', { p_request: r.id, p_id: p.id }).then((x) => x, () => ({ error: {} })); if (error && !/answered/.test(error.message || '')) return /owned/.test(error.message || '') ? 'Another business has this place' : 'Didn’t link. Try again.'; pzReq = null; pzBiz.requests = pzBiz.requests.filter((x) => x.id !== r.id); pzCount(); pnSide(); hmDraw(); if (error) plToast('That request is answered'); else { pzMailSet(p.id, r.id); await pzCopy(p.id, r.id); plToast(await pzMail(p.id) ? 'Linked. They’ve been emailed' : 'Linked'); } if (pnTab === 'spots') { if (pzPath() === 'p-' + p.id) pzRender(); else pzGo('p-' + p.id, 'replaceState'); } }
+/** Two different names (Dex 28 Dec 15:53, Brian 16:00): linking gives a real place away, so both names are said and 'Not now' comes first. */
+function pzReqAsk2(r, p) {
+  cmBox('Link ' + cmBare(r.name) + ' to ' + cmBare(p.name) + '?', 'They’ll be able to change ' + cmBare(p.name), 'Link them', async () => pzReqLink(r, p), 'Not now', 'Linking…'); const d = [...document.querySelectorAll('.cm-box')].pop(); d.classList.add('nm2'); d.querySelector('[data-yes]').classList.remove('no');
+  d.querySelector('h3').insertAdjacentHTML('afterend', '<div class="rq-dl"><p><span>They typed</span><b>' + hmE(r.name) + '</b></p><p><span>On Suna</span><b>' + hmE(p.name) + '</b></p></div>');
+}
+function pzReqAsk(r = pzReq, p = pzCur) { if (!r || !p) return; if (!pzSame(r.name, p.name)) { pzReqAsk2(r, p); return; } cmBox('Link ' + p.name + ' to ' + pzWho(r) + '?', 'They asked us to add ' + r.name, 'Link', async () => pzReqLink(r, p), 'Not now', 'Linking…'); const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); d.querySelector('[data-no]').textContent = 'Not now'; }
+async function pzReqLink(r, p) { const { error } = await db.rpc('panel_place_request_link', { p_request: r.id, p_id: p.id }).then((x) => x, () => ({ error: {} })); if (error && !/answered/.test(error.message || '')) return /owned/.test(error.message || '') ? 'Another business has this place' : 'Didn’t link. Try again.'; pzReq = null; pzBiz.requests = pzBiz.requests.filter((x) => x.id !== r.id); pzCount(); pnSide(); hmDraw(); if (error) plToast('That request is answered'); else pzLinked(r, p); if (pnTab === 'spots') { if (pzPath() === 'p-' + p.id) pzRender(); else pzGo('p-' + p.id, 'replaceState'); } }
+/* 'Linked' with Undo (Dex 28 Dec 15:53): the set-up is copied and the business emailed only after the toast has gone, so a link by mistake tells nobody and charges nothing.
+   Both are written down first: if she closes the page meanwhile, the place's page offers them. */
+let pzLk = null;
+function pzLinked(r, p) {
+  if (pzLk) pzLkEnd(); const k = pzLk = { id: p.id, r, t: 0 }; pzMailSet(p.id, r.id); pzCopySet(p.id, r.id); pzLkAsk(k, 'Linked');
+}
+function pzLkAsk(k, word) { plToast(word, () => pzUnlink(k)); clearTimeout(k.t); k.t = setTimeout(() => { if (pzLk === k) pzLkEnd(); }, 6500); }
+async function pzLkEnd() {
+  const k = pzLk; if (!k) return; pzLk = null; clearTimeout(k.t); await pzCopy(k.id, k.r.id); if (await pzMail(k.id)) plToast('They’ve been emailed');
+  if (pnTab === 'spots' && pzPath() === 'p-' + k.id && !(pzEd && pzEd.dirty)) pzRender();
+}
+async function pzUnlink(k) {
+  if (pzLk !== k) return; clearTimeout(k.t); const { error } = await db.rpc('panel_place_request_unlink', { p_request: k.r.id, p_id: k.id }).then((x) => x, () => ({ error: {} }));
+  if (error) { pzLkAsk(k, 'Didn’t undo. Try again.'); return; } pzLk = null; pzMailSet(k.id); pzCopySet(k.id); if (!pzBiz.requests.some((x) => x.id === k.r.id)) pzBiz.requests.unshift(k.r);
+  pzCount(); pnSide(); hmDraw(); plToast('Not linked'); if (pnTab === 'spots') pzGo('request-' + k.r.id, 'replaceState');
+}
 /* W-533: place-owner emails the business once that its place is on Suna. It waits when the place isn't live yet or the send fails, so this browser remembers the request and the place's page offers it again. */
 const pzMails = () => { try { return JSON.parse(localStorage.getItem('pz-mail')) || {}; } catch (e) { return {}; } };
 function pzMailSet(id, req) { const m = pzMails(); if (req) m[id] = req; else delete m[id]; try { localStorage.setItem('pz-mail', JSON.stringify(m)); } catch (e) { /* private mode */ } }
 async function pzMail(id) { const req = pzMails()[id]; if (!req) return false; try { const j = await pmCall({ action: 'panel_request_live', request_id: req }); if (!j.emailed && !j.already) return false; pzMailSet(id); return true; } catch (e) { return false; } }
-const pzMailCard = (p) => (pzMails()[p.id] && !(p.hidden && pzTheirs(p)) ? '<div class="pl-card pz-now"><span class="pz-t"><b>The business hasn’t been emailed yet</b><small>' + (p.hidden ? 'Make the place live first' : 'Tell them their place is on Suna') + '</small></span>' + (p.hidden ? '' : cmB('data-pz-mail', 'Send the email', 'go')) + '</div>' : '');
+const pzMailCard = (p) => (pzMails()[p.id] && !(pzLk && pzLk.id === p.id) && !(p.hidden && pzTheirs(p)) ? '<div class="pl-card pz-now"><span class="pz-t"><b>The business hasn’t been emailed yet</b><small>' + (p.hidden ? 'Make the place live first' : 'Tell them their place is on Suna') + '</small></span>' + (p.hidden ? '' : cmB('data-pz-mail', 'Send the email', 'go')) + '</div>' : '');
 async function pzOwnerSet(id, who, on) { const { error } = await db.rpc('panel_place_owner_set', { p_id: id, p_organiser: who, p_on: on }).then((x) => x, () => ({ error: {} })); return error ? (/owned/.test(error.message || '') ? 'Another business has this place' : on ? 'Didn’t undo. Try again.' : 'Didn’t save. Try again.') : ''; }
 function pzOwnerAsk(who) { const p = pzCur, o = (p.owners || []).find((x) => x.organiser_id === who); if (!o) return; cmBox('Remove ' + o.name + ' from ' + p.name + '?', 'They can’t change this place any more', 'Remove owner', async () => { const bad = await pzOwnerSet(p.id, who, false); if (bad) return bad; plToast('Owner removed', async () => { const no = await pzOwnerSet(p.id, who, true); plToast(no || 'Undone'); if (!no && pnTab === 'spots') pzRender(); }); if (pnTab === 'spots') pzRender(); }); }
 /** The other Places screens. A row with nothing in it is left out; one whose number isn't in yet stays. */
@@ -22385,7 +22425,7 @@ let pzStays = null;
 async function pzHide(id, on, why) { pzStays = null; const { data: r, error } = await db.rpc('panel_place_hide', { p_id: id, p_on: on, p_reason: why || null }).then((x) => x, () => ({ error: {} })); if (error) { const m = /^(partner|earn):([\w-]+)$/.exec(error.message || ''); if (m) pzStays = [m[1], m[2]]; return null; } pzStale(); pzEd = null; return r; }
 /** A paying or live place stays on the app: it says why and opens what holds it (Dex 24 Dec 00:56). */
 function pzHeld() {
-  const [k, x] = pzStays; pzStays = null; cmBox(k === 'partner' ? 'This place is on a partner plan' : 'This place is in Scan and Earn', '', k === 'partner' ? 'Open the partner' : 'Open the venue', async () => {
+  const [k, x] = pzStays; pzStays = null; cmBox(k === 'partner' ? 'Remove it from the membership first' : 'This place is in Scan and Earn', '', k === 'partner' ? 'Open the business' : 'Open the venue', async () => {
     if (k === 'earn') { erVenueOpen = null; erTab = 'evenues'; switchTab('evenues'); erVenuePage(x); return ''; } await loadOrgs(); const o = ogRows.find((z) => z.slug === x); ogSel = o ? o.id : null; switchTab('orgs'); renderOrgs(); ogDetail(); return ''; });
   const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); d.querySelector('[data-no]').textContent = 'Not now';
 }
