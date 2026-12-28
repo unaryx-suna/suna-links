@@ -19,7 +19,7 @@ else {
     const ctx = await b.newContext({ viewport: { width: w, height: 900 }, colorScheme: theme });
     await ctx.addInitScript((th) => { try { localStorage.setItem('suna-panel-theme', th); } catch (e) {} }, theme);
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-    await ctx.addInitScript(() => { window.__reqs = []; const wrap = (f) => function (u, o) { try { window.__reqs.push(String((u && u.url) || u).replace(/^https?:\/\/[^/]+/, '').split('?')[0] + (o && o.method && o.method !== 'GET' ? ' ' + o.method : '')); } catch (e) {} return f.apply(this, arguments); };
+    await ctx.addInitScript(() => { window.__reqs = []; let deep = 0; const wrap = (f) => function (u, o) { if (deep) return f.apply(this, arguments); try { window.__reqs.push(String((u && u.url) || u).replace(/^https?:\/\/[^/]+/, '').split('?')[0] + (o && o.method && o.method !== 'GET' ? ' ' + o.method : '')); } catch (e) {} deep++; try { return f.apply(this, arguments); } finally { deep--; } };   // one request counts once, however many times fetch is wrapped
       let cur = wrap(window.fetch); Object.defineProperty(window, 'fetch', { configurable: true, get: () => cur, set: (v) => { cur = wrap(v); } }); });
     await p.goto('http://localhost:' + srv.address().port + (path || '/panel') + '?fixture=1'); await p.waitForTimeout(1200);
     return { ctx, p, errs };
