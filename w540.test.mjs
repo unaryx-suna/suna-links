@@ -52,10 +52,7 @@ else {
     const u = await id('Saturday Market'); await card('Saturday Market').locator('[data-oe-undo]').click(); await p.click('.cm-box [data-yes]'); await wait(p); assert.deepEqual(await web(p), [{ event_id: u }]);
     const y = await id('Jazz on the Rooftop'); await card('Jazz on the Rooftop').locator('[data-oe-yes]').click(); await p.click('.cm-box [data-yes]'); await wait(p); assert.deepEqual((await web(p)).slice(1), [{ event_id: y }]); await ctx.close();
   });
-  await t('the printed code asks for the camera line and keeps its shape', async () => {
-    const { ctx, p } = await panel('light', 1440, '/panel/places'); const h = await p.evaluate(() => { let h = ''; window.open = () => ({ document: { write: (x) => { h = x; }, close() {} } }); sePrint({ name: 'Kedai & Co', code: 'AB12' }); const d = document.createElement('div'); d.innerHTML = h; const i = d.querySelector('img'); return [i.getAttribute('src'), i.style.height]; });
-    assert.deepEqual(h, ['https://unaryx.com/api/qr?rm1=AB12&label=1', 'auto']); await ctx.close();
-  });
+  await t('no code is printed from the Panel any more (P-051: the sticker is the venue’s code)', () => { assert.doesNotMatch(readFileSync(new URL('./public/field.html', import.meta.url), 'utf8'), /sePrint|Print the code|Make a new code/); });
   await t('no page errors', () => assert.deepEqual(errs, []));
   await browser.close(); srv.close();
 }
