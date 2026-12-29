@@ -170,6 +170,8 @@ a{color:inherit}
 .hero .rep{position:absolute;z-index:2;top:66px;right:12px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:12px;font-weight:600}   /* W-314 OD-web-Q9-2 */
 .hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,17,16,.55) 0%,rgba(15,17,16,0) 22%,rgba(15,17,16,0) 45%,rgba(15,17,16,.9) 82%,var(--ink) 100%)}
 .hero .in{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
+.hero:has(.cr1) .in{bottom:40px}   /* W-586: one photo with a licence: its credit where the slides have theirs (W-352) */
+.hero .cr1{position:absolute;z-index:4;right:12px;bottom:8px;max-width:calc(100% - 24px);font-size:11.5px;line-height:1.3;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kick{font-size:15px;font-weight:700;color:var(--sand);margin:0}
 h1{font-size:34px;line-height:1.05;font-weight:800;margin:8px 0;letter-spacing:-.3px;overflow-wrap:anywhere}
 .lede{font-size:16px;color:#d9d5cc;line-height:1.4;margin:0}
@@ -287,8 +289,15 @@ export const categoryWords = (c) => CATEGORY_WORDS[c] || String(c || '');
  * words (sitemap.js hasRealContent), so a page is never indexable for text it
  * doesn't print. tips = [{ body, attribution }].
  */
+/** W-586: a tip's `attribution` may be Ops's own working note ('Ops web research 26 Dec 2026 [topic: food] https://…'). That is
+ * never printed. Text that came from Wikivoyage keeps the credit its licence asks for. */
+export function tipBy(attribution) {
+  const by = String(attribution || '').trim();
+  if (!/^ops\b/i.test(by)) return by;
+  return /wikivoyage/i.test(by) ? 'Wikivoyage, CC BY-SA' : '';
+}
 export function tipsBlock(tips) {
-  const list = (tips || []).map((t) => ({ body: String((t && t.body) || '').trim().replace(/\s+/g, ' '), by: String((t && t.attribution) || '').trim() })).filter((t) => t.body);
+  const list = (tips || []).map((t) => ({ body: String((t && t.body) || '').trim().replace(/\s+/g, ' '), by: tipBy(t && t.attribution) })).filter((t) => t.body);
   if (!list.length) return '';
   const by = [...new Set(list.map((t) => t.by).filter(Boolean))].join(', ');
   return `<section class="tips" aria-label="${list.length > 1 ? 'Tips' : 'Tip'}"><p class="kick">${list.length > 1 ? 'Tips' : 'Tip'}</p><ul>${list.map((t) => `<li>${esc(t.body)}</li>`).join('')}</ul>${by ? `<small>${esc(by)}</small>` : ''}</section>`;
@@ -407,7 +416,7 @@ export function placeBody(d) {
   const slides = heroSlides({ cover: d.stock ? null : d.cover, coverCredit: d.coverCredit, name: p.name, photos: m.photos, video: m.video });
   return `${topBar(d.store)}
 <main>
-${slides ? `<div class="hero has-slides">${slides.hero}` : `<div class="hero">${heroImg(d.cover, d.stock ? '' : p.name)}${d.stock ? '<span class="rep">Representative photo</span>' : ''}`}<div class="in">
+${slides ? `<div class="hero has-slides">${slides.hero}` : `<div class="hero">${heroImg(d.cover, d.stock ? '' : p.name)}${d.stock ? '<span class="rep">Representative photo</span>' : ''}${!d.stock && d.cover && d.soloCredit ? `<span class="cr1">${esc(d.soloCredit)}</span>` : ''}`}<div class="in">
 ${kicker ? `<p class="kick">${esc(kicker)}</p>` : ''}<h1>${esc(p.name)}</h1>
 ${lede ? `<p class="lede">${esc(lede.length > 140 ? `${lede.slice(0, 139).replace(/\s+\S*$/, '')}…` : lede)}</p>` : ''}</div></div>${slides ? slides.thumbs : ''}
 <div class="pad">

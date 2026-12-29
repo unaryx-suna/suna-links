@@ -34,7 +34,7 @@ async function fetchAll(path, { max = MAX_URLS } = {}) {
   const rows = [];
   for (let from = 0; from < max; from += PAGE_SIZE) {
     const to = Math.min(from + PAGE_SIZE - 1, max - 1);
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    const read = () => fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
       headers: {
         apikey: PUBLISHABLE_KEY,
         Authorization: `Bearer ${PUBLISHABLE_KEY}`,
@@ -42,9 +42,11 @@ async function fetchAll(path, { max = MAX_URLS } = {}) {
         'Range-Unit': 'items',
       },
       signal: AbortSignal.timeout(5000),
-    });
-    if (!r.ok) break;
-    const page = await r.json();
+    }).then(async (x) => (x.ok ? x.json() : x.status === 416 ? [] : null)).catch(() => null);
+    // W-586: a page that fails is asked for once more. Still nothing: what we have is marked `partial`, so a short list is
+    // never kept for six hours as if it were the whole one (29 Dec: 5,298 of 7,035).
+    const page = (await read()) || (await read());
+    if (!page) { rows.partial = true; break; }
     if (!Array.isArray(page) || page.length === 0) break;
     rows.push(...page);
     // Short page means the table is exhausted.
@@ -102,6 +104,7 @@ export default async function handler(req, res) {
     const itineraries = await fetchAll(
       'public_itineraries?select=share_slug,name,published_at&share_slug=not.is.null&order=published_at.desc'
     );
+    if (itineraries.partial) partial = true;
     for (const row of itineraries) {
       if (!row.share_slug) continue;
       entries.push(urlEntry({
@@ -139,7 +142,9 @@ export default async function handler(req, res) {
     const have = new Set(withText.map((p) => String(p.id).toLowerCase()));
     const byTips = [...tips.keys()].filter((id) => !have.has(id) && hasRealContent({}, undefined, tips.get(id)));
     const chunks = []; for (let i = 0; i < byTips.length; i += 150) chunks.push(byTips.slice(i, i + 150));
-    const places = withText.concat((await Promise.all(chunks.map((c) => fetchAll(`${PLACES}&description=is.null&id=in.(${c.join(',')})&order=id`)))).flat());
+    const more = await Promise.all(chunks.map((c) => fetchAll(`${PLACES}&description=is.null&id=in.(${c.join(',')})&order=id`)));
+    if (withText.partial || tips.partial || more.some((m) => m.partial)) partial = true;
+    const places = withText.concat(more.flat());
     // W-412 (d): verified KL / Singapore places now live at unaryx.com/places/... (its sitemap-places.xml lists them),
     // and their old URLs 301 there, so they leave this sitemap.
     let moved = new Set();
@@ -240,6 +245,7 @@ export async function publishedTips() {
   const byPlace = new Map();
   let rows = [];
   try { rows = await fetchAll(`place_hints?select=landmark_id,body&${PUBLISHED_TIPS}&order=id`); } catch { /* description only */ }
+  if (rows.partial) byPlace.partial = true;
   for (const r of rows) {
     if (!r || !r.landmark_id || !r.body) continue;
     const k = String(r.landmark_id).toLowerCase();

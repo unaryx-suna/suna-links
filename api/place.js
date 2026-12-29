@@ -459,7 +459,7 @@ export default async function handler(req, res) {
       const url = `${SUPABASE_URL}/rest/v1/landmarks`
         + `?${idFilter(ref)}`
         + `&is_hidden=eq.false&merged_into=is.null`
-        + `&select=id,name,category,description,address,cover_image_url,photographer_name,cover_source,city_id,latitude,longitude,operating_hours,city:cities(country_code)&limit=2`;
+        + `&select=id,name,category,description,address,cover_image_url,photographer_name,cover_source,cover_source_ref,city_id,latitude,longitude,operating_hours,city:cities(country_code)&limit=2`;
       const r = await fetch(url, { headers: REST_HEADERS, signal: AbortSignal.timeout(2500) });
       const rows = r.ok ? await r.json() : [];
       let place = Array.isArray(rows) && rows.length === 1 ? rows[0] : null;
@@ -573,7 +573,9 @@ export default async function handler(req, res) {
   if (resolved) {
     body = placeBody({
       place: resolved.place, cityName: resolved.cityName, tz: resolved.tz, hours: resolved.hours,
-      cover: resolved.ownCover || image, stock: !resolved.ownCover && Boolean(image), media: resolved.media, coverCredit: resolved.ownCover ? creditFor(resolved.place) : '', events: resolved.events, walks: resolved.walks, tips: resolved.tips, menu: resolved.menu,
+      cover: resolved.ownCover || image, stock: !resolved.ownCover && Boolean(image), media: resolved.media, coverCredit: resolved.ownCover ? creditFor(resolved.place) : '',
+      // W-586: with one photo only a licensed one shows its credit (a person's own photo doesn't get their name printed here)
+      soloCredit: resolved.ownCover && ['commons', 'other', 'pexels', 'unsplash'].includes(resolved.place.cover_source) ? String(creditFor(resolved.place) || '').replace(/^Photo:\s*/i, '') : '', events: resolved.events, walks: resolved.walks, tips: resolved.tips, menu: resolved.menu,
       store, scheme: `suna://place?id=${encodeURIComponent(id)}`, offer, booking, now,
     });
   } else {
