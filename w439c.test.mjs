@@ -61,7 +61,7 @@ else {
     ({ ctx, p, errs } = await open(1440, 'dark', '/panel/team')); await p.waitForTimeout(1200);
     r = await p.evaluate(() => window.__reqs);
     assert.equal(r.filter((x) => x === '/rest/v1/shifts').length, 1, 'the week of shifts read once');
-    assert.ok(r.length <= 58, `${r.length} requests (58 before W-439c)`);   // v284 adds one, pins owners moved; v282 adds one, emails nobody opened; v280 adds one, the Scan and Earn requests; v279 adds two: which delivered orders are read, and links whose set-up wasn't copied. 49 before P-007's, P-016's, P-026's and P-027's counts, one read each
+    assert.ok(r.length <= 60, `${r.length} requests (58 before W-439c)`);   // v289 adds two, the calls to make and the claims kept after the robot check, one read each; v284 adds one, pins owners moved; v282 adds one, emails nobody opened; v280 adds one, the Scan and Earn requests; v279 adds two: which delivered orders are read, and links whose set-up wasn't copied. 49 before P-007's, P-016's, P-026's and P-027's counts, one read each
     assert.match(await p.locator('#dk-side').innerText(), /Home\s*\d+/, 'the counts still come');
     assert.deepEqual(errs, []); await ctx.close();
   });
