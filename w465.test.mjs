@@ -15,8 +15,8 @@ const L = new Function(cut('/* PM-LOGIC-START */', '/* PM-LOGIC-END */') + '\nre
 await t('words: methods, checks (unused greyed, domain matched by the server), waiting line, menu line, change line', () => {
   const c = { place: 'Warung Mak Nadia', address: 'Jalan Telawi 3', method: 'licence', email: 'n@gmail.com', checks: { licence_name: 'match' }, name: 'Nadia Rahman', menu_waiting: true, menu_items: 4, kind: 'menu' };
   assert.equal(L.pmMethod(c), 'SSM or premise licence'); assert.equal(L.pmMethod({ method: 'email_domain', email: 'a@warungmak.my' }), 'Email at warungmak.my');
-  assert.deepEqual(L.pmChecks(c).map((x) => x[2]), ['match', 'check', 'unused', 'unused']); assert.equal(L.pmChecks(c)[1][1], 'Address: on the licence. Listing: Jalan Telawi 3');
-  assert.deepEqual(L.pmChecks({ method: 'email_domain', email: 'a@warungmak.my', domain_match: true, website: 'https://www.warungmak.my/menu' }).map((x) => x[2]), ['unused', 'unused', 'match', 'unused']);
+  assert.deepEqual(L.pmChecks(c).map((x) => x[2]), ['match', 'check', 'unused']); assert.equal(L.pmChecks(c)[1][1], 'Address: on the licence. Listing: Jalan Telawi 3');
+  assert.deepEqual(L.pmChecks({ method: 'email_domain', email: 'a@warungmak.my', domain_match: true, website: 'https://www.warungmak.my/menu' }).map((x) => x[2]), ['unused', 'unused', 'match']);
   assert.equal(L.pmChecks({ method: 'email_domain', email: 'a@warungmak.my', domain_match: true, website: 'https://www.warungmak.my/menu' })[2][1], 'Email domain: warungmak.my. Listing: warungmak.my');
   assert.equal(L.pmWaiting(c), 'Nadia started a menu: 4 dishes, waiting on this.'); assert.equal(L.pmWaiting({ ...c, menu_waiting: false }), '');
   assert.equal(L.pmClaimSub({ ...c, status: 'ask_more' }, '11:40 AM'), 'SSM or premise licence. Asked for more'); assert.equal(L.pmClaimSub({ ...c, status: 'checking' }, '11:40 AM'), 'SSM or premise licence. 11:40 AM');
@@ -75,7 +75,7 @@ else {
     await p.click('[data-pm-claim]'); await p.waitForTimeout(200);
     const side = await p.innerText('#pm-side');
     assert.match(side, /^Claim: Warung Mak Nadia\s*Nadia Rahman, owner\. nadia@example\.test\. Sent Today/);
-    assert.match(side, /Show the proof\s*Matches\s*Name on the licence: Warung Mak Nadia\s*Check\s*Address: on the licence\. Listing: Jalan Telawi 3, Bangsar\s*Not used\s*Email domain\s*Not used\s*Call the shop\s*Nadia started a menu: 4 dishes, waiting on this\./);
+    assert.match(side, /Show the proof\s*Matches\s*Name on the licence: Warung Mak Nadia\s*Check\s*Address: on the licence\. Listing: Jalan Telawi 3, Bangsar\s*Not used\s*Email domain\s*Nadia started a menu: 4 dishes, waiting on this\./);
     assert.match(side, /Ask for more \(Nadia sees it word for word\)[\s\S]*No\s*Ask for more\s*Approve\s*Approve emails Nadia a Log in link and puts the menu live\.$/);
     await p.click('#pm-proof-go'); await p.waitForTimeout(300); assert.ok(await p.$('#pm-proof img'));
     assert.deepEqual(await p.evaluate(low, '#pm-side'), []); assert.deepEqual(await p.evaluate(low, '#pm-main'), []);
