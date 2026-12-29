@@ -69,7 +69,7 @@ await t('vercel.json: /c/ and /e/ rewrite to their handlers, old rewrites kept',
   const map = Object.fromEntries(v.rewrites.map((r) => [r.source, r.destination]));
   assert.equal(map['/c/:path*'], '/api/venue');
   assert.equal(map['/e/:path*'], '/api/event');
-  for (const [s, d] of [['/i/:path*', '/api/itinerary'], ['/place/:path*', '/api/place'], ['/city/:path*', '/city.html'], ['/trip/:path*', '/trip.html']]) assert.equal(map[s], d);
+  for (const [s, d] of [['/i/:path*', '/api/itinerary'], ['/place/:path*', '/api/place'], ['/city/:path*', '/city.html'], ['/trip/:path*', '/api/trip']]) assert.equal(map[s], d);
 });
 
 await t('/c/: events within 800 m only, when there are any (Ops W6: Near <venue>, a 10-minute walk)', async () => {

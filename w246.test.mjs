@@ -33,7 +33,7 @@ await t('/u/: iPhone gets the channel, Android\'s Play keeps the full ct', async
 await t('the hard-coded links: checkpoint → print; i.html groups its via; no ct=partner-/creator- left in an App Store link', () => {
   assert.match(readFileSync('api/checkpoint.js', 'utf8'), /ct=print&mt=8/);
   assert.match(readFileSync('public/i.html', 'utf8'), /ct = \/\^partner-\/\.test\(ct\) \? 'partners'/);
-  for (const f of ['api/checkpoint.js', 'api/invite.js', 'api/place.js', 'api/event.js', 'api/venue.js', 'api/_clip.js', 'public/i.html', 'public/index.html', 'public/city.html', 'public/trip.html']) {
+  for (const f of ['api/checkpoint.js', 'api/invite.js', 'api/place.js', 'api/event.js', 'api/venue.js', 'api/_clip.js', 'public/i.html', 'public/index.html', 'public/city.html']) {
     assert.doesNotMatch(readFileSync(f, 'utf8'), /apps\.apple\.com\/[^"'\s<>`]*?ct=(partner|creator)-/, f);
   }
 });

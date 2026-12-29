@@ -24,8 +24,8 @@ await t('page() (/e/, /c/, /u/, /cp/, /first-light) ends with exactly one legal 
 await t('the place pages (FOOT) carry it, with its CSS; Partners links the partner page, not the /partners 301', () => {
   has(FOOT, 'FOOT'); assert.ok(CSS.includes(LEGAL_CSS)); assert.doesNotMatch(FOOT, /unaryx\.com\/partners"/);
 });
-await t('every public static page (index, city, i, trip, rm1) has the same two lines', () => {
-  for (const f of ['index', 'city', 'i', 'trip', 'rm1']) has(readFileSync(`public/${f}.html`, 'utf8'), f);
+await t('every public static page (index, city, i, rm1) has the same two lines', () => {
+  for (const f of ['index', 'city', 'i', 'rm1']) has(readFileSync(`public/${f}.html`, 'utf8'), f);
 });
 await t('no handler keeps its own copy of the name', () => {
   for (const f of readdirSync('api').filter((x) => x.endsWith('.js') && x !== '_legal.js')) assert.doesNotMatch(readFileSync('api/' + f, 'utf8'), /UNARYX SDN|Menara Bangkok/i, f);

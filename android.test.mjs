@@ -59,7 +59,6 @@ const PAGES = {
   '/c/worq-ttdi': [await render('./api/venue.js', '/c/worq-ttdi'), 'venue', ''],
   '/place/22222222-2222-4222-8222-222222222222': [await render('./api/place.js', '/place/22222222-2222-4222-8222-222222222222'), 'place', ''],
   '/i/kl-nights--abc1234567': [await render('./api/itinerary.js', '/i/kl-nights--abc1234567'), 'itinerary', ''],
-  '/trip/abc': [read('./public/trip.html'), 'trip', ''],
   '/city/kuala-lumpur': [read('./public/city.html'), 'city', 'kuala-lumpur'],
   '/': [read('./public/index.html'), 'home', ''],
 };
