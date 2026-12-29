@@ -130,15 +130,16 @@ export default async function handler(req, res) {
     // hotels and rentals are never surfaced, and a public page IS surfacing.
     // W-223: published tips count toward the gate too. ONE read of the tips for
     // the whole sitemap (a few pages), alongside the places, never one per place.
-    const [places, tips] = await Promise.all([
-      fetchAll(
-        'landmarks?select=id,name,category,description,updated_at,city_id,cover_image_url,operating_hours,business_status,description_needs_review,approval_status,merged_into'
-        + '&is_hidden=eq.false'
-        + '&name=not.is.null'
-        + '&order=updated_at.desc'
-      ),
-      publishedTips(),
-    ]);
+    // W-585: only places with a text of their own are read. 203,000 imported places without one were about to answer this
+    // read too, and the real ones would have fallen past MAX_URLS. A place that counts by its tips alone is read by its id.
+    const PLACES = 'landmarks?select=id,name,category,description,updated_at,city_id,cover_image_url,operating_hours,business_status,description_needs_review,approval_status,merged_into'
+      + '&is_hidden=eq.false'
+      + '&name=not.is.null';
+    const [withText, tips] = await Promise.all([fetchAll(PLACES + '&description=not.is.null&order=updated_at.desc,id'), publishedTips()]);
+    const have = new Set(withText.map((p) => String(p.id).toLowerCase()));
+    const byTips = [...tips.keys()].filter((id) => !have.has(id) && hasRealContent({}, undefined, tips.get(id)));
+    const chunks = []; for (let i = 0; i < byTips.length; i += 150) chunks.push(byTips.slice(i, i + 150));
+    const places = withText.concat((await Promise.all(chunks.map((c) => fetchAll(`${PLACES}&description=is.null&id=in.(${c.join(',')})&order=id`)))).flat());
     // W-412 (d): verified KL / Singapore places now live at unaryx.com/places/... (its sitemap-places.xml lists them),
     // and their old URLs 301 there, so they leave this sitemap.
     let moved = new Set();
