@@ -35,7 +35,7 @@ else {
     assert.doesNotMatch(await p.innerText('#hm-pr'), /Ricebar/); await p.waitForFunction(() => /Ricebar Test/.test(document.querySelector('#hm-pr').innerText), null, { timeout: 24000 }); await p.waitForFunction(() => pcRows.some((c) => c.name === 'Mei'), null, { timeout: 4000 }); await shot(p, 'home-new-' + th + '-' + w, true); await ctx.close(); });
   await t('it looks only while Home is in front, and draws only when something changed', async () => {
     const { ctx, p } = await panel('light', 1440, '/panel'); await p.waitForTimeout(500); await p.evaluate(() => { window.__d = 0; new MutationObserver(() => { window.__d++; }).observe(document.querySelector('#hm-pr'), { childList: true }); hmAt = 0; hmLook(0); }); await p.waitForTimeout(900);
-    assert.equal(await n(p, 'panel_earn_requests'), 1); assert.equal(await n(p, 'panel_place_claims'), 1); assert.equal(await p.evaluate(() => window.__d), 0);
+    assert.equal(await n(p, 'panel_earn_requests'), 1); assert.deepEqual(await p.evaluate(() => window.__rpc.filter((x) => x[0] === 'panel_place_claims').map((x) => x[1].p_status)), ['open', 'human_check']); assert.equal(await p.evaluate(() => window.__d), 0);
     await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(300); assert.equal(await n(p, 'panel_earn_requests'), 1, 'not again within 3 seconds');
     await p.evaluate(() => { hmAt = 0; document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(300); assert.equal(await n(p, 'panel_earn_requests'), 2, 'on coming back');
     await p.evaluate(() => { switchTab('users'); hmAt = 0; window.__rpc = []; hmLook(0); }); await p.waitForTimeout(300); assert.equal(await n(p, 'panel_earn_requests'), 0); await ctx.close(); });
