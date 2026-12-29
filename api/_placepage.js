@@ -289,12 +289,10 @@ export const categoryWords = (c) => CATEGORY_WORDS[c] || String(c || '');
  * words (sitemap.js hasRealContent), so a page is never indexable for text it
  * doesn't print. tips = [{ body, attribution }].
  */
-/** W-586: a tip's `attribution` may be Ops's own working note ('Ops web research 26 Dec 2026 [topic: food] https://…'). That is
- * never printed. Text that came from Wikivoyage keeps the credit its licence asks for. */
+/** W-586 (Dex 29 Dec 14:11): a tip's `attribution` is our own working note (who found it, the topic, a link), so it is never
+ * printed as it is. One thing is: text from Wikivoyage keeps the credit its licence asks for. A new source that needs one is added here. */
 export function tipBy(attribution) {
-  const by = String(attribution || '').trim();
-  if (!/^ops\b/i.test(by)) return by;
-  return /wikivoyage/i.test(by) ? 'Wikivoyage, CC BY-SA' : '';
+  return /\bwikivoyage\b/i.test(String(attribution || '')) ? 'Wikivoyage, CC BY-SA' : '';
 }
 export function tipsBlock(tips) {
   const list = (tips || []).map((t) => ({ body: String((t && t.body) || '').trim().replace(/\s+/g, ' '), by: tipBy(t && t.attribution) })).filter((t) => t.body);

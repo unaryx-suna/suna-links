@@ -6,12 +6,13 @@ import { tipsBlock, tipBy, placeBody } from './api/_placepage.js';
 import { creditFor } from './api/_preview.js';
 import sitemap from './api/sitemap.js';
 let bad = 0; const t = async (n, f) => { try { await f(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
-await t("Ops's notes never print; Wikivoyage keeps its credit; Suna's Advice stays", () => {
+await t('no note ever prints; only the credit Wikivoyage asks for', () => {
   assert.equal(tipBy('Ops web research 26 Dec 2026 [topic: food] https://www.timeout.com/x'), '');
   assert.equal(tipBy('Ops from Wikivoyage (CC BY-SA) 23 Dec 2026 [topic: history]'), 'Wikivoyage, CC BY-SA');
-  assert.equal(tipBy("Suna's Advice"), "Suna's Advice"); assert.equal(tipBy(null), '');
-  const h = tipsBlock([{ body: 'Go early.', attribution: 'Ops web research 25 Dec 2026 [topic: x] https://a.test ; https://b.test' }, { body: 'Bring cash.', attribution: "Suna's Advice" }]);
-  assert.match(h, /<small>Suna&#39;s Advice<\/small>/); assert.doesNotMatch(h, /Ops|topic|https/);
+  for (const n of ["Suna's Advice", 'Aina Tan [topic: food]', 'https://a.test', 'en.wikipedia.org/wiki/X', null, '']) assert.equal(tipBy(n), '');
+  assert.equal(tipBy('Ops web research 23 Dec 2026 [topic: x] en.wikivoyage.org/wiki/Ipoh'), 'Wikivoyage, CC BY-SA');
+  const h = tipsBlock([{ body: 'Go early.', attribution: 'Ops web research 25 Dec 2026 [topic: x] https://a.test ; https://b.test' }, { body: 'Bring cash.', attribution: 'Ops from Wikivoyage (CC BY-SA) 23 Dec 2026 [topic: y]' }]);
+  assert.match(h, /<small>Wikivoyage, CC BY-SA<\/small>/); assert.doesNotMatch(h, /Ops|topic|https/);
   assert.doesNotMatch(tipsBlock([{ body: 'Go early.', attribution: 'Ops web research 25 Dec 2026' }]), /<small>/);
 });
 await t('the credit: name and licence, only with one of our own photos', () => {

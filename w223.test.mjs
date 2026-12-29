@@ -49,11 +49,11 @@ await t('one rule: the page calls the same function with the same tips filter (p
 
 // The page prints what the gate counts (Brian 12 Nov: "Show tips, then go live").
 const { tipsBlock, placeBody } = await import('./api/_placepage.js');
-await t('the Tip block: every published tip, escaped, with its attribution once; "Tips" for several; nothing when there are none', () => {
+await t('the Tip block: every published tip, escaped, our own note never printed (W-586); "Tips" for several; nothing when there are none', () => {
   const one = tipsBlock([{ body: "It's a small room, so arrive  early <b>.", attribution: "Suna's Advice" }]);
-  assert.equal(one, '<section class="tips" aria-label="Tip"><p class="kick">Tip</p><ul><li>It&#39;s a small room, so arrive early &lt;b&gt;.</li></ul><small>Suna&#39;s Advice</small></section>');
+  assert.equal(one, '<section class="tips" aria-label="Tip"><p class="kick">Tip</p><ul><li>It&#39;s a small room, so arrive early &lt;b&gt;.</li></ul></section>');
   const two = tipsBlock([{ body: 'Order the laksa.', attribution: "Suna's Advice" }, { body: 'Go before noon.', attribution: null }, { body: '  ' }]);
-  assert.match(two, /aria-label="Tips"><p class="kick">Tips<\/p><ul><li>Order the laksa\.<\/li><li>Go before noon\.<\/li><\/ul><small>Suna&#39;s Advice<\/small>/);
+  assert.match(two, /aria-label="Tips"><p class="kick">Tips<\/p><ul><li>Order the laksa\.<\/li><li>Go before noon\.<\/li><\/ul><\/section>/);
   assert.equal(tipsBlock([]), ''); assert.equal(tipsBlock(undefined), ''); assert.equal(tipsBlock([{ body: null }]), '');
 });
 await t('on the page: the block sits under the hero, before the chips and the Save button; a place with no tips has no block', () => {
