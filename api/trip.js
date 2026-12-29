@@ -64,7 +64,7 @@ const CSS = `:root{color-scheme:light dark;--bg:#F5F5F3;--ink:#140F2E;--tile:#EE
 header{padding:16px 20px}header a{display:inline-flex;align-items:center;gap:10px;min-height:44px}header img{display:block}.dk{display:none!important}@media (prefers-color-scheme:dark){.lt{display:none!important}.dk{display:block!important}}
 main{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;max-width:480px;margin:0 auto;padding:12px 20px 20px;text-align:center}
 .pl{position:relative;width:min(230px,56vw);aspect-ratio:1;border-radius:34px;background:var(--tile)}.pl svg{position:absolute;inset:0;width:100%;height:100%}.pl img{position:absolute;left:49%;top:22%;width:39%;height:auto;filter:drop-shadow(0 2px 3px rgba(20,15,46,.16))}
-h1{margin:28px 0 0;font-weight:800;font-size:33px;line-height:1.16;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}h1.l{font-size:26px}
+h1{margin:28px 0 0;font-weight:800;font-size:33px;line-height:1.16;letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}h1.l{font-size:26px}@media (max-width:359px){h1.l{font-size:22px}}
 ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 0;padding:0;list-style:none}li{padding:8px 11px;border-radius:9px;background:var(--chip);font-weight:700;font-size:15px;line-height:1}
 .go{width:100%;margin-top:auto;padding-top:36px}.go a{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:999px;border:1.5px solid var(--go);background:var(--go);color:var(--gow);font-weight:800;font-size:18px;text-decoration:none}.go a+a{margin-top:12px;background:var(--two);border-color:var(--edge);color:var(--ink)}a:focus-visible{outline:3px solid var(--dot);outline-offset:3px}
 @media (min-width:700px){main{justify-content:center;padding-bottom:48px}.go{margin-top:0;max-width:360px}header{padding:20px 32px}}
@@ -75,7 +75,7 @@ function openClient() {
   a.addEventListener('click', function () { var at = Date.now(); setTimeout(function () { if (document.hidden || Date.now() - at > 1900) return; location.href = s.href; }, 1500); });
 }
 export function tripPage(t, { id = '', k = '', via = '', device = 'desktop' } = {}) {
-  const w = wordsFor(t, k), store = targetFor(device, CT), tags = w.tags || [], own = !w.ended && id && device !== 'desktop';
+  const w = wordsFor(t, k), store = targetFor(device, CT), tags = w.tags || [], own = !w.ended && id && device === 'ios';   // the public Android app (1.0.3593) can't open suna://trip yet (Dex 29 Dec 20:25); back once its next version is out
   const app = 'suna://trip?id=' + encodeURIComponent(id) + (k ? '&k=' + k : '') + (via ? '&via=' + encodeURIComponent(via) : ''), wm = (c) => `<img class="${c}" src="/icons/lockup-${c === 'lt' ? 'light' : 'dark'}.svg" width="64" height="20" alt="Suna">`;
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
