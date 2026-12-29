@@ -77,10 +77,12 @@ export function hoursInfo(oh, tz, now = Date.now()) {
     if (!p.close) continue;
     byDay[p.open.day].push([p.open.hour * 60 + (p.open.minute || 0), p.close.day, p.close.hour * 60 + (p.close.minute || 0)]);
   }
+  // W-591: a day the business left out says so in its own line. It isn't known, so it is never 'Closed'.
+  const unlisted = (d) => desc.some((s) => s.trim() === `${DAY[d]}: Hours not listed`);
   const lineFor = (d) => {
     if (allDay) return 'Open 24 hours';
     const spans = byDay[d].sort((a, b) => a[0] - b[0]);
-    if (!spans.length) return 'Closed';
+    if (!spans.length) return unlisted(d) ? 'Hours not listed' : 'Closed';
     return spans.map(([o, cd, c]) => `${clock(Math.floor(o / 60), o % 60)} to ${clock(Math.floor(c / 60), c % 60)}`).join(', ');
   };
   const week = periods.length
@@ -108,7 +110,8 @@ export function hoursInfo(oh, tz, now = Date.now()) {
           if (t >= s + shift && t < e + shift) { open = true; const sm = s % 1440, em = e % 1440; chip = `Open ${clock(Math.floor(sm / 60), sm % 60)} to ${clock(Math.floor(em / 60), em % 60)}`; }
         }
       }
-      if (!open) {
+      if (!open && !byDay[day].length && unlisted(day)) { open = null; summary = 'Today: Hours not listed'; }
+      else if (!open) {
         chip = 'Closed now';
         if (!same) summary = `Today: ${lineFor(day)}`;
       } else if (!same) summary = `Today: ${lineFor(day)}`;
