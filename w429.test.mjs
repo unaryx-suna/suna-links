@@ -42,10 +42,9 @@ else {
   const calls = (n) => p.evaluate((x) => window.__c.filter((c) => c[0] === x).map((c) => c[1]), n);
   const go = async (k) => { await p.evaluate((x) => switchTab(x), k); await p.waitForTimeout(800); };
   // P-015: the overview, venues and cash outs are on the campaign's own screens now; p015 checks them
-  await t('Venues page: the QR code, and Make a new code asks first', async () => {
+  await t('Venues page: no venue code to print or renew, and its own code never reaches the page (P-051)', async () => {
     await go('evenues'); await p.locator('.hm-r', { hasText: 'Kopi Kaki' }).locator('[data-se-v="open"]').last().click(); await p.waitForTimeout(800);
-    assert.match(await p.locator('.se-qr img').getAttribute('src'), /^https:\/\/unaryx\.com\/api\/qr\?rm1=kopikaki2026$/);
-    await p.locator('[data-sv="code"]').click(); assert.equal((await calls('earn_venue_new_code')).length, 0, 'first tap asks'); await p.locator('[data-sv="code2"]').click(); await p.waitForTimeout(500); assert.equal((await calls('earn_venue_new_code')).length, 1);
+    assert.equal(await p.locator('#stk-ven').count(), 1); assert.equal(await p.locator('.se-qr, [data-sv="code"], [data-sv="print"]').count(), 0); assert.doesNotMatch(await p.innerHTML('#er-main'), /kopikaki2026|rm1=/);
   });
   await t('Members: chips and table; a member\'s side panel; IC to check with the message preview; Ban with the money choice', async () => {
     await go('emembers');

@@ -67,14 +67,14 @@ else {
     await p.locator('#stk-q').fill('ngpuf4'); await p.waitForTimeout(600); await p.locator('[data-stk-open="NGPUF4"]').click(); await p.waitForTimeout(500); await p.locator('.stk [data-v]').first().click(); await p.evaluate(() => { window.__stkFail = 'x'; }); await p.locator('.stk [data-save]').click(); await p.waitForTimeout(500);
     assert.match(await p.locator('.stk').innerText(), /Didn’t save\. Try again\./); await p.evaluate(() => { window.__stkFail = null; }); assert.equal(await p.locator('.stk [data-save]').isDisabled(), false); await p.locator('.stk [data-x]').click();
   });
-  await t('Campaigns opens it; Back returns', async () => { await p.locator('[data-cm-go=""]').click(); await p.waitForTimeout(700); await shot(p, 'campaigns-1440'); await p.locator('[data-cm-go="stickers"]').click(); await p.waitForTimeout(600); assert.match(p.url(), /campaigns\/stickers/); assert.equal(await p.locator('#stk-rows .hm-r').count(), 50); });
+  await t('Scan and Earn opens it; Back returns', async () => { await p.locator('[data-stk-back]').click(); await p.waitForTimeout(1500); await shot(p, 'campaigns-1440'); await p.locator('[data-se-go="stickers"]').click(); await p.waitForTimeout(900); assert.match(p.url(), /campaigns\/stickers/); assert.equal(await p.locator('#stk-rows .hm-r').count(), 50); });
 
   await t('the venue’s page: its numbers, and Add a sticker with the venue picked', async () => {
     const q = await open(390, '/panel/earn/venues'); await q.evaluate(async () => { const v = seRows.find((x) => !x.gone && !/^\[QA/.test(x.name)); await erVenuePage(v.id); }); await q.waitForTimeout(800);
-    const name = await q.evaluate(() => seEd.v.name); assert.equal(await q.locator('#stk-ven .stk-nos button').count(), 0); await see(q, 'https://unaryx.com/c/hmjgqn'); await q.locator('[data-stk-add]').click(); await q.waitForTimeout(1500);
+    const name = await q.evaluate(() => seEd.v.name); assert.equal(await q.locator('#stk-ven [data-stk-open]').count(), 0); await see(q, 'https://unaryx.com/c/hmjgqn'); await q.locator('[data-stk-add]').click(); await q.waitForTimeout(1500);
     assert.match(await q.locator('.stk h3').innerText(), /HMJGQN/); assert.equal(await q.locator('.stk [data-save]').innerText(), 'Add to ' + name); await q.locator('.stk [data-save]').click(); await q.waitForTimeout(700);
-    assert.equal(await q.locator('#stk-ven .stk-nos').innerText(), 'HMJGQN'); if (SHOTS) { await q.locator('#stk-ven').scrollIntoViewIfNeeded(); await q.waitForTimeout(6000); await shot(q, 'venue-390'); }
-    await q.locator('#stk-ven .stk-nos button').click(); await q.waitForTimeout(500); assert.match(await q.locator('.stk').innerText(), new RegExp('Now at ' + name)); await q.context().close();
+    assert.equal(await q.locator('#stk-ven .vp-q strong').innerText(), 'HMJGQN'); if (SHOTS) { await q.locator('#stk-ven').scrollIntoViewIfNeeded(); await q.waitForTimeout(6000); await shot(q, 'venue-390'); }
+    await q.locator('#stk-ven [data-stk-open]').click(); await q.waitForTimeout(500); assert.match(await q.locator('.stk').innerText(), new RegExp('Now at ' + name)); await q.context().close();
   });
   for (const [w, scheme] of [[390, 'light'], [360, 'dark'], [390, 'dark']]) await t('on a phone (' + w + ' ' + scheme + '): scan, the camera stops, 44 px targets, no sideways scroll', async () => {
     const q = await open(w, '/panel/campaigns/stickers', '', scheme); assert.ok(await q.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1)); await shot(q, 'list-' + w + '-' + scheme);
