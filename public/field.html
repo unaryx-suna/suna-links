@@ -3628,7 +3628,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v291';
+const BUILD = 'field-v292';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -22088,7 +22088,7 @@ function pzChange(g) {
   const what = { hours: 'updated the hours', hours_exceptions: 'updated the special hours', photos: g.off ? 'removed a photo' : n > 1 ? 'added ' + n + ' photos' : 'added a photo', cover: 'changed the cover photo', merge: 'merged a copy into this place', location: 'moved the pin', name: 'changed the name', category: 'changed the kind', address: 'changed the address', story: 'changed the About text', owner_story: 'changed their story', owner_story2: 'changed their story', owner_photos: 'changed their photos', area: 'changed the area', hidden: g.after === false ? 'showed the menu' : 'hid the menu', place_hidden: g.after === 'deleted' ? 'deleted this place' : 'hid this place', place_shown: 'put this place back', checked: { closed: 'kept this place open', pin: 'kept the pin', hours: 'kept the hours' }[g.after] || 'settled a report', added: 'added this place', highlights: 'changed the menu' }[g.field] || 'made a change';
   return who + ' ' + what;
 }
-const pzNoArea = (p) => pzWhy(p, p.row) === 'owner' && !p.city_id && Array.isArray(p.needs) && !p.needs.some((k) => !/^(area|city)$/.test(k));   // finished but for the area, which is for staff to set
+const pzNoArea = (p) => pzWhy(p, p.row) === 'owner' && !p.city_id && Array.isArray(p.needs) && !p.needs.some((k) => /^(photos|pin)$/.test(k));   // W-591: its photo and spot are in, so only the area is left, which is for staff to set
 const pzTheirs = (p) => !!(p && p.row && p.row.wait);   // P-043: made for a business and not on Suna yet, so what's missing is theirs to add
 const pzCheck = (e, theirs) => { const x = {}; if (!e.name.trim()) x.name = 'Add a name.'; if (!e.kind && !theirs) x.kind = 'Pick a kind.'; if (!e.area && !theirs) x.area = 'Pick an area.'; if (Object.keys(pzBad(e.days)).length) x.hours = 'Some times overlap.'; return x; };
 /** Only what changed, in the server's names. */
@@ -22565,10 +22565,11 @@ async function pzPlace(id) {
     if (p.row && p.row.wait && p.category === 'Other') p.category = ''; }   // the column can't be empty: 'Other' on a business's new place is 'Not set'
   if (!p) { box.innerHTML = pzBar('Place', pzRows || pzFresh ? 'find' : '') + pzErr; return; } pzCur = p; pzEd = { name: p.name || '', kind: p.category || '', address: p.address || '', area: p.city_id || '', about: p.about || '', days: pzDays(p.hours), added: [], cred: { who: '', name: '', link: '' }, open: false, dirty: false }; pzAsk = ''; pzOpen = null; pzPage();
 }
-/** P-021: a hidden place says why, what it still needs (each one opens its field), and has the button that shows it. */
+/** W-591 (Brian 29 Dec 16:4x): a business's place needs one photo, its spot and our area to show; hours and story only read as still to add.
+    P-021: a hidden place says why, what it still needs (each one opens its field), and has the button that shows it. */
 function pzOff(p) {
-  const why = pzWhy(p, p.row), his = why === 'owner', area = pzNoArea(p), m = his ? (area ? ['area'] : []) : pzMiss(p, p.row), say = { us: 'Hidden by our team', deleted: 'Deleted by our team', held: 'Held back by a check', shut: 'Closed for good', new: 'Not on Suna yet', owner: 'Shows when their set-up is finished', old: 'Not on Suna' }[why], ours = why === 'us' || why === 'deleted';
-  return '<div class="pl-card pz-now pz-off" id="pz-off"><span class="pz-t"><b>' + (area ? seTag('bad', 'Needs an area') : his ? 'Shows when their set-up is finished' : say) + '</b>' + (his ? '' : '<small>' + (why === 'held' ? 'It can’t be shown from here' : why === 'shut' ? 'It stays off Suna' : ours ? 'Show it when you’re ready' : m.length ? 'Add what’s missing first' : 'It has everything it needs') + '</small>') + '</span>'
+  const why = pzWhy(p, p.row), his = why === 'owner', area = pzNoArea(p), pic = Array.isArray(p.needs) ? !p.needs.includes('photos') : !!(p.photos || []).length, more = his ? [p.hours ? '' : 'hours', (p.owners || []).some((o) => o.story || o.story2) ? '' : 'story'].filter(Boolean) : [], m = his ? (area ? ['area'] : []) : pzMiss(p, p.row), say = { us: 'Hidden by our team', deleted: 'Deleted by our team', held: 'Held back by a check', shut: 'Closed for good', new: 'Not on Suna yet', owner: 'Shows when their set-up is finished', old: 'Not on Suna' }[why], ours = why === 'us' || why === 'deleted';
+  return '<div class="pl-card pz-now pz-off" id="pz-off"><span class="pz-t"><b>' + (area ? seTag('bad', 'Needs an area') : his ? (pic ? 'Not on Suna yet' : 'Needs a photo from them') : say) + '</b>' + (his ? (more.length && !area ? '<small>Still to add: ' + more.join(' and ') + '</small>' : '') : '<small>' + (why === 'held' ? 'It can’t be shown from here' : why === 'shut' ? 'It stays off Suna' : ours ? 'Show it when you’re ready' : m.length ? 'Add what’s missing first' : 'It has everything it needs') + '</small>') + '</span>'
     + (why === 'held' || why === 'shut' ? '' : his && !m.length ? '' : m.length && !ours ? '<span class="pz-ms">' + m.map((k) => cmB('data-pz-need="' + k + '" aria-label="Add the ' + PZ_NEED[k].toLowerCase() + '"', PZ_NEED[k])).join('') + '</span>' : cmB('data-pz-show', 'Show on Suna', 'go')) + '</div>';
 }
 /** Puts it on the app. 'live', or why not. A finished new place goes through the server's own check, which can still say no. */
