@@ -3627,7 +3627,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v289';
+const BUILD = 'field-v290';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -18650,20 +18650,22 @@ function pmDraw() {
 }
 function pmMark(el) { for (const x of $('pm-main').querySelectorAll('.pm-row.on')) x.classList.remove('on'); el.classList.add('on'); }
 function pmToast(text) { let t = $('pm-toast'); if (!t) { t = document.createElement('div'); t.id = 'pm-toast'; t.className = 'pl-toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); } t.textContent = text; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => { t.hidden = true; }, 4000); }
-/** The claim side panel. */
+/** The claim side panel. v290 (Dex 29 Dec 15:22): on a place with an owner, 'Close it' when it's their own, else 'Ask the owner to add them'. */
+const PM_ADD = 'This place already has an owner. Ask them to add you.';
 function pmClaimSide(c) {
   if (!c) return;
-  const chk = pmChecks(c), wait = pmWaiting(c), first = String(c.name || '').trim().split(/\s+/)[0] || 'They';
+  const chk = pmChecks(c), wait = pmWaiting(c), first = String(c.name || '').trim().split(/\s+/)[0] || 'They', who = c.owned ? c.whose || '' : '';   // v290: 'theirs' or 'other'
   const role = { owner: 'owner', manager: 'manager', staff: 'staff' }[c.role] || c.role || '';
   const sd = erSide(erSideHead('Claim: ' + c.place, escapeHtml([c.name + (role ? ', ' + role : ''), c.email, 'Sent ' + plWhen(c.created_at)].filter(Boolean).join('. ')))
-    + (c.owned ? '<p class="pm-warn">This place already has an owner.</p>' : '') + (c.other_claims ? '<p class="pm-warn">' + pmPlural(c.other_claims, 'other claim', 'other claims') + ' for this place.</p>' : '')
+    + (c.owned ? '<p class="pm-warn">' + (who === 'theirs' ? 'They already have this place.' : 'This place already has an owner.') + '</p>' : '') + (c.other_claims ? '<p class="pm-warn">' + pmPlural(c.other_claims, 'other claim', 'other claims') + ' for this place.</p>' : '')
     + (c.status === 'ask_more' && c.ask_reason ? '<p class="pm-asked"><b>Asked for more</b>' + escapeHtml(c.ask_reason) + '</p>' : '')
     + '<div class="pm-claim"><div class="pm-proof" id="pm-proof">' + (c.proof_path ? '<button type="button" class="ghost" id="pm-proof-go">Show the proof</button>' : '<span class="sub">' + (c.method === 'licence' ? 'No file sent.' : 'No file for this method.') + '</span>') + '</div>'
     + '<div class="pm-checks">' + chk.map(([k, l, s]) => '<div class="pm-ck' + (s === 'unused' ? ' off' : '') + '"><button type="button" class="pm-st ' + s + '" data-pm-ck="' + k + '"' + (s === 'unused' || (k === 'email_domain' && c.domain_match) ? ' disabled' : '') + ' aria-label="' + escapeHtml(l) + ': ' + (s === 'match' ? 'matches' : s === 'check' ? 'check' : 'not used') + '">' + (s === 'match' ? 'Matches' : s === 'check' ? 'Check' : 'Not used') + '</button><span>' + escapeHtml(l) + '</span></div>').join('')
     + (wait ? '<p class="sub pm-wait">' + escapeHtml(wait) + '</p>' : '') + '</div></div>'
-    + '<label class="pm-lbl" for="pm-why">Ask for more (' + escapeHtml(first) + ' sees it word for word)</label><textarea id="pm-why" rows="2" maxlength="400" placeholder="e.g. A photo of the licence on your wall"></textarea>'
-    + '<div class="pm-acts"><button type="button" class="ghost" data-pm-do="no">No</button><button type="button" class="ghost" data-pm-do="ask_more">Ask for more</button><button type="button" class="primary" data-pm-do="approve"' + (c.owned ? ' disabled' : '') + '>Approve</button></div>'
-    + '<p class="sub" id="pm-msg" role="status">Approve emails ' + escapeHtml(first) + ' a Log in link' + (c.menu_waiting ? ' and puts the menu live' : '') + '.</p>', 'pm');
+    + (who === 'theirs' ? '<div class="pm-acts"><button type="button" class="primary" data-pm-do="close">Close it</button></div><p class="sub" id="pm-msg" role="status">No email is sent.</p>' : '<label class="pm-lbl" for="pm-why">Ask for more (' + escapeHtml(first) + ' sees it word for word)</label><textarea id="pm-why" rows="2" maxlength="400" placeholder="e.g. A photo of the licence on your wall"></textarea>'
+    + '<div class="pm-acts"><button type="button" class="ghost" data-pm-do="no">No</button><button type="button" class="ghost" data-pm-do="ask_more">Ask for more</button>' + (who === 'other' ? '<button type="button" class="primary" data-pm-do="add" style="flex-basis:100%">Ask the owner to add them</button>' : '<button type="button" class="primary" data-pm-do="approve"' + (c.owned ? ' disabled' : '') + '>Approve</button>') + '</div>'
+    + '<p class="sub" id="pm-msg" role="status">' + (who === 'other' ? 'Emails ' + escapeHtml(first) + ': ' + PM_ADD : 'Approve emails ' + escapeHtml(first) + ' a Log in link' + (c.menu_waiting ? ' and puts the menu live' : '') + '.') + '</p>'), 'pm');
+  if (c.owned && c.whose === undefined) { c.whose = ''; pmRpc('panel_claim_owner', { p_claim: c.id }).then((w) => { c.whose = w; if (pmSel !== 'c:' + c.id || !$('pm-why')) return; const v = $('pm-why').value; pmClaimSide(c); if ($('pm-why')) $('pm-why').value = v; }, () => { delete c.whose; }); }   // before its SQL: as it was
   sd.onclick = async (ev) => {
     if (ev.target.closest('[data-er-x]')) { pmSel = null; erSide(null, 'pm'); for (const x of $('pm-main').querySelectorAll('.pm-row.on')) x.classList.remove('on'); return; }
     if (ev.target.closest('#pm-proof-go')) { const b = ev.target.closest('#pm-proof-go'); b.disabled = true; b.textContent = 'Opening…';
@@ -18674,14 +18676,16 @@ function pmClaimSide(c) {
       const ok = await pmRpc('panel_place_claim_checks', { p_claim_id: c.id, p_checks: { [k]: next } }).then(() => true, () => false);
       if (ok) { c.checks = Object.assign({}, c.checks, { [k]: next }); pmClaimSide(c); } else { ck.disabled = false; } return; }
     const d = ev.target.closest('[data-pm-do]'); if (!d) return;
-    const why = $('pm-why').value.trim(), msg = $('pm-msg');
+    const msg = $('pm-msg');
+    if (d.dataset.pmDo === 'close') { d.disabled = true; d.textContent = 'Closing…'; try { await pmRpc('panel_claim_close', { p_claim: c.id }); pmToast('Claim closed'); pmSel = null; erSide(null, 'pm'); pmRender(); } catch (e) { d.disabled = false; d.textContent = 'Close it'; msg.textContent = 'That didn’t close. Try again.'; msg.className = 'err'; } return; }
+    const add = d.dataset.pmDo === 'add', why = add ? PM_ADD : $('pm-why').value.trim();
     if (d.dataset.pmDo === 'ask_more' && why.length < 3) { msg.textContent = 'Add what you need from ' + first + '.'; msg.className = 'err'; $('pm-why').focus(); return; }
     for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = true; d.textContent = 'Sending…';
     try {
-      const j = await pmCall({ action: 'panel_decide', claim_id: c.id, decision: d.dataset.pmDo, reason: why || undefined });
-      pmToast(d.dataset.pmDo === 'approve' ? c.place + ' is ' + first + '’s now' : d.dataset.pmDo === 'ask_more' ? 'Asked ' + first + ' for more' : 'Told ' + first + ' no');
+      const j = await pmCall({ action: 'panel_decide', claim_id: c.id, decision: add ? 'no' : d.dataset.pmDo, reason: why || undefined });
+      pmToast(d.dataset.pmDo === 'approve' ? c.place + ' is ' + first + '’s now' : d.dataset.pmDo === 'ask_more' ? 'Asked ' + first + ' for more' : add ? 'Told ' + first + ' to ask the owner' : 'Told ' + first + ' no');
       const mb = d.dataset.pmDo === 'approve' ? mbKeep(j.landmark_id || c.landmark_id, j) : null; pmSel = null; erSide(null, 'pm'); if (mb) pmDone(c, mb, j.landmark_id || c.landmark_id); pmRender();
-    } catch (e) { msg.textContent = e.message && e.message !== 'place-owner 500' && !(e instanceof TypeError) ? e.message : 'That didn’t send. Try again.'; msg.className = 'err'; for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = false; d.textContent = { no: 'No', ask_more: 'Ask for more', approve: 'Approve' }[d.dataset.pmDo]; }
+    } catch (e) { msg.textContent = e.message && e.message !== 'place-owner 500' && !(e instanceof TypeError) ? e.message : 'That didn’t send. Try again.'; msg.className = 'err'; for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = false; d.textContent = { no: 'No', ask_more: 'Ask for more', add: 'Ask the owner to add them', approve: 'Approve' }[d.dataset.pmDo]; }
   };
 }
 /** A claim just approved, when a membership came with it (Brian 25 Dec 16:33). */

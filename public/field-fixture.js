@@ -631,6 +631,7 @@
     if (b.p_do === 'join') { var o = LEADS.find(function (x) { return x.id === b.p_other; }); LEADS_OUT[o.id] = [o, r.people, r.same]; r.people = r.people.concat(o.people); r.same = []; LEADS = LEADS.filter(function (x) { return x !== o; }); return true; }
     var u = LEADS_OUT[b.p_other]; LEADS.push(u[0]); r.people = u[1]; r.same = u[2]; return true;
   }
+  if (/[?&]owned=/.test(Q)) RPC.panel_place_claims.forEach(function (x) { x.owned = true; });   // v290
   // P-038 Flagged posts: three public posts somebody reported, one of them reported by a tester. Made-up people.
   if (/[?&]fp=1/.test(Q)) {
     T.landmarks[0].name = 'Kasturi Walk'; T.landmarks[1].name = 'Central Market'; T.landmarks[2].name = 'Kopi Lorong';
@@ -874,6 +875,9 @@
         if (m[1] === 'explore_pay') { xe.paid_at = xb.p_day + 'T04:00:00Z'; xe.receipt_ref = xb.p_ref; return json({ ok: true }); } if (m[1] === 'explore_unpay') { xe.paid_at = null; xe.receipt_ref = null; return json({ ok: true }); }
         T.explore_scores = T.explore_scores.filter(function (r) { return !(r.entry_id === xb.p_entry_id && r.judge_id === ADMIN.id); }); T.explore_scores.push({ entry_id: xb.p_entry_id, judge_id: ADMIN.id, photos: xb.p_photos, captions: xb.p_captions, note: xb.p_note });
         if (!xl) T.explore_leaderboard_admin.push({ quest_id: xe.quest_id, entry_id: xe.id, social_handle: xe.social_handle, status: xe.status, flags: xe.flags, photos_avg: xb.p_photos, captions_avg: xb.p_captions, judges: 1, total_score: Math.round((xb.p_photos * 4 + xb.p_captions * 4 + 80 / 7) * 10) / 10 }); return json(null); }
+      if (m[1] === 'panel_claim_owner' || m[1] === 'panel_claim_close') { var ob = JSON.parse(init.body);   // v290
+        if (/[?&]owned=nosql/.test(location.search)) return json({ code: 'PGRST202', message: 'no function' }, 404); if (m[1] === 'panel_claim_owner') return json(ob.p_claim === id(4650) ? 'theirs' : 'other');
+        if (window.__closeBad) return json({ message: 'x' }, 400); RPC.panel_place_claims = RPC.panel_place_claims.filter(function (x) { return x.id !== ob.p_claim; }); return json(true); }
       if (m[1] === 'panel_place_claims') { var hb = {}; try { hb = JSON.parse(init && init.body) || {}; } catch (e) { hb = {}; } if (hb.p_status === 'human_check') return json(/[?&]robot=1/.test(location.search) ? HC : []); }   // W-584
       if (m[1] in RPC) return json(RPC[m[1]]);
       log(raw, 'RPC'); return json(null);
