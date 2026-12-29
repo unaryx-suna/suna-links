@@ -359,6 +359,14 @@ export function eventLD(event, url) {
 
 // ---- W-48 (2): the rows and labels on Ops's cleaner /e/ and /c/ ----
 
+/** W-514: a run longer than a day says only its last day, 'Ends Sun 3 Jan': it isn't open at 4 AM. An end at midnight is the night before. */
+export function runEnds(event, timeZone) {
+  const s = Date.parse(event.start_time), e = Date.parse(event.end_time);
+  if (!(e - s >= 86400000) || event.recurrence_type === 'weekly') return null;
+  const z = zoned(new Date(e), timeZone), end = new Date(z.hour === 0 && z.minute === 0 ? e - 60000 : e);
+  return `Ends ${fmtWeekday(end, timeZone)} ${fmtDate(end, timeZone, false)}`;
+}
+
 /**
  * The short orange label over an event: "On now, 2 PM to 7 PM", "Tonight,
  * 7:30 PM", "Today, 10 AM", "Sat 17 Oct, 8 PM", "From Sat 17 Oct". Shown in
@@ -369,6 +377,8 @@ export function eyebrow(event, timeZone, now = new Date()) {
   const end = new Date(event.end_time);
   const tonight = endOfLocalDay(now, timeZone);
   if (start <= now) {
+    const run = runEnds(event, timeZone);
+    if (run) return run;
     // Never 'until' (Ops - Design): a start and an end, or just the end when it began on an earlier day.
     if (end <= tonight) return sameLocalDay(start, end, timeZone) ? `On now, ${fmtTime(start, timeZone)} to ${fmtTime(end, timeZone)}` : `On now, ends ${fmtTime(end, timeZone)}`;
     return 'On now';

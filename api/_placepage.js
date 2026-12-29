@@ -10,6 +10,7 @@ import { LEGAL, LEGAL_CSS } from './_legal.js';   // W-447
 
 import { directions, saveInSuna, hasPin, googleMapsURL } from './_maps.js';
 import { heroSlides } from './_placemedia.js';
+import { runEnds } from './_clip.js';
 
 export const esc = (v) => String(v ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -275,7 +276,7 @@ export const FOOT = '<footer class="foot"><b>Suna</b>, things to do near you<nav
 
 function eventsCard(events, tz) {
   if (!events.length) return '';
-  return `<div class="card">${events.map((e) => `<a class="ev" href="/e/${esc(e.id)}"><div class="th">${img(e.image_url, '', '', 320)}</div><div class="t"><div class="d">${esc(Date.parse(e.start_time) < (e.now || Date.now()) ? 'On now' : dayLabel(e.start_time, tz))}</div><div class="n">${esc(e.name)}</div><div class="m">${esc(e.meta || (Number.isFinite(e.km) ? `${away(e.km)} away` : ''))}</div></div><div class="chev" aria-hidden="true">›</div></a>`).join('')}</div>`;
+  return `<div class="card">${events.map((e) => `<a class="ev" href="/e/${esc(e.id)}"><div class="th">${img(e.image_url, '', '', 320)}</div><div class="t"><div class="d">${esc(Date.parse(e.start_time) < (e.now || Date.now()) ? (runEnds(e, tz || 'Asia/Kuala_Lumpur') || 'On now') : dayLabel(e.start_time, tz))}</div><div class="n">${esc(e.name)}</div><div class="m">${esc(e.meta || (Number.isFinite(e.km) ? `${away(e.km)} away` : ''))}</div></div><div class="chev" aria-hidden="true">›</div></a>`).join('')}</div>`;
 }
 
 const CATEGORY_WORDS = { 'Culinary Spot': 'Food', 'Cafe & Workspace': 'Cafe', 'Nature & Parks': 'Park', 'Sacred Space': 'Sacred space',

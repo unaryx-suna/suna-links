@@ -192,7 +192,8 @@ await t('eyebrow: on now with start and end (closes today), never until, on now,
   const n = new Date('2027-03-05T04:00:00Z'); // 12:00 in KL
   assert.equal(eyebrow({ start_time: '2027-03-05T01:00:00Z', end_time: '2027-03-05T11:00:00Z' }, tz, n), 'On now, 9 AM to 7 PM');
   assert.equal(eyebrow({ start_time: '2027-03-04T13:00:00Z', end_time: '2027-03-05T11:00:00Z' }, tz, n), 'On now, ends 7 PM');   // began yesterday
-  assert.equal(eyebrow({ start_time: '2027-03-01T01:00:00Z', end_time: '2027-04-05T11:00:00Z', recurrence_type: 'period' }, tz, n), 'On now');
+  assert.equal(eyebrow({ start_time: '2027-03-01T01:00:00Z', end_time: '2027-04-05T11:00:00Z', recurrence_type: 'period' }, tz, n), 'Ends Mon 5 Apr');   // W-514: true at any hour
+  assert.equal(eyebrow({ start_time: '2027-03-01T01:00:00Z', end_time: '2027-03-06T16:00:00Z' }, tz, n), 'Ends Sat 6 Mar');   // midnight is the night before
   assert.equal(eyebrow({ start_time: '2027-03-05T11:30:00Z', end_time: '2027-03-05T14:00:00Z' }, tz, n), 'Tonight, 7:30 PM');
   assert.equal(eyebrow({ start_time: '2027-03-05T06:00:00Z', end_time: '2027-03-05T08:00:00Z' }, tz, n), 'Today, 2 PM');
   assert.equal(eyebrow({ start_time: '2027-03-06T12:00:00Z', end_time: '2027-03-06T14:00:00Z' }, tz, n), 'Sat 6 Mar, 8 PM');
