@@ -1376,6 +1376,7 @@
   .hr-plw { display: flex; align-items: center; gap: 6px; margin-top: 2px; } .hr-pl { display: block; color: var(--muted); font-size: 13px; font-weight: 500; } .hr-pl.hr-red { color: #FF8A8A; } html.pnl .hr-pl.hr-red { color: #C2272D; }
   .hr-note { position: relative; display: inline-block; } .hr-note summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 14px; min-width: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center; } .hr-note summary::-webkit-details-marker { display: none; }
   .hr-note span { position: absolute; z-index: 5; left: 0; top: 100%; width: 220px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 13px; font-weight: 500; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  #tp-remote { margin: 14px 0 18px; } #tp-remote .seg button { flex: 1; min-width: 0; min-height: 44px; } #tp-remote .sub { margin: 8px 0 0; } .hr-ed.hr-rm { display: block; padding: 4px 0 0; text-align: left; } .sm-btn.sm-rm { margin-top: 10px; } #sm-far-rm ~ #sm-far-ask { flex: 1 0 100%; } .sm-far-b:has(#sm-far-rm) { flex-wrap: wrap; }
   .hr-ed { background: none; border: 0; padding: 0 0 0 6px; width: auto; min-height: 0; color: var(--lil); font-weight: 700; font-size: 13px; cursor: pointer; }
   .hr-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px; font-size: 12px; font-weight: 800; background: var(--line); color: var(--text); margin: 4px 4px 0 0; }
   .hr-chip.red { background: rgba(229,72,77,.18); color: #FF8A8E; } .hr-chip.ok { background: #2F6B3A; color: #fff; }
@@ -3105,6 +3106,7 @@
       <h2 class="sec-h" id="tp-can" style="margin-top:8px"></h2>
       <div id="tp-access"></div>
       <p class="tm-fine">Tasks, shifts and hours are always on.</p>
+      <div id="tp-remote" hidden></div>
       <button class="danger" type="button" id="tp-remove">Remove access</button>
       <p class="sub" id="tp-note" hidden></p>
     </section>
@@ -3630,7 +3632,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v298';
+const BUILD = 'field-v301';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -16005,7 +16007,7 @@ function tmCanClockIn(shift, now) { return !!shift && now >= Date.parse(shift.st
 function tmStatusLine(shift, last, now) {
   if (!shift) return { dot: false, text: 'Off today' };
   const st = tmToday(shift, last, now);
-  if (st === 'in' || st === 'ending') return { dot: true, text: 'In since ' + tmClock(Date.parse(last.at)) + ', shift ' + tmRange(shift.starts_at, shift.ends_at) };
+  if (st === 'in' || st === 'ending') return { dot: true, text: 'In since ' + tmClock(Date.parse(last.at)) + (last.place_kind === 'remote' ? ', remote' : '') + ', shift ' + tmRange(shift.starts_at, shift.ends_at) };
   if (st === 'done' && last && last.shift_id === shift.id) return { dot: false, text: 'Clocked out ' + tmClock(Date.parse(last.at)) + ', shift ' + tmRange(shift.starts_at, shift.ends_at) };
   return { dot: false, text: 'Shift ' + tmRange(shift.starts_at, shift.ends_at) };
 }
@@ -16063,6 +16065,7 @@ function tmCopyLine(c) {
 }
 const TM_ACCESS = [['events', 'Events happening'], ['leads', 'Leads they send'], ['finish', 'Finish these (places)'], ['event_photos', 'Event photos'], ['claims', 'Claims and organisers'], ['orders', 'Orders and payments'], ['stickers', 'QR stickers']];
 const TM_REASON = {
+  no_days_left: 'No remote days left this week.', not_allowed: 'Remote isn’t on for you.', not_office_shift: 'This shift is at its place.', not_remote: 'Clock out at the office.',   // P-057
   not_at_office: 'You’re not at the office.', no_shift: 'No shift to clock in to right now.', already_in: 'You’re already clocked in.',
   not_in: 'You’re not clocked in.', no_location: 'Couldn’t read your location. Try again.',
   not_at_event: 'You’re not at the event yet.', no_event_pin: 'This event has no map pin yet. Ask Brian.',   // W-409
@@ -16341,7 +16344,7 @@ async function tmLoadTeam0() {
   const [st, sh, ev, rq, hr] = await Promise.all([
     db.from('staff').select('id,name,email,active,link_ct,created_at,docs_agreement,start_date').eq('active', true).order('created_at'),
     db.from('shifts').select('*').gte('day', tmAddDays(mon, -7)).lte('day', tmAddDays(mon, 27)),
-    db.from('clock_events').select('staff_id,shift_id,kind,at').gte('at', new Date(now - 2 * 86400000).toISOString()),
+    db.from('clock_events').select('staff_id,shift_id,kind,at,place_kind').gte('at', new Date(now - 2 * 86400000).toISOString()),
     db.from('shift_requests').select('*').eq('status', 'pending').order('created_at'),
     db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
   ]);
@@ -18120,7 +18123,7 @@ async function smLoad() {
   const now = Date.now(), today = tmDay(now), mon = tmMonday(today);
   const [sh, ev, rq, hr] = await Promise.all([
     db.from('shifts').select('*').eq('staff_id', tmMe.id).gte('day', tmAddDays(today, -14)).lte('day', tmAddDays(today, 21)).order('day'),
-    db.from('clock_events').select('shift_id,kind,at,edited_by').eq('staff_id', tmMe.id).gte('at', new Date(now - 15 * 86400000).toISOString()),
+    db.from('clock_events').select('shift_id,kind,at,edited_by,place_kind').eq('staff_id', tmMe.id).gte('at', new Date(now - 15 * 86400000).toISOString()),
     db.from('shift_requests').select('*').eq('staff_id', tmMe.id).gte('for_day', tmAddDays(today, -1)).order('created_at', { ascending: false }),
     db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
   ]);
@@ -18131,6 +18134,7 @@ async function smLoad() {
   await tmLoadOffice().catch(() => {});   // W-407: 'At <office>' under the shift
   // W-442: today's shift with its place (office, another place or a Suna event), counts and QR opens, from the server.
   smToday = await db.rpc('staff_shift_today').then((r) => (r.error || !r.data ? null : r.data.shift), () => null);
+  smRemote = await db.rpc('staff_remote_mine').then((r) => (r.error ? null : r.data), () => null);   // P-057: null before its SQL, {on: false} without the permission
   smObj = await db.rpc('staff_objectives_today').then((r) => (Array.isArray(r.data) ? r.data : []), () => []);   // W-463
   smCountsFlush();
   await smLoadEvents().catch(() => {});      // part 3
@@ -18168,9 +18172,9 @@ function smRenderToday() {
     card.innerHTML = '<p class="sm-k">Today</p><p class="sm-big">No shift today</p>' + (next ? '<p class="sm-line">Next: ' + tmEsc(tmDayShort(next.day)) + ', ' + tmEsc(tmRange(next.starts_at, next.ends_at)) + '</p>' : '');
   } else if (st === 'in' || st === 'ending') {
     const evt = sh.place_kind === 'event';   // W-463: an event shift never clocks out; it ends by itself at the end time
-    card.innerHTML = '<p class="sm-k">In since ' + tmEsc(tmClock(Date.parse(last.at))) + '</p><p class="sm-big">' + (evt ? 'Ends by itself at ' : 'Shift ends ') + tmEsc(tmClock(Date.parse(sh.ends_at))) + '</p>' + smAt(sh)
+    card.innerHTML = '<p class="sm-k">In since ' + tmEsc(tmClock(Date.parse(last.at))) + '</p><p class="sm-big">' + (evt ? 'Ends by itself at ' : 'Shift ends ') + tmEsc(tmClock(Date.parse(sh.ends_at))) + '</p>' + (smIsRemote(last) ? '<p class="sm-at">Remote</p>' : smAt(sh))
       + (evt ? '' : '<button class="ghost sm-btn" type="button" id="sm-out">Clock out</button>') + '<p class="sm-msg" id="sm-msg" role="status" hidden></p>';
-    if (!evt) $('sm-out').onclick = () => smClock('out');
+    if (!evt) $('sm-out').onclick = (e) => (smIsRemote(last) ? smClockRemote('out', e.currentTarget) : smClock('out'));
     if (evt) stay.hidden = true;
     if (st === 'ending' && !evt) {
       $('sm-stay-h').textContent = 'Your shift ends in ' + tmDur((Date.parse(sh.ends_at) - now) / 60000);
@@ -18185,10 +18189,11 @@ function smRenderToday() {
     card.innerHTML = '<p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p>' + smAt(sh)
       + '<p class="sm-msg" id="sm-msg" role="status" hidden></p>'
       + '<button class="primary sm-btn" type="button" id="sm-in"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Clock in</button>'
+      + (smRemoteCan(smRemote, sh) === 'go' ? '<button class="ghost sm-btn sm-rm" type="button" id="sm-remote"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Remote</button>' : '') + (smRemoteCan(smRemote, sh) ? '<p class="sm-line" id="sm-rm-left">' + smRemoteLine(smRemote) + '</p>' : '')
       + (tmCanClockIn(sh, now) ? '' : '<p class="sm-line">Opens at ' + tmEsc(tmClock(Date.parse(sh.starts_at) - 30 * 60000)) + '.</p>')
       + (sh.place_kind === 'event' ? '<p class="sm-line">No clock-out on events. It ends by itself at ' + tmEsc(tmClock(Date.parse(sh.ends_at))) + '.</p>' : '')
       + '<button class="linkish sm-ask" type="button" id="sm-ask-link">Ask for a different time</button>';
-    $('sm-in').onclick = () => smClock('in');
+    $('sm-in').onclick = () => smClock('in'); if ($('sm-remote')) $('sm-remote').onclick = (e) => smClockRemote('in', e.currentTarget);
     $('sm-ask-link').onclick = () => { smTab = 'ask'; smRender(); };
     $('sm-far').hidden = true;
   }
@@ -18216,16 +18221,33 @@ function smAt(sh) {
 function smSay(text) { const m = $('sm-msg'); if (m) { m.hidden = !text; m.classList.remove('sm-loc'); m.textContent = text || ''; } }
 /* ── W-442 (staff): too far from the shift's place; the event day with counters ── */
 let smToday = null;
+/* P-057 (Brian 30 Dec): Remote, for the one person who has it; the server counts the days and refuses the rest. No position is asked for or sent. */
+let smRemote = null;
+const smIsRemote = (last) => !!last && last.kind === 'in' && last.place_kind === 'remote';
+/** What her Today offers for an office shift: null (nothing at all), 'go' or 'none'. Pure. */
+function smRemoteCan(rm, sh) { return !rm || !rm.on || !sh || (sh.place_kind && sh.place_kind !== 'office') ? null : rm.today || rm.left > 0 ? 'go' : 'none'; }
+const smRemoteLine = (rm) => (rm.today ? 'Today is a remote day' : rm.left > 0 ? rm.left + ' remote ' + (rm.left === 1 ? 'day' : 'days') + ' left' : 'No remote days left this week');
+async function smClockRemote(kind, b) {
+  const word = b.textContent; b.disabled = true; b.textContent = kind === 'in' ? 'Clocking in…' : 'Clocking out…'; smSay('');
+  const { data, error } = await db.rpc('staff_clock_remote', { p_kind: kind }).then((r) => r, () => ({ error: true }));
+  if (error || !data || !data.ok) {
+    b.disabled = false; b.textContent = word;
+    if (data && ['no_days_left', 'not_allowed', 'already_in', 'not_in'].includes(data.reason)) { await smLoad().catch(() => {}); smRender(); }
+    smSay(error || !data ? 'Didn’t go through. Try again.' : TM_REASON[data.reason] || 'Didn’t go through. Try again.'); return;
+  }
+  await smLoad().catch(() => {}); smRender();
+}
 function smTooFar(d, kind = 'in') {   // W-452c (Dex 13:4x: clock-out needs the work place too): the same card, worded for clock-out
   const t = smToday || {}, name = d.place_name || t.place_name || (tmOffice && tmOffice.name) || 'the office', r = d.radius_m || t.radius_m || 150;
   const far = Number(d.distance_m);
   const away = isFinite(far) ? (far >= 1000 ? (Math.round(far / 100) / 10) + ' km' : Math.round(far) + ' m') : '';
   const box = $('sm-far'); box.hidden = false;
-  const out = kind === 'out';
+  const out = kind === 'out', rm = out || d.reason === 'not_at_place' ? null : smRemoteCan(smRemote, smShifts.find((s) => s.day === tmDay(Date.now())));   // P-057
   box.innerHTML = '<b>' + (out ? 'Clock out at ' + tmEsc(name) : 'You’re not at ' + tmEsc(name)) + '</b><p>' + (away ? 'You’re ' + tmEsc(away) + ' away. ' : '') + (out ? 'Clock-out works within ' + tmEsc(String(r)) + ' m, so go back there to clock out. Can’t? Ask Brian to clock you out.' : 'Clock-in works within ' + tmEsc(String(r)) + ' m.') + '</p>'
-    + '<div class="sm-far-b"><button class="ghost" type="button" id="sm-far-retry">Try again</button>' + (out ? '' : '<button class="ghost" type="button" id="sm-far-ask">Ask for a different time</button>') + '</div>';
+    + (rm === 'none' ? '<p>' + smRemoteLine(smRemote) + '</p>' : '') + '<div class="sm-far-b"><button class="ghost" type="button" id="sm-far-retry">Try again</button>' + (rm === 'go' ? '<button class="ghost" type="button" id="sm-far-rm">Remote</button>' : '') + (out ? '' : '<button class="ghost" type="button" id="sm-far-ask">Ask for a different time</button>') + '</div>';
   box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');   // shakes once (off under reduced motion)
   $('sm-far-retry').onclick = () => { box.hidden = true; smClock(kind); };
+  if (rm === 'go') $('sm-far-rm').onclick = (e) => smClockRemote('in', e.currentTarget);
   if (!out) $('sm-far-ask').onclick = () => { smTab = 'ask'; smRender(); };
   const btn = $(out ? 'sm-out' : 'sm-in'); if (btn) { btn.disabled = false; btn.textContent = out ? 'Clock out' : 'Clock in'; }
 }
@@ -19289,7 +19311,7 @@ function tpPageOpen(p) {
   tpPerson = p; cePerson = p; tpWeek = tmMonday(tmDay(Date.now()));
   $('tp-av').textContent = (p.name || '?').slice(0, 1).toUpperCase();
   const since = p.start_date || tmDay(Date.parse(p.created_at)); $('tp-sub').textContent = 'Host since ' + tmDayShort(since).replace(/^\w+ /, '');
-  tpTabShow('hours'); hrPopClose(); tpHoursDraw(p);
+  tpTabShow('hours'); hrPopClose(); tpHoursDraw(p); tpRemoteLoad(p);
   tpIsViewer().then((v) => { $('tp-docs-none').hidden = v; });
 }
 $('tp-wk-prev').onclick = () => { tpWeek = tmAddDays(tpWeek, -7); if (tpPerson) tpHoursDraw(tpPerson); };
@@ -19308,19 +19330,22 @@ function hrDist(m) { return m == null ? '' : m < 1000 ? Math.round(m) + ' m' : (
 function hrPlaceLine(pl, staff) {
   if (!pl) return '';
   let line = '';
-  if (pl.source === 'auto') line = '<small class="hr-pl">Auto at shift end</small>';
+  if (pl.place_kind === 'remote') line = '<small class="hr-pl">Remote' + (pl.source === 'auto' ? ', auto at shift end' : '') + '</small>';   // P-057
+  else if (pl.source === 'auto') line = '<small class="hr-pl">Auto at shift end</small>';
   else if (pl.source === 'admin') line = staff ? '<small class="hr-pl">Added by an admin</small>' : '';   // the admin view already says 'Added by you' / 'Edited by you'
   else if (pl.place_name && pl.at_place === false) line = '<small class="hr-pl hr-red">' + tmEsc(hrDist(pl.distance_m) + ' from ' + pl.place_name) + '</small>';
   else if (pl.place_name) line = '<small class="hr-pl">' + tmEsc('At ' + pl.place_name + (pl.distance_m != null ? ', ' + hrDist(pl.distance_m) : '')) + '</small>';
   const note = pl.note ? '<details class="hr-note"><summary title="' + tmEsc(pl.note) + '" aria-label="Note">&#9998;</summary><span>' + tmEsc(pl.note) + '</span></details>' : '';
   return line || note ? '<span class="hr-plw">' + line + note + '</span>' : '';
 }
+/** Admin: a day changes between Office and Remote, only for somebody who may work remotely or a day that is remote already. Pure. */
+function hrRemoteBtn(r, pl, on) { const k = (pl && pl.place_kind) || 'office'; return !r.in_at || !r.shift_start || !(k === 'remote' || (k === 'office' && on)) ? '' : '<button type="button" class="hr-ed hr-rm" data-hr-rm="' + (k === 'remote' ? 'office' : 'remote') + '" data-day="' + r.day + '">' + (k === 'remote' ? 'Make it Office' : 'Make it Remote') + '</button>'; }
 function hrRowHTML(r, today, staff, name) {
   const t = (iso) => iso ? hrClock(Date.parse(iso)) : '';
   const shift = r.shift_start ? tmClock(Date.parse(r.shift_start)) + ' to ' + tmClock(Date.parse(r.shift_end)) : 'No shift';
   const was = (orig, by) => (!staff && by) ? '<small>' + (orig ? 'Edited by you, was ' + tmEsc(t(orig)) : 'Added by you') + '</small>' : '';
   const ed = (kind, id) => staff ? '' : '<button type="button" class="hr-ed" data-hr-ed="' + kind + '" data-id="' + tmEsc(id || '') + '" data-day="' + r.day + '">' + (id ? 'Edit' : 'Add ' + kind) + '</button>';
-  const inCell = r.in_at ? '<b>' + tmEsc(t(r.in_at)) + '</b>' + ed('in', r.in_id) + was(r.in_orig, r.in_by_admin) + hrPlaceLine(hrPlaces[r.in_id], staff) : (r.day <= today && r.shift_start && Date.parse(r.shift_start) < Date.now() ? '<span class="dim">Not clocked in</span>' + ed('in', null) : '<span class="dim">—</span>');
+  const inCell = r.in_at ? '<b>' + tmEsc(t(r.in_at)) + '</b>' + ed('in', r.in_id) + was(r.in_orig, r.in_by_admin) + hrPlaceLine(hrPlaces[r.in_id], staff) + (staff ? '' : hrRemoteBtn(r, hrPlaces[r.in_id], tpRm > 0)) : (r.day <= today && r.shift_start && Date.parse(r.shift_start) < Date.now() ? '<span class="dim">Not clocked in</span>' + ed('in', null) : '<span class="dim">—</span>');
   let outCell;
   if (r.out_at && !r.open) outCell = '<b>' + tmEsc(t(r.out_at)) + '</b>' + ed('out', r.out_id) + was(r.out_orig, r.out_by_admin) + hrPlaceLine(hrPlaces[r.out_id], staff);
   else if (r.in_at && r.day < today) outCell = (staff ? '<span class="hr-red">Not clocked out</span>' : '<span class="dim">—</span>' + ed('out', null));
@@ -19339,6 +19364,22 @@ async function hrPlacesLoad(staff, from, to) {
   const { data } = await db.rpc('staff_clock_places', { p_staff: staff, p_from: from, p_to: to }).then((r) => r, () => ({ data: null }));
   for (const x of Array.isArray(data) ? data : []) hrPlaces[x.id] = x;
 }
+/* P-057: the person's Remote: off, or the most days a week. undefined before the SQL has run: then nothing shows. */
+let tpRm;
+async function tpRemoteLoad(p) {
+  tpRm = undefined; tpRemoteDraw(); const r = await db.from('staff').select('id,remote_days').eq('id', p.id).maybeSingle().then((x) => x, () => ({ error: true })); if (tpPerson !== p) return;
+  tpRm = r.error || !r.data ? undefined : r.data.remote_days; tpRemoteDraw(); if (tpRm > 0) tpHoursDraw(p);
+}
+function tpRemoteDraw(msg) {
+  const box = $('tp-remote'); box.hidden = tpRm === undefined || tpRm === null; if (box.hidden) { box.innerHTML = ''; return; }
+  box.innerHTML = '<label id="tp-rm-l">Remote days a week</label><div class="seg" role="group" aria-labelledby="tp-rm-l">' + [0, 1, 2, 3, 4, 5].concat(tpRm > 5 ? [tpRm] : []).map((n) => '<button type="button" data-tp-rm="' + n + '" aria-pressed="' + (n === tpRm) + '">' + (n || 'Off') + '</button>').join('') + '</div>' + (msg ? '<p class="sub" role="status">' + msg + '</p>' : '');
+}
+$('tp-remote').onclick = async (ev) => {
+  const b = ev.target.closest('[data-tp-rm]'), p = tpPerson; if (!b || !p || b.getAttribute('aria-pressed') === 'true') return; const n = Number(b.dataset.tpRm);
+  for (const x of $('tp-remote').querySelectorAll('button')) x.disabled = true;
+  const { data, error } = await db.rpc('staff_remote_set', { p_staff: p.id, p_days: n }).then((r) => r, () => ({ error: true })); if (tpPerson !== p) return;
+  if (error || !data || !data.ok) { tpRemoteDraw('Didn’t save. Try again.'); return; } tpRm = n; tpRemoteDraw(); tpHoursDraw(p);
+};
 async function tpHoursDraw(p) {
   const today = tmDay(Date.now()), sun = tmAddDays(tpWeek, 6);
   $('tp-wk-label').textContent = 'Week of ' + tmDayShort(tpWeek).replace(/^\w+ /, '');
@@ -19352,6 +19393,8 @@ async function tpHoursDraw(p) {
 $('tp-hours-list').onclick = async (ev) => {
   const e = ev.target.closest('[data-hr-ed]');
   if (e) { hrPopOpen(e, tpPerson, e.dataset.hrEd, e.dataset.id || null, e.dataset.day); return; }
+  const rd = ev.target.closest('[data-hr-rm]');   // P-057
+  if (rd && tpPerson) { const p = tpPerson; rd.disabled = true; const { data } = await db.rpc('staff_remote_day', { p_staff: p.id, p_day: rd.dataset.day, p_remote: rd.dataset.hrRm === 'remote' }).then((r) => r, () => ({ data: null })); if (!data || !data.ok) { rd.disabled = false; rd.textContent = 'Didn’t save. Try again.'; return; } tpHoursDraw(p); tmLoadTeam().then(() => renderTeam()).catch(() => {}); return; }
   const x = ev.target.closest('[data-hr-x]');
   if (x && tpPerson) { x.disabled = true; const { data } = await db.rpc('staff_extra_decide', { p_staff: tpPerson.id, p_day: x.dataset.day, p_approve: x.dataset.hrX === 'yes' }).then((r) => r, () => ({ data: null }));
     if (!data || !data.ok) { x.disabled = false; return; } tpHoursDraw(tpPerson); wtTeamItems = wtTeamItems.filter((i) => !(i.kind === 'extra' && i.staff === tpPerson.id && i.day === x.dataset.day)); }

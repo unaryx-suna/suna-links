@@ -183,6 +183,8 @@
     if (ps) T.clock_events.push({ staff_id: AINA, shift_id: ps.id, kind: 'in', at: iso(Date.parse(ps.starts_at) - 2 * 60000) }, { staff_id: AINA, shift_id: ps.id, kind: 'out', at: ps.ends_at }); }
   if (ST === 'in' || ST === 'ending' || ST === 'done') T.clock_events.push({ staff_id: AINA, shift_id: aShift.id, kind: 'in', at: at(TODAY, '09:58') });
   if (ST === 'done') T.clock_events.push({ staff_id: AINA, shift_id: aShift.id, kind: 'out', at: aShift.ends_at });
+  if (/[?&]remin=1/.test(Q)) T.clock_events.forEach(function (e) { if (Date.parse(e.at) >= Date.parse(at(TODAY, '00:00'))) e.place_kind = 'remote'; });   // P-057
+  if (/[?&]rem=\d/.test(Q)) T.staff.forEach(function (s) { s.remote_days = s.id === AINA ? 3 : 0; });
   T.clock_events.forEach(function (e, i) { e.id = id(2100 + i); });   // W-426: ids; the first row edited by Brian
   if (T.clock_events[0]) Object.assign(T.clock_events[0], { original_at: iso(Date.parse(T.clock_events[0].at) + 25 * 60000), edited_by: ADMIN.id, edited_at: iso(NOW - H), edit_reason: 'Set-up on day 1' });
   var thu = addDay(MON, 10);
@@ -410,6 +412,9 @@
       { id: id(5011), kind: 'attend', staff_id: MEI, staff_name: 'Mei', event_id: EV1.id, title: EV1.name, starts_at: at(TODAY, '19:00'), ends_at: at(TODAY, '21:00'), place_text: 'Pavilion KL', link: null, why: 'Big crowd for the QR. Good for reels.', status: 'waiting', on_suna: true, event_image: PIC, others_going: 1, created_at: iso(NOW - 5 * 60000) },
       { id: id(5012), kind: 'host', staff_id: AINA, staff_name: 'Aina', event_id: null, title: 'Coffee for follows', starts_at: at(addDay(MON, 12), '09:00'), ends_at: at(addDay(MON, 12), '13:00'), place_text: 'Bangsar Village', link: null, why: 'Coffee for anyone who follows or downloads. Weekend crowd at the mall.', status: 'waiting', on_suna: false, event_image: null, others_going: 0, created_at: iso(NOW - 12 * 60000) }],
     panel_event_request_decide: { ok: true, status: 'approved', shift_id: id(5020), replaced_shift: true },
+    // P-057: ?rem=2 (days left this week), &remday=1 (today is one already); &remin=1 = in remotely now
+    staff_remote_mine: /[?&]rem=\d/.test(Q) ? { on: true, days: 3, left: Number(/[?&]rem=(\d)/.exec(Q)[1]), today: /[?&]rem(day|in)=1/.test(Q), in_now: /[?&]remin=1/.test(Q) } : { on: false, in_now: false },
+    staff_clock_remote: { ok: true, kind: 'in', place_kind: 'remote', left: 1 }, staff_remote_set: { ok: true, days: 2 }, staff_remote_day: { ok: true, changed: 2 },
     staff_shift_today: { shift: aShift ? (!PLACE ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'office', place_name: 'Studio Angsana', address: 'Jalan Angsana 5, Level 9', radius_m: 150, event_id: null, count_kinds: [], clocked_in_at: null, counts: {}, qr_opens_today: 0 } : PLACE_EV
       ? { id: aShift.id, starts_at: aShift.starts_at, ends_at: aShift.ends_at, place_kind: 'event', place_name: 'Coffee for follows', address: 'Bangsar Village, Jalan Telawi 1', radius_m: 300, event_id: COFFEE.id, count_kinds: OBJ ? [] : ['follows', 'downloads', 'coffees'],
           clocked_in_at: ST === 'in' || ST === 'ending' ? at(TODAY, '08:58') : null, counts: { follows: 23, downloads: 17, coffees: 31 }, qr_opens_today: 41 }
