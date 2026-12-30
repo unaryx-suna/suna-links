@@ -13,8 +13,8 @@ const dur = (m) => { const h = Math.floor(m / 60), x = m % 60; return h ? h + ' 
 const D = '2026-12-18', K = (c) => D + 'T' + c + ':00+08:00';
 const kev = (over) => ({ day: D, shift_start: K('13:00'), shift_end: K('15:00'), in_at: K('13:32'), out_at: K('15:07'), out_by_admin: true, open: false, worked_min: 95, late_min: 32, extra_min: 7, extra_from: K('15:00'), extra_to: K('15:07'), waiting_min: 0, approved_min: 7, not_approved_min: 0, paid_min: 95, ...over });
 await t("words: '32 min late, not paid' for Brian, '32 min late' for her; the Approve line with the name; the shift/paid line", () => {
-  assert.deepEqual(L.hrFlags(kev(), '2026-12-19', false).map((f) => f[1]), ['32 min late, not paid', '7 min extra, approved']);
-  assert.deepEqual(L.hrFlags(kev(), '2026-12-19', true).map((f) => f[1]), ['32 min late', '7 min extra, approved', 'Out changed by an admin']);
+  assert.deepEqual(L.hrFlags(kev(), '2026-12-19', false).map((f) => f[1]), ['32 min late', 'Not paid', '7 min extra, approved']);
+  assert.deepEqual(L.hrFlags(kev(), '2026-12-19', true).map((f) => f[1]), ['32 min late', 'Not paid', '7 min extra, approved', 'Out changed by an admin']);
   assert.equal(L.hrApproveLine('Kevena Tan', 7, '3 to 3:07 PM', 32), 'Approve 7 min after the shift (3 to 3:07 PM). Kevena’s 32 min late stays unpaid.');
   assert.equal(L.hrApproveLine('Kevena', 7, '3 to 3:07 PM', 0), 'Approve 7 min after the shift (3 to 3:07 PM).');
   assert.doesNotMatch(L.hrApproveLine('Kevena', 7, '', 32), /\b(Her|His|Their)\b/);
@@ -41,14 +41,14 @@ else {
   for (const theme of ['dark', 'light']) for (const w of [1440, 390]) await t(`Panel ${theme} ${w}: approved: paid 1 h 35 min, 'Shift 2 h, paid 1 h 35 min', '32 min late, not paid', '7 min extra, approved'`, async () => {
     const { ctx, p, errs } = await sheet(theme, w, [kev()]);
     const row = await p.locator('#tp-hours-list .hr-row:not(.hr-head)').first().innerText();
-    assert.match(row, /1 PM to 3 PM\s*Shift 2 h, paid 1 h 35 min[\s\S]*1 h 35 min[\s\S]*32 min late, not paid\s*7 min extra, approved/);
+    assert.match(row, /1 PM to 3 PM\s*Shift 2 h, paid 1 h 35 min[\s\S]*1 h 35 min[\s\S]*32 min late\s*Not paid\s*7 min extra, approved/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/approved-${theme}-${w}.png` });
     assert.deepEqual(errs, []); await ctx.close();
   });
   for (const theme of ['dark', 'light']) await t(`Panel ${theme} 1440: waiting: the Approve line says the 32 min late stays unpaid`, async () => {
     const { ctx, p, errs } = await sheet(theme, 1440, [kev({ waiting_min: 7, approved_min: 0, paid_min: 88 })]);
     const row = await p.locator('#tp-hours-list .hr-row:not(.hr-head)').first().innerText();
-    assert.match(row, /Shift 2 h, paid 1 h 28 min[\s\S]*32 min late, not paid\s*7 min extra\s*Approve 7 min after the shift \(3 PM to 3:07 PM\)\. Aina’s 32 min late stays unpaid\.\s*Not approved\s*Approve/);
+    assert.match(row, /Shift 2 h, paid 1 h 28 min[\s\S]*32 min late\s*Not paid\s*7 min extra\s*Approve 7 min after the shift \(3 PM to 3:07 PM\)\. Aina’s 32 min late stays unpaid\.\s*Not approved\s*Approve/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/waiting-${theme}-1440.png` });
     assert.deepEqual(errs, []); await ctx.close();
   });
