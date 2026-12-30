@@ -538,6 +538,13 @@
     oe8(4, { event: 'Night Pasar', fields: { start_time: '2027-01-20T10:00:00Z' }, before: { start_time: '2026-12-20T10:00:00Z' }, keep: [{ part: 'when', why: 'passed' }], can_undo: false }),
     oe8(5, { event: 'Sentul Book Swap', status: 'undone', fields: { venue: 'Sentul Depot', latitude: 3.18 }, before: { venue: 'Sentul Depot', latitude: 3.17 } }),
     oe8(6, { event: 'Kite Morning', status: 'turned_down', note: 'The new place is closed that day', fields: { venue: 'Titiwangsa' }, before: { venue: 'Metropolitan Park' } })];
+  var idc = (/[?&]idc=([a-z]+)/.exec(location.search) || [])[1];   // P-054: the automatic ID check. ok, red, not, blur, none
+  if (idc) {
+    var IDC = { ok: {}, red: { screen_or_copy: true, name_match: false }, not: { is_id: false, readable: false, name_match: false, last4_match: false, dob_match: false }, blur: { readable: false, name_match: false, last4_match: false, dob_match: false } }[idc];
+    IDC = IDC ? Object.assign({ is_id: true, doc_type: 'mykad', readable: true, screen_or_copy: false, name_match: true, last4_match: true, dob_match: true }, IDC) : null;
+    RPC.earn_ic_queue = RPC.earn_ic_queue.map(function (m) { return Object.assign({}, m, { id_check: IDC }); });
+    RPC.earn_member_detail = Object.assign({}, RPC.earn_member_detail, { user_id: id(2301), full_name: 'NADIA BINTI ISMAIL', status: 'checking', ic_masked: '•••••••• 4412', dob: '2001-03-04', age: 25, ic_photo_path: id(2301) + '/ic.jpg', payout_method: 'tng', paid_to: 'Touch ’n Go •••• 1234', reviewed_at: null, earnings: [], scans: [], id_check: IDC });
+  }
   if (/[?&]oehours=1/.test(location.search)) OE.unshift(oe8(11, { event: 'Riverside Night Market', status: 'pending', sold: 3, can_undo: false, keep: null, fields: { start_time: '2027-01-29T10:00:00Z', end_time: '2027-01-30T17:00:00Z', daily_start_time: null, daily_end_time: null, day_hours: [{ date: '2027-01-29', start: '18:00', end: '22:00' }, { date: '2027-01-30', start: '11:00', end: '01:00' }], hours_text: 'Fri 29 Jan 6–10pm, Sat 30 Jan 11am–1am' }, before: { start_time: '2027-01-22T10:00:00Z', end_time: '2027-01-24T14:00:00Z', daily_start_time: '18:00:00', daily_end_time: '22:00:00', day_hours: null, hours_text: 'Fri 22 to Sun 24 Jan, 6pm to 10pm daily. RM100 to RM500' } }),
     oe8(12, { event: 'Lantern Walk', status: 'pending', sold: 1, can_undo: false, keep: null, fields: { start_time: '2027-02-05T10:00:00Z', day_hours: null, hours_text: null }, before: { start_time: '2027-01-29T10:00:00Z', day_hours: [{ date: '2027-01-29', start: '18:00', end: '22:00' }, { date: '2027-01-30', start: '17:00', end: '23:59', late: true }], hours_text: null } }));
   var PZ = null;   // P-016 Places: the server part is the Mac session's; this is what it should answer

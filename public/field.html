@@ -1866,6 +1866,7 @@
   .er-ic { display: grid; grid-template-columns: minmax(200px, 1fr) 1.2fr; gap: 16px; margin: 12px 0; } .er-photo { min-height: 190px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; overflow: hidden; }
   .er-photo img { width: 100%; height: 100%; object-fit: contain; } .er-kv { display: grid; grid-template-columns: 110px 1fr; gap: 12px 10px; font-size: 14px; align-content: start; } .er-kv .k { color: var(--muted); } .er-kv b { font-weight: 800; }
   .er-kv .lk { background: none; border: 0; padding: 0 0 0 6px; width: auto; min-height: 0; color: var(--lil); font-weight: 700; font-size: 13px; cursor: pointer; }
+  .er-idc { margin: 14px 0; } .er-idc p { margin: 0; font-size: 16px; line-height: 24px; color: inherit; } .er-idc p.pl-red { font-weight: 700; color: #FF8A8E; } html.pnl .er-idc p.pl-red { color: #B3261E; }
   .er-why { margin: 6px 0 4px; color: var(--muted); font-size: 13px; } .er-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
   .er-chips button { width: auto; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text); font-weight: 700; font-size: 13px; } .er-chips button[aria-pressed="true"] { border-color: var(--lil); color: var(--lil); }
   .er-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .er-acts button { min-height: 46px; }
@@ -3627,7 +3628,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v295';
+const BUILD = 'field-v296';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -19389,6 +19390,14 @@ function erLedgerLabel(x) { x = x || {}; const r = String(x.reason || x.note || 
 function erIsTransfer(x) { return /^(Sent to @|From @|Given up)/.test(String((x && (x.reason || x.note)) || '')); }
 /* ER-LOGIC-END */
 const ER_IC_WHY = ['Photo blurry', 'Name doesn’t match', 'Under 18', 'Other'], ER_PLACE_WHY = ['Photos unclear', 'Wrong place', 'Other'];
+/** P-054 (Dex and Ops - Design 30 Dec): the automatic ID check in plain lines, what needs a look first and red. Not an ID, or can't be read, stands alone. Nothing known: nothing. */
+function erIdLines(c) {
+  if (!c || typeof c !== 'object') return '';
+  const row = (t, red) => '<p' + (red ? ' class="pl-red"' : '') + '>' + t + '</p>', say = (k, y, n) => (c[k] === true ? [y] : c[k] === false ? [n, true] : null);
+  const all = c.is_id === false ? [['Not an ID', true]] : c.readable === false ? [['Can’t be read', true]]
+    : [c.screen_or_copy === true ? ['Photo of a screen or a copy', true] : null, say('name_match', 'Name matches', 'Name doesn’t match'), say('last4_match', 'Last 4 match', 'Last 4 don’t match'), say('dob_match', 'Birth date matches', 'Birth date doesn’t match')].filter(Boolean);
+  return all.length ? '<div class="er-idc">' + all.filter((x) => x[1]).concat(all.filter((x) => !x[1])).map((x) => row(...x)).join('') + '</div>' : '';
+}
 async function erSigned(bucket, path) { const { data } = await db.storage.from(bucket).createSignedUrl(path, 60).then((r) => r, () => ({ data: null })); return data && data.signedUrl; }
 function erDetail(it, box, list, i) {
   const head = '<div class="wt-nofm"><button type="button" class="wt-btn wt-back" data-wt-back>Back</button><span class="sub">' + (i + 1) + ' of ' + list.length + '</span></div>';
@@ -19397,9 +19406,9 @@ function erDetail(it, box, list, i) {
   if (it.kind === 'earn_ic') {
     const m = it.m, first = erFirst(m.full_name);
     box.innerHTML = head + '<h2 class="wt-rep-h">' + escapeHtml(first) + ' wants to join Scan and Earn</h2><p class="wt-rep-sub">Check the IC matches. ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' hours left.</p>'
-      + '<div class="er-ic"><div class="er-photo" id="er-photo">IC photo (opens for you only)</div><div class="er-kv"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
+      + '<div class="er-ic"><div class="er-photo" id="er-photo">IC photo (opens for you only)</div><div><div class="er-kv"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
       + '<span class="k">IC number</span><span><b id="er-icn">' + escapeHtml(m.ic_masked || '') + '</b><button type="button" class="lk" id="er-show">Show</button></span>'
-      + '<span class="k">Date of birth</span><b id="er-dob">' + escapeHtml(erDob(null, m.age)) + '</b><span class="k">Paid to</span><b>' + escapeHtml(m.paid_to || '') + '</b></div></div>' + why(ER_IC_WHY) + acts;
+      + '<span class="k">Date of birth</span><b id="er-dob">' + escapeHtml(erDob(null, m.age)) + '</b><span class="k">Paid to</span><b>' + escapeHtml(m.paid_to || '') + '</b></div>' + erIdLines(m.id_check) + '</div></div>' + why(ER_IC_WHY) + acts;
     box.hidden = false;
     tpIsViewer().then(async (v) => {
       if (!v) { $('er-photo').textContent = 'Only Brian’s account can open the IC.'; $('er-show').hidden = true; return; }
@@ -20163,7 +20172,7 @@ async function erMember(uid) {
   const viewer = await tpIsViewer(), led = m.earnings || [], sum = (f) => led.filter(f).reduce((a, x) => a + (x.amount_sen || 0), 0);
   const earned = sum((x) => x.kind !== 'cashout' && x.status !== 'void' && !erIsTransfer(x)), waiting = sum((x) => x.kind !== 'cashout' && x.status === 'checking'), checked = sum((x) => x.kind !== 'cashout' && x.status === 'ready'), paid = sum((x) => x.kind === 'cashout' && x.status === 'paid');
   await erHandles([uid]); const head = erSideHead(erWho(uid, erFirst(m.full_name))) + erSt(m.status, ER_MSTATE);
-  const details = '<div class="er-photo" id="em-photo" style="margin:12px 0;min-height:150px">' + (viewer ? 'IC photo (you only)' : 'Only Brian’s account can open the IC.') + '</div><div class="er-kv2"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
+  const details = '<div class="er-photo" id="em-photo" style="margin:12px 0;min-height:150px">' + (viewer ? 'IC photo (you only)' : 'Only Brian’s account can open the IC.') + '</div>' + erIdLines(m.id_check) + '<div class="er-kv2"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
     + (erDocLine(m) ? '<span class="k">ID</span><b>' + escapeHtml(erDocLine(m)) + '</b>' : '')
     + '<span class="k">' + (m.doc_type === 'passport' ? 'Passport no.' : 'IC') + '</span><span><b id="em-ic">' + escapeHtml(m.ic_masked || '') + '</b>' + (viewer ? '<button class="lk" type="button" data-em="showic">Show</button>' : '') + '</span>'
     + '<span class="k">Born</span><b>' + escapeHtml(erDob(m.dob, m.age)) + '</b><span class="k">Paid to</span><span><b id="em-acct">' + escapeHtml(m.paid_to || '') + '</b>' + (viewer ? '<button class="lk" type="button" data-em="showacct">Show</button>' : '') + (erBankLine(m) ? '<small class="er-fb">' + escapeHtml(erBankLine(m)) + '<br>' + ER_FOREIGN_PAY + '</small>' : '') + '</span></div>';
