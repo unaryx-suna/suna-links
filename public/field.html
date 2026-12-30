@@ -3646,7 +3646,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v306';
+const BUILD = 'field-v307';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -22675,6 +22675,8 @@ async function pzCopy(id, req) { pzCopySet(id, req); try { const j = await pmCal
 const pzCopyCard = (p) => (pzCopies()[p.id] && !(pzLk && pzLk.id === p.id) ? '<div class="pl-card pz-now"><span class="pz-t"><b>Their set-up didn’t copy</b></span>' + cmB('data-pz-copy', 'Try again', 'go') + '</div>' : '');
 /** Dex 25 Dec 15:33: the answer can take 20 seconds, so the button says what it is doing and nothing else on the request can be pressed. */
 function pzReqWait(r) { const a = document.querySelector('[data-pz-radd="' + r.id + '"]'); if (!a) return; a.textContent = r.busy ? 'Approving…' : 'Approve'; a.setAttribute('aria-busy', String(!!r.busy)); for (const x of document.querySelectorAll('#pz-ra button, [data-pz-rlink]')) x.disabled = !!r.busy; }
+/* P-058 (Dex 30 Dec 15:27): what the business says it is goes on the place as a tag. The server reads the word from the request itself and answers '' when there is none, so it's always asked: the page may not have the word. */
+const PZ_TAGGED = ['Barber', 'Salon', 'Nail salon', 'Spa', 'Gym'];
 async function pzApprove(id, b, anyway) {
   const r = pzBiz.requests.find((x) => x.id === id); if (!r || r.busy) return ''; const a = pzPinOf(r); if (a && a.state === 'look') { r.busy = true; pzReqWait(r); await a.p; r.busy = false; pzReqWait(r); }
   r.ask = pzAskFor(r); if (r.ask) { if (pnTab === 'spots' && pzPath() === 'request-' + id) { pzReqDraw(r); const f = $(r.ask === 'pin' ? 'rq-pq' : 'rq-area'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); } } return ''; }
@@ -22682,7 +22684,7 @@ async function pzApprove(id, b, anyway) {
   let j = { status: 0, body: {} }; try { const at = r.pin || (a && a.pin), pin = at ? { lat: Number(at.lat), lng: Number(at.lng) } : await pzPin(r.address), tok = await amToken(); j = await amCall(fetch, SUPABASE_URL, SUPABASE_ANON_KEY, tok, { approve_request: id, id: r.mk, ...(pin ? { pin } : {}), ...(anyway ? { confirm_duplicate: true } : {}) }); } catch (_) { /* said below */ }
   // `shown`: an area is saved after the copy and may be what puts the place on Suna, so the place itself says whether it did
   const o = j.body || {}, done = j.status === 200 && o.linked, c = done ? await pzCopy(r.mk, id) : null, bare = done && pzPlan[id] && !o.city ? !(await pzRpc('panel_place_update', { p_id: r.mk, p: { city_id: pzPlan[id] } })) : false, shown = done && pzPlan[id] && !o.city && !bare ? await pzRpc('panel_place_get', { p_id: r.mk }) : null; r.busy = false; pzReqWait(r); const here = pnTab === 'spots' && pzPath() === 'request-' + id;
-  if (done) { const live = !!(c && c.live) || !!(shown && shown.hidden === false), lost = o.photo_failed || (c && (Array.isArray(c.photos_failed) ? c.photos_failed.length : c.photos_failed)); pzReqDone(id, r.mk, live, bare ? 'Approved, but the area didn’t save' : lost ? 'Approved without all their photos' : live ? 'Approved. It’s on Suna now' : 'Approved', false);   /* Dex 03:03: no email from here. Web tells them when the place shows */ if (here) pzGo('p-' + r.mk, 'replaceState'); return ''; }
+  if (done) { const kind = (r.setup && r.setup.place_type) || '', tag = await pzRpc('panel_place_type_tag', { p_request: id, p_id: r.mk }); const live = !!(c && c.live) || !!(shown && shown.hidden === false), lost = o.photo_failed || (c && (Array.isArray(c.photos_failed) ? c.photos_failed.length : c.photos_failed)); pzReqDone(id, r.mk, live, bare ? 'Approved, but the area didn’t save' : lost ? 'Approved without all their photos' : tag == null && PZ_TAGGED.includes(kind) ? 'Approved, but the ' + kind + ' tag didn’t save' : live ? 'Approved. It’s on Suna now' : 'Approved', false);   /* Dex 03:03: no email from here. Web tells them when the place shows */ if (here) pzGo('p-' + r.mk, 'replaceState'); return ''; }
   if (j.status === 409 && o.request) { plToast('That request is already answered'); await pzBizLoad(); if (here) pzRender(); return ''; }
   if (j.status === 409 && o.duplicate && o.duplicate.match) { const n = o.duplicate.match.name; pzRq = { id, q: n, rows: null, bad: false, open: true }; if (here) { pzReqDraw(r); pzReqFind(); }
     cmBox('Approve as a new place?', [n + ' is already on Suna', 'Link it instead if it’s the same place'], 'Approve', () => pzApprove(id, null, true), 'Not now', 'Approving…'); const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); return ''; }
