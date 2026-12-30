@@ -1866,9 +1866,10 @@
   .er-ic { display: grid; grid-template-columns: minmax(200px, 1fr) 1.2fr; gap: 16px; margin: 12px 0; } .er-photo { min-height: 190px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; overflow: hidden; }
   .er-photo img { width: 100%; height: 100%; object-fit: contain; } .er-kv { display: grid; grid-template-columns: 110px 1fr; gap: 12px 10px; font-size: 14px; align-content: start; } .er-kv .k { color: var(--muted); } .er-kv b { font-weight: 800; }
   .er-kv .lk { background: none; border: 0; padding: 0 0 0 6px; width: auto; min-height: 0; color: var(--lil); font-weight: 700; font-size: 13px; cursor: pointer; }
+  html.pnl .er-kv .lk, html.pnl .er-kv2 .lk { color: #5A44C8; }
   .er-idc { margin: 14px 0; } .er-idc p { margin: 0; font-size: 16px; line-height: 24px; color: inherit; } .er-idc p.pl-red { font-weight: 700; color: #FF8A8E; } html.pnl .er-idc p.pl-red { color: #B3261E; }
   .er-why { margin: 6px 0 4px; color: var(--muted); font-size: 13px; } .er-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-  .er-chips button { width: auto; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text); font-weight: 700; font-size: 13px; } .er-chips button[aria-pressed="true"] { border-color: var(--lil); color: var(--lil); }
+  .er-chips button { width: auto; min-height: 34px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text); font-weight: 700; font-size: 13px; } .er-chips button[aria-pressed="true"] { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl .er-chips button[aria-pressed="true"] { background: #EEEAFF; border-color: #5A44C8; color: #5A44C8; }
   .er-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .er-acts button { min-height: 46px; }
   .er-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; } .er-media img, .er-media video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--card); }
   @media (max-width: 760px) { .er-ic { grid-template-columns: 1fr; } }
@@ -2999,7 +3000,7 @@
     <button class="opt" id="menu-links" hidden>Links<small>Each person’s own link and what came of it</small></button>
     <button class="opt" id="menu-earn" hidden>Scan and Earn <span class="badge zero" id="earn-count">0</span><small>On or paused, budget, ending soon</small></button>
     <button class="opt" id="menu-evenues" hidden>Venues<small>Where people scan and earn</small></button>
-    <button class="opt" id="menu-emembers" hidden>Members <span class="badge zero" id="emembers-count">0</span><small>IC to check, joined, banned</small></button>
+    <button class="opt" id="menu-emembers" hidden>Members <span class="badge zero" id="emembers-count">0</span><small>IDs to check, joined, banned</small></button>
     <button class="opt" id="menu-ecash" hidden>Cash outs <span class="badge zero" id="ecash-count">0</span><small>Money to pay out</small></button>
     <button class="opt" id="menu-esettings" hidden>Settings<small>Budget, amounts, limits</small></button>
     <button class="opt" id="menu-ereport" hidden>Pilot report<small>Spent, scans, venues</small></button>
@@ -3628,7 +3629,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v296';
+const BUILD = 'field-v297';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -8583,7 +8584,7 @@ function switchTab(which) {
    rule lives in one place) and its count is the menu badge's. A count turns purple when > 0. */
 const HOME_GROUPS = [
   ['Home', [['wait', 'Priorities', 'What needs you, most important first']]],   // W-315: first; P-010
-  ['Scan and Earn', [['earn', 'Overview', 'On or paused, budget, ending soon'], ['evenues', 'Venues', 'Where people scan and earn'], ['emembers', 'Members', 'IC to check, joined, banned'], ['ecash', 'Cash outs', 'Money to pay out'], ['esettings', 'Settings', 'Budget, amounts, limits'], ['ereport', 'Pilot report', 'Spent, scans, venues']]],   // W-429, W-471
+  ['Scan and Earn', [['earn', 'Overview', 'On or paused, budget, ending soon'], ['evenues', 'Venues', 'Where people scan and earn'], ['emembers', 'Members', 'IDs to check, joined, banned'], ['ecash', 'Cash outs', 'Money to pay out'], ['esettings', 'Settings', 'Budget, amounts, limits'], ['ereport', 'Pilot report', 'Spent, scans, venues']]],   // W-429, W-471
   ['Explore Malaysia', [['xrounds', 'Rounds', 'The leaderboard and the payout'], ['xentries', 'Entries', 'Every entry sent, with its flags'], ['xjudging', 'Judging', 'Entries left for you to score'], ['xpayouts', 'Payouts', 'The winner’s checks and receipt']]],   // EXPLORE-1
   ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['lboard', 'Leaderboard', 'Whose link brought the most sign-ups'], ['photos', 'Photos from events', 'What the team shot, to review'], ['leads', 'Leads', 'Businesses the team met'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
   ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
@@ -13721,7 +13722,8 @@ async function wtLoadTeam() {
   for (const e of ev.data || []) { const need = avNeeds(e.going); if (need) out.push({ key: 'te:' + e.id, part: 'need', kind: 'teamev', label: 'Event', title: e.name + ' needs ' + need + ' more', sub: avWhen(e), at: new Date(now - 120000).toISOString() }); }
   // W-428 Earn RM1: people joining (IC check) and first-logged places, for Brian's Approve / Not approved
   const [eic, epl] = await Promise.all([db.rpc('earn_ic_queue').then((r) => r, () => ({ data: [] })), db.rpc('earn_place_queue').then((r) => r, () => ({ data: [] }))]);
-  for (const m of eic.data || []) out.push({ key: 'eic:' + m.user_id, part: 'need', kind: 'earn_ic', label: 'Scan and Earn IC', m, title: erFirst(m.full_name) + ' wants to join', sub: 'Sent ' + wtAge(m.submitted_at, Date.now()) + ' ago, ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' h left', at: m.submitted_at });
+  const eid = await erDocs((eic.data || []).map((m) => m.user_id)).catch(() => ({}));   // a MyKad or a passport
+  for (const m of (eic.data || []).map((x) => ({ ...x, ...(eid[x.user_id] || {}) }))) out.push({ key: 'eic:' + m.user_id, part: 'need', kind: 'earn_ic', label: 'Scan and Earn ' + erDocWord(m), m, title: erFirst(m.full_name) + ' wants to join', sub: 'Sent ' + wtAge(m.submitted_at, Date.now()) + ' ago, ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' h left', at: m.submitted_at });
   for (const x of epl.data || []) { const n = (x.media_paths || []).length, v = (x.media_paths || []).filter((q) => /\.(mp4|mov)$/i.test(q)).length;
     out.push({ key: 'epl:' + x.submission_id, part: 'need', kind: 'earn_place', label: 'Scan and Earn place', x, title: x.venue_name + ', logged first', sub: erCount(n - v, 'photo') + (v ? ', ' + erCount(v, 'video') : ''), at: x.submitted_at }); }
   { const b = $('earn-count'); if (b) { const k = (eic.data || []).length + (epl.data || []).length; b.textContent = String(k); b.classList.toggle('zero', !k); } }
@@ -19377,6 +19379,8 @@ function erErr(m) { const s = String(m || ''); return /reason_needed/.test(s) ? 
 /* W-454 (Dex 14:4x, Scan and Earn v3): the ID they joined with, a bank outside Malaysia, and transfers in the history. Pure. */
 /** 'Passport, SG' or 'MyKad' (commas: no middots in the Panel, w402) (earn_members.doc_type, nationality). */
 function erDocLine(m) { m = m || {}; return m.doc_type === 'passport' ? 'Passport' + (m.nationality ? ', ' + String(m.nationality).toUpperCase() : '') : m.doc_type === 'mykad' ? 'MyKad' : ''; }
+/** Never 'IC' (Ops - Design 30 Dec): 'MyKad', or 'passport' for a passport; first = at the start of a line. */
+function erDocWord(m, first) { return m && m.doc_type === 'passport' ? (first ? 'Passport' : 'passport') : 'MyKad'; }
 /** 'Foreign bank, SG, SWIFT DBSSSGSG' when bank_country isn't MY, else ''. */
 /** Dex 17:5x: earn_members_docs is the companion read for the ID and bank fields (the list functions return fixed tables). Keyed by user_id. */
 async function erDocs(ids) { ids = [...new Set((ids || []).filter(Boolean))]; if (!ids.length) return {}; const { data } = await db.rpc('earn_members_docs', { p_user_ids: ids }).then((r) => r, () => ({ data: [] })); return Object.fromEntries((data || []).map((d) => [d.user_id, d])); }
@@ -19405,16 +19409,16 @@ function erDetail(it, box, list, i) {
   const acts = '<div class="er-acts"><button type="button" class="ghost" data-er="no">Not approved</button><button type="button" class="primary" data-er="yes">Approve</button></div><p class="err" id="er-msg" hidden></p>';
   if (it.kind === 'earn_ic') {
     const m = it.m, first = erFirst(m.full_name);
-    box.innerHTML = head + '<h2 class="wt-rep-h">' + escapeHtml(first) + ' wants to join Scan and Earn</h2><p class="wt-rep-sub">Check the IC matches. ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' hours left.</p>'
-      + '<div class="er-ic"><div class="er-photo" id="er-photo">IC photo (opens for you only)</div><div><div class="er-kv"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
-      + '<span class="k">IC number</span><span><b id="er-icn">' + escapeHtml(m.ic_masked || '') + '</b><button type="button" class="lk" id="er-show">Show</button></span>'
+    box.innerHTML = head + '<h2 class="wt-rep-h">' + escapeHtml(first) + ' wants to join Scan and Earn</h2><p class="wt-rep-sub">Check the ' + erDocWord(m) + ' matches. ' + Math.max(0, Math.floor(Number(m.hours_left) || 0)) + ' hours left.</p>'
+      + '<div class="er-ic"><div class="er-photo" id="er-photo">' + erDocWord(m, 1) + ' photo (opens for you only)</div><div><div class="er-kv"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
+      + '<span class="k">' + erDocWord(m, 1) + ' number</span><span><b id="er-icn">' + escapeHtml(m.ic_masked || '') + '</b><button type="button" class="lk" id="er-show">Show</button></span>'
       + '<span class="k">Date of birth</span><b id="er-dob">' + escapeHtml(erDob(null, m.age)) + '</b><span class="k">Paid to</span><b>' + escapeHtml(m.paid_to || '') + '</b></div>' + erIdLines(m.id_check) + '</div></div>' + why(ER_IC_WHY) + acts;
     box.hidden = false;
     tpIsViewer().then(async (v) => {
-      if (!v) { $('er-photo').textContent = 'Only Brian’s account can open the IC.'; $('er-show').hidden = true; return; }
+      if (!v) { $('er-photo').textContent = 'Only Brian’s account can open the ' + erDocWord(m) + '.'; $('er-show').hidden = true; return; }
       const [url, ic] = await Promise.all([m.ic_photo_path ? erSigned('earn-ic', m.ic_photo_path) : null, db.rpc('earn_member_ic', { p_user: m.user_id }).then((r) => r.data, () => null)]);
       if (wtSel !== it.key) return;
-      if (url) { const img = document.createElement('img'); img.alt = 'IC front'; img.onerror = () => { if ($('er-photo')) $('er-photo').textContent = 'Couldn’t open the photo. Try again.'; }; img.src = url; $('er-photo').replaceChildren(img); }
+      if (url) { const img = document.createElement('img'); img.alt = erDocWord(m, 1) + ' photo'; img.onerror = () => { if ($('er-photo')) $('er-photo').textContent = 'Couldn’t open the photo. Try again.'; }; img.src = url; $('er-photo').replaceChildren(img); }
       if (ic && ic.dob) $('er-dob').textContent = erDob(ic.dob, m.age);
       $('er-show').onclick = () => { const open = $('er-show').textContent === 'Show'; $('er-icn').textContent = open && ic ? ic.ic_number : m.ic_masked; $('er-show').textContent = open ? 'Hide' : 'Show'; };
     });
@@ -19436,7 +19440,7 @@ function erDetail(it, box, list, i) {
     const yes = d.dataset.er === 'yes', msg = $('er-msg');
     if (!yes && !pick) { msg.hidden = false; msg.textContent = erErr('reason_needed'); return; }
     d.disabled = true;
-    const { error } = it.kind === 'earn_ic' ? await db.rpc('earn_review_member', { p_user: it.m.user_id, p_approve: yes, p_reason: yes ? null : erIcMessage(pick) })
+    const { error } = it.kind === 'earn_ic' ? await db.rpc('earn_review_member', { p_user: it.m.user_id, p_approve: yes, p_reason: yes ? null : erIcMessage(pick, erDocWord(it.m)) })
       : await db.rpc('earn_review_place', { p_submission: it.x.submission_id, p_approve: yes, p_reason: yes ? null : pick });
     if (error) { d.disabled = false; msg.hidden = false; msg.textContent = erErr(error.message); return; }
     wtTeamItems = wtTeamItems.filter((q) => q.key !== it.key); wtItems = wtItems.filter((q) => q.key !== it.key); wtSel = null; renderWait();
@@ -19455,9 +19459,9 @@ function erVenueState(v, scans, now) {
   if ((scans || []).some((x) => x.is_first && x.submission_status === 'approved')) return 'claimed';
   return 'open';
 }
-/** What they're told when the IC isn't approved (sent as the reason, shown in the app). Pure. */
-function erIcMessage(why) {
-  return { 'Photo blurry': 'The photo of your IC is blurry. Take a new one in good light and send it again.', 'Name doesn’t match': 'The name doesn’t match your IC. Check it and send it again.', 'Under 18': 'Scan and Earn is for 18 and over.', Other: 'We couldn’t check your details. Check them and send them again.' }[why] || '';
+/** What they're told when the ID isn't approved (sent as the reason, shown in the app). Pure. */
+function erIcMessage(why, doc = 'MyKad') {
+  return { 'Photo blurry': 'The photo of your ' + doc + ' is blurry. Take a new one in good light and send it again.', 'Name doesn’t match': 'The name doesn’t match your ' + doc + '. Check it and send it again.', 'Under 18': 'Scan and Earn is for 18 and over.', Other: 'We couldn’t check your details. Check them and send them again.' }[why] || '';
 }
 /** What they're told when banned. Pure. */
 function erBanMessage(why, payChecked, checkedSen) {
@@ -19474,7 +19478,7 @@ async function erHandles(ids) {
 }
 const erWho = (id, fallback) => erHandleMap[id] || fallback || 'No username yet';
 const ER_STATE = { draft: ['Draft', ''], scheduled: ['Scheduled', 'sched'], open: ['Open', 'open'], claimed: ['Claimed', ''], ended: ['Ended', ''], paused: ['Paused', ''] };
-const ER_MSTATE = { checking: ['IC to check', 'wait'], approved: ['Joined', 'open'], not_approved: ['Not approved', 'red'], banned: ['Removed', 'red'] };
+const ER_MSTATE = { checking: ['MyKad to check', 'wait'], approved: ['Joined', 'open'], not_approved: ['Not approved', 'red'], banned: ['Removed', 'red'] };
 let erTab = 'earn', erVenueOpen = null, erSel = null, erMemberFilter = null, erCashFilter = 'all';
 const erT = (iso) => iso ? tmDayShort(tmDay(Date.parse(iso))) + ' ' + tmClock(Date.parse(iso)) : '';
 const erD = (iso) => iso ? tmDayShort(tmDay(Date.parse(iso))).replace(/^\w+ /, '') : '';
@@ -20171,14 +20175,14 @@ async function erMember(uid) {
   const [{ data: m0, error }, docs] = await Promise.all([db.rpc('earn_member_detail', { p_user: uid }), erDocs([uid])]); if (error || !m0) return; const m = { ...m0, ...(docs[uid] || {}) };
   const viewer = await tpIsViewer(), led = m.earnings || [], sum = (f) => led.filter(f).reduce((a, x) => a + (x.amount_sen || 0), 0);
   const earned = sum((x) => x.kind !== 'cashout' && x.status !== 'void' && !erIsTransfer(x)), waiting = sum((x) => x.kind !== 'cashout' && x.status === 'checking'), checked = sum((x) => x.kind !== 'cashout' && x.status === 'ready'), paid = sum((x) => x.kind === 'cashout' && x.status === 'paid');
-  await erHandles([uid]); const head = erSideHead(erWho(uid, erFirst(m.full_name))) + erSt(m.status, ER_MSTATE);
-  const details = '<div class="er-photo" id="em-photo" style="margin:12px 0;min-height:150px">' + (viewer ? 'IC photo (you only)' : 'Only Brian’s account can open the IC.') + '</div>' + erIdLines(m.id_check) + '<div class="er-kv2"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
+  await erHandles([uid]); const head = erSideHead(erWho(uid, erFirst(m.full_name))) + erSt(m.status, { ...ER_MSTATE, checking: [erDocWord(m, 1) + ' to check', 'wait'] });
+  const details = '<div class="er-photo" id="em-photo" style="margin:12px 0;min-height:150px">' + (viewer ? erDocWord(m, 1) + ' photo (you only)' : 'Only Brian’s account can open the ' + erDocWord(m) + '.') + '</div>' + erIdLines(m.id_check) + '<div class="er-kv2"><span class="k">Name</span><b>' + escapeHtml(m.full_name || '') + '</b>'
     + (erDocLine(m) ? '<span class="k">ID</span><b>' + escapeHtml(erDocLine(m)) + '</b>' : '')
-    + '<span class="k">' + (m.doc_type === 'passport' ? 'Passport no.' : 'IC') + '</span><span><b id="em-ic">' + escapeHtml(m.ic_masked || '') + '</b>' + (viewer ? '<button class="lk" type="button" data-em="showic">Show</button>' : '') + '</span>'
+    + '<span class="k">' + erDocWord(m, 1) + ' number' + '</span><span><b id="em-ic">' + escapeHtml(m.ic_masked || '') + '</b>' + (viewer ? '<button class="lk" type="button" data-em="showic">Show</button>' : '') + '</span>'
     + '<span class="k">Born</span><b>' + escapeHtml(erDob(m.dob, m.age)) + '</b><span class="k">Paid to</span><span><b id="em-acct">' + escapeHtml(m.paid_to || '') + '</b>' + (viewer ? '<button class="lk" type="button" data-em="showacct">Show</button>' : '') + (erBankLine(m) ? '<small class="er-fb">' + escapeHtml(erBankLine(m)) + '<br>' + ER_FOREIGN_PAY + '</small>' : '') + '</span></div>';
   let body;
   if (m.status === 'checking') {
-    body = details + '<p class="er-why">If not approved, why</p><div class="er-chips" id="em-why">' + ER_IC_WHY.map((w) => '<button type="button" data-why="' + escapeHtml(w) + '" aria-pressed="false">' + escapeHtml(w) + '</button>').join('') + '</div><div class="er-msgbox" id="em-msg-box" hidden><small>They get this</small><b>We couldn’t check your IC</b><span id="em-msg-t"></span></div>'
+    body = details + '<p class="er-why">If not approved, why</p><div class="er-chips" id="em-why">' + ER_IC_WHY.map((w) => '<button type="button" data-why="' + escapeHtml(w) + '" aria-pressed="false">' + escapeHtml(w) + '</button>').join('') + '</div><div class="er-msgbox" id="em-msg-box" hidden><small>They get this</small><b>We couldn’t check your ID</b><span id="em-msg-t"></span></div>'
       + '<div class="er-acts"><button class="ghost" type="button" data-em="no">Not approved</button><button class="primary" type="button" data-em="yes">Approve</button></div><p class="hint" style="font-size:12px;color:var(--muted)">Not approved lets them fix it and send again. Under 18 closes Scan and Earn for them.</p>';
   } else {
     body = details + '<h3 class="sec-h" style="font-size:15px">Earnings</h3><div class="er-kv2"><span class="k">Earned</span><b>' + (earned ? erRM(earned) : 'Nothing yet') + '</b><span class="k">Waiting to check</span><b>' + (waiting ? erRM(waiting) : 'Nothing') + '</b><span class="k">Paid out</span><b>' + (paid ? erRM(paid) : 'Nothing yet') + '</b></div>'
@@ -20186,17 +20190,17 @@ async function erMember(uid) {
       + ((m.scans || []).length ? '<h3 class="sec-h" style="font-size:15px">Last scans</h3><div class="er-kv2">' + m.scans.slice(0, 5).map((x) => '<span class="k">' + escapeHtml(x.venue_name) + '</span><b>' + (x.first ? 'Logged first' : 'Scanned') + ', ' + escapeHtml(erD(x.at)) + '</b>').join('') + '</div>' : '')
       + (m.status === 'banned' ? '<div class="er-msgbox"><small>Removed ' + escapeHtml(erD(m.banned_at)) + '</small><b>' + escapeHtml(m.ban_reason || '') + '</b>' + (m.ban_note ? '<span>' + escapeHtml(m.ban_note) + '</span>' : '') + '</div>' : '')
       + '<div class="acts" style="display:flex;gap:8px;margin-top:14px">' + (viewer ? '<button class="ghost" type="button" data-em="edit">Edit details</button>' : '') + (m.status === 'banned' ? '<button class="ghost" type="button" data-em="unban">Let back in</button>' : '<button class="ghost er-red" type="button" data-em="ban">Remove</button>') + '</div>'
-      + '<p class="hint" style="font-size:12px;color:var(--muted)">IC and account numbers show for you only, for 60 seconds.</p>';
+      + '<p class="hint" style="font-size:12px;color:var(--muted)">' + erDocWord(m, 1) + ' and account numbers show for you only, for 60 seconds.</p>';
   }
   const sd = erSide(head + body + '<p class="err" id="em-err" hidden></p>');
   let ic = null, why = null;
   if (viewer) {
     db.rpc('earn_member_ic', { p_user: uid }).then((r) => { ic = r.data; });
-    if (m.ic_photo_path) erSigned('earn-ic', m.ic_photo_path).then((u) => { if (u && erSel === uid) { const img = document.createElement('img'); img.alt = 'IC front'; img.onerror = () => { if ($('em-photo')) $('em-photo').textContent = 'Couldn’t open the photo.'; }; img.src = u; $('em-photo').replaceChildren(img); } });
+    if (m.ic_photo_path) erSigned('earn-ic', m.ic_photo_path).then((u) => { if (u && erSel === uid) { const img = document.createElement('img'); img.alt = erDocWord(m, 1) + ' photo'; img.onerror = () => { if ($('em-photo')) $('em-photo').textContent = 'Couldn’t open the photo.'; }; img.src = u; $('em-photo').replaceChildren(img); } });
   }
   const hide60 = (el, back) => setTimeout(() => { if ($(el)) $(el).textContent = back; }, 60000);
   sd.onclick = async (ev) => {
-    const w = ev.target.closest('[data-why]'); if (w) { why = w.dataset.why; for (const b of sd.querySelectorAll('[data-why]')) b.setAttribute('aria-pressed', String(b === w)); $('em-msg-box').hidden = false; $('em-msg-t').textContent = erIcMessage(why); return; }
+    const w = ev.target.closest('[data-why]'); if (w) { why = w.dataset.why; for (const b of sd.querySelectorAll('[data-why]')) b.setAttribute('aria-pressed', String(b === w)); $('em-msg-box').hidden = false; $('em-msg-t').textContent = erIcMessage(why, erDocWord(m)); return; }
     const b = ev.target.closest('[data-em]'); if (!b) return; const k = b.dataset.em, err = $('em-err');
     if (k === 'showic' && ic) { $('em-ic').textContent = ic.ic_number; hide60('em-ic', m.ic_masked); return; }
     if (k === 'showacct' && ic) { $('em-acct').textContent = ic.bank_account || ic.tng_phone || m.paid_to; hide60('em-acct', m.paid_to); return; }
@@ -20204,14 +20208,14 @@ async function erMember(uid) {
     if (k === 'ban') { erBan(m, checked); return; }
     if (k === 'no' && !why) { err.hidden = false; err.textContent = erErr('reason_needed'); return; }
     b.disabled = true;
-    const r = k === 'unban' ? await db.rpc('earn_unban_member', { p_user: uid }) : await db.rpc('earn_review_member', { p_user: uid, p_approve: k === 'yes', p_reason: k === 'yes' ? null : erIcMessage(why) });
+    const r = k === 'unban' ? await db.rpc('earn_unban_member', { p_user: uid }) : await db.rpc('earn_review_member', { p_user: uid, p_approve: k === 'yes', p_reason: k === 'yes' ? null : erIcMessage(why, erDocWord(m)) });
     if (r.error) { b.disabled = false; err.hidden = false; err.textContent = erErr(r.error.message); return; }
     erSel = null; erSide(null); erMembers(); wtTeamItems = wtTeamItems.filter((q) => q.key !== 'eic:' + uid);
   };
 }
 function erEditMember(m) {
-  const sd = erSide(erSideHead('Edit ' + erWho(m.user_id, erFirst(m.full_name)), 'Blank keeps what’s there now.') + '<div class="er-f"><label for="ee-name">Name as on the IC</label><input id="ee-name" maxlength="120" value="' + escapeHtml(m.full_name || '') + '">'
-    + '<label for="ee-ic">IC number</label><input id="ee-ic" maxlength="14" placeholder="Unchanged">'
+  const sd = erSide(erSideHead('Edit ' + erWho(m.user_id, erFirst(m.full_name)), 'Blank keeps what’s there now.') + '<div class="er-f"><label for="ee-name">Name as on the ' + erDocWord(m) + '</label><input id="ee-name" maxlength="120" value="' + escapeHtml(m.full_name || '') + '">'
+    + '<label for="ee-ic">' + erDocWord(m, 1) + ' number</label><input id="ee-ic" maxlength="14" placeholder="Unchanged">'
     + '<label for="ee-method">Paid to</label><select id="ee-method"><option value="bank"' + (m.payout_method === 'bank' ? ' selected' : '') + '>Bank</option><option value="tng"' + (m.payout_method === 'tng' ? ' selected' : '') + '>Touch ’n Go eWallet</option></select>'
     + '<div class="two"><input id="ee-bank" placeholder="Bank" aria-label="Bank"><input id="ee-acct" placeholder="Account number" aria-label="Account number"></div><input id="ee-acname" placeholder="Account name" aria-label="Account name" value="' + escapeHtml(m.account_name || '') + '"><input id="ee-tng" placeholder="Touch ’n Go phone" aria-label="Touch n Go phone">'
     + '<div class="acts"><button class="ghost" type="button" data-er-x>Cancel</button><button class="primary" type="button" id="ee-save">Save</button></div><p class="err" id="ee-msg" hidden></p></div>');
@@ -20279,7 +20283,7 @@ function erMark(x, paid) {
 /* Settings */
 const ER_SET = [['monthly_budget_sen', 'Monthly budget', 'Earning pauses when it is used up.', 'rm'], ['first_sen', 'First to log gets', 'For new venues. Each venue can differ.', 'rm'], ['bonus_sen', 'Everyone after gets', '', 'rm'], ['daily_scan_cap', 'Scans a day, per person', '', 'n'],
   ['scan_radius_m', 'How close to scan', '', 'm'], ['claim_minutes', 'First claim held for', 'Time to add photos and log it before the next person can.', 'min'], ['cashout_min_sen', 'Cash out from', '', 'rm'],
-  ['ic_review_hours', 'IC checked within', 'How long people are told the check takes.', 'h'], ['pilot_cap_sen', 'Pilot cap', 'Rewards pause by themselves at this total. Empty means no cap.', 'rm']];   // W-467
+  ['ic_review_hours', 'ID checked within', 'How long people are told the check takes.', 'h'], ['pilot_cap_sen', 'Pilot cap', 'Rewards pause by themselves at this total. Empty means no cap.', 'rm']];   // W-467
 /* ER-SET-LOGIC-START */
 /* W-471 (Ops - Design frame 10, Brian 19 Dec 19:28; contract claude/earn2/EARN-PILOT-CONTRACT.md): every Scan and Earn
    setting in grouped cards with one Save. Kinds: rm (sen), n (count), km, m, min, h, on (switch), at (date and time),

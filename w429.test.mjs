@@ -19,7 +19,7 @@ await t('logic: ringgit to sen, venue states, the messages they get, the cash-ou
   assert.equal(L.erVenueState({ active: true, opens_at: '2026-12-16T01:00:00Z' }, [], now), 'scheduled');
   assert.equal(L.erVenueState({ active: true }, [{ is_first: true, submission_status: 'approved' }], now), 'claimed');
   assert.equal(L.erVenueState({ active: true }, [], now), 'open'); assert.equal(L.erVenueState({ active: false }, [], now), 'draft');
-  assert.equal(L.erIcMessage('Photo blurry'), 'The photo of your IC is blurry. Take a new one in good light and send it again.');
+  assert.equal(L.erIcMessage('Photo blurry'), 'The photo of your MyKad is blurry. Take a new one in good light and send it again.');
   // Dex 17:5x (Brian 14:4x): a ban never pays, whatever is checked
   for (const pay of [true, false]) assert.equal(L.erBanMessage('More than one account', pay, 1060), 'Reason: more than one account. Your balance is cancelled and nothing will be paid. Questions? Reply to the email we sent.');
   assert.match(L.erCsv([{ created_at: 'x', full_name: 'A "B"', amount_sen: 1240, payout_method: 'tng', tng_phone: '01' }]), /\n"x","A ""B""","12.40","tng","","","01",""$/);
@@ -52,7 +52,7 @@ else {
     await p.locator('.hm-r', { hasText: '@sam.lim' }).locator('[data-k="open"]').last().click(); await p.waitForTimeout(600);
     const sp = await p.locator('#er-side').innerText();
     assert.doesNotMatch(await p.locator('#er-main').innerText(), /AINA BINTI RAHMAN|SAM LIM/, 'OD-web-W429-3: the IC name only in the side panel');
-    assert.match(sp, /@sam\.lim[\s\S]*Joined[\s\S]*Name\s*SAM LIM\s*(ID\s*Passport, SG\s*)?(IC|Passport no\.)\s*•••••••• 0001\s*Show\s*Born\s*1 Feb 1996 \(age 30\)\s*Paid to\s*CIMB •••• 4410\s*Show/);
+    assert.match(sp, /@sam\.lim[\s\S]*Joined[\s\S]*Name\s*SAM LIM\s*(ID\s*Passport, SG\s*)?(MyKad|Passport) number\s*•••••••• 0001\s*Show\s*Born\s*1 Feb 1996 \(age 30\)\s*Paid to\s*CIMB •••• 4410\s*Show/);
     assert.match(sp, /Earnings\s*Earned\s*RM11\.60\s*Waiting to check\s*RM1\s*Paid out\s*Nothing yet[\s\S]*Last scans[\s\S]*Edit details\s*Remove/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/member-open-1440.png` });
     await p.locator('[data-em="ban"]').click(); await p.waitForTimeout(200);

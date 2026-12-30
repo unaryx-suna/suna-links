@@ -32,7 +32,7 @@ else {
     const rows = await p.$$eval('#er-main .hm-r', (r) => r.map((x) => x.textContent)); const i = rows.findIndex((x) => /sam/i.test(x)); assert.ok(i >= 0, 'Sam in the list: ' + rows.join(' | '));
     await p.locator('#er-main .hm-r').nth(i).locator('[data-k="open"]').last().click(); await p.waitForTimeout(1500);
     const side = await p.evaluate(() => document.getElementById('er-side').textContent);
-    assert.match(side, /IDPassport, SG/); assert.match(side, /Passport no\./); assert.match(side, /Foreign bank, SG, SWIFT DBSSSGSGPay in RM; fees come out of the amount\./);
+    assert.match(side, /IDPassport, SG/); assert.match(side, /Passport number/); assert.match(side, /Foreign bank, SG, SWIFT DBSSSGSGPay in RM; fees come out of the amount\./);
     assert.match(side, /Transfer: Sent to @aina−RM2/); assert.match(side, /EarnedRM11\.60/);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/1440-member-v3.png` }); assert.deepEqual(errs, []); await ctx.close();
   });

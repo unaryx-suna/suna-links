@@ -47,11 +47,11 @@ else {
     const { ctx, p, errs } = await open(1440);
     await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(1400);
     const pane = await p.locator('#pane-wait').innerText(); assert.doesNotMatch(pane, /Invalid Date/, 'a row with no date shows no age');
-    assert.match(pane, /Scan and Earn IC\s*Nadia wants to join\s*Sent 2 h ago, 10 h left/i); assert.match(pane, /Scan and Earn place\s*Kopi Kaki Collective, logged first\s*3 photos, 1 video/i);
+    assert.match(pane, /Scan and Earn MyKad\s*Nadia wants to join\s*Sent 2 h ago, 10 h left/i); assert.match(pane, /Scan and Earn place\s*Kopi Kaki Collective, logged first\s*3 photos, 1 video/i);
     await p.locator('.wt-row', { hasText: 'Nadia wants to join' }).click(); await p.waitForTimeout(700);
     const d = await p.locator('#wt-detail').innerText();
-    assert.match(d, /Nadia wants to join Scan and Earn\s*Check the IC matches\. 10 hours left\./);
-    assert.match(d, /Name\s*NADIA BINTI ISMAIL\s*IC number\s*••••••••4412\s*Show\s*Date of birth\s*12 Mar 2001 \(age 25\)\s*Paid to\s*Touch ’n Go eWallet/);
+    assert.match(d, /Nadia wants to join Scan and Earn\s*Check the MyKad matches\. 10 hours left\./);
+    assert.match(d, /Name\s*NADIA BINTI ISMAIL\s*MyKad number\s*••••••••4412\s*Show\s*Date of birth\s*12 Mar 2001 \(age 25\)\s*Paid to\s*Touch ’n Go eWallet/);
     assert.match(d, /If not approved, why\s*Photo blurry\s*Name doesn’t match\s*Under 18\s*Other\s*Not approved\s*Approve/);
     const sg = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'sign'); assert.deepEqual([sg[1], sg[3]], ['earn-ic', 60]);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/waiting-ic-1440.png` });
@@ -59,7 +59,7 @@ else {
     await p.locator('[data-er="no"]').click(); assert.equal(await p.locator('#er-msg').textContent(), 'Pick why it isn’t approved.');
     assert.equal((await p.evaluate(() => window.__c)).filter((c) => c[0] === 'earn_review_member').length, 0);
     await p.locator('[data-why="Photo blurry"]').click(); await p.locator('[data-er="no"]').click(); await p.waitForTimeout(400);
-    const rv = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'earn_review_member')[1]; assert.match(rv.p_user, /2301$/); assert.equal(rv.p_approve, false); assert.equal(rv.p_reason, 'The photo of your IC is blurry. Take a new one in good light and send it again.', 'W-429: the message they get is the reason');
+    const rv = (await p.evaluate(() => window.__c)).find((c) => c[0] === 'earn_review_member')[1]; assert.match(rv.p_user, /2301$/); assert.equal(rv.p_approve, false); assert.equal(rv.p_reason, 'The photo of your MyKad is blurry. Take a new one in good light and send it again.', 'W-429: the message they get is the reason');
     await p.locator('.wt-row', { hasText: 'logged first' }).click(); await p.waitForTimeout(700);
     assert.match(await p.innerText('#wt-detail'), /Approve to use these photos for this place/); assert.doesNotMatch(await p.innerText('#wt-detail'), /RM|pay|paid/i, 'I-876: the photo review says nothing about money');
     assert.equal(await p.locator('#er-media img').count(), 3); assert.equal(await p.locator('#er-media video').count(), 1);
