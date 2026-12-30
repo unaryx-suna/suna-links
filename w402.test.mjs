@@ -294,7 +294,7 @@ else {
       assert.equal(await p.textContent('#sm-far p'), 'You’re 2.4 km away.');
       assert.equal(await p.textContent('#sm-in'), 'Clock in', 'the button comes back');
       await shot(p, `${w}-staff-offsite`);
-      assert.equal(await p.locator('#sm-far-ask').count(), 0); await p.click('#sm-ask-link');   // P-057: 'Ask' only in the card above await p.waitForTimeout(200);
+      assert.equal(await p.locator('#sm-far-ask').count(), 0); await p.click('#sm-ask-link'); await p.waitForTimeout(200);   // P-057: 'Ask' only in the card above
       assert.equal(await p.isVisible('#sa-form'), true);
       await shot(p, `${w}-staff-ask`);
       assert.deepEqual(errs, []); await ctx.close();
