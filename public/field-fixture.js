@@ -472,7 +472,7 @@
     T.profiles.push({ id: id(4001), username: 'suna_qa1', is_tester: true }, { id: id(4002), username: 'fixture-person', is_tester: false });
     T.reports = [
       { id: id(4100), created_at: iso(NOW - 3 * H), landmark_id: id(1), issue_type: 'wrong_hours', landmark_name: 'QA reported place', status: 'pending', user_id: id(4001) },
-      { id: id(4101), created_at: iso(NOW - 3 * H), landmark_id: id(2), issue_type: 'closed', landmark_name: 'Real reported place', status: 'pending', user_id: id(4002) },
+      { id: id(4101), created_at: iso(NOW - 3 * H), landmark_id: id(2), issue_type: /[?&]hlrep=1/.test(location.search) ? 'halal_label' : 'closed', landmark_name: 'Real reported place', status: 'pending', user_id: id(4002) },
       { id: id(4102), created_at: iso(NOW - 2 * H), landmark_id: null, issue_type: 'harassment', landmark_name: 'user:someone', status: 'pending', user_id: id(4002) }];
     T.flagged_places.push({ id: id(4200), place_id: id(2), status: 'parked', flag_reasons: ['closed'], suspected_problem: 'Parked fixture check', created_at: iso(NOW - 2 * H) });
     T.world_events.push(event(20, { status: 'pending', name: 'Ticketmaster fixture show', image_url: PIC, image_credit: null, gathered_by: 'ticketmaster', price_type: 'paid' }),
