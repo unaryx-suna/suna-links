@@ -3634,7 +3634,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v301';
+const BUILD = 'field-v303';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -14548,7 +14548,9 @@ const HM_ALERT = { payment_failed: ['pay', 'Payment failed'], price_mismatch: ['
   // Dex 26 Dec 16:29 and 16:53, with Web's content kit and 15-minute job.
   order_not_saved: ['pay', 'Paid but the order wasn’t saved'], kit_not_charged: ['pay', 'Content kit removed and not charged'], job_failed: ['pay', 'A job we run by itself failed'],
   // Dex 26 Dec 22:37, iPhone's invites (I-931). The first two are written once for each size of budget, the last once a person.
-  invite_budget_80: ['invite', 'Invite budget'], invite_budget_full: ['invite', 'Invite budget'], invite_many_friends: ['invite', 'Check this person'] };
+  invite_budget_80: ['invite', 'Invite budget'], invite_budget_full: ['invite', 'Invite budget'], invite_many_friends: ['invite', 'Check this person'],
+  // Dex 30 Dec 16:31, with Web's W-605b: once a day each. Nothing to open: Done is on the row.
+  email_count: ['mail', '100 a day at most'], email_refused: ['mail', 'Somebody didn’t get theirs'] };
 const HM_WHY = { plan_ended: 'Their plan ended', replaced: 'Another plan took its place', venue_taken: 'Another business has this place', charge_refused: 'The card was refused', plan_full: 'Their plan is full', outside_area: 'The place is outside their area' };
 const HM_MAIL = { approved: 'Their plan has started', refunded: 'Refund', renews: 'Their plan renews soon', card: 'Their card is ending', copy: 'Our own copy', paid: 'Receipt', refused: 'Payment failed', pauses: 'Their membership pauses soon', paused: 'Their membership is paused', kit_off: 'Content kit removed' };
 /** What was bought, as Web writes it ('content_kit:1,qr_kit:2'), in words. Pure. */
@@ -14557,7 +14559,7 @@ const hmBought = (s) => String(s || '').split(',').filter(Boolean).map((p) => { 
 const hmFirst = (a, b) => (b.x.kind === 'order_not_saved') - (a.x.kind === 'order_not_saved') || hmNew(a, b);
 /** 'RM420 of RM500': what invites have cost by now, not when the alert was written (Dex 26 Dec 23:31). Empty until iPhone's server part is live. Pure. */
 const hmInvUsed = (x, r) => (/^invite_budget_/.test(x.kind) && r && r.invite_spent_sen != null ? hmMoney(r.invite_spent_sen / 100) + (r.invite_cap_sen > 0 ? ' of ' + hmMoney(r.invite_cap_sen / 100) : '') : '');
-const HM_ALERTS = [['pay', 'Payment problems'], ['refund', 'Refunds asked'], ['cancel', 'Plans cancelled'], ['invite', 'Invites']];
+const HM_ALERTS = [['pay', 'Payment problems'], ['refund', 'Refunds asked'], ['cancel', 'Plans cancelled'], ['invite', 'Invites'], ['mail', 'Emails']];
 const hmE = (x) => escapeHtml(String(x == null ? '' : x));
 const hmNew = (a, b) => String(b.at || '').localeCompare(String(a.at || ''));
 const hmWhen = (at) => (Date.now() - Date.parse(at || 0) < WT_DAY ? wtAge(at, Date.now()) : at ? wtDay(at) : '');
@@ -14671,7 +14673,7 @@ const hmStops = (b) => [['events', 'Events near you'], ['news', 'News from Suna'
 const hmStopBox = (b) => { const s = hmStops(b); return s.length ? '<section class="hm-stop"><h3>Stopped these emails</h3>' + s.map(([w, n]) => '<p><span>' + w + '</span><b>' + n.toLocaleString('en-US') + (n === 1 ? ' person' : ' people') + '</b></p>').join('') + '</section>' : ''; };
 const hmFbWho = (f) => (f.username ? '@' + f.username : f.email || (hmUnsub(f) ? 'No username' : 'Not signed in'));
 const hmFbRow = (f) => hmRow(((u) => (u ? [u.why, u.words].filter(Boolean).join(': ') : f.message))(hmUnsub(f)) || 'No words', [hmFbKind(f), hmFbWho(f), hmWhen(f.at)], hmBtn('fb:' + f.id, 'Open'));
-const hmAlertRow = (a) => hmRow(a.x.title || HM_ALERT[a.x.kind][1], [((u) => (u ? u + ' used' : HM_ALERT[a.x.kind][1]))(hmInvUsed(a.x, hmInv)), hmWhen(a.at)], hmBtn('alert:' + a.id, 'Open'));
+const hmAlertRow = (a) => hmRow(a.x.title || HM_ALERT[a.x.kind][1], [((u) => (u ? u + ' used' : HM_ALERT[a.x.kind][1]))(hmInvUsed(a.x, hmInv)), hmWhen(a.at)], HM_ALERT[a.x.kind][0] === 'mail' ? hmBtn('read:' + a.id, 'Done') : hmBtn('alert:' + a.id, 'Open'));
 function hmDraw() {
   if (!$('hm-pr') || !pnOn()) return;
   hmCount();
@@ -14704,7 +14706,7 @@ function hmPage() {
     const done = hmFbs(true), T = { paid: ['Paid', () => hmTable('c4p', ['What', 'Who', 'Amount', 'Next'], hmPaid().map(hmPaidRow)), hmPaid().length], requests: ['Requests to Unaryx', () => hmTable('c3i', ['What', 'From', 'When'], hmReqs().map(hmReqRow)), hmReqs().length],
       feedback: ['Feedback', () => hmStopBox(hmBox) + (hmFbs(false).length ? hmTable('c4f', ['What they said', 'Kind', 'From', 'When'], hmFbs(false).map(hmFbRow)) : '<p class="hm-none">Nothing to read.</p>')
         + (done.length ? '<p class="hm-more">' + hmBtn('done', hmDone ? 'Hide done' : 'Show ' + done.length + ' done') + '</p>' + (hmDone ? hmTable('c4f', ['What they said', 'Kind', 'From', 'When'], done.map(hmFbRow)) : '') : ''), 1] };
-    const al = HM_ALERTS.find((x) => x[0] === v.t), d = al ? [al[1], () => hmTable('c3i', v.t === 'invite' ? ['What', 'About', 'When'] : ['Who', 'What', 'When'], hmAlerts(v.t).map(hmAlertRow)), hmAlerts(v.t).length] : T[v.t];
+    const al = HM_ALERTS.find((x) => x[0] === v.t), d = al ? [al[1], () => hmTable('c3i', v.t === 'invite' || v.t === 'mail' ? ['What', 'About', 'When'] : ['Who', 'What', 'When'], hmAlerts(v.t).map(hmAlertRow)), hmAlerts(v.t).length] : T[v.t];
     if (!d || !d[2]) { hmGo(null); return; }
     box.innerHTML = bar(d[0]) + d[1](); return;
   }
@@ -14771,7 +14773,7 @@ async function hmClick(ev) {
   if (k === 'partner') { await loadOrgs(); const o = ogRows.find((x) => x.name === id); ogSel = o ? o.id : null; switchTab('orgs'); if (o) { renderOrgs(); ogDetail(); } return; }
   if (k === 'member') { erMemberFilter = null; switchTab('emembers'); setTimeout(() => erMember(id), 0); return; }   // as Users' own button
   if (k === 'read') { const a = ibRows.find((x) => x.id === id); if (!a) return; b.disabled = true;
-    const r = await orCall({ action: 'inbox_read', id }).then(() => 1, () => 0); if (!r) { b.disabled = false; $('hm-err').hidden = false; $('hm-err').textContent = 'Didn’t save. Try again.'; return; } a.read_at = new Date().toISOString(); hmBack(); hmDraw(); return; }
+    const r = await orCall({ action: 'inbox_read', id }).then(() => 1, () => 0); if (!r) { b.disabled = false; if (!$('hm-err')) { plToast('Didn’t save. Try again.'); return; } $('hm-err').hidden = false; $('hm-err').textContent = 'Didn’t save. Try again.'; return; } a.read_at = new Date().toISOString(); if (!(hmView && hmView.t && hmAlerts(hmView.t).length)) hmBack(); hmDraw(); return; }   // Done on a list's own row: the list stays while it has more
   if (k === 'fbset') { const f = hmBox.feedback.find((x) => String(x.id) === hmView.id); b.disabled = true;
     const { data, error } = await db.rpc('panel_feedback_set', { p_id: f.id, p_status: id }).then((r) => r, () => ({ error: true })); if (error || !data) { b.disabled = false; $('hm-err').hidden = false; $('hm-err').textContent = 'Didn’t save. Try again.'; return; } f.status = id; hmBack(); hmDraw(); }
 }
