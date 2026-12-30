@@ -156,7 +156,7 @@ else {
         await shot(p, `${w}-${scheme}-staff-place`);
         await p.click('#sm-in'); await p.waitForTimeout(500);
         assert.equal(await p.textContent('#sm-far b'), 'You’re not at MSpace');
-        assert.equal(await p.textContent('#sm-far p'), 'You’re 2.4 km away. Clock-in works within 150 m.');
+        assert.equal(await p.textContent('#sm-far p'), 'You’re 2.4 km away.');
         await shot(p, `${w}-${scheme}-staff-too-far`);
         assert.deepEqual(errs, []); await ctx.close();
       });

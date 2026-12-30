@@ -1376,8 +1376,7 @@
   .hr-plw { display: flex; align-items: center; gap: 6px; margin-top: 2px; } .hr-pl { display: block; color: var(--muted); font-size: 13px; font-weight: 500; } .hr-pl.hr-red { color: #FF8A8A; } html.pnl .hr-pl.hr-red { color: #C2272D; }
   .hr-note { position: relative; display: inline-block; } .hr-note summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 14px; min-width: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center; } .hr-note summary::-webkit-details-marker { display: none; }
   .hr-note span { position: absolute; z-index: 5; left: 0; top: 100%; width: 220px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 13px; font-weight: 500; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
-  #tp-remote { margin: 14px 0 18px; } #tp-remote .seg button { flex: 1; min-width: 0; min-height: 44px; } #tp-remote .sub { margin: 8px 0 0; } .hr-ed.hr-rm { display: block; padding: 4px 0 0; text-align: left; } .sm-btn.sm-rm { margin-top: 10px; } #sm-far-rm ~ #sm-far-ask { flex: 1 0 100%; } .sm-far-b:has(#sm-far-rm) { flex-wrap: wrap; }
-  .hr-ed { background: none; border: 0; padding: 0 0 0 6px; width: auto; min-height: 0; color: var(--lil); font-weight: 700; font-size: 13px; cursor: pointer; }
+  #tp-remote { margin: 14px 0 18px; } #tp-remote .seg button { flex: 1; min-width: 0; min-height: 44px; } #tp-remote .sub { margin: 8px 0 0; } #tp-remote .seg > [aria-pressed="true"], #hr-pop-where .seg > [aria-pressed="true"] { background: #2E5B3B; color: #fff; } #hr-pop-where { display: grid; gap: 8px; } #hr-pop-where[hidden] { display: none; } #hr-pop-where .seg button { flex: 1; min-width: 0; min-height: 44px; } .sm-btn.sm-rm { margin-top: 10px; }   .hr-ed { background: none; border: 0; padding: 0 0 0 6px; width: auto; min-height: 0; color: var(--lil); font-weight: 700; font-size: 13px; cursor: pointer; }
   .hr-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px; font-size: 12px; font-weight: 800; background: var(--line); color: var(--text); margin: 4px 4px 0 0; }
   .hr-chip.red { background: rgba(229,72,77,.18); color: #FF8A8E; } .hr-chip.ok { background: #2F6B3A; color: #fff; }
   .hr-acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }   /* W-452: 'Approve' never runs off the card at 1280-1440 */ .hr-acts button { width: auto; min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
@@ -1535,6 +1534,8 @@
   html.pnl, html.pnl body { background: #F5F5F3; color: #140F2E; }
   /* W-452 (Dex 13:5x, Brian's screenshot): Team > a person in Light. The canvas follows the theme (--bg, set just above), the Edit links and the
      avatar letter reach 4.5:1, and at 900+ the page starts under the Find box so they never overlap. */
+  html.pnl .hr-pop { background: #fff; box-shadow: 0 12px 32px rgba(20,16,44,.16); }
+  html.pnl #tp-remote .seg > [aria-pressed="true"], html.pnl #hr-pop-where .seg > [aria-pressed="true"] { background: #EEEAFD; color: #5A44C8; box-shadow: inset 0 0 0 1px #5A44C8; }
   html.pnl .hr-ed { color: #5A44C8; } html.pnl #team-person-sheet .tp-av, html.pnl #sm-hours-page .tp-av { color: #fff; }
   /* W-455 (Dex 18:2x, Brian's shot): 'What <name> can see' was pinned to dark: the labels and the person rows take the Panel text token, and the
      switches use the light off track (as Settings, .og-sw) in Light. The always-on row keeps its disabled look in both themes. */
@@ -1929,7 +1930,7 @@
   #sl-wants { display: flex; flex-wrap: wrap; gap: 8px; } #sl-wants .chip { border-radius: 18px; }
   /* Staff mode: the Panel on their phone (frames 6, 7, 8, 11). */
   #staff-app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding: 8px 16px calc(96px + env(safe-area-inset-bottom)); }
-  .sm-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .sm-top { margin-bottom: 14px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .sm-top h1 { margin-top: 16px; } .sm-top .tm-pill { margin-top: 18px; }
   .sm-date { color: var(--muted); font-size: 14px; margin: 2px 0 16px; }
   .sm-card { padding: 20px 18px; text-align: center; margin-bottom: 14px; }
@@ -2007,7 +2008,7 @@
   .sm-at { color: var(--text); font-weight: 700; font-size: 15px; } .sm-addr { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
   .sm-dir { display: inline-block; margin: 6px 0 0; padding: 6px 0; color: var(--lil); font-weight: 700; font-size: 15px; }
   .sm-far { margin-top: 12px; } .sm-far b { font-size: 16px; } .sm-far p { margin: 4px 0 12px; color: var(--muted); font-size: 15px; }
-  .sm-far-b { display: flex; gap: 10px; } .sm-far-b button { flex: 1; width: auto; margin: 0 !important; }
+  .sm-far { text-align: center; margin-bottom: 14px; } .sm-far .sm-line { margin: 10px 0 0; } .sm-far-b { display: grid; gap: 10px; } .sm-far-b button { width: 100%; min-height: 48px; margin: 0 !important; }
   .sm-far.shake { animation: sm-shake .45s; }
   @keyframes sm-shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
   .sm-ev-day { margin-top: 12px; } .sm-ev-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .sm-ev-top b { font-size: 17px; }
@@ -3119,6 +3120,7 @@
 <div class="hr-pop" id="hr-pop" hidden role="dialog" aria-labelledby="hr-pop-h">
   <div class="hr-pop-head"><b id="hr-pop-h"></b><button class="linkish" type="button" id="hr-pop-x">Close</button></div>
   <label for="hr-pop-t" id="hr-pop-l">In</label><input id="hr-pop-t" inputmode="text" autocomplete="off" placeholder="10:23 AM" maxlength="8">
+  <div id="hr-pop-where" hidden><label id="hr-pop-wl">Where</label><div class="seg" role="group" aria-labelledby="hr-pop-wl"><button type="button" data-hr-where="office">Office</button><button type="button" data-hr-where="remote">Remote</button></div></div>
   <label for="hr-pop-why">Why</label><input id="hr-pop-why" maxlength="200" placeholder="Why (optional)">
   <button class="primary" type="button" id="hr-pop-save">Save</button>
   <p class="sd-msg" id="hr-pop-msg" role="status" hidden></p>
@@ -18189,7 +18191,7 @@ function smRenderToday() {
     card.innerHTML = '<p class="sm-big">' + tmEsc(tmRange(sh.starts_at, sh.ends_at)) + '</p>' + smAt(sh)
       + '<p class="sm-msg" id="sm-msg" role="status" hidden></p>'
       + '<button class="primary sm-btn" type="button" id="sm-in"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Clock in</button>'
-      + (smRemoteCan(smRemote, sh) === 'go' ? '<button class="ghost sm-btn sm-rm" type="button" id="sm-remote"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Remote</button>' : '') + (smRemoteCan(smRemote, sh) ? '<p class="sm-line" id="sm-rm-left">' + smRemoteLine(smRemote) + '</p>' : '')
+      + (smRemoteCan(smRemote, sh) === 'go' ? '<button class="ghost sm-btn sm-rm" type="button" id="sm-remote"' + (tmCanClockIn(sh, now) ? '' : ' disabled') + '>Clock in remotely</button>' : '') + (smRemoteCan(smRemote, sh) ? '<p class="sm-line" id="sm-rm-left">' + smRemoteLine(smRemote) + '</p>' : '')
       + (tmCanClockIn(sh, now) ? '' : '<p class="sm-line">Opens at ' + tmEsc(tmClock(Date.parse(sh.starts_at) - 30 * 60000)) + '.</p>')
       + (sh.place_kind === 'event' ? '<p class="sm-line">No clock-out on events. It ends by itself at ' + tmEsc(tmClock(Date.parse(sh.ends_at))) + '.</p>' : '')
       + '<button class="linkish sm-ask" type="button" id="sm-ask-link">Ask for a different time</button>';
@@ -18226,7 +18228,7 @@ let smRemote = null;
 const smIsRemote = (last) => !!last && last.kind === 'in' && last.place_kind === 'remote';
 /** What her Today offers for an office shift: null (nothing at all), 'go' or 'none'. Pure. */
 function smRemoteCan(rm, sh) { return !rm || !rm.on || !sh || (sh.place_kind && sh.place_kind !== 'office') ? null : rm.today || rm.left > 0 ? 'go' : 'none'; }
-const smRemoteLine = (rm) => (rm.today ? 'Today is a remote day' : rm.left > 0 ? rm.left + ' remote ' + (rm.left === 1 ? 'day' : 'days') + ' left' : 'No remote days left this week');
+const smRemoteLine = (rm) => (rm.today ? 'Today is a remote day' : rm.left > 0 ? rm.left + ' remote ' + (rm.left === 1 ? 'day' : 'days') + ' left this week' : 'No remote days left this week');
 async function smClockRemote(kind, b) {
   const word = b.textContent; b.disabled = true; b.textContent = kind === 'in' ? 'Clocking in…' : 'Clocking out…'; smSay('');
   const { data, error } = await db.rpc('staff_clock_remote', { p_kind: kind }).then((r) => r, () => ({ error: true }));
@@ -18243,12 +18245,12 @@ function smTooFar(d, kind = 'in') {   // W-452c (Dex 13:4x: clock-out needs the 
   const away = isFinite(far) ? (far >= 1000 ? (Math.round(far / 100) / 10) + ' km' : Math.round(far) + ' m') : '';
   const box = $('sm-far'); box.hidden = false;
   const out = kind === 'out', rm = out || d.reason === 'not_at_place' ? null : smRemoteCan(smRemote, smShifts.find((s) => s.day === tmDay(Date.now())));   // P-057
-  box.innerHTML = '<b>' + (out ? 'Clock out at ' + tmEsc(name) : 'You’re not at ' + tmEsc(name)) + '</b><p>' + (away ? 'You’re ' + tmEsc(away) + ' away. ' : '') + (out ? 'Clock-out works within ' + tmEsc(String(r)) + ' m, so go back there to clock out. Can’t? Ask Brian to clock you out.' : 'Clock-in works within ' + tmEsc(String(r)) + ' m.') + '</p>'
-    + (rm === 'none' ? '<p>' + smRemoteLine(smRemote) + '</p>' : '') + '<div class="sm-far-b"><button class="ghost" type="button" id="sm-far-retry">Try again</button>' + (rm === 'go' ? '<button class="ghost" type="button" id="sm-far-rm">Remote</button>' : '') + (out ? '' : '<button class="ghost" type="button" id="sm-far-ask">Ask for a different time</button>') + '</div>';
+  box.innerHTML = '<b>' + (out ? 'Clock out at ' + tmEsc(name) : 'You’re not at ' + tmEsc(name)) + '</b><p>' + (away ? 'You’re ' + tmEsc(away) + ' away.' + (out ? ' ' : '') : '') + (out ? 'Clock-out works within ' + tmEsc(String(r)) + ' m, so go back there to clock out. Can’t? Ask Brian to clock you out.' : '') + '</p>'
+    + '<div class="sm-far-b"><button class="ghost" type="button" id="sm-far-retry">Try again</button>' + (rm === 'go' ? '<button class="ghost" type="button" id="sm-far-rm">Clock in remotely</button>' : '') + '</div>' + (rm === 'go' ? '<p class="sm-line">' + smRemoteLine(smRemote) + '</p>' : '');
+  const above = (h) => { for (const i of ['sm-remote', 'sm-rm-left']) if ($(i)) $(i).hidden = h; }; if (rm === 'go') above(true);   // Ops - Design 30 Dec 15:29: Remote only here while this is open; 'Ask' only above
   box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');   // shakes once (off under reduced motion)
-  $('sm-far-retry').onclick = () => { box.hidden = true; smClock(kind); };
+  $('sm-far-retry').onclick = () => { box.hidden = true; above(false); smClock(kind); };
   if (rm === 'go') $('sm-far-rm').onclick = (e) => smClockRemote('in', e.currentTarget);
-  if (!out) $('sm-far-ask').onclick = () => { smTab = 'ask'; smRender(); };
   const btn = $(out ? 'sm-out' : 'sm-in'); if (btn) { btn.disabled = false; btn.textContent = out ? 'Clock out' : 'Clock in'; }
 }
 /* Counts: the server takes the ABSOLUTE number shown (retries never double count). Each tap saves; offline, the last value waits
@@ -19338,14 +19340,14 @@ function hrPlaceLine(pl, staff) {
   const note = pl.note ? '<details class="hr-note"><summary title="' + tmEsc(pl.note) + '" aria-label="Note">&#9998;</summary><span>' + tmEsc(pl.note) + '</span></details>' : '';
   return line || note ? '<span class="hr-plw">' + line + note + '</span>' : '';
 }
-/** Admin: a day changes between Office and Remote, only for somebody who may work remotely or a day that is remote already. Pure. */
-function hrRemoteBtn(r, pl, on) { const k = (pl && pl.place_kind) || 'office'; return !r.in_at || !r.shift_start || !(k === 'remote' || (k === 'office' && on)) ? '' : '<button type="button" class="hr-ed hr-rm" data-hr-rm="' + (k === 'remote' ? 'office' : 'remote') + '" data-day="' + r.day + '">' + (k === 'remote' ? 'Make it Office' : 'Make it Remote') + '</button>'; }
+/** 'office' or 'remote' when an admin may change it: somebody who may work remotely, or a day that is remote already; null for any other place. Pure. */
+function hrWhere(r, pl, on) { const k = (pl && pl.place_kind) || 'office'; return r.in_at && r.shift_start && (k === 'remote' || (k === 'office' && on)) ? k : null; }
 function hrRowHTML(r, today, staff, name) {
   const t = (iso) => iso ? hrClock(Date.parse(iso)) : '';
   const shift = r.shift_start ? tmClock(Date.parse(r.shift_start)) + ' to ' + tmClock(Date.parse(r.shift_end)) : 'No shift';
   const was = (orig, by) => (!staff && by) ? '<small>' + (orig ? 'Edited by you, was ' + tmEsc(t(orig)) : 'Added by you') + '</small>' : '';
   const ed = (kind, id) => staff ? '' : '<button type="button" class="hr-ed" data-hr-ed="' + kind + '" data-id="' + tmEsc(id || '') + '" data-day="' + r.day + '">' + (id ? 'Edit' : 'Add ' + kind) + '</button>';
-  const inCell = r.in_at ? '<b>' + tmEsc(t(r.in_at)) + '</b>' + ed('in', r.in_id) + was(r.in_orig, r.in_by_admin) + hrPlaceLine(hrPlaces[r.in_id], staff) + (staff ? '' : hrRemoteBtn(r, hrPlaces[r.in_id], tpRm > 0)) : (r.day <= today && r.shift_start && Date.parse(r.shift_start) < Date.now() ? '<span class="dim">Not clocked in</span>' + ed('in', null) : '<span class="dim">—</span>');
+  const inCell = r.in_at ? '<b>' + tmEsc(t(r.in_at)) + '</b>' + ed('in', r.in_id) + was(r.in_orig, r.in_by_admin) + hrPlaceLine(hrPlaces[r.in_id], staff) : (r.day <= today && r.shift_start && Date.parse(r.shift_start) < Date.now() ? '<span class="dim">Not clocked in</span>' + ed('in', null) : '<span class="dim">—</span>');
   let outCell;
   if (r.out_at && !r.open) outCell = '<b>' + tmEsc(t(r.out_at)) + '</b>' + ed('out', r.out_id) + was(r.out_orig, r.out_by_admin) + hrPlaceLine(hrPlaces[r.out_id], staff);
   else if (r.in_at && r.day < today) outCell = (staff ? '<span class="hr-red">Not clocked out</span>' : '<span class="dim">—</span>' + ed('out', null));
@@ -19393,8 +19395,6 @@ async function tpHoursDraw(p) {
 $('tp-hours-list').onclick = async (ev) => {
   const e = ev.target.closest('[data-hr-ed]');
   if (e) { hrPopOpen(e, tpPerson, e.dataset.hrEd, e.dataset.id || null, e.dataset.day); return; }
-  const rd = ev.target.closest('[data-hr-rm]');   // P-057
-  if (rd && tpPerson) { const p = tpPerson; rd.disabled = true; const { data } = await db.rpc('staff_remote_day', { p_staff: p.id, p_day: rd.dataset.day, p_remote: rd.dataset.hrRm === 'remote' }).then((r) => r, () => ({ data: null })); if (!data || !data.ok) { rd.disabled = false; rd.textContent = 'Didn’t save. Try again.'; return; } tpHoursDraw(p); tmLoadTeam().then(() => renderTeam()).catch(() => {}); return; }
   const x = ev.target.closest('[data-hr-x]');
   if (x && tpPerson) { x.disabled = true; const { data } = await db.rpc('staff_extra_decide', { p_staff: tpPerson.id, p_day: x.dataset.day, p_approve: x.dataset.hrX === 'yes' }).then((r) => r, () => ({ data: null }));
     if (!data || !data.ok) { x.disabled = false; return; } tpHoursDraw(tpPerson); wtTeamItems = wtTeamItems.filter((i) => !(i.kind === 'extra' && i.staff === tpPerson.id && i.day === x.dataset.day)); }
@@ -19402,20 +19402,30 @@ $('tp-hours-list').onclick = async (ev) => {
 function hrPopOpen(anchor, p, kind, id, day) {
   const r = tpRows.find((x) => x.day === day) || {};
   hrPop = { p, kind, id, day };
-  $('hr-pop-h').textContent = tmDayShort(day); $('hr-pop-l').textContent = kind === 'in' ? 'In' : 'Out';
+  $('hr-pop-h').textContent = tmDayShort(day) + ', ' + kind; $('hr-pop-l').textContent = 'Time';
   const cur = kind === 'in' ? r.in_at : r.out_at, at = id && cur ? cur : (kind === 'out' && r.shift_end ? r.shift_end : r.shift_start); $('hr-pop-t').value = at ? hrClock(Date.parse(at)) : '';   // OD-web-W426b-2: '10:23 AM'
+  hrPop.t = $('hr-pop-t').value; hrPop.where = id ? hrWhere(r, hrPlaces[r.in_id], tpRm > 0) : null; hrPop.to = hrPop.where; $('hr-pop-where').hidden = !hrPop.where; hrWhereDraw();   // P-057
   $('hr-pop-why').value = ''; $('hr-pop-msg').hidden = true;
   const pop = $('hr-pop'); pop.hidden = false;
   if (window.innerWidth < 760) { pop.style.left = '16px'; pop.style.right = '16px'; pop.style.width = 'auto'; pop.style.top = 'auto'; pop.style.bottom = '16px'; }
-  else { const b = anchor.getBoundingClientRect(); pop.style.right = 'auto'; pop.style.bottom = 'auto'; pop.style.width = '240px'; pop.style.left = Math.min(b.left - 20, window.innerWidth - 260) + 'px'; pop.style.top = Math.min(b.bottom + 8, window.innerHeight - 260) + 'px'; }
+  else { const b = anchor.getBoundingClientRect(); pop.style.right = 'auto'; pop.style.bottom = 'auto'; pop.style.width = '240px'; pop.style.left = Math.min(b.left - 20, window.innerWidth - 260) + 'px'; pop.style.top = Math.max(12, Math.min(b.bottom + 8, window.innerHeight - pop.offsetHeight - 16)) + 'px'; }   // its real height: 'Where' makes it taller
   $('hr-pop-t').focus();
 }
 function hrPopClose() { $('hr-pop').hidden = true; hrPop = null; }
 $('hr-pop-x').onclick = hrPopClose;
+function hrWhereDraw() { for (const b of document.querySelectorAll('[data-hr-where]')) b.setAttribute('aria-pressed', String(!!hrPop && b.dataset.hrWhere === hrPop.to)); }
+$('hr-pop-where').onclick = (ev) => { const b = ev.target.closest('[data-hr-where]'); if (b && hrPop) { hrPop.to = b.dataset.hrWhere; hrWhereDraw(); } };
 $('hr-pop-save').onclick = async () => {
   const hm = hrParse($('hr-pop-t').value);
   if (!hrPop || !hm) { $('hr-pop-msg').hidden = false; $('hr-pop-msg').textContent = 'Type a time like 10:23 AM.'; return; }
-  const at = ceIso(hrPop.day, hm), why = $('hr-pop-why').value.trim() || null;
+  const at = ceIso(hrPop.day, hm), why = $('hr-pop-why').value.trim() || null, me = hrPop, moved = me.to !== me.where, sv = $('hr-pop-save');
+  if (moved) {   // P-057: Office or Remote is for the whole day. A time that didn't change isn't written again.
+    sv.disabled = true; const say = (m) => { $('hr-pop-msg').hidden = false; $('hr-pop-msg').textContent = m; }; let timed = false;
+    if ($('hr-pop-t').value !== me.t || why) { const x = await db.rpc('staff_clock_edit', { p_event: me.id, p_at: at, p_reason: why }).then((r) => r, () => ({ error: true })); if (x.error || !x.data || !x.data.ok) { sv.disabled = false; if (hrPop === me) say(ceWhy(x.data && x.data.reason)); return; } timed = true; me.t = $('hr-pop-t').value; $('hr-pop-why').value = ''; }
+    const { data } = await db.rpc('staff_remote_day', { p_staff: me.p.id, p_day: me.day, p_remote: me.to === 'remote' }).then((r) => r, () => ({ data: null })); sv.disabled = false;
+    if (!data || !data.ok) { if (hrPop === me) say(timed ? 'The time is saved, but not Where. Try again.' : 'Didn’t save. Try again.'); return; }
+    if (hrPop === me) hrPopClose(); if (tpPerson === me.p) tpHoursDraw(me.p); tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {}); return;
+  }
   const { data, error } = hrPop.id ? await db.rpc('staff_clock_edit', { p_event: hrPop.id, p_at: at, p_reason: why }) : await db.rpc('staff_clock_add', { p_staff: hrPop.p.id, p_kind: hrPop.kind, p_at: at, p_reason: why });
   if (error || !data || !data.ok) { $('hr-pop-msg').hidden = false; $('hr-pop-msg').textContent = ceWhy(data && data.reason); return; }
   const p = hrPop.p; hrPopClose(); tpHoursDraw(p); tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {});
