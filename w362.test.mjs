@@ -21,7 +21,8 @@ t('(a) a drain sends places first, then other work, then tips; otherwise the sto
 });
 t('(a) a tip whose place is not on the server yet waits (no attempt spent), on the fkey error only', () => {
   // W-370 (6): the wait is now decided by queueRefusal (only while its place is still queued; tested in w370.test.mjs).
-  assert.match(html, /const r = queueRefusal\('place_hint', error, await placeInQueue\(hint\.landmark_id\), hint\.body\);\s*if \(r && r\.hold\) \{ const e = new Error\(r\.message\); e\.hold = true; throw e; \}/);
+  // P-055: and it is decided before anything is sent.
+  assert.match(html, /const waits = tipWaits\(await queuedPlace\(hint\.landmark_id\)\);\s*if \(waits\) \{ const e = new Error\(waits\); e\.hold = true; throw e; \}\s*const \{ error, status \} = await db\.from\('place_hints'\)\.insert\(hint\);/);
   assert.match(html, /if \(e\.hold\) \{ item\.state = 'pending'; item\.lastError = message; await idbPut\('queue', item\); queueNotify\(item\.id, 'pending', message\); continue; \}/);
   assert.match(html, /const items = queueOrder\(await idbAll\('queue'\)\);/);
 });

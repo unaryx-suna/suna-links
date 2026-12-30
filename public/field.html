@@ -143,6 +143,8 @@
   .item .acts { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
   .item .acts button { padding: 8px 14px; font-size: 13px; }
   .item .when { color: var(--dim); font-size: 12px; margin-top: 4px; }
+  html.pna #queue-h { display: none; }   /* the page's own title says it */
+  .item .q-tip { margin-top: 8px; font-size: 16px; line-height: 24px; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
   .item .said { color: var(--danger); font-size: 12px; margin-top: 4px; word-break: break-word; }
   .danger { background: rgba(255,107,107,.14); color: var(--danger); }
   .badge { background: var(--sand); color: var(--ink); border-radius: 999px; padding: 3px 9px; font-size: 12px; font-weight: 700; }
@@ -2464,10 +2466,9 @@
 
   <!-- queue -->
   <div class="wrap" id="pane-queue" hidden>
-    <h1>Queue</h1>
-    <p class="sub" id="queue-sub">Waiting to upload. This is the only copy — it
-      lives on this phone until it lands.</p>
-    <button class="ghost" id="btn-retry-all" style="width:100%;margin-bottom:14px">Retry all</button>
+    <h1 id="queue-h">Not saved yet</h1>
+    <p class="sub" id="queue-sub">Only on this device</p>
+    <button class="ghost" id="btn-retry-all" style="width:100%;margin-bottom:14px">Try again</button>
     <p class="note" id="queue-dropped" role="status" hidden></p>
     <div id="queue-list"></div>
   </div>
@@ -2969,11 +2970,11 @@
      choice on this page, and because this deletes the only copy there is -->
 <div class="sheet" id="discard-sheet" hidden>
   <div>
-    <h1 style="margin-top:0">Discard this?</h1>
+    <h1 style="margin-top:0">Remove this?</h1>
     <p class="sub" id="discard-what"></p>
     <p class="sub">This is the only copy. It has not reached the server, and
       discarding it cannot be undone.</p>
-    <button class="danger" id="discard-go" style="width:100%">Discard it</button>
+    <button class="danger" id="discard-go" style="width:100%">Remove it</button>
     <button class="linkish" id="discard-close" style="margin-top:12px">Keep it</button>
   </div>
 </div>
@@ -3007,7 +3008,7 @@
     <button class="opt" id="menu-leads" hidden>Leads <span class="badge zero" id="leads-count">0</span><small>Businesses the team met</small></button>
     <button class="opt" id="menu-finish">Finish these<small>Places missing a photo, hours or a description</small></button>
     <button class="opt" id="menu-credits" hidden>Needs a credit <span class="badge" id="credits-count" hidden></span><small>Covers, photos and videos with no credit</small></button>
-    <button class="opt" id="menu-queue">Queue<small id="menu-queue-sub">Nothing waiting</small></button>
+    <button class="opt" id="menu-queue">Not saved yet<small id="menu-queue-sub">Nothing waiting</small></button>
     <button class="opt" id="menu-country" hidden>Country<small>Hero image, subtitle, foods and apps</small></button>
     <button class="opt" id="menu-suna" hidden>Suna events<small>Our own events: tickets, door, drafts</small></button>
     <button class="opt" id="menu-events" hidden>Event photos<small>Upcoming events, missing photos first</small></button>
@@ -3629,7 +3630,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v297';
+const BUILD = 'field-v298';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -7638,6 +7639,7 @@ async function drainQueue() {
         // dropped: he stood somewhere to make it. A look-alike or a refusal
         // (W-88) stops at once: trying again alone can't change the answer.
         item.state = item.attempts >= 5 || e.final ? 'failed' : 'pending';
+        item.stopped = !!e.final; item.gone = !!e.gone;   // P-055: refused for good, not 'after 5 attempts'
         await idbPut('queue', item);
         queueNotify(item.id, item.state, message);
         if (item.state === 'failed' && savedNext && savedNext.id === item.id) showSavedNext(null);   // P-039: refused, so nothing is saved: no '… is saved' with 'Open the place'
@@ -7690,17 +7692,23 @@ function hoursRefValue(v) {
  *  with the capture (queued when it's saved) when the place isn't saved yet. */
 function hintRoute(onServer, placeQueued) { return placeQueued ? 'queue' : onServer ? 'insert' : 'hold'; }
 /** (6) A queued write the database refused for good. 23505 (409): it's already there, so it leaves the queue.
- *  23503 (409) on a tip: wait while its place is still queued, otherwise it can't land, so it leaves too. */
-function queueRefusal(kind, error, placeQueued, body) {
+ *  23503 (409) on a tip: its place is gone, so it stops and stays in the list with its words (P-055). */
+function queueRefusal(kind, error, status) {
   const code = error && error.code, msg = String((error && error.message) || '');
   if (code === '23505' || /duplicate key/i.test(msg)) {
     return { drop: true, message: kind === 'place_hint' ? 'This tip is already there. Removed from the queue.' : 'Already in Suna. Removed from the queue.' };
   }
   if (kind === 'place_hint' && (code === '23503' || /place_hints_landmark_id_fkey/.test(msg))) {
-    if (placeQueued) return { hold: true, message: 'Waiting for its place to save first.' };
-    return { drop: true, message: 'Not saved: its place isn’t in Suna. Removed from the queue.' + (body ? ' The tip: “' + body + '”' : '') };
+    return { stop: true, gone: true, message: 'Its place isn’t on Suna any more' };
   }
+  // P-055: any other no (400, 403, 404, 422) stays a no; only no connection, a slow answer and a 5xx are tried again. 401 is the sign-in's.
+  if (kind === 'place_hint' && (status ? status >= 400 && status < 500 && ![401, 408, 429].includes(status) : /^(22|23|42)/.test(code || ''))) return { stop: true, message: 'The server didn’t accept it' };
   return null;
+}
+/** P-055: a tip for a NEW place still in the list isn't sent (it could only be refused); it says what it waits for. An edit's place is on the server already. Pure. */
+function tipWaits(place) {
+  if (!place || place.editing) return null;
+  return place.state === 'failed' ? 'Save its place first' : 'Waiting for its place';
 }
 /** (4) Someone else's photo with a credit or a licence and no source link (a Commons file is its own link). */
 function creditNeedsLink(other, author, licence, link, commons) {
@@ -8367,13 +8375,14 @@ async function uploadCountryWork(item) {
     if (hint.landmark_id == null && hint.place_id != null) hint.landmark_id = hint.place_id;
     delete hint.place_id;
     if (!hint.landmark_id) throw new Error('place_hints: queued hint has no landmark');
-    const { error } = await db.from('place_hints').insert(hint);
-    // W-362 (a): its place isn't on the server yet (still queued, or it failed): wait for it, spending no attempt.
-    // W-370 (6): only while its place is still in the queue; a tip that's already there, or whose place can't land,
-    // leaves the queue and says so (it used to wait for ever on the 409).
+    // P-055: it used to be sent at every opening while its place was stuck in the list, and refused every time.
+    const waits = tipWaits(await queuedPlace(hint.landmark_id));
+    if (waits) { const e = new Error(waits); e.hold = true; throw e; }
+    const { error, status } = await db.from('place_hints').insert(hint);
+    // W-370 (6): a tip that's already there leaves the list. P-055: one that can never land stops, and keeps its words.
     if (error) {
-      const r = queueRefusal('place_hint', error, await placeInQueue(hint.landmark_id), hint.body);
-      if (r && r.hold) { const e = new Error(r.message); e.hold = true; throw e; }
+      const r = queueRefusal('place_hint', error, status);
+      if (r && r.stop) { const e = new Error(r.message); e.final = true; e.gone = !!r.gone; throw e; }
       if (r && r.drop) { const e = new Error(r.message); e.drop = true; throw e; }
       throw new Error('place_hints: ' + error.message);
     }
@@ -8395,7 +8404,7 @@ async function refreshQueueBadge() {
   // whole message, so it gets its own, not a dimmer version of the same one.
   badge.className = 'badge' + (failed ? ' failed' : '');
   badge.title = failed
-    ? (failed + ' stopped after 5 attempts — tap to look')
+    ? (failed + ' not saved. Tap to look')
     : (plural(items.length, 'item') + ' waiting to upload — tap to see them');
 
   // **The one quiet line, on every tab.** Pointless on the Queue tab itself.
@@ -8407,8 +8416,8 @@ async function refreshQueueBadge() {
     bar.className = 'qbar' + (failed ? ' stuck' : '');
     bar.textContent = failed
       ? (failed === items.length
-          ? (plural(failed, 'item') + ' stopped after 5 attempts — tap to look')
-          : (plural(items.length, 'item') + ' waiting, ' + failed + ' stopped — tap to look'))
+          ? (plural(failed, 'item') + ' not saved. Tap to look')
+          : (plural(items.length, 'item') + ' waiting, ' + failed + ' not saved. Tap to look'))
       : (plural(items.length, 'item') + ' waiting to upload');
   }
 
@@ -8419,7 +8428,7 @@ async function refreshQueueBadge() {
 function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
 // Tapping a count should show you the things it counted, not fire a blind
-// retry — Retry all is a visible button on the tab it takes you to.
+// retry — Try again is a visible button on the tab it takes you to.
 $('queue-badge').onclick = () => switchTab('queue');
 $('queue-bar').onclick   = () => switchTab('queue');
 
@@ -9401,7 +9410,7 @@ function queueState(item) {
   // Not a failure of the capture, and not something a retry can fix.
   if (item.state === 'signed_out') return 'Waiting — you’re signed out';
   if (needsAName(item)) return 'Needs a name — open it and add one';
-  if (item.state === 'failed') return 'Stopped after 5 attempts';
+  if (item.state === 'failed') return item.stopped ? 'Not saved' : 'Stopped after 5 attempts';
   if (item.id === uploadingID) return 'Uploading now…';
   const n = item.attempts || 0;
   return n ? 'Retrying, attempt ' + n + ' of 5' : 'Waiting';
@@ -9413,12 +9422,17 @@ function needsAName(item) {
   return !((item.row && item.row.name) || '').trim();
 }
 
+/** Can sending it again help? Not once it's refused for good, nor for a place with no name, nor a tip that waits for its place. */
+function canSend(i, all) {
+  const r = i.kind === 'place_hint' && i.country && i.country.row, id = r && (r.landmark_id || r.place_id);
+  return !i.stopped && !needsAName(i) && !(id && tipWaits((all || []).find((q) => (!q.kind || q.kind === 'place') && q.id === id)));
+}
 function queueWhen(at) {
   if (!at) return '';
   const d = new Date(at);
   const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   const sameDay = new Date().toDateString() === d.toDateString();
-  return 'Captured ' + (sameDay ? time
+  return (sameDay ? time
     : d.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ' + time);
 }
 
@@ -9429,9 +9443,9 @@ async function loadQueueList() {
 function renderQueueList(items) {
   const list = $('queue-list');
   $('queue-sub').textContent = items.length
-    ? 'Not on the server yet. This is the only copy — it lives on this phone until it lands.'
+    ? 'Only on this device'
     : '';
-  $('btn-retry-all').hidden = !items.length;
+  $('btn-retry-all').hidden = !items.some((i) => canSend(i, items));
   list.innerHTML = '';
 
   if (!items.length) {
@@ -9464,6 +9478,9 @@ function renderQueueList(items) {
       d.appendChild(e);
     }
 
+    const tip = item.kind === 'place_hint' && item.country && item.country.row && item.country.row.body;   // P-055: her words, always here
+    if (tip) { const q = document.createElement('p'); q.className = 'q-tip'; q.textContent = tip; d.appendChild(q); }
+
     const when = document.createElement('p');
     when.className = 'when';
     when.textContent = queueWhen(item.at);
@@ -9474,7 +9491,7 @@ function renderQueueList(items) {
 
     // Retrying a nameless place just burns another attempt against a NOT NULL
     // column, so it is not offered — Open is the only thing that helps.
-    if (!needsAName(item) && item.state !== 'signed_out') {
+    if (!needsAName(item) && item.state !== 'signed_out' && !item.gone) {
       const retry = document.createElement('button');
       retry.className = 'ghost';
       retry.textContent = 'Retry now';
@@ -9504,9 +9521,17 @@ function renderQueueList(items) {
       acts.appendChild(open);
     }
 
+    if (tip) {
+      const copy = document.createElement('button');
+      copy.className = 'ghost';
+      copy.textContent = 'Copy the tip';
+      copy.onclick = () => navigator.clipboard.writeText(tip).then(() => plToast('Copied'), () => plToast('Couldn’t copy. Select the words instead.'));
+      acts.appendChild(copy);
+    }
+
     const drop = document.createElement('button');
-    drop.className = 'linkish';
-    drop.textContent = 'Discard';
+    drop.className = 'ghost';
+    drop.textContent = 'Remove';
     drop.onclick = () => askDiscard(item.id, queueWhat(item) + (label ? ', ' + label : ''));
     acts.appendChild(drop);
 
@@ -9539,7 +9564,7 @@ async function retryQueued(id) {
 
 $('btn-retry-all').onclick = async () => {
   const items = await idbAll('queue');
-  for (const i of items) { i.state = 'pending'; i.attempts = 0; await idbPut('queue', i); }
+  for (const i of items) { if (i.stopped) continue; i.state = 'pending'; i.attempts = 0; await idbPut('queue', i); }   // P-055: a refused one isn't sent again
   await loadQueueList();
   drainQueue();
 };
@@ -11621,7 +11646,7 @@ function evRenderDone() {
     offline:    ['Photo queued',     { text: 'Photo queued — it will upload when you are back online.', cls: 'wait' }],
     signed_out: ['Photo not sent',   { text: 'You’re signed out — sign in and it will send.', cls: 'bad' }],
     pending:    ['Not saved yet',    { text: 'Upload failed, will try again: ' + (w.error || 'no reason given'), cls: 'bad' }],
-    failed:     ['Photo not saved',  { text: 'Stopped after 5 attempts: ' + (w.error || 'no reason given') + ' — see the Queue tab.', cls: 'bad' }],
+    failed:     ['Photo not saved',  { text: 'Stopped after 5 attempts: ' + (w.error || 'no reason given') + '. See ‘Not saved yet’.', cls: 'bad' }],
   }[w.state] || ['Uploading…', { text: 'Uploading…', cls: 'wait' }];
   $('ev-done-title').textContent = says[0];
   evRenderState($('ev-done-state'), says[1], w.row, true);
@@ -12728,10 +12753,11 @@ $('am-fill-clear').onclick = () => {
 };
 
 /** W-370 (5): is this place waiting in the queue? */
-async function placeInQueue(id) {
-  if (!id) return false;
-  try { const it = await idbGet('queue', id); return !!(it && (!it.kind || it.kind === 'place')); } catch { return false; }
+async function queuedPlace(id) {
+  if (!id) return null;
+  try { const it = await idbGet('queue', id); return it && (!it.kind || it.kind === 'place') ? it : null; } catch { return null; }
 }
+async function placeInQueue(id) { return !!(await queuedPlace(id)); }
 
 async function queueCountryWork(item, label, id) {
   await idbPut('queue', {
@@ -22517,7 +22543,7 @@ async function pzOwnerSet(id, who, on) { const { error } = await db.rpc('panel_p
 function pzOwnerAsk(who) { const p = pzCur, o = (p.owners || []).find((x) => x.organiser_id === who); if (!o) return; cmBox('Remove ' + o.name + ' from ' + p.name + '?', 'They can’t change this place any more', 'Remove owner', async () => { const bad = await pzOwnerSet(p.id, who, false); if (bad) return bad; plToast('Owner removed', async () => { const no = await pzOwnerSet(p.id, who, true); plToast(no || 'Undone'); if (!no && pnTab === 'spots') pzRender(); }); if (pnTab === 'spots') pzRender(); }); }
 /** The other Places screens. A row with nothing in it is left out; one whose number isn't in yet stays. */
 function pzMore() {
-  const none = (id) => $(id) && $(id).textContent.trim() === '0', rows = [['pmenu', 'Menus and claims'], ['finish', 'Places missing details'], ...(none('credits-count') ? [] : [['credits', 'Photos missing a credit']]), ...(pnCount('queue') ? [['queue', 'Photos waiting to upload']] : []), ['country', 'City welcome lines'], ...(npReady === true ? [['newp', 'Places people add']] : [])];
+  const none = (id) => $(id) && $(id).textContent.trim() === '0', rows = [['pmenu', 'Menus and claims'], ['finish', 'Places missing details'], ...(none('credits-count') ? [] : [['credits', 'Photos missing a credit']]), ...(pnCount('queue') ? [['queue', 'Not saved yet']] : []), ['country', 'City welcome lines'], ...(npReady === true ? [['newp', 'Places people add']] : [])];
   return '<section class="pz-more"><div class="hm-h"><h3>More</h3></div><div class="pl-card">' + '<div class="pl-p"><b>Flagged posts</b><span class="hm-a">' + (fpShown().length ? '<small>' + fpShown().length + '</small>' : '') + cmB('data-pz-go="flagged" aria-label="Open Flagged posts"', 'Open') + '</span></div>' + (pzBiz.places.length ? '<div class="pl-p"><b>Added by businesses</b><span class="hm-a"><small>' + pzBiz.places.length + '</small>' + cmB('data-pz-go="business" aria-label="Open Added by businesses"', 'Open') + '</span></div>' : '') + (pzNo.length ? '<div class="pl-p"><b>Turned down</b><span class="hm-a"><small>' + pzNo.length + '</small>' + cmB('data-pz-go="turned-down" aria-label="Open Turned down"', 'Open') + '</span></div>' : '') + (pzDel.length ? '<div class="pl-p"><b>Deleted</b><span class="hm-a"><small>' + pzDel.length + '</small>' + cmB('data-pz-go="deleted" aria-label="Open Deleted"', 'Open') + '</span></div>' : '') + (pzIcon ? '<div class="pl-p"><b>Iconic places</b><span class="hm-a">' + (pzIcon.length ? '<small>' + pzIcon.length + '</small>' : '') + cmB('data-pz-go="iconic" aria-label="Open Iconic places"', 'Open') + '</span></div>' : '') + rows.map(([t, l]) => '<div class="pl-p"><b>' + l + '</b><span class="hm-a">' + (pnCount(t) ? '<small>' + pnCount(t) + '</small>' : '') + cmB('data-pz-tab="' + t + '" aria-label="Open ' + l + '"', 'Open') + '</span></div>').join('') + '</div></section>';
 }
 async function pzHomeDraw() {
@@ -22939,7 +22965,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['campaigns', 'Campaigns', 'campaigns', [['camp', 'Campaigns', 'all']]],   // P-014: one list; Scan and Earn's and Explore Malaysia's screens open from it
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Report', 'pilot-report']]],
   ['explore', 'Explore Malaysia', 'explore', [['xrounds', 'Leaderboard', 'rounds'], ['xentries', 'Entries', 'entries'], ['xjudging', 'Judging', 'judging'], ['xpayouts', 'Payout', 'payouts']]],
-  ['places', 'Places', 'places', [['spots', 'Places', 'all'] /* P-016: opens on what needs you; the rest open from it or keep their addresses */, ['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Places missing details', 'finish'], ['credits', 'Photos missing a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Photos waiting to upload', 'queue'], ['country', 'City welcome lines', 'welcome'], ['newp', 'Waiting on you', 'waiting'], ['notp', 'Not approved', 'not-approved'] /* P-007 */]],
+  ['places', 'Places', 'places', [['spots', 'Places', 'all'] /* P-016: opens on what needs you; the rest open from it or keep their addresses */, ['review', 'Review', 'review'], ['pmenu', 'Menus and claims', 'menus'] /* W-465 */, ['finish', 'Places missing details', 'finish'], ['credits', 'Photos missing a credit', 'credits'], ['capture', 'Add a place', 'add'], ['addplace', 'Google Maps link', 'google-maps'], ['queue', 'Not saved yet', 'queue'], ['country', 'City welcome lines', 'welcome'], ['newp', 'Waiting on you', 'waiting'], ['notp', 'Not approved', 'not-approved'] /* P-007 */]],
   ['lands', 'Countries', 'countries', [['lands', 'Countries', 'all']]],   // P-053: below Places
   ['users', 'Users', 'users', [['users', 'Users', 'all']]],   // P-029: above Team
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['expenses', 'Expenses', 'expenses'] /* P-003 */, ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again

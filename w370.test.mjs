@@ -77,7 +77,7 @@ const hiddenPlace = (extra) => ({ id: 'scrappy', name: 'Scrappy Dough', category
 /** The Panel's upload path in a context: uploadOne and what it calls, with the network and the page stubbed. */
 function uploader(db, { admin = true, placeQueued = false } = {}) {
   const ctx = { db, profile: { is_admin: admin, username: 'admin' }, session: { user: { id: 'admin' } }, console, URL, Promise, Date,
-    cap: {}, fetch: async () => ({ ok: true }), placeInQueue: async () => placeQueued,
+    cap: {}, fetch: async () => ({ ok: true }), placeInQueue: async () => !!placeQueued, queuedPlace: async () => (placeQueued ? (placeQueued === true ? { id: 'q', state: 'pending' } : placeQueued) : null),
     addManualPlace: async (item, row) => { db.rows[row.id] = { ...row, submitted_by: 'admin' }; return { ok: true, existing: false }; } };
   const names = ['uploadOne', 'uploadCountryWork', 'editPatch', 'writeEditedColumns', 'uploadPhotosToExistingPlace', 'coverAlreadyLanded', 'looksLikeAuthFailure', 'sameValue', 'ledgerClear',
     'finishHiddenPlace', 'addToMediaStrip'].filter((n) => H.search(new RegExp('function ' + n + '\\(')) >= 0);
@@ -226,11 +226,11 @@ await t('(6) RLS-like db: a queued place already there (409 / 23505) leaves the 
   assert.match(H, /if \(e\.drop\) \{ await idbDelete\('queue', item\.id\); queueDropped\(item\.label, message\); queueNotify\(item\.id, 'dropped', message\); continue; \}/);
   assert.match(H, /<p class="note" id="queue-dropped" role="status" hidden><\/p>/);
 });
-await t('(6) a queued tip whose place is not in Suna (409 / 23503) stops waiting: it leaves the queue with its text', async () => {
+await t('(6) a queued tip whose place is not in Suna (409 / 23503) stops, and stays in the list with its text (P-055)', async () => {
   const db = fakeDb({}); const u = uploader(db, { placeQueued: false });
   const e = await catchErr(u.uploadCountryWork({ kind: 'place_hint', country: { row: { landmark_id: 'gone', body: 'Order the burnt cheesecake.', kind: 'order' } } }));
-  assert.ok(e && e.drop, 'dropped, not held: ' + (e && e.message));
-  assert.equal(e.message, 'Not saved: its place isn’t in Suna. Removed from the queue. The tip: “Order the burnt cheesecake.”');
+  assert.ok(e && e.final && e.gone && !e.drop && !e.hold, 'stopped, not dropped or held: ' + (e && e.message));
+  assert.equal(e.message, 'Its place isn’t on Suna any more');
   // while its place is still in the queue it waits, spending nothing
   const u2 = uploader(fakeDb({}), { placeQueued: true });
   const e2 = await catchErr(u2.uploadCountryWork({ kind: 'place_hint', country: { row: { landmark_id: 'queued', body: 'x'.repeat(20) } } }));
