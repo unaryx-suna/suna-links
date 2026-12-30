@@ -46,7 +46,8 @@ else {
   });
   await t('P-060: a person with no shift and no hours; hours that couldn’t be read leave only the plan', async () => {
     const keep = await p.evaluate(() => { window.__sh = tmShifts; tmShifts = tmShifts.filter((x) => x.staff_id !== tmStaff[0].id); return true; }); assert.ok(keep);
-    await paid([0, 860]); await p.evaluate(() => { shTargetsWeek = null; renderShifts(); }); await p.waitForTimeout(500); assert.equal((await lines())[0], '0 h worked | 0 h planned');
+    await paid([0, 860]); await p.evaluate(() => { shTargetsWeek = null; renderShifts(); }); await p.waitForTimeout(500); assert.deepEqual(await lines(), ['14 h 20 min worked | 24 h planned'], 'nothing worked, nothing planned: no line');
+    await paid([300, 0]); await p.evaluate(() => { shTargetsWeek = null; renderShifts(); }); await p.waitForTimeout(500); assert.deepEqual(await lines(), ['5 h worked', '24 h planned'], 'a 0 is never shown');
     await p.evaluate(() => { tmShifts = window.__sh; }); await paid(null); await p.evaluate(() => { shTargetsWeek = null; renderShifts(); }); await p.waitForTimeout(500); assert.deepEqual(await lines(), ['30 h planned', '24 h planned']);
   });
   await t('P-060: a week to come says only planned and short by, never green, and doesn’t ask for worked hours; the plan moves with the grid', async () => {

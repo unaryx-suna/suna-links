@@ -67,8 +67,8 @@ else {
     const wk = await p.evaluate(() => { const p = tmStaff.find((x) => tmShifts.some((s) => s.staff_id === x.id && tmPlaceKind(s) === 'event')); const mon = tmWeekMon; const days = [0, 1, 2, 3, 4, 5, 6].map((i) => tmAddDays(mon, i));
       const mine = tmShifts.filter((s) => s.staff_id === p.id && days.includes(s.day)); return { all: mine.reduce((a, s) => a + (Date.parse(s.ends_at) - Date.parse(s.starts_at)) / 60000, 0), noEv: mine.filter((s) => tmPlaceKind(s) !== 'event').reduce((a, s) => a + (Date.parse(s.ends_at) - Date.parse(s.starts_at)) / 60000, 0), name: p.name.split(' ')[0] }; });
     assert.ok(wk.all > wk.noEv, 'the fixture has an event shift this week');
-    const line = await p.evaluate((n) => [...document.querySelectorAll('.sh-wk')].find((x) => x.closest('*').parentElement.textContent.startsWith(n)).querySelector('span').textContent, wk.name);
-    assert.equal(line, await p.evaluate((m) => tmDur(m), wk.noEv));
+    const line = await p.evaluate((n) => [...document.querySelectorAll('.sh-wk')].find((x) => x.closest('*').parentElement.textContent.startsWith(n)).innerText, wk.name);
+    assert.ok(line.split('\n').includes(await p.evaluate((m) => tmDur(m) + ' planned', wk.noEv)), line);
     assert.deepEqual(await p.evaluate(low, '.sh-cell.k-event'), []);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/grid-${theme}-1440.png` });
     assert.deepEqual(errs, []); await ctx.close();

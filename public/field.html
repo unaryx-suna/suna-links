@@ -16571,9 +16571,9 @@ let shTargets = {}, shTargetsWeek = null, shPaid = {}, shPaidWeek = null;
 /** [[text, class]] for one person's week; paid is null in a week to come, or when it couldn't be read. Pure. */
 function shWeekLine(sched, target, paid, coming) {
   if (!target) return null;
-  const h = (m) => (m ? tmDur(m) : '0 h'), plan = [h(sched) + ' planned', ''], short = Math.max(0, target - sched);
-  if (coming) return short ? [plan, ['short by ' + tmDur(short), 'short']] : [plan];
-  return paid == null ? [plan] : [[h(paid) + ' worked', paid >= target ? 'done' : ''], plan];
+  const plan = sched ? [[tmDur(sched) + ' planned', '']] : [], short = Math.max(0, target - sched);   // a 0 is never shown
+  const out = coming ? (short ? [...plan, ['short by ' + tmDur(short), 'short']] : plan) : paid ? [[tmDur(paid) + ' worked', paid >= target ? 'done' : ''], ...plan] : plan;
+  return out.length ? out : null;
 }
 async function shLoadTargets(week) {
   const none = () => ({ data: null, error: true });
