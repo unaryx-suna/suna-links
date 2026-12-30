@@ -221,8 +221,8 @@ else {
       await p.evaluate(() => switchTab('team')); await p.waitForTimeout(400);
       const names = await p.$$eval('#tm-people .tm-person b', (b) => b.map((x) => x.textContent));
       assert.deepEqual(names, ['Aina', 'Mei']);
-      assert.match(await p.textContent('#tm-total'), /^Team this week 31 h 40 min$/);
-      assert.match(await p.textContent('#tm-people'), /17 h 20 min this week/);
+      assert.match(await p.textContent('#tm-total'), /^Team this week 25 h 57 min$/);
+      assert.match(await p.textContent('#tm-people'), /11 h 37 min this week/);
       assert.match(await p.textContent('#tm-people'), /In since 9:58 AM, shift 10 AM to 4 PM/);
       assert.match(await p.textContent('#tm-people'), /Shift 2 PM to 8 PM/);
       // W-407: the office card on top of Team, and its Change sheet
@@ -273,7 +273,7 @@ else {
       const { ctx, p, errs } = await open('&as=staff&notice=1', w, { latitude: 3.12780, longitude: 101.67850 }, '09:45');
       assert.equal(await p.isVisible('#app'), false); assert.equal(await p.isVisible('#staff-app'), true);
       assert.equal(await p.textContent('#sm-hi'), 'Hi Aina');
-      assert.equal(await p.textContent('#sm-hours'), '6 h 12 min this week')   // PQA-7;
+      assert.equal(await p.textContent('#sm-hours'), '11 h 37 min this week')   // PQA-7;
       assert.match(await p.textContent('#sm-shift'), /^10 AM to 4 PM/); assert.doesNotMatch(await p.textContent('#sm-shift'), /Your shift today/i, 'Ops - Design 14:2x: no eyebrow'); assert.equal(await p.isVisible('#sm-date'), false, 'no date line');
       assert.equal(await p.textContent('#sm-shift .sm-at'), 'At Studio Angsana', 'W-407: the office under the shift');
       await shot(p, `${w}-staff-today`);

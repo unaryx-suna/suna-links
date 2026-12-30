@@ -1,5 +1,5 @@
-// W-430 (Dex 15 Dec 16:0x; Brian: 'the Shifts tab where their schedules are made'): on the Shifts grid, each person's
-// scheduled hours for the week shown against their weekly target (20 h) from shift_week_totals; short = red, met = done colour.
+// W-430, P-060: the line under each name on the Shifts grid. This week and before: worked (the paid total) and planned;
+// a week to come: planned and short by. Green only for worked hours that reach the target.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -26,29 +26,49 @@ else {
   const calls = (n) => p.evaluate((x) => window.__c.filter((c) => c[0] === x).map((c) => c[1]), n);
   const go = async (k) => { await p.evaluate((x) => switchTab(x), k); await p.waitForTimeout(800); };
 
-  await t('W-430: each person on the Shifts grid shows the week\'s scheduled hours against their target; short in red, 20 h in the done colour', async () => {
+  const lines = () => p.$$eval('#sh-grid .sh-wk', (b) => b.map((x) => [...x.children].map((s) => s.textContent + (s.className ? ' [' + s.className + ']' : '')).join(' | ')));
+  const week = async (n) => { await p.evaluate((n) => { tmWeekMon = tmAddDays(tmMonday(tmDay(Date.now())), n * 7); renderShifts(); }, n); await p.waitForTimeout(500); };
+  const paid = (m) => p.evaluate((m) => { window.__paid = m; const f = window.__f || (window.__f = db.rpc.bind(db)); db.rpc = (n, a) => (n === 'staff_week_overview' ? Promise.resolve(window.__paid ? { data: tmStaff.map((s, i) => ({ staff_id: s.id, paid_min: window.__paid[i] })), error: null } : { data: null, error: { message: 'x' } }) : f(n, a)); }, m);
+
+  await t('P-060: this week says worked and planned, both named; planned is never green', async () => {
     await p.evaluate(() => { tmWeekMon = tmMonday(tmDay(Date.now())); switchTab('shifts'); }); await p.waitForTimeout(1200);
     assert.ok((await calls('shift_week_totals')).length >= 1, 'targets from shift_week_totals');
-    const g = await p.locator('#sh-grid').innerText();
-    assert.match(g, /Aina\s*30 h/); assert.match(g, /Mei\s*24 h\s*short by 16 h/);   // W-458: her Saturday event (6 h) pays flat, so it isn't counted
-    assert.equal(await p.locator('.sh-wk.done').count(), 1); assert.equal(await p.locator('.sh-wk.short').count(), 1);
-    const hrs = await p.locator('.sh-wk.short span').first().evaluate((e) => getComputedStyle(e).color), short = await p.locator('.sh-wk.short span').nth(1).evaluate((e) => getComputedStyle(e).color), ok = await p.locator('.sh-wk.done').evaluate((e) => getComputedStyle(e).color);
-    assert.notEqual(hrs, short, 'OD W430-1: hours secondary, short by red'); assert.notEqual(short, ok); assert.equal(short, await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--danger').trim() && getComputedStyle(document.querySelector('.sh-wk.short span + span')).color));
-    if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-week-hours-1440.png` });
+    assert.deepEqual(await lines(), ['11 h 37 min worked | 30 h planned', '14 h 20 min worked | 24 h planned']);   // W-458: Mei's Saturday event (6 h) pays flat, so it isn't counted
+    assert.equal(await p.locator('.sh-wk .done, .sh-wk .short').count(), 0);
+    assert.equal(await p.locator('.sh-wk').first().getAttribute('aria-label'), 'Aina: 11 h 37 min worked, 30 h planned');
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-this-week-1440.png` });
   });
-  await t('W-430: the total moves as a shift is added or removed (counted from the grid, drafts included)', async () => {
-    const before = await p.locator('.sh-wk.short').innerText();
-    await p.evaluate(() => { const s = tmShifts.find((x) => x.staff_id.endsWith('') && x.day >= tmWeekMon && tmStaff[1] && x.staff_id === tmStaff[1].id); tmShifts.push({ ...s, id: 'tmp-x', day: tmAddDays(tmWeekMon, 6), starts_at: tmAddDays(tmWeekMon, 6) + 'T10:00:00+08:00', ends_at: tmAddDays(tmWeekMon, 6) + 'T14:00:00+08:00', published: false }); renderShifts(); });
-    assert.equal(await p.locator('.sh-wk.short').innerText(), '28 h\nshort by 12 h'); assert.notEqual(before, '28 h\nshort by 12 h');
-    await p.evaluate(() => { tmShifts = tmShifts.filter((x) => x.id !== 'tmp-x'); renderShifts(); });
-    assert.equal(await p.locator('.sh-wk.short').innerText(), before);
+  await t('P-060: green only when the worked hours reach the target; one minute under is not', async () => {
+    await paid([1199, 2400]); await week(0); await p.evaluate(() => { shTargetsWeek = null; renderShifts(); }); await p.waitForTimeout(500);
+    assert.deepEqual(await lines(), ['19 h 59 min worked | 30 h planned', '40 h worked [done] | 24 h planned']);
+    const c = (s) => p.locator(s).first().evaluate((e) => getComputedStyle(e).color); assert.notEqual(await c('.sh-wk .done'), await c('.sh-wk span:not([class])'));
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-target-reached-1440.png` });
+  });
+  await t('P-060: a person with no shift and no hours; hours that couldn’t be read leave only the plan', async () => {
+    const keep = await p.evaluate(() => { window.__sh = tmShifts; tmShifts = tmShifts.filter((x) => x.staff_id !== tmStaff[0].id); return true; }); assert.ok(keep);
+    await paid([0, 860]); await p.evaluate(() => { shTargetsWeek = null; renderShifts(); }); await p.waitForTimeout(500); assert.equal((await lines())[0], '0 h worked | 0 h planned');
+    await p.evaluate(() => { tmShifts = window.__sh; }); await paid(null); await p.evaluate(() => { shTargetsWeek = null; renderShifts(); }); await p.waitForTimeout(500); assert.deepEqual(await lines(), ['30 h planned', '24 h planned']);
+  });
+  await t('P-060: a week to come says only planned and short by, never green, and doesn’t ask for worked hours; the plan moves with the grid', async () => {
+    await paid([5000, 5000]); await p.evaluate(() => { const nx = tmAddDays(tmMonday(tmDay(Date.now())), 7), s = tmShifts.find((x) => x.staff_id === tmStaff[1].id); tmShifts = tmShifts.filter((x) => x.day < nx); for (let i = 0; i < 4; i++) for (const who of [0, 1]) tmShifts.push({ ...s, staff_id: tmStaff[who].id, id: 'n' + who + i, place_kind: 'office', event_id: null, day: tmAddDays(nx, i), starts_at: tmAddDays(nx, i) + 'T10:00:00+08:00', ends_at: tmAddDays(nx, i) + 'T16:30:00+08:00', published: false }); window.__c = []; });
+    await week(1); assert.deepEqual(await lines(), ['26 h planned', '26 h planned | short by 14 h [short]']);
+    assert.equal((await calls('staff_week_overview')).length, 0); assert.equal(await p.locator('.sh-wk .done').count(), 0);
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-next-week-1440.png` });
+    await p.evaluate(() => { tmShifts = tmShifts.filter((x) => x.id !== 'n13'); renderShifts(); }); assert.equal((await lines())[1], '19 h 30 min planned | short by 20 h 30 min [short]');
+  });
+  await t('P-060: last week says worked and planned', async () => { await paid([1335, 900]); await week(-1); assert.match((await lines())[0], /^22 h 15 min worked \[done\] \| .+ planned$/); assert.match((await lines())[1], /^15 h worked \| .+ planned$/); });
+  await t('P-060: a slow answer for one week doesn’t land on another', async () => {
+    await p.evaluate(() => { const f = db.rpc; db.rpc = (n, a) => (n === 'staff_week_overview' ? new Promise((ok) => setTimeout(() => ok({ data: tmStaff.map((s) => ({ staff_id: s.id, paid_min: 9999 })) }), 400)) : f(n, a)); shTargetsWeek = null; tmWeekMon = tmMonday(tmDay(Date.now())); renderShifts(); tmWeekMon = tmAddDays(tmWeekMon, 7); renderShifts(); });
+    await p.waitForTimeout(900); assert.deepEqual((await lines()).map((x) => /worked/.test(x)), [false, false]);
   });
   await t('W-430: a person with no target (0) shows no total; 390 wide still fits', async () => {
-    await p.evaluate(() => { shTargets[tmStaff[0].id] = 0; renderShifts(); });
-    assert.equal(await p.locator('.sh-wk').count(), 1);
+    const cut = () => p.$$eval('#sh-grid .sh-row > b', (b) => b.filter((x) => x.scrollWidth > x.clientWidth).map((x) => x.textContent));
+    await paid([1555, 1735]); await week(0); await p.evaluate(() => { shTargetsWeek = null; renderShifts(); }); await p.waitForTimeout(500);
     await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(300);
-    if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-week-hours-390.png` });
-    await p.setViewportSize({ width: 1440, height: 900 });
+    assert.match((await lines())[1], /^28 h 55 min worked/); assert.deepEqual(await cut(), [], 'no line is cut at 390');
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/shifts-this-week-390.png` });
+    await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(200); assert.deepEqual(await cut(), [], 'nor at 1440');
+    await p.evaluate(() => { shTargets[tmStaff[0].id] = 0; renderShifts(); }); assert.equal(await p.locator('.sh-wk').count(), 1);
   });
   await t('no page errors', async () => { assert.deepEqual(errs, []); });
   await ctx.close(); await browser.close(); srv.close();

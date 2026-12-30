@@ -249,7 +249,8 @@
   });
   var RPC = {
     panel_hidden_places: [T.landmarks[3]],
-    staff_hours: AS_STAFF ? [{ staff_id: AINA, worked_min: 372, extra_min: 0 }] : [{ staff_id: AINA, worked_min: 1040, extra_min: 0 }, { staff_id: MEI, worked_min: 860, extra_min: 0 }],
+    staff_week_overview: AS_STAFF ? [] : [{ staff_id: AINA, name: 'Aina', paid_min: 697, worked_min: 979, target_min: 1200, hit: false }, { staff_id: MEI, name: 'Mei', paid_min: 860, worked_min: 890, target_min: 2400, hit: false }],   // P-060: Aina's is what her Hours rows add up to
+    staff_weekly_hours: [{ paid_min: 697, worked_min: 979, target_min: 1200, hit: false, is_current: true }],
     staff_clock_admin: { ok: true, kind: 'in' },   // W-420
     staff_team_events: [{ id: EV1.id, name: EV1.name, venue: EV1.venue, start_time: EV1.start_time, end_time: EV1.end_time, going: 1, my_start: null },
       { id: id(1702), name: 'Zero waste market', venue: 'APW Bangsar', start_time: at(addDay(TODAY, 2), '09:00'), end_time: at(addDay(TODAY, 2), '13:00'), going: 2, my_start: AS_STAFF ? at(addDay(TODAY, 2), '10:00') : null }],

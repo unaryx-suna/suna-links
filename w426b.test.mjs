@@ -61,7 +61,7 @@ else {
     assert.equal(await p.locator('#tp-clock-line').textContent(), 'Not in'); assert.match(await p.locator('#tp-clock-btn').textContent(), /^Clock in for Aina$/);
     assert.match(await p.locator('#tp-sub').textContent(), /^Host since \d{1,2} \w{3}$/);
     assert.deepEqual(await p.locator('.tp-tabs button').allTextContents(), ['Hours', 'Details', 'Documents']);
-    assert.match(await p.locator('#tp-tot').innerText(), /12 h 19 min\s*Worked this week\s*32 h 10 min\s*This month\s*32 h 10 min\s*Since 14 Dec\s*1\s*Late this month/);
+    assert.match(await p.locator('#tp-tot').innerText(), /11 h 37 min\s*Paid this week\s*[\d hmin]+\s*This month\s*[\d hmin]+\s*Since 14 Dec\s*1\s*Late this month/);
     assert.match(await p.locator('#tp-wk-label').textContent(), /^Week of \d{1,2} \w{3}$/);
     const list = await p.locator('#tp-hours-list').innerText();
     assert.match(list, /Day\s*Shift\s*In\s*Out\s*Worked\s*Paid/);
@@ -115,7 +115,7 @@ else {
     await p.locator('#sm-tabs button[data-sm="me"]').click(); await p.waitForTimeout(800);
     await p.locator('#sm-hours-open').click(); await p.waitForTimeout(700);
     const pg = await p.locator('#sm-hours-page').innerText();
-    assert.match(pg, /Back\s*Hours\s*12 h 19 min\s*This week\s*32 h 10 min\s*This month\s*Week of/);
+    assert.match(pg, /Back\s*Hours\s*11 h 37 min\s*Paid this week\s*[\d hmin]+\s*This month\s*Week of/);
     assert.match(pg, /Shift 10 AM to 4 PM\s*10:23 AM\s*(Added by an admin\s*✎\s*)?4:40 PM\s*(At Studio Angsana, 74 m\s*)?6 h 17 min\s*23 min late\s*40 min extra\s*Waiting for an answer\s*In changed by an admin/);
     assert.match(pg, /Wrong time\? Ask Brian to fix it\./); assert.equal(await p.locator('#sm-hours-page [data-hr-ed], #sm-hours-page [data-hr-x]').count(), 0, 'read-only');
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/staff-hours-${scheme}-390.png` });

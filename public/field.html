@@ -886,10 +886,10 @@
   .sh-nav { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }
   .sh-nav button { width: 32px; height: 32px; border-radius: 16px; background: #1A1C1B; border: 1px solid var(--line); color: #fff; font-size: 16px; padding: 0; }
   .sh-wrap { overflow-x: auto; margin: 6px 0 18px; padding: 14px; }
-  .sh-row { display: grid; grid-template-columns: 96px repeat(7, minmax(64px, 1fr)); gap: 6px; align-items: stretch; min-width: 560px; margin-bottom: 6px; }
+  .sh-row { display: grid; grid-template-columns: 124px repeat(7, minmax(64px, 1fr)); gap: 6px; align-items: stretch; min-width: 588px; margin-bottom: 6px; }
   .sh-row > b { align-self: center; font-size: 14px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
   .sh-wk { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; line-height: 1.3; } .sh-wk span { display: block; white-space: nowrap; }   /* W-430 */
-  .sh-wk.short { color: var(--muted); } .sh-wk.short span + span { color: var(--danger); } .sh-wk.done { color: var(--ok); }   /* OD W430-1: under target the hours are secondary, only 'short by' is red */
+  .sh-wk { color: var(--muted); } .sh-wk .short { color: var(--danger); } .sh-wk .done { color: var(--ok); }   /* OD W430-1: the hours are secondary, only 'short by' is red. P-060: only worked hours that reach the target are green */
   .sh-head span { color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 0 4px 2px; } .sh-head span.today { color: #fff; }
   .sh-cell { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: #1F2120; color: #fff; font-weight: 800; font-size: 14px; text-align: left; padding: 6px 8px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; }
   .sh-cell.off { color: var(--dim); font-weight: 600; background: none; }
@@ -3635,7 +3635,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v304';
+const BUILD = 'field-v305';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -16351,14 +16351,15 @@ async function tmLoadTeam0() {
     db.from('shifts').select('*').gte('day', tmAddDays(mon, -7)).lte('day', tmAddDays(mon, 27)),
     db.from('clock_events').select('staff_id,shift_id,kind,at,place_kind').gte('at', new Date(now - 2 * 86400000).toISOString()),
     db.from('shift_requests').select('*').eq('status', 'pending').order('created_at'),
-    db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
+    db.rpc('staff_week_overview', { p_week_start: mon }),   // P-060: the paid total, as on the person's Hours page
   ]);
   if (st.error) throw st.error;
   await pnLoadTesters();   // P-005
   tmStaff = pnHideTest(st.data || [], pnTestStaff); tmShifts = sh.data || [];   // P-001 (10): 'Suna QA' and its tasks
   const shown = new Set(tmStaff.map((s) => s.id)), ofShown = (x) => shown.has(x.staff_id);   // P-004: a test person's clock-ins and requests go with them
   tmEvents = (ev.data || []).filter(ofShown); tmReqs = (rq.data || []).filter(ofShown);   // on its own line: P-001 (v184) left this inside the comment above, so everyone read Not in
-  tmHours = {}; for (const h of hr.data || []) tmHours[h.staff_id] = h.worked_min || 0;
+  tmHours = {}; for (const h of (hr.data || []).filter(ofShown)) tmHours[h.staff_id] = h.paid_min || 0;   // P-060
+  shTargetsWeek = null;   // P-060: a changed time or an approved extra moves the Shifts line too
   await tmLoadOffice().catch(() => {});   // W-407
   // W-442: saved places and the names of events that shifts are at (admin only; staff never load this pane).
   tmPlaces = await db.rpc('panel_places').then((r) => (r.error ? [] : r.data || []), () => []);
@@ -16562,18 +16563,24 @@ function teOpen(id) {
   $('te-sheet').hidden = false;
 }
 $('te-x').onclick = () => { $('te-sheet').hidden = true; };
-/* W-430 (Dex 16:0x, Brian 'the Shifts tab where their schedules are made'): each person's scheduled hours for the week shown
-   against their weekly target (20 h). Targets come from shift_week_totals; the minutes are counted here from the shifts on the
-   grid (published + draft, ends - starts, as the server does) so they move as Brian adds, moves or removes a shift. */
-let shTargets = {}, shTargetsWeek = null;
-function shWeekLine(sched, target) {
+/* W-430, P-060: two lines under each name. A week to come: what is planned, and how far that is from the weekly target. This
+   week and before: what was worked (the paid total from staff_week_overview, the same number as the Hours page) and what was planned.
+   Only worked hours that reach the target are green. Targets come from shift_week_totals; the planned minutes are counted here from
+   the shifts on the grid (published + draft, ends - starts) so they move as Brian adds, moves or removes a shift. */
+let shTargets = {}, shTargetsWeek = null, shPaid = {}, shPaidWeek = null;
+/** [[text, class]] for one person's week; paid is null in a week to come, or when it couldn't be read. Pure. */
+function shWeekLine(sched, target, paid, coming) {
   if (!target) return null;
-  const short = Math.max(0, target - sched);
-  return { text: tmDur(sched), short: short ? 'short by ' + tmDur(short) : '', done: !short };
+  const h = (m) => (m ? tmDur(m) : '0 h'), plan = [h(sched) + ' planned', ''], short = Math.max(0, target - sched);
+  if (coming) return short ? [plan, ['short by ' + tmDur(short), 'short']] : [plan];
+  return paid == null ? [plan] : [[h(paid) + ' worked', paid >= target ? 'done' : ''], plan];
 }
 async function shLoadTargets(week) {
-  const { data, error } = await db.rpc('shift_week_totals', { p_week_start: week }).then((r) => r, () => ({ data: null, error: true }));
-  if (error || !Array.isArray(data)) return false;
+  const none = () => ({ data: null, error: true });
+  const [{ data, error }, wk] = await Promise.all([db.rpc('shift_week_totals', { p_week_start: week }).then((r) => r, none),
+    week > tmMonday(tmDay(Date.now())) ? { data: null } : db.rpc('staff_week_overview', { p_week_start: week }).then((r) => r, none)]);
+  if (tmWeekMon !== week || error || !Array.isArray(data)) return false;   // another week was opened meanwhile
+  shPaid = Object.fromEntries((Array.isArray(wk.data) ? wk.data : []).map((r) => [r.staff_id, r.paid_min || 0])); shPaidWeek = week;
   shTargets = Object.fromEntries(data.map((r) => [r.staff_id, r.target_min])); shTargetsWeek = week; return true;
 }
 function renderShifts() {
@@ -16610,9 +16617,9 @@ function renderShifts() {
     const row = document.createElement('div'); row.className = 'sh-row';
     const nm = document.createElement('b'); nm.textContent = p.name.split(' ')[0]; row.appendChild(nm);
     const wl = shWeekLine(inWeek.filter((x) => x.staff_id === p.id && tmPlaceKind(x) !== 'event').reduce(   // W-458: events pay flat, never hours
-      (a, x) => a + (Date.parse(x.ends_at) - Date.parse(x.starts_at)) / 60000, 0), shTargets[p.id]);
-    if (wl) { const t = document.createElement('small'); t.className = 'sh-wk' + (wl.done ? ' done' : ' short'); t.innerHTML = '<span>' + tmEsc(wl.text) + '</span>' + (wl.short ? '<span>' + tmEsc(wl.short) + '</span>' : '');
-      t.setAttribute('aria-label', p.name + ': ' + wl.text + ' this week' + (wl.short ? ', ' + wl.short : ', 20 hours or more')); nm.appendChild(t); }
+      (a, x) => a + (Date.parse(x.ends_at) - Date.parse(x.starts_at)) / 60000, 0), shTargets[p.id], shPaidWeek === tmWeekMon ? shPaid[p.id] : null, tmWeekMon > tmMonday(today));
+    if (wl) { const t = document.createElement('small'); t.className = 'sh-wk'; t.innerHTML = wl.map(([x, c]) => '<span' + (c ? ' class="' + c + '"' : '') + '>' + tmEsc(x) + '</span>').join('');
+      t.setAttribute('aria-label', p.name + ': ' + wl.map((x) => x[0]).join(', ')); nm.appendChild(t); }
     for (const d of days) {
       const s = tmPersonShift(p.id, d);
       const ask = tmReqs.find((r) => r.staff_id === p.id && r.for_day === d && r.kind !== 'stay');
@@ -18130,10 +18137,10 @@ async function smLoad() {
     db.from('shifts').select('*').eq('staff_id', tmMe.id).gte('day', tmAddDays(today, -14)).lte('day', tmAddDays(today, 21)).order('day'),
     db.from('clock_events').select('shift_id,kind,at,edited_by,place_kind').eq('staff_id', tmMe.id).gte('at', new Date(now - 15 * 86400000).toISOString()),
     db.from('shift_requests').select('*').eq('staff_id', tmMe.id).gte('for_day', tmAddDays(today, -1)).order('created_at', { ascending: false }),
-    db.rpc('staff_hours', { p_from: mon, p_to: tmAddDays(mon, 6) }),
+    db.rpc('staff_weekly_hours', { p_staff: tmMe.id, p_weeks: 1 }),   // P-060
   ]);
   smShifts = sh.data || []; smEvents = (ev.data || []).map((e) => ({ ...e, staff_id: tmMe.id })); smReqs = rq.data || [];
-  smWeekMin = ((hr.data || [])[0] || {}).worked_min || 0;
+  smWeekMin = ((hr.data || [])[0] || {}).paid_min || 0;   // P-060: the paid total, as on Hours and Pay
   await tmLoadTasks(true).catch(() => {});   // part 2
   await stLoadMine().catch(() => {});   // W-422: teammates and the tasks she gave
   await tmLoadOffice().catch(() => {});   // W-407: 'At <office>' under the shift
@@ -18146,7 +18153,7 @@ async function smLoad() {
   await smLoadAsks().catch(() => {});        // W-443
   await ldLoad(true).catch(() => {});        // part 5
 }
-function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin) + ' this week'; }   // PQA-7: the pill says what it counts (this week's worked time)
+function smChip() { const c = $('sm-hours'); c.hidden = !smWeekMin; c.textContent = tmDur(smWeekMin) + ' this week'; }   // PQA-7: the pill says what it counts (this week's paid time)
 function smRender() {
   for (const t of ['today', 'ask', 'events', 'tasks', 'task', 'me', 'lead', 'leading', 'finish', 'photos', 'claims', 'orders', 'expnew', 'expense']) $('sm-' + t).hidden = t !== smTab;
   const tab = smTab === 'ask' ? 'today' : smTab === 'task' ? smFrom : ['lead', 'leading', 'finish', 'photos', 'claims', 'orders', 'expnew', 'expense'].includes(smTab) ? 'me' : smTab;   // W-416: the areas live under Me
@@ -19321,9 +19328,17 @@ function tpPageOpen(p) {
 }
 $('tp-wk-prev').onclick = () => { tpWeek = tmAddDays(tpWeek, -7); if (tpPerson) tpHoursDraw(tpPerson); };
 $('tp-wk-next').onclick = () => { tpWeek = tmAddDays(tpWeek, 7); if (tpPerson) tpHoursDraw(tpPerson); };
+/** P-060: week, month and 'since' as paid time (staff_hours_totals adds up the time between in and out, late extra and all). */
+async function hrTotals(id) {
+  const none = () => ({ data: null }), { data: t } = await db.rpc('staff_hours_totals', { p_staff: id }).then((r) => r, none); if (!t) return null;
+  const today = tmDay(Date.now()), mon = tmMonday(today), m1 = today.slice(0, 8) + '01';
+  const { data: rows } = await db.rpc('staff_day_hours', { p_staff: id, p_from: [t.since || today, m1, mon].sort()[0], p_to: today }).then((r) => r, none); if (!Array.isArray(rows)) return null;
+  const sum = (from) => rows.reduce((a, r) => a + (r.day >= from && r.day <= today ? r.paid_min || 0 : 0), 0);
+  return { ...t, week_min: sum(mon), month_min: sum(m1), since_min: sum(t.since || today) };
+}
 function hrTiles(t, staff) {
   if (!t) return '';
-  const tiles = [[hrDur(t.week_min), staff ? 'This week' : 'Worked this week'], [hrDur(t.month_min), 'This month']];
+  const tiles = [[hrDur(t.week_min), 'Paid this week'], [hrDur(t.month_min), 'This month']];
   if (!staff) { tiles.push([hrDur(t.since_min), 'Since ' + tmDayShort(t.since).replace(/^\w+ /, '')]); if (t.late_month > 0) tiles.push([String(t.late_month), 'Late this month']); }
   return tiles.map(([v, l]) => '<div class="hr-tile"><b>' + tmEsc(v) + '</b><small>' + tmEsc(l) + '</small></div>').join('');
 }
@@ -19388,9 +19403,9 @@ $('tp-remote').onclick = async (ev) => {
 async function tpHoursDraw(p) {
   const today = tmDay(Date.now()), sun = tmAddDays(tpWeek, 6);
   $('tp-wk-label').textContent = 'Week of ' + tmDayShort(tpWeek).replace(/^\w+ /, '');
-  const [tt, dh] = await Promise.all([db.rpc('staff_hours_totals', { p_staff: p.id }).then((r) => r, () => ({ data: null })), db.rpc('staff_day_hours', { p_staff: p.id, p_from: tpWeek, p_to: sun }).then((r) => r, () => ({ data: [] })), hrPlacesLoad(p.id, tpWeek, sun)]);
+  const [tt, dh] = await Promise.all([hrTotals(p.id), db.rpc('staff_day_hours', { p_staff: p.id, p_from: tpWeek, p_to: sun }).then((r) => r, () => ({ data: [] })), hrPlacesLoad(p.id, tpWeek, sun)]);
   if (tpPerson !== p) return;
-  $('tp-tot').innerHTML = hrTiles(tt.data, false);
+  $('tp-tot').innerHTML = hrTiles(tt, false);
   tpRows = dh.data || [];
   $('tp-hours-list').innerHTML = tpRows.length ? '<div class="hr-row hr-head"><span>Day</span><span>Shift</span><span>In</span><span>Out</span><span>Worked</span><span>Paid</span><span></span></div>' + tpRows.map((r) => hrRowHTML(r, today, false, p.name)).join('')
     : '<p class="sub" style="padding:14px 16px;margin:0">No shifts or clock-ins this week.</p>';
@@ -19400,7 +19415,7 @@ $('tp-hours-list').onclick = async (ev) => {
   if (e) { hrPopOpen(e, tpPerson, e.dataset.hrEd, e.dataset.id || null, e.dataset.day); return; }
   const x = ev.target.closest('[data-hr-x]');
   if (x && tpPerson) { x.disabled = true; const { data } = await db.rpc('staff_extra_decide', { p_staff: tpPerson.id, p_day: x.dataset.day, p_approve: x.dataset.hrX === 'yes' }).then((r) => r, () => ({ data: null }));
-    if (!data || !data.ok) { x.disabled = false; return; } tpHoursDraw(tpPerson); wtTeamItems = wtTeamItems.filter((i) => !(i.kind === 'extra' && i.staff === tpPerson.id && i.day === x.dataset.day)); }
+    if (!data || !data.ok) { x.disabled = false; return; } tpHoursDraw(tpPerson); tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {}); wtTeamItems = wtTeamItems.filter((i) => !(i.kind === 'extra' && i.staff === tpPerson.id && i.day === x.dataset.day)); }
 };
 function hrPopOpen(anchor, p, kind, id, day) {
   const r = tpRows.find((x) => x.day === day) || {};
@@ -19437,8 +19452,8 @@ $('hr-pop-save').onclick = async () => {
 async function smhDraw() {
   const today = tmDay(Date.now()), sun = tmAddDays(smhWeek, 6);
   $('smh-wk-label').textContent = 'Week of ' + tmDayShort(smhWeek).replace(/^\w+ /, '');
-  const [tt, dh] = await Promise.all([db.rpc('staff_hours_totals', { p_staff: tmMe.id }).then((r) => r, () => ({ data: null })), db.rpc('staff_day_hours', { p_staff: tmMe.id, p_from: smhWeek, p_to: sun }).then((r) => r, () => ({ data: [] })), hrPlacesLoad(tmMe.id, smhWeek, sun)]);
-  $('smh-tot').innerHTML = hrTiles(tt.data, true);
+  const [tt, dh] = await Promise.all([hrTotals(tmMe.id), db.rpc('staff_day_hours', { p_staff: tmMe.id, p_from: smhWeek, p_to: sun }).then((r) => r, () => ({ data: [] })), hrPlacesLoad(tmMe.id, smhWeek, sun)]);
+  $('smh-tot').innerHTML = hrTiles(tt, true);
   const rows = dh.data || [];
   $('smh-list').innerHTML = rows.length ? rows.map((r) => hrRowHTML(r, today, true)).join('') : '<p class="sub" style="padding:14px 16px;margin:0">No shifts this week.</p>';
 }
