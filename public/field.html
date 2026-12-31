@@ -1809,6 +1809,7 @@
   .pz-phs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .st-k { margin: 0 0 8px !important; } .st-r { display: flex; align-items: center; gap: 18px; margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--line); } .st-w { flex: none; display: grid; place-items: center; width: 150px; height: 150px; border-radius: 16px; background: rgba(127,127,127,.1); } .st-p { position: relative; display: block; width: 136px; height: 136px; color: #fff; transform: rotate(-6deg); } .st-p svg { display: block; width: 100%; height: 100%; } .st-e { fill: #2E5B3B; stroke: currentColor; stroke-width: 4; } .st-c { fill: none; stroke: currentColor; stroke-width: 1.5; } .st-p text { fill: currentColor; font-family: var(--font); font-weight: 700; } .st-d { display: block; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; } .st-p .st-d { position: absolute; left: 21%; top: 22%; width: 58%; height: 58%; } html.pnl .st-p, html.pnl .st-i { color: #5A44C8; } html.pnl .st-e { fill: none; } .st-t { min-width: 0; } .st-t b { overflow-wrap: anywhere; } .st-t .hm-a { flex-wrap: wrap; justify-content: flex-start; margin-top: 12px; } .st-t .hm-b { min-height: 44px; } .st-i { display: grid !important; place-items: center; color: #fff; } .st-i .st-d { width: 38px; height: 38px; } @media (max-width: 599px) { .st-r { flex-direction: column; align-items: flex-start; } }
  .pz-tl { display: flex; flex-wrap: wrap; gap: 16px; padding: 4px 0; } .pz-tl > div { position: relative; width: 150px; } .pz-tl .p { display: block; width: 150px; height: 112px; border-radius: 12px; object-fit: cover; } .pz-tl .hm-b { margin: 8px 0 0; min-height: 44px; } .pz-cv { position: absolute; left: 8px; top: 8px; padding: 3px 9px; border-radius: 8px; background: #fff; color: #1A1A1A; font-size: 13px; font-weight: 600; } .pz-rmd { display: flex; align-items: center; gap: 10px; margin-top: 14px; } .pz-rmd .hm-b { margin: 0; } @media (max-width: 599px) { .pz-tl { gap: 12px; } .pz-tl > div { width: calc(50% - 6px); } .pz-tl .p { width: 100%; } }
  .pz-phs img { width: 96px; height: 64px; border-radius: 12px; object-fit: cover; } .pz-phs .hm-b { min-height: 44px; margin: 0; cursor: pointer; } .pz-card { max-width: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .pz-card > :first-child { display: block; width: 100%; height: 170px; object-fit: cover; background: rgba(127,127,127,.2); } .pz-card div { padding: 14px 16px 16px; overflow-wrap: anywhere; } .pz-card b { font-size: 17px; } .pz-card p { margin: 2px 0 0; color: var(--muted); font-size: 14px; } .pz-card strong { display: block; margin: 8px 0 0; font-size: 14px; }
+  html.pnl #in-pl .in-c input { accent-color: #5A44C8; } .in-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 60px; padding: 8px 0; } .in-r + .in-r { border-top: 1px solid var(--line); } .in-r .hm-a { display: flex; gap: 8px; } #in-pl .hm-b { min-height: 44px; } #in-pl .in-n { margin: 6px 0 10px; color: var(--muted); font-size: 14px; } .in-u { display: flex; align-items: flex-end; gap: 10px; } .in-u .wn-f { flex: 1; min-width: 0; } .in-a { margin-top: 14px; } .in-l { max-height: 420px; overflow-y: auto; margin: 0 0 14px; } #in-pl .in-c { grid-template-columns: 24px minmax(0, 1fr); margin: 0; color: var(--text); font-weight: 400; cursor: pointer; } #in-pl .in-c small { font-weight: 400; } #in-nl .opt:first-child { margin-top: 8px; } #in-pl .in-c input { accent-color: #2E5B3B; width: 20px; height: 20px; min-height: 0; margin: 0; }
   .pz-off .hm-b, .pz-tw .hm-b { min-height: 44px; } #pz-ft .pz-tw { justify-content: space-between; margin: 0 0 14px; } .pz-ms { display: flex; flex-wrap: wrap; gap: 8px; } .pz-who { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; } .pz-who .hm-b { min-height: 44px; } .pz-cr em.err { display: block; }
   .pz-lg { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 58px; border-top: 1px solid var(--line); font-size: 15px; } .pz-lg:first-child { border-top: 0; } .pz-lg small { color: var(--muted); font-size: 14px; } .pz-lg .hm-b { min-height: 44px; } .pz-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 0 0 18px; }
   #pane-spots .cm-form textarea { width: 100%; min-height: 96px; } .pz-more { margin: 26px 0 0; }
@@ -2386,9 +2387,16 @@
     <p class="sub osm-hint" id="osm-hours" hidden><span id="osm-hours-t"></span> <button type="button" class="linkish" id="osm-hours-fill">Copy into the hours</button></p>
     </div>
 
+    <div class="fg fg-hide" id="in-new">
+      <label for="f-building">Inside</label>
+      <input id="f-building" type="text" autocomplete="off" maxlength="120" placeholder="A mall or building, if any">
+      <div id="in-nl"></div>
+      <div id="in-nu" hidden><label for="f-unit">Floor or unit</label><input id="f-unit" type="text" autocomplete="off" maxlength="40"></div>
+    </div>
+
     <div class="fg fg-hide">
     <details>
-      <summary>Address, hours, building and tips</summary>
+      <summary>Address, hours and tips</summary>
       <label for="f-address">Address</label>
       <input id="f-address" type="text" autocomplete="off">
       <label>Opening hours</label>
@@ -2403,8 +2411,6 @@
       <!-- W-356 (Ops on OPS-367): where the hours came from, saved with them; required whenever hours were typed. -->
       <label for="f-hours-source" style="margin-top:10px">Hours source</label>
       <input id="f-hours-source" type="text" autocomplete="off" placeholder="A link, or 'contacted: WhatsApp 7 Nov'">
-      <label for="f-building">Building name</label>
-      <input id="f-building" type="text" autocomplete="off">
       <label>Suna Tips &amp; Hints</label>
       <p class="note" style="margin:0 0 8px">One short tip, 3 to 200 characters.</p>
       <div class="chips" id="hint-kinds"></div>
@@ -3648,7 +3654,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v311';
+const BUILD = 'field-v312';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -7241,6 +7247,7 @@ async function doSave() {
       featured: cap.featured,
       // W-88: he already saw this page's look-alikes and said it's different.
       confirmDuplicate: dupeDismissed === true, branch: dupeDismissed === true && dupeBranch,
+      inside: !cap.editing && cap.mall ? { id: cap.mall.id, unit: ($('f-unit').value || '').trim() } : null,   // P-062: the mall staff picked, and the floor or unit
       request: cap.request || null,   // P-039: the business request this place was opened from
       // Resolved at SAVE time from the place's coordinate, not at upload time —
       // by then `cap` has been reset for the next capture.
@@ -7353,6 +7360,7 @@ function resetForm() {
   renderSticker();
   exifCandidate = null;
   dupeCandidates = []; dupeDismissed = false; dupeBranch = false;
+  $('in-nl').innerHTML = ''; $('in-nu').hidden = true; $('f-unit').value = '';
   ['f-name', 'f-note', 'f-address', 'f-building', 'f-hours-source']
     .forEach((id) => { $(id).value = ''; });
   document.querySelectorAll('#f-categories .chip')
@@ -7980,6 +7988,7 @@ async function uploadOne(item) {
       if (!ok) made.note = 'saved, but not its ' + (fix.hours_source_ref ? 'hours source' : 'pin source') + ' (' + ((res.error && res.error.message) || 'the place wasn’t updated') + '). ' + (fix.hours_source_ref ? 'Add it again.' : 'Open it and save again.');
       else if (row.is_hidden && res.data.live) made.liveNow = true;
     }
+    if (item.inside && !made.existing) { const { error } = await db.rpc('panel_inside_set', { p_ids: [row.id], p_mall: item.inside.id, p_unit: item.inside.unit || '' }); if (error) made.note = 'saved, but not its floor or unit. Open it and add it under Inside.'; }   // P-062
     if (row.is_hidden && !made.liveNow) made.stillHidden = rowMissing(row);
   }
 
@@ -12844,6 +12853,7 @@ $('hours-copy').onclick = () => {
     cap[key] = $(id).value;
     markTouched(key);
     if (id === 'f-note') growNote();
+    if (id === 'f-building') { cap.mall = null; inNewSoon(); }
     if (id === 'f-name') {
       // **Emptying the name of an opened row leaves the row.** The assignments
       // above landed on the `cap` that is about to be replaced, which is
@@ -14752,6 +14762,53 @@ function hlLabelDo(id, k, old) {
     plToast(gone ? 'It isn’t on this place now' : { hide: 'Halal is hidden', off: 'Halal is removed', show: 'Halal is on', checked: 'Saved' }[k]); hlLabel(id, true); return ''; };
   if (k === 'hide') hlWhy('Hide the halal label?', 'It leaves the app and the website now', 'Hide', HL_HIDE, run); else if (k === 'off') hlWhy('Remove the halal label?', old ? 'It leaves the app and the website now' : ['They see the reason', 'It leaves the app and the website now and comes back only with a new certificate'], 'Remove', old ? ['It has no checked certificate'] : HL_OFF, run); else hlDirBox(k === 'show' ? 'Show the halal label again?' : 'Look it up again', k === 'show' ? 'Show' : 'Save', run);
 }
+/* P-062 (Brian 31 Dec: 'assign places into a building or into a mall'). On a place's page: what it is inside, and what is inside it. Saved by itself, not with the form, so nothing typed there is touched. */
+let inS = null;   // {id, d, q, rows, add, near, nq, tick, all, msg, busy}
+const inFar = (m) => (m == null ? '' : pzTwFar(m)), inRpc = (a) => db.rpc('panel_inside_set', a).then((r) => (r.error ? { no: r.error.message || 'x' } : { n: r.data }), () => ({ no: 'x' }));
+const inNo = (m) => (/^far$/.test(m) ? 'That’s more than 1.5 km away.' : /^circle$/.test(m) ? 'That one is inside this place.' : /^no pin$/.test(m) ? 'Set the pin first.' : /^no mall$/.test(m) ? 'That one isn’t on Suna now.' : 'Didn’t save. Try again.');
+async function inLoad(p, again) {
+  if (!again && inS && inS.id === p.id) { inDraw(); return; } const d = await pzRpc('panel_inside', { p_id: p.id }); if (!pzCur || pzCur.id !== p.id) return;
+  inS = d && Array.isArray(d.places) ? { id: p.id, d, q: '', rows: null, add: false, near: null, nq: '', tick: new Set(), all: false, msg: '' } : null; inDraw(); if (inS && !d.name) inFind();   // no answer: the server doesn't have it yet, so nothing shows
+}
+async function inFind() { const s = inS, q = s.q, L = pzCur.lat == null ? [] : await pzRpc('panel_inside_find', { p_q: q, p_lat: pzCur.lat, p_lng: pzCur.lng, p_not: s.id }); if (inS !== s || s.q !== q) return; s.rows = Array.isArray(L) ? L : false; inDraw('rows'); }
+async function inNear() { const s = inS, q = s.nq, L = await pzRpc('panel_inside_near', { p_mall: s.id, p_q: q || null }); if (inS !== s || s.nq !== q) return; s.near = Array.isArray(L) ? L : false; inDraw('near'); }
+const inRow = (n, sub, act) => '<div class="in-r"><span class="pz-t"><b>' + hmE(n) + '</b>' + (sub ? '<small>' + hmE(sub) + '</small>' : '') + '</span><span class="hm-a">' + act + '</span></div>', inBad = '<p class="err">Couldn’t load. <button class="linkish" type="button" data-in="again">Try again</button></p>';
+const inRows = (s) => (pzCur.lat == null ? '<p class="in-n">Set the pin first</p>' : s.rows === null ? '' : s.rows === false ? inBad : s.rows.length ? s.rows.slice(0, s.q ? 8 : 3).map((x) => inRow(x.name, [x.kind, x.area, inFar(x.m)].filter(Boolean).join(', '), cmB('data-in="pick" data-v="' + hmE(x.id) + '" aria-label="Inside ' + hmE(x.name) + '"', 'Choose'))).join('') : s.q ? '<p class="in-n">Not on Suna</p>' + cmB('data-in="new"', 'Add ' + hmE(s.q)) : '<p class="in-n">No mall near here</p>');
+const inTick = (s) => (s.near === null ? '<div class="pn-skel"></div>' : s.near === false ? inBad : s.near.length ? s.near.map((x) => '<label class="in-r in-c"><input type="checkbox" data-tick="' + hmE(x.id) + '"' + (s.tick.has(x.id) ? ' checked' : '') + '><span class="pz-t"><b>' + hmE(x.name) + '</b><small>' + hmE([x.in ? 'Now in ' + x.in : x.kind, inFar(x.m)].filter(Boolean).join(', ')) + '</small></span></label>').join('') : '<p class="in-n">None within 500 m</p>');
+function inDraw(part) {
+  const s = inS, box = $('in-pl'); if (!box) return; if (!s || box.dataset.id !== s.id) { box.innerHTML = ''; return; } const d = s.d, E = hmE, er = s.msg ? '<p class="wn-err" role="alert">' + E(s.msg) + '</p>' : '';
+  if (part === 'rows' && $('in-rows')) { $('in-rows').innerHTML = inRows(s); return; } if (part === 'near' && $('in-near')) { $('in-near').innerHTML = inTick(s); inCount(); return; }
+  const L = d.places, few = s.all ? L : L.slice(0, 8);
+  box.innerHTML = '<section class="pl-s" id="in-in"><div class="hm-h"><h3>Inside</h3></div><div class="pl-card">' + (d.name ? inRow(d.name, d.mall ? '' : 'Not on Suna under this name', (d.mall ? cmB('data-pz-go="p-' + E(d.mall) + '" aria-label="Open ' + E(d.name) + '"', 'Open') : '') + cmB('data-in="off" aria-label="Remove, inside ' + E(d.name) + '"', 'Remove', 'no')) + (d.mall ? '<div class="in-u"><label class="wn-f"><span>Floor or unit</span><input type="text" id="in-unit" maxlength="40" autocomplete="off" value="' + E(d.unit || '') + '"></label>' + cmB('data-in="unit"', 'Save') + '</div>' : '')
+    : '<label class="wn-f"><span>Mall or building</span><input type="search" id="in-q" placeholder="Search by name" maxlength="120" autocomplete="off" value="' + E(s.q) + '"></label><div id="in-rows">' + inRows(s) + '</div>') + (s.where === 'mall' ? '' : er) + '</div></section>'
+    + (!d.holds ? '' : '<section class="pl-s" id="in-has"><div class="hm-h"><h3>Places inside</h3>' + (L.length ? '<small>' + L.length + '</small>' : '') + '</div><div class="pl-card">' + (few.map((x) => inRow(x.name, [x.unit, x.kind].filter(Boolean).join(', '), cmB('data-pz-go="p-' + E(x.id) + '" aria-label="Open ' + E(x.name) + '"', 'Open') + cmB('data-in="out" data-v="' + E(x.id) + '" aria-label="Remove ' + E(x.name) + '"', 'Remove', 'no'))).join('') || '<p class="in-n">None yet</p>') + (L.length > few.length ? cmB('data-in="all"', 'Show all ' + L.length) : '')
+      + (s.add ? '<div class="in-a"><label class="wn-f"><span>Add places</span><input type="search" id="in-nq" placeholder="Search by name" maxlength="120" autocomplete="off" value="' + E(s.nq) + '"></label><div id="in-near" class="in-l">' + inTick(s) + '</div><div class="rq-a">' + cmB('data-in="stop"', 'Cancel') + cmB('data-in="save"', 'Save', 'go') + '</div></div>' : '<div class="in-a">' + cmB('data-in="add"', 'Add places', 'go') + '</div>') + (s.where === 'mall' ? er : '') + '</div></section>');
+  inCount(); box.oninput = (ev) => { const i = ev.target.id; if (i !== 'in-q' && i !== 'in-nq') { ev.stopPropagation(); return; } ev.stopPropagation(); clearTimeout(s.t); if (i === 'in-q') s.q = ev.target.value.trim(); else s.nq = ev.target.value.trim(); s.t = setTimeout(i === 'in-q' ? inFind : inNear, 300); };
+  box.onchange = (ev) => { ev.stopPropagation(); const k = ev.target.dataset.tick; if (!k) return; if (ev.target.checked) s.tick.add(k); else s.tick.delete(k); inCount(); };
+  box.onkeydown = (ev) => { if (ev.key === 'Enter' && ev.target.id === 'in-unit') { ev.preventDefault(); inDo('unit'); } };
+  box.onclick = (ev) => { const b = ev.target.closest('[data-in]'); if (!b) return; ev.stopPropagation(); if (!b.disabled) inDo(b.dataset.in, b.dataset.v); };
+}
+function inCount() { const b = document.querySelector('#in-pl [data-in="save"]'); if (b && inS) { b.textContent = inS.tick.size ? 'Save ' + inS.tick.size : 'Save'; b.disabled = !inS.tick.size; } }
+async function inDo(k, v) {
+  const s = inS, p = pzCur; if (!s || s.busy) return; s.msg = ''; s.where = /^(out|save|add|stop|all)$/.test(k) ? 'mall' : '';
+  if (k === 'again') { if (s.add && s.near === false) inNear(); else inFind(); return; } if (k === 'all') { s.all = true; inDraw(); return; } if (k === 'stop') { s.add = false; s.tick.clear(); s.nq = ''; inDraw(); return; }
+  if (k === 'add') { s.add = true; s.near = null; inDraw(); $('in-nq').focus(); inNear(); return; }
+  if (k === 'new') { const q = s.q; if (pzEd && pzEd.dirty) { s.msg = 'Save this place first.'; inDraw(); return; } switchTab('capture'); $('f-name').value = q; $('f-name').dispatchEvent(new Event('input', { bubbles: true })); return; }
+  const was = s.d, x = k === 'out' && was.places.find((y) => y.id === v), a = k === 'pick' ? { p_ids: [s.id], p_mall: v, p_unit: null } : k === 'off' ? { p_ids: [s.id], p_mall: null, p_unit: null } : k === 'unit' ? { p_ids: [s.id], p_mall: was.mall, p_unit: $('in-unit').value.trim() } : k === 'out' ? { p_ids: [v], p_mall: null, p_unit: null } : { p_ids: [...s.tick], p_mall: s.id, p_unit: null };
+  s.busy = true; for (const b of $('in-pl').querySelectorAll('button')) b.disabled = true; const r = await inRpc(a); s.busy = false; if (inS !== s) return; if (r.no) { s.msg = inNo(r.no); inDraw(); return; }
+  const undo = k === 'off' && was.mall ? { p_ids: [s.id], p_mall: was.mall, p_unit: was.unit || null } : x ? { p_ids: [v], p_mall: s.id, p_unit: x.unit || null } : null;   // Undo puts back the unit too
+  plToast(k === 'off' || k === 'out' ? 'Removed' : k === 'save' ? (a.p_ids.length === 1 ? 'Added' : a.p_ids.length + ' places added') : 'Saved', undo ? async () => { const u = await inRpc(undo); if (u.no) plToast('Didn’t undo. Try again.'); else if (pzCur && pzCur.id === p.id) inLoad(pzCur, true); } : undefined); inLoad(p, true);
+}
+/* The same in 'Add a place': the nearest malls under the box, one tap. */
+let inNt = null, inNq = '';
+function inNewSoon() { clearTimeout(inNt); inNt = setTimeout(inNew, 300); }
+async function inNew() {
+  const q = $('f-building').value.trim(), box = $('in-nl'); inNq = q; $('in-nu').hidden = !cap.mall || !!cap.editing; if (cap.mall || cap.lat == null || !profile || !profile.is_admin || !navigator.onLine) { box.innerHTML = ''; return; }
+  const L = await pzRpc('panel_inside_find', { p_q: q, p_lat: cap.lat, p_lng: cap.lon, p_not: cap.id || null }); if (inNq !== q || cap.mall || !Array.isArray(L)) return;
+  box.innerHTML = L.slice(0, q ? 6 : 3).map((x) => '<button type="button" class="opt" data-in-n="' + hmE(x.id) + '" data-n="' + hmE(x.name) + '"><span>' + hmE(x.name) + '</span><small>' + hmE([x.kind, x.area, inFar(x.m)].filter(Boolean).join(', ')) + '</small></button>').join('') || (q ? '<p class="sub">Not on Suna yet</p>' : '');
+}
+$('f-building').addEventListener('focus', inNewSoon);
+$('in-nl').addEventListener('click', (ev) => { const b = ev.target.closest('[data-in-n]'); if (!b) return; cap.mall = { id: b.dataset.inN, name: b.dataset.n }; cap.building = b.dataset.n; $('f-building').value = b.dataset.n; markTouched('building'); inNew(); if (!$('in-nu').hidden) $('f-unit').focus(); });
 /* P-056: the other six words on a place's or an event's own page: which are on, and Remove. Web's W-602; until that has run nothing here shows. */
 let lbT = null;   // {key, on, log} of the open place or event
 const LB_DID = { ...HL_DID, 'check again': 'The menu changed', 'as before': 'The menu is as it was', replaced: 'A newer one came' };
@@ -22347,7 +22404,7 @@ function pzEnds(starts, now) { const all = []; for (let i = 0; i < 48; i++) all.
 /** One line of the Changes list. */
 function pzChange(g) {
   const who = g.by === 'auto' ? 'Suna' : g.by === 'owner' ? 'The owner' : g.off ? 'An admin' : 'Our team', n = Number(g.n) || 1;
-  const what = { hours: 'updated the hours', hours_exceptions: 'updated the special hours', photos: g.off ? 'removed a photo' : n > 1 ? 'added ' + n + ' photos' : 'added a photo', cover: 'changed the cover photo', merge: 'merged a copy into this place', location: 'moved the pin', name: 'changed the name', category: 'changed the kind', address: 'changed the address', story: 'changed the About text', owner_story: 'changed their story', owner_story2: 'changed their story', owner_photos: 'changed their photos', area: 'changed the area', hidden: g.after === false ? 'showed the menu' : 'hid the menu', place_hidden: g.after === 'deleted' ? 'deleted this place' : 'hid this place', place_shown: 'put this place back', checked: { closed: 'kept this place open', pin: 'kept the pin', hours: 'kept the hours' }[g.after] || 'settled a report', added: 'added this place', branch: 'said it’s another branch', highlights: 'changed the menu', tip: 'added a tip', hours_source: 'changed where the hours come from', photo_credit: 'changed the photo credit' }[g.field] || 'made a change';
+  const what = { hours: 'updated the hours', hours_exceptions: 'updated the special hours', photos: g.off ? 'removed a photo' : n > 1 ? 'added ' + n + ' photos' : 'added a photo', cover: 'changed the cover photo', merge: 'merged a copy into this place', location: 'moved the pin', name: 'changed the name', category: 'changed the kind', address: 'changed the address', story: 'changed the About text', owner_story: 'changed their story', owner_story2: 'changed their story', owner_photos: 'changed their photos', area: 'changed the area', hidden: g.after === false ? 'showed the menu' : 'hid the menu', place_hidden: g.after === 'deleted' ? 'deleted this place' : 'hid this place', place_shown: 'put this place back', checked: { closed: 'kept this place open', pin: 'kept the pin', hours: 'kept the hours' }[g.after] || 'settled a report', added: 'added this place', branch: 'said it’s another branch', inside: 'changed what it’s inside', highlights: 'changed the menu', tip: 'added a tip', hours_source: 'changed where the hours come from', photo_credit: 'changed the photo credit' }[g.field] || 'made a change';
   return who + ' ' + what;
 }
 const pzNoArea = (p) => pzWhy(p, p.row) === 'owner' && !p.city_id && Array.isArray(p.needs) && !p.needs.some((k) => /^(photos|pin)$/.test(k));   // W-591: its photo and spot are in, so only the area is left, which is for staff to set
@@ -22875,7 +22932,7 @@ function pzPage(errs = {}) {
     + (mb ? mbCard(mb, ((p.owners || [])[0] || {}).name, p.city_id) : '') + pzLinkCard(p) + pzCopyCard(p) + pzMailCard(p) + '<div id="pp-box">' + ppHTML(p) + '</div>' + (p.hidden ? pzOff(p) : '') + (p.twin ? pzTwCard(p.twin, p) : '') + need.map((r) => '<div class="pl-card pz-now"><span class="pz-t"><b>' + E(r.why || '') + '</b><small>' + pzFound(r) + '</small></span>' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + E(r.key) + '"', PZ_ACT[r.kind], 'go') : '') + '</div>').join('')
     + '<div class="pl-cols"><div>' + pzPhotos(p) + '<section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card cm-form"><div class="wn-2">' + f('name', 'Name', 120) + pick('kind', 'Kind', pzTheirs(p) ? 'Not set' : 'Pick a kind', kinds) + '</div>' + f('address', 'Address', 200) + '<div class="wn-2">' + pick('area', 'Area', pzTheirs(p) ? 'Not set' : 'Pick an area', areas) + '<div class="wn-f"><span id="pz-hl">Hours</span><button type="button" class="dtp-b pz-hb" data-pz-hours aria-expanded="' + e.open + '" aria-labelledby="pz-hl pz-ht"><span id="pz-ht"></span></button>' + er('hours') + '</div></div><div class="pz-hours" id="pz-hours"' + (e.open ? '' : ' hidden') + '></div>' + pzFrom4(e, er) + pzPin4(e, er)
     + '<label class="wn-f"><span>About</span><textarea id="pz-about" data-pz="about" maxlength="10000" rows="3">' + E(e.about) + '</textarea></label>' + pzTip4(p, e, er) + '<div class="wn-f"><span>Photos</span><div class="pz-phs">' + [...(pzPh(p) ? [] : p.photos || []), ...e.added].map((u) => pzPic(u, 'p')).join('') + '<label class="hm-b">Add a photo<input type="file" id="pz-file" accept="image/jpeg,image/png,image/webp" hidden></label></div>' + er('photo') + '</div>' + pzCredHTML(e, errs.cred) + pzCovHTML(e, errs.cov) + '<div class="wn-ft" id="pz-ft"></div></div></section></div><div>'
-    + sec('How it looks', '<div class="pz-card" id="pz-look"></div>') + pzStory(p) + ((p.owners || []).length ? sec(p.owners.length > 1 ? 'Owners' : 'Owner', '<div class="pl-card">' + p.owners.map((o) => '<div class="pl-p"><span class="pz-t"><b>' + E(o.name) + '</b><small>' + E(o.email || '') + '</small></span><span class="hm-a">' + cmB('data-pz-owner="' + E(o.organiser_id) + '" aria-label="Remove ' + E(o.name) + ' as owner"', 'Remove owner', 'no') + '</span></div>').join('') + '</div>') : '') + '<div id="hl-lab"></div><div id="lb-pl" data-id="' + E(p.id) + '"></div>' + pzStamp(p) + (log ? sec('Changes', '<div class="pl-card">' + log + '</div>') : '') + '</div></div>'; pzWeek(); pzLook(); pzFoot(); ppAsk(p); pzMap(); hlLabel(p.id); lbLoad(p.id); taGrow($('pz-about'));
+    + sec('How it looks', '<div class="pz-card" id="pz-look"></div>') + pzStory(p) + ((p.owners || []).length ? sec(p.owners.length > 1 ? 'Owners' : 'Owner', '<div class="pl-card">' + p.owners.map((o) => '<div class="pl-p"><span class="pz-t"><b>' + E(o.name) + '</b><small>' + E(o.email || '') + '</small></span><span class="hm-a">' + cmB('data-pz-owner="' + E(o.organiser_id) + '" aria-label="Remove ' + E(o.name) + ' as owner"', 'Remove owner', 'no') + '</span></div>').join('') + '</div>') : '') + '<div id="in-pl" data-id="' + E(p.id) + '"></div><div id="hl-lab"></div><div id="lb-pl" data-id="' + E(p.id) + '"></div>' + pzStamp(p) + (log ? sec('Changes', '<div class="pl-card">' + log + '</div>') : '') + '</div></div>'; pzWeek(); pzLook(); pzFoot(); ppAsk(p); pzMap(); hlLabel(p.id); lbLoad(p.id); inLoad(p); taGrow($('pz-about'));
 }
 /* P-059: the four fields on the form. */
 const pzXY = (q) => q.lat.toFixed(5) + ', ' + q.lng.toFixed(5), pzSrc = (r) => (!r || r === 'Panel' ? '' : r);
