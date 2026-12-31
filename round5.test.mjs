@@ -75,7 +75,7 @@ else {
     const { ctx, p } = await panel('light', 1440, P); const r = await p.evaluate(async (ids) => { const K = (o) => ({ name: 'A', hidden: true, ...o }), g = db.rpc.bind(db); let bad = false; db.rpc = (n, a) => n === 'panel_places_deleted' ? Promise.resolve(bad ? { error: {} } : { data: [{ id: ids[0] }] }) : n === 'panel_place_stamps_list' ? Promise.resolve({ data: [K({ id: ids[0] }), K({ id: ids[1] })] }) : g(n, a);
       const a = await pzKept([K({ id: ids[0] }), K({ id: ids[1] }), K({ id: 'x', hidden: false })]), i = await pzIconLoad(); bad = true; return [a.map((x) => x.id), i.map((x) => x.id), await pzKept([K({ id: ids[1] })])]; }, ['d1', 'h1']);
     assert.deepEqual(r, [['h1', 'x'], ['h1'], null]);
-    assert.deepEqual(await p.evaluate(() => { dupeDismissed = false; dupeCandidates = [{ id: 'd1', name: 'A', is_hidden: true, gone: true, same_name: true }]; dupeNote(); const n = $('dupe-note').textContent; showDuplicateSheet(); const s = $('dupe-options').textContent; $('dupe-close').click(); return [n, s]; }), ['A place with this name was deleted. Put it back instead. Tap Save to see it.', 'ADeleted. Put it back from Places, Deleted.']); await ctx.close();
+    assert.deepEqual(await p.evaluate(() => { dupeDismissed = false; dupeCandidates = [{ id: 'd1', name: 'A', is_hidden: true, gone: true, same_name: true }]; dupeNote(); const n = $('dupe-note').textContent; showDuplicateSheet(); const s = $('dupe-options').textContent; $('dupe-close').click(); return [n, s]; }), ['A place with this name was deleted. Put it back instead. Tap Save to see it.', 'ADeleted. Put it back from Places, Deleted.Open Deleted']); await ctx.close();
   });
   await t('no page errors', () => assert.deepEqual(errs, []));
   await browser.close(); srv.close();
