@@ -1809,7 +1809,7 @@
   .pz-phs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; } .st-k { margin: 0 0 8px !important; } .st-r { display: flex; align-items: center; gap: 18px; margin-top: 14px; padding-top: 16px; border-top: 1px solid var(--line); } .st-w { flex: none; display: grid; place-items: center; width: 150px; height: 150px; border-radius: 16px; background: rgba(127,127,127,.1); } .st-p { position: relative; display: block; width: 136px; height: 136px; color: #fff; transform: rotate(-6deg); } .st-p svg { display: block; width: 100%; height: 100%; } .st-e { fill: #2E5B3B; stroke: currentColor; stroke-width: 4; } .st-c { fill: none; stroke: currentColor; stroke-width: 1.5; } .st-p text { fill: currentColor; font-family: var(--font); font-weight: 700; } .st-d { display: block; background: currentColor; -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; } .st-p .st-d { position: absolute; left: 21%; top: 22%; width: 58%; height: 58%; } html.pnl .st-p, html.pnl .st-i { color: #5A44C8; } html.pnl .st-e { fill: none; } .st-t { min-width: 0; } .st-t b { overflow-wrap: anywhere; } .st-t .hm-a { flex-wrap: wrap; justify-content: flex-start; margin-top: 12px; } .st-t .hm-b { min-height: 44px; } .st-i { display: grid !important; place-items: center; color: #fff; } .st-i .st-d { width: 38px; height: 38px; } @media (max-width: 599px) { .st-r { flex-direction: column; align-items: flex-start; } }
  .pz-tl { display: flex; flex-wrap: wrap; gap: 16px; padding: 4px 0; } .pz-tl > div { position: relative; width: 150px; } .pz-tl .p { display: block; width: 150px; height: 112px; border-radius: 12px; object-fit: cover; } .pz-tl .hm-b { margin: 8px 0 0; min-height: 44px; } .pz-cv { position: absolute; left: 8px; top: 8px; padding: 3px 9px; border-radius: 8px; background: #fff; color: #1A1A1A; font-size: 13px; font-weight: 600; } .pz-rmd { display: flex; align-items: center; gap: 10px; margin-top: 14px; } .pz-rmd .hm-b { margin: 0; } @media (max-width: 599px) { .pz-tl { gap: 12px; } .pz-tl > div { width: calc(50% - 6px); } .pz-tl .p { width: 100%; } }
  .pz-phs img { width: 96px; height: 64px; border-radius: 12px; object-fit: cover; } .pz-phs .hm-b { min-height: 44px; margin: 0; cursor: pointer; } .pz-card { max-width: 340px; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--card); } .pz-card > :first-child { display: block; width: 100%; height: 170px; object-fit: cover; background: rgba(127,127,127,.2); } .pz-card div { padding: 14px 16px 16px; overflow-wrap: anywhere; } .pz-card b { font-size: 17px; } .pz-card p { margin: 2px 0 0; color: var(--muted); font-size: 14px; } .pz-card strong { display: block; margin: 8px 0 0; font-size: 14px; }
-  .pz-off .hm-b { min-height: 44px; } .pz-ms { display: flex; flex-wrap: wrap; gap: 8px; } .pz-who { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; } .pz-who .hm-b { min-height: 44px; } .pz-cr em.err { display: block; }
+  .pz-off .hm-b, .pz-tw .hm-b { min-height: 44px; } #pz-ft .pz-tw { justify-content: space-between; margin: 0 0 14px; } .pz-ms { display: flex; flex-wrap: wrap; gap: 8px; } .pz-who { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; } .pz-who .hm-b { min-height: 44px; } .pz-cr em.err { display: block; }
   .pz-lg { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 58px; border-top: 1px solid var(--line); font-size: 15px; } .pz-lg:first-child { border-top: 0; } .pz-lg small { color: var(--muted); font-size: 14px; } .pz-lg .hm-b { min-height: 44px; } .pz-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin: 0 0 18px; }
   #pane-spots .cm-form textarea { width: 100%; min-height: 96px; } .pz-more { margin: 26px 0 0; }
   #pane-spots .cm-form select { padding-left: 11px; } @media (max-width: 480px) { #pane-spots .wn-2 { grid-template-columns: minmax(0, 1fr); } }
@@ -3091,8 +3091,8 @@
 <!-- duplicate -->
 <div class="sheet" id="dupe-sheet" hidden>
   <div>
-    <h1 style="margin-top:0">Already in the catalogue?</h1>
-    <p class="sub">The same name in this city, or a similar name within 150m.</p>
+    <h1 style="margin-top:0" id="dupe-t">Already in the catalogue?</h1>
+    <p class="sub" id="dupe-s">The same name in this city, or a similar name within 150m.</p>
     <div id="dupe-options"></div>
     <button class="ghost" id="dupe-different" style="width:100%;margin-top:8px">No, this is a different place</button>
     <button class="linkish" id="dupe-close" style="margin-top:12px">Cancel</button>
@@ -3648,7 +3648,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v310';
+const BUILD = 'field-v311';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -6843,7 +6843,7 @@ function scheduleDuplicateCheck() {
 }
 
 let dupeCandidates = [];
-let dupeDismissed = false;
+let dupeDismissed = false, dupeBranch = false;   // P-064: dupeBranch = staff said it's another branch of a place with this very name
 
 async function runDuplicateCheck() {
   $('dupe-note').hidden = true;
@@ -6923,7 +6923,7 @@ function showDuplicateSheet() {
   dupeCandidates.slice(0, 6).forEach((r) => {
     const b = document.createElement('button');
     b.className = 'opt';
-    const where = r.km != null ? Math.round(r.km * 1000) + 'm away' : 'elsewhere in this city';
+    const where = r.km != null ? pzTwFar(r.km * 1000) : 'elsewhere in this city';
     const name = document.createElement('span'); name.textContent = r.name || 'Unnamed';
     const sm = document.createElement('small');
     sm.textContent = r.gone ? 'Deleted. Put it back from Places, Deleted.' : r.is_hidden ? 'Hidden on purpose. Don’t add it again.' : where + ', ' + (r.cover_image_url ? 'has a cover' : 'no cover, worth a photo');
@@ -6932,12 +6932,14 @@ function showDuplicateSheet() {
     else b.onclick = () => { openExisting(r.id); $('dupe-sheet').hidden = true; };
     $('dupe-options').appendChild(b);
   });
+  const twin = dupeCandidates.find((r) => r.same_name && !r.is_hidden);   // P-064
+  $('dupe-t').textContent = twin ? 'Another ' + twin.name + ' is already here' : 'Already in the catalogue?'; $('dupe-s').hidden = !!twin; $('dupe-different').textContent = twin ? 'This is another branch' : 'No, this is a different place';
   // W-354: no Save past a place hidden on purpose.
   $('dupe-different').hidden = anyHidden;
   $('dupe-sheet').hidden = false;
 }
 $('dupe-close').onclick = () => { $('dupe-sheet').hidden = true; };
-$('dupe-different').onclick = () => { dupeDismissed = true; $('dupe-sheet').hidden = true; $('dupe-note').hidden = true; doSave(); };
+$('dupe-different').onclick = () => { dupeDismissed = true; dupeBranch = dupeCandidates.some((r) => r.same_name && !r.is_hidden); $('dupe-sheet').hidden = true; $('dupe-note').hidden = true; doSave(); };
 
 /* ════════════════════════════════════════════════════════════════════════
    9. The completeness gate, and the row — §8 and §4
@@ -7238,7 +7240,7 @@ async function doSave() {
       label: cap.name.trim() || 'Unnamed place',
       featured: cap.featured,
       // W-88: he already saw this page's look-alikes and said it's different.
-      confirmDuplicate: dupeDismissed === true,
+      confirmDuplicate: dupeDismissed === true, branch: dupeDismissed === true && dupeBranch,
       request: cap.request || null,   // P-039: the business request this place was opened from
       // Resolved at SAVE time from the place's coordinate, not at upload time —
       // by then `cap` has been reset for the next capture.
@@ -7350,7 +7352,7 @@ function resetForm() {
   cap = blank();
   renderSticker();
   exifCandidate = null;
-  dupeCandidates = []; dupeDismissed = false;
+  dupeCandidates = []; dupeDismissed = false; dupeBranch = false;
   ['f-name', 'f-note', 'f-address', 'f-building', 'f-hours-source']
     .forEach((id) => { $(id).value = ''; });
   document.querySelectorAll('#f-categories .chip')
@@ -7806,6 +7808,7 @@ function manualOutcome(status, body) {
   // 401 keeps the word, so the queue parks as signed out and spends nothing.
   if (status === 401) return { error: 'admin-add-place, 401, sign in again' };
   if (status === 403) return { error: 'Only admins can add places this way.', final: true };
+  if (status === 400 && /landmarks_name_city_visible_unique/.test(body.error || '')) return { error: 'Another place with this name is already in this city.', duplicate: { id: null, name: '', branch: true }, final: true };   // P-064
   return { error: 'admin-add-place, ' + (status || 'no answer') + ', ' + (body.error || 'no details'), final: status === 400 };
 }
 // W-88 logic end
@@ -7813,6 +7816,7 @@ function manualOutcome(status, body) {
 /** One admin's new capture through the manual mode. Throws with the server's
  *  message; a look-alike or refusal is marked so the queue stops on it. */
 async function addManualPlace(item, row) {
+  if (item.branch) { const { error } = await db.rpc('panel_place_branch', { p_id: row.id, p_on: true }); if (error) throw new Error('panel_place_branch, ' + (error.message || 'no answer')); }   // P-064: staff's yes first, then the server can add it
   const res = await amCall(fetch, SUPABASE_URL, SUPABASE_ANON_KEY, await amToken(), manualBody(row, item.confirmDuplicate, item.request));
   const out = manualOutcome(res.status, res.body);
   if (out.ok && item.request && !out.linked) out.note = 'added, not linked. Open it and link it to the business.';   // P-039: a server without the link says so
@@ -9521,14 +9525,14 @@ function renderQueueList(items) {
     if (item.duplicate && item.state === 'failed') {
       const anyway = document.createElement('button');
       anyway.className = 'ghost';
-      anyway.textContent = 'Add anyway';
+      anyway.textContent = twSame(item) ? 'This is another branch' : 'Add anyway';
       anyway.onclick = () => addAnyway(item.id);
       acts.appendChild(anyway);
       const see = document.createElement('a');
       see.className = 'linkish'; see.target = '_blank'; see.rel = 'noopener';
       see.href = 'https://app.unaryx.com/place/' + encodeURIComponent(item.duplicate.id);
       see.textContent = 'See ' + item.duplicate.name;
-      acts.appendChild(see);
+      if (item.duplicate.id) acts.appendChild(see);
     }
 
     if (!item.kind || item.kind === 'place') {
@@ -9558,11 +9562,13 @@ function renderQueueList(items) {
   });
 }
 
+/** P-064: the look-alike has this very name, so adding it means it's another branch. */
+const twSame = (item) => { const d = item.duplicate, k = (s) => String(s || '').trim().toLowerCase(); return !!d && (d.branch === true || (!!k(d.name) && k(d.name) === k(item.row && item.row.name))); };
 /** W-88: send it again with `confirm_duplicate`, once he has looked. */
 async function addAnyway(id) {
   const item = await idbGet('queue', id);
   if (!item) return;
-  item.confirmDuplicate = true; item.duplicate = null;
+  if (twSame(item)) item.branch = true; item.confirmDuplicate = true; item.duplicate = null;
   item.state = 'pending'; item.attempts = 0; item.lastError = null;
   await idbPut('queue', item);
   await loadQueueList();
@@ -9648,7 +9654,7 @@ async function openQueued(id) {
   cap.request = item.request || null;   // P-039
   cap.id = row.id || item.id;
   cap.editing = !!item.editing;            // P-040: a new place opened again is still new. Sent as an edit it matched no row and could never be added
-  dupeDismissed = !!item.confirmDuplicate;
+  dupeDismissed = !!item.confirmDuplicate; dupeBranch = !!item.branch;
   // A queued EDIT is on the server; a queued NEW capture is not, and must still
   // earn its name before it can be saved again.
   cap.onServer = !!item.editing;
@@ -12849,7 +12855,7 @@ $('hours-copy').onclick = () => {
         leaveEditing();
         return;
       }
-      dupeDismissed = false;
+      dupeDismissed = false; dupeBranch = false;
       scheduleDuplicateCheck();
       scheduleNameSearch();          // NAME-FIRST §1
     }
@@ -22341,7 +22347,7 @@ function pzEnds(starts, now) { const all = []; for (let i = 0; i < 48; i++) all.
 /** One line of the Changes list. */
 function pzChange(g) {
   const who = g.by === 'auto' ? 'Suna' : g.by === 'owner' ? 'The owner' : g.off ? 'An admin' : 'Our team', n = Number(g.n) || 1;
-  const what = { hours: 'updated the hours', hours_exceptions: 'updated the special hours', photos: g.off ? 'removed a photo' : n > 1 ? 'added ' + n + ' photos' : 'added a photo', cover: 'changed the cover photo', merge: 'merged a copy into this place', location: 'moved the pin', name: 'changed the name', category: 'changed the kind', address: 'changed the address', story: 'changed the About text', owner_story: 'changed their story', owner_story2: 'changed their story', owner_photos: 'changed their photos', area: 'changed the area', hidden: g.after === false ? 'showed the menu' : 'hid the menu', place_hidden: g.after === 'deleted' ? 'deleted this place' : 'hid this place', place_shown: 'put this place back', checked: { closed: 'kept this place open', pin: 'kept the pin', hours: 'kept the hours' }[g.after] || 'settled a report', added: 'added this place', highlights: 'changed the menu', tip: 'added a tip', hours_source: 'changed where the hours come from', photo_credit: 'changed the photo credit' }[g.field] || 'made a change';
+  const what = { hours: 'updated the hours', hours_exceptions: 'updated the special hours', photos: g.off ? 'removed a photo' : n > 1 ? 'added ' + n + ' photos' : 'added a photo', cover: 'changed the cover photo', merge: 'merged a copy into this place', location: 'moved the pin', name: 'changed the name', category: 'changed the kind', address: 'changed the address', story: 'changed the About text', owner_story: 'changed their story', owner_story2: 'changed their story', owner_photos: 'changed their photos', area: 'changed the area', hidden: g.after === false ? 'showed the menu' : 'hid the menu', place_hidden: g.after === 'deleted' ? 'deleted this place' : 'hid this place', place_shown: 'put this place back', checked: { closed: 'kept this place open', pin: 'kept the pin', hours: 'kept the hours' }[g.after] || 'settled a report', added: 'added this place', branch: 'said it’s another branch', highlights: 'changed the menu', tip: 'added a tip', hours_source: 'changed where the hours come from', photo_credit: 'changed the photo credit' }[g.field] || 'made a change';
   return who + ' ' + what;
 }
 const pzNoArea = (p) => pzWhy(p, p.row) === 'owner' && !p.city_id && Array.isArray(p.needs) && !p.needs.some((k) => /^(photos|pin)$/.test(k));   // W-591: its photo and spot are in, so only the area is left, which is for staff to set
@@ -22721,13 +22727,14 @@ async function pzApprove(id, b, anyway) {
   const r = pzBiz.requests.find((x) => x.id === id); if (!r || r.busy) return ''; const a = pzPinOf(r); if (a && a.state === 'look') { r.busy = true; pzReqWait(r); await a.p; r.busy = false; pzReqWait(r); }
   r.ask = pzAskFor(r); if (r.ask) { if (pnTab === 'spots' && pzPath() === 'request-' + id) { pzReqDraw(r); const f = $(r.ask === 'pin' ? 'rq-pq' : 'rq-area'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus({ preventScroll: true }); } } return ''; }
   r.busy = true; r.mk = r.mk || crypto.randomUUID(); pzReqWait(r);   // the same id again after a dropped answer: never two places
+  if (anyway && r.branch && (await pzRpc('panel_place_branch', { p_id: r.mk, p_on: true })) !== true) { r.busy = false; pzReqWait(r); return 'Didn’t approve. Try again.'; }   // P-064
   let j = { status: 0, body: {} }; try { const at = r.pin || (a && a.pin), pin = at ? { lat: Number(at.lat), lng: Number(at.lng) } : await pzPin(r.address), tok = await amToken(); j = await amCall(fetch, SUPABASE_URL, SUPABASE_ANON_KEY, tok, { approve_request: id, id: r.mk, ...(pin ? { pin } : {}), ...(anyway ? { confirm_duplicate: true } : {}) }); } catch (_) { /* said below */ }
   // `shown`: an area is saved after the copy and may be what puts the place on Suna, so the place itself says whether it did
   const o = j.body || {}, done = j.status === 200 && o.linked, c = done ? await pzCopy(r.mk, id) : null, bare = done && pzPlan[id] && !o.city ? !(await pzRpc('panel_place_update', { p_id: r.mk, p: { city_id: pzPlan[id] } })) : false, shown = done && pzPlan[id] && !o.city && !bare ? await pzRpc('panel_place_get', { p_id: r.mk }) : null; r.busy = false; pzReqWait(r); const here = pnTab === 'spots' && pzPath() === 'request-' + id;
   if (done) { const kind = (r.setup && r.setup.place_type) || '', tag = await pzRpc('panel_place_type_tag', { p_request: id, p_id: r.mk }); const live = !!(c && c.live) || !!(shown && shown.hidden === false), lost = o.photo_failed || (c && (Array.isArray(c.photos_failed) ? c.photos_failed.length : c.photos_failed)); pzReqDone(id, r.mk, live, bare ? 'Approved, but the area didn’t save' : lost ? 'Approved without all their photos' : tag == null && PZ_TAGGED.includes(kind) ? 'Approved, but the ' + kind + ' tag didn’t save' : live ? 'Approved. It’s on Suna now' : 'Approved', false);   /* Dex 03:03: no email from here. Web tells them when the place shows */ if (here) pzGo('p-' + r.mk, 'replaceState'); return ''; }
   if (j.status === 409 && o.request) { plToast('That request is already answered'); await pzBizLoad(); if (here) pzRender(); return ''; }
   if (j.status === 409 && o.duplicate && o.duplicate.match) { const n = o.duplicate.match.name; pzRq = { id, q: n, rows: null, bad: false, open: true }; if (here) { pzReqDraw(r); pzReqFind(); }
-    cmBox('Approve as a new place?', [n + ' is already on Suna', 'Link it instead if it’s the same place'], 'Approve', () => pzApprove(id, null, true), 'Not now', 'Approving…'); const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); return ''; }
+    r.branch = pzTwKey(n) === pzTwKey(r.name); cmBox(r.branch ? 'Another ' + n + ' is already here' : 'Approve as a new place?', r.branch ? 'Link it instead if it’s the same place' : [n + ' is already on Suna', 'Link it instead if it’s the same place'], r.branch ? 'This is another branch' : 'Approve', () => pzApprove(id, null, true), 'Not now', 'Approving…'); const d = [...document.querySelectorAll('.cm-box')].pop(); d.querySelector('[data-yes]').classList.replace('no', 'go'); return ''; }
   const no = j.status === 409 && o.refused ? 'Our team hid this place before' : 'Didn’t approve. Try again.'; if (anyway) return no; plToast(no); return '';
 }
 /** What they added while waiting: the photo, for the request's page. */
@@ -22836,6 +22843,7 @@ async function pzPlace(id) {
   if (p && p.hidden) { const h = await db.rpc('panel_hidden_place', { p_id: id }).then((r) => r, () => ({ error: true })); if (pnTab !== 'spots' || pzPath() !== sub) return; p.row = !h.error && h.data && h.data.id === id ? { missing: rowMissing(h.data), wait: h.data.added_via === 'business-add' } : null;
     if (!p.row) { const d = await pzBizLoad(); if (pnTab !== 'spots' || pzPath() !== sub) return; if (((d || pzBiz).places || []).some((x) => x.id === id && x.state === 'photo')) p.row = { missing: [], wait: true }; }   // panel_hidden_place leaves out an approved one: the businesses' own list knows it
     if (p.row && p.row.wait && p.category === 'Other') p.category = ''; }   // the column can't be empty: 'Other' on a business's new place is 'Not set'
+  if (p && p.hidden && !p.merged && p.city_id && !['held', 'shut', 'deleted'].includes(pzWhy(p, p.row)) && !(p.changes || []).some((g) => g.field === 'branch')) { p.twin = await pzTwin(p, p.name, p.city_id); if (pnTab !== 'spots' || pzPath() !== sub) return; }   // P-064: it couldn't be shown, so it says why before anyone tries
   if (!p) { box.innerHTML = pzBar('Place', pzRows || pzFresh ? 'find' : '') + pzErr; return; } pzCur = p; pzEd = { name: p.name || '', kind: p.category || '', address: p.address || '', area: p.city_id || '', about: p.about || '', days: pzDays(p.hours), added: [], cred: { who: '', name: '', link: '' }, open: false, dirty: false, ...pzNew4(p) }; pzAsk = ''; pzOpen = null; pzPage();
 }
 /** W-591 (Brian 29 Dec 16:4x): a business's place needs one photo, its spot and our area to show; hours and story only read as still to add.
@@ -22864,7 +22872,7 @@ function pzPage(errs = {}) {
   const kinds = [...new Set([...categories, e.kind].filter((x) => String(x || '').trim()))].sort((a, b) => a.localeCompare(b)).map((x) => [x, x]), areas = cities.map((c) => [c.id, c.name]); if (p.city_id && !areas.some((a) => a[0] === p.city_id)) areas.push([p.city_id, p.area || 'Where it is now']); areas.sort((a, b) => a[1].localeCompare(b[1]));
   const log = (p.changes || []).map((g) => '<div class="pz-lg"><small>' + seDay(g.at).replace(/^\w+ /, '') + '</small><span>' + E(pzChange(g)) + '</span>' + (g.undone ? '<small>Undone</small>' : g.can_undo ? cmB('data-pz-undo="' + g.id + '" aria-label="Undo, ' + E(pzChange(g)) + '"', 'Undo') : '<span></span>') + '</div>').join('');
   const mb = mbOf(p.id); $('pz-main').innerHTML = pzBar(p.name, pzRows || pzFresh ? 'find' : '', (mb ? seTag('', 'Approved') : '') + pzTag(p), (p.hidden && pzWhy(p, p.row) !== 'owner' ? '' : cmB('data-pz-hide="' + p.id + '"', 'Hide')) + (p.hidden && pzWhy(p, p.row) === 'deleted' ? '' : cmB('data-pz-del="' + p.id + '"', 'Delete', 'no')))
-    + (mb ? mbCard(mb, ((p.owners || [])[0] || {}).name, p.city_id) : '') + pzLinkCard(p) + pzCopyCard(p) + pzMailCard(p) + '<div id="pp-box">' + ppHTML(p) + '</div>' + (p.hidden ? pzOff(p) : '') + need.map((r) => '<div class="pl-card pz-now"><span class="pz-t"><b>' + E(r.why || '') + '</b><small>' + pzFound(r) + '</small></span>' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + E(r.key) + '"', PZ_ACT[r.kind], 'go') : '') + '</div>').join('')
+    + (mb ? mbCard(mb, ((p.owners || [])[0] || {}).name, p.city_id) : '') + pzLinkCard(p) + pzCopyCard(p) + pzMailCard(p) + '<div id="pp-box">' + ppHTML(p) + '</div>' + (p.hidden ? pzOff(p) : '') + (p.twin ? pzTwCard(p.twin, p) : '') + need.map((r) => '<div class="pl-card pz-now"><span class="pz-t"><b>' + E(r.why || '') + '</b><small>' + pzFound(r) + '</small></span>' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + E(r.key) + '"', PZ_ACT[r.kind], 'go') : '') + '</div>').join('')
     + '<div class="pl-cols"><div>' + pzPhotos(p) + '<section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card cm-form"><div class="wn-2">' + f('name', 'Name', 120) + pick('kind', 'Kind', pzTheirs(p) ? 'Not set' : 'Pick a kind', kinds) + '</div>' + f('address', 'Address', 200) + '<div class="wn-2">' + pick('area', 'Area', pzTheirs(p) ? 'Not set' : 'Pick an area', areas) + '<div class="wn-f"><span id="pz-hl">Hours</span><button type="button" class="dtp-b pz-hb" data-pz-hours aria-expanded="' + e.open + '" aria-labelledby="pz-hl pz-ht"><span id="pz-ht"></span></button>' + er('hours') + '</div></div><div class="pz-hours" id="pz-hours"' + (e.open ? '' : ' hidden') + '></div>' + pzFrom4(e, er) + pzPin4(e, er)
     + '<label class="wn-f"><span>About</span><textarea id="pz-about" data-pz="about" maxlength="10000" rows="3">' + E(e.about) + '</textarea></label>' + pzTip4(p, e, er) + '<div class="wn-f"><span>Photos</span><div class="pz-phs">' + [...(pzPh(p) ? [] : p.photos || []), ...e.added].map((u) => pzPic(u, 'p')).join('') + '<label class="hm-b">Add a photo<input type="file" id="pz-file" accept="image/jpeg,image/png,image/webp" hidden></label></div>' + er('photo') + '</div>' + pzCredHTML(e, errs.cred) + pzCovHTML(e, errs.cov) + '<div class="wn-ft" id="pz-ft"></div></div></section></div><div>'
     + sec('How it looks', '<div class="pz-card" id="pz-look"></div>') + pzStory(p) + ((p.owners || []).length ? sec(p.owners.length > 1 ? 'Owners' : 'Owner', '<div class="pl-card">' + p.owners.map((o) => '<div class="pl-p"><span class="pz-t"><b>' + E(o.name) + '</b><small>' + E(o.email || '') + '</small></span><span class="hm-a">' + cmB('data-pz-owner="' + E(o.organiser_id) + '" aria-label="Remove ' + E(o.name) + ' as owner"', 'Remove owner', 'no') + '</span></div>').join('') + '</div>') : '') + '<div id="hl-lab"></div><div id="lb-pl" data-id="' + E(p.id) + '"></div>' + pzStamp(p) + (log ? sec('Changes', '<div class="pl-card">' + log + '</div>') : '') + '</div></div>'; pzWeek(); pzLook(); pzFoot(); ppAsk(p); pzMap(); hlLabel(p.id); lbLoad(p.id); taGrow($('pz-about'));
@@ -22950,10 +22958,32 @@ function pzWeek(focus) {
 }
 function pzLook() { const e = pzEd, a = (cities.find((c) => c.id === e.area) || {}).name || pzCur.area || '', t = pzText(e.days); $('pz-look').innerHTML = pzPic([...(pzCur.photos || []), ...e.added][0], 'p') + '<div><b>' + hmE(e.name || 'Name') + '</b><p>' + hmE(e.kind && a ? e.kind + ' in ' + a : e.kind || a) + '</p>' + t.map((x) => '<strong>' + hmE(x.replace(/^Every day /, '')) + '</strong>').join('') + '</div>'; }
 function pzFoot(msg) { const el = $('pz-ft'); if (el) el.innerHTML = (msg ? '<p class="wn-err" role="alert">' + hmE(msg) + '</p>' : '') + (pzAsk ? '<p><b>Leave without saving?</b></p><div>' + cmB('data-pz-no', 'Keep writing') + cmB('data-pz-leave', 'Leave', 'go') + '</div>' : '<div>' + cmB('data-pz-cancel', 'Cancel') + cmB('data-pz-save', 'Save', 'go') + '</div>'); if (el && pzAsk) el.scrollIntoView({ block: 'nearest' }); }
+/* P-064 (Brian 31 Dec: 'it could be a outlet, a branch'): another place with this name in this city. Never a dead end: open it, say it's another branch, or make them one when they stand together. */
+const pzTwKey = (s) => String(s || '').trim().toLowerCase();
+async function pzTwin(p, name, city) {   // the nearest one that shows; asked without a pin, or 30 neighbours could crowd it out
+  const L = await pzRpc('panel_place_matches', { p_name: String(name || '').trim(), p_city: city || null, p_lat: null, p_lng: null }); if (!Array.isArray(L)) return null;
+  const far = (r) => (p.lat != null && p.lng != null && r.latitude != null && r.longitude != null ? haversineKm(p.lat, p.lng, r.latitude, r.longitude) * 1000 : null), x = L.filter((r) => r.same_name && !r.is_hidden && r.id !== p.id).map((r) => ({ id: r.id, name: r.name, m: far(r) })).sort((a, b) => (a.m ?? 1e9) - (b.m ?? 1e9))[0]; if (!x) return null;
+  const g = await pzRpc('panel_place_get', { p_id: x.id }); return { ...x, area: (g && g.area) || '', address: (g && g.address) || '' };
+}
+const pzTwFar = (m) => (m == null ? '' : m < 950 ? Math.max(10, Math.round(m / 10) * 10) + ' m away' : (m / 1000).toFixed(m < 9500 ? 1 : 0) + ' km away');
+const pzTwCard = (x, p, foot) => '<div class="pl-card pz-now pz-tw" id="pz-tw"><span class="pz-t"><b>Another ' + hmE(x.name) + ' is already here</b><small>' + hmE([x.area, pzTwFar(x.m)].filter(Boolean).join(', ')) + '</small>' + (x.address ? '<small>' + hmE(x.address) + '</small>' : '') + '<em class="err" role="alert" hidden></em></span><span class="pz-ms">' + cmB('data-pz-go="p-' + hmE(x.id) + '"', 'Open it') + (x.m != null && x.m <= 50 && !(p.owners || []).length && !pzTheirs(p) ? cmB('data-pz-one', 'Same shop, make them one') : '') + cmB('data-pz-branch', 'This is another branch', foot || (x.m != null && x.m <= 50) ? '' : 'go') + '</span></div>';
+async function pzTwBranch() {
+  const p = pzCur, e = pzEd, box = $('pz-tw'); if (!p || !box || pzBusy) return; const b = [...box.querySelectorAll('button')], bad = () => { for (const x of b) x.disabled = false; const m = box.querySelector('em'); m.hidden = false; m.textContent = 'Didn’t save. Try again.'; };
+  for (const x of b) x.disabled = true; const ok = await pzRpc('panel_place_branch', { p_id: p.id, p_on: true }); if (pzEd !== e) return; if (ok !== true) { bad(); return; }
+  if (e.twin) { e.twin = null; pzSave(); return; }   // the rename that was refused goes again
+  if (pzTheirs(p)) await pzRpc('panel_place_update', { p_id: p.id, p: {} });   // their place may have waited for this only: the server looks again
+  if (pzEd !== e) return; pzStale(); plToast('Saved as another branch'); if (e.dirty) box.remove(); else pzPlace(p.id);
+}
+function pzTwOne() {
+  const p = pzCur, x = (pzEd && pzEd.twin) || p.twin; if (!x) return;
+  cmBox('Make them one?', ['Its saves, visits, tips and photos move to the other ' + cmBare(x.name), 'This one is hidden'], 'Make them one', async () => { const { data, error } = await db.rpc('merge_landmarks', { p_keep: x.id, p_dupe: p.id }).then((r) => r, () => ({ error: true })); if (error || !data) return 'Didn’t save. Try again.';
+    pzStale(); pzGo('p-' + x.id, 'replaceState'); plToast('They’re one place now', async () => { const u = await pzRpc('unmerge_landmark', { p_dupe: p.id, p_keep: x.id, p_hidden: data.was_hidden === true }); if (!u || !u.ok) { plToast('Didn’t come back. Try again.'); return; } pzStale(); pzGo('p-' + p.id); }); return ''; }, 'Not now');
+}
 async function pzSave() {
   if (pzBusy) return; if (pzEd.pinT != null && pzEd.pinT !== pzEd.pin0 && !(pzEd.at && pzEd.pinT === pzXY(pzEd.at))) { const e = pzEd; pzBusy = true; await pzPinRead(); pzBusy = false; if (pzEd !== e) return; }
   const e = pzEd, x = pzCheck(e, pzTheirs(pzCur)), was = pzCur; if (e.added.length) { const b = pzCredBad(e.cred); if (b) x.cred = b; } if (Object.keys(x).length) { if (x.hours) e.open = true; pzPage(x); const b = document.querySelector('#pz-main em.err'); if (b) b.scrollIntoView({ block: 'center' }); return; }
   const p = pzDiff(e, pzCur); if (!Object.keys(p).length) { pzGo(pzRows || pzFresh ? 'find' : ''); return; } pzBusy = true; for (const b of $('pz-ft').querySelectorAll('button')) b.disabled = true; let r = null, no = ''; try { const a = await db.rpc('panel_place_update', { p_id: pzCur.id, p }); r = a.error ? null : a.data; no = (a.error && a.error.message) || ''; } catch (_) { } pzBusy = false; if (pzEd !== e) return;
+  if (!r && /name_taken/.test(no)) { const x = await pzTwin(pzCur, e.name, e.area || pzCur.city_id); if (pzEd !== e) return; if (x) { pzFoot(); e.twin = x; $('pz-ft').insertAdjacentHTML('afterbegin', pzTwCard(x, pzCur, true)); $('pz-tw').scrollIntoView({ block: 'center' }); return; } }
   if (!r) { pzFoot(/name_taken/.test(no) ? 'Another place there has that name.' : /story_400/.test(no) ? 'Keep About to 400 letters.' : /story_long/.test(no) ? 'Keep About under 10,000 letters.' : /photos_8/.test(no) ? 'That’s too many photos.' : /tip_twice/.test(no) ? 'That tip is already there.' : 'Didn’t save. Try again.'); return; }
   const first = e.added.length && !(was.photos || []).length; let live = !was.hidden, word = 'Saved';
   if (was.hidden && pzTheirs(was)) { if (e.added.length && !(await pzCredSave(was.id, e.added, first, e.cred, e.name.trim()))) word = 'Saved without the photo credit'; else { const g = await pzRpc('panel_place_get', { p_id: was.id }); if (g && !g.hidden) word = 'Saved. It’s on Suna now'; } }   // P-043: only their finished set-up shows it. The server asks after the save (Dex 05:38)
@@ -22987,7 +23017,7 @@ $('pane-spots').addEventListener('click', async (ev) => {
   if (pzStDirty() && ('pzGo' in d || 'pzCancel' in d) && $('pz-stamp')) { pzSt8.msg = 'Save or cancel the stamp first.'; pzStDraw('[data-st-save]'); $('pz-stamp').scrollIntoView({ block: 'center' }); return; }
   if (d.pzGo && el.closest('#pz-main .c12') && !(e && e.dirty) && npRows.some((r) => 'p-' + r.id === d.pzGo)) { history.pushState({ pn: 'newp' }, '', '/panel/places/waiting/' + d.pzGo.slice(2) + location.search); switchTab('newp'); return; }   // a place somebody added opens P-007's page, where it can be approved, matched or not approved with a reason
   if ('pzGo' in d) { if (e && e.dirty) { pzAsk = d.pzGo || ' '; pzFoot(); return; } pzGo(d.pzGo); return; } if ('pzNo' in d) { pzAsk = ''; pzFoot(); return; } if ('pzLeave' in d) { const to = pzAsk.trim(); pzGo(to); return; }
-  if ('pzCancel' in d) { const to = pzRows || pzFresh ? 'find' : ''; if (e.dirty) { pzAsk = to || ' '; pzFoot(); } else pzGo(to); return; } if ('pzSave' in d) { pzSave(); return; }
+  if ('pzCancel' in d) { const to = pzRows || pzFresh ? 'find' : ''; if (e.dirty) { pzAsk = to || ' '; pzFoot(); } else pzGo(to); return; } if ('pzBranch' in d) { pzTwBranch(); return; } if ('pzOne' in d) { pzTwOne(); return; } if ('pzSave' in d) { pzSave(); return; }
   if (d.pzRm) { if (e && e.dirty) { pzFoot('Save your changes first.'); $('pz-ft').scrollIntoView({ block: 'nearest' }); return; } const u = (pzCur.photos || [])[Number(d.pzRm)]; if (u) pzRemove(u); return; }
   if (d.pzLang) { pzStL = d.pzLang; for (const b of el.parentElement.children) { b.classList.toggle('go', b === el); b.setAttribute('aria-pressed', String(b === el)); } for (const s of document.querySelectorAll('#pz-story [data-sw]')) s.hidden = s.lang !== pzStL; return; }
   if ('mbArea' in d) { mbArea(); return; }
