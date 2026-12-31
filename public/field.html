@@ -3648,7 +3648,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v309';
+const BUILD = 'field-v310';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -10538,6 +10538,9 @@ onLinkReady('replace-link', async () => {
 });
 
 /** One box that grows, rather than two that disagreed about which one counts. */
+/** P-063: a box that is as tall as its text. */
+function taGrow(el) { if (!el || !el.offsetParent) return; const y = scrollY; el.style.height = 'auto'; el.style.height = el.scrollHeight + el.offsetHeight - el.clientHeight + 'px'; if (scrollY !== y) scrollTo(0, y); }
+document.addEventListener('input', (ev) => { if (ev.target.id === 'pz-about' || ev.target.id === 'ed-desc') taGrow(ev.target); });
 function growNote() {
   const el = $('f-note');
   el.style.height = 'auto';
@@ -11797,14 +11800,14 @@ window.addEventListener('paste', (e) => {
      day's hours, W-265; a closed day has no entry; 'Till late' is end '23:59' with late: true) and hours_text (the
      line the website and SaveToSuna show) · address → latitude/longitude · price → price_type free | paid | unknown,
      price_amount, price_currency (from the city's country) · link → source_url (https only, a CHECK) · organiser →
-     organizer_name · description (300) · photo → image_url + storage_path in `event-photos` (events/<id>-<ms>.jpg, as
+     organizer_name · description (10,000) · photo → image_url + storage_path in `event-photos` (events/<id>-<ms>.jpg, as
      uploadEventPhoto), image_credit; its source link → image_source_url only once that column exists (staged for Dex).
    Publish = status 'approved' (needs a pin: world_events_approved_needs_coords); Save as draft = 'pending' (what
    Ops's lists). An edit sends only the columns that changed, so Ops's own hours_text stays until the hours do. */
 // W-373 logic begin (pure; w373.test.mjs runs these in a vm)
 const ED_CUR = { MY: ['MYR', 'RM'], SG: ['SGD', 'S$'], AU: ['AUD', 'A$'] };
 const ED_KINDS = ['Music', 'Art', 'Festival', 'Market', 'Culture', 'Theatre', 'Sport', 'Nightlife', 'Food', 'Pop-up', 'Comedy', 'Craft', 'Other'];
-const ED_DESC_MAX = 300;
+const ED_DESC_MAX = 10000;   // P-063: no limit but a far stop against a mistake
 const ED_ENTRY = [['walk_in', 'Walk in'], ['free_rsvp', 'Free, RSVP'], ['paid', 'Paid'], ['', 'Not sure']];   // W-410; the same list as TM_ENTRY (each block is tested on its own)
 const ED_COLS = 'id,name,description,category,latitude,longitude,image_url,shows_children,storage_path,image_credit,start_time,end_time,status,daily_start_time,daily_end_time,recurrence_type,price_type,price_amount,price_currency,venue,organizer_name,source_url,hours_text,day_hours,entry_type';   // W-410: entry_type
 const CSV_COLS = ['title', 'kind', 'city', 'area', 'start', 'end', 'hours', 'venue', 'address', 'price', 'link', 'organiser', 'description', 'photo URL', 'credit', 'source link'];
@@ -11849,7 +11852,7 @@ function edValidate(ed, publish, orig) {
   if (open.some((d) => d.open && d.close && d.close !== 'late' && !wtLate(d.open, d.close) && d.close <= d.open)) m.push(['hours', 'Closes before it opens']);
   if (ed.price === 'paid' && !/^\d+(\.\d{1,2})?$/.test(String(ed.amount || '').trim())) m.push(['amount', 'Price not a number']);
   if (String(ed.link || '').trim() && !edHttps(ed.link)) m.push(['link', 'Link must start with https://']);
-  if (String(ed.description || '').trim().length > ED_DESC_MAX && !(orig && ed.description === orig.description)) m.push(['description', 'Over 300 characters']);
+  if (String(ed.description || '').trim().length > ED_DESC_MAX && !(orig && ed.description === orig.description)) m.push(['description', 'Over 10,000 characters']);
   if (String(ed.image_url || '').trim() && !/^https:\/\//.test(String(ed.image_url).trim())) m.push(['photo', 'Photo URL must start with https://']);
   if (String(ed.credit || '').trim() && !String(ed.source || '').trim()) m.push(['source', 'A credited photo needs its source link too.']);
   else if (String(ed.source || '').trim() && !edHttps(ed.source)) m.push(['source', 'Source link must start with https://']);
@@ -12244,7 +12247,7 @@ function edDrop() {
 /** The counter, the credit line and the card: everything that follows what is typed. */
 function edLive() {
   const n = String(ed.description || '').length;
-  $('ed-count').textContent = n + ' / ' + ED_DESC_MAX; $('ed-count').classList.toggle('bad', n > ED_DESC_MAX);
+  taGrow($('ed-desc')); $('ed-count').textContent = n > ED_DESC_MAX - 500 ? n.toLocaleString('en-US') + ' / 10,000' : ''; $('ed-count').classList.toggle('bad', n > ED_DESC_MAX);
   $('ed-credit-note').classList.toggle('bad', Boolean(String(ed.credit).trim() && !String(ed.source).trim()));
   const k = edCard(ed), pic = edPhotoUrl || (/^https?:/.test(ed.image_url || '') ? ed.image_url : '');
   $('ed-card').innerHTML = '<div class="pic">' + (pic ? '<img src="' + escapeHtml(pic) + '" alt="">' : '') + '</div><div class="tx">'
@@ -22863,8 +22866,8 @@ function pzPage(errs = {}) {
   const mb = mbOf(p.id); $('pz-main').innerHTML = pzBar(p.name, pzRows || pzFresh ? 'find' : '', (mb ? seTag('', 'Approved') : '') + pzTag(p), (p.hidden && pzWhy(p, p.row) !== 'owner' ? '' : cmB('data-pz-hide="' + p.id + '"', 'Hide')) + (p.hidden && pzWhy(p, p.row) === 'deleted' ? '' : cmB('data-pz-del="' + p.id + '"', 'Delete', 'no')))
     + (mb ? mbCard(mb, ((p.owners || [])[0] || {}).name, p.city_id) : '') + pzLinkCard(p) + pzCopyCard(p) + pzMailCard(p) + '<div id="pp-box">' + ppHTML(p) + '</div>' + (p.hidden ? pzOff(p) : '') + need.map((r) => '<div class="pl-card pz-now"><span class="pz-t"><b>' + E(r.why || '') + '</b><small>' + pzFound(r) + '</small></span>' + (PZ_ACT[r.kind] ? cmB('data-pz-ok="' + E(r.key) + '"', PZ_ACT[r.kind], 'go') : '') + '</div>').join('')
     + '<div class="pl-cols"><div>' + pzPhotos(p) + '<section class="pl-s"><div class="hm-h"><h3>Details</h3></div><div class="pl-card cm-form"><div class="wn-2">' + f('name', 'Name', 120) + pick('kind', 'Kind', pzTheirs(p) ? 'Not set' : 'Pick a kind', kinds) + '</div>' + f('address', 'Address', 200) + '<div class="wn-2">' + pick('area', 'Area', pzTheirs(p) ? 'Not set' : 'Pick an area', areas) + '<div class="wn-f"><span id="pz-hl">Hours</span><button type="button" class="dtp-b pz-hb" data-pz-hours aria-expanded="' + e.open + '" aria-labelledby="pz-hl pz-ht"><span id="pz-ht"></span></button>' + er('hours') + '</div></div><div class="pz-hours" id="pz-hours"' + (e.open ? '' : ' hidden') + '></div>' + pzFrom4(e, er) + pzPin4(e, er)
-    + '<label class="wn-f"><span>About</span><textarea id="pz-about" data-pz="about" maxlength="400" rows="3">' + E(e.about) + '</textarea></label>' + pzTip4(p, e, er) + '<div class="wn-f"><span>Photos</span><div class="pz-phs">' + [...(pzPh(p) ? [] : p.photos || []), ...e.added].map((u) => pzPic(u, 'p')).join('') + '<label class="hm-b">Add a photo<input type="file" id="pz-file" accept="image/jpeg,image/png,image/webp" hidden></label></div>' + er('photo') + '</div>' + pzCredHTML(e, errs.cred) + pzCovHTML(e, errs.cov) + '<div class="wn-ft" id="pz-ft"></div></div></section></div><div>'
-    + sec('How it looks', '<div class="pz-card" id="pz-look"></div>') + pzStory(p) + ((p.owners || []).length ? sec(p.owners.length > 1 ? 'Owners' : 'Owner', '<div class="pl-card">' + p.owners.map((o) => '<div class="pl-p"><span class="pz-t"><b>' + E(o.name) + '</b><small>' + E(o.email || '') + '</small></span><span class="hm-a">' + cmB('data-pz-owner="' + E(o.organiser_id) + '" aria-label="Remove ' + E(o.name) + ' as owner"', 'Remove owner', 'no') + '</span></div>').join('') + '</div>') : '') + '<div id="hl-lab"></div><div id="lb-pl" data-id="' + E(p.id) + '"></div>' + pzStamp(p) + (log ? sec('Changes', '<div class="pl-card">' + log + '</div>') : '') + '</div></div>'; pzWeek(); pzLook(); pzFoot(); ppAsk(p); pzMap(); hlLabel(p.id); lbLoad(p.id);
+    + '<label class="wn-f"><span>About</span><textarea id="pz-about" data-pz="about" maxlength="10000" rows="3">' + E(e.about) + '</textarea></label>' + pzTip4(p, e, er) + '<div class="wn-f"><span>Photos</span><div class="pz-phs">' + [...(pzPh(p) ? [] : p.photos || []), ...e.added].map((u) => pzPic(u, 'p')).join('') + '<label class="hm-b">Add a photo<input type="file" id="pz-file" accept="image/jpeg,image/png,image/webp" hidden></label></div>' + er('photo') + '</div>' + pzCredHTML(e, errs.cred) + pzCovHTML(e, errs.cov) + '<div class="wn-ft" id="pz-ft"></div></div></section></div><div>'
+    + sec('How it looks', '<div class="pz-card" id="pz-look"></div>') + pzStory(p) + ((p.owners || []).length ? sec(p.owners.length > 1 ? 'Owners' : 'Owner', '<div class="pl-card">' + p.owners.map((o) => '<div class="pl-p"><span class="pz-t"><b>' + E(o.name) + '</b><small>' + E(o.email || '') + '</small></span><span class="hm-a">' + cmB('data-pz-owner="' + E(o.organiser_id) + '" aria-label="Remove ' + E(o.name) + ' as owner"', 'Remove owner', 'no') + '</span></div>').join('') + '</div>') : '') + '<div id="hl-lab"></div><div id="lb-pl" data-id="' + E(p.id) + '"></div>' + pzStamp(p) + (log ? sec('Changes', '<div class="pl-card">' + log + '</div>') : '') + '</div></div>'; pzWeek(); pzLook(); pzFoot(); ppAsk(p); pzMap(); hlLabel(p.id); lbLoad(p.id); taGrow($('pz-about'));
 }
 /* P-059: the four fields on the form. */
 const pzXY = (q) => q.lat.toFixed(5) + ', ' + q.lng.toFixed(5), pzSrc = (r) => (!r || r === 'Panel' ? '' : r);
@@ -22951,7 +22954,7 @@ async function pzSave() {
   if (pzBusy) return; if (pzEd.pinT != null && pzEd.pinT !== pzEd.pin0 && !(pzEd.at && pzEd.pinT === pzXY(pzEd.at))) { const e = pzEd; pzBusy = true; await pzPinRead(); pzBusy = false; if (pzEd !== e) return; }
   const e = pzEd, x = pzCheck(e, pzTheirs(pzCur)), was = pzCur; if (e.added.length) { const b = pzCredBad(e.cred); if (b) x.cred = b; } if (Object.keys(x).length) { if (x.hours) e.open = true; pzPage(x); const b = document.querySelector('#pz-main em.err'); if (b) b.scrollIntoView({ block: 'center' }); return; }
   const p = pzDiff(e, pzCur); if (!Object.keys(p).length) { pzGo(pzRows || pzFresh ? 'find' : ''); return; } pzBusy = true; for (const b of $('pz-ft').querySelectorAll('button')) b.disabled = true; let r = null, no = ''; try { const a = await db.rpc('panel_place_update', { p_id: pzCur.id, p }); r = a.error ? null : a.data; no = (a.error && a.error.message) || ''; } catch (_) { } pzBusy = false; if (pzEd !== e) return;
-  if (!r) { pzFoot(/name_taken/.test(no) ? 'Another place there has that name.' : /story_400/.test(no) ? 'Keep About to 400 letters.' : /photos_8/.test(no) ? 'That’s too many photos.' : /tip_twice/.test(no) ? 'That tip is already there.' : 'Didn’t save. Try again.'); return; }
+  if (!r) { pzFoot(/name_taken/.test(no) ? 'Another place there has that name.' : /story_400/.test(no) ? 'Keep About to 400 letters.' : /story_long/.test(no) ? 'Keep About under 10,000 letters.' : /photos_8/.test(no) ? 'That’s too many photos.' : /tip_twice/.test(no) ? 'That tip is already there.' : 'Didn’t save. Try again.'); return; }
   const first = e.added.length && !(was.photos || []).length; let live = !was.hidden, word = 'Saved';
   if (was.hidden && pzTheirs(was)) { if (e.added.length && !(await pzCredSave(was.id, e.added, first, e.cred, e.name.trim()))) word = 'Saved without the photo credit'; else { const g = await pzRpc('panel_place_get', { p_id: was.id }); if (g && !g.hidden) word = 'Saved. It’s on Suna now'; } }   // P-043: only their finished set-up shows it. The server asks after the save (Dex 05:38)
   else if (was.hidden) { const why = pzWhy(was, was.row), now = pzMiss({ name: e.name, category: e.kind, city_id: e.area, photos: [...(was.photos || []), ...e.added] }, was.row); if (why === 'new' || why === 'owner') { const r = await pzShow(was, first ? pzCred(e.cred, e.name.trim()) : {}); live = r === 'live'; word = live ? 'Saved. It’s on Suna now' : r === 'kept' && !now.length ? 'Saved. A check keeps it off Suna' : r === 'no' && !now.length ? 'Saved, but it isn’t on Suna yet' : 'Saved. It isn’t on Suna yet'; } else word = 'Saved. It’s still hidden'; }   // hidden in the past: only the button shows it, never a Save (33 of those have closed for good)

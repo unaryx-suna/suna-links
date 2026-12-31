@@ -121,11 +121,11 @@ await t('validation lines, in the fewest words', () => {
   assert.deepEqual(v({ lat: null, lng: null }), []);
   assert.deepEqual(v({ lat: null, lng: null }, true), ['No address'], 'Publish needs the pin (world_events_approved_needs_coords)');
 });
-await t('description: 300 characters, and the count', () => {
-  assert.deepEqual(J(need().edValidate(filled({ description: 'x'.repeat(300) }), false)), []);
-  assert.deepEqual(J(need().edValidate(filled({ description: 'x'.repeat(301) }), false)), [['description', 'Over 300 characters']]);
-  assert.match(H, /\$\('ed-count'\)\.textContent = n \+ ' \/ ' \+ ED_DESC_MAX;/);
-  assert.match(H, /const ED_DESC_MAX = 300;/);
+await t('description: no limit but a far stop, and the count near it (P-063)', () => {
+  assert.deepEqual(J(need().edValidate(filled({ description: 'x'.repeat(10000) }), false)), []);
+  assert.deepEqual(J(need().edValidate(filled({ description: 'x'.repeat(10001) }), false)), [['description', 'Over 10,000 characters']]);
+  assert.match(H, /n > ED_DESC_MAX - 500 \?/);
+  assert.match(H, /const ED_DESC_MAX = 10000;/);
 });
 await t('a credited photo needs its source link too', () => {
   assert.deepEqual(J(need().edValidate(filled({ source: '' }), false)), [['source', 'A credited photo needs its source link too.']]);
@@ -234,7 +234,7 @@ const CSV = [
   'Perth Fair,Perth,,2026-12-10,,,,,,,,,,,',
   'Paid Thing,Singapore,,2026-12-10,,,,,twenty,,,,,,',
   'Bad Link,Singapore,,2026-12-10,,,,,,http://x.com,,,,,',
-  'Long One,Singapore,,2026-12-10,,,,,,,,' + '"' + 'x'.repeat(301) + '"' + ',,,',
+  'Long One,Singapore,,2026-12-10,,,,,,,,' + '"' + 'x'.repeat(10001) + '"' + ',,,',
   'Credited,Singapore,,2026-12-10,,,,,,,,,https://p.com/a.jpg,Someone,',
   'Taman Connaught Night Market,Kuala Lumpur,,2026-12-09,,,,,,,,,,,',
 ].join('\r\n');
@@ -242,7 +242,7 @@ const existing = [{ id: 'old', name: 'founders night', start_time: '2026-12-05T1
 await t('each row\'s verdict: Ready / what to fix / Already on Suna, skipped', () => {
   const c = need().csvCheck(need().csvRead(CSV).rows, existing, Date.parse('2026-12-07T00:00:00Z'));
   assert.deepEqual(J(c.map((x) => x.why)), ['Ready', 'Ready', 'Ready', 'No start date', 'Already on Suna, skipped', 'Unknown city', 'Price not a number',
-    'Link must start with https://', 'Over 300 characters', 'A credited photo needs its source link too.', 'Same as row 1']);
+    'Link must start with https://', 'Over 10,000 characters', 'A credited photo needs its source link too.', 'Same as row 1']);
   assert.deepEqual(J(c.map((x) => x.verdict)), ['ready', 'ready', 'ready', 'fix', 'dup', 'fix', 'fix', 'fix', 'fix', 'fix', 'fix']);
   assert.equal(c[1].ed.lat, 3.1417, 'an address that is a pin sets the pin');
   assert.equal(need().csvWhen(c[0].ed), 'Wed 9 Dec, 5 PM till late'); assert.equal(need().csvWhen(c[1].ed), 'Wed 9 Dec, 9:30 AM to 11 AM');
