@@ -3659,7 +3659,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v314';
+const BUILD = 'field-v315';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -14838,8 +14838,8 @@ const hubNo = (m) => (/pin outside/.test(m) ? 'The pin has to be inside the area
 const hubSrc = (v) => '/api/map?lat=' + v.lat.toFixed(5) + '&lng=' + v.lng.toFixed(5) + '&w=' + v.w + '&h=' + v.h + '&pin=0&z=' + v.z + (document.documentElement.classList.contains('pnl') ? '&scheme=light' : '');
 const hubPos = (v) => { const m = pvXY(v, v.z); return (q) => { const x = pvXY(q, v.z); return [x[0] - m[0] + v.w / 2, x[1] - m[1] + v.h / 2]; }; }, hubPts = (r, v) => r.map((q) => hubPos(v)(q).map((n) => n.toFixed(1)).join(',')).join(' ');
 /** Its area on a small map, only to look at. */
-function hubLook(box, r, at) {
-  const w = Math.round(Math.min(640, Math.max(200, box.clientWidth))), v = pvView(at ? [...r, at] : r, w, 180), im = document.createElement('img'); im.alt = ''; im.src = hubSrc(v); im.onerror = () => im.remove(); box.prepend(im);
+function hubLook(box, r) {
+  const w = Math.round(Math.min(640, Math.max(200, box.clientWidth))), v = pvView(r, w, 180, 14, 14), im = document.createElement('img'); im.alt = ''; im.src = hubSrc(v); im.onerror = () => im.remove(); box.prepend(im);
   box.insertAdjacentHTML('beforeend', '<svg class="hub-s" viewBox="0 0 ' + w + ' 180" aria-hidden="true"><polygon points="' + hubPts(r, v) + '"/></svg>');
 }
 const hubPick = (id, w) => '<label class="wn-f"><span>What it is</span><select id="' + id + '"><option value="">Something else</option>' + HUB_WORDS.map((x) => '<option' + (x === w ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></label>';
@@ -14849,7 +14849,7 @@ async function hubLoad(p) { if (p.hub === undefined) { p.hub = null; const h = a
 const hubAt = () => (pzEd.at || (pzCur.lat != null ? { lat: Number(pzCur.lat), lng: Number(pzCur.lng) } : null));
 function hubDraw() {
   const box = $('hub-pl'), p = pzCur, e = pzEd; if (!box || !p || !e) return; if (!p.hub) { box.innerHTML = ''; return; } const r = e.ring || p.hub.ring;
-  box.innerHTML = e.kind === HUB ? hubArea(r, hubAt()) : e.kind === 'Other' ? hubPick('hub-w', e.word) : ''; const m = box.querySelector('.hub-m'); if (m) hubLook(m, r, hubAt());
+  box.innerHTML = e.kind === HUB ? hubArea(r, hubAt()) : e.kind === 'Other' ? hubPick('hub-w', e.word) : ''; const m = box.querySelector('.hub-m'); if (m) hubLook(m, r);
   const b = box.querySelector('[data-hub]'); if (b) b.onclick = (ev) => { ev.stopPropagation(); hubBox(hubAt(), r, (ring) => { if (pzEd !== e) return; e.ring = ring; e.dirty = true; const er = $('pz-kind').closest('.wn-f').querySelector('em'); if (er) er.remove(); hubDraw(); $('hub-pl').querySelector('[data-hub]').focus(); }); };
   const s = $('hub-w'); if (s) s.onchange = (ev) => { ev.stopPropagation(); e.word = s.value; e.dirty = true; };
 }
@@ -14865,7 +14865,7 @@ async function hubSave(p, e) {   // the pin goes first when it moved too: the se
 /* In 'Add a place'. */
 function hubNew() {
   const box = $('hub-new'); if (!box) return; const on = profile && profile.is_admin && !cap.editing, at = cap.lat != null ? { lat: cap.lat, lng: cap.lon } : null;
-  box.innerHTML = !on ? '' : cap.category === HUB ? (at ? hubArea(cap.hub, at) : '') : cap.category === 'Other' ? hubPick('hub-nw', cap.word) : ''; const m = box.querySelector('.hub-m'), b = box.querySelector('[data-hub]'), s = $('hub-nw'); if (m) hubLook(m, cap.hub, at);
+  box.innerHTML = !on ? '' : cap.category === HUB ? (at ? hubArea(cap.hub, at) : '') : cap.category === 'Other' ? hubPick('hub-nw', cap.word) : ''; const m = box.querySelector('.hub-m'), b = box.querySelector('[data-hub]'), s = $('hub-nw'); if (m) hubLook(m, cap.hub);
   if (b) b.onclick = () => { const c = cap; hubBox({ lat: cap.lat, lng: cap.lon }, cap.hub, (r) => { if (cap !== c) return; cap.hub = r; $('save-error').hidden = true; hubNew(); }); }; if (s) s.onchange = () => { cap.word = s.value; };
 }
 const hubNewNo = () => { if (!profile || !profile.is_admin || cap.editing || cap.category !== HUB) return ''; hubNew(); if (!cap.hub) return 'Draw the area first'; const b = hubBad(cap.hub, { lat: cap.lat, lng: cap.lon }); return b ? b + '.' : ''; };
@@ -20431,9 +20431,9 @@ const pvM = (a, b) => { const R = Math.PI / 180, x = Math.sin((b.lat - a.lat) * 
 const pvXY = (p, z) => { const n = 256 * 2 ** z, s = Math.sin(p.lat * Math.PI / 180); return [n * (p.lng + 180) / 360, n * (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI))]; };
 const pvLL = (x, y, z) => { const n = 256 * 2 ** z; return { lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, lng: x / n * 360 - 180 }; };
 /** The middle and the closest zoom that hold every pin with room for its label. */
-function pvView(pts, w, h) {
+function pvView(pts, w, h, mx = 60, my = 64) {
   const q = pts.map((p) => pvXY(p, 0)), mid = (i) => (Math.min(...q.map((x) => x[i])) + Math.max(...q.map((x) => x[i]))) / 2, c = pvLL(mid(0), mid(1), 0), at = { lat: Number(c.lat.toFixed(5)), lng: Number(c.lng.toFixed(5)) }; let z = 17;
-  for (; z > 10; z--) { const m = pvXY(at, z); if (pts.every((p) => { const x = pvXY(p, z); return Math.abs(x[0] - m[0]) <= w / 2 - 60 && Math.abs(x[1] - m[1]) <= h / 2 - 64; })) break; }
+  for (; z > 10; z--) { const m = pvXY(at, z); if (pts.every((p) => { const x = pvXY(p, z); return Math.abs(x[0] - m[0]) <= w / 2 - mx && Math.abs(x[1] - m[1]) <= h / 2 - my; })) break; }
   return { ...at, z, w, h };
 }
 const pvMoved = (e) => !!(e && e.pv && (e.pv.at.lat !== e.pv.lat || e.pv.at.lng !== e.pv.lng));
