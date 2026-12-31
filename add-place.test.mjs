@@ -214,7 +214,7 @@ await t('W-88 a look-alike stops the item with the server\'s match and offers Ad
   assert.equal(o.final, true);
   assert.deepEqual(o.duplicate, { id: 'd9', name: 'Ah Seng Runcit' });
   assert.match(o.error, /^Looks like Ah Seng Runcit, already in Suna \(name within 50 m\)\. Tap Add anyway/);
-  assert.match(html, /anyway\.textContent = 'Add anyway';/);
+  assert.match(html, /anyway\.textContent = twSame\(item\) \? 'This is another branch' : 'Add anyway';/);
   assert.match(html, /item\.confirmDuplicate = true; item\.duplicate = null;/);
 });
 await t('W-88 other answers: the server\'s words; only a lapsed session parks the queue', () => {
