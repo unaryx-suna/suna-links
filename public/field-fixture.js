@@ -714,6 +714,8 @@
         .concat([{ id: id(6410), at: iso(NOW - H), kind: 'other', message: 'QA test message', email: null, username: 'suna_qa', is_test: true, status: 'new' }]),
       requests: [{ key: 'del:' + id(6500), kind: 'delete_account', username: 'mei.w', at: iso(NOW - 30 * H), is_test: false }], seen: [] };
     var st7 = (/[?&]stopped=(\d+),(\d+)/.exec(Q) || []); if (st7[0]) RPC.panel_home_inbox.stopped = { events: Number(st7[1]), news: Number(st7[2]) };
+    var jy = /[?&]joy=(\d+),(\d+),(\d+),(\d+),(\d+),(\d+)/.exec(Q); if (jy) RPC.panel_home_inbox.enjoying = { recent: { loving_it: +jy[1], okay: +jy[2], not_really: +jy[3] }, before: { loving_it: +jy[4], okay: +jy[5], not_really: +jy[6] } };   // P-067
+    if (/[?&]pipi=1/.test(Q)) RPC.panel_home_inbox.feedback.unshift({ id: id(6430), at: iso(NOW - H / 2), kind: 'idea', message: 'I keep seeing the same cafes.', email: null, username: 'mei.w', is_test: false, screen: 'Home', city: 'Kuala Lumpur', status: 'new', about: null, pipi: true });
     if (/[?&]nofb=1/.test(Q)) RPC.panel_home_inbox.feedback = [];
   }
   if (/[?&]p001=1/.test(Q)) {
