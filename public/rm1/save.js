@@ -5,14 +5,18 @@
   var R = window.RM1; if (!R || !R.code) return;
   var K = 'suna-earn-t-' + R.code, t = null;
   try { t = localStorage.getItem(K); } catch (e) { /* private mode */ }
-  if (!t || !/^[A-Za-z0-9_-]{16,64}$/.test(t)) {
+  var fresh = function () {
     var b = new Uint8Array(18); (window.crypto || window.msCrypto).getRandomValues(b);
     t = btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
     try { localStorage.setItem(K, t); } catch (e) { /* the token still works for this visit */ }
-  }
-  var play = R.play + '&referrer=' + encodeURIComponent('earn_token=' + t + '&utm_source=rm1&utm_campaign=rm1');
-  if (R.android) ['get', 'get-top'].forEach(function (id) { var a = document.getElementById(id); if (a) a.href = play; });
-  var o = document.getElementById('open'); if (o) o.href = 'suna://rm1/' + encodeURIComponent(R.code) + '?t=' + encodeURIComponent(t);
+  };
+  var links = function () {
+    var play = R.play + '&referrer=' + encodeURIComponent('earn_token=' + t + '&utm_source=rm1&utm_campaign=rm1');
+    if (R.android) ['get', 'get-top'].forEach(function (id) { var a = document.getElementById(id); if (a) a.href = play; });
+    var o = document.getElementById('open'); if (o) o.href = 'suna://rm1/' + encodeURIComponent(R.code) + '?t=' + encodeURIComponent(t);
+  };
+  if (!t || !/^[A-Za-z0-9_-]{16,64}$/.test(t)) fresh();
+  links();
   var line = document.getElementById('sv-line'); if (!line) return;
   var say = function (txt, cls) { line.textContent = txt; line.className = cls; };
   var busy = false;
@@ -25,7 +29,7 @@
     if (d.result === 'saved' || d.result === 'claimed') return say('Your scan here is saved', 'sv-ok');
     if (d.problem === 'too_far') return say('Your scan saves when you\u2019re here. Tap to try again', 'sv-try');
     if (d.problem === 'busy') return say('Lots of scans right now. Tap to try again', 'sv-try');
-    if (d.problem === 'code_unknown') return say('This code isn\u2019t taking scans', 'sv-wait');
+    if (d.problem === 'code_unknown' || d.problem === 'venue_paused') return say('This code isn\u2019t taking scans', 'sv-wait');
     return say('We couldn\u2019t save your scan. Tap to try again', 'sv-try');
   };
   var locate = function () {
@@ -38,5 +42,8 @@
   line.parentNode.parentNode.addEventListener('click', function () { if (line.className === 'sv-try') locate(); });
   if (!window.matchMedia || !matchMedia('(pointer: coarse)').matches) { line.hidden = true; return; }   // a computer isn't at the venue
   // a token saved earlier on this phone reads back without asking for the location again
-  call(null, null).then(function (d) { if (d && (d.result === 'saved' || d.result === 'claimed')) show(d); else locate(); });
+  call(null, null).then(function (d) {
+    if (d && d.result === 'saved' && d.saved_until && Date.parse(d.saved_until) <= Date.now()) { fresh(); links(); return locate(); }   // W-612: kept for 24 hours only. An old one counts for nothing: this is a new scan
+    if (d && (d.result === 'saved' || d.result === 'claimed')) show(d); else locate();
+  });
 })();
