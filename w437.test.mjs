@@ -58,7 +58,7 @@ else {
   await t('OD W437-3 / 4: the order row names what was ordered; extra time and Both agreed', async () => {
     
     await goAll(); const w = await p.locator('#pane-wait').innerText();
-    assert.doesNotMatch(w, /Order\s*Order\n/); assert.match(w, /Mei worked 5 PM to 5:10 PM on \d{1,2} Dec/); assert.doesNotMatch(w, /min over/);
+    assert.doesNotMatch(w, /Order\s*Order\n/); assert.match(w, /Mei worked 5 PM to 5:10 PM on \d{1,2} [A-Z][a-z]{2}/); assert.doesNotMatch(w, /min over/);
   });
   await t('PQA-7 / PQA-9 / PQA-10 / PQA-11 / PQA-12: the staff app', async () => {
     assert.match(html, /<h1 id="sm-hi"><span class="pn-skel sm-sk-h" aria-label="Loading"><\/span><\/h1>/); assert.match(html, /<div class="card sm-card" id="sm-shift"><div class="pn-skel sm-sk-c"><\/div><\/div>/);
