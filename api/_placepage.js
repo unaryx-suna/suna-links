@@ -175,7 +175,7 @@ a{color:inherit}
 .hero:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,17,16,.55) 0%,rgba(15,17,16,0) 22%,rgba(15,17,16,0) 45%,rgba(15,17,16,.9) 82%,var(--ink) 100%)}
 .hero .in{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
 .hero:has(.cr1) .in{bottom:40px}   /* W-586: one photo with a licence: its credit where the slides have theirs (W-352) */
-.hero .cr1{position:absolute;z-index:4;right:12px;bottom:8px;max-width:calc(100% - 24px);font-size:11.5px;line-height:1.3;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero a.cr1.by{bottom:0;min-height:44px;display:flex;align-items:center;font-size:14px;color:#fff;text-decoration:none}.hero .cr1{position:absolute;z-index:4;right:12px;bottom:8px;max-width:calc(100% - 24px);font-size:11.5px;line-height:1.3;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kick{font-size:15px;font-weight:700;color:var(--sand);margin:0}
 h1{font-size:34px;line-height:1.05;font-weight:800;margin:8px 0;letter-spacing:-.3px;overflow-wrap:anywhere}
 .lede{font-size:16px;color:#d9d5cc;line-height:1.4;margin:0}
@@ -424,7 +424,7 @@ export function placeBody(d) {
   const slides = heroSlides({ cover: d.stock ? null : d.cover, coverCredit: d.coverCredit, name: p.name, photos: m.photos, video: m.video });
   return `${topBar(d.store)}
 <main>
-${slides ? `<div class="hero has-slides">${slides.hero}` : `<div class="hero">${heroImg(d.cover, d.stock ? '' : p.name)}${d.stock ? '<span class="rep">Representative photo</span>' : ''}${!d.stock && d.cover && d.soloCredit ? `<span class="cr1">${esc(d.soloCredit)}</span>` : ''}`}<div class="in">
+${slides ? `<div class="hero has-slides">${slides.hero}` : `<div class="hero">${heroImg(d.cover, d.stock ? '' : p.name)}${d.stock ? '<span class="rep">Representative photo</span>' : ''}${!d.stock && d.cover && d.soloCredit ? `<span class="cr1">${esc(d.soloCredit)}</span>` : ''}${!d.stock && d.cover && /^@[A-Za-z0-9._]{1,40}$/.test(d.creator || '') ? `<a class="cr1 by" href="/u/${esc(d.creator.slice(1))}">Photo by ${esc(d.creator)}</a>` : ''}`}<div class="in">
 ${kicker ? `<p class="kick">${esc(kicker)}</p>` : ''}<h1>${esc(p.name)}</h1>
 ${lede ? `<p class="lede">${esc(lede.length > 140 ? `${lede.slice(0, 139).replace(/\s+\S*$/, '')}…` : lede)}</p>` : ''}</div></div>${slides ? slides.thumbs : ''}
 <div class="pad">

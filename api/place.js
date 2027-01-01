@@ -105,7 +105,7 @@ function placeLD(place, canonical, cover, media = null) {
   if (Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)) {
     node.geo = { '@type': 'GeoCoordinates', latitude: lat, longitude: lng };
   }
-  const credit = cover ? creditFor(place) : null;
+  const credit = cover ? publicCredit(place) : null;
   if (credit) {
     node.image = { '@type': 'ImageObject', url: cover, creditText: credit.replace(/^Photo: /, ''),
       creator: { '@type': 'Person', name: String(place.photographer_name).trim() } };
@@ -260,6 +260,8 @@ export const _cutWords = cutWords;
  *  Known by their own folder in our storage, not by a name anybody could take. Now: @ashley. */
 const AGREED = ['f8458125-e626-4af1-ac2c-1cbe4007cf90'];
 export const isAgreedCreator = (p) => Boolean(p) && p.cover_source === 'user' && AGREED.some((id) => String(p.cover_image_url || '').startsWith(`https://voogrbonwmvfwtgzzrxc.supabase.co/storage/v1/object/public/community-post-photos/${id}/`));
+/** The credit for the slides and for search engines: the same rule. */
+const publicCredit = (p) => (p && p.cover_source === 'user' && !isAgreedCreator(p) ? null : creditFor(p));
 
 /** W-479: the place's published menu, or null. A slow or failed read leaves the section out; the page never waits long. */
 async function menuFor(id) {
@@ -577,9 +579,9 @@ export default async function handler(req, res) {
   if (resolved) {
     body = placeBody({
       place: resolved.place, cityName: resolved.cityName, tz: resolved.tz, hours: resolved.hours,
-      cover: resolved.ownCover || image, stock: !resolved.ownCover && Boolean(image), media: resolved.media, coverCredit: resolved.ownCover ? creditFor(resolved.place) : '',
+      cover: resolved.ownCover || image, stock: !resolved.ownCover && Boolean(image), media: resolved.media, coverCredit: resolved.ownCover ? publicCredit(resolved.place) : '', creator: resolved.ownCover && isAgreedCreator(resolved.place) ? String(resolved.place.photographer_name || '').trim() : '',
       // W-586: with one photo only a licensed one shows its credit (a person's own photo doesn't get their name printed here)
-      soloCredit: resolved.ownCover && (['commons', 'other', 'pexels', 'unsplash'].includes(resolved.place.cover_source) || isAgreedCreator(resolved.place)) ? String(creditFor(resolved.place) || '').replace(/^Photo:\s*/i, '') : '', events: resolved.events, walks: resolved.walks, tips: resolved.tips, menu: resolved.menu,
+      soloCredit: resolved.ownCover && ['commons', 'other', 'pexels', 'unsplash'].includes(resolved.place.cover_source) ? String(creditFor(resolved.place) || '').replace(/^Photo:\s*/i, '') : '', events: resolved.events, walks: resolved.walks, tips: resolved.tips, menu: resolved.menu,
       store, scheme: `suna://place?id=${encodeURIComponent(id)}`, offer, booking, now,
     });
   } else {

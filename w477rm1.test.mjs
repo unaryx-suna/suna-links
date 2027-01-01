@@ -55,11 +55,11 @@ else {
   await t('phone: too far says so and a tap tries again; refused location asks to allow it; a failed call offers a retry', async () => {
     let far = true;
     const a = await phone({ reply: (bd) => (bd.p_lat == null ? { result: 'problem', problem: 'location_needed' } : far ? { result: 'problem', problem: 'too_far', distance_m: 900 } : SAVED) });
-    assert.equal(await a.p.textContent('#sv-line'), 'Your scan saves when you\u2019re here. Tap to try again');
-    far = false; await a.p.click('.sv-card'); await a.p.waitForTimeout(500); assert.equal(await a.p.textContent('#sv-line'), 'Your scan here is saved'); await a.ctx.close();
+    assert.equal(await a.p.textContent('#sv-line'), 'You\u2019re not at ' + (await a.p.textContent('.sv-card b')));
+    far = false; await a.p.click('#sv-again'); await a.p.waitForTimeout(500); assert.equal(await a.p.textContent('#sv-line'), 'Your scan here is saved'); await a.ctx.close();
     const c = await phone({ geo: false, reply: () => ({ result: 'problem', problem: 'location_needed' }) });
-    assert.match(await c.p.textContent('#sv-line'), /^(Allow location to save your scan\. Tap to try again|Saving your scan here)$/); await c.ctx.close();
-    const d = await phone({ reply: () => 500 }); assert.equal(await d.p.textContent('#sv-line'), 'We couldn\u2019t save your scan. Tap to try again'); await d.ctx.close();
+    assert.match(await c.p.textContent('#sv-line'), /^(Turn on location to scan|Saving your scan here)$/); await c.ctx.close();
+    const d = await phone({ reply: () => 500 }); assert.equal(await d.p.textContent('#sv-line'), 'We couldn\u2019t save your scan'); await d.ctx.close();
   });
   if (process.env.SHOTS) await t('picture on an iPhone', async () => { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, userAgent: IPHONE, isMobile: true }); await ctx.route('**/rest/v1/rpc/earn_save_scan', (rt) => rt.fulfill({ contentType: 'application/json', body: JSON.stringify(SAVED) })); const p = await ctx.newPage(); await p.goto(URL0); await p.waitForTimeout(700); assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.screenshot({ path: process.env.SHOTS + '/rm1-iphone-390.png', fullPage: true }); await ctx.close(); });
   await t('computer: no save, no line; the QR block shows', async () => {

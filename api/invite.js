@@ -109,7 +109,7 @@ async function rpcCard(name) {
   const c = await r.json();
   return c && c.username ? c : null;                 // null = hidden or unknown
 }
-/** W-614: is this a friend's Scan and Earn link? Same link as the ordinary invite (iOS, 31 Dec): the key decides, and the server's switch. Anything but true: the page as it was. */
+/** W-614: is this a friend's Scan and Earn link? For Android's line only, until the app there reads the friend from Play (Ops - Design 1 Jan 11:03); on iPhone the link opened again brings the friend. Same link as the ordinary invite (iOS, 31 Dec): the key decides, and the server's switch. Anything but true: the page as it was. */
 export async function earnInvite(name, key, fetchImpl = fetch) {
   if (!key) return false;
   try {
@@ -148,14 +148,14 @@ export function invitePage(inv, { device, ct, target, key = '', url, earn = fals
   const saves = inv.saves.map((x) => `<figure><img src="${esc(sized(x.image, 360))}" alt="" width="180" height="200" loading="lazy" onerror="this.onerror=null;this.src='${esc(x.image)}'"><figcaption>${esc(x.name)}</figcaption></figure>`).join('');
   const qr = `https://unaryx.com/api/qr?u=${encodeURIComponent(inv.username)}${key ? `&k=${key}` : ''}`;   // W-555: the phone that scans it keeps the key
   const get = device === 'desktop'
-    ? `<div class="iv-desk"><img src="${esc(qr)}" width="132" height="132" alt="QR code to open this on your phone"><div><b>Get Suna, free</b><span>Point your phone's camera at the code, or:</span>
+    ? `<div class="iv-desk"><img src="${esc(qr)}" width="132" height="132" alt="QR code to open this on your phone"><div><b>Get Suna</b><span>Point your phone's camera at the code, or:</span>
        <p><a class="iv-store" href="${esc(ios)}" data-cta="invite-ios">App Store</a><a class="iv-store" href="${esc(play)}" data-cta="invite-android">Google Play</a></p></div></div>`
-    : `<a class="iv-get" href="${esc(store)}" data-cta="invite-get">Get Suna, free</a><p class="iv-help">Opens the App Store on iPhone, Google Play on Android</p>${key && device === 'ios' ? '<p class="iv-help iv-again">Once you have Suna, open this link again</p>' : ''}`;
+    : `<a class="iv-get" href="${esc(store)}" data-cta="invite-get">Get Suna</a>${key && device === 'ios' ? '<p class="iv-help">Open this link again after you install</p>' : ''}`;
   const body = `<style>
 body.iv-light { background: #F4F3EF; color: #140F2E; }
 .iv { max-width: 480px; margin: 0 auto; padding: 0 16px 40px; }
 .iv-top { display: flex; align-items: center; justify-content: space-between; min-height: 64px; }
-.iv-top b { font: 700 22px/1 Urbanist, system-ui; }
+.iv-logo { display: flex; gap: 10px; align-items: center; } .iv-logo img { display: block; }
 .iv-open { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1.5px solid #140F2E; border-radius: 999px; color: #140F2E; font: 600 14px/1 Urbanist, system-ui; text-decoration: none; }
 .iv-card { background: #fff; border-radius: 20px; padding: 28px 20px 24px; text-align: center; box-shadow: 0 1px 0 rgba(20,15,46,.06); }
 .iv-av { width: 96px; height: 96px; margin: 0 auto 16px; border-radius: 50%; object-fit: cover; display: block; background: #C9BEFF; }
@@ -172,7 +172,7 @@ body.iv-light .legal { color: #5C5873; }
 .iv-saves img { width: 100%; aspect-ratio: 9 / 10; height: auto; object-fit: cover; border-radius: 12px; background: #E6E3DC; display: block; }
 .iv-saves figcaption { margin-top: 6px; font: 600 13px/1.3 Urbanist, system-ui; overflow-wrap: anywhere; }
 .iv-get { display: flex; align-items: center; justify-content: center; min-height: 54px; margin-top: 28px; border-radius: 999px; background: #140F2E; color: #fff; font: 700 17px/1 Urbanist, system-ui; text-decoration: none; }
-.iv-help { margin: 10px 0 0; text-align: center; color: #5C5873; font-size: 13px; }
+.iv-help { margin: 12px 0 0; text-align: center; color: #140F2E; font: 700 15px/1.35 Urbanist, system-ui; }
 .iv-desk { display: flex; gap: 18px; align-items: center; margin-top: 28px; padding: 18px; background: #fff; border-radius: 20px; }
 .iv-desk img { flex: none; border-radius: 10px; }
 .iv-desk b { display: block; font: 700 18px/1.2 Urbanist, system-ui; } .iv-desk span { display: block; margin-top: 4px; color: #5C5873; font-size: 14px; }
@@ -180,12 +180,12 @@ body.iv-light .legal { color: #5C5873; }
 .iv-store { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #140F2E; color: #fff; font: 600 14px/1 Urbanist, system-ui; text-decoration: none; }
 </style>
 <main class="iv">
-  <header class="iv-top"><b>Suna</b><a class="iv-open" href="${esc(store)}" data-cta="invite-open">Open in Suna</a></header>
+  <header class="iv-top"><span class="iv-logo" role="img" aria-label="Suna"><img src="/rm1/suna-mark.svg" alt="" width="12" height="26"><img src="/rm1/suna-wordmark-light.svg" alt="" width="51" height="16"></span><a class="iv-open" href="${esc(store)}" data-cta="invite-open">Open in Suna</a></header>
   <section class="iv-card">
     ${inv.avatar ? `<img class="iv-av" src="${esc(inv.avatar)}" alt="">` : `<span class="iv-av init" aria-hidden="true">${esc(inv.username.slice(0, 1).toUpperCase())}</span>`}
     <h1>${esc(n)} invited you to Suna</h1>
     <p>Join and you’ll follow each other. See what’s on near you, and the places they love.</p>
-    ${earn ? `<p class="iv-earn">Joining Scan and Earn? When it asks ‘Did a friend tell you?’, type <b>${esc(inv.username)}</b></p>` : ''}
+    ${earn && device === 'android' ? `<p class="iv-earn">Type <b>${esc(inv.username)}</b> when Suna asks who told you</p>` : ''}
     ${ch.length ? `<ul class="iv-chips">${ch.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   </section>
   ${saves ? `<h2>Recently saved by ${esc(n)}</h2><div class="iv-saves">${saves}</div>` : ''}

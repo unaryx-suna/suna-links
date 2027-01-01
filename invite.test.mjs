@@ -160,7 +160,7 @@ await t('W-545: in production one invite_opened (device, ct, page or redirect; n
     assert.equal(sent[0].event, 'invite_opened'); assert.deepEqual([sent[0].properties.device, sent[0].properties.ct, sent[0].properties.kind], ['android', 'invite-qr', 'page']);
     assert.equal(sent[0].properties.$process_person_profile, false); assert.ok(!JSON.stringify(sent[0]).includes('aina'), 'no username');
     const html = String(r.body); assert.match(html, /invite_store_tapped/); assert.match(html, /sendBeacon/);
-    const tap = html.slice(html.indexOf('invite_store_tapped') - 200, html.indexOf('invite_store_tapped') + 400); assert.ok(!tap.includes('aina'), 'no username in the tap');
+    const at = html.lastIndexOf('<script>', html.indexOf('invite_store_tapped')), tap = html.slice(at, html.indexOf('</script>', at)); assert.ok(at > 0 && tap.includes('sendBeacon')); assert.ok(!tap.includes('aina'), 'no username in the tap');
     sent.length = 0; globalThis.fetch = async (u, o) => { if (String(u).includes('posthog')) { sent.push(JSON.parse(o.body)); return new Response('{}'); } return new Response('null', { status: 200 }); };
     const g = await call('/u/nobody', UA.iphone); assert.equal(g.code, 302); assert.equal(sent.length, 1); assert.equal(sent[0].properties.kind, 'redirect');
   } finally { globalThis.fetch = real; delete process.env.VERCEL_ENV; }

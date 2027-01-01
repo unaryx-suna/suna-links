@@ -73,10 +73,10 @@ ${st === 'off' ? '' : '<div class="wal"><small>Your earnings</small><b>Safe</b><
 <span class="lab" style="left:200px;top:24px">Live music tonight</span><span class="lab" style="left:16px;top:130px">Night market</span></div>
 <h2 style="text-align:center;margin-top:18px">${st === 'off' ? 'See what\'s on near you' : 'Things to do near you are still on'}</h2>${cta}`;
   } else {
-    const card = vName ? `<div class="sv-card"><img src="${esc(vImg)}" alt=""><div><b>${esc(vName)}</b><small id="sv-line" class="sv-wait">Saving your scan here</small></div></div>` : '';
+    const card = vName ? `<div class="sv-card"><img src="${esc(vImg)}" alt=""><div><b>${esc(vName)}</b><small id="sv-line" class="sv-wait">Saving your scan here</small></div><button id="sv-again" class="sv-again" type="button" hidden>Try again</button></div>` : '';
     body = `<div class="v3"><div class="v3-col"><h1 class="v3-h">Join Scan and Earn</h1>
 ${card}<img class="v3-ph" src="/rm1/scan.jpg" alt="A phone scanning the Suna code on a cafe table" width="350" height="230">
-<div class="v3-cta mob"><a class="v3-b p" id="get" href="${android ? PLAY : APPLE}" rel="noopener">Get Suna</a>${android ? '' : '<p class="v3-back">Come back to this page after you install</p>'}${open ? `<a class="v3-b s" id="open" href="${esc(open)}">I have Suna. Open it</a>` : ''}<a class="v3-how" href="${HOW}">How Scan and Earn works</a></div>
+<div class="v3-cta mob">${vName ? '<p class="v3-back" id="first">Install Suna before you leave</p>' : ''}<a class="v3-b p" id="get" href="${android ? PLAY : APPLE}" rel="noopener">Get Suna</a>${android ? '' : '<p class="v3-back">Come back to this page after you install</p>'}${open ? `<a class="v3-b s" id="open" href="${esc(open)}">I have Suna. Open it</a>` : ''}<a class="v3-how" href="${HOW}">How Scan and Earn works</a></div>
 ${dq}</div></div>`;
   }
   const title = st === 'retired' ? 'This code has retired' : st === 'off' ? 'Scan and Earn starts soon' : st === 'paused' ? 'Scan and Earn is on a break' : 'Join Scan and Earn';

@@ -26,7 +26,7 @@ const visible = (h) => h.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/sty
 await t("open (W-477 v3): 'Join Scan and Earn' with no amount (Brian 26 Dec), the venue card, the scan photo, Get Suna (App Store on an iPhone), 'I have Suna. Open it', How Scan and Earn works", () => {
   const h = render({ data: { ...STATES.open, welcome_gift_sen: 500 }, ua: IPHONE, link: `https://app.unaryx.com/rm1/${CODE}`, code: CODE });
   assert.match(h, /<h1 class="v3-h">Join Scan and Earn<\/h1>/);
-  assert.match(h, /<div class="sv-card"><img src="[^"]+" alt=""><div><b>Kopi Tepi Tasik<\/b><small id="sv-line" class="sv-wait">Saving your scan here<\/small><\/div><\/div>/);
+  assert.match(h, /<div class="sv-card"><img src="[^"]+" alt=""><div><b>Kopi Tepi Tasik<\/b><small id="sv-line" class="sv-wait">Saving your scan here<\/small><\/div><button id="sv-again" class="sv-again" type="button" hidden>Try again<\/button><\/div>/);
   assert.match(h, /<img class="v3-ph" src="\/rm1\/scan\.jpg"/);
   assert.match(h, /<a class="v3-b p" id="get" href="https:\/\/apps\.apple\.com\/app\/id6759053765\?pt=128539200&ct=rm1&mt=8" rel="noopener">Get Suna<\/a>/);
   assert.match(h, /<a class="v3-b s" id="open" href="suna:\/\/rm1\/[^"]+">I have Suna\. Open it<\/a><a class="v3-how" href="https:\/\/unaryx\.com\/kl\/scan-and-earn">How Scan and Earn works<\/a>/);
