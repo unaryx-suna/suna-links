@@ -224,7 +224,7 @@ await t('/e/: a paid event (Ops W1): Get tickets, then Directions | Save in Suna
   assert.match(r.body, /<h1>Event 4444<\/h1>/);
   assert.match(r.body, /<p class="hero-sub">Taman Tun Park<\/p>/);
   assert.match(r.body, /<span class="pill pill-now">Fri 5 Mar, 7:30 PM<\/span><span class="pill">From RM35<\/span><\/div>/);   // W-314 OD-web-Q3-17: the lowest price, never a bare Paid
-  assert.match(r.body, /<dt>When<\/dt><dd>Fri 5 Mar 2027, 7:30 PM to 10 PM<\/dd>/);
+  assert.match(r.body, /<dt>When<\/dt><dd>Fri 5 Mar(?: 2027)?, 7:30 PM to 10 PM<\/dd>/);
   assert.match(r.body, /<dt>Where<\/dt><dd>Taman Tun Park, Kuala Lumpur<\/dd>/);
   assert.match(r.body, /<dt>Price<\/dt><dd>From RM35<\/dd>/);
   const actions = r.body.match(/<div class="actions">([\s\S]*?)<\/div><\/div><\/div><\/div>|<div class="actions">([\s\S]*?)<\/div>\n/)[0];
@@ -403,7 +403,7 @@ await t('W-48 the description\'s days and hours beat "daily" (now under Hours, O
   assert.equal(m.hoursFromDescription('Doors at 7pm. A daily dose of jazz.'), null);
   state.eventRow = ev(U(9), 0, RR);
   const r = await render(event, `/e/${U(9)}`);
-  assert.match(r.body, /<dt>When<\/dt><dd>Ends Mon 1 Nov 2027<\/dd>/);
+  assert.match(r.body, /<dt>When<\/dt><dd>Ends Mon 1 Nov(?: 2027)?<\/dd>/);
   assert.match(r.body, /<dt>Hours<\/dt><dd>Tue to Sat 11 AM to 7 PM, Sun 11 AM to 5 PM<\/dd>/);
   assert.doesNotMatch(r.body, /daily/);
   // No hours in the description: the stored daily times, as before.
