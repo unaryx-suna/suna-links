@@ -21,7 +21,7 @@ await t('the credit: name and licence, only with one of our own photos', () => {
   const d = { place: p, cityName: 'Klang', tz: 'Asia/Kuala_Lumpur', cover: 'https://x.test/a.jpg', hours: null, events: [], walks: [], tips: [], store: '#', scheme: '#', soloCredit: '*angys* <b>, CC BY-SA 4.0' };
   assert.match(placeBody(d), /<span class="cr1">\*angys\* &lt;b&gt;, CC BY-SA 4\.0<\/span>/);
   assert.doesNotMatch(placeBody({ ...d, stock: true }), /cr1/); assert.doesNotMatch(placeBody({ ...d, soloCredit: '' }), /cr1/); assert.doesNotMatch(placeBody({ ...d, cover: null }), /cr1/);
-  const src = readFileSync(new URL('./api/place.js', import.meta.url), 'utf8'); assert.match(src, /cover_source,cover_source_ref,city_id/); assert.match(src, /\['commons', 'other', 'pexels', 'unsplash', 'user'\]/);
+  const src = readFileSync(new URL('./api/place.js', import.meta.url), 'utf8'); assert.match(src, /cover_source,cover_source_ref,city_id/); assert.match(src, /\['commons', 'other', 'pexels', 'unsplash'\]/);
 });
 const real = globalThis.fetch;
 const run = async (answer) => { globalThis.fetch = async (u, o) => answer(String(u), o); let cc = '', xml = ''; const res = { status() { return this; }, setHeader(k, v) { if (k === 'Cache-Control') cc = v; return this; }, send(x) { xml = x; } }; await sitemap({}, res); globalThis.fetch = real; return [cc, (xml.match(/<loc>/g) || []).length]; };
