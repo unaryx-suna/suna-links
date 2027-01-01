@@ -109,6 +109,14 @@ async function rpcCard(name) {
   const c = await r.json();
   return c && c.username ? c : null;                 // null = hidden or unknown
 }
+/** W-614: is this a friend's Scan and Earn link? Same link as the ordinary invite (iOS, 31 Dec): the key decides, and the server's switch. Anything but true: the page as it was. */
+export async function earnInvite(name, key, fetchImpl = fetch) {
+  if (!key) return false;
+  try {
+    const r = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/earn_invite_shown`, { method: 'POST', headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_username: name, p_key: key }), signal: AbortSignal.timeout(2500) });
+    return r.ok && (await r.json()) === true;
+  } catch { return false; }
+}
 const OURS = /^https:\/\/voogrbonwmvfwtgzzrxc\.supabase\.co\/storage\/v1\/object\/public\/landmark-covers\//;
 export async function loadInviter(name, readImpl = rest, cardImpl = rpcCard) {
   if (!USER.test(name)) return null;
@@ -132,7 +140,7 @@ export function chips(inv) {
   return [n(inv.countries, 'country', 'countries'), n(inv.places, 'place', 'places')].filter(Boolean);
 }
 const sized = (u, w) => `${String(u).replace('/storage/v1/object/public/', '/storage/v1/render/image/public/')}?width=${w}&quality=70`;
-export function invitePage(inv, { device, ct, target, key = '', url }) {
+export function invitePage(inv, { device, ct, target, key = '', url, earn = false }) {
   const n = `@${inv.username}`, c = CT.test(ct) ? ct : 'invite-link';
   const store = targetFor(device, ct, target, key);
   const ios = STORE(c), play = playURL(c, target, key);
@@ -154,6 +162,8 @@ body.iv-light { background: #F4F3EF; color: #140F2E; }
 .iv-av.init { display: grid; place-items: center; font: 700 40px/1 Urbanist, system-ui; color: #140F2E; }
 .iv-card h1 { margin: 0 0 10px; font: 700 26px/1.2 Urbanist, system-ui; overflow-wrap: anywhere; }
 .iv-card p { margin: 0; color: #5C5873; font-size: 16px; line-height: 1.45; }
+.iv-card .iv-earn { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: #F1EFEA; color: #140F2E; } .iv-earn b { font-weight: 700; overflow-wrap: anywhere; }
+body.iv-light .legal { color: #5C5873; }
 .iv-chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 16px 0 0; padding: 0; list-style: none; }
 .iv-chips li { padding: 7px 12px; border-radius: 999px; background: #F1EFEA; font: 600 14px/1 Urbanist, system-ui; }
 .iv h2 { margin: 26px 0 12px; font: 700 18px/1.2 Urbanist, system-ui; }
@@ -175,6 +185,7 @@ body.iv-light { background: #F4F3EF; color: #140F2E; }
     ${inv.avatar ? `<img class="iv-av" src="${esc(inv.avatar)}" alt="">` : `<span class="iv-av init" aria-hidden="true">${esc(inv.username.slice(0, 1).toUpperCase())}</span>`}
     <h1>${esc(n)} invited you to Suna</h1>
     <p>Join and you’ll follow each other. See what’s on near you, and the places they love.</p>
+    ${earn ? `<p class="iv-earn">Joining Scan and Earn? When it asks if a friend told you, type <b>${esc(inv.username)}</b></p>` : ''}
     ${ch.length ? `<ul class="iv-chips">${ch.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   </section>
   ${saves ? `<h2>Recently saved by ${esc(n)}</h2><div class="iv-saves">${saves}</div>` : ''}
@@ -190,7 +201,7 @@ export default async function handler(req, res) {
   let name = '';
   try { name = (new URL(String(req.url || ''), 'https://app.unaryx.com').pathname.match(/^\/u\/([^/]+)\/?$/) || [])[1] || ''; } catch { name = ''; }
   let dec = ''; try { dec = decodeURIComponent(name); } catch { dec = ''; }   // a malformed name keeps the redirect
-  const inv = dec ? await loadInviter(dec) : null;
+  const [inv, earn] = dec ? await Promise.all([loadInviter(dec), earnInvite(dec, key)]) : [null, false];
   if (process.env.VERCEL_ENV === 'production') {
     const sent = sendInvite('invite_opened', { device, ct, kind: inv ? 'page' : 'redirect' });
     if (!scheduleBackground(sent)) await sent;   // no waitUntil: block (800 ms at most), never lose it
@@ -203,5 +214,5 @@ export default async function handler(req, res) {
   }
   res.setHeader('Cache-Control', 'private, no-store');   // the buttons depend on the phone
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.status(200).send(invitePage(inv, { device, ct, target, key, url: `https://app.unaryx.com/u/${encodeURIComponent(inv.username)}` }));
+  res.status(200).send(invitePage(inv, { device, ct, target, key, earn, url: `https://app.unaryx.com/u/${encodeURIComponent(inv.username)}` }));
 }
