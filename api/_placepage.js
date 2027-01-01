@@ -209,7 +209,7 @@ h2 small{font-size:14px;color:var(--sand);font-weight:700}
 .row details summary{color:var(--sand);font-weight:700;font-size:14px;cursor:pointer;list-style:none;margin-top:2px}
 .row details summary::-webkit-details-marker{display:none}
 .row details ul{margin:8px 0 0;padding:0;list-style:none;color:var(--muted);font-size:14px;line-height:1.6}
-p.body{font-size:16px;line-height:1.5;color:#dcd8cf;margin:18px 0 0}
+p.body{font-size:16px;line-height:1.5;color:#dcd8cf;margin:18px 0 0}p.long{white-space:pre-line;overflow-wrap:anywhere}p.cut{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden}.ab-m{min-height:44px;padding:0;border:0;background:none;color:#fff;font-family:inherit;font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.ab-m[hidden]{display:none}
 .ev{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .ev:last-child{border:0}
 .th{width:58px;height:58px;border-radius:12px;flex:none;background:#2a2f2c;overflow:hidden}
@@ -393,6 +393,12 @@ s.querySelector('[data-mi-close]').addEventListener('click',function(){s.close()
 s.addEventListener('click',function(e){if(e.target===s)s.close();});
 var f=s.querySelector('[data-mi-full]');if(f)f.addEventListener('click',function(){s.close();if(d)openMv();else{var a=document.querySelector('a.mn-full');if(a)window.open(a.href,'_blank','noopener');}});})();`;
 
+/** W-611: staff may write up to 10,000 letters. Over 420, or more than one paragraph: five lines, then 'Read more'. Without JavaScript the whole text shows. */
+export function aboutBlock(text) {
+  const t = String(text || '').trim().replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n');
+  if (t.length <= 420 && !/\n/.test(t)) return `<p class="body">${esc(t)}</p>`;
+  return `<p class="body long" id="ab">${esc(t)}</p><button class="ab-m" id="ab-m" type="button" aria-controls="ab" aria-expanded="false" hidden>Read more</button><script>(function(){var p=document.getElementById('ab'),b=document.getElementById('ab-m');p.classList.add('cut');if(p.scrollHeight<=p.clientHeight+2){p.classList.remove('cut');return;}b.hidden=false;b.addEventListener('click',function(){var c=p.classList.toggle('cut');b.textContent=c?'Read more':'Show less';b.setAttribute('aria-expanded',String(!c));if(c)p.scrollIntoView({block:'nearest'});});})();</script>`;
+}
 export function placeBody(d) {
   const p = d.place;
   // W486-1: no caps label, no middot: 'Food in Subang Jaya'
@@ -431,7 +437,7 @@ ${d.offer ? `<p class="offer">${esc(d.offer)}</p>` : ''}
 ${d.booking ? `<p class="book"><a href="${esc(d.booking)}" target="_blank" rel="sponsored noopener">Book tickets ↗</a><small>Affiliate link: we may earn a commission.</small></p>` : ''}
 ${good ? `<h2>Good to know</h2><div class="card">${good}</div>` : ''}
 ${menuBlock(d.menu, d.tz, hasPin(p.latitude, p.longitude) ? googleMapsURL(p.latitude, p.longitude) : '')}
-${lede.length > 140 ? `<p class="body">${esc(lede)}</p>` : ''}
+${lede.length > 140 ? aboutBlock(lede) : ''}
 ${d.events.length ? `<h2>On near here <small>this month</small></h2>${eventsCard(d.events, d.tz)}` : ''}
 ${d.walks.length ? `<h2>A short walk away</h2><div class="scroll">${d.walks.map((w) => `<a class="pc" href="/place/${esc(w.id)}"><div class="im">${img(w.cover, '', w.name, 320)}</div><div class="n">${esc(w.name)}</div><div class="m">${esc([categoryWords(w.category), away(w.km)].filter(Boolean).join(', '))}</div></a>`).join('')}</div>` : ''}
 ${appCard(d.store, 'Find more like this, near you')}

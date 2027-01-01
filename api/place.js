@@ -575,7 +575,7 @@ export default async function handler(req, res) {
       place: resolved.place, cityName: resolved.cityName, tz: resolved.tz, hours: resolved.hours,
       cover: resolved.ownCover || image, stock: !resolved.ownCover && Boolean(image), media: resolved.media, coverCredit: resolved.ownCover ? creditFor(resolved.place) : '',
       // W-586: with one photo only a licensed one shows its credit (a person's own photo doesn't get their name printed here)
-      soloCredit: resolved.ownCover && ['commons', 'other', 'pexels', 'unsplash'].includes(resolved.place.cover_source) ? String(creditFor(resolved.place) || '').replace(/^Photo:\s*/i, '') : '', events: resolved.events, walks: resolved.walks, tips: resolved.tips, menu: resolved.menu,
+      soloCredit: resolved.ownCover && ['commons', 'other', 'pexels', 'unsplash', 'user'].includes(resolved.place.cover_source) ? String(creditFor(resolved.place) || '').replace(/^Photo:\s*/i, '') : '', events: resolved.events, walks: resolved.walks, tips: resolved.tips, menu: resolved.menu,
       store, scheme: `suna://place?id=${encodeURIComponent(id)}`, offer, booking, now,
     });
   } else {
