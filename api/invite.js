@@ -150,7 +150,7 @@ export function invitePage(inv, { device, ct, target, key = '', url, earn = fals
   const get = device === 'desktop'
     ? `<div class="iv-desk"><img src="${esc(qr)}" width="132" height="132" alt="QR code to open this on your phone"><div><b>Get Suna, free</b><span>Point your phone's camera at the code, or:</span>
        <p><a class="iv-store" href="${esc(ios)}" data-cta="invite-ios">App Store</a><a class="iv-store" href="${esc(play)}" data-cta="invite-android">Google Play</a></p></div></div>`
-    : `<a class="iv-get" href="${esc(store)}" data-cta="invite-get">Get Suna, free</a><p class="iv-help">Opens the App Store on iPhone, Google Play on Android</p>`;
+    : `<a class="iv-get" href="${esc(store)}" data-cta="invite-get">Get Suna, free</a><p class="iv-help">Opens the App Store on iPhone, Google Play on Android</p>${key && device === 'ios' ? '<p class="iv-help iv-again">Once you have Suna, open this link again</p>' : ''}`;
   const body = `<style>
 body.iv-light { background: #F4F3EF; color: #140F2E; }
 .iv { max-width: 480px; margin: 0 auto; padding: 0 16px 40px; }
@@ -185,7 +185,7 @@ body.iv-light .legal { color: #5C5873; }
     ${inv.avatar ? `<img class="iv-av" src="${esc(inv.avatar)}" alt="">` : `<span class="iv-av init" aria-hidden="true">${esc(inv.username.slice(0, 1).toUpperCase())}</span>`}
     <h1>${esc(n)} invited you to Suna</h1>
     <p>Join and you’ll follow each other. See what’s on near you, and the places they love.</p>
-    ${earn ? `<p class="iv-earn">Joining Scan and Earn? When it asks if a friend told you, type <b>${esc(inv.username)}</b></p>` : ''}
+    ${earn ? `<p class="iv-earn">Joining Scan and Earn? When it asks ‘Did a friend tell you?’, type <b>${esc(inv.username)}</b></p>` : ''}
     ${ch.length ? `<ul class="iv-chips">${ch.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
   </section>
   ${saves ? `<h2>Recently saved by ${esc(n)}</h2><div class="iv-saves">${saves}</div>` : ''}

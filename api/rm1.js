@@ -17,6 +17,9 @@ import { LEGAL, LEGAL_CSS } from './_legal.js';
 import { SUPABASE_URL } from './_clip.js';
 
 const KEY = 'sb_publishable_Fbarg84I-sAT--HQkoZ9lw_y-YDKp7R';
+/** W-614 (1): Safari's banner for the App Clip (Dex 1 Jan 10:33). Off until iOS says the Clip in the App Store reads a venue's code (I-1003). */
+export const CLIP_READY = false;
+const CLIP = '<meta name="apple-itunes-app" content="app-id=6759053765, app-clip-bundle-id=com.unaryx.TravelMug.Clip">\n';
 const CODE = /^[A-Za-z0-9_-]{3,40}$/;
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const APPLE = 'https://apps.apple.com/app/id6759053765?pt=128539200&ct=rm1&mt=8';
@@ -41,7 +44,7 @@ export async function readCode(code, fetchImpl = fetch) {
 const TICK = '<span class="tick"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7.5l2.6 2.5L11 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 
 /** The whole page for a state. ua: the visitor's User-Agent (which store comes first); link: this page's own address (the QR). */
-export function render({ data = null, ua = '', link = '', code = '' } = {}) {
+export function render({ data = null, ua = '', link = '', code = '', clip = CLIP_READY } = {}) {
   const st = data && ['open', 'taken', 'retired', 'off', 'paused'].includes(data.state) ? data.state : 'open';   // off: not switched on yet. paused: a break
   const v = data && data.venue ? data.venue : null;
   const vName = v && v.name ? String(v.name).slice(0, 60) : '', vArea = v && v.area ? String(v.area).slice(0, 40) : '', vImg = safeImg(v && v.photo_url) || '/rm1/cam.jpg';
@@ -84,7 +87,7 @@ ${dq}</div></div>`;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${esc(title)} · Suna</title>
+${clip && v3 && code ? CLIP : ''}<title>${esc(title)} · Suna</title>
 <link rel="stylesheet" href="/rm1/rm1.css">
 <style>${LEGAL_CSS.replace('rgba(255,255,255,.7)', '#545867')}</style>
 </head>
