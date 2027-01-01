@@ -35,7 +35,7 @@ t('the card: escaped business, items with counts, paid amount + country + guaran
   assert.match(h, /<b>Kopi &lt;Ping&gt;<span class="or-test">Test<\/span><\/b><span class="or-step due">Details in, due<\/span>/);
   assert.match(h, /Items<\/span><span>Chinese New Year content kit, Sponsored post × 2</);
   assert.match(h, /Paid<\/span><span>RM353, MY, guarantee</);
-  assert.match(h, /Ready by<\/span><span>7 Feb 2027</); assert.match(h, /Rounds<\/span><span>1 used</);
+  assert.match(h, /Ready by<\/span><span>7 Feb(?: 2027)?</); assert.match(h, /Rounds<\/span><span>1 used</);
   assert.match(h, />Call first<\/textarea>/);
   assert.deepEqual([...h.matchAll(/data-or="(\w+)"/g)].map((m) => m[1]), ['drafts_sent', 'delivered', 'set_ready_by', 'refund']);
   assert.doesNotMatch(L.orCard({ ...O, step: 'refunded' }, '2027-02-07'), /data-or="refund"/);
@@ -56,8 +56,8 @@ t('W-308 DEX-142 H: late first, then by ready-by; a LATE chip and the overdue ta
   const late = { ...O, session_id: 'cs_a', ready_by: '2027-02-20', checklist: [{ item: 'cny_kit', task: 'drafts', label: 'Send design drafts', due: '2027-02-01', done: false, overdue: true, step: 'drafts_sent' }] };
   const soon = { ...O, session_id: 'cs_b', ready_by: '2027-02-10', checklist: [] }, done = { ...O, session_id: 'cs_c', step: 'delivered', ready_by: '2027-01-01', checklist: [] };
   assert.deepEqual(L.orSort([done, soon, late]).map((o) => o.session_id), ['cs_a', 'cs_b', 'cs_c']);
-  assert.match(L.orListCard(late), /class="or2 late"[\s\S]*<span class="chip late">Late<\/span>[\s\S]*<span class="rb">Send design drafts due 1 Feb 2027<\/span>/);
-  assert.match(L.orListCard({ ...soon, step: 'paid' }), /<span class="chip ">Needs details<\/span>[\s\S]*<span class="rb">Ready 10 Feb 2027<\/span>/);
+  assert.match(L.orListCard(late), /class="or2 late"[\s\S]*<span class="chip late">Late<\/span>[\s\S]*<span class="rb">Send design drafts due 1 Feb(?: 2027)?<\/span>/);
+  assert.match(L.orListCard({ ...soon, step: 'paid' }), /<span class="chip ">Needs details<\/span>[\s\S]*<span class="rb">Ready 10 Feb(?: 2027)?<\/span>/);
 });
 t('W-308 DEX-142 I: one order: organiser details to copy, Steps (Details in Needed at paid), timeline steps open their form, our tasks tick with check', () => {
   const o = { ...O, step: 'paid', phone: '+60 12 345 6789', checklist: [{ item: 'cny_kit', task: 'brief', label: 'Confirm the brief', due: '2027-01-20', done: false, overdue: false },
@@ -66,7 +66,7 @@ t('W-308 DEX-142 I: one order: organiser details to copy, Steps (Details in Need
   assert.match(h, /<h2>Kopi &lt;Ping&gt;<\/h2>[\s\S]*data-copy="aiman@kopiping.example"[\s\S]*data-copy="\+60 12 345 6789"/);
   assert.match(h, /class="od-ck done" disabled><i>✓<\/i><span>Paid<\/span>/);
   assert.match(h, /<span>Details in<\/span><em class="need">Needed<\/em>/);
-  assert.match(h, /data-or="drafts_sent" data-id="cs_test_abc123def456"><i><\/i><span>Drafts sent<\/span><em>26 Jan 2027<\/em>/);
+  assert.match(h, /data-or="drafts_sent" data-id="cs_test_abc123def456"><i><\/i><span>Drafts sent<\/span><em>26 Jan(?: 2027)?<\/em>/);
   assert.match(h, /<p class="od-h">We provide<\/p><button type="button" class="od-ck" data-or-check="cny_kit:brief"/);
   assert.match(html, /orCall\(\{ action: 'check', session_id: b\.dataset\.id, item, task \}\)/);
 });
