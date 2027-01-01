@@ -1,4 +1,4 @@
-// W-447 legal name (Brian 16 Dec via Dex 18:3x): every public app.unaryx.com page shows '© 2026 UNARYX SDN. BHD. (...)'
+// W-447 legal name (Brian 16 Dec via Dex 18:3x): every public app.unaryx.com page shows '© 2027 UNARYX SDN. BHD. (...)'
 // on its own line, then the registered address, from one source (api/_legal.js). `node legal.test.mjs`
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { page, footer } from './api/_clip.js';
 import { FOOT, CSS } from './api/_placepage.js';
 let bad = 0;
 const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
-const L1 = `© 2026 ${COMPANY_NAME}`;
+const L1 = `© 2027 ${COMPANY_NAME}`;
 const has = (h, n) => { assert.ok(h.includes(L1), `${n}: name line`); assert.ok(h.includes(COMPANY_ADDRESS), `${n}: address`); assert.ok(h.indexOf(L1) < h.indexOf(COMPANY_ADDRESS), `${n}: name first`); };
 console.log('legal');
 await t('one source, the agreed words; 14 px', () => {
