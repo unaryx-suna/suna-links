@@ -3661,7 +3661,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v316';
+const BUILD = 'field-v317';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -14981,7 +14981,7 @@ const hmStopBox = (b) => { const s = hmStops(b); return s.length ? '<section cla
 const HM_JOY = [['loving_it', 'Loving it'], ['okay', 'It’s okay'], ['not_really', 'Not really']];
 const hmJoy = (b) => [['recent', 'Last 30 days'], ['before', 'Before']].map(([k, w]) => { const g = ((b || {}).enjoying || {})[k] || {}, n = HM_JOY.map(([a]) => Number(g[a]) || 0), all = n.reduce((x, y) => x + y, 0); return { w, all, n, pc: n.map((x) => (all ? Math.round(x / all * 100) : 0)) }; }).filter((c) => c.all > 0);
 const hmJoyBox = (b) => { const c = hmJoy(b); return c.length ? '<section class="hm-joy"><h3 id="hm-joy-h">Are you enjoying Suna?</h3><table aria-labelledby="hm-joy-h"><thead><tr><td></td>' + c.map((x) => '<th scope="col">' + x.w + '</th>').join('') + '</tr></thead><tbody>'
-  + HM_JOY.map(([, w], i) => '<tr><th scope="row">' + w + '</th>' + c.map((x) => '<td><b>' + x.n[i].toLocaleString('en-US') + '</b> <span>' + x.pc[i] + '%</span></td>').join('') + '</tr>').join('') + '</tbody></table></section>' : ''; };
+  + HM_JOY.map(([, w], i) => '<tr><th scope="row">' + w + '</th>' + c.map((x) => (x.n[i] ? '<td><b>' + x.n[i].toLocaleString('en-US') + '</b> <span>' + x.pc[i] + '%</span></td>' : '<td></td>')).join('') + '</tr>').join('') + '</tbody></table></section>' : ''; };
 const hmFbWho = (f) => (f.username ? '@' + f.username : f.email || (hmUnsub(f) ? 'No username' : 'Not signed in'));
 const hmFbRow = (f) => hmRow(((u) => (u ? [u.why, u.words].filter(Boolean).join(': ') : f.message))(hmUnsub(f)) || 'No words', [hmFbKind(f), hmFbWho(f), hmWhen(f.at)], hmBtn('fb:' + f.id, 'Open'));
 const hmAlertRow = (a) => hmRow(a.x.title || HM_ALERT[a.x.kind][1], [((u) => (u ? u + ' used' : HM_ALERT[a.x.kind][1]))(hmInvUsed(a.x, hmInv)), hmWhen(a.at) + (HM_ALERT[a.x.kind][0] === 'mail' && Date.now() - Date.parse(a.at || 0) < WT_DAY ? ' ago' : '')], HM_ALERT[a.x.kind][0] === 'mail' ? hmBtn('read:' + a.id, 'Done') : hmBtn('alert:' + a.id, 'Open'));
