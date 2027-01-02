@@ -642,7 +642,7 @@
     if (fn === 'panel_places_fixed') return PZ.p.slice(0, 3).map(function (q, i) { return { id: 800 + i, at: iso(NOW - i * D), place: small(q), found: { hours: '10 AM to 10 PM', pins: 'Moved ' + (40 + i * 25) + ' m', copies: 'Kasturi Walk Market', photos: '2 photos' }[b.p_kind], undone: !!PZ.undone[800 + i] }; });
     return null; }
   // P-049 shop offers near a campus, ?offers=1 (claude/i934/server.sql)
-  var OFR = {}, OFG = null, ofBase = function (o) { return Object.assign({ small: 'your bill', days: [1, 2, 3, 4, 5], from_time: '09:00:00', to_time: '21:00:00', starts_on: '2026-01-01', ends_on: '2099-01-31', each_person: 'day', students_only: false, testers_only: false, is_on: true }, o); };
+  var OFR = {}, OFG = null, ofBase = function (o) { return Object.assign({ small: 'your bill', days: [1, 2, 3, 4, 5], from_time: '09:00:00', to_time: '21:00:00', starts_on: iso(NOW - 5 * D).slice(0, 10), ends_on: iso(NOW + 25 * D).slice(0, 10), each_person: 'day', students_only: false, testers_only: false, is_on: true }, o); };
   OFR[id(2501)] = ofBase({ big: '10% off' }); OFR[id(2502)] = ofBase({ big: 'Free kopi', small: 'with any toast', testers_only: true }); OFR[id(2503)] = ofBase({ big: 'RM2 off', small: '', is_on: false });
   function offerRpc(fn, b) {
     if (window.__ofBad && window.__ofBad === fn) return { code: window.__ofCode || 'XX000', message: 'x' }; placesRpc('panel_places_home', {}); var P = function (i) { return PZ.p.find(function (x) { return x.id === i; }) || {}; }, L = b.p_landmark, used = function (i) { return OFR[i] && i === id(2501) ? [46, 212] : [0, 0]; };
