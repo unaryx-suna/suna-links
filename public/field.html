@@ -543,6 +543,20 @@
   .cl-tag.ok { background: #17301F; color: var(--ok); } .cl-tag.red { background: #3A1E1C; color: var(--danger); }
   .cl-tag.warn { background: #3A2C1A; color: var(--warn); } .cl-tag.pur { background: var(--tag-b); color: var(--tag-t); }
   /* W-290: the event's More photos strip. */
+  /* P-069: an event's image is never cut: whole, on one plain dark colour, wherever the Panel shows it. */
+  html :is(.ed-drop, .ed-card .pic, .sn-photo, .sn-hero, .sc-ph, .evrow .evthumb, .evgal-item) img { object-fit: contain; background: #1A1436; }
+  .evi { display: grid; gap: 24px 34px; max-width: 484px; margin-top: 20px; } .evi > * { min-width: 0; } .evi-h { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+  .evi-box { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 296px; border: 2px dashed var(--lil2); border-radius: 16px; background: rgba(var(--lil-r), .12); overflow: hidden; }
+  .evi-box p { margin: 0; font-size: 16px; font-weight: 700; color: var(--lil); } .evi-box .primary { width: auto; min-height: 44px; margin: 0; padding: 0 22px; border-radius: 999px; } .evi-box.over { background: rgba(var(--lil-r), .28); }
+  html.pnl .evi-box .primary { background: #5A44C8; color: #fff; }
+  html.pnl .evi-box:not(.has) { background: #F3F0FF; border-color: #B3A6FF; } html.pnl .evi-box.over:not(.has) { background: #E4DEFF; } html.pnl .evi-box p { color: #5A44C8; }
+  .evi-box.has { border: 0; background: #1A1436; } .evi-box.has img { width: 100%; height: 100%; padding: 12px; box-sizing: border-box; object-fit: contain; display: block; }
+  .ev-pen { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #fff; color: #140F2E; box-shadow: 0 1px 4px rgba(0,0,0,.3); cursor: pointer; }
+  .evi-o { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 18px 0 6px; font-size: 14px; font-weight: 700; color: var(--text); } .evi-o small { font-size: 14px; font-weight: 500; color: var(--muted); }
+  #evi #ev-note { margin: 10px 0 0; } #ev-next { width: auto; margin: 12px 0 0; } #ev-credit-note.bad { color: var(--danger); }
+  .evi-card { max-width: 200px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; } .evi-card img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #1A1436; display: block; padding: 8px; box-sizing: border-box; } .evi-card div { padding: 12px 14px; } .evi-card b, .evi-card small { display: block; overflow-wrap: anywhere; } .evi-card b { font-size: 15px; } .evi-card small { margin-top: 2px; font-size: 14px; color: var(--muted); }
+  @media (min-width: 760px) { .evi.has { grid-template-columns: minmax(0, 340px) 200px; max-width: 574px; } }
+  @media (hover: none) { .evi-box p { display: none; } }   /* nothing to drop or paste with a finger */
   .evgal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 6px 0 4px; }
   .evgal-item { display: grid; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
   .evgal-item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
@@ -2528,14 +2542,14 @@
   <div class="wrap" id="pane-suna" hidden><div class="er-cols"><div id="sn-main"></div><aside class="er-side" id="sn-side" hidden></aside></div></div>   <!-- HOST-1612 Suna events -->
   <div class="wrap" id="pane-events" hidden>
     <div id="ev-list-screen">
-      <h1>Event photos</h1>
-      <p class="sub">Upcoming events without our photo first.</p>
+      <h1>Event images</h1>
+      <p class="sub">Upcoming events without our image first.</p>
       <div class="ed-btns"><button class="ghost" type="button" id="ev-add">Add an event</button><button class="ghost" type="button" id="ev-csv">Import from a CSV</button></div>
       <div class="er-card er-sw" id="evp-card" hidden style="margin-top:14px"></div><p class="err" id="evp-msg" hidden></p>
 
       <input id="ev-search" type="search" placeholder="Search by name" autocomplete="off">
       <div class="chips seg" style="margin-top:8px">
-        <button class="chip" id="ev-filter-missing" aria-pressed="true">Missing photo</button>
+        <button class="chip" id="ev-filter-missing" aria-pressed="true">Missing image</button>
         <button class="chip" id="ev-filter-all" aria-pressed="false">All</button>
         <button class="chip" id="ev-filter-pending" aria-pressed="false">Pending</button>
         <button class="chip" id="ev-filter-deleted" aria-pressed="false">Deleted</button>
@@ -2551,38 +2565,30 @@
       <p class="sub" id="ev-meta"></p>
       <p class="evstate" id="ev-state" style="margin:-4px 0 10px"></p>
 
-      <label>Current photo</label>
-      <div class="thumbs" id="ev-current-thumbs"></div>
-
-      <label>New photo</label>
-      <div class="thumbs" id="ev-new-thumbs">
-        <button class="addphoto" id="btn-ev-camera">Add a<br>photo</button>
-        <button class="addphoto" id="btn-ev-upload">Upload</button>
+      <!-- P-069 (Brian 2 Jan 15:15, Figma Web 4783:1098): one box. Empty: drop, paste or choose. Saved: the whole image on one
+           dark colour with a pen, 'How it looks' beside it, 'Image by' and 'More images' under it. An event's image is never cut. -->
+      <div class="evi" id="evi">
+        <div class="evi-l">
+          <h3 class="evi-h">Event image</h3>
+          <div class="evi-box" id="ev-box"></div>
+          <input id="in-ev-upload" type="file" accept="image/*" hidden>
+          <p class="sub" id="ev-note" hidden></p>
+          <button class="ghost" type="button" id="ev-next" hidden>Next event without an image</button>
+          <div id="ev-more" hidden>
+            <label class="evi-o" for="ev-credit"><span>Image by</span><small>Optional</small></label>
+            <input id="ev-credit" type="text" placeholder="Who made it, or where it came from" autocomplete="off">
+            <p class="sub" id="ev-credit-note" role="status" hidden></p>
+            <!-- W-290 (Ops OPS-339): up to 4 more, shown under About on the event page
+                 (world_events.gallery, [{url, path, credit}], as the list form writes it). -->
+            <p class="evi-o"><span>More images</span><small>Optional</small></p>
+            <p class="sub" id="ev-gal-who" style="margin:0 0 6px">Show on Partner events only.</p>
+            <div class="evgal" id="ev-gal"></div>
+            <input id="in-ev-gal" type="file" accept="image/*" hidden>
+            <p class="sub" id="ev-gal-note" hidden></p>
+          </div>
+        </div>
+        <aside class="evi-r" id="ev-look" hidden><h3 class="evi-h">How it looks</h3><div class="evi-card" id="ev-look-card"></div></aside>
       </div>
-      <input id="in-ev-camera" type="file" accept="image/*" capture="environment" hidden>
-      <input id="in-ev-upload" type="file" accept="image/*" hidden>
-      <p class="sub" style="margin-top:4px">Or paste an image, at least 600&nbsp;px wide.</p>
-
-      <label for="ev-credit">Photo credit (optional)</label>
-      <input id="ev-credit" type="text" placeholder="Who took it, or where it came from" autocomplete="off">
-
-      <p class="sub" id="ev-note" hidden></p>
-      <!-- W-290 (Ops OPS-339): up to 4 more photos, shown under About on the event page
-           (world_events.gallery, [{url, path, credit}], as the list form writes it). -->
-      <label>More photos (up to 4)</label>
-      <p class="sub" id="ev-gal-who" style="margin:0 0 6px">Show on Partner events only.</p>
-      <div class="evgal" id="ev-gal"></div>
-      <input id="in-ev-gal" type="file" accept="image/*" hidden>
-      <p class="sub" id="ev-gal-note" hidden></p>
-    </div>
-
-    <div id="ev-done-screen" hidden>
-      <h1 id="ev-done-title">Photo saved</h1>
-      <p class="sub" id="ev-done-name"></p>
-      <p class="evstate" id="ev-done-state" style="margin:-4px 0 10px"></p>
-      <div class="thumbs" id="ev-done-thumbs"></div>
-      <button class="opt" id="ev-next" style="margin-top:12px">Next event without a photo</button>
-      <button class="linkish" id="ev-done-back" style="margin-top:8px">Back to the list</button>
     </div>
 
     <!-- W-373 (frame C): Add an event, and the same page to edit any event. Drawn by edRender(). -->
@@ -3050,7 +3056,7 @@
     <button class="opt" id="menu-queue">Not saved yet<small id="menu-queue-sub">Nothing waiting</small></button>
     <button class="opt" id="menu-country" hidden>Country<small>Hero image, subtitle, foods and apps</small></button>
     <button class="opt" id="menu-suna" hidden>Suna events<small>Our own events: tickets, door, drafts</small></button>
-    <button class="opt" id="menu-events" hidden>Event photos<small>Upcoming events, missing photos first</small></button>
+    <button class="opt" id="menu-events" hidden>Event images<small>Upcoming events, missing images first</small></button>
     <button class="opt" id="menu-creators" hidden>Creators<small>Who gets the purple Creator tag</small></button>
     <button class="opt" id="menu-addplace" hidden>Add from Google Maps link<small>A tipped place, straight from Google Maps</small></button>
     <button class="opt" id="menu-review" hidden>Review places<small>Keep every place's details current, the most used first</small></button>
@@ -3275,7 +3281,7 @@
   </form>
   <div class="sc-new" id="sc-new" role="dialog" aria-labelledby="sc-n-h" hidden>
     <div class="sc-hd"><button type="button" class="sc-x" id="sc-n-back" aria-label="Back">‹</button><h1 id="sc-n-h" style="margin:0;flex:1">New Suna event</h1><button type="button" class="sc-x" id="sc-n-x" aria-label="Close">×</button></div>
-    <button type="button" class="sc-ph" id="sc-n-ph-btn">Add a photo</button><input type="file" id="sc-n-ph" accept="image/jpeg,image/png,image/webp" hidden>
+    <button type="button" class="sc-ph" id="sc-n-ph-btn">Add an image</button><input type="file" id="sc-n-ph" accept="image/jpeg,image/png,image/webp" hidden>
     <label for="sc-n-name">Name</label><input id="sc-n-name" type="text" maxlength="140" autocomplete="off">
     <div class="sc-times"><div><label for="sc-n-start">Starts</label><suna-when id="sc-n-start" label="Starts" clock must></suna-when></div><div><label for="sc-n-end">Ends</label><suna-when id="sc-n-end" label="Ends" clock late must></suna-when></div></div>
     <label for="sc-n-place">Place</label><input id="sc-n-place" type="search" placeholder="Search a place or drop a pin" autocomplete="off"><div class="of-res sc-res" id="sc-n-pres"></div><p class="sub" id="sc-n-pin"></p>
@@ -3671,7 +3677,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v320';
+const BUILD = 'field-v321';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -8657,7 +8663,7 @@ const HOME_GROUPS = [
   ['Team', [['team', 'Team', 'Who’s in, tasks, hours, and what each person can see'], ['shifts', 'Shifts', 'The week’s shifts and requests'], ['lboard', 'Leaderboard', 'Whose link brought the most sign-ups'], ['photos', 'Photos from events', 'What the team shot, to review'], ['leads', 'Leads', 'Businesses the team met'], ['links', 'Links', 'Each person’s own link and what came of it']]],   // W-402
   ['Places', [['finish', 'Finish these', 'Missing a photo, hours or a description'], ['credits', 'Needs a credit', 'Covers, photos and videos with no credit'], ['review', 'Review places', 'Keep details current, the most used first'],
               ['addplace', 'Add from Google Maps link', 'A tipped place, straight from Google Maps'], ['queue', 'Upload queue', 'Places still uploading from this phone']]],
-  ['Events and organisers', [['events', 'Event photos', 'Upcoming events without our photo'], ['claims', 'Claims', 'Organisers waiting for an answer'], ['orgs', 'Organisers and partners', 'Every organiser, their plan and live events'],
+  ['Events and organisers', [['events', 'Event images', 'Upcoming events without our image'], ['claims', 'Claims', 'Organisers waiting for an answer'], ['orgs', 'Organisers and partners', 'Every organiser, their plan and live events'],
                              ['creators', 'Creators', 'The purple Creator tag']]],
   ['Money and tickets', [['inbox', 'Inbox', 'Reports, requests and feedback'], ['orders', 'Orders', 'Packages to deliver, late first'], ['payments', 'Payments', 'Tickets waiting for payment'], ['door', 'Door', 'Scan tickets at the event']]],
   ['Country screens', [['country', 'Welcome to (country)', 'Hero photo, foods to try, essential apps']]],
@@ -9402,7 +9408,7 @@ const QUEUE_WHAT = {
   place: 'Place',
   place_hint: 'Tip or hint',
   country_hero: 'Country hero photo',
-  event_photo: 'Event photo',
+  event_photo: 'Event image',
   country_food: 'Country food',
   country_subtitle: 'Country subtitle',
   country_app: 'Country app',
@@ -11187,6 +11193,9 @@ function evAnyPhoto(row) {
     ? row.image_url : '';
 }
 
+/** What to show for it: the one just picked in this window (a real URL only comes with the next load), else what the row says. */
+const evImg = (row) => row._local || evAnyPhoto(row);
+
 /** The nearest mirrored city centre whose radius contains the event. */
 function evCity(row) {
   if (typeof row.latitude !== 'number' || typeof row.longitude !== 'number') return null;
@@ -11348,7 +11357,7 @@ function renderEventList() {
   if (!rows.length) {
     note.hidden = false;
     note.innerHTML = evFilter === 'missing'
-      ? 'Every upcoming event has a photo. <button class="linkish" id="ev-show-all">Show all</button>'
+      ? 'Every upcoming event has an image. <button class="linkish" id="ev-show-all">Show all</button>'
       : (q ? 'Nothing matches that.' : evFilter === 'pending' ? 'Nothing waiting for review.' : 'No upcoming events.');
     const showAll = $('ev-show-all');
     if (showAll) showAll.onclick = () => { evFilter = 'all'; renderEventList(); };
@@ -11365,7 +11374,7 @@ function renderEventList() {
     // Whatever photo it has, ours or an organiser's — seeing the current
     // picture is the point, and a blank tile for an event that already has
     // a linked image would read as "no photo" when there is one.
-    const existing = evAnyPhoto(row);
+    const existing = evImg(row);
     if (existing) {
       const im = document.createElement('img');
       im.src = existing;
@@ -11414,13 +11423,13 @@ function renderEventList() {
 
 /** The photo's own state, which has nothing to do with the event's. */
 function evPhotoState(row) {
-  if (row._saved) return { text: 'Photo saved \u2713', cls: 'ok' };
-  if (row._queued) return { text: 'Photo queued', cls: 'wait' };
-  if (evHasOurPhoto(row)) return { text: 'Photo saved \u2713', cls: 'ok' };
-  // "no photo" and "not our photo" are different jobs: one needs a picture
-  // taking, the other needs one of ours in place of a link that can rot.
-  if (evAnyPhoto(row)) return { text: 'Photo linked from elsewhere', cls: 'none' };
-  return { text: 'No photo yet', cls: 'none' };
+  if (row._saved) return { text: 'Image saved \u2713', cls: 'ok' };
+  if (row._queued) return { text: 'Image waiting to upload', cls: 'wait' };
+  if (evHasOurPhoto(row)) return { text: 'Image saved \u2713', cls: 'ok' };
+  // "no image" and "not our image" are different jobs: one needs a picture,
+  // the other needs one of ours in place of a link that can rot.
+  if (evAnyPhoto(row)) return { text: 'Image linked from elsewhere', cls: 'none' };
+  return { text: 'No image yet', cls: 'none' };
 }
 
 /**
@@ -11436,7 +11445,7 @@ function evRenderState(el, photo, row, withAction) {
     el.appendChild(s);
     return s;
   };
-  add(photo.text, photo.cls);
+  if (photo) add(photo.text, photo.cls);
   if (!row) return;
   if (row.status === 'pending') {
     add('Event: waiting for approval', 'evink');
@@ -11445,7 +11454,7 @@ function evRenderState(el, photo, row, withAction) {
       b.onclick = async () => { b.disabled = true; if (!(await evReview(row.id))) { switchTab('events'); showEventScreen('photo'); plToast('It isn’t waiting any more.'); } b.disabled = false; };
       el.appendChild(b);
     }
-  } else if (row.status === 'approved') {
+  } else if (photo && row.status === 'approved') {
     add('Event: live', 'ok');
   }
 }
@@ -11458,35 +11467,43 @@ function openEventPhoto(id) {
   $('ev-name').textContent = row.name || '(unnamed)';
   $('ev-meta').textContent = [evDateLine(row), evCityName(row), row.venue]
     .filter(Boolean).join(', ');
-  evRenderState($('ev-state'), evPhotoState(row), row, true);
   $('ev-credit').value = row.image_credit || '';
-  const cur = $('ev-current-thumbs');
-  cur.innerHTML = '';
-  const existing = evAnyPhoto(row);
-  const label = document.createElement('span');
-  label.className = 'sub';
-  if (existing) {
-    const im = document.createElement('img');
-    im.src = existing; im.alt = '';
-    im.style.cssText = 'width:96px;height:96px;object-fit:cover;border-radius:10px';
-    im.onerror = () => { im.remove(); label.textContent = 'Its photo will not load.'; };
-    cur.appendChild(im);
-    // Worth saying out loud: an organiser's URL is the thing this screen
-    // exists to replace, and it looks identical to one of ours in a thumbnail.
-    label.textContent = evHasOurPhoto(row) ? '' : 'Linked from elsewhere — replace it with one of ours.';
-  } else {
-    label.textContent = 'No photo yet.';
-  }
-  if (label.textContent) cur.appendChild(label);
-  $('ev-new-thumbs').querySelectorAll('img').forEach((n) => n.remove());
-  $('ev-note').hidden = true;
+  $('ev-note').hidden = true; $('ev-credit-note').hidden = true;
+  evDrawImage();
   evRenderGallery();
   showEventScreen('photo');
   // The address names the event, so a reload or a share lands back here.
   try { history.replaceState(null, '', '#event=' + row.id); } catch (e) {}
 }
 
-/* ── W-290: the event's gallery (More photos) ─────────────────────────────────
+const EV_PEN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.2 4.3a1.8 1.8 0 0 1 2.5 0l1 1a1.8 1.8 0 0 1 0 2.5L8.5 19 4 20z"/></svg>';
+/** 'Sat 9 Jan 8 PM', in the event's own city. */
+function evWhenLine(row) {
+  if (evRuns(row)) return wtWhen(row);
+  try { const c = evCity(row), t = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: c ? c.tz : 'Asia/Kuala_Lumpur' }).format(new Date(row.start_time)); return (evDateLine(row) + ' ' + t.replace(':00', '').replace(/\s+/g, ' ')).trim(); } catch (e) { return evDateLine(row); }
+}
+/** The box, and what belongs to a saved image. Redrawn when one is picked; what is typed under it stays. */
+function evDrawImage(broken) {
+  const row = evCurrent, src = broken ? '' : evImg(row), box = $('ev-box');
+  box.classList.toggle('has', !!src); $('evi').classList.toggle('has', !!src);
+  box.innerHTML = src ? '<img src="' + escapeHtml(src) + '" alt="The event’s image"><button type="button" class="ev-pen" data-ev-pick aria-label="Change image">' + EV_PEN + '</button>'
+    : '<p>Drop or paste an image</p><button type="button" class="primary" data-ev-pick>Choose a file</button>';
+  const im = box.querySelector('img'); if (im) im.onerror = () => { if (evCurrent === row && evImg(row) === src) { evDrawImage(true); evNote('Its image won’t load. Add it again.'); } };
+  $('ev-more').hidden = $('ev-look').hidden = !src;
+  $('ev-look-card').innerHTML = src ? '<img src="' + escapeHtml(src) + '" alt=""><div><b>' + escapeHtml(row.name || '(unnamed)') + '</b><small>' + escapeHtml(evWhenLine(row)) + '</small></div>' : '';
+  evRenderDone();
+}
+/** 'Image by' saves by itself, on the row of the event it was typed for. */
+async function evSaveCredit() {
+  const row = evCurrent, el = $('ev-credit'), n = $('ev-credit-note'), v = el.value.trim() || null; if (!row || v === (row.image_credit || null)) return;
+  const say = (m, bad) => { if (evCurrent !== row) { if (bad) plToast(m); return; } n.hidden = false; n.textContent = m; n.classList.toggle('bad', !!bad); };
+  const { data, error } = await db.from('world_events').update({ image_credit: v }).eq('id', row.id).select('id').then((x) => x, () => ({ error: {} }));
+  if (error || !data || !data.length) { say('‘Image by’ didn’t save. Try again.', true); return; }
+  row.image_credit = v; say('Saved');
+}
+$('ev-credit').onchange = evSaveCredit;
+
+/* ── W-290: the event's gallery (More images) ─────────────────────────────────
    Straight to the server, not the queue: it's a desk job, and each change is one
    row update. The photo goes through evResize (2000 px JPEG from a canvas, which
    drops EXIF and its GPS tag), to event-photos/events/<id>-g<time>.jpg; the
@@ -11519,14 +11536,14 @@ function evRenderGallery() {
   gal.forEach((g, i) => {
     const card = document.createElement('div'); card.className = 'evgal-item';
     const im = document.createElement('img'); im.src = g.url; im.alt = ''; im.loading = 'lazy';
-    const credit = document.createElement('input'); credit.type = 'text'; credit.value = g.credit || ''; credit.placeholder = 'Credit (optional)'; credit.autocomplete = 'off';
-    credit.onchange = () => { const next = evGallery().map((x, n) => n === i ? Object.assign({}, x, { credit: credit.value.trim() || null }) : x); evSaveGallery(next, 'Credit saved.', false); };
+    const credit = document.createElement('input'); credit.type = 'text'; credit.value = g.credit || ''; credit.placeholder = 'Image by'; credit.setAttribute('aria-label', 'Image by (optional)'); credit.autocomplete = 'off';
+    credit.onchange = () => { const next = evGallery().map((x, n) => n === i ? Object.assign({}, x, { credit: credit.value.trim() || null }) : x); evSaveGallery(next, 'Saved', false); };
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'evgal-rm'; rm.textContent = 'Remove';
     rm.onclick = () => evSaveGallery(evGallery().filter((x, n) => n !== i), 'Removed from the event page.');
     card.append(rm, im, credit); box.appendChild(card);
   });
   if (gal.length < EV_GAL_MAX) {
-    const add = document.createElement('button'); add.type = 'button'; add.className = 'addphoto'; add.textContent = 'Add photo';
+    const add = document.createElement('button'); add.type = 'button'; add.className = 'addphoto'; add.textContent = 'Add an image';
     add.onclick = () => $('in-ev-gal').click(); box.appendChild(add);
   }
 }
@@ -11540,15 +11557,14 @@ async function evAddGallery(file) {
     const { error } = await db.storage.from('event-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
     if (error) throw new Error('upload: ' + error.message);
     const url = db.storage.from('event-photos').getPublicUrl(path).data.publicUrl;
-    await evSaveGallery(evGallery().concat([{ url, path, credit: null }]), 'Added. Give it a credit above if it needs one.');
-  } catch (e) { evGalNote(e.message || 'Couldn’t add that photo.', true); }
+    await evSaveGallery(evGallery().concat([{ url, path, credit: null }]), 'Added');
+  } catch (e) { evGalNote(e.message || 'Couldn’t add that image.', true); }
 }
 $('in-ev-gal').onchange = (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; evAddGallery(f); };
 
 function showEventScreen(which) {
   $('ev-list-screen').hidden = which !== 'list';
   $('ev-photo-screen').hidden = which !== 'photo';
-  $('ev-done-screen').hidden = which !== 'done';
   $('ev-edit-screen').hidden = which !== 'edit';   // W-373
   if (which === 'list') {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
@@ -11584,7 +11600,7 @@ function evResize(file) {
       img.onload = img.onerror = null;
       img.src = '';
       URL.revokeObjectURL(url);
-      reject(new Error('That photo took more than 15 seconds to open, so we stopped. '
+      reject(new Error('That image took more than 15 seconds to open, so we stopped. '
         + 'Try it again, or take a screenshot of it and upload the screenshot.'));
     }, EV_RESIZE_TIMEOUT_MS);
     const done = (fn, v) => { if (settled) return; settled = true; clearTimeout(timer); fn(v); };
@@ -11593,8 +11609,7 @@ function evResize(file) {
     img.onload = () => {
       URL.revokeObjectURL(url);
       if (img.naturalWidth < EV_MIN_WIDTH) {
-        reject(new Error('That photo is ' + img.naturalWidth
-          + ' pixels wide. We need at least ' + EV_MIN_WIDTH + '.'));
+        reject(new Error('This image is too small'));
         return;
       }
       const scale = Math.min(1, Math.max(EV_MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight), EV_MIN_WIDTH / img.naturalWidth));
@@ -11605,12 +11620,12 @@ function evResize(file) {
       const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);   // a see-through PNG gets white behind it, never black
       g.drawImage(img, 0, 0, w, h);
       c.toBlob((blob) => blob ? resolve({ blob, width: w, height: h })
-                              : reject(new Error('Could not encode that photo.')),
+                              : reject(new Error('Couldn’t read that image.')),
                'image/jpeg', 0.85);
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error('That file is not a photo. Use a JPEG, PNG or WebP.'));
+      reject(new Error('That file isn’t an image. Use a JPEG, PNG or WebP.'));
     };
     img.src = url;
   });
@@ -11620,87 +11635,58 @@ function evResize(file) {
 async function hostedPhoto(file) {
   let blob; try { blob = (await evResize(file)).blob; } catch (err) { return { why: err.message }; }
   const path = 'hosted/' + crypto.randomUUID() + '.jpg', { error } = await db.storage.from(EV_BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
-  return error ? { why: 'The photo didn’t upload. Please try again.' } : { url: db.storage.from(EV_BUCKET).getPublicUrl(path).data.publicUrl };
+  return error ? { why: 'The image didn’t upload. Please try again.' } : { url: db.storage.from(EV_BUCKET).getPublicUrl(path).data.publicUrl };
 }
 
 /** **Every way out of here says why, on screen** (W-19). Brian's iPhone took
  *  a photo and "nothing happened": each of these returns used to be silent. */
 async function evAccept(file) {
   if (!evCurrent) {
-    evNote('Open an event first, then add its photo.');
+    evNote('Open an event first, then add its image.');
     return;
   }
   // One photo at a time. A tap on Photograph while the last one was still
   // encoding queued two uploads for the same event, and the row ended up
   // pointing at whichever finished second.
   if (evBusy) {
-    evNote('Still preparing the last photo. Wait a moment, then try again.');
+    evNote('Still preparing the last image. Wait a moment, then try again.');
     return;
   }
   if (!file) {
-    evNote('No photo came through. Try again, or use Upload.');
+    evNote('No image came through. Try again.');
     return;
   }
   // Some pickers hand over a file with no type at all; the name decides then,
   // and the resize below is the real test either way.
   const type = file.type || '';
   if (type ? !/^image\//.test(type) : !/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(file.name || '')) {
-    evNote('That file is not a photo. Use a JPEG, PNG or WebP.');
+    evNote('That file isn’t an image. Use a JPEG, PNG or WebP.');
     return;
   }
   evBusy = true;
   evNote('Preparing…');
   try {
-    const { blob, width } = await evResize(file);
+    const row = evCurrent, { blob } = await evResize(file);
     // Watch the item BEFORE it is queued: `queueCountryWork` starts the drain,
     // and its first news can arrive before the done screen is up.
     const qid = crypto.randomUUID();
-    evWatch = { id: qid, row: evCurrent, state: navigator.onLine ? 'uploading' : 'offline', error: null };
+    evWatch = { id: qid, row, state: navigator.onLine ? 'uploading' : 'offline', error: null };
     // **Bytes, not a Blob.** Safari will not keep a Blob in IndexedDB in a
     // Private tab; an ArrayBuffer it always keeps.
     await queueCountryWork({
       kind: 'event_photo',
-      eventID: evCurrent.id,
-      credit: ($('ev-credit').value || '').trim() || null,
+      eventID: row.id,   // no credit here: 'Image by' saves by itself, and a late upload must never put an old one back
       bytes: await blob.arrayBuffer(),
-    }, evCurrent.name || 'Event', qid);
-    $('ev-note').hidden = true;
-    evShowDone(blob, width);
+    }, row.name || 'Event', qid);
+    // A flag and the picked bytes, never a made-up URL: the row's real one comes with the next load.
+    row._queued = true; if (row._local) URL.revokeObjectURL(row._local); row._local = URL.createObjectURL(blob);
+    if (evCurrent === row) { $('ev-note').hidden = true; evDrawImage(); }
   } catch (err) {
     evWatch = null;
-    evNote((err && err.message) || 'Could not read that photo.');
+    evNote((err && err.message) || 'Couldn’t read that image.');
   } finally {
     evBusy = false;
   }
-}
-
-function evShowDone(blob, width) {
-  $('ev-done-name').textContent = (evCurrent && evCurrent.name) || '';
-  const t = $('ev-done-thumbs');
-  t.innerHTML = '';
-  const im = document.createElement('img');
-  im.src = URL.createObjectURL(blob);
-  im.alt = '';
-  im.style.cssText = 'width:140px;height:140px;object-fit:cover;border-radius:12px';
-  t.appendChild(im);
-  // Optimistic, with a FLAG rather than a URL. The row's real `image_url`
-  // arrives when the queue drains; writing a placeholder one in the meantime
-  // put a 404 in the list's thumbnail, which looks exactly like a photo that
-  // failed to upload.
-  if (evCurrent) {
-    evCurrent._queued = true;
-    evCurrent.image_credit = ($('ev-credit').value || '').trim() || null;
-  }
-  const name = (evCurrent && evCurrent.name) || 'That event';
-  const size = width ? width + '\u00a0px wide' : '';
-  const next = evRows.find((r) => !evHasOurPhoto(r));
-
-  $('ev-done-name').textContent = name + (size ? ', ' + size : '')
-    + (next ? '' : ' — that\'s all of them.');
-  $('ev-next').hidden = !next;
-  $('ev-next').onclick = () => { if (next) openEventPhoto(next.id); };
-  evRenderDone();
-  showEventScreen('done');
 }
 
 /**
@@ -11710,18 +11696,18 @@ function evShowDone(blob, width) {
  * says "Uploading…" until this item really drains, then the outcome.
  */
 function evRenderDone() {
-  if (!evWatch) return;
-  const w = evWatch;
-  const says = {
-    uploading:  ['Uploading…',       { text: 'Uploading…', cls: 'wait' }],
-    saved:      ['Photo saved',      { text: 'Photo saved \u2713', cls: 'ok' }],
-    offline:    ['Photo queued',     { text: 'Photo queued — it will upload when you are back online.', cls: 'wait' }],
-    signed_out: ['Photo not sent',   { text: 'You’re signed out — sign in and it will send.', cls: 'bad' }],
-    pending:    ['Not saved yet',    { text: 'Upload failed, will try again: ' + (w.error || 'no reason given'), cls: 'bad' }],
-    failed:     ['Photo not saved',  { text: 'Stopped after 5 attempts: ' + (w.error || 'no reason given') + '. See ‘Not saved yet’.', cls: 'bad' }],
-  }[w.state] || ['Uploading…', { text: 'Uploading…', cls: 'wait' }];
-  $('ev-done-title').textContent = says[0];
-  evRenderState($('ev-done-state'), says[1], w.row, true);
+  const row = evCurrent, w = evWatch && evWatch.row === row ? evWatch : null; if (!row) return;
+  const says = !w ? null : {
+    saved:      { text: 'Image saved \u2713', cls: 'ok' },
+    offline:    { text: 'It will upload when you’re back online.', cls: 'wait' },
+    signed_out: { text: 'You’re signed out. Sign in and it will send.', cls: 'bad' },
+    pending:    { text: 'Upload failed, will try again: ' + (w.error || 'no reason given'), cls: 'bad' },
+    failed:     { text: 'Stopped after 5 attempts: ' + (w.error || 'no reason given') + '. See ‘Not saved yet’.', cls: 'bad' },
+  }[w.state] || { text: 'Uploading…', cls: 'wait' };
+  // An organiser's link looks the same as ours, and replacing it is what this page is for.
+  evRenderState($('ev-state'), says || (!evHasOurPhoto(row) && evAnyPhoto(row) ? { text: 'Linked from elsewhere. Replace it with one of ours.', cls: 'none' } : null), row, true);
+  const next = w ? evRows.find((x) => x !== row && !evHasOurPhoto(x)) : null;
+  $('ev-next').hidden = !next; $('ev-next').onclick = () => { if (next) openEventPhoto(next.id); };
 }
 
 window.addEventListener('queue-item', (e) => {
@@ -11806,10 +11792,11 @@ $('ev-filter-pending').onclick = () => { evFilter = 'pending'; renderEventList()
 $('ev-filter-deleted').onclick = () => { evFilter = 'deleted'; evGone = null; renderEventList(); evGoneLoad(); };
 $('ev-filter-missing').onclick = () => { evFilter = 'missing'; renderEventList(); };
 $('ev-filter-all').onclick = () => { evFilter = 'all'; renderEventList(); };
-$('ev-back').onclick = () => showEventScreen('list');
-$('ev-done-back').onclick = () => { showEventScreen('list'); loadEventList(true); };
-$('btn-ev-camera').onclick = () => $('in-ev-camera').click();
-$('btn-ev-upload').onclick = () => $('in-ev-upload').click();
+$('ev-back').onclick = () => { showEventScreen('list'); renderEventList(); };
+$('ev-box').onclick = (e) => { if (e.target.closest('[data-ev-pick]')) $('in-ev-upload').click(); };
+$('ev-box').ondragover = (e) => { e.preventDefault(); $('ev-box').classList.add('over'); };
+$('ev-box').ondragleave = () => $('ev-box').classList.remove('over');
+$('ev-box').ondrop = (e) => { e.preventDefault(); $('ev-box').classList.remove('over'); evAccept(((e.dataTransfer && e.dataTransfer.files) || [])[0]); };
 // **The value is cleared after every pick.** Picking the same photo a second
 // time is not a change, so without this the second try did nothing at all.
 const evPicked = (e) => {
@@ -11817,7 +11804,6 @@ const evPicked = (e) => {
   e.target.value = '';
   evAccept(file);
 };
-$('in-ev-camera').onchange = evPicked;
 $('in-ev-upload').onchange = evPicked;
 
 // A link tapped while the Panel is already open changes the hash and
@@ -11905,7 +11891,7 @@ function edValidate(ed, publish, orig) {
   if (String(ed.link || '').trim() && !edHttps(ed.link)) m.push(['link', 'Link must start with https://']);
   if (String(ed.description || '').trim().length > ED_DESC_MAX && !(orig && ed.description === orig.description)) m.push(['description', 'Over 10,000 characters']);
   if (String(ed.image_url || '').trim() && !/^https:\/\//.test(String(ed.image_url).trim())) m.push(['photo', 'Photo URL must start with https://']);
-  if (String(ed.credit || '').trim() && !String(ed.source || '').trim()) m.push(['source', 'A credited photo needs its source link too.']);
+  if (String(ed.credit || '').trim() && !String(ed.source || '').trim()) m.push(['source', 'A credited image needs its source link too.']);
   else if (String(ed.source || '').trim() && !edHttps(ed.source)) m.push(['source', 'Source link must start with https://']);
   if (publish && (ed.lat == null || ed.lng == null)) m.push(['address', 'No address']);
   return m;
@@ -12252,12 +12238,12 @@ function edRender() {
     + '<label><span>Tickets or info link</span><input id="ed-link" value="' + v(ed.link) + '" placeholder="https://" inputmode="url" autocomplete="off"></label>'
     + '<label><span>Organiser</span><input id="ed-org" value="' + v(ed.organiser) + '" autocomplete="off"></label>'
     + '<label class="ed-full ed-desc"><span>Description</span><textarea id="ed-desc" placeholder="One or two sentences, in our own words.">' + v(ed.description) + '</textarea><small class="ed-count" id="ed-count"></small></label>'
-    + '<p class="og-sec ed-full">Photo</p>'
+    + '<p class="og-sec ed-full">Image</p>'
     + '<label class="ed-drop wt-drop" id="ed-drop"><span id="ed-drop-in"></span><input type="file" accept="image/*" id="ed-photo" hidden></label>'
     + scRowHTML(ed.shows, ' ed-full')   // W412-5
-    + '<div class="ed-pcol"><label><span>Photo credit (optional)</span><input id="ed-credit" value="' + v(ed.credit) + '" placeholder="e.g. klpac" autocomplete="off"></label>'
-    + '<label><span>Source link</span><input id="ed-source" value="' + v(ed.source) + '" placeholder="Where the photo is from" inputmode="url" autocomplete="off"></label></div>'
-    + '<p class="ed-full ed-note" id="ed-credit-note">A credited photo needs its source link too.</p>'
+    + '<div class="ed-pcol"><label><span>Image by (optional)</span><input id="ed-credit" value="' + v(ed.credit) + '" placeholder="e.g. klpac" autocomplete="off"></label>'
+    + '<label><span>Source link</span><input id="ed-source" value="' + v(ed.source) + '" placeholder="Where the image is from" inputmode="url" autocomplete="off"></label></div>'
+    + '<p class="ed-full ed-note" id="ed-credit-note">A credited image needs its source link too.</p>'
     + '<div class="ed-acts"><button class="primary" type="button" id="ed-pub">Publish</button><button class="ghost" type="button" id="ed-draft">Save as draft</button>' + (ed.id ? '<button class="ghost" type="button" id="ed-del">Delete</button>' : '') + '</div>'
     + '<p class="wt-saved ed-full" id="ed-msg" role="status"></p>'
     + '</div></div><aside class="ed-side"><p class="og-sec">How it looks in the app</p><div class="ed-card" id="ed-card"></div>' + (ed.id ? '<div id="lb-ev" data-id="' + v(ed.id) + '"></div>' : '') + '</aside></div>';
@@ -12291,7 +12277,7 @@ function edPin(note) {
 }
 function edDrop() {
   const src = edPhotoUrl || (/^(https?:|data:image\/)/.test(ed.image_url || '') ? ed.image_url : '');
-  $('ed-drop-in').innerHTML = src ? '<img src="' + escapeHtml(src) + '" alt="">' : 'Drop a photo, or choose one';
+  $('ed-drop-in').innerHTML = src ? '<img src="' + escapeHtml(src) + '" alt="">' : 'Drop an image, or choose one';
   scKept($('ed-drop'), !!(src && ed.shows));
   const row = document.querySelector('#pane-events .sc-row'); if (row) row.hidden = !src;   // W412-5: under the chosen photo, so only with one
 }
@@ -12308,13 +12294,13 @@ function edLive() {
 function edMsg(t, bad) { const m = $('ed-msg'); if (!m) return; m.textContent = t || ''; m.classList.toggle('bad', Boolean(bad)); }
 async function edTakePhoto(file) {
   if (!file) return;
-  if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '')) { edMsg('That file is not a photo.', true); return; }
+  if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '')) { edMsg('That file isn’t an image.', true); return; }
   try {
     edMsg('Preparing…');
     const { blob } = await evResize(file);
     edPhoto = blob; edUp = null; if (edPhotoUrl) URL.revokeObjectURL(edPhotoUrl); edPhotoUrl = URL.createObjectURL(blob);
     edMsg(''); edDrop(); edLive();
-  } catch (err) { edMsg((err && err.message) || 'Could not read that photo.', true); }
+  } catch (err) { edMsg((err && err.message) || 'Couldn’t read that image.', true); }
 }
 /** The address box: a pasted Maps link or 'lat, lng' sets the pin; words search Apple then OSM near the city. */
 function edAddrInput(q) {
@@ -12355,7 +12341,7 @@ async function edSave(publish) {
       // Same bucket and key shape as uploadEventPhoto; remembered, so a retry doesn't upload twice.
       const path = 'events/' + newId + '-' + Date.now() + '.jpg';
       const { error } = await db.storage.from('event-photos').upload(path, edPhoto, { contentType: 'image/jpeg', upsert: false });
-      if (error) throw new Error('Photo: ' + error.message);
+      if (error) throw new Error('Image: ' + error.message);
       edUp = { path, url: db.storage.from('event-photos').getPublicUrl(path).data.publicUrl };
     }
     if (edUp) { ed.image_url = edUp.url; ed.storage_path = edUp.path; }
@@ -14168,7 +14154,7 @@ async function wtPhoto(file, input) {
   say('Uploading…');
   try {
     let blob;
-    try { blob = (await evResize(file)).blob; } catch (err) { say(/pixels wide/.test(String(err && err.message)) ? err.message : WT_PHOTO_FAIL, true); return; }
+    try { blob = (await evResize(file)).blob; } catch (err) { say(/too small/.test(String(err && err.message)) ? err.message : WT_PHOTO_FAIL, true); return; }
     const path = 'events/' + it.e.id + '-' + Date.now() + '.jpg';
     const up = await db.storage.from('event-photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
     if (up.error) throw new Error(up.error.message);
@@ -17223,7 +17209,7 @@ function scPickedCard(e) {
 let scNew = { host: 'one', map: true, place: null }, scNewSeq = 0, scNewT = null;
 function scNewOpen() {
   const { p, day } = tmCell, name = p.name.split(' ')[0];
-  scNew = { host: 'one', map: true, place: null, photo: null }; $('sc-n-ph-btn').textContent = 'Add a photo';
+  scNew = { host: 'one', map: true, place: null, photo: null }; $('sc-n-ph-btn').textContent = 'Add an image';
   $('sc-n-name').value = ''; $('sc-n-place').value = ''; $('sc-n-price').value = ''; $('sc-n-pres').replaceChildren(); $('sc-n-err').hidden = true;
   scTimeSel($('sc-n-start'), $('sc-from').value || '10:00', tmDayShort(day) + ', '); scTimeSel($('sc-n-end'), $('sc-to').value || '16:00');
   const hb = document.querySelectorAll('#sc-n-host button'); hb[0].textContent = name; hb[1].textContent = 'Everyone on ' + tmColHead(day);
@@ -17282,9 +17268,9 @@ async function scNewSave(useIt) {
 }
 $('sc-n-ph-btn').onclick = () => $('sc-n-ph').click();
 $('sc-n-ph').onchange = async function () { const file = this.files && this.files[0]; if (!file) return;
-  $('sc-n-err').hidden = true; $('sc-n-ph-btn').textContent = 'Adding the photo…'; const ev = scNew, r = await hostedPhoto(file); this.value = ''; if (scNew !== ev) return;
-  if (r.why) { $('sc-n-ph-btn').textContent = 'Add a photo'; $('sc-n-err').hidden = false; $('sc-n-err').textContent = r.why; return; }
-  scNew.photo = r.url; $('sc-n-ph-btn').innerHTML = '<img src="' + tmEsc(scNew.photo) + '" alt="The event photo">'; };
+  $('sc-n-err').hidden = true; $('sc-n-ph-btn').textContent = 'Adding the image…'; const ev = scNew, r = await hostedPhoto(file); this.value = ''; if (scNew !== ev) return;
+  if (r.why) { $('sc-n-ph-btn').textContent = 'Add an image'; $('sc-n-err').hidden = false; $('sc-n-err').textContent = r.why; return; }
+  scNew.photo = r.url; $('sc-n-ph-btn').innerHTML = '<img src="' + tmEsc(scNew.photo) + '" alt="The event’s image">'; };
 $('sc-n-use').onclick = () => scNewSave(true);
 $('sc-n-draft').onclick = () => scNewSave(false);
 
@@ -17551,7 +17537,7 @@ async function tkReview(sel, review, g) {
     const photos = sel.filter((f) => f.kind === 'photo');
     const have = Array.isArray(ev && ev.gallery) ? ev.gallery.filter((x) => x && x.url) : [];
     const room = Math.max(0, (typeof EV_GAL_MAX === 'number' ? EV_GAL_MAX : 4) - have.length);
-    if (!photos.length || !room) { note.hidden = false; note.textContent = !photos.length ? 'Only photos can go on the event.' : 'The event has 4 photos already. Remove one in Event photos first.'; return; }
+    if (!photos.length || !room) { note.hidden = false; note.textContent = !photos.length ? 'Only photos can go on the event.' : 'The event has 4 more images already. Remove one in Event images first.'; return; }
     files = photos.slice(0, room);
     try {
       const add = [];
@@ -21691,7 +21677,7 @@ function snSheet(errs = {}, top = '') {
   const v = (x) => (x == null ? '' : E(String(x)));
   const sess = e.sessions.map((s, i) => '<div class="sn-sess" data-i="' + i + '"><input type="text" data-s="label" value="' + v(s.label) + '" placeholder="Morning walk" aria-label="Session name"><suna-when data-s="starts_at" label="Starts" empty="Starts" quarter time="10:00" value="' + v(snKL(s.starts_at)) + '"></suna-when><suna-when data-s="ends_at" label="Ends" empty="Ends" quarter time="18:00" value="' + v(snKL(s.ends_at)) + '"></suna-when><input type="text" inputmode="numeric" data-s="capacity" value="' + v(s.capacity) + '" placeholder="Places" aria-label="Places">' + (s.id ? '' : '<button class="linkish" type="button" data-sn-sx="' + i + '">Remove</button>') + '</div>').join('');
   const html = erSideHead(e.id ? e.name : 'New Suna event') + (top ? '<p class="sn-top" role="alert">' + E(top) + '</p>' : '')
-    + '<div class="sn-photo">' + (e.image_url ? '<img src="' + E(e.image_url) + '" alt="">' : '<span class="sn-noimg"></span>') + '<div><button class="ghost" type="button" id="sn-ph-btn">' + (e.image_url ? 'Change photo' : 'Add a photo') + '</button><small>Wide photo, at least 1200 px</small><input type="file" id="sn-ph" accept="image/jpeg,image/png,image/webp" hidden></div></div>'
+    + '<div class="sn-photo">' + (e.image_url ? '<img src="' + E(e.image_url) + '" alt="">' : '<span class="sn-noimg"></span>') + '<div><button class="ghost" type="button" id="sn-ph-btn">' + (e.image_url ? 'Change image' : 'Add an image') + '</button><input type="file" id="sn-ph" accept="image/jpeg,image/png,image/webp" hidden></div></div>'
     + f('name', 'Name', '<input type="text" id="sn-name" maxlength="140" value="' + v(e.name) + '">')
     + f('description', 'Description', '<textarea id="sn-desc" maxlength="2000">' + v(e.description) + '</textarea>')
     + '<div class="sn-1">' + f('start', 'Starts', '<suna-when id="sn-start" label="Starts" quarter time="19:00" must' + (e.id ? '' : ' min="today"') + ' value="' + v(snKL(e.start_time)) + '"></suna-when>') + f('end', 'Ends', '<suna-when id="sn-end" label="Ends" empty="Not set" quarter time="22:00"' + (e.id ? '' : ' min="today"') + ' value="' + v(snKL(e.end_time)) + '"></suna-when>', 'Blank: 3 hours after the start') + '</div>'
@@ -21712,7 +21698,7 @@ function snSheet(errs = {}, top = '') {
   for (const b of sd.querySelectorAll('[data-sn-sx]')) b.onclick = () => { read(); snEdit.sessions.splice(Number(b.dataset.snSx), 1); snSheet(); };
   $('sn-ph-btn').onclick = () => $('sn-ph').click();
   $('sn-ph').onchange = async function () { const file = this.files && this.files[0]; if (!file) return; read();
-    $('sn-ph-btn').textContent = 'Adding the photo…'; const ed = snEdit, r = await hostedPhoto(file); if (snEdit !== ed || !$('sn-ph')) return; read();   // another event opened meanwhile; what was typed meanwhile stays
+    $('sn-ph-btn').textContent = 'Adding the image…'; const ed = snEdit, r = await hostedPhoto(file); if (snEdit !== ed || !$('sn-ph')) return; read();   // another event opened meanwhile; what was typed meanwhile stays
     if (r.why) { snSheet({}, r.why); return; } snEdit.image_url = r.url; snSheet(); };
   // Place: our places, or a typed pin.
   let pt = null; $('sn-place').oninput = () => { clearTimeout(pt); const q = $('sn-place').value.trim(); const pin = q.match(/^(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})$/);
@@ -23525,7 +23511,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['home', 'Home', '', [['wait', 'Priorities', 'priorities'], ['inbox', 'Inbox', 'inbox']]],   // P-010
   ['business', 'Business', 'business', [['biz', 'Business', 'overview']]],   // W-444: second, admin only
   ['leads', 'Leads', 'leads', [['plead', 'Leads', 'all']]],   // W-440: third after Home and Business
-  ['events', 'Events', 'events', [['suna', 'Suna events', 'suna'] /* HOST-1612: Suna events first */, ['events', 'Event photos', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
+  ['events', 'Events', 'events', [['suna', 'Suna events', 'suna'] /* HOST-1612: Suna events first */, ['events', 'Event images', 'photos'], ['claims', 'Claims', 'claims'], ['orgs', 'Organisers and partners', 'organisers'], ['creators', 'Creators', 'creators']]],
   ['money', 'Payments', 'payments', [['orders', 'Package orders', 'orders'], ['payments', 'Ticket payments', 'tickets'], ['door', 'Door scanning', 'door']]],   // W-446 PF-7: tabs say what they are
   ['campaigns', 'Campaigns', 'campaigns', [['camp', 'Campaigns', 'all']]],   // P-014: one list; Scan and Earn's and Explore Malaysia's screens open from it
   ['earn', 'Scan and Earn', 'earn', [['earn', 'Overview', 'overview'], ['evenues', 'Venues', 'venues'], ['emembers', 'Members', 'members'], ['ecash', 'Cash outs', 'cash-outs'], ['esettings', 'Settings', 'settings'], ['ereport', 'Report', 'pilot-report']]],
@@ -23535,7 +23521,7 @@ const PN_PAGES = [   // [key, name, path, [[pane, tab name, slug]]]
   ['users', 'Users', 'users', [['users', 'Users', 'all']]],   // P-029: above Team
   ['team', 'Team', 'team', [['team', 'People', 'people'], ['shifts', 'Shifts', 'shifts'], ['expenses', 'Expenses', 'expenses'] /* P-003 */, ['lboard', 'Leaderboard', 'leaderboard'], ['links', 'Links', 'links'], ['leads', 'Leads', 'leads'], ['photos', 'Photos from events', 'photos'], ['pay', 'Pay', 'pay'] /* W-456: last, so W-438's Leaderboard-after-Shifts holds */]],   // W-446 PF-10: Links is its own tab again
 ];
-const PN_TITLES = new Set(['pilot report', 'priorities', 'inbox', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event photos', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'expenses', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
+const PN_TITLES = new Set(['pilot report', 'priorities', 'inbox', 'review places', 'menus and claims', 'finish these', 'needs a credit', 'add a place', 'upload queue', 'event images', 'claims', 'organisers and partners', 'creators', 'orders', 'payments', 'door', 'earn rm1', 'campaigns', 'venues', 'members', 'cash outs', 'settings', 'explore malaysia', 'rounds', 'entries', 'judging', 'payouts', 'team', 'shifts', 'expenses', 'leaderboard', 'leads', 'photos from events', 'links', 'add from google maps link']);
 /* P-014 (Brian approved 23 Dec 16:59): the side menu is Home, Business, Leads, Events, Payments, Campaigns, Places, Users (P-029), Team. These two pages open
    from Campaigns and keep their own tabs and addresses (/panel/earn, /panel/explore). */
 const PN_CAMP = ['earn', 'explore'];

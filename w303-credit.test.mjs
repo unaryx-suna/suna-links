@@ -6,6 +6,6 @@ import { readFileSync } from 'node:fs';
 const h = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 assert.match(h, /async function evSaveGallery\(next, okMsg, redraw = true\)/);
 assert.match(h, /if \(redraw\) evRenderGallery\(\);/);
-assert.match(h, /evSaveGallery\(next, 'Credit saved\.', false\); \};/);
+assert.match(h, /evSaveGallery\(next, 'Saved', false\); \};/);
 assert.match(h, /evSaveGallery\(evGallery\(\)\.filter\(\(x, n\) => n !== i\), 'Removed from the event page\.'\)/);   // remove still redraws
 console.log('  ok   a credit save keeps the other cards (and what is typed in them); add/remove redraw\n\nall passed');
