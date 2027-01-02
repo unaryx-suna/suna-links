@@ -10,7 +10,7 @@ console.log('w418');
 const html = readFileSync(new URL('./public/field.html', import.meta.url), 'utf8');
 await t('no Panel check asks for a photo credit; the credit fields read (optional)', async () => {
   assert.doesNotMatch(html, /'No photo credit'/);
-  for (const [id, l] of [['ed-credit', 'Image by'], ['wt-cr', 'Photo credit']]) assert.match(html, new RegExp('<span>' + l + ' \\(optional\\)</span><input id=\\\\?"' + id), id);
+  for (const [id, l] of [['ed-credit', 'Image by'], ['wt-cr', 'Image by']]) assert.match(html, new RegExp('<span>' + l + ' \\(optional\\)</span><input id=\\\\?"' + id), id);
   assert.match(html, /<label for="cr-author">Photo credit \(optional\)<\/label>/);
   assert.match(html, /for="ev-credit"><span>Image by<\/span><small>Optional<\/small><\/label>/);
 });

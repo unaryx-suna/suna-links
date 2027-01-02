@@ -2,7 +2,7 @@
 // Logic: the test-data rule, the missing line, start and end dates, the photo check, Leads merged by organisation,
 // money only in MYR, the plain review line. Browser (fixture ?p001=1, light and dark, 1440 and 390): Waiting on you is one
 // list with Approve on a photo-only listing, no AI words, the empty line only when empty, Fix it myself with start and end
-// dates, a JPG upload says 'Photo added', a bad file says why; reported user by @name with a profile link; no test row
+// dates, a JPG upload says 'Image added', a bad file says why; reported user by @name with a profile link; no test row
 // with the switch off; Inbox names; Business payroll; Leads one row per organisation; Places > Review first rows fast.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -37,9 +37,9 @@ await t('test rule: testers, QA names, QA venues and events, QA staff; the switc
 });
 await t('Waiting on you words: photo-only is approvable with one plain line; other gaps say what to add', () => {
   const L = new Function(w315 + '\nreturn { wtMissLine, wtPhotoOnly, wtPhotoCheck, wtWhenFrom };')();
-  assert.equal(L.wtPhotoOnly([['photo', 'No photo']]), true); assert.equal(L.wtPhotoOnly([['photo', 'No photo'], ['pin', 'No pin']]), false);
-  assert.equal(L.wtMissLine([['photo', 'No photo']]), 'No photo. Add one, or approve without it.');
-  assert.equal(L.wtMissLine([['photo', 'No photo'], ['price', 'No price']]), 'No photo, no price. Add the price, then approve.');
+  assert.equal(L.wtPhotoOnly([['photo', 'No image']]), true); assert.equal(L.wtPhotoOnly([['photo', 'No image'], ['pin', 'No pin']]), false);
+  assert.equal(L.wtMissLine([['photo', 'No image']]), 'No image. Add one, or approve without it.');
+  assert.equal(L.wtMissLine([['photo', 'No image'], ['price', 'No price']]), 'No image, no price. Add the price, then approve.');
   assert.equal(L.wtMissLine([['pin', 'No pin']]), 'No pin. Add the pin, then approve.');
   assert.equal(L.wtPhotoCheck({ type: 'image/jpeg', size: 2e6, name: 'a.jpg' }), '');
   assert.equal(L.wtPhotoCheck({ type: 'image/png', size: 11 * 1024 * 1024, name: 'a.png' }), 'Couldn’t upload. Try a JPG or PNG under 10 MB.');
@@ -90,7 +90,7 @@ else {
       await p.evaluate(() => { switchTab('wait'); hmGo({ g: 'all' }); }); await p.waitForTimeout(900);
       const list = await p.innerText('#wt-need');
       assert.doesNotMatch(await p.innerText('#pane-wait'), /AI can fix|Send all|Send to AI|Nothing needs you/);
-      assert.match(list, /Le Petit fixture wine tasting\s*No photo\. Add one, or approve without it\./);
+      assert.match(list, /Le Petit fixture wine tasting\s*No image\. Add one, or approve without it\./);
       assert.match(list, /Reported user\s*@fixture-person/); assert.doesNotMatch(list, /booak55|QA |suna_qa|A user\b/);
       assert.equal(await p.evaluate(() => hmRest().some((x) => x[0] === 'g:test')), false);   // P-010: no Test data on Home
       if (w === 1440) assert.ok(await p.$('.wt-row[data-wt="ev:f1f1f1f1-0000-4000-8000-000000000530"] [data-wt-do="approve"]:not([disabled])'), 'Approve on the row');
@@ -109,7 +109,7 @@ else {
       await p.setInputFiles('#wt-photo', { name: 'menu.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }); await p.waitForTimeout(300);
       assert.equal(await p.innerText('#wt-photo-st'), 'Couldn’t upload. Try a JPG or PNG under 10 MB.');
       await p.setInputFiles('#wt-photo', { name: 'poster.jpg', mimeType: 'image/jpeg', buffer: await jpeg(p) }); await p.waitForTimeout(1500);
-      assert.equal(await p.innerText('#wt-photo-st'), 'Photo added');
+      assert.equal(await p.innerText('#wt-photo-st'), 'Image added');
       assert.ok(await p.$('#wt-detail .wt-drop img'));
       await shot(p, `p001-photo-${tag}`, w < 600);
       assert.deepEqual(errs, []); await ctx.close();
