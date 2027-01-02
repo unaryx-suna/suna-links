@@ -85,7 +85,7 @@ if (chromium) {
   const browser = await chromium.launch();
   const cases = [
     ['tiktok-jasscchua', 'tiktok-jasscchua'],
-    ['partner-worq-ttdi', 'partner-worq-ttdi'],
+    ['partner-worq-ttdi', 'partners'],   // W-246 (Ops OPS-236, 18 Nov): Apple's ct is grouped per channel
     [null, 'web-i'],
     ['<script>alert(1)</script>', 'web-i'],
     ['a'.repeat(80), 'web-i'],
