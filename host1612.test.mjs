@@ -26,26 +26,24 @@ else {
   };
   const rpc = (p, name) => p.evaluate((n) => (window.__rpc || []).filter((r) => r[0] === n).map((r) => r[1]), name);
   for (const w of [1440, 390]) for (const theme of ['dark', 'light']) {
-    await t(`${w} ${theme}: /panel/events/suna: first tab; Upcoming rows with Live / Test labels, sold of capacity (sold out), revenue; Drafts`, async () => {
+    await t(`${w} ${theme}: /panel/events/suna: first tab; one list with When, Status, Tickets, what's coming first`, async () => {
       const { ctx, p, errs } = await open(w, theme, '/panel/events/suna'); await p.waitForTimeout(700);
       assert.equal(await p.locator('#pane-suna').isVisible(), true);
       if (w > 900) assert.equal(await p.locator('#pn-tabs .pn-tab').first().innerText(), 'Suna events');
       assert.equal(await p.textContent('#pn-act'), w > 900 ? 'New Suna event' : 'New event'); assert.equal(await p.isVisible('#pn-act'), true);
-      const rows = await p.$$eval('#sn-main tr[data-sn-row]', (e) => e.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
-      assert.equal(rows.length, 2, 'P-001 (10): the [QA test] event only with Show test data on');
-      assert.match(rows[0], /^Suna Sunset Walk: Bangsar Lake Sat 9 Jan 2027, 6:00 PM to 8:00 PM Live 38 of 50/);
-      assert.match(rows[1], /^Hawker Night with Suna Fri 22 Jan 2027, 7:00 PM to 10:00 PM, 2 sessions Live 80 of 80 sold out/);
+      const rows = await p.$$eval('#sn-list .hm-r', (e) => e.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
+      assert.equal(rows.length, 3, 'P-001 (10): the [QA test] event only with Show test data on');
+      assert.match(rows[0], /^Suna Sunset Walk: Bangsar Lake Sat 9 Jan, 6 PM Live 38 of 50 Open Edit Delete$/);
+      assert.match(rows[1], /^Hawker Night with Suna Fri 22 Jan, 7 PM Live 80 of 80 Open/);
       assert.ok(!rows.some((r) => /\[QA test\]/.test(r)));
-      if (w > 900) assert.match(rows[0], /RM1,140 Open page$/);
+      assert.match(rows[2], /^Little India Photo Walk Sun 7 Feb, 9 AM Draft Open Edit Delete$/);
       if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}-${theme}-suna-list.png`, fullPage: w < 600 });
-      await p.click('[data-sn-chip="drafts"]'); await p.waitForTimeout(100);
-      assert.match(await p.innerText('#sn-main tr[data-sn-row]'), /Little India Photo Walk[\s\S]*Draft[\s\S]*Not on sale/);
       assert.deepEqual(errs, []); await ctx.close();
     });
   }
   for (const theme of ['dark', 'light']) await t(`1440 ${theme}: an event: Open the door, Edit, Copy link, Open page; tiles; tickets; its own address`, async () => {
     const { ctx, p, errs } = await open(1440, theme, '/panel/events/suna'); await p.waitForTimeout(700);
-    await p.click('#sn-main tr[data-sn-row] >> nth=0'); await p.waitForTimeout(500);
+    await p.click('#sn-list .hm-n >> nth=0'); await p.waitForTimeout(500);
     assert.equal(await p.evaluate(() => location.pathname), '/panel/events/suna/5e000001-0000-4000-8000-000000000001');
     assert.deepEqual(await p.$$eval('#sn-main .sn-acts > *', (e) => e.map((x) => x.textContent)), ['Open the door', 'Edit', 'Copy link', 'Open page']);
     assert.deepEqual(await p.$$eval('#sn-main .sn-tile', (e) => e.map((x) => x.innerText.replace(/\s+/g, ' ').trim())), ['38 Sold of 50', '4 Held, paying now', '21 Checked in', 'RM1,140 Revenue']);
