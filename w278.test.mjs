@@ -12,8 +12,8 @@ t('(b) #event=<id> outside the 400 loaded (after ~15 Jan, or over) is fetched by
   assert.doesNotMatch(fn.split(".eq('id', id)")[0].split("if (!row &&")[1], /\.gte\(|\.in\('status'/, 'no date or status filter on the single read');
   assert.match(fn, /evRows\.push\(data\); row = data;/);
 });
-t('(c) a refusal (e.g. "That photo is 520 pixels wide. We need at least 600.") is a red alert scrolled into view, never a quiet grey line', () => {
-  assert.match(f, /That photo is ' \+ img\.naturalWidth\s*\+ ' pixels wide\. We need at least ' \+ EV_MIN_WIDTH \+ '\.'/);
+t('(c) a refusal (under 600 wide: "This image is too small") is a red alert scrolled into view, never a quiet grey line', () => {
+  assert.match(f, /if \(img\.naturalWidth < EV_MIN_WIDTH\) \{\s*reject\(new Error\('This image is too small'\)\)/);
   const fn = f.slice(f.indexOf('function evNote('), f.indexOf('const EV_RESIZE_TIMEOUT_MS'));
   assert.match(fn, /classList\.toggle\('ev-bad', bad\)/);
   assert.match(fn, /setAttribute\('role', bad \? 'alert' : 'status'\)/);

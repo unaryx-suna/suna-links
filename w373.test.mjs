@@ -127,11 +127,11 @@ await t('description: no limit but a far stop, and the count near it (P-063)', (
   assert.match(H, /n > ED_DESC_MAX - 500 \?/);
   assert.match(H, /const ED_DESC_MAX = 10000;/);
 });
-await t('a credited photo needs its source link too', () => {
-  assert.deepEqual(J(need().edValidate(filled({ source: '' }), false)), [['source', 'A credited photo needs its source link too.']]);
+await t('a credited image needs its source link too', () => {
+  assert.deepEqual(J(need().edValidate(filled({ source: '' }), false)), [['source', 'A credited image needs its source link too.']]);
   assert.deepEqual(J(need().edValidate(filled({ source: 'instagram.com/klpac' }), false)), [['source', 'Source link must start with https://']]);
   assert.deepEqual(J(need().edValidate(filled({ credit: '', source: '' }), false)), []);
-  assert.match(H, /<p class="ed-full ed-note" id="ed-credit-note">A credited photo needs its source link too\.<\/p>/);
+  assert.match(H, /<p class="ed-full ed-note" id="ed-credit-note">A credited image needs its source link too\.<\/p>/);
 });
 
 // ── editing an existing event ────────────────────────────────────────────────────────────────────────────────────
@@ -242,7 +242,7 @@ const existing = [{ id: 'old', name: 'founders night', start_time: '2026-12-05T1
 await t('each row\'s verdict: Ready / what to fix / Already on Suna, skipped', () => {
   const c = need().csvCheck(need().csvRead(CSV).rows, existing, Date.parse('2026-12-07T00:00:00Z'));
   assert.deepEqual(J(c.map((x) => x.why)), ['Ready', 'Ready', 'Ready', 'No start date', 'Already on Suna, skipped', 'Unknown city', 'Price not a number',
-    'Link must start with https://', 'Over 10,000 characters', 'A credited photo needs its source link too.', 'Same as row 1']);
+    'Link must start with https://', 'Over 10,000 characters', 'A credited image needs its source link too.', 'Same as row 1']);
   assert.deepEqual(J(c.map((x) => x.verdict)), ['ready', 'ready', 'ready', 'fix', 'dup', 'fix', 'fix', 'fix', 'fix', 'fix', 'fix']);
   assert.equal(c[1].ed.lat, 3.1417, 'an address that is a pin sets the pin');
   assert.equal(need().csvWhen(c[0].ed), 'Wed 9 Dec, 5 PM till late'); assert.equal(need().csvWhen(c[1].ed), 'Wed 9 Dec, 9:30 AM to 11 AM');

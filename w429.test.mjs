@@ -19,6 +19,7 @@ await t('logic: ringgit to sen, venue states, the messages they get, the cash-ou
   assert.equal(L.erVenueState({ active: true, opens_at: '2026-12-16T01:00:00Z' }, [], now), 'scheduled');
   assert.equal(L.erVenueState({ active: true }, [{ is_first: true, submission_status: 'approved' }], now), 'claimed');
   assert.equal(L.erVenueState({ active: true }, [], now), 'open'); assert.equal(L.erVenueState({ active: false }, [], now), 'draft');
+  assert.equal(L.erIcMessage('Other'), 'Please send your details again.'); assert.equal(L.erIcMessage('Name doesn’t match'), 'The name doesn’t match your MyKad. Send it again.');   // never the word 'check' (Brian 2 Jan)
   assert.equal(L.erIcMessage('Photo blurry'), 'The photo of your MyKad is blurry. Take a new one in good light and send it again.');
   // Dex 17:5x (Brian 14:4x): a ban never pays, whatever is checked
   for (const pay of [true, false]) assert.equal(L.erBanMessage('More than one account', pay, 1060), 'Reason: more than one account. Your balance is cancelled and nothing will be paid. Questions? Reply to the email we sent.');

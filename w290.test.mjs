@@ -6,7 +6,7 @@ let bad = 0;
 const t = (n, fn) => { try { fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + e.message); } };
 console.log('w290');
 t('the strip sits on the event photo screen, up to 4', () => {
-  assert.match(h, /<label>More photos \(up to 4\)<\/label>\s*<p class="sub" id="ev-gal-who"[^>]*>Show on Partner events only\.<\/p>\s*<div class="evgal" id="ev-gal"><\/div>/);
+  assert.match(h, /<span>More images<\/span><small>Optional<\/small><\/p>\s*<p class="sub" id="ev-gal-who"[^>]*>Show on Partner events only\.<\/p>\s*<div class="evgal" id="ev-gal"><\/div>/);
   assert.match(h, /const EV_GAL_MAX = 4;/);
 });
 t('both event queries read gallery, so the strip shows what the page shows', () => {
