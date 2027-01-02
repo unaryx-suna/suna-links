@@ -1,0 +1,40 @@
+// P-069, v322 (Figma Web 4783:1945): a place with no image is a night map with its pin and a pen; an image added on the place's page is saved at 2000 px like every other.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+let bad = 0;
+const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
+console.log('place-image');
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch { try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ } }
+if (!chromium) console.log('  skip the browser checks: no Playwright');
+else {
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+  const srv = createServer((req, res) => { let p = new URL(req.url, 'http://x').pathname; if (p === '/field' || p === '/panel' || p.startsWith('/panel/')) p = '/field.html'; const f = new URL('./public' + p, import.meta.url); if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[(p.match(/\.[a-z]+$/) || [''])[0]] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch(), SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const root = 'http://localhost:' + srv.address().port, errs = [];
+  const panel = async (theme, w, path = '/panel/events/photos', q = '') => { const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, colorScheme: theme }); await ctx.addInitScript((x) => localStorage.setItem('suna-panel-theme', x), theme); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(root + path + '?fixture=1' + q); await p.waitForTimeout(1900);
+    await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; }); return { ctx, p }; };
+  const shot = async (p, n, full) => { if (SHOTS) { if (full) await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(250); await p.screenshot({ path: SHOTS + '/' + n + '.png', fullPage: !!full }); } };
+  const at = (p) => p.evaluate(() => location.pathname), wide = (p) => p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1);
+  const rows = (p, sec) => p.$$eval(sec + ' .hm-r', (x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+  const rpc = (p, n) => p.evaluate((n) => window.__rpc.filter((x) => x[0] === n).map((x) => x[1]), n);
+  const main = async (p) => (await p.innerText('#pl-main')).replace(/\s+/g, ' ').trim(), save = async (p) => (await rpc(p, 'panel_lead_save')).pop(), row = (p, n) => p.locator('#pl-main .hm-r', { hasText: n }).first(), sec = (p, n) => p.locator('.pl-s', { has: p.locator('h3', { hasText: n }) });
+  const small0 = (p) => p.evaluate(() => [...document.querySelectorAll('#pl-main button, #pl-main a, #pl-main input')].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return r.height < 44 ? (e.innerText || e.id) + ' ' + Math.round(r.height) : null; }).filter(Boolean));
+  const prep = (p) => p.evaluate(() => { window.__up = []; const f = db.storage.from.bind(db.storage); db.storage.from = (b) => ({ ...f(b), getPublicUrl: (x) => ({ data: { publicUrl: 'https://x.test/' + x } }), upload: async (path, blob, o) => { const i = await createImageBitmap(blob); window.__up.push({ b, path, type: blob.type, o: o.contentType, w: i.width, h: i.height }); return window.__no ? { error: { message: 'x' } } : { error: null }; } });
+    window.__img = (w, h, type = 'image/jpeg', clear) => new Promise((ok) => { const c = document.createElement('canvas'); c.width = w; c.height = h; if (!clear) { const g = c.getContext('2d'); g.fillStyle = '#c33'; g.fillRect(0, 0, w, h); } c.toBlob((b) => ok(new File([b], 'a', { type })), type); }); });
+  const PL = (n) => '/panel/places/p-f1f1f1f1-0000-4000-8000-00000000' + n, pick = (p, w, h, type) => p.evaluate(async ([w, h, type]) => { const d = new DataTransfer(); d.items.add(await __img(w, h, type)); const e = $('pz-file'); e.files = d.files; e.dispatchEvent(new Event('change', { bubbles: true })); }, [w, h, type]);
+  for (const [th, w] of [['light', 1440], ['dark', 1440], ['light', 390], ['dark', 390]]) await t(th + ' ' + w + ': no image: the night map, and its pen opens the file picker; with one: no map', async () => {
+    let { ctx, p } = await panel(th, w, PL(2503)); await p.waitForSelector('#pz-look .pz-night', { timeout: 6000 }); const b = await p.locator('#pz-look .ev-pen').boundingBox(); assert.ok(b.width >= 44 && b.height >= 44); assert.equal(await p.getAttribute('#pz-look .ev-pen', 'aria-label'), 'Add an image'); assert.equal(await p.$eval('.pz-night', async (e) => { const i = new Image(); i.src = getComputedStyle(e).backgroundImage.slice(5, -2); await i.decode(); const c = document.createElement('canvas'); c.width = 340; c.height = 170; const g = c.getContext('2d'); g.drawImage(i, 0, 0, 340, 170); return [[170, 85], [184, 85], [4, 4]].map(([x, y]) => [...g.getImageData(x, y, 1, 1).data].slice(0, 3).join()).join(' '); }), '90,68,200 255,255,255 26,20,54'); assert.ok(await wide(p)); await p.locator('#pz-look').scrollIntoViewIfNeeded(); await shot(p, 'none-' + th + '-' + w);
+    const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#pz-look .ev-pen')]); assert.ok(fc); await ctx.close();
+    ({ ctx, p } = await panel(th, w, PL(2501))); await p.waitForSelector('#pz-look img'); assert.equal(await p.locator('.pz-night').count(), 0); await ctx.close();
+  });
+  await t('an image added there: 2000 px JPEG, shown in place of the map, then asks whose it is', async () => { const { ctx, p } = await panel('light', 1440, PL(2503)); await prep(p); await p.waitForSelector('#pz-look .pz-night', { timeout: 6000 }); await pick(p, 4000, 3000, 'image/png'); await p.waitForSelector('#pz-cr'); const u = (await p.evaluate(() => __up)).pop(); assert.match(u.path, /\/panel-\w+\.jpg$/); assert.deepEqual([u.b, u.type, u.w, u.h], ['landmark-covers', 'image/jpeg', 2000, 1500]); assert.equal(await p.locator('.pz-night').count(), 0); assert.match(await p.innerText('#pz-cr'), /Whose image is this\?/); await ctx.close(); });
+  await t('too small, or it didn’t upload: says so, nothing is added', async () => { const { ctx, p } = await panel('dark', 1440, PL(2503)); await prep(p); await p.waitForSelector('#pz-look .pz-night', { timeout: 6000 }); await pick(p, 500, 500); await p.waitForTimeout(500); assert.match(await p.innerText('#pz-main'), /This image is too small/); assert.equal(await p.evaluate(() => __up.length), 0); await p.evaluate(() => { window.__no = 1; }); await pick(p, 800, 700); await p.waitForTimeout(600); assert.match(await p.innerText('#pz-main'), /That image didn’t upload/); assert.equal(await p.locator('.pz-night').count(), 1); await ctx.close(); });
+  await t('a list shows the night map for a place with no image', async () => { const { ctx, p } = await panel('light', 1440, '/panel/places/find'); await p.waitForTimeout(700); await p.evaluate(() => { const q = $('pz-q'); q.value = 'Lorong'; q.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(1200); const n = await p.locator('#pz-main span.pz-ph').count(); assert.ok(n >= 1, 'rows ' + n); assert.match(await p.$eval('#pz-main span.pz-ph', (e) => getComputedStyle(e).backgroundImage), /svg/); await shot(p, 'list'); await ctx.close(); });
+  await t('no page errors', async () => assert.deepEqual(errs, []));
+  await browser.close(); srv.close();
+}
+console.log(bad ? bad + ' failed' : 'all passed'); process.exit(bad ? 1 : 0);
