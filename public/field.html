@@ -1739,6 +1739,11 @@
   .us-cols { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 28px; align-items: start; } .us-dl { padding: 4px 16px; } .us-dl p { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; margin: 0; padding: 13px 0; border-top: 1px solid var(--line); font-size: 15px; } .us-dl p:first-child { border-top: 0; } .us-dl span { color: var(--muted); } .us-dl b { overflow-wrap: anywhere; }
   .us-act { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } .us-act div { padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); } .us-act b { display: block; font-size: 24px; line-height: 30px; } .us-act span { color: var(--muted); font-size: 14px; }
   .us-card { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); } .us-card span { flex: 1; min-width: 0; } .us-card b, .us-card small { display: block; overflow-wrap: anywhere; } .us-card small { color: var(--muted); font-size: 14px; }
+  /* P-028 Countries on Business */
+  .bc-top { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; } #pane-biz .bc-top input { flex: 1; min-width: 0; width: auto; min-height: 48px; margin: 0; } #pane-biz .bc-d { display: inline-flex; flex: none; align-items: center; gap: 0; min-height: 48px; margin: 0; padding: 0 14px 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); } .bc-d span { color: var(--muted); font-size: 14px; font-weight: 600; } #pane-biz .bc-d select { width: auto; min-height: 46px; margin: 0; padding: 0 4px 0 8px; border: 0; border-radius: 999px; background: none; box-shadow: none; color: var(--text); font-size: 16px; font-weight: 600; } #pane-biz .bc-d option { background: var(--card); color: var(--text); } .bc-hd .bc-d { margin-left: auto !important; } .bc-d:focus-within { outline: 2px solid #A9DDB6; } html.pnl .bc-d:focus-within { outline-color: #5A44C8; } .bc-d select:focus { outline: none !important; }
+  .bc-t { padding: 0 16px; margin: 0; } #pane-biz .bc-r { display: grid; grid-template-columns: minmax(0, 1fr) 130px 130px 16px; gap: 14px; align-items: center; width: 100%; min-height: 48px; margin: 0; padding: 8px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; color: var(--text); font: inherit; font-size: 16px; text-align: left; } #pane-biz .bc-r:first-child { border-top: 0; } .bc-r span { color: var(--muted); font-weight: 400; overflow-wrap: anywhere; } .bc-r b, .bc-h span { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; } .bc-h span { color: var(--text); font-size: 14px; font-weight: 600; } .bc-sum span { color: var(--text); font-weight: 700; } .bc-r i { display: flex; } #pane-biz button.bc-r:hover span { color: var(--text); } .bc-n { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+  .bc-bars { display: flex; justify-content: space-around; align-items: flex-end; gap: 10px; padding: 22px 16px 14px; margin: 0; } .bc-bars > div { display: flex; flex-direction: column; align-items: center; flex: 0 1 72px; min-width: 0; } .bc-bars b { font-size: 16px; line-height: 20px; margin: 0 0 6px; } .bc-bars i { width: 100%; border-radius: 4px 4px 0 0; background: #A9CDB3; } html.pnl .bc-bars i { background: #5A44C8; } .bc-bars span { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  @media (max-width: 899px) { #pane-biz .bc-r { grid-template-columns: minmax(0, 1fr) 74px 56px 14px; gap: 10px; } } @media (max-width: 480px) { .bc-top .bc-d span { display: none; } .bc-top .bc-d { padding-left: 6px !important; } .bc-hd { flex-wrap: wrap; } .bc-hd .bc-d { margin-left: 0 !important; } .bc-hd > div { flex: 1 0 calc(100% - 100px); min-width: 0; } }
   /* P-053 Countries */
   .cy-find { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; } #pane-lands .cy-find input { flex: 1; min-width: 0; width: auto; min-height: 48px; margin: 0; } .cy-find .hm-b { min-height: 48px; padding: 0 22px; } #cy-n { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
   .cy-list { padding: 0 16px; } .cy-list > div { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 0; } .cy-list > div + div, .cy-r + .cy-r, .cy-lg + .cy-lg { border-top: 1px solid var(--line); } .cy-list > div > span { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .cy-list b { font-size: 16px; }
@@ -3697,7 +3702,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v325';
+const BUILD = 'field-v326';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -21577,10 +21582,51 @@ function vrSide(r) {
   sd.onclick = (ev) => { const s = ev.target.closest('[data-vr-set]'); if (s) { erAddVenue(null, r); return; } const b = ev.target.closest('[data-vr-do]'); if (b) vrDo(b.dataset.vrDo, r.id, b); };
 }
 
+/* ── P-028 Countries on Business (Brian 2 Jan 18:03, Figma Web 4788:1098). People count by their home country; what they did by the country of the place or event. Numbers only.
+   What was spent in a country isn't shown until the spending lines say which country they were for. ── */
+const BC_PATH = /^\/panel\/business\/([a-z]{2})\/?$/i, BC_DATES = [['month', 'This month'], ['last', 'Last month'], ['six', 'Last 6 months'], ['all', 'All time']];
+let bcSub = '', bcDates = 'month', bcQ = '', bcAll = false, bcList = null, bcSeq = 0;
+const bcPath = () => { if (!location.pathname.startsWith('/panel')) return bcSub; const m = BC_PATH.exec(location.pathname); return m ? m[1].toUpperCase() : ''; };
+/** The first day of the first month, and of the first month after the last. Pure. */
+function bcSpan(k, now = Date.now()) { const t = tmKL(now), d = (n) => new Date(Date.UTC(t.y, t.m + n, 1)).toISOString().slice(0, 10); return { p_from: k === 'all' ? '2025-01-01' : d(k === 'last' ? -1 : k === 'six' ? -5 : 0), p_to: d(k === 'last' ? 0 : 1) }; }
+const bcNum = (n) => (Number(n) > 0 ? Number(n).toLocaleString('en-US') : ''), bcPlain = (v) => String(v || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+const bcPick = () => '<label class="bc-d"><span>Dates</span><select data-bc-dates aria-label="Dates">' + BC_DATES.map(([v, l]) => '<option value="' + v + '"' + (v === bcDates ? ' selected' : '') + '>' + l + '</option>').join('') + '</select></label>';
+const bcErr = '<p class="err">Couldn’t load. <button class="linkish" type="button" data-bc-again>Try again</button></p>';
+function bcGo(code) {
+  bcSub = code; if (location.pathname.startsWith('/panel')) { const to = '/panel/business' + (code ? '/' + code.toLowerCase() : '') + location.search; if (location.pathname + location.search !== to) history.pushState({ pn: 'biz' }, '', to); }
+  window.scrollTo(0, 0); bzLoad();
+}
+async function bcLoad() {
+  const seq = ++bcSeq, r = await db.rpc('panel_country_list', bcSpan(bcDates)).then((x) => x, () => ({ error: {} })), box = $('bc-sec'); if (seq !== bcSeq || !box) return;
+  if (r.error && r.error.code === 'PGRST202') { box.innerHTML = ''; return; }   // the server part isn't there yet: nothing of it shows
+  bcList = r.error || !r.data ? null : r.data;
+  box.innerHTML = '<section class="bz-sec"><h2>Countries</h2><div class="bc-top"><input type="search" id="bc-q" aria-label="Search countries" placeholder="Search countries" autocomplete="off" spellcheck="false" maxlength="60" value="' + hmE(bcQ) + '">' + bcPick() + '</div><div id="bc-list"></div></section>'; bcTable();
+}
+function bcTable() {
+  const d = bcList, box = $('bc-list'); if (!box) return; if (!d) { box.innerHTML = bcErr; return; }
+  const q = bcPlain(bcQ), L = d.countries.map((c) => ({ ...c, name: usLand(c.code) })), hit = q ? L.filter((c) => bcPlain(c.name).includes(q)) : L, top = q || bcAll || hit.length <= 6 ? hit : hit.slice(0, 5), rest = hit.slice(top.length), sum = (k) => rest.reduce((n, c) => n + Number(c[k] || 0), 0);
+  const row = (l, a, b, at, cls) => { const t = at ? 'button' : 'div'; return '<' + t + (at ? ' type="button" ' + at : '') + ' class="bc-r' + (cls || '') + '"><span>' + hmE(l) + '</span><b>' + bcNum(a) + '</b><b>' + bcNum(b) + '</b><i aria-hidden="true">' + (at ? '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' : '') + '</i></' + t + '>'; };
+  box.innerHTML = !hit.length ? '<p class="hm-none">' + (q ? 'No country with that name.' : 'No accounts in these dates.') + '</p>' : '<div class="card bc-t"><div class="bc-r bc-h"><span></span><span>Accounts</span><span>Active</span><i></i></div>' + top.map((c) => row(c.name, c.accounts, c.active, 'data-bc="' + hmE(c.code) + '"')).join('') + (rest.length ? row(rest.length + ' more countries', sum('accounts'), sum('active'), 'data-bc-all') : '')
+    + (!q && d.none && Number(d.none.accounts) ? row('Not known', d.none.accounts, d.none.active) : '') + (q ? '' : row('Total', d.accounts, d.active, '', ' bc-sum')) + '</div>' + (bcSpan(bcDates).p_from < d.since ? '<p class="bc-n">Active is counted from ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(d.since.slice(5, 7)) - 1] + ' ' + d.since.slice(0, 4) + '</p>' : '');
+}
+async function bcPage(code) {
+  const box = $('bz-main'), seq = ++bcSeq, head = '<div class="us-top bc-hd">' + cmB('data-bc-back', 'Back') + '<div><h2>' + hmE(usLand(code)) + '</h2></div>' + bcPick() + '</div>'; if (!box.querySelector('.bc-hd') || box.dataset.bc !== code) box.innerHTML = head + usWait; box.dataset.bc = code;
+  const { data: d, error } = await db.rpc('panel_country_page', { p_code: code, ...bcSpan(bcDates) }).then((x) => x, () => ({ error: {} })); if (seq !== bcSeq || pnTab !== 'biz' || bcPath() !== code) return;
+  if (error || !d) { box.innerHTML = head + bcErr; return; }
+  const tile = (l, v) => (bcNum(v) ? '<div class="card bz-tile"><p><span>' + l + '</span></p><b>' + bcNum(v) + '</b></div>' : ''), row = (l, v) => (bcNum(v) ? '<div class="bz-row"><span>' + hmE(l) + '</span><b>' + bcNum(v) + '</b></div>' : ''), sec = (t, b, c) => (b ? '<section class="bz-sec"><h2>' + t + '</h2><div class="' + (c || 'card bz-list') + '">' + b + '</div></section>' : '');
+  const M = d.months || [], max = Math.max(1, ...M.map((m) => Number(m.n))), mon = (m) => TM_MON[Number(m.month.slice(5, 7)) - 1].slice(0, 3), bars = M.some((m) => Number(m.n)) ? M.map((m) => '<div><b>' + bcNum(m.n) + '</b><i style="height:' + Math.round(130 * m.n / max) + 'px"></i><span>' + mon(m) + '</span></div>').join('') : '';
+  const C = d.cities || [], few = C.length > 6 ? C.slice(0, 5) : C, more = C.slice(few.length), cities = few.map((c) => row(c.name, c.n)).join('') + (more.length ? row(more.length + ' more cities', more.reduce((n, c) => n + Number(c.n), 0)) : '') + row('Not known', d.no_city);
+  const tiles = tile('Accounts', d.accounts) + tile('New accounts', d.new);
+  box.innerHTML = head + (tiles ? '<div class="bz-tiles">' + tiles + '</div>' : '') + sec('Active each month', bars, 'card bc-bars') + sec('What people did', row('Places saved', d.saved) + row('Check-ins', d.check_ins) + row('Going to an event', d.going)) + sec('Cities', cities); if (!box.querySelector('.bz-tiles, .bz-sec')) box.insertAdjacentHTML('beforeend', '<p class="hm-none">No accounts in these dates.</p>');
+}
+$('pane-biz').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const d = b.dataset; if (d.bc) bcGo(d.bc); else if ('bcBack' in d) bcGo(''); else if ('bcAll' in d) { bcAll = true; bcTable(); const n = document.querySelectorAll('#bc-list [data-bc]')[5]; if (n) n.focus({ preventScroll: true }); } else if ('bcAgain' in d) { if (bcPath()) bcPage(bcPath()); else bcLoad(); } });
+$('pane-biz').addEventListener('input', (ev) => { if (ev.target.id === 'bc-q') { bcQ = ev.target.value; bcTable(); } });
+$('pane-biz').addEventListener('change', async (ev) => { if (!('bcDates' in ev.target.dataset)) return; bcDates = ev.target.value; await (bcPath() ? bcPage(bcPath()) : bcLoad()); const s = document.querySelector('#bz-main [data-bc-dates]'); if (s) s.focus({ preventScroll: true }); });
 async function bzLoad() {
+  if (bcPath()) { bcPage(bcPath()); return; } bcSeq++; delete $('bz-main').dataset.bc;
   pnSkel('bz-main');
-  try { const { data, error } = await db.rpc('panel_business'); if (error) throw error; bzData = data || {}; bzRender(); }
-  catch (e) { $('bz-main').innerHTML = '<p class="err">We couldn’t load the business numbers. <button class="linkish" type="button" id="bz-retry">Try again</button></p>'; $('bz-retry').onclick = bzLoad; }
+  try { const { data, error } = await db.rpc('panel_business'); if (bcPath()) return; if (error) throw error; bzData = data || {}; bzRender(); }
+  catch (e) { if (bcPath()) return; $('bz-main').innerHTML = '<p class="err">We couldn’t load the business numbers. <button class="linkish" type="button" id="bz-retry">Try again</button></p>'; $('bz-retry').onclick = bzLoad; }
 }
 // P-001 (11): a money figure only when its row says MYR (Penny's payroll_monthly read 8.9 'months', drawn as RM9).
 const bzNum = (k, unit) => { const f = ((bzData || {}).feed || {})[k]; if (unit && f && f.unit && String(f.unit).toUpperCase() !== unit) return null; const v = f && f.value != null && String(f.value).trim() !== '' ? Number(f.value) : NaN; return Number.isFinite(v) ? v : null; };
@@ -21614,7 +21660,7 @@ function bzRender() {
   const order = ['doc_statutory_records', 'doc_records_register', 'doc_registrations', 'doc_bank', 'doc_invoices', 'doc_finance_tracker'], at = (k) => (order.indexOf(k) + 1 || 99);
   const docs = Object.keys(feed).filter((k) => /^doc_/.test(k) && feed[k].label && /^https:\/\/[^\s"'<>]+$/.test(val(k))).sort((a, b) => at(a) - at(b)).map((k) => '<div class="bz-row"><span>' + E(feed[k].label) + '</span><a class="hm-b" href="' + E(val(k)) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + E(feed[k].label) + '">Open</a></div>').join('');
   const two = (a, b) => (a || b ? '<div class="bz-two">' + a + b + '</div>' : '');
-  $('bz-main').innerHTML = (tiles ? '<div class="bz-tiles">' + tiles + '</div>' : '') + sec('Where the cash is', where) + sec('Goals', goals, 'bz-goals') + two(sec('Payroll and dues', pay), sec('Owed to you', owed)) + two(sec('Company', co), sec('Company documents', docs)) || '<p class="hm-none">No business numbers yet</p>';
+  $('bz-main').innerHTML = (tiles ? '<div class="bz-tiles">' + tiles + '</div>' : '') + sec('Where the cash is', where) + sec('Goals', goals, 'bz-goals') + '<div id="bc-sec"></div>' + two(sec('Payroll and dues', pay), sec('Owed to you', owed)) + two(sec('Company', co), sec('Company documents', docs)); if (!$('bz-main').querySelector('.bz-tiles, .bz-sec')) $('bz-main').insertAdjacentHTML('afterbegin', '<p class="hm-none">No business numbers yet</p>'); bcLoad();
 }
 /* ── HOST-1612 Events > Suna events (Brian approved 16 Dec 13:43; claude/design/suna-events-1612/suna-events-panel.png) ──
    Suna's own events: list (Upcoming / Past / Drafts), New / Edit in the side sheet, the event page (numbers, tickets, Open the
@@ -23803,6 +23849,7 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
       if (which === 'spots' && pnTab === 'spots' && !pnPop && pzPath()) { pzGo(''); return; }
       if (which === 'users' && pnTab === 'users' && !pnPop && usPath()) { usGo(''); return; }   // P-029
       if (pnTab === 'lands' && !pnPop && cyDirty()) { cyLeave(() => switchTab(which)); return; }   // P-053: never drops changes without asking
+      if (which === 'biz' && pnTab === 'biz' && !pnPop && bcPath()) { bcGo(''); return; }   // P-028: the menu leaves a country
       if (which === 'lands' && pnTab === 'lands' && !pnPop && cyPath()) { cyGo(''); return; }
       if (which === 'lands' && pnTab !== 'lands') { cySub = cyKeep; cyKeep = ''; }
       if (which === 'users' && pnTab !== 'users') { usSub = usKeep; usKeep = ''; }
@@ -23815,7 +23862,7 @@ $('pn-sheet').onclick = (ev) => { if (ev.target.id === 'pn-sheet') $('pn-sheet')
     pnTab = which;   // W-440's New count preload moved into pnBadges (W-439c)
     pnHead(which); pnSide();
     if (which === 'events') erFromPath();   // W-442: /panel/events/<event>/team opens the results
-    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'camp' && /^\/panel\/campaigns\/./.test(location.pathname)) { /* a campaign's own address stays */ } else if (which === 'newp' && NP_PATH.test(location.pathname)) { /* P-007: a place's own address stays */ } else if (which === 'lands' && CY_PATH.test(location.pathname)) { /* P-053: a country's own address stays */ } else if (which === 'users' && US_PATH.test(location.pathname)) { /* P-029: a person's own address stays */ } else if (which === 'spots' && PZ_PATH.test(location.pathname)) { /* a place's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
+    if (which === 'plead' && /^\/panel\/leads\//.test(location.pathname)) { /* a lead's own address stays */ } else if (which === 'camp' && /^\/panel\/campaigns\/./.test(location.pathname)) { /* a campaign's own address stays */ } else if (which === 'newp' && NP_PATH.test(location.pathname)) { /* P-007: a place's own address stays */ } else if (which === 'biz' && BC_PATH.test(location.pathname)) { /* P-028: a country's own address stays */ } else if (which === 'lands' && CY_PATH.test(location.pathname)) { /* P-053: a country's own address stays */ } else if (which === 'users' && US_PATH.test(location.pathname)) { /* P-029: a person's own address stays */ } else if (which === 'spots' && PZ_PATH.test(location.pathname)) { /* a place's own address stays */ } else if (which === 'suna' && SN_PATH.test(location.pathname)) { /* HOST-1612: an event's own address stays */ } else if (which === 'events' && ER_PATH.test(location.pathname)) { /* W-442: an event's team results stay */ } else if (location.pathname.startsWith('/panel') && !pnPop) { const to = pnPath(which); if (to && to !== location.pathname) history.pushState({ pn: which }, '', to + location.search + (which === 'events' && /^#event=/.test(location.hash) ? location.hash : '')); }
   };
   const rs = renderSide; renderSide = async function () { if (pnSide()) return; return rs(); };
   // Counts arrive after the page draws: when a *-count badge changes, the sidebar and the tabs redraw (once a frame).
