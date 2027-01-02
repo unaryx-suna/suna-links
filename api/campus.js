@@ -28,7 +28,7 @@ export async function readShop(id, fetchImpl = fetch) {
     const shop = { id, name: String(l.name).slice(0, 80) };
     if (l.latitude == null || l.longitude == null) return shop;
     try {
-      const o = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/offers_near`, { method: 'POST', headers, body: JSON.stringify({ lat: l.latitude, lng: l.longitude }), signal: AbortSignal.timeout(3000) });
+      const o = await fetchImpl(`${SUPABASE_URL}/rest/v1/rpc/offers_near`, { method: 'POST', headers, body: JSON.stringify({ p_lat: l.latitude, p_lng: l.longitude }), signal: AbortSignal.timeout(3000) });
       const mine = o.ok ? (await o.json()) : [];
       const hit = Array.isArray(mine) ? mine.find((x) => x && x.landmark_id === id && x.big) : null;
       if (hit) Object.assign(shop, { big: String(hit.big).slice(0, 12), small: String(hit.small || '').slice(0, 24), students_only: hit.students_only === true });

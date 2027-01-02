@@ -10,6 +10,7 @@ let down = false, asked = [];
 const fake = async (u, o = {}) => { u = String(u); asked.push([u, o.body]); const j = (d, s = 200) => new Response(JSON.stringify(d), { status: s });
   if (u.includes('/landmarks?')) { assert(u.includes('is_hidden=eq.false')); const id = u.match(/id=eq\.([0-9a-f-]+)/)[1]; return j(names[id] ? [{ id, name: names[id], latitude: 3.06, longitude: 101.6 }] : []); }
   if (down) return j({ message: 'no function' }, 404);
+  if (JSON.stringify(JSON.parse(o.body)) !== '{"p_lat":3.06,"p_lng":101.6}') return j({ message: 'no function with these names' }, 404);   // as live: other names find no function
   return j([{ landmark_id: ID, big: '10% off', small: 'your bill', students_only: false, on_now: true }, { landmark_id: LONG, big: '1 free drink', small: 'with any nasi lemak set', students_only: true }]); };
 globalThis.fetch = fake;
 const get = async (path, ua = 'iPhone') => { let out = {}, h = {}; await handler({ url: path, headers: { 'user-agent': ua } }, { setHeader: (k, v) => { h[k] = v; }, status(s) { out.s = s; return this; }, end(b) { out.b = b; } }); return { ...out, h }; };
