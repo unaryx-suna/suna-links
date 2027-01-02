@@ -3671,7 +3671,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v319';
+const BUILD = 'field-v320';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -19874,7 +19874,7 @@ function erVenueState(v, scans, now) {
 }
 /** What they're told when the ID isn't approved (sent as the reason, shown in the app). Pure. */
 function erIcMessage(why, doc = 'MyKad') {
-  return { 'Photo blurry': 'The photo of your ' + doc + ' is blurry. Take a new one in good light and send it again.', 'Name doesn’t match': 'The name doesn’t match your ' + doc + '. Check it and send it again.', 'Under 18': 'Scan and Earn is for 18 and over.', Other: 'We couldn’t check your details. Check them and send them again.' }[why] || '';
+  return { 'Photo blurry': 'The photo of your ' + doc + ' is blurry. Take a new one in good light and send it again.', 'Name doesn’t match': 'The name doesn’t match your ' + doc + '. Send it again.', 'Under 18': 'Scan and Earn is for 18 and over.', Other: 'Please send your details again.' }[why] || '';
 }
 /** What they're told when banned. Pure. */
 function erBanMessage(why, payChecked, checkedSen) {
