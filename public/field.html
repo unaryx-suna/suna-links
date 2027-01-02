@@ -1957,6 +1957,7 @@
   .sh-ev { min-height: 48px; border-radius: 10px; border: 1px solid var(--line); background: #1A1C1B; color: #fff; font-size: 12px; font-weight: 800; text-align: left; padding: 6px 8px; cursor: pointer; display: block; width: 100%; margin-bottom: 4px; }
   .sh-ev small { display: block; color: var(--muted); font-weight: 600; margin-top: 2px; } .sh-evcol { display: flex; flex-direction: column; }
   .sh-cell.wk { background: #fff; color: #140F2E; font-size: 12.5px; } .sh-cell.na { background: transparent; color: var(--muted); font-size: 12px; border-style: dashed; }
+  .te-in { display: flex; align-items: center; gap: 12px; } .te-b { width: auto !important; min-height: 44px !important; margin: 0 !important; padding: 0 16px !important; border-radius: 999px !important; } #te-going .av-r { min-height: 60px; } #te-msg { margin: 0 0 12px; }
   .te-need { color: var(--muted); font-size: 13px; margin: 0; } .te-need::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #E5484D; margin-right: 6px; }
   .sm-mylink { margin-top: 12px; }
   .sm-link .r2 { display: flex; gap: 8px; margin-top: 10px; } .sm-link .r2 button { min-height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; width: auto; }
@@ -3311,6 +3312,7 @@
   <div role="dialog" aria-labelledby="te-h" class="av-sheet">
     <div class="tm-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1 id="te-h" style="margin-top:0"></h1><p class="sub" id="te-sub"></p></div><button class="linkish" type="button" id="te-x">Close</button></div>
     <h2 class="sec-h">Going</h2><div class="card av-card" id="te-going"></div>
+    <p class="err" id="te-msg" role="alert" hidden></p>
     <p class="te-need" id="te-need" hidden></p>
     <button class="ghost" type="button" id="te-results" style="margin-top:16px;width:100%">Team results</button>
   </div>
@@ -14367,13 +14369,13 @@ let scToast = null;
 async function scSave(eventId, on, apply) {
   apply(on);
   const { error } = await db.from('world_events').update({ shows_children: on }).eq('id', eventId);
-  if (error) { apply(!on); return false; }
+  if (error) { apply(!on); plToast('Didn’t save. Try again.'); return false; }
   if (scToast) scToast.remove();
   const t = document.createElement('div'); t.className = 'wt-toast'; t.setAttribute('role', 'status');
   t.append(wtToastText(on ? 'Poster kept off the website' : 'Poster back on the website'));
   const u = document.createElement('button'); u.type = 'button'; u.textContent = 'Undo'; t.appendChild(u); document.body.appendChild(t); scToast = t;
   const timer = setTimeout(() => { t.remove(); if (scToast === t) scToast = null; }, WT_UNDO_MS);
-  u.onclick = async () => { clearTimeout(timer); t.remove(); scToast = null; apply(!on); const r = await db.from('world_events').update({ shows_children: !on }).eq('id', eventId); if (r.error) apply(on); };
+  u.onclick = async () => { clearTimeout(timer); t.remove(); scToast = null; apply(!on); const r = await db.from('world_events').update({ shows_children: !on }).eq('id', eventId); if (r.error) { apply(on); plToast('Didn’t save. Try again.'); } };
   return true;
 }
 function wtBadge() { hmCount(); renderSide(); }
@@ -14390,7 +14392,7 @@ $('hm-all').addEventListener('click', (ev) => {
   const tp = ev.target.closest('[data-wt-tp]');
   if (tp) { const it = wtItems.find((x) => x.key === wtSel); if (!it || !(it.p || it.kind === 'extra') || tp.disabled) return; tp.disabled = true;   // W-423 / W-426b: Brian decides
     (it.kind === 'extra' ? db.rpc('staff_extra_decide', { p_staff: it.staff, p_day: it.day, p_approve: tp.dataset.wtTp === 'yes' }) : db.rpc('team_proposal_decide', { p_id: it.p.id, p_approve: tp.dataset.wtTp === 'yes' })).then(({ data, error }) => {
-      if (error || !data || !data.ok) { tp.disabled = false; return; }
+      if (error || !data || !data.ok) { tp.disabled = false; plToast('Didn’t save. Try again.'); return; }
       wtTeamItems = wtTeamItems.filter((x) => x.key !== it.key); wtItems = wtItems.filter((x) => x.key !== it.key); wtSel = null; teWeek = null; renderWait(); }); return; }
   const eab = ev.target.closest('[data-ea]');
   if (eab) { const it = wtItems.find((x) => x.key === wtSel); if (it && it.kind === 'evask' && !eab.disabled) eaDecide(it, eab.dataset.ea === 'yes', eab); return; }   // W-443
@@ -16842,7 +16844,7 @@ $('ta-form').onsubmit = async (e) => {
 
 /* W-423 (admin): Team hours with Edit; an Events row (the team's events, 'Needs N more' under 2); the event panel with who's
    going and Add for the others; a day without a shift shows Working / Not available from the person's availability. */
-let teWeek = null, teEvents = [], teJoins = [], teProps = [];
+let teWeek = null, teEvents = [], teJoins = [], teProps = [], teAt = null;
 async function teLoadWeek(force) {
   if (!force && teWeek === tmWeekMon) return false;
   teWeek = tmWeekMon; const from = new Date(tmWeekMon + 'T00:00:00+08:00').toISOString(), to = new Date(Date.parse(from) + 7 * 86400000).toISOString();
@@ -16860,13 +16862,18 @@ function teOpen(id) {
   const going = teJoins.filter((j) => j.event_id === id);
   const pr = teProps.find((x) => x.kind === 'event' && x.event_id === id);
   $('te-going').innerHTML = tmStaff.map((p) => { const j = going.find((x) => x.staff_id === p.id);
-    return '<div class="av-r"><b>' + tmEsc(p.name.split(' ')[0]) + '</b>' + (j ? '<span class="av-st">Joined</span>' : '<button type="button" class="ghost" data-te-add="' + tmEsc(p.id) + '" style="width:auto;min-height:34px;padding:0 14px;border-radius:999px">Add</button>') + '</div>'; }).join('')
+    return '<div class="av-r"><b>' + tmEsc(p.name.split(' ')[0]) + '</b>' + (j ? '<span class="te-in"><span class="av-st">Joined</span><button type="button" class="ghost te-b" data-te-off="' + tmEsc(p.id) + '" aria-label="Remove ' + tmEsc(p.name.split(' ')[0]) + '">Remove</button></span>' : '<button type="button" class="ghost te-b" data-te-add="' + tmEsc(p.id) + '" aria-label="Add ' + tmEsc(p.name.split(' ')[0]) + '">Add</button>') + '</div>'; }).join('')
     + (pr ? '<div class="av-r av-ev"><span><b>' + tmEsc(avWin(pr)) + '</b><small>Agreed: ' + tmEsc(pr.agreed.join(', ')) + '</small></span>' + avStepHtml(pr) + '</div>' : '');
   $('te-results').onclick = () => { $('te-sheet').hidden = true; erOpen(id, true); };   // W-442 (4)
   const need = avNeeds(going.length); $('te-need').hidden = !need; $('te-need').textContent = 'Needs ' + need + ' more. Events need at least 2 people.';
-  $('te-going').onclick = async (ev) => { const b = ev.target.closest('[data-te-add]'); if (!b) return;
-    const { data, error } = await db.rpc('staff_event_join', { p_event: e.id, p_staff: b.dataset.teAdd }); if (error || !data || !data.ok) return;
-    teJoins.push({ event_id: e.id, staff_id: b.dataset.teAdd }); teOpen(e.id); renderShifts(); };
+  $('te-msg').hidden = true; teAt = id;
+  $('te-going').onclick = async (ev) => { const b = ev.target.closest('.te-b'); if (!b || b.disabled) return;   // P-073: waits while it saves, says why when it can't, and Remove takes somebody off again
+    const on = 'teAdd' in b.dataset, who = b.dataset.teAdd || b.dataset.teOff, all = $('te-going').querySelectorAll('.te-b'); for (const x of all) x.disabled = true; b.textContent = on ? 'Adding…' : 'Removing…'; $('te-msg').hidden = true;
+    const { data, error } = await db.rpc(on ? 'staff_event_join' : 'staff_event_leave', { p_event: e.id, p_staff: who }).then((r) => r, () => ({ error: {} })), ok = !error && data && (data.ok || !on);   // already off is fine
+    if (ok) { teJoins = teJoins.filter((j) => !(j.event_id === e.id && j.staff_id === who)); if (on) teJoins.push({ event_id: e.id, staff_id: who }); renderShifts(); }
+    if ($('te-sheet').hidden || teAt !== id) { if (!ok) plToast('Didn’t save. Try again.'); return; }
+    if (ok) { teOpen(id); const n = $('te-going').querySelector('[data-te-' + (on ? 'off' : 'add') + '="' + who + '"]'); if (n) n.focus({ preventScroll: true }); return; }
+    for (const x of all) x.disabled = false; b.textContent = on ? 'Add' : 'Remove'; $('te-msg').hidden = false; $('te-msg').textContent = ({ staff: 'They aren’t on the team any more.', event: 'This event was cancelled or deleted.' })[data && data.reason] || 'Didn’t save. Try again.'; };
   $('te-sheet').hidden = false;
 }
 $('te-x').onclick = () => { $('te-sheet').hidden = true; };
@@ -17259,14 +17266,14 @@ async function scNewSave(useIt) {
   const p = { name, start_time: start, end_time: end, venue: scNew.place ? scNew.place.name || null : null, latitude: scNew.place ? scNew.place.lat : null, longitude: scNew.place ? scNew.place.lng : null,
     venue_landmark_id: scNew.place ? scNew.place.id : null, ticket_price: price ? Number(price) : null, is_test: false, publish: !!(useIt && scNew.map && scNew.place), image_url: scNew.photo || null };   // 'Hosted by' shows on the card only: no event field for it yet (FOR DEX)
   const { data, error } = await db.rpc('panel_hosted_event_save', { p });
-  if (!error && data && data.id) await db.rpc('panel_hosted_event_set_host', { p_event: data.id, p_staff: scNew.host === 'one' ? tmCell.p.id : null, p_everyone: scNew.host === 'day' }).then(() => {}, () => {});   // W-452d: Hosted by, kept on the event (Dex 14:3x)
+  let hostOk = true; if (!error && data && data.id) hostOk = await db.rpc('panel_hosted_event_set_host', { p_event: data.id, p_staff: scNew.host === 'one' ? tmCell.p.id : null, p_everyone: scNew.host === 'day' }).then((r) => !r.error && !(r.data && r.data.error), () => false);   // W-452d: Hosted by, kept on the event (Dex 14:3x)
   btn.disabled = false;
   if (error || !data || data.error) { err(({ name_required: 'Add a name.', start_required: 'Pick when it starts.', place_required: 'Add a place to put it on the map.', bad_price: 'Use a number for the price.' })[data && data.error] || 'That didn’t save. Please try again.'); return; }
   if (!useIt) { scNewBack(); $('sc-made').hidden = false; $('sc-made').textContent = 'Saved as a draft in Events > Suna events.'; return; }
   const ev = { id: data.id, name, start_time: start, end_time: end, venue: p.venue, image_url: p.image_url, host, host_everyone: scNew.host === 'day' };
   scMade = ev; teEvents = teEvents.concat(ev); scWhere.kind = 'event'; scWhere.eventId = data.id;
   scNewBack(); scWhereDraw();
-  $('sc-made').hidden = false; $('sc-made').textContent = 'Event made. ' + (data.status === 'approved' ? 'It’s on the map.' : 'It’s on the map once it has a place.');
+  $('sc-made').hidden = false; $('sc-made').textContent = 'Event made. ' + (data.status === 'approved' ? 'It’s on the map.' : 'Only the team sees it.') + (hostOk ? '' : ' Who hosts it didn’t save.');
 }
 $('sc-n-ph-btn').onclick = () => $('sc-n-ph').click();
 $('sc-n-ph').onchange = async function () { const file = this.files && this.files[0]; if (!file) return;
@@ -19422,7 +19429,7 @@ async function tpDetailsClick(ev, p, rows) {
   if (sh) { const v = sh.closest('.md-r').querySelector('[data-secret]'), open = sh.textContent === 'Show'; v.textContent = open ? v.dataset.secret : mdMask(v.dataset.secret); sh.textContent = open ? 'Hide' : 'Show'; return; }
   const cp = ev.target.closest('[data-copy]'); if (cp) { mdCopy(cp.dataset.copy, cp); return; }
   const ok = ev.target.closest('[data-ok]');
-  if (ok) { ok.disabled = true; await db.rpc('staff_payroll_confirm', { p_staff: p.id, p_keys: [ok.dataset.ok] }).then((r) => r, () => null); tpDetailsDraw(p); return; }
+  if (ok) { ok.disabled = true; const r = await db.rpc('staff_payroll_confirm', { p_staff: p.id, p_keys: [ok.dataset.ok] }).then((x) => x, () => null); if (!r || r.error || (r.data && r.data.ok === false)) { ok.disabled = false; plToast('Didn’t save. Try again.'); return; } tpDetailsDraw(p); return; }
   if (ev.target.closest('[data-ed-x]')) { tpDetailsDraw(p); return; }
   const sv = ev.target.closest('[data-ed-save]'); if (sv) { tpDetailsSave(p, rows[Number(sv.dataset.edSave)], sv.closest('.md-r')); return; }
   const ed = ev.target.closest('[data-ed]'); if (!ed) return;
@@ -19719,7 +19726,7 @@ $('tp-hours-list').onclick = async (ev) => {
   if (e) { hrPopOpen(e, tpPerson, e.dataset.hrEd, e.dataset.id || null, e.dataset.day); return; }
   const x = ev.target.closest('[data-hr-x]');
   if (x && tpPerson) { x.disabled = true; const { data } = await db.rpc('staff_extra_decide', { p_staff: tpPerson.id, p_day: x.dataset.day, p_approve: x.dataset.hrX === 'yes' }).then((r) => r, () => ({ data: null }));
-    if (!data || !data.ok) { x.disabled = false; return; } tpHoursDraw(tpPerson); tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {}); wtTeamItems = wtTeamItems.filter((i) => !(i.kind === 'extra' && i.staff === tpPerson.id && i.day === x.dataset.day)); }
+    if (!data || !data.ok) { x.disabled = false; plToast('Didn’t save. Try again.'); return; } tpHoursDraw(tpPerson); tmLoadTeam().then(() => { renderTeam(); renderShifts(); }).catch(() => {}); wtTeamItems = wtTeamItems.filter((i) => !(i.kind === 'extra' && i.staff === tpPerson.id && i.day === x.dataset.day)); }
 };
 function hrPopOpen(anchor, p, kind, id, day) {
   const r = tpRows.find((x) => x.day === day) || {};
@@ -20001,7 +20008,7 @@ function lbPanel() {
   sd.onclick = async (ev) => {
     if (ev.target.closest('[data-er-x]')) { lbSel = null; erSide(null, 'lb'); for (const tr of document.querySelectorAll('#lb-main tr.on')) tr.classList.remove('on'); return; }
     const c = ev.target.closest('[data-lb-copy1]'); if (c) { lbCopy(c, LB_WEB + lbUrl(r.link_ct)); return; }
-    const d = ev.target.closest('[data-lb-dl]'); if (d) { d.disabled = true; try { const svg = await (await fetch(LB_QR + encodeURIComponent(r.link_ct))).text(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.download = 'suna-' + r.link_ct + '.svg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } catch (e) { /* offline */ } d.disabled = false; }
+    const d = ev.target.closest('[data-lb-dl]'); if (d) { d.disabled = true; try { const svg = await (await fetch(LB_QR + encodeURIComponent(r.link_ct))).text(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.download = 'suna-' + r.link_ct + '.svg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); } catch (e) { plToast('Didn’t download. Try again.'); } d.disabled = false; }
   };
 }
 /* The staff Me card: their own week only. */
@@ -20646,7 +20653,7 @@ async function erMembers() {
   $('er-main').onclick = (ev) => { if (seList(ev, draw, (v) => { erMemberFilter = v || null; })) return; const b = ev.target.closest('[data-er-m]'); if (!b) return; const m = all.find((x) => x.user_id === b.dataset.erM); erSel = m.user_id; if (b.dataset.k === 'ban') erBan(m); else erMember(m.user_id); if (!DK.matches) $('er-side').scrollIntoView({ block: 'start' }); };
 }
 async function erMember(uid) {
-  const [{ data: m0, error }, docs] = await Promise.all([db.rpc('earn_member_detail', { p_user: uid }), erDocs([uid])]); if (error || !m0) return; const m = { ...m0, ...(docs[uid] || {}) };
+  const [{ data: m0, error }, docs] = await Promise.all([db.rpc('earn_member_detail', { p_user: uid }), erDocs([uid])]); if (error || !m0) { plToast('Couldn’t open them. Try again.'); return; } const m = { ...m0, ...(docs[uid] || {}) };
   const viewer = await tpIsViewer(), led = m.earnings || [], sum = (f) => led.filter(f).reduce((a, x) => a + (x.amount_sen || 0), 0);
   const earned = sum((x) => x.kind !== 'cashout' && x.status !== 'void' && !erIsTransfer(x)), waiting = sum((x) => x.kind !== 'cashout' && x.status === 'checking'), checked = sum((x) => x.kind !== 'cashout' && x.status === 'ready'), paid = sum((x) => x.kind === 'cashout' && x.status === 'paid');
   await erHandles([uid]); const head = erSideHead(erWho(uid, erFirst(m.full_name))) + erSt(m.status, { ...ER_MSTATE, checking: [erDocWord(m, 1) + ' to check', 'wait'] });
@@ -20950,7 +20957,7 @@ function avRender() {
 }
 $('av-office').onclick = async (ev) => {
   const ag = ev.target.closest('#av-agree');
-  if (ag) { const { data, error } = await db.rpc('team_agree', { p_id: ag.dataset.p }); if (!error && data && data.ok) { await avLoad(); avRender(); } return; }
+  if (ag) { const { data, error } = await db.rpc('team_agree', { p_id: ag.dataset.p }); if (!error && data && data.ok) { await avLoad(); avRender(); } else plToast('Didn’t save. Try again.'); return; }
   if (ev.target.closest('#av-propose')) tpOpen(null);
 };
 /** The propose sheet: days + from-to for the office (e = null), or a from-to inside the event. */
