@@ -1,0 +1,50 @@
+// Add, edit, delete on every list, second part (drawing approved by Brian 2 Jan 22:13, Figma Web 4815:1098): expenses and feedback. Server: panel-0301-lists-2.sql.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+let bad = 0;
+const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
+console.log('lists-2');
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch { try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ } }
+if (!chromium) console.log('  skip the browser checks: no Playwright');
+else {
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+  const srv = createServer((req, res) => { let p = new URL(req.url, 'http://x').pathname; if (p === '/field' || p === '/panel' || p.startsWith('/panel/')) p = '/field.html'; const f = new URL('./public' + p, import.meta.url); if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[(p.match(/\.[a-z]+$/) || [''])[0]] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch(), SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const root = 'http://localhost:' + srv.address().port, errs = [];
+  const panel = async (theme, w, path = '/panel/campaigns', q = '') => { const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, colorScheme: theme }); await ctx.addInitScript((x) => { if (location.protocol !== 'data:') localStorage.setItem('suna-panel-theme', x); }, theme); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(root + path + '?fixture=1' + q); await p.waitForTimeout(1900);
+    await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; }); return { ctx, p }; };
+  const shot = async (p, n, full) => { if (SHOTS) { if (full) await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(250); await p.screenshot({ path: SHOTS + '/' + n + '.png', fullPage: !!full }); } };
+  const at = (p) => p.evaluate(() => location.pathname), wide = (p) => p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1);
+  const rows = (p, sec) => p.$$eval(sec + ' .hm-r', (x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+  const rpc = (p, n) => p.evaluate((n) => window.__rpc.filter((x) => x[0] === n).map((x) => x[1]), n);
+  const txt = async (p, s) => (await p.innerText(s)).replace(/\s+/g, ' ').trim(), w8 = (p, n = 350) => p.waitForTimeout(n), X = (n) => 'f1f1f1f1-0000-4000-8000-00000000' + n, R = (n) => '[data-sx-row$="' + n + '"]', box = '.cm-box [role=dialog]';
+  const exp = async (th, w) => { const x = await panel(th, w, '/panel/team/expenses'); await x.p.waitForSelector('#sx-main .hm-r'); return x; }, fb = async (th, w) => { const x = await panel(th, w, '/panel/inbox', '&p010=1'); await x.p.click('#hm-fb [data-hm]'); await x.p.waitForSelector('#hm-fq'); return x; };
+  const tall = async (p, s) => { for (const b of await p.locator(s).all()) if (await b.isVisible()) assert.ok((await b.boundingBox()).height >= 35.5, await b.innerText()); }, pdf = { name: 'r.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') };
+  for (const [th, w] of [['light', 1440], ['dark', 1440], ['light', 390], ['dark', 390]]) {
+    await t('expenses: the list, add, edit, delete and back, ' + th + ' ' + w, async () => { const { ctx, p } = await exp(th, w), T = th + '-' + w; assert.ok(await wide(p)); await tall(p, '#sx-main .hm-r .hm-b'); await shot(p, 'expenses-' + T, true);
+      assert.match((await rows(p, '#sx-main'))[0], /Grab to the Pavilion shoot .*RM24\.50 Waiting Open Edit Delete$/);
+      await p.click('#pn-act'); await p.waitForSelector('#sf'); assert.ok(await wide(p)); await shot(p, 'expense-add-' + T);
+      const no = async (say) => { await p.click('#sf-go'); assert.equal(await txt(p, '#sf-err'), say); }; await no('Choose who it’s for.'); await p.selectOption('#sf-who', { index: 1 }); assert.equal(await p.isVisible('#sf-err'), false); await no('Say what it was for.'); await p.fill('#sf-what', 'Tape for the booth'); await no('Add the amount, like 24.50.'); await p.fill('#sf-amt', '12.5'); await no('Add the receipt.');
+      await p.setInputFiles('#sf-file', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); await w8(p); assert.equal(await txt(p, '#sf-err'), 'Use a photo (JPG, PNG or HEIC) or a PDF.'); await p.setInputFiles('#sf-file', pdf); await w8(p); assert.equal(await txt(p, '#sf-rn'), 'PDF added'); await p.click('[data-sf-k="ticket"]');
+      await p.click('#sf-go'); await w8(p, 700); const a = (await rpc(p, 'panel_expense_save'))[0]; assert.equal(a.p_id, null); assert.equal(a.p_kind, 'ticket'); assert.equal(a.p_amount_sen, 1250); assert.ok(a.p_receipt_path.startsWith(a.p_staff + '/') && a.p_receipt_path.endsWith('.pdf')); assert.equal(await txt(p, '#pl-toast'), 'Saved'); assert.ok((await rows(p, '#sx-main')).some((x) => /Tape for the booth .*RM12\.50/.test(x))); assert.equal(await p.isVisible('#sx-pane'), false);
+      await p.click(R(6001) + ' [data-sx="edit"]'); await w8(p); assert.equal(await p.inputValue('#sf-what'), 'Grab to the Pavilion shoot'); assert.equal(await p.inputValue('#sf-amt'), 'RM24.50'); assert.equal(await p.$('#sf-who'), null); assert.equal(await txt(p, '#sf-rn'), 'The one they sent'); await shot(p, 'expense-edit-' + T); await p.fill('#sf-amt', '30'); await p.click('#sf-go'); await w8(p, 700);
+      const e = (await rpc(p, 'panel_expense_save'))[1]; assert.equal(e.p_id, X(6001)); assert.equal(e.p_amount_sen, 3000); assert.equal(e.p_receipt_path, null, 'their receipt stays'); assert.match(await txt(p, R(6001)), /RM30 Waiting/);
+      await p.click(R(6001) + ' [data-sx="del"]'); assert.equal(await txt(p, box), 'Delete Grab to the Pavilion shoot? Aina won’t see it any more Keep it Delete'); await shot(p, 'expense-delete-' + T); await p.click('.cm-box [data-no]'); assert.ok(await p.$(R(6001)));
+      await p.click(R(6001) + ' [data-sx="del"]'); await p.click('.cm-box [data-yes]'); await w8(p, 600); assert.equal(await p.$(R(6001)), null); assert.match(await txt(p, '#pl-toast'), /^Deleted Undo$/); await p.click('#pl-toast button'); await w8(p, 600); assert.ok(await p.$(R(6001))); assert.deepEqual(await rpc(p, 'panel_expense_delete'), [{ p_id: X(6001), p_on: true }, { p_id: X(6001), p_on: false }]); await ctx.close(); });
+    await t('feedback: search, delete and back, ' + th + ' ' + w, async () => { const { ctx, p } = await fb(th, w), T = th + '-' + w; assert.ok(await wide(p)); await shot(p, 'feedback-' + T, true); const n = (await rows(p, '#hm-fl')).length; assert.ok(n >= 3);
+      await p.fill('#hm-fq', 'grey'); assert.equal((await rows(p, '#hm-fl')).length, 1); await p.fill('#hm-fq', 'zzz'); assert.equal(await txt(p, '#hm-fl'), 'Nothing matches'); await p.fill('#hm-fq', '');
+      const first = (await rows(p, '#hm-fl'))[0]; await p.click('#hm-fl [data-hm^="fbdel:"] >> nth=0'); assert.equal(await txt(p, box), 'Delete this feedback? Keep it Delete'); await p.click('.cm-box [data-yes]'); await w8(p); assert.equal((await rows(p, '#hm-fl')).length, n - 1); await p.click('#pl-toast button'); await w8(p); assert.equal((await rows(p, '#hm-fl'))[0], first); const c = await rpc(p, 'panel_feedback_hide'); assert.deepEqual(c.map((x) => x.p_on), [true, false]); assert.equal(c[0].p_id, c[1].p_id);
+      await p.click('#hm-fl [data-hm^="fb:"] >> nth=0'); await w8(p); await shot(p, 'feedback-one-' + T); await p.click('#hm-page [data-hm^="fbdel:"]'); await p.click('.cm-box [data-yes]'); await w8(p); assert.equal((await rows(p, '#hm-fl')).length, n - 1, 'back on the list'); await ctx.close(); });
+  }
+  await t('approved and paid ones have no Edit and no Delete; a turned down one has both', async () => { const { ctx, p } = await exp('light', 1440); await p.click('[data-sx-chip="all"]'); for (const [n, k] of [[6004, 0], [6006, 0], [6003, 2], [6001, 2]]) assert.equal(await p.locator(R(n) + ' :is([data-sx="edit"], [data-sx="del"])').count(), k, String(n)); await shot(p, 'expenses-all', true); await p.fill('#sx-q', 'klang'); assert.equal((await rows(p, '#sx-main')).length, 1); assert.equal(await p.evaluate(() => document.activeElement.id), 'sx-q'); await p.fill('#sx-q', 'zzz'); assert.match(await txt(p, '#sx-main'), /Nothing matches$/); await ctx.close(); });
+  await t('the server says no: it says why and keeps what was typed', async () => { const { ctx, p } = await exp('light', 1440); await p.click(R(6001) + ' [data-sx="edit"]'); await p.fill('#sf-what', 'New words'); for (const [m, say] of [['locked', 'It’s approved already, so it can’t be changed.'], ['gone', 'It’s deleted.'], ['zz', 'Didn’t save. Try again.']]) { await p.evaluate((m) => { window.__sxNo = m; }, m); await p.click('#sf-go'); await w8(p); assert.equal(await txt(p, '#sf-err'), say); assert.equal(await p.inputValue('#sf-what'), 'New words'); }
+    await p.click('#sf [data-sx="form-no"] >> nth=0'); assert.equal(await p.isVisible('#sx-pane'), false); await p.evaluate(() => { window.__sxNo = 'locked'; }); await p.click(R(6001) + ' [data-sx="del"]'); await p.click('.cm-box [data-yes]'); await w8(p); assert.match(await txt(p, box), /It’s approved already, so it can’t be deleted\./); await ctx.close(); });
+  await t('no page errors', () => assert.deepEqual(errs, []));
+  await browser.close(); srv.close();
+}
+console.log(bad ? '\n' + bad + ' failed' : '\nall passed');
+process.exit(bad ? 1 : 0);

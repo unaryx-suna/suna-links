@@ -24,7 +24,7 @@ else {
     const list = await text(p, '#hm-page'); assert.equal((list.match(/Unsubscribe page/g) || []).length, 4, list);
     for (const s of ['Not near me, too many emails, I stopped using Suna: The events are all in KL. I live in Ipoh.', 'Only on Fridays please.', 'Dark map please.']) assert.ok(list.includes(s), s + ' in ' + list);
     assert.ok(await wide(p)); if (SHOTS) await p.screenshot({ path: SHOTS + '/unsub-list-' + tag + '.png', fullPage: true });
-    const open = async (has) => { await p.locator('#hm-page .hm-r', { hasText: has }).locator('[data-hm]').click(); await p.waitForTimeout(250); return text(p, '#hm-page'); }, back = async () => { await p.locator('#hm-page button', { hasText: 'Back' }).first().click(); await p.waitForTimeout(400); };
+    const open = async (has) => { await p.locator('#hm-page .hm-r', { hasText: has }).locator('[data-hm^="fb:"]').click(); await p.waitForTimeout(250); return text(p, '#hm-page'); }, back = async () => { await p.locator('#hm-page button', { hasText: 'Back' }).first().click(); await p.waitForTimeout(400); };
     let one = await open('Not near me'); if (SHOTS) await p.screenshot({ path: SHOTS + '/unsub-one-' + tag + '.png', fullPage: true });
     assert.match(one, /Unsubscribe page @mei\.w The events are all in KL\. I live in Ipoh\. Emails they still get News from Suna Why Not near me, too many emails, I stopped using Suna Sent/); assert.doesNotMatch(one, /Screen/); assert.ok(await wide(p)); await back();
     one = await open(/^\s*Too many emails/); assert.match(one, /Unsubscribe page @jun\.wei Emails they still get None Why Too many emails/, one); await back();
