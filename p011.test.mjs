@@ -39,7 +39,7 @@ else {
     assert.deepEqual(await txt(p, '.bz-sec h2'), ['Where the cash is', 'Goals', 'Countries', 'Payroll and dues', 'Owed to you', 'Company', 'Company documents']);
     const all = await main(p); for (const s of ['Maybank RM31,900 Estimate ' + D(12), 'Airwallex RM6,300 ' + D(7), 'People 4 Payroll a month RM7,200 Next pay day Tue 5 Jan EPF, SOCSO, EIS and PCB due Fri 15 Jan', 'Company costs you paid RM4,150 Director’s loans RM12,000', 'Company Example Sdn. Bhd. Registration number 202601012345 Tax number C 1234567890 Employer numbers EPF 012345678 and SOCSO B1234 D-U-N-S number 12-345-6789 Incorporated 10 Dec 2026 Company secretary Example Secretaries Share capital RM3,000 Bank accounts Maybank and Airwallex']) assert.ok(all.includes(s), s);
     assert.doesNotMatch(all, /Waiting on you|Marketing|Updated|Penny|Not a link|Example Person|·/); assert.deepEqual(await txt(p, '.bz-d.bad'), [D(12), D(12), D(12), D(12)]);
-    const docs = await p.$$eval('#bz-main a', (e) => e.map((x) => [x.getAttribute('aria-label'), x.target, x.rel, x.href])); assert.equal(docs.length, 4); assert.match(docs[0][0], /^Open Certificate of incorporation/); for (const x of docs) { assert.equal(x[1], '_blank'); assert.match(x[2], /noopener/); assert.match(x[3], /^https:/); }
+    const docs = await p.$$eval('#bz-main .bz-row a', (e) => e.map((x) => [x.getAttribute('aria-label'), x.target, x.rel, x.href])); assert.equal(docs.length, 4); assert.match(docs[0][0], /^Open Certificate of incorporation/); for (const x of docs) { assert.equal(x[1], '_blank'); assert.match(x[2], /noopener/); assert.match(x[3], /^https:/); }
     assert.ok(await wide(p)); assert.deepEqual(await p.evaluate(low, '#bz-main'), []); if (w === 390) assert.deepEqual(await small(p), []);
     assert.deepEqual(await p.$$eval('#bz-main *', (e) => e.filter((x) => x.offsetParent && [...x.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) && parseFloat(getComputedStyle(x).fontSize) < 14).map((x) => x.textContent)), []); await shot(p, 'business-' + tag, 1);
     await redo(p, 'for (const f of Object.values(feed)) f.as_of = a', day(2)); assert.equal(await p.locator('.bz-d.bad').count(), 0); await shot(p, 'business-fresh-' + tag, 1); await ctx.close();
@@ -51,6 +51,10 @@ else {
     await redo(p, 'd.feed = {}; d.live = {}'); await p.waitForSelector('#bc-list .bc-r'); assert.match(await main(p), /^No business numbers yet Countries /); assert.equal(await p.$$eval('#bz-main h2', (e) => e.length), 1);   // P-028: Countries has its own numbers
     await p.evaluate(() => { window.__r = db.rpc; db.rpc = () => Promise.resolve({ error: { message: 'x' } }); return bzLoad(); }); assert.match(await main(p), /couldn’t load the business numbers/i); await p.evaluate(() => { db.rpc = window.__r; }); await p.click('#bz-retry'); await p.waitForTimeout(500); assert.match(await main(p), /RM38,200/); await ctx.close();
     const z = await panel('dark', 1440, '/panel/business', '&as=staff'); assert.equal(await z.p.locator('.bz-tile').count(), 0); await z.ctx.close();
+  });
+  await t('one line to the finance sheet, only when the server gives a Google sheet', async () => {
+    const { ctx, p } = await panel('light', 1440, '/panel/business'), l = p.locator('.bz-sh a'); assert.equal(await l.innerText(), 'Change these in the finance sheet'); assert.equal(await l.getAttribute('href'), 'https://docs.google.com/spreadsheets/d/x/edit'); assert.equal(await l.getAttribute('target'), '_blank');
+    await p.evaluate(() => { bzData.sheet_url = 'javascript:alert(1)'; bzRender(); }); assert.equal(await l.count(), 0); await p.evaluate(() => { delete bzData.sheet_url; bzRender(); }); assert.equal(await l.count(), 0); await ctx.close();
   });
   await t('no page errors', () => assert.deepEqual(errs, []));
   await browser.close(); srv.close();
