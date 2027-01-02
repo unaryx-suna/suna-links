@@ -32,6 +32,7 @@ export async function readShop(id, fetchImpl = fetch) {
       const mine = o.ok ? (await o.json()) : [];
       const hit = Array.isArray(mine) ? mine.find((x) => x && x.landmark_id === id && x.big) : null;
       if (hit) Object.assign(shop, { big: String(hit.big).slice(0, 12), small: String(hit.small || '').slice(0, 24), students_only: hit.students_only === true });
+      else if (o.ok && Array.isArray(mine) && !mine.some((x) => x && x.landmark_id === id)) shop.none = true;   // the server answered: no offer today. No answer says nothing.
     } catch { /* the name alone */ }
     return shop;
   } catch { return null; }
@@ -58,7 +59,7 @@ export function render({ code = '', shop = null, ua = '' } = {}) {
   const android = /Android/i.test(ua), place = shop ? shop.id : '', store = android ? playFor(code, place) : APPLE;
   const card = !shop ? '<h1 class="n">Offers near your campus</h1><p class="s">Check in and show the cashier</p>'
     : shop.big ? `<p>${esc(shop.name)}</p><h1>${esc(shop.big)}</h1>${shop.small ? `<p class="s">${esc(shop.small)}</p>` : ''}${shop.students_only ? '<p class="st">Show your student card</p>' : ''}`
-      : `<h1 class="n">${esc(shop.name)}</h1>`;
+      : `<h1 class="n">${esc(shop.name)}</h1>${shop.none ? '<p class="s">No offer today</p>' : ''}`;
   const title = shop ? (shop.big ? `${shop.big} at ${shop.name}` : shop.name) : 'Offers near your campus';
   const qr = code ? `https://unaryx.com/api/qr?campus=${code}${place ? `&shop=${place}` : ''}` : '';
   return `<!doctype html>

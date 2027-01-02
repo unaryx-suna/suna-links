@@ -30,8 +30,8 @@ await t('a shop\'s sticker: its offer, and the code with the shop goes along', a
   assert.match((await get(`/campus/sunway-1/${LONG}`)).b, /Show your student card/);
 });
 await t('no offer today, or the server isn\'t there yet: the shop\'s name, no promise', async () => {
-  const p = await get(`/campus/sunway-1/${NOOFF}`); assert(p.b.includes('Print Lab &lt;b&gt;')); assert(!/% off|free/i.test(p.b.replace(/<style>[\s\S]*?<\/style>/, '')));
-  down = true; const q = await get(`/campus/sunway-1/${ID}`); down = false; assert(q.b.includes('<h1 class="n">Kopi Corner</h1>')); assert(!q.b.includes('10% off'));
+  const p = await get(`/campus/sunway-1/${NOOFF}`); assert(p.b.includes('Print Lab &lt;b&gt;')); assert(p.b.includes('<p class="s">No offer today</p>')); assert(!/% off|free/i.test(p.b.replace(/<style>[\s\S]*?<\/style>/, '')));
+  down = true; const q = await get(`/campus/sunway-1/${ID}`); down = false; assert(q.b.includes('<h1 class="n">Kopi Corner</h1>')); assert(!q.b.includes('10% off')); assert(!q.b.includes('No offer today'), 'no answer: we don\'t say there is none');
   assert.equal(await readShop(ID, async () => { throw new Error('off'); }), null);
 });
 await t('a hidden place, a wrong code, nonsense: still a page that works, nothing of it on the page', async () => {
