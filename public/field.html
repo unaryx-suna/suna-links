@@ -3696,7 +3696,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v325';
+const BUILD = 'field-v326';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -19002,8 +19002,28 @@ function pmFind(q) {
 const pmCall = async (body) => {
   const token = await amToken();
   const res = await fetch(SUPABASE_URL + '/functions/v1/place-owner', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + (token || SUPABASE_ANON_KEY) }, body: JSON.stringify(body) });
-  const j = await res.json().catch(() => ({})); if (!res.ok || j.error) throw new Error(j.message || j.error || 'place-owner ' + res.status); return j;
+  const j = await res.json().catch(() => ({})); if (!res.ok || j.error) throw Object.assign(new Error(j.message || j.error || 'place-owner ' + res.status), { data: j }); return j;
 };
+/* W-641 (Brian 24 Dec 22:26, drawing 4171:1128 approved 23:00): turning down somebody who has paid gives all of it back. The server answers with the amount first, and nothing has changed yet;
+   the same call goes again with that amount. Money a person has to give back (by_hand) is said so. When Stripe stops half way, 'Try again' finishes it. */
+const rfRM = (q) => hmMoney(q.total / 100, q.currency), rfQuote = (kind, id) => pmCall({ action: 'panel_refund_quote', kind, id }).then((j) => j.quote || null, () => null);
+const rfGo = () => { const y = [...document.querySelectorAll('.cm-box')].pop().querySelector('[data-yes]'); y.classList.remove('no'); y.classList.add('go'); };
+/** Sends a turn down. done(j) once it's turned down; the answer is '' then, 'ask' when the question with the amount is open, or the error. */
+async function rfSend(kind, id, body, done) {
+  const { cur, ...send } = body; let j; try { j = await pmCall(send); } catch (e) { const q = e.data && /^refund_(confirm|by_hand)$/.test(e.data.error) && e.data.quote; if (!q) return e; setTimeout(() => rfAsk(kind, id, body, q, done), 0); return 'ask'; }
+  const r = j.refund; done(j, r && r.ok && r.refunded > 0 ? (r.emailed ? 'Turned down and refunded' : 'Turned down and refunded, but the email didn’t send') : ''); if (r && !r.ok) rfStop(kind, id, r, body.refund_cents ? { total: body.refund_cents, currency: cur } : null); return '';
+}
+function rfAsk(kind, id, body, q, done) {
+  const hand = q.by_hand, { refund_cents: _a, by_hand: _b, cur: _c, ...b } = body;
+  cmBox('Turn down this ' + (kind === 'claim' ? 'claim' : 'business') + '?', hand ? [hand === 'extras' ? 'They bought extras in the same payment' : 'Their membership covers another place too', q.ends ? 'Their membership ends now' : 'Their membership goes on', 'Nothing goes back by itself. Refund them in Stripe'] : ['Their membership ends now', rfRM(q) + ' goes back to their card', 'They are emailed'], hand ? 'Turn down' : 'Turn down and refund ' + rfRM(q), async () => {
+    const r = await rfSend(kind, id, hand ? { ...b, by_hand: true } : { ...b, refund_cents: q.total, cur: q.currency }, done); return r === '' || r === 'ask' ? '' : /answered/.test(r.message || '') ? 'That one is answered already' : 'Didn’t turn down. Try again.'; }, 'Keep', 'Sending…');
+}
+async function rfStop(kind, id, r, known) {
+  const q = (await rfQuote(kind, id)) || (known ? { paid: true, ...known } : { paid: true }); if (!q.paid && !q.ends) return; const money = q.total > 0, ended = (r.done || []).includes('ended');
+  cmBox(money || !(q.ends || q.by_hand) ? 'Refund not finished' : 'Membership not ended', [money ? rfRM(q) + ' has not gone back yet' : q.ends || q.by_hand ? '' : 'Their money has not gone back yet', ended ? 'Their membership has ended' : 'Their membership has not ended yet'].filter(Boolean), 'Try again', async () => {
+    try { const j = await pmCall({ action: 'panel_refund', kind, id, refund_cents: q.total || 0 }); plToast(j.refunded > 0 ? 'Refunded ' + hmMoney(j.refunded / 100, j.currency) : 'Done'); if (pnTab === 'spots' && pzPath() === 'request-' + id) pzRender(); return ''; }
+    catch (e) { const d = e.data || {}; if (d.error === 'amount_changed') { setTimeout(() => rfStop(kind, id, r, null), 0); return ''; } return 'Didn’t finish. Try again.'; } }, 'Close', 'Sending…'); rfGo();
+}
 const pmRpc = (n, a) => db.rpc(n, a || {}).then((r) => (r.error ? Promise.reject(r.error) : r.data));
 /* Only the newest load is drawn: a slower answer for the filter or the place tapped before never lands on top of this one. */
 let pmLoadN = 0, pmSideN = 0;
@@ -19091,8 +19111,10 @@ function pmClaimSide(c) {
     if (d.dataset.pmDo === 'ask_more' && why.length < 3) { msg.textContent = 'Add what you need from ' + first + '.'; msg.className = 'err'; $('pm-why').focus(); return; }
     for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = true; d.textContent = 'Sending…';
     try {
-      const j = await pmCall({ action: 'panel_decide', claim_id: c.id, decision: add ? 'no' : d.dataset.pmDo, reason: why || undefined });
-      pmToast(d.dataset.pmDo === 'approve' ? c.place + ' is ' + first + '’s now' : d.dataset.pmDo === 'ask_more' ? 'Asked ' + first + ' for more' : add ? 'Told ' + first + ' to ask the owner' : 'Told ' + first + ' no');
+      const body = { action: 'panel_decide', claim_id: c.id, decision: add ? 'no' : d.dataset.pmDo, reason: why || undefined };
+      if (body.decision === 'no') { const r = await rfSend('claim', c.id, body, (j, said) => { pmToast(said || (add ? 'Told ' + first + ' to ask the owner' : 'Told ' + first + ' no')); pmSel = null; erSide(null, 'pm'); pmRender(); }); if (r && r !== 'ask') throw r; if (r) { for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = false; d.textContent = add ? 'Tell them to ask the owner' : 'No'; } return; }
+      const j = await pmCall(body);
+      pmToast(d.dataset.pmDo === 'approve' ? c.place + ' is ' + first + '’s now' : 'Asked ' + first + ' for more');
       const mb = d.dataset.pmDo === 'approve' ? mbKeep(j.landmark_id || c.landmark_id, j) : null; pmSel = null; erSide(null, 'pm'); if (mb) pmDone(c, mb, j.landmark_id || c.landmark_id); pmRender();
     } catch (e) { msg.textContent = e.message && e.message !== 'place-owner 500' && !(e instanceof TypeError) ? e.message : 'That didn’t send. Try again.'; msg.className = 'err'; for (const b of sd.querySelectorAll('[data-pm-do]')) b.disabled = false; d.textContent = { no: 'No', ask_more: 'Ask for more', add: 'Tell them to ask the owner', approve: 'Approve' }[d.dataset.pmDo]; }
   };
@@ -22932,9 +22954,10 @@ async function pzNoBack(id) { const { error } = await db.rpc('panel_place_reques
 function pzReqNo(id) {
   const r = pzBiz.requests.find((x) => x.id === id); if (!r) return; let why = '';
   cmBox('Turn down ' + r.name + '?', 'Pick a reason', 'Turn it down', async () => {
-    const { error } = await db.rpc('panel_place_request_refuse', { p_request: id, p_reason: why }).then((x) => x, () => ({ error: {} })); if (error && !/answered/.test(error.message || '')) return 'Didn’t save. Try again.';
-    if (pzReq && pzReq.id === id) pzReq = null; pzBiz.requests = pzBiz.requests.filter((x) => x.id !== id); pzCount(); pnSide(); hmDraw(); const mine = pnTab === 'spots';
-    plToast(error ? 'That request is answered' : 'Turned down', error ? null : async () => { const ok = await pzNoBack(id); plToast(ok ? 'Put back' : 'Didn’t undo. Try again.'); if (ok && pnTab === 'spots' && pzPath() === 'turned-down') pzRender(); }); if (mine) pzGo('turned-down', pzPath() ? 'replaceState' : 'pushState'); return '';
+    const gone = (said, undo) => { if (pzReq && pzReq.id === id) pzReq = null; pzBiz.requests = pzBiz.requests.filter((x) => x.id !== id); pzCount(); pnSide(); hmDraw(); const mine = pnTab === 'spots';
+      plToast(said, undo ? async () => { const ok = await pzNoBack(id); plToast(ok ? 'Put back' : 'Didn’t undo. Try again.'); if (ok && pnTab === 'spots' && pzPath() === 'turned-down') pzRender(); } : null); if (mine) pzGo('turned-down', pzPath() ? 'replaceState' : 'pushState'); };
+    const r2 = await rfSend('request', id, { action: 'panel_request_refuse', request_id: id, reason: why }, (j, said) => gone(said || 'Turned down', !j.refund)); if (r2 === '' || r2 === 'ask') return '';
+    if (/answered/.test(r2.message || '')) { gone('That request is answered'); return ''; } return 'Didn’t save. Try again.';
   });
   const d = [...document.querySelectorAll('.cm-box')].pop(), y = d.querySelector('[data-yes]'); y.disabled = true;
   d.querySelector('.wn-err').insertAdjacentHTML('beforebegin', '<div class="rq-why" role="group" aria-label="Reason">' + PZ_NO.map(([k, l]) => '<button type="button" class="hm-b" data-rq-why="' + k + '" aria-pressed="false">' + l + '</button>').join('') + '</div>');
@@ -22943,7 +22966,7 @@ function pzReqNo(id) {
 const pzNoWhy = (r) => (PZ_NO.find((x) => x[0] === r.reason) || ['', 'Other'])[1];
 async function pzNoDraw() { if (pzLast !== 'turned-down') pzLq = ''; pzLast = 'turned-down'; if (!$('pz-lr')) $('pz-main').innerHTML = pzWait; const d = await pzNoLoad(); if (pnTab !== 'spots' || pzPath() !== 'turned-down') return; pzLDraw('Turned down', d, (r) => pzLRow(r, 'request-' + hmE(r.id), pzHouse(r.address) || pzWho(r), pzNoWhy(r), seDay(r.at) + ' by an admin', 'data-pz-putback="' + hmE(r.id) + '"')); }
 /** One that was turned down: why, what they sent, and the one button. */
-function pzNoPage(r) { const dl = (l, v) => (v ? '<p><span>' + l + '</span><b>' + hmE(v) + '</b></p>' : ''); $('pz-main').innerHTML = pzBar(r.name, 'turned-down', seTag('bad', 'Turned down'), cmB('data-pz-putback="' + hmE(r.id) + '"', 'Put it back', 'go')) + '<div class="pl-card pz-now"><span class="pz-t"><b>Turned down ' + hmE(pzDay(r.at)) + ' by an admin</b><small>' + pzNoWhy(r) + '</small></span></div><div class="hm-h"><h3>Details</h3></div><div class="pl-card rq-dl">' + dl('Address', r.address) + dl('Business', r.by) + dl('Email', r.email) + '</div>'; }
+function pzNoPage(r) { rfQuote('request', r.id).then((q) => { const at = $('rf-at'); if (!at || !q || !q.paid || !(q.total > 0) || pzPath() !== 'request-' + r.id) return; at.innerHTML = '<div class="pl-card pz-now"><span class="pz-t"><b>Refund not finished</b><small>' + hmE(rfRM(q)) + ' has not gone back yet</small></span>' + cmB('data-rf', 'Try again', 'go') + '</div>'; at.querySelector('[data-rf]').onclick = () => rfStop('request', r.id, {}, q); }); const dl = (l, v) => (v ? '<p><span>' + l + '</span><b>' + hmE(v) + '</b></p>' : ''); $('pz-main').innerHTML = pzBar(r.name, 'turned-down', seTag('bad', 'Turned down'), cmB('data-pz-putback="' + hmE(r.id) + '"', 'Put it back', 'go')) + '<div class="pl-card pz-now"><span class="pz-t"><b>Turned down ' + hmE(pzDay(r.at)) + ' by an admin</b><small>' + pzNoWhy(r) + '</small></span></div><div id="rf-at"></div><div class="hm-h"><h3>Details</h3></div><div class="pl-card rq-dl">' + dl('Address', r.address) + dl('Business', r.by) + dl('Email', r.email) + '</div>'; }
 /** One request (R3-8): add the place, or find it when it is already on Suna. Both end with 'Link to this business'. From Home, Places, or the staff email (/field.html#request=<id>). */
 let pzRq = { id: '', q: '', rows: null, bad: false, open: false };
 async function pzReqPage(id) {
@@ -23013,15 +23036,16 @@ const pzFirst = (r) => String(r.person || '').trim().split(/\s+/)[0] || 'them';
 /** Ends a sign-up for a place on Suna: 'close' (it's theirs already, no email), 'add' (one email: ask the owner) or 'no' (one email). */
 async function pzREnd(k, el) {
   const r = pzBiz.requests.find((x) => x.id === pzRq.id); if (!r || r.busy) return; const word = el.textContent;
+  let bad = '', again = false, lost = false; const out = (said) => { pzBiz.requests = pzBiz.requests.filter((x) => x.id !== r.id); pzCount(); pnSide(); hmDraw();
+    plToast(said ? said : again ? 'That request is answered' : lost ? 'Closed, but the email didn’t send' : k === 'close' ? 'Closed' : k === 'add' ? 'Told ' + pzFirst(r) + ' to ask the owner' : 'Told ' + pzFirst(r) + ' no'); if (pnTab === 'spots' && pzPath() === 'request-' + r.id) pzGo('', 'replaceState'); };
   const run = async () => {
-    r.busy = true; let bad = '', again = false, lost = false;
+    r.busy = true; bad = ''; again = lost = false;
     if (k === 'close') { const { error } = await db.rpc('panel_place_request_refuse', { p_request: r.id, p_reason: 'other' }).then((x) => x, () => ({ error: {} })); again = !!error && /answered/.test(error.message || ''); if (error && !again) bad = 'Didn’t close. Try again.'; }
-    else try { const j = await pmCall({ action: 'panel_request_no', request_id: r.id, ...(k === 'add' ? { reason: PM_ADD } : {}) }); again = !!j.again; lost = !again && j.emailed === false; } catch (e) { if (/answered/.test(e.message || '')) again = true; else bad = 'Didn’t send. Try again.'; }
-    r.busy = false; if (bad) return bad; pzBiz.requests = pzBiz.requests.filter((x) => x.id !== r.id); pzCount(); pnSide(); hmDraw();
-    plToast(again ? 'That request is answered' : lost ? 'Closed, but the email didn’t send' : k === 'close' ? 'Closed' : k === 'add' ? 'Told ' + pzFirst(r) + ' to ask the owner' : 'Told ' + pzFirst(r) + ' no'); if (pnTab === 'spots' && pzPath() === 'request-' + r.id) pzGo('', 'replaceState'); return '';
+    else { const e = await rfSend('request', r.id, { action: 'panel_request_no', request_id: r.id, ...(k === 'add' ? { reason: PM_ADD } : {}) }, (j, said) => { again = !!j.again; lost = !again && !j.refund && j.emailed === false; r.busy = false; out(said); }); r.busy = false; if (e === 'ask') { if (el.isConnected) { el.disabled = false; el.textContent = word; } return ''; } if (e === '') return ''; if (/answered/.test(e.message || '')) again = true; else bad = 'Didn’t send. Try again.'; }
+    r.busy = false; if (bad) return bad; out(''); return '';
   };
   if (k === 'no') { cmBox('Say no to ' + pzFirst(r) + '?', 'They get one email', 'Say no', run, 'Keep it', 'Sending…'); return; }
-  el.disabled = true; el.textContent = k === 'close' ? 'Closing…' : 'Sending…'; const bad = await run(); if (bad) { plToast(bad); el.disabled = false; el.textContent = word; }
+  el.disabled = true; el.textContent = k === 'close' ? 'Closing…' : 'Sending…'; const no = await run(); if (no) { plToast(no); el.disabled = false; el.textContent = word; }
 }
 /** 'We couldn't read your proof': one email asks for it again, everything else they did stays. */
 function pzUnread(id) {
