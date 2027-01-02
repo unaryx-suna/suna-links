@@ -123,7 +123,7 @@ export function fitDescription(text, closing) {
   if (d.length < 70 && closing) d = (d ? d.replace(/[.!?]?$/, '.') + ' ' : '') + closing;
   return cutWords(d, 158);
 }
-export const OG_FALLBACK = 'https://unaryx.com/assets/og-2.png';
+export const OG_FALLBACK = 'https://unaryx.com/assets/share/share-home-1.jpg';
 function cutWords(text, max) {
   if (text.length <= max) return text;
   const head = text.slice(0, max - 1);
