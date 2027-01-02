@@ -150,6 +150,8 @@
       if (!one) { one = { id: id(6100 + rows.length), staff_id: AINA, paid_on: null, created_at: now }; rows.unshift(one); }
       if (b.p_kind !== 'transport' && b.p_kind !== 'ticket') return json({ ok: false, reason: 'kind' }); one.kind = b.p_kind; one.what = b.p_what; one.amount_sen = b.p_amount_sen; one.spent_on = b.p_spent_on; one.receipt_path = b.p_receipt_path; one.status = 'waiting'; one.reason = null; one.decided_at = null; return json({ ok: true, id: one.id }); }
     if (name === 'expense_delete') { T.staff_expenses = rows.filter(function (r) { return r !== one; }); return json({ ok: !!one }); }
+    if (name === 'panel_expense_save') { if (window.__sxNo) return json({ ok: false, reason: window.__sxNo }); if (!one) { one = { id: id(6090), staff_id: b.p_staff, status: 'waiting', reason: null, decided_at: null, paid_on: null, created_at: now }; rows.unshift(one); } Object.assign(one, { kind: b.p_kind, what: b.p_what, amount_sen: b.p_amount_sen, spent_on: b.p_spent_on, receipt_path: b.p_receipt_path || one.receipt_path }); return json({ ok: true, id: one.id }); }
+    if (name === 'panel_expense_delete') { if (window.__sxNo) return json({ ok: false, reason: window.__sxNo }); window.__sxDel = window.__sxDel || {}; if (b.p_on) { window.__sxDel[b.p_id] = one; T.staff_expenses = rows.filter(function (r) { return r !== one; }); } else T.staff_expenses = rows.concat([window.__sxDel[b.p_id]]); return json({ ok: true, id: b.p_id }); }
     if (name === 'expense_decide') { if (!b.p_approve && !String(b.p_reason || '').trim()) return json({ ok: false, reason: 'reason_needed' }); one.status = b.p_approve ? 'approved' : 'not_approved'; one.reason = b.p_approve ? null : b.p_reason; one.decided_at = now; return json({ ok: true }); }
     if (name === 'expense_mark_paid') { var n = 0; rows.forEach(function (r) { if (b.p_ids.indexOf(r.id) >= 0 && r.status === 'approved') { r.status = 'paid'; r.paid_on = b.p_paid_on || KLday(Date.now()); n++; } }); return json({ ok: true, paid: n }); }
     if (name === 'expense_limits_get') return json({ transport: XLIM });
@@ -460,7 +462,7 @@
     panel_finish_hidden_place: { id: id(4) },
     panel_waiting_reads: [],
     panel_home_inbox: { feedback: [{ id: id(990), at: iso(NOW - 3 * H), kind: 'idea', message: 'Fixture feedback: the map is great.', email: null, username: 'fixture-creator', is_test: false, screen: 'Home', city: 'Kuala Lumpur', app_version: '3.2.9', ios_version: '27.2', device: 'iPhone', status: 'new', about: null }], requests: [], seen: [] },   // P-010
-    panel_home_seen: { ok: true }, panel_feedback_set: true, panel_post_remove: { ok: true },
+    panel_home_seen: { ok: true }, panel_feedback_set: true, panel_feedback_hide: true, panel_post_remove: { ok: true },
     panel_place_matches: [],
     check_place_decisions: [],
     admin_place_use_counts: [{ landmark_id: id(1), uses: 12 }, { landmark_id: id(2), uses: 3 }],
@@ -951,7 +953,7 @@
         if (m[1] === 'earn_venue_requests_list') return json(VR.filter(function (r) { return cb.p_status == null || r.status === cb.p_status; }));
         if (m[1] === 'earn_venue_request_mark') { VR.forEach(function (r) { if (r.id === cb.p_id) { r.status = cb.p_status; r.venue_id = cb.p_venue || null; } }); return json({ id: cb.p_id, status: cb.p_status }); }
       }
-      if (/^expense_(send|delete|decide|mark_paid|limits_get|limit_set|usage)$/.test(m[1])) { var xe = {}; try { xe = JSON.parse(init && init.body) || {}; } catch (e) { xe = {}; } return expenseRpc(m[1], xe); }   // P-003
+      if (/^(panel_expense_(save|delete)|expense_(send|delete|decide|mark_paid|limits_get|limit_set|usage))$/.test(m[1])) { var xe = {}; try { xe = JSON.parse(init && init.body) || {}; } catch (e) { xe = {}; } return expenseRpc(m[1], xe); }   // P-003
       if (m[1] === 'panel_new_place_detail') return /[?&]nonewp=1/.test(location.search) ? json({ code: 'PGRST202', message: 'no function' }, 404) : json(NEWP);   // P-007
       if (m[1] === 'landmark_review') { var lb = {}; try { lb = JSON.parse(init && init.body) || {}; } catch (e) { lb = {}; } (window.__np = window.__np || []).push(lb); if (window.__npFail) return json({ code: '22023', message: 'no' }, 400);
         NEWP = NEWP.filter(function (r) { return r.id !== lb.p_id; }); if (PZ) PZ.need = PZ.need.filter(function (r) { return r.pid !== lb.p_id; }); return json(null); }
