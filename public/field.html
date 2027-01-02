@@ -16844,7 +16844,7 @@ $('ta-form').onsubmit = async (e) => {
 
 /* W-423 (admin): Team hours with Edit; an Events row (the team's events, 'Needs N more' under 2); the event panel with who's
    going and Add for the others; a day without a shift shows Working / Not available from the person's availability. */
-let teWeek = null, teEvents = [], teJoins = [], teProps = [], teAt = null;
+let teWeek = null, teEvents = [], teJoins = [], teProps = [], teAt = null, teDone = -1e3;
 async function teLoadWeek(force) {
   if (!force && teWeek === tmWeekMon) return false;
   teWeek = tmWeekMon; const from = new Date(tmWeekMon + 'T00:00:00+08:00').toISOString(), to = new Date(Date.parse(from) + 7 * 86400000).toISOString();
@@ -16867,12 +16867,12 @@ function teOpen(id) {
   $('te-results').onclick = () => { $('te-sheet').hidden = true; erOpen(id, true); };   // W-442 (4)
   const need = avNeeds(going.length); $('te-need').hidden = !need; $('te-need').textContent = 'Needs ' + need + ' more. Events need at least 2 people.';
   $('te-msg').hidden = true; teAt = id;
-  $('te-going').onclick = async (ev) => { const b = ev.target.closest('.te-b'); if (!b || b.disabled) return;   // P-073: waits while it saves, says why when it can't, and Remove takes somebody off again
+  $('te-going').onclick = async (ev) => { const b = ev.target.closest('.te-b'); if (!b || b.disabled || performance.now() - teDone < 500) return;   // P-073: a double press never lands on the button that takes its place; waits while it saves, says why when it can't, and Remove takes somebody off again
     const on = 'teAdd' in b.dataset, who = b.dataset.teAdd || b.dataset.teOff, all = $('te-going').querySelectorAll('.te-b'); for (const x of all) x.disabled = true; b.textContent = on ? 'Adding…' : 'Removing…'; $('te-msg').hidden = true;
     const { data, error } = await db.rpc(on ? 'staff_event_join' : 'staff_event_leave', { p_event: e.id, p_staff: who }).then((r) => r, () => ({ error: {} })), ok = !error && data && (data.ok || !on);   // already off is fine
     if (ok) { teJoins = teJoins.filter((j) => !(j.event_id === e.id && j.staff_id === who)); if (on) teJoins.push({ event_id: e.id, staff_id: who }); renderShifts(); }
     if ($('te-sheet').hidden || teAt !== id) { if (!ok) plToast('Didn’t save. Try again.'); return; }
-    if (ok) { teOpen(id); const n = $('te-going').querySelector('[data-te-' + (on ? 'off' : 'add') + '="' + who + '"]'); if (n) n.focus({ preventScroll: true }); return; }
+    if (ok) { teDone = performance.now(); teOpen(id); const n = $('te-going').querySelector('[data-te-' + (on ? 'off' : 'add') + '="' + who + '"]'); if (n) n.focus({ preventScroll: true }); return; }
     for (const x of all) x.disabled = false; b.textContent = on ? 'Add' : 'Remove'; $('te-msg').hidden = false; $('te-msg').textContent = ({ staff: 'They aren’t on the team any more.', event: 'This event was cancelled or deleted.' })[data && data.reason] || 'Didn’t save. Try again.'; };
   $('te-sheet').hidden = false;
 }
