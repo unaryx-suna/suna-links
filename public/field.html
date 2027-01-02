@@ -3671,7 +3671,7 @@
  *  and the header says so when the two disagree: the page you are looking at
  *  and the worker that served it are different things, and twice now a stale
  *  shell has been argued about as though it were a deployed fix. */
-const BUILD = 'field-v318';
+const BUILD = 'field-v319';
 const pinCol = (day) => { const c = document.documentElement.classList; return c.contains('pnl') || (c.contains('staff') && !c.contains('pna') && matchMedia('(prefers-color-scheme: light)').matches) ? day : '#2E5B3B'; };   // P-042: a map pin is forest in dark, on staff pages too
 
 const SUPABASE_URL = 'https://voogrbonwmvfwtgzzrxc.supabase.co';
@@ -8959,7 +8959,7 @@ function renderPlaceMedia() {
   $('pm-vadd').textContent = v && v.url ? 'Replace the video' : 'Add a video';
 }
 
-/** A photo into our storage: 1600 px JPEG (EXIF gone with the canvas), then its credit, then the row. */
+/** A photo into our storage: 2000 px JPEG (EXIF gone with the canvas), then its credit, then the row. */
 async function pmAddPhotoBlob(fileOrBlob, start) {
   if ((cap.gallery || []).length >= PM_MAX) { pmNote('That’s 8 already. Remove one first.', true); return; }
   const prov = await askCredit({ what: 'Who took it, and the licence it’s under. Both show on the place page.', needLicence: true, start });
@@ -9014,7 +9014,7 @@ function pmPosterFrom(file) {
   });
 }
 $('pm-vadd').onclick = () => $('in-pm-video').click();
-/** W-362 (f): a new poster for the place video: 1600 px JPEG into storage next to it, then the row (the video and
+/** W-362 (f): a new poster for the place video: 2000 px JPEG into storage next to it, then the row (the video and
  *  its credit untouched). The old poster file stays where it was. */
 $('in-pm-poster').onchange = async (e) => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
@@ -11130,7 +11130,7 @@ function countryNote(msg) { $('country-note').textContent = msg; $('country-erro
    the Country tab is. */
 
 const EV_MIN_WIDTH = 600;
-const EV_MAX_WIDTH = 1600;
+const EV_MAX_EDGE = 2000;   // P-069: one size for every image we keep, on the long side (claude/covers/CONTRACT.md)
 const EV_BUCKET = 'event-photos';
 /** Ours, as opposed to an organiser's URL we merely linked to. */
 const EV_OURS = '/storage/v1/object/public/event-photos/';
@@ -11488,7 +11488,7 @@ function openEventPhoto(id) {
 
 /* ── W-290: the event's gallery (More photos) ─────────────────────────────────
    Straight to the server, not the queue: it's a desk job, and each change is one
-   row update. The photo goes through evResize (1600 px JPEG from a canvas, which
+   row update. The photo goes through evResize (2000 px JPEG from a canvas, which
    drops EXIF and its GPS tag), to event-photos/events/<id>-g<time>.jpg; the
    _w sizes come from the variants sweep, as for every event photo. Removing one
    takes it off the page; the file stays (no DELETE policy, and a page may be
@@ -11573,7 +11573,7 @@ function evNote(msg, ok) {
  *  up for ever with nothing else happening (W-19). */
 const EV_RESIZE_TIMEOUT_MS = 15_000;
 
-/** 1600 px wide, JPEG 85%, and a floor the browser can check before upload. */
+/** 2000 px on the long side, JPEG 85%, and a floor the browser can check before upload. A very tall one never ends up narrower than the floor. */
 function evResize(file) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
@@ -11597,12 +11597,13 @@ function evResize(file) {
           + ' pixels wide. We need at least ' + EV_MIN_WIDTH + '.'));
         return;
       }
-      const scale = Math.min(1, EV_MAX_WIDTH / img.naturalWidth);
+      const scale = Math.min(1, Math.max(EV_MAX_EDGE / Math.max(img.naturalWidth, img.naturalHeight), EV_MIN_WIDTH / img.naturalWidth));
       const w = Math.round(img.naturalWidth * scale);
       const h = Math.round(img.naturalHeight * scale);
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
-      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);   // a see-through PNG gets white behind it, never black
+      g.drawImage(img, 0, 0, w, h);
       c.toBlob((blob) => blob ? resolve({ blob, width: w, height: h })
                               : reject(new Error('Could not encode that photo.')),
                'image/jpeg', 0.85);
@@ -11613,6 +11614,13 @@ function evResize(file) {
     };
     img.src = url;
   });
+}
+
+/** P-069: a Suna event's image, from the event's form or a shift's new event. Saved as every other event image, not as it came. {url} or {why}. */
+async function hostedPhoto(file) {
+  let blob; try { blob = (await evResize(file)).blob; } catch (err) { return { why: err.message }; }
+  const path = 'hosted/' + crypto.randomUUID() + '.jpg', { error } = await db.storage.from(EV_BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  return error ? { why: 'The photo didn’t upload. Please try again.' } : { url: db.storage.from(EV_BUCKET).getPublicUrl(path).data.publicUrl };
 }
 
 /** **Every way out of here says why, on screen** (W-19). Brian's iPhone took
@@ -17274,12 +17282,9 @@ async function scNewSave(useIt) {
 }
 $('sc-n-ph-btn').onclick = () => $('sc-n-ph').click();
 $('sc-n-ph').onchange = async function () { const file = this.files && this.files[0]; if (!file) return;
-  const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type];
-  if (!ext || file.size > 8 * 1024 * 1024) { $('sc-n-err').hidden = false; $('sc-n-err').textContent = 'A JPEG, PNG or WebP photo up to 8 MB.'; return; }
-  $('sc-n-ph-btn').textContent = 'Adding the photo…'; const path = 'hosted/' + crypto.randomUUID() + '.' + ext;
-  const { error } = await db.storage.from('event-photos').upload(path, file, { contentType: file.type, upsert: false });
-  if (error) { $('sc-n-ph-btn').textContent = 'Add a photo'; $('sc-n-err').hidden = false; $('sc-n-err').textContent = 'The photo didn’t upload. Please try again.'; return; }
-  scNew.photo = db.storage.from('event-photos').getPublicUrl(path).data.publicUrl; $('sc-n-ph-btn').innerHTML = '<img src="' + tmEsc(scNew.photo) + '" alt="The event photo">'; };
+  $('sc-n-err').hidden = true; $('sc-n-ph-btn').textContent = 'Adding the photo…'; const ev = scNew, r = await hostedPhoto(file); this.value = ''; if (scNew !== ev) return;
+  if (r.why) { $('sc-n-ph-btn').textContent = 'Add a photo'; $('sc-n-err').hidden = false; $('sc-n-err').textContent = r.why; return; }
+  scNew.photo = r.url; $('sc-n-ph-btn').innerHTML = '<img src="' + tmEsc(scNew.photo) + '" alt="The event photo">'; };
 $('sc-n-use').onclick = () => scNewSave(true);
 $('sc-n-draft').onclick = () => scNewSave(false);
 
@@ -21707,11 +21712,8 @@ function snSheet(errs = {}, top = '') {
   for (const b of sd.querySelectorAll('[data-sn-sx]')) b.onclick = () => { read(); snEdit.sessions.splice(Number(b.dataset.snSx), 1); snSheet(); };
   $('sn-ph-btn').onclick = () => $('sn-ph').click();
   $('sn-ph').onchange = async function () { const file = this.files && this.files[0]; if (!file) return; read();
-    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[file.type]; if (!ext || file.size > 8 * 1024 * 1024) { snSheet({}, 'A JPEG, PNG or WebP photo up to 8 MB.'); return; }
-    $('sn-ph-btn').textContent = 'Adding the photo…'; const path = 'hosted/' + crypto.randomUUID() + '.' + ext;
-    const { error } = await db.storage.from('event-photos').upload(path, file, { contentType: file.type, upsert: false });
-    if (error) { snSheet({}, 'The photo didn’t upload. Please try again.'); return; }
-    snEdit.image_url = db.storage.from('event-photos').getPublicUrl(path).data.publicUrl; snSheet(); };
+    $('sn-ph-btn').textContent = 'Adding the photo…'; const ed = snEdit, r = await hostedPhoto(file); if (snEdit !== ed || !$('sn-ph')) return; read();   // another event opened meanwhile; what was typed meanwhile stays
+    if (r.why) { snSheet({}, r.why); return; } snEdit.image_url = r.url; snSheet(); };
   // Place: our places, or a typed pin.
   let pt = null; $('sn-place').oninput = () => { clearTimeout(pt); const q = $('sn-place').value.trim(); const pin = q.match(/^(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})$/);
     if (pin) { Object.assign(snEdit, { latitude: Number(pin[1]), longitude: Number(pin[2]), venue_landmark_id: null }); $('sn-pl').innerHTML = '<small>Pin set at ' + tmEsc(q) + '. Type the place’s name after, or keep the pin.</small>'; return; }
