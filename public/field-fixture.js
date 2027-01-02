@@ -178,6 +178,11 @@
     if (!x.place_kind) { x.place_kind = 'office'; x.count_kinds = []; }
   });
   var aShift = T.shifts.filter(function (s) { return s.staff_id === AINA && s.day === TODAY; })[0];
+  /* W-641, ?rf=1: a stop half way, one never ended, one by hand, one by hand that Stripe has said went, one finished, one just begun. */
+  T.refund_records = []; T.staff_refunds = [];
+  if (/[?&]rf=1/.test(location.search)) { var rfn = 0, rfr = function (k, ref, o, h) { T.staff_refunds.push(Object.assign({ id: ++rfn, kind: k, ref_id: id(ref), organiser_id: id(700), staff_id: id(1), amount: 0, currency: 'myr', livemode: true, done: [], error: null, created_at: iso(NOW - h * H) }, o)); };
+    rfr('request', 8801, { amount: 1162000, error: 'started' }, 30); rfr('request', 8801, { amount: 162000, error: 'stripe', done: ['ended'] }, 30); rfr('claim', 8802, { error: 'started', livemode: false }, 20); rfr('claim', 8803, { error: 'started' }, 10); rfr('claim', 8803, { error: 'by_hand:extras' }, 10);
+    rfr('request', 8804, { error: 'by_hand:extras' }, 50); T.refund_records = [{ kind: 'request', ref_id: id(8804), by_hand: true }]; rfr('request', 8805, { amount: 5000, error: 'started' }, 9); rfr('request', 8805, { amount: 5000, error: 'stripe' }, 9); rfr('request', 8806, { amount: 5000, error: 'started' }, 8); rfr('request', 8806, { amount: 5000 }, 8); rfr('request', 8807, { amount: 5000, error: 'started' }, 0); }
   T.clock_events = [];
   for (var j = 1; j <= 2; j++) { var pd = addDay(TODAY, -j), ps = T.shifts.filter(function (s) { return s.staff_id === AINA && s.day === pd; })[0];
     if (ps) T.clock_events.push({ staff_id: AINA, shift_id: ps.id, kind: 'in', at: iso(Date.parse(ps.starts_at) - 2 * 60000) }, { staff_id: AINA, shift_id: ps.id, kind: 'out', at: ps.ends_at }); }

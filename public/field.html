@@ -1708,6 +1708,7 @@
   .hm-b.go { background: #2E5B3B; border-color: #2E5B3B; color: #fff; } html.pnl .hm-b.go { background: #5A44C8; border-color: #5A44C8; color: #fff; }
   .hm-t { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
   .hm-th, .hm-r { display: grid; align-items: center; column-gap: 16px; padding: 8px 16px; } .hm-th { min-height: 40px; color: var(--muted); font-size: 14px; font-weight: 600; } .hm-r { min-height: 58px; border-top: 1px solid var(--line); font-size: 15px; }
+  @media (min-width: 900px) { .c3i.c3r > div { grid-template-columns: 2fr 1.6fr .8fr .5fr 112px; } .c3r .hm-m > span:empty { display: block; } }
   .c4 > div { grid-template-columns: 2.6fr 1.2fr 1.3fr .8fr 84px; } .c4p > div { grid-template-columns: 2.2fr 1.6fr .8fr 1.5fr 84px; } .c4f > div { grid-template-columns: 3fr 1.2fr 1.2fr .8fr 84px; } .c3 > div { grid-template-columns: 2.4fr 1.6fr 1fr 236px; } .c3i > div { grid-template-columns: 2.6fr 1.6fr .8fr 84px; }
   .hm-m { display: contents; } .hm-m > span, .hm-r > b, .hm-n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hm-r > b, .hm-n { font-weight: 700; } .hm-n { width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; background: none; color: inherit; font-family: inherit; font-size: inherit; text-align: left; box-shadow: none; }
   #app .hm-tag.due, #hm-main .hm-tag.due, html .hm-r .hm-tag.due { background: #C2362F; border-color: #C2362F; color: #fff; }
@@ -14679,7 +14680,7 @@ function hmRest() {
 }
 /* P-026: place claims whose email is confirmed. They count on Home and in Places' Need you until somebody answers;
    one we asked for more waits for them, not for us. Test places show too: the team tries claims on them. */
-let pcRows = [], pcGot = false;
+let pcRows = [], pcGot = false, rfRows = [];   // rfRows: refunds that aren't finished (W-641)
 const pcOpen = (rows) => (Array.isArray(rows) ? rows : []).filter((c) => c.status === 'checking' && c.email_confirmed !== false);
 let pcBusy = null;   // Home and the Places count ask at the same moment: one read serves both
 function pcLoad() { return pcBusy || (pcBusy = db.rpc('panel_place_claims', { p_status: 'open' }).then((r) => (r.error ? null : r.data), () => null).then((d) => { pcBusy = null; if (d && JSON.stringify(pcOpen(d)) !== JSON.stringify(pcRows)) pcSet(d); else if (d && !pcGot) pcSet(d); pcGot = pcGot || !!d; })); }
@@ -15001,7 +15002,7 @@ const HM_KINDS = [
 ];
 function hmCount() {   // the two tabs' numbers; Home's in the side menu is both
   const set = (id, n) => { const b = $(id); if (b && b.textContent !== String(n)) { b.textContent = String(n); b.classList.toggle('zero', !n); } };
-  set('wait-count', HM_KINDS.reduce((a, k) => a + (k.quiet ? 0 : k.n()), 0)); set('inbox-count', hmUnread().length);
+  set('wait-count', HM_KINDS.reduce((a, k) => a + (k.quiet ? 0 : k.n()), 0)); set('inbox-count', hmUnread().length + rfRows.length);
 }
 const hmBtn = (to, label, cls) => '<button type="button" class="hm-b' + (cls ? ' ' + cls : '') + '" data-hm="' + hmE(to) + '">' + label + '</button>';
 const hmRow = (first, mids, acts) => '<div class="hm-r">' + (first && first.two ? '<span class="pz-t"><b>' + hmE(first.two[0]) + '</b><small>' + hmE(first.two[1]) + '</small></span>' : '<b>' + hmE(first) + '</b>') + '<span class="hm-m">' + mids.map((m) => '<span>' + (m && m.two ? m.two.map(hmE).join('<br>') : m && m.tag ? '<i class="hm-tag' + (m.late ? ' due' : '') + '">' + hmE(m.tag) + '</i>' : hmE(m)) + '</span>').join('') + '</span><span class="hm-a">' + acts + '</span></div>';
@@ -15038,7 +15039,7 @@ function hmDraw() {
     : '<div class="hm-tiles' + (now.length > 6 ? '' : now.length > 5 ? ' six' : now.length > 4 ? ' five' : '') + '">' + now.map(({ k, n }) => '<button type="button" class="hm-tile" data-hm-to="hm-' + k.id + '"><b>' + n + '</b><span>' + k.name + '</span></button>').join('') + '</div>'
       + now.map(({ k, n }) => hmSec(k.id, k.name, k.quiet ? 0 : n, k.all(), k.body())).join('');
   const rp = hmReports(), rq = hmReqs(), fb = hmFbs(false), fbAny = fb.length || hmFbs(true).length || hmStops(hmBox).length || hmJoy(hmBox).length;
-  $('hm-in').innerHTML = (rp.length ? hmSec('reports', 'Reports', rp.length, 'g:reported', hmTable('c3i', ['What', 'About', 'When'], rp.slice(0, 3).map(hmReportRow))) : '')
+  $('hm-in').innerHTML = (rfRows.length ? hmSec('refunds', 'Refund not finished', rfRows.length, '', hmTable('c3i c3r', ['Business', 'Amount', 'Turned down', ''], rfRows.map((x, i) => hmRow(x.name, [x.hand ? 'Refund them in Stripe' : x.left > 0 ? hmMoney(x.left / 100, x.currency) : 'Membership not ended', hmWhen(x.at), x.test ? { tag: 'Test' } : ''], x.hand ? '' : hmBtn('rf:' + i, 'Try again', 'go'))))) : '') + (rp.length ? hmSec('reports', 'Reports', rp.length, 'g:reported', hmTable('c3i', ['What', 'About', 'When'], rp.slice(0, 3).map(hmReportRow))) : '')
     + (rq.length ? hmSec('reqs', 'Requests to Unaryx', rq.length, 't:requests', hmTable('c3i', ['What', 'From', 'When'], rq.slice(0, 3).map(hmReqRow))) : '')
     + (fbAny ? hmSec('fb', 'Feedback', fb.length, 't:feedback', '') : '') || (wtBusy ? '' : '<p class="hm-none">Nothing new.</p>');
   const hide = !hmBox || !hmUnread().length, all = $('ib-all-read'), was = all.hidden; all.hidden = hide; all.classList.add('pn-in-head');
@@ -15083,7 +15084,7 @@ function hmGo(v) {
 function hmBack() { if (hmView && hmView.from) { const f = hmView.from; hmView = null; hmView = f; hmDraw(); return; } if (history.state && history.state.hm) history.back(); else hmGo(null); }
 async function hmLoad() {
   const { data, error } = await db.rpc('panel_home_inbox').then((r) => r, () => ({ error: true }));
-  if (error || !data) return; hmBox = data; hmDraw();
+  rfLoad(); if (error || !data) return; hmBox = data; hmDraw();
 }
 function hmSeen(keys) {
   if (!hmBox) return; keys = keys.filter((k) => !(hmBox.seen || []).includes(k)); if (!keys.length) return;
@@ -15098,6 +15099,7 @@ async function hmClick(ev) {
   const b = ev.target.closest('[data-hm]'); if (!b || b.disabled) return;
   const s = b.dataset.hm, i = s.indexOf(':'), k = i < 0 ? s : s.slice(0, i), id = i < 0 ? '' : s.slice(i + 1), from = hmView && hmView.t ? hmView : null;
   if (k === 'tab') { switchTab(id); return; }
+  if (k === 'rf') { const x = rfRows[id]; if (x) rfStop(x.kind, x.id, { done: x.done }, x.left > 0 ? { total: x.left, currency: x.currency } : null); return; }   // W-641
   if (k === 'preqno') { pzReqNo(id); return; }   // P-034
   if (k === 'pfin') { pzGo('p-' + id); return; }
   if (k === 'unop') { pzUnJump = true; pzGo(''); return; }
@@ -19011,17 +19013,31 @@ const rfGo = () => { const y = [...document.querySelectorAll('.cm-box')].pop().q
 /** Sends a turn down. done(j) once it's turned down; the answer is '' then, 'ask' when the question with the amount is open, or the error. */
 async function rfSend(kind, id, body, done) {
   const { cur, ...send } = body; let j; try { j = await pmCall(send); } catch (e) { const q = e.data && /^refund_(confirm|by_hand)$/.test(e.data.error) && e.data.quote; if (!q) return e; setTimeout(() => rfAsk(kind, id, body, q, done), 0); return 'ask'; }
-  const r = j.refund; done(j, r && r.ok && r.refunded > 0 ? (r.emailed ? 'Turned down and refunded' : 'Turned down and refunded, but the email didn’t send') : ''); if (r && !r.ok) rfStop(kind, id, r, body.refund_cents ? { total: body.refund_cents, currency: cur } : null); return '';
+  const r = j.refund; done(j, r && r.ok && r.refunded > 0 ? (r.emailed ? 'Turned down and refunded' : 'Turned down and refunded, but the email didn’t send') : ''); if (r && (!r.ok || r.by_hand)) rfLoad(); if (r && !r.ok) rfStop(kind, id, r, body.refund_cents ? { total: body.refund_cents, currency: cur } : null); return '';
 }
 function rfAsk(kind, id, body, q, done) {
   const hand = q.by_hand, { refund_cents: _a, by_hand: _b, cur: _c, ...b } = body;
   cmBox('Turn down this ' + (kind === 'claim' ? 'claim' : 'business') + '?', hand ? [hand === 'extras' ? 'They bought extras in the same payment' : 'Their membership covers another place too', q.ends ? 'Their membership ends now' : 'Their membership goes on', 'Nothing goes back by itself. Refund them in Stripe'] : ['Their membership ends now', rfRM(q) + ' goes back to their card', 'They are emailed'], hand ? 'Turn down' : 'Turn down and refund ' + rfRM(q), async () => {
     const r = await rfSend(kind, id, hand ? { ...b, by_hand: true } : { ...b, refund_cents: q.total, cur: q.currency }, done); return r === '' || r === 'ask' ? '' : /answered/.test(r.message || '') ? 'That one is answered already' : 'Didn’t turn down. Try again.'; }, 'Keep', 'Sending…');
 }
+/** What's still owed: the last thing written for each turn down. A stop (or a start that never ended) waits for 'Try again'; one a person gives back waits until Stripe has said it went. Pure. */
+function rfLeft(rows, recs, now) {
+  const by = new Map(), had = new Set((recs || []).map((x) => x.kind + x.ref_id)), out = []; for (const r of (rows || []).slice().sort((a, b) => a.id - b.id)) { const k = r.kind + r.ref_id; by.set(k, (by.get(k) || []).concat(r)); }
+  for (const [k, g] of by) { const l = g[g.length - 1], hand = /^by_hand:/.test(l.error || ''); if (!l.error || (hand && had.has(k)) || (l.error === 'started' && now - Date.parse(l.created_at) < 120000)) continue;
+    const from = l.error === 'started' ? l : g.slice(0, -1).reverse().find((x) => x.error === 'started' && x.amount > 0), left = hand || !from ? 0 : from.amount - (l === from ? 0 : l.amount || 0); if (!hand && from && from.amount > 0 && left <= 0) continue;
+    out.push({ kind: l.kind, id: l.ref_id, org: l.organiser_id, hand, left, currency: l.currency, at: g[0].created_at, done: l.done || [], test: !l.livemode }); }
+  return out.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+}
+async function rfLoad() {
+  const get = (q) => q.then((r) => (r.error ? null : r.data || []), () => null), rows = await get(db.from('staff_refunds').select('id,kind,ref_id,organiser_id,amount,currency,livemode,done,error,created_at').order('id', { ascending: false }).limit(500)); if (!rows) return;
+  const recs = rows.some((r) => /^by_hand:/.test(r.error || '')) ? await get(db.from('refund_records').select('kind,ref_id').eq('by_hand', true).limit(1000)) : []; if (!recs) return;
+  const out = rfLeft(rows, recs, Date.now()), ids = [...new Set(out.map((x) => x.org).filter(Boolean))], orgs = ids.length ? await get(db.from('organisers').select('id,name').in('id', ids)) : []; for (const x of out) x.name = ((orgs || []).find((o) => o.id === x.org) || {}).name || 'A business';
+  rfRows = out; hmDraw();
+}
 async function rfStop(kind, id, r, known) {
   const q = (await rfQuote(kind, id)) || (known ? { paid: true, ...known } : { paid: true }); if (!q.paid && !q.ends) return; const money = q.total > 0, ended = (r.done || []).includes('ended');
   cmBox(money || !(q.ends || q.by_hand) ? 'Refund not finished' : 'Membership not ended', [money ? rfRM(q) + ' has not gone back yet' : q.ends || q.by_hand ? '' : 'Their money has not gone back yet', ended ? 'Their membership has ended' : 'Their membership has not ended yet'].filter(Boolean), 'Try again', async () => {
-    try { const j = await pmCall({ action: 'panel_refund', kind, id, refund_cents: q.total || 0 }); plToast(j.refunded > 0 ? 'Refunded ' + hmMoney(j.refunded / 100, j.currency) : 'Done'); if (pnTab === 'spots' && pzPath() === 'request-' + id) pzRender(); return ''; }
+    try { const j = await pmCall({ action: 'panel_refund', kind, id, refund_cents: q.total || 0 }); plToast(j.refunded > 0 ? 'Refunded ' + hmMoney(j.refunded / 100, j.currency) : 'Done'); rfLoad(); if (pnTab === 'spots' && pzPath() === 'request-' + id) pzRender(); return ''; }
     catch (e) { const d = e.data || {}; if (d.error === 'amount_changed') { setTimeout(() => rfStop(kind, id, r, null), 0); return ''; } return 'Didn’t finish. Try again.'; } }, 'Close', 'Sending…'); rfGo();
 }
 const pmRpc = (n, a) => db.rpc(n, a || {}).then((r) => (r.error ? Promise.reject(r.error) : r.data));
