@@ -651,6 +651,23 @@
     for (var f in p) if (f !== 'name' && f !== 'live' && f !== 'venues') r[k === 'earn' && f === 'title' ? 'name' : f] = p[f] === '' ? null : p[f];
     if (p.live != null) { if (k === 'banner') { if (p.live) CAMPS.forEach(function (o) { if (o !== r) o.active = false; }); r.active = p.live; } else if (k === 'earn') r.status = p.live ? 'scheduled' : 'draft'; else r.published = p.live; }
     if ('name' in p) CNAME[r.id] = p.name || null; return r.id; }
+  // P-068 Other countries: the approved picture's five businesses; &robots=1 adds two likely robots, &nobody=1 none. Made-up people.
+  var OTHER = /[?&]nobody=1/.test(Q) ? [] : [['US', 'Austin', 'Sunny Side Bakery', 'Nadia', 'nadia', 0, 0], ['NZ', 'Auckland', 'Harbour Kopi', 'Dan', 'dan', 0.1, 0], ['GB', 'London', 'Little Lantern', 'Mei', 'mei', 1, 0], ['ID', 'Jakarta', 'Warung Senja', 'Sara', 'sara', 2, 1], ['US', 'Austin', 'Corner Books', 'Jun', 'jun', 3, 1]].map(function (x, i) {
+    return { id: id(7600 + i), country: x[0], city: x[1], business: x[2], name: x[3], email: x[4] + '@example.test', phone: i === 2 ? '+44 20 5550 0142' : null, at: iso(NOW - x[5] * 864e5), contacted_at: x[6] ? iso(NOW) : null, bot: false }; });
+  if (/[?&]robots=1/.test(Q)) OTHER.push({ id: id(7610), country: 'FR', city: 'Paris', business: 'Best <b>deals</b>', name: 'zz', email: 'zz@example.test', phone: null, at: iso(NOW), contacted_at: null, bot: true }, { id: id(7611), country: 'DE', city: 'Berlin', business: 'Cheap links', name: 'yy', email: 'yy@example.test', phone: null, at: iso(NOW), contacted_at: null, bot: true });
+  function otherRpc(fn, b) {
+    if (fn === 'panel_other_contacts') return OTHER;
+    if (fn === 'panel_other_contact_restore') { OTHER.unshift(b.p); return true; }
+    var r = OTHER.find(function (x) { return x.id === b.p_id; }), p = b.p || {};
+    if (fn === 'panel_other_contact_delete') { OTHER = OTHER.filter(function (x) { return x !== r; }); return r || null; }
+    if (!r) return 'gone';
+    if (['business', 'city', 'country', 'name', 'email'].some(function (k) { return k in p && !p[k]; })) return 'empty';
+    if (/^(MY|SG|AU)$/.test(p.country)) return 'open_here';
+    if (OTHER.some(function (x) { return x !== r && x.email === (p.email || r.email) && x.business === (p.business || r.business); })) return 'same';
+    if ('email' in p && p.email.indexOf('@') < 1) return 'wrong';
+    ['business', 'city', 'country', 'name', 'email', 'phone'].forEach(function (k) { if (k in p) r[k] = p[k] || null; });
+    if ('contacted' in p) r.contacted_at = p.contacted ? iso(NOW) : null; return 'ok';
+  }
   var LEADS_OUT = {}, leadList = function (r) { var c = Object.assign({}, r); c.n_people = r.people.length; delete c.notes; delete c.same; delete c.history; return c; };
   function leadsRpc(fn, b) {
     var p = b.p || {}, r = LEADS.find(function (x) { return x.id === (b.p_id || b.p_business || b.p_keep); });
@@ -877,6 +894,7 @@
         var us = function (x) { return !!(x.v || x.what); }, ff = SK.map(one).filter(function (x) { return (cs.p_state === 'all' || (cs.p_state === 'used') === (x.state !== 'unused')) && (x.code + ' ' + (x.venue || '')).toLowerCase().indexOf(qq) >= 0; }).sort(function (a, b) { return (a.state === 'unused') - (b.state === 'unused'); });
         return json({ all: SK.length, unused: SK.filter(function (x) { return !us(x); }).length, used: SK.filter(us).length, found: ff.length, rows: ff.slice(cs.p_offset, cs.p_offset + cs.p_limit) }); }
       if (/^panel_campaigns?_(list|get|save|end|delete)$/.test(m[1])) { var c14 = {}; try { c14 = JSON.parse(init && init.body) || {}; } catch (e) { c14 = {}; } var o14 = campRpc(m[1], c14); return o14 && o14.message ? json(o14, 400) : json(o14); }   // P-014
+      if (/^panel_other_contact/.test(m[1])) { var oc = {}; try { oc = JSON.parse(init && init.body) || {}; } catch (e) { oc = {}; } return json(otherRpc(m[1], oc)); }   // P-068
       if (/^panel_leads?_(list|page|save|person|join)$/.test(m[1])) { var l12 = {}; try { l12 = JSON.parse(init && init.body) || {}; } catch (e) { l12 = {}; } return json(leadsRpc(m[1], l12)); }   // P-012
       if (m[1] === 'staff_payday_calc' || m[1] === 'panel_pay_settings_save') { var pb = {}; try { pb = JSON.parse(init && init.body) || {}; } catch (e) { pb = {}; }   // W-456: answers follow the choice
         var nx = pb.p_mode === 'last_working' ? { payday: '2026-12-31', covers_from: '2026-12-01', covers_to: '2026-12-31' }
