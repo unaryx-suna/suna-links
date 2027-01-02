@@ -1,0 +1,49 @@
+// Add, edit, delete on every list, first part (drawing approved by Brian 2 Jan 22:13, Figma Web 4815:1098): Suna events and the team's leads. No new server part.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+let bad = 0;
+const t = async (n, fn) => { try { await fn(); console.log('  ok   ' + n); } catch (e) { bad++; console.log('  FAIL ' + n + '\n       ' + String(e.message).split('\n').slice(0, 8).join('\n       ')); } };
+console.log('lists-1');
+let chromium = null;
+try { ({ chromium } = await import('playwright')); } catch { try { if (process.env.PLAYWRIGHT_PATH) ({ chromium } = createRequire(process.env.PLAYWRIGHT_PATH + '/')('playwright')); } catch { /* none */ } }
+if (!chromium) console.log('  skip the browser checks: no Playwright');
+else {
+  const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+  const srv = createServer((req, res) => { let p = new URL(req.url, 'http://x').pathname; if (p === '/field' || p === '/panel' || p.startsWith('/panel/')) p = '/field.html'; const f = new URL('./public' + p, import.meta.url); if (!existsSync(f) || p.endsWith('/')) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[(p.match(/\.[a-z]+$/) || [''])[0]] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+  await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));
+  const browser = await chromium.launch(), SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+  const root = 'http://localhost:' + srv.address().port, errs = [];
+  const panel = async (theme, w, path = '/panel/campaigns', q = '') => { const ctx = await browser.newContext({ viewport: { width: w, height: w < 600 ? 844 : 900 }, colorScheme: theme }); await ctx.addInitScript((x) => { if (location.protocol !== 'data:') localStorage.setItem('suna-panel-theme', x); }, theme); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(root + path + '?fixture=1' + q); await p.waitForTimeout(1900);
+    await p.evaluate(() => { window.__rpc = []; const r = db.rpc.bind(db); db.rpc = (n, a) => { window.__rpc.push([n, a]); return r(n, a); }; }); return { ctx, p }; };
+  const shot = async (p, n, full) => { if (SHOTS) { if (full) await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(250); await p.screenshot({ path: SHOTS + '/' + n + '.png', fullPage: !!full }); } };
+  const at = (p) => p.evaluate(() => location.pathname), wide = (p) => p.evaluate(() => document.scrollingElement.scrollWidth <= innerWidth + 1);
+  const rows = (p, sec) => p.$$eval(sec + ' .hm-r', (x) => x.map((e) => e.innerText.replace(/\s+/g, ' ').trim()));
+  const rpc = (p, n) => p.evaluate((n) => window.__rpc.filter((x) => x[0] === n).map((x) => x[1]), n);
+  const main = async (p) => (await p.innerText('#cm-main')).replace(/\s+/g, ' ').trim(), save = async (p) => (await rpc(p, 'panel_lead_save')).pop(), row = (p, n) => p.locator('#cm-main .hm-r', { hasText: n }).first(), sec = (p, n) => p.locator('.pl-s', { has: p.locator('h3', { hasText: n }) });
+  const EV = '/panel/events/suna', LD = '/panel/team/leads', A = '5e000001-0000-4000-8000-000000000001', C = '5e000003-0000-4000-8000-000000000003', txt = async (p, s) => (await p.innerText(s)).replace(/\s+/g, ' ').trim(), w8 = (p, n = 300) => p.waitForTimeout(n);
+  const evs = async (th, w, q) => { const x = await panel(th, w, EV, q); await x.p.waitForSelector('#sn-list .hm-r'); return x; }, lds = async (th, w) => { const x = await panel(th, w, LD); await x.p.waitForSelector('#ld-rows .hm-r'); return x; }, del = (p, n) => p.click('#sn-list .hm-r:has-text("' + n + '") [data-sn-del]');
+  const tall = async (p, s) => { for (const b of await p.locator(s).all()) if (await b.isVisible()) assert.ok((await b.boundingBox()).height >= 39.5, await b.innerText()); };
+  for (const [th, w] of [['light', 1440], ['dark', 1440], ['light', 390], ['dark', 390]]) {
+    await t('Suna events: delete asks once and can come back, ' + th + ' ' + w, async () => { const { ctx, p } = await evs(th, w); await shot(p, 'events-' + th + '-' + w, true); await tall(p, '#sn-list button'); assert.ok(await wide(p));
+      await del(p, 'Little India'); assert.equal(await txt(p, '.cm-box [role=dialog]'), 'Delete Little India Photo Walk? Keep it Delete'); await p.click('.cm-box [data-no]'); assert.equal((await rows(p, '#sn-list')).length, 3);
+      await del(p, 'Little India'); await p.click('.cm-box [data-yes]'); await w8(p); assert.equal((await rows(p, '#sn-list')).length, 2); assert.deepEqual(await rpc(p, 'panel_event_delete'), [{ p_id: C }]); assert.match(await txt(p, '#pl-toast'), /^Deleted Undo$/);
+      await p.click('#pl-toast button'); await w8(p); assert.equal((await rows(p, '#sn-list')).length, 3); assert.equal(await txt(p, '#pl-toast'), 'It’s back'); await ctx.close(); });
+    await t('Suna events: one with tickets says why and has no Delete, ' + th + ' ' + w, async () => { const { ctx, p } = await evs(th, w); await del(p, 'Sunset'); assert.equal(await txt(p, '.cm-box [role=dialog]'), 'Delete Suna Sunset Walk: Bangsar Lake? 38 tickets are sold, so it can’t be deleted Close'); await shot(p, 'events-sold-' + th + '-' + w); await p.click('.cm-box [data-no]'); assert.deepEqual(await rpc(p, 'panel_event_delete'), []); await ctx.close(); });
+    await t('leads: add, edit, delete and back, ' + th + ' ' + w, async () => { const { ctx, p } = await lds(th, w); assert.equal(await p.textContent('#pn-act'), 'Add a lead'); await shot(p, 'leads-' + th + '-' + w, true); await tall(p, '#ld-list button'); assert.ok(await wide(p));
+      await p.click('#ld-rows [data-ld="one"].hm-n >> nth=0'); await w8(p); assert.equal(await p.isVisible('#pn-act'), false); await shot(p, 'lead-' + th + '-' + w, true); await p.click('#ld-list [data-ld=""]');
+      await p.click('#pn-act'); await p.click('[data-ld="save"]'); assert.equal(await txt(p, '#ld-err'), 'Add the business’s name.'); await p.fill('#ld-b', 'Rumah Batik Studio'); await p.selectOption('#ld-by', { index: 1 }); await p.click('[data-w="partner"]'); assert.equal(await p.isVisible('#ld-err'), false, 'typing takes the line away'); await p.fill('#ld-t', 'Open on Sundays'); await shot(p, 'lead-add-' + th + '-' + w, true); await tall(p, '#ld-list button'); await p.click('[data-ld="save"]'); await p.waitForSelector('#ld-rows');
+      assert.match((await rows(p, '#ld-rows'))[0], /^Rumah Batik Studio \S.* New Open Edit Delete$/); assert.equal((await rows(p, '#ld-rows')).length, 3);
+      await p.click('#ld-rows [data-ld="edit"] >> nth=0'); assert.equal(await p.inputValue('#ld-t'), 'Open on Sundays'); assert.equal(await p.getAttribute('[data-w="partner"]', 'aria-pressed'), 'true'); await p.fill('#ld-b', 'Rumah Batik'); await p.click('[data-ld="save"]'); await p.waitForSelector('#ld-rows'); assert.match((await rows(p, '#ld-rows'))[0], /^Rumah Batik /);
+      await p.click('#ld-rows [data-ld="del"] >> nth=0'); assert.equal(await txt(p, '.cm-box [role=dialog]'), 'Delete Rumah Batik? Keep it Delete'); await p.click('.cm-box [data-yes]'); await w8(p); assert.equal((await rows(p, '#ld-rows')).length, 2); await p.click('#pl-toast button'); await w8(p); assert.equal((await rows(p, '#ld-rows')).length, 3); await ctx.close(); });
+  }
+  await t('a deleted event never shows as a draft; one that ran says Ended and comes last', async () => { const { ctx, p } = await evs('light', 1440); await p.evaluate(([a, c]) => { snRows = snKeep(snRows.map((e) => (e.id === c ? { ...e, status: 'deleted' } : e.id === a ? { ...e, status: 'completed', start_time: '2026-12-01T10:00:00Z', end_time: '2026-12-01T12:00:00Z' } : e))); snRender(); }, [A, C]); const r = await rows(p, '#sn-list'); assert.equal(r.length, 2); assert.match(r[1], /^Suna Sunset Walk.* Ended 38 of 50/); await ctx.close(); });
+  await t('the server says no, or nothing: it says so and the event stays', async () => { const { ctx, p } = await evs('light', 1440); for (const [m, w] of [['booked', 'Someone on the team is booked on this'], ['x', 'Didn’t delete. Try again.']]) { await p.evaluate((m) => { window.__evHold = m; }, m); await del(p, 'Little India'); await p.click('.cm-box [data-yes]'); await w8(p); assert.ok((await txt(p, '.cm-box')).includes(w)); await p.click('.cm-box [data-no]'); } assert.equal((await rows(p, '#sn-list')).length, 3); await ctx.close(); });
+  await t('search finds events and leads, or says nothing matches', async () => { let { ctx, p } = await evs('light', 1440); await p.fill('#sn-q', 'hawker'); assert.equal((await rows(p, '#sn-list')).length, 1); await p.fill('#sn-q', 'zzz'); assert.equal(await txt(p, '#sn-list'), 'Nothing matches'); await ctx.close(); ({ ctx, p } = await lds('light', 1440)); await p.fill('#ld-q', 'daniel'); assert.equal((await rows(p, '#ld-rows')).length, 1); await ctx.close(); });
+  await t('a lead that didn’t save or delete says so and keeps what was typed', async () => { const { ctx, p } = await lds('light', 1440); await p.evaluate(() => { window.__ldNo = 1; }); await p.click('#ld-rows [data-ld="edit"] >> nth=0'); await p.fill('#ld-b', 'New name'); await p.click('[data-ld="save"]'); await w8(p); assert.equal(await txt(p, '#ld-err'), 'Didn’t save. Try again.'); assert.equal(await p.inputValue('#ld-b'), 'New name'); await p.click('#ld-list [data-ld=""]'); await p.click('#ld-rows [data-ld="del"] >> nth=0'); await p.click('.cm-box [data-yes]'); await w8(p); assert.match(await txt(p, '.cm-box'), /Didn’t delete\. Try again\./); await ctx.close(); });
+  await t('no page errors', () => assert.deepEqual(errs, []));
+  await browser.close(); srv.close();
+}
+console.log(bad ? '\n' + bad + ' failed' : '\nall passed');
+process.exit(bad ? 1 : 0);

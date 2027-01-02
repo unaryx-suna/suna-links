@@ -804,9 +804,11 @@
     if (!rows) { log(url.href, 'TABLE'); rows = []; }
     if (method === 'POST' || method === 'PATCH' || method === 'PUT') {
       var b = null; try { b = JSON.parse(init.body); } catch (e) { b = {}; }
+      if (table === 'staff_leads' && !AS_STAFF) { if (window.__ldNo) return json({ message: 'x' }, 400); var wl = (url.searchParams.get('id') || '').replace('eq.', ''), ol = rows.find(function (r) { return r.id === wl; }); if (ol) Object.assign(ol, b); else { ol = Object.assign({ id: id(Math.floor(Math.random() * 1e6)), photos: [], status: 'new', created_at: iso(NOW) }, b); rows.unshift(ol); } return single(init) ? json(ol) : json([ol]); }
       var out = (Array.isArray(b) ? b : [b]).map(function (r) { return Object.assign({}, rows[0] || {}, { id: id(Math.floor(Math.random() * 1e6)) }, r); });   // a new row gets its own id
       return single(init) ? json(out[0]) : json(out, method === 'POST' ? 201 : 200);
     }
+    if (table === 'staff_leads' && method === 'DELETE') { var dl = (url.searchParams.get('id') || '').replace('eq.', ''), gone = rows.filter(function (r) { return r.id === dl; }); if (window.__ldNo) return json({ message: 'x' }, 400); T[table] = rows.filter(function (r) { return r.id !== dl; }); return json(gone, 200); }
     if (method === 'DELETE') return json([], 200);
     var list = rows.slice();
     url.searchParams.forEach(function (v, k) {
@@ -890,7 +892,7 @@
         var u29 = US.find(function (x) { return x.id === c29.p_user_id; }), a29 = u29 === US[0]; if (!u29) return json(null);
         return json(Object.assign({}, u29, { email: u29.username + '@example.test', country: u29.country || 'MY', phones: ['ios'], leaving: u29.leaving ? iso(NOW - D) : null, banned: u29.suspended, admin: !!u29.admin, staff: false, saved: a29 ? 42 : 3, visited: a29 ? 18 : 0, posts: a29 ? 6 : 0, going: a29 ? 2 : 0, earn: u29.earn ? { status: 'approved', joined: iso(NOW - 4 * D) } : null, businesses: a29 ? [{ id: id(7801), name: 'Kedai Kopi Aina', slug: 'kedai-kopi-aina' }] : [] })); }
       if (/^panel_(event_delete|event_restore|events_deleted)$/.test(m[1])) { var c30 = {}; try { c30 = JSON.parse(init && init.body) || {}; } catch (e) { c30 = {}; } (window.__evd = window.__evd || []).push([m[1], c30]);   // P-030
-        var gone = window.__evGone = window.__evGone || {}, e30 = T.world_events.find(function (x) { return x.id === c30.p_id; });
+        var gone = window.__evGone = window.__evGone || {}, e30 = T.world_events.concat(RPC.panel_hosted_events || []).find(function (x) { return x.id === c30.p_id; });
         if (m[1] === 'panel_events_deleted') return json(Object.keys(gone).map(function (k) { var x = T.world_events.find(function (y) { return y.id === k; }); return { id: x.id, name: x.name, venue: x.venue, image_url: x.image_url, start_time: x.start_time, end_time: x.end_time, was: gone[k].was, deleted_at: gone[k].at, by: 'aina' }; }));
         if (window.__evHold) return json({ message: window.__evHold }, 400);
         if (m[1] === 'panel_event_delete') { gone[e30.id] = { was: e30.status, at: new Date().toISOString() }; e30.status = 'deleted'; return json({ id: e30.id, deleted: true, going: 0 }); }

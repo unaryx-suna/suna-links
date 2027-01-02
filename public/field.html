@@ -1069,11 +1069,7 @@
   @keyframes snconf { to { transform: translateY(105vh) rotate(540deg); } }
   #sn-side .shake { animation: snshake .35s; } @keyframes snshake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
   @media (prefers-reduced-motion: reduce) { .sn-bar > i { transition: none; } #sn-side .shake { animation: none; } }
-  @media (max-width: 899px) { .sn-tiles { grid-template-columns: 1fr 1fr; } .sn-hero { flex-direction: column; } .sn-hero img { width: 100%; height: 180px; }
-    #pane-suna .sn-tbl, #pane-suna .sn-tbl tbody { display: block; } #pane-suna .sn-tbl tr:first-child { display: none; }
-    #pane-suna .sn-tbl tr { display: block; position: relative; padding: 14px 16px; } #pane-suna .sn-tbl td { display: block; padding: 0; border: 0; }
-    #pane-suna .sn-tbl td:nth-child(2) { position: absolute; top: 24px; right: 26px; } #pane-suna .sn-tbl td:nth-child(3) { margin: 8px 0 0; } #pane-suna .sn-tbl td:nth-child(4), #pane-suna .sn-tbl td:nth-child(5) { display: none; }
-    #pane-suna .sn-ev { flex-direction: column; align-items: stretch; } #pane-suna .sn-ev img, #pane-suna .sn-ev .sn-noimg { width: 100%; height: 150px; } .sn-bar { width: 100%; } }
+  @media (max-width: 899px) { .sn-tiles { grid-template-columns: 1fr 1fr; } .sn-hero { flex-direction: column; } .sn-hero img { width: 100%; height: 180px; } }
   /* W-439c: the Waiting on you listing detail, read by the W-445 probe now that it opens first: light colours and the 14 px floor */
   html.pnl .wt-btn:not(.w):not([disabled]) { color: var(--text); } html.pnl .wt-miss span { background: #FFF1D6; color: #7A4F00; }
   html.pnl .wt-mv { color: #4A37B0; } html.pna .wt-drop small { font-size: 14px; }
@@ -1764,7 +1760,7 @@
   /* P-012 Leads */
   .c7 > div { grid-template-columns: 1.9fr 1.5fr .8fr 1.2fr 1.2fr 1.7fr 84px; } .pl-red { color: #FF8A8E; } html.pnl .pl-red { color: #B3261E; } .pl-ph { display: none; } .pl-ph, .pl-dk { font-style: normal; }
   .pl-t { border-color: currentColor; color: var(--muted); } .pl-t.new { color: var(--lil); } html.pna:not(.pnl) .pl-t.new { color: #fff; } html.pna:not(.pnl) #pane-earn .linkish { color: #A9DDB6; } html.pna:not(.pnl) #pane-explore .xp-l.p { background: #2E5B3B; color: #fff; } html.pna:not(.pnl) #pane-explore .chip[aria-pressed="true"] { background: #2E5B3B; color: #fff; } .pl-t.fol { color: #F0B37E; } .pl-t.pay { color: #A9DDB6; } html.pnl .pl-t { border-color: currentColor; color: #545867; } html.pnl .pl-t.new { color: #5A44C8; } html.pnl .pl-t.fol { color: #8A5200; } html.pnl .pl-t.pay { color: #2E5B3B; }
-  .pl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; } :is(#pane-plead, #pane-camp, #pane-spots, #pane-earn, #pane-explore) .pl-top input[type=search] { flex: 1 1 260px; width: auto; max-width: 340px; min-height: 44px; margin: 0; } .pl-fs { display: flex; flex-wrap: wrap; gap: 10px; } .pl-n { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .pl-top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; } :is(#pane-plead, #pane-camp, #pane-spots, #pane-earn, #pane-explore, #pane-suna, #pane-leads) .pl-top input[type=search] { flex: 1 1 260px; width: auto; max-width: 340px; min-height: 44px; margin: 0; } .pl-fs { display: flex; flex-wrap: wrap; gap: 10px; } .pl-n { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 600; }
   .pl-f { position: relative; } .pl-f .hm-b { gap: 6px; min-height: 44px; } :is(#pane-plead, #pane-camp, #pane-spots, #pane-earn, #pane-explore) .pl-f small { color: inherit; font-size: 14px; font-weight: 600; opacity: .85; } .pl-f .hm-b i { width: 7px; height: 7px; margin: -4px 0 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .pl-menu { position: absolute; z-index: 40; top: calc(100% + 6px); left: 0; display: block; min-width: 220px; max-height: 340px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
   .pl-menu button { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: 600 15px/1.2 var(--font); text-align: left; box-shadow: none; } .pl-menu button:hover, .pl-menu button:focus-visible { background: rgba(127,127,127,.16); } .pl-menu button[aria-pressed="true"] { font-weight: 800; color: var(--lil); } html.pnl .pl-menu button[aria-pressed="true"] { color: #5A44C8; }
@@ -1791,7 +1787,7 @@
     #hm-pr, #hm-in, #hm-all, #hm-page { padding-top: 12px; } .hm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; } .hm-rest { grid-template-columns: minmax(0, 1fr); gap: 10px; } .hm-b { min-height: 44px; }
     .hm-th { display: none; } .hm-t > .hm-r { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 12px 14px; } .hm-th + .hm-r { border-top: 0; }
     .hm-m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; grid-column: 1; min-width: 0; color: var(--muted); font-size: 14px; } .hm-m > span:empty { display: none; } .hm-m > span { white-space: normal; overflow-wrap: anywhere; } .hm-r > b, .hm-n { grid-column: 1; white-space: normal; overflow-wrap: anywhere; } .c3 .hm-r > .hm-n { margin: -8px 0; }
-    #pl-main { padding-top: 12px; } .pl-ph { display: inline; } .pl-dk { display: none; } .pl-cols { grid-template-columns: minmax(0, 1fr); gap: 0; } :is(#pane-plead, #pane-camp, #pane-spots, #pane-earn, #pane-explore) .pl-top input[type=search] { flex-basis: 100%; max-width: none; } .pl-fs { flex-wrap: wrap; } .pl-n { margin-left: 0; } .pl-bar { flex-wrap: wrap; } .pl-bar h2 { order: 3; flex: 1 0 100%; } .pl-p { flex-wrap: wrap; } .pl-line { flex-wrap: wrap; }
+    #pl-main { padding-top: 12px; } .pl-ph { display: inline; } .pl-dk { display: none; } .pl-cols { grid-template-columns: minmax(0, 1fr); gap: 0; } :is(#pane-plead, #pane-camp, #pane-spots, #pane-earn, #pane-explore, #pane-suna, #pane-leads) .pl-top input[type=search] { flex-basis: 100%; max-width: none; } .pl-fs { flex-wrap: wrap; } .pl-n { margin-left: 0; } .pl-bar { flex-wrap: wrap; } .pl-bar h2 { order: 3; flex: 1 0 100%; } .pl-p { flex-wrap: wrap; } .pl-line { flex-wrap: wrap; }
     .pl-f:nth-child(even) .pl-menu { left: auto; right: 0; }
     .hm-a { grid-column: 2; grid-row: 1 / span 2; } .c3 .hm-a { grid-column: 1 / -1; grid-row: auto; margin-top: 8px; } .c3 .hm-a .hm-b { flex: 1; }
   }
@@ -1815,6 +1811,9 @@
   @media (prefers-color-scheme: light) { html.staff :is(.dtp-t, .dtp-x) button:not([aria-selected="true"], [aria-pressed="true"]) { background: #F0EEFA; } }
   .dtp-no { width: 100%; min-height: 44px; margin: 8px 0 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; font: 700 14px/1.2 var(--font); }
   .c8 > div { grid-template-columns: minmax(0, 1.9fr) 122px 184px 128px 78px 228px; gap: 12px; } .c8 .hm-a { justify-content: flex-end; } .cm-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 760px; margin: 18px 0 0; } .cm-more b { font-size: 15px; }
+  .c22 > div { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) 96px 84px 228px; gap: 12px; } .c23 > div { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) 128px 228px; gap: 12px; } :is(.c22, .c23) .hm-r { min-height: 60px; } .ld-ph { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; } .ld-ph img { width: 148px; height: 148px; border-radius: 12px; object-fit: cover; } #pane-leads :is(.wn-f textarea, .wn-f select, .wn-f input) { width: 100%; box-sizing: border-box; margin: 0; } #pane-leads .pl-chips .hm-b, :is(#pane-leads, #pane-suna) .pl-acts .hm-b { min-height: 44px; } #pane-leads .pl-card > .wn-f:first-child { margin-top: 0; }
+  .er-cols.side .c22 .hm-th { display: none; } .er-cols.side .c22 .hm-r { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 12px 16px; } .er-cols.side .c22 .hm-m { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; } .er-cols.side .c22 .hm-a { grid-column: 1; grid-row: auto; justify-content: flex-start; flex-wrap: wrap; }
+  @media (max-width: 899px) { :is(.c22, .c23) .hm-r { position: relative; grid-template-columns: minmax(0, 1fr); row-gap: 6px; } :is(.c22, .c23) .hm-n { width: calc(100% - 128px); overflow: visible; white-space: normal; overflow-wrap: anywhere; line-height: 20px; } :is(.c22, .c23) .hm-m { display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--muted); } :is(.c22, .c23) .hm-m > .st { position: absolute; top: 14px; right: 14px; } :is(.c22, .c23) .hm-m > :empty { display: none; } :is(.c22, .c23) .hm-r > .hm-a { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 4px; } :is(.c22, .c23) .hm-a .hm-b { min-height: 44px; } }
   /* P-015 Scan and Earn */
   .c9 > div { grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr) minmax(0, 1.5fr) 166px 226px; gap: 12px; } .c9 .hm-m > .tms { white-space: normal; line-height: 20px; } .tms i { display: block; font-style: normal; } .c10 > div { grid-template-columns: minmax(0, 1.6fr) 120px 110px 100px 270px; gap: 12px; } .c11 > div { grid-template-columns: minmax(0, 1.6fr) 90px 120px 100px 290px; gap: 12px; } #er-main .hm-r .hm-a .hm-b, #er-main .vr-a .sm { min-height: 44px; } #er-main .vr-a a.sm { display: inline-flex; align-items: center; }
   .er-cols.side :is(.c10, .c11) .hm-th { display: none; } .er-cols.side :is(.c10, .c11) .hm-r { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 12px 16px; } .er-cols.side :is(.c10, .c11) .hm-m { display: flex; flex-wrap: wrap; gap: 4px 14px; } .er-cols.side :is(.c10, .c11) .hm-a { grid-column: 1; grid-row: auto; justify-content: flex-start; flex-wrap: wrap; }
@@ -2692,8 +2691,6 @@
   </div>
   <div class="wrap" id="pane-leads" hidden>
     <h1>Leads</h1>
-    <p class="sub">Businesses the team met. Check them, then follow up.</p>
-    <div class="ls-bar" id="ld-bar"></div>
     <div id="ld-list"></div>
     <p class="err" id="ld-note" hidden></p>
   </div>
@@ -18408,43 +18405,63 @@ async function ldLoad(staffMode) {
   ldRows = data || [];
   if (!staffMode) { const n = ldRows.filter((l) => l.status === 'new').length; const b = $('leads-count'); if (b) { b.textContent = String(n); b.classList.toggle('zero', !n); } }
 }
-async function renderLeads() {
-  const box = $('ld-list'); box.replaceChildren();
-  if (!ldRows.length) { box.innerHTML = '<p class="sub">No leads yet. They show here when the team sends one.</p>'; $('ld-bar').hidden = true; return; }
-  // W-407: New / Following up / Won, and search.
-  $('ld-bar').hidden = false;
-  const f = lsBar('ld-bar', { placeholder: 'Search businesses or names', chips: [['new', 'New'], ['following', 'Following up'], ['won', 'Won']], onChange: renderLeads });
-  const rows = ldRows.filter((l) => (!f.chip || (f.chip === 'following' ? ['following', 'ops'].includes(l.status) : l.status === f.chip))
-    && tmMatch([l.business, l.who, l.contact, l.note, (tmStaff.find((s) => s.id === l.created_by) || {}).name], f.q));
-  if (!rows.length) { lsNone(box, 'leads', 'Try a business or a name.', 'ld-bar', renderLeads); return; }
-  const paths = rows.filter((l) => l.status === 'new').flatMap((l) => l.photos || []);
-  const { data } = paths.length ? await db.storage.from('staff-uploads').createSignedUrls(paths, 3600) : { data: [] };
-  const urls = {}; for (const r of Array.isArray(data) ? data : []) if (r && r.path) urls[r.path] = r.signedUrl || r.signedURL;
-  const now = Date.now();
-  for (const l of rows) {
-    const who = tmStaff.find((s) => s.id === l.created_by), name = who ? who.name : 'the team';
-    const tag = TM_LEAD_TAG[l.status] || ['', l.status];
-    const card = document.createElement('div'); card.className = 'card ld-card' + (l.status === 'new' ? '' : ' small');
-    const ph = (l.photos || [])[0];
-    card.innerHTML = (l.status === 'new' ? '<span class="ld-th">' + (ph && urls[ph] ? '<img alt="" src="' + tmEsc(urls[ph]) + '">' : '') + '</span>' : '')
-      + '<div class="ld-t"><b>' + tmEsc(l.business) + '</b><small>' + tmEsc(tmLeadFrom(l, name, now)) + (l.status !== 'new' && l.decided_at ? '. ' + tmEsc(tag[1]) : '') + '</small>'
-      + (l.status === 'new' ? (l.who || l.contact ? '<p>' + tmEsc([l.who, l.contact].filter(Boolean).join('. ')) + '</p>' : '')
-        + (l.wants && l.wants.length ? '<p>Wants: ' + tmEsc(tmWantsLine(l.wants)) + '</p>' : '') + (l.note ? '<p>Note: ' + tmEsc(l.note) + '</p>' : '') : '')
-      + '<div class="ld-b"></div></div><span class="tag ' + tag[0] + '">' + tmEsc(tag[1]) + '</span>';
-    const im = card.querySelector('img'); if (im) im.onerror = () => im.remove();
-    const bx = card.querySelector('.ld-b');
-    const act = (label, status, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls || 'ghost'; b.textContent = label;
-      b.onclick = async () => { b.disabled = true; const patch = { status, decided_by: session.user.id, decided_at: new Date().toISOString() }; if (status === 'won') patch.won_at = patch.decided_at;
-        const { error } = await db.from('staff_leads').update(patch).eq('id', l.id); if (error) { b.disabled = false; $('ld-note').hidden = false; $('ld-note').textContent = 'Didn’t save. Try again.'; return; }
-        await ldLoad(false).catch(() => {}); renderLeads(); };
-      bx.appendChild(b); };
-    if (l.status === 'new') { act('I’ll follow up', 'following', 'primary'); act('Give to Ops', 'ops'); act('Not now', 'not_now'); }
-    else if (l.status === 'following' || l.status === 'ops') act('Won', 'won');
-    box.appendChild(card);
-  }
+/* Add, open, edit, delete (Brian 2 Jan 22:13, Figma 4815:1098). ldAt: '' the list, 'new', 'edit' or 'one'. */
+let ldAt = '', ldId = null, ldQ = '', ldWants = new Set();
+const ldBy = (id) => (tmStaff.find((s) => s.id === id) || {}).name || '';
+const ldTag = (st) => { const [k, l] = TM_LEAD_TAG[st] || ['', st]; return '<span class="hm-tag pl-t ' + ({ pur: 'new', ok: 'new', warn: 'fol' }[k] || '') + '">' + tmEsc(l) + '</span>'; };
+function ldGo(at, id) { ldAt = at; ldId = id || null; const l = ldRows.find((x) => x.id === ldId); ldWants = new Set(l ? l.wants || [] : []); $('ld-note').hidden = true; renderLeads(); pnHead(pnTab); window.scrollTo(0, 0); }
+function renderLeads() {
+  const box = $('ld-list'), E = tmEsc, l = ldRows.find((x) => x.id === ldId); if (ldAt && ldAt !== 'new' && !l) { ldAt = ''; pnHead(pnTab); }
+  if (ldAt === 'new' || ldAt === 'edit') { ldForm(ldAt === 'edit' ? l : null); return; } if (ldAt === 'one') { ldOne(l); return; }
+  if (!ldRows.length) { box.innerHTML = '<p class="hm-none">No leads yet</p>'; return; }
+  box.innerHTML = '<div class="pl-top"><input type="search" id="ld-q" placeholder="Search businesses or names" aria-label="Search businesses or names" autocomplete="off" value="' + E(ldQ) + '"></div><div id="ld-rows"></div>';
+  const draw = () => { const rows = ldRows.filter((x) => tmMatch([x.business, x.who, x.contact, x.note, ldBy(x.created_by)], ldQ));
+    $('ld-rows').innerHTML = rows.length ? '<div class="hm-t c23"><div class="hm-th"><span>Business</span><span>Met by</span><span>Status</span><span></span></div>' + rows.map((x) => { const n = ' ' + E(x.business) + '"', d = ' data-id="' + E(x.id) + '" aria-label="';
+      return '<div class="hm-r"><button type="button" class="hm-n" data-ld="one" data-id="' + E(x.id) + '">' + E(x.business) + '</button><span class="hm-m"><span>' + E(ldBy(x.created_by)) + '</span><span class="st">' + ldTag(x.status) + '</span></span><span class="hm-a">' + cmB('data-ld="one"' + d + 'Open' + n, 'Open') + cmB('data-ld="edit"' + d + 'Edit' + n, 'Edit') + cmB('data-ld="del"' + d + 'Delete' + n, 'Delete', 'no') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing matches</p>'; };
+  $('ld-q').oninput = () => { ldQ = $('ld-q').value; draw(); }; draw();
 }
+const ldBar = (t, right) => '<div class="hm-bar pl-bar">' + cmB('data-ld=""', 'Back') + '<h2>' + tmEsc(t) + '</h2>' + (right || '') + '</div>';
+function ldOne(l) {
+  const E = tmEsc, id = ' data-id="' + E(l.id) + '"', row = (k, v) => (v ? '<p><span>' + k + '</span><span>' + E(v) + '</span></p>' : ''), act = (st, w, x) => cmB('data-ld="st" data-st="' + st + '"' + id, w, x);
+  const acts = l.status === 'new' ? act('following', 'I’ll follow up', 'go') + act('ops', 'Give to Ops') + act('not_now', 'Not now') : l.status === 'following' || l.status === 'ops' ? act('won', 'Won', 'go') : '';
+  $('ld-list').innerHTML = ldBar(l.business, ldTag(l.status) + '<span class="hm-a">' + cmB('data-ld="edit"' + id, 'Edit') + cmB('data-ld="del"' + id, 'Delete', 'no') + '</span>')
+    + '<div class="pl-new"><div class="pl-card rq-dl">' + row('Who', l.who) + row('Contact', l.contact) + row('Wants', tmWantsLine(l.wants)) + row('Note', l.note) + row('Met by', ldBy(l.created_by)) + row('When', tmDayShort(tmDay(Date.parse(l.created_at)))) + '</div><div class="ld-ph" id="ld-ph"></div>' + (acts ? '<div class="pl-acts">' + acts + '</div>' : '') + '</div>';
+  if ((l.photos || []).length) db.storage.from('staff-uploads').createSignedUrls(l.photos, 3600).then(({ data }) => { const el = $('ld-ph'); if (!el || ldId !== l.id) return; for (const r of Array.isArray(data) ? data : []) { const u = r && (r.signedUrl || r.signedURL); if (!u) continue; const im = new Image(); im.alt = ''; im.onerror = () => im.remove(); im.src = u; el.appendChild(im); } }, () => {});
+}
+function ldForm(l) {
+  const E = tmEsc, x = l || {}, f = (id, t, v, max) => '<label class="wn-f"><span>' + t + '</span><input type="text" id="' + id + '" maxlength="' + max + '" autocomplete="off" value="' + E(v || '') + '"></label>';
+  const team = tmStaff.slice(), me = team.find((s) => session && s.email && session.user.email === s.email), by = x.created_by || (me || {}).id || '';
+  $('ld-list').innerHTML = ldBar(l ? 'Edit ' + l.business : 'Add a lead') + '<div class="pl-new"><div class="pl-card">' + f('ld-b', 'Business', x.business, 120) + '<div class="wn-2">' + f('ld-w', 'Who', x.who, 120) + f('ld-c', 'Contact', x.contact, 160) + '</div>'
+    + '<span class="wn-lb">Wants</span><div class="pl-chips">' + TM_WANTS.map(([k, w]) => cmB('data-ld="want" data-w="' + k + '" aria-pressed="' + ldWants.has(k) + '"', w, ldWants.has(k) ? 'go' : '')).join('') + '</div>'
+    + '<label class="wn-f"><span>Note</span><textarea id="ld-t" maxlength="2000" rows="3">' + E(x.note || '') + '</textarea></label>'
+    + '<label class="wn-f"><span>Met by</span><select id="ld-by">' + (by && team.some((s) => s.id === by) ? '' : '<option value="' + E(by) + '">' + (by ? 'Someone who left' : 'Choose') + '</option>') + team.map((s) => '<option value="' + E(s.id) + '"' + (s.id === by ? ' selected' : '') + '>' + E(s.name) + '</option>').join('') + '</select></label>'
+    + '</div><p class="wn-err" id="ld-err" role="alert" hidden></p><div class="pl-acts">' + cmB('data-ld=""', 'Cancel') + cmB('data-ld="save"', l ? 'Save' : 'Save lead', 'go') + '</div></div>';
+}
+const ldRun = (q) => Promise.resolve(q).then((r) => r, (e) => ({ error: e || { message: 'x' } }));
+async function ldSave(b) {
+  const v = (id) => $(id).value.trim(), no = (w) => { const e = $('ld-err'); if (e) { e.textContent = w; e.hidden = false; } }, id = ldAt === 'edit' ? ldId : null;
+  if (!v('ld-b')) return no('Add the business’s name.'); if (!v('ld-by')) return no('Choose who met them.');
+  const row = { business: v('ld-b'), who: v('ld-w') || null, contact: v('ld-c') || null, wants: [...ldWants], note: v('ld-t') || null, created_by: v('ld-by') }; b.disabled = true;
+  const { data, error } = await ldRun(id ? db.from('staff_leads').update(row).eq('id', id).select('id').single() : db.from('staff_leads').insert(row).select('id').single());
+  if (error || !data) { b.disabled = false; return no('Didn’t save. Try again.'); }
+  await ldLoad(false).catch(() => {}); if (pnTab === 'leads') ldGo(''); plToast('Saved');
+}
+function ldDelete(l) {
+  cmBox('Delete ' + cmBare(l.business) + '?', '', 'Delete', async () => {
+    const { data, error } = await ldRun(db.from('staff_leads').delete().eq('id', l.id).select('id')); if (error || !(data || []).length) return 'Didn’t delete. Try again.';
+    await ldLoad(false).catch(() => { ldRows = ldRows.filter((x) => x.id !== l.id); }); ldGo('');
+    plToast('Deleted', async () => { const { error: er } = await ldRun(db.from('staff_leads').insert(l)); if (er) { plToast('Didn’t come back. Try again.'); return; } await ldLoad(false).catch(() => {}); if (pnTab === 'leads') renderLeads(); plToast('It’s back'); }); return ''; });   // the same row, its photos were never taken away
+}
+$('pane-leads').addEventListener('input', () => { const e = $('ld-err'); if (e) e.hidden = true; });
+$('pane-leads').addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-ld]'); if (!b || b.disabled) return; const d = b.dataset, l = ldRows.find((x) => x.id === d.id);
+  if (d.ld === 'want') { ldWants.has(d.w) ? ldWants.delete(d.w) : ldWants.add(d.w); const on = ldWants.has(d.w); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('go', on); return; }
+  if (d.ld === 'save') { await ldSave(b); return; } if (d.ld === 'del') { if (l) ldDelete(l); return; }
+  if (d.ld === 'st') { b.disabled = true; const at = new Date().toISOString(), { error } = await ldRun(db.from('staff_leads').update({ status: d.st, decided_by: session.user.id, decided_at: at, ...(d.st === 'won' ? { won_at: at } : {}) }).eq('id', d.id)); if (error) { b.disabled = false; $('ld-note').hidden = false; $('ld-note').textContent = 'Didn’t save. Try again.'; return; } await ldLoad(false).catch(() => {}); if (pnTab === 'leads' && ldId === d.id) ldGo('one', d.id); return; }
+  ldGo(d.ld, d.id);
+});
 async function tmShowLeads() {
-  pnSkel('ld-list');
+  ldAt = ''; ldId = null; pnSkel('ld-list');
   try { if (!tmStaff.length) await tmLoadTeam(); await ldLoad(false); await renderLeads(); }
   catch (e) { listFail($('ld-note'), 'the leads', () => tmShowLeads()); }
 }
@@ -21687,7 +21704,7 @@ function bzRender() {
    Suna's own events: list (Upcoming / Past / Drafts), New / Edit in the side sheet, the event page (numbers, tickets, Open the
    door), empty state. Server (admin only): panel_hosted_events(p_include_past), panel_hosted_event_save(p) and the tickets list
    (TK_API.list). Photos go to the public event-photos bucket under hosted/. Times are Kuala Lumpur's. */
-let snRows = [], snChip = 'upcoming', snOpen = null, snEdit = null, snTickets = [], snLoaded = false;
+let snRows = [], snQ = '', snOpen = null, snEdit = null, snTickets = [], snLoaded = false;
 const SN_PATH = /^\/panel\/events\/suna\/([0-9a-f-]{36})(\/edit)?$/;
 const snKL = (iso) => { if (!iso) return ''; const k = tmKL(Date.parse(iso)); return k.y + '-' + String(k.m + 1).padStart(2, '0') + '-' + String(k.d).padStart(2, '0') + 'T' + String(k.h).padStart(2, '0') + ':' + String(k.min).padStart(2, '0'); };
 const snISO = (v) => (v ? v + ':00+08:00' : null);
@@ -21702,12 +21719,15 @@ function snWhen(e) {
   return day(a) + ', ' + hm(a) + (Number.isFinite(b) ? ' to ' + (same ? '' : day(b) + ', ') + hm(b) : '') + s;
 }
 const snRM = (v) => { const n = Number(v); return 'RM' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); };
-const snStatus = (e) => (e.is_test ? ['Test', 'pur'] : e.status === 'approved' ? ['Live', 'ok'] : ['Draft', '']);
+const SN_ST = { approved: ['Live', 'ok'], completed: ['Ended', ''], cancelled: ['Cancelled', ''] };
+const snOver = (e) => e.status === 'completed' || Date.parse(e.end_time || e.start_time) < Date.now();
+const snStatus = (e) => (e.is_test ? ['Test', 'pur'] : e.status === 'approved' && snOver(e) ? SN_ST.completed : SN_ST[e.status] || ['Draft', '']);
+const snKeep = (data) => pnHideTest((Array.isArray(data) ? data : []).filter((e) => e.status !== 'deleted'), pnTestEvent);   // the server's list has the deleted ones too
 async function snLoad() {
   pnSkel('sn-main');
   try {
     const { data, error } = await db.rpc('panel_hosted_events', { p_include_past: true }); if (error) throw error;
-    snRows = pnHideTest(Array.isArray(data) ? data : [], pnTestEvent); snLoaded = true;   // P-001 (10)
+    snRows = snKeep(data); snLoaded = true;   // P-001 (10)
     const m = SN_PATH.exec(location.pathname);
     if (m && snRows.some((e) => e.id === m[1])) { if (m[2]) snEditOpen(m[1]); else await snShow(m[1]); return; }
     snRender();
@@ -21715,26 +21735,29 @@ async function snLoad() {
 }
 function snGo(path) { if (location.pathname !== path && location.pathname.startsWith('/panel')) history.pushState({ pn: 'suna' }, '', path + location.search); }
 function snRender() {
-  snOpen = null; const now = Date.now(), E = tmEsc;
-  const up = snRows.filter((e) => e.status === 'approved' && Date.parse(e.end_time || e.start_time) >= now);
-  const past = snRows.filter((e) => e.status === 'approved' && Date.parse(e.end_time || e.start_time) < now);
-  const drafts = snRows.filter((e) => e.status !== 'approved');
-  const box = $('sn-main');
+  snOpen = null; const box = $('sn-main');
   if (!snRows.length) {
     box.innerHTML = '<div class="card sn-empty"><img src="https://unaryx.com/assets/pf/pipi.png" alt="" width="96" height="96"><b>No Suna events yet</b><span>Make one and it goes on the map, with tickets and door check-in.</span><button class="primary" type="button" data-sn-new>New Suna event</button></div>';
     return;
   }
-  const by = (d) => (x, y) => d * (Date.parse(x.start_time) - Date.parse(y.start_time));
-  const list = { upcoming: up.slice().sort(by(1)), past: past.slice().sort(by(-1)), drafts: drafts.slice().sort(by(1)) }[snChip];
-  const chip = (k, l, n) => '<button type="button" class="chip" data-sn-chip="' + k + '" aria-pressed="' + (snChip === k) + '">' + l + (n ? ' ' + n : '') + '</button>';
-  const bar = (e) => { const cap = Number(e.capacity) || 0, sold = Number(e.sold) || 0; if (e.status !== 'approved' && !e.is_test) return '<span class="sn-dim">Not on sale</span>';
-    const full = cap && sold >= cap; return '<span class="sn-sold' + (full ? ' full' : '') + '"><b>' + sold + (cap ? ' of ' + cap : '') + (full ? ' sold out' : '') + '</b>' + (cap ? '<i class="sn-bar"><i style="width:' + Math.min(100, Math.round(100 * sold / cap)) + '%"></i></i>' : '') + '</span>'; };
-  const rev = (e) => e.is_test ? '<span class="sn-dim">Test payments</span>' : Number(e.revenue_myr) > 0 ? snRM(e.revenue_myr) : '';
-  box.innerHTML = '<div class="sn-chips">' + chip('upcoming', 'Upcoming', 0) + chip('past', 'Past', 0) + chip('drafts', 'Drafts', drafts.length) + '</div>'
-    + (list.length ? '<table class="er-tbl sn-tbl"><tr><th>Event</th><th>Status</th><th>Tickets</th><th>Revenue</th><th></th></tr>' + list.map((e) => { const [l, k] = snStatus(e);
-      return '<tr class="go' + (snEdit && snEdit.id === e.id ? ' on' : '') + '" data-sn-row="' + E(e.id) + '"><td><span class="sn-ev">' + (e.image_url ? '<img src="' + E(e.image_url) + '" alt="" loading="lazy">' : '<span class="sn-noimg"></span>') + '<span><b>' + E(e.name) + '</b><small>' + E(snWhen(e)) + '</small></span></span></td>'
-        + '<td><span class="tag ' + k + '">' + l + '</span></td><td>' + bar(e) + '</td><td>' + rev(e) + '</td><td>' + (e.status === 'approved' ? '<a href="' + E(e.page_url) + '" target="_blank" rel="noopener" data-sn-stop>Open page</a>' : '') + '</td></tr>'; }).join('') + '</table>'
-      : '<p class="sub">' + ({ upcoming: 'Nothing coming up.', past: 'Nothing has run yet.', drafts: 'No drafts.' })[snChip] + '</p>');
+  box.innerHTML = '<div class="pl-top"><input type="search" id="sn-q" placeholder="Search events" aria-label="Search events" autocomplete="off" value="' + tmEsc(snQ) + '"></div><div id="sn-list"></div>';
+  $('sn-q').oninput = () => { snQ = $('sn-q').value; snList(); }; snList();
+}
+/* Add, edit, delete on every list (Brian 2 Jan 22:13, Figma 4815:1098). What's coming first, then what has been. */
+function snList() {
+  const E = tmEsc, at = (e) => Date.parse(e.start_time) || 0, rows = snRows.filter((e) => tmMatch([e.name, e.venue], snQ)).sort((x, y) => snOver(x) - snOver(y) || (snOver(x) ? at(y) - at(x) : at(x) - at(y)));
+  const sold = (e) => { const cap = Number(e.capacity) || 0, n = Number(e.sold) || 0; return n || (cap && e.status === 'approved') ? n + (cap ? ' of ' + cap : '') : ''; };
+  $('sn-list').innerHTML = rows.length ? '<div class="hm-t c22"><div class="hm-th"><span>Event</span><span>When</span><span>Status</span><span>Tickets</span><span></span></div>' + rows.map((e) => { const [l, k] = snStatus(e), a = 'aria-label="', n = ' ' + E(e.name) + '"';
+    return '<div class="hm-r" data-sn-r="' + E(e.id) + '"><button type="button" class="hm-n" data-sn-row="' + E(e.id) + '">' + E(e.name) + '</button><span class="hm-m"><span>' + (at(e) ? E(tmDayShort(tmDay(at(e))) + ', ' + tmClock(at(e))) : '') + '</span><span class="st"><span class="hm-tag pl-t ' + ({ ok: 'pay', pur: 'new' }[k] || (l === 'Draft' ? 'fol' : '')) + '">' + l + '</span></span><span>' + sold(e) + '</span></span><span class="hm-a">'
+      + cmB('data-sn-row="' + E(e.id) + '" ' + a + 'Open' + n, 'Open') + cmB('data-sn-edit="' + E(e.id) + '" ' + a + 'Edit' + n, 'Edit') + cmB('data-sn-del="' + E(e.id) + '" ' + a + 'Delete' + n, 'Delete', 'no') + '</span></div>'; }).join('') + '</div>' : '<p class="hm-none">Nothing matches</p>';
+}
+function snDelete(e) {
+  const sold = Number(e.sold) || 0, why = sold ? (sold === 1 ? '1 ticket is sold' : sold + ' tickets are sold') + ', so it can’t be deleted' : Number(e.held) ? 'Someone is paying now, so it can’t be deleted' : '';
+  cmBox('Delete ' + cmBare(e.name || 'this event') + '?', why || (e.status === 'approved' && !snOver(e) ? 'It leaves Suna now and nobody is told' : ''), 'Delete', async () => {
+    const { error } = await evGoneRpc('panel_event_delete', { p_id: e.id }); if (error) return evWhyNot(EV_NODEL, error, 'Didn’t delete. Try again.');
+    snRows = snRows.filter((x) => x.id !== e.id); if (snEdit && snEdit.id === e.id) { snEdit = null; erSide(null, 'sn'); } snRender();
+    plToast('Deleted', async () => { const { error: er } = await evGoneRpc('panel_event_restore', { p_id: e.id }); if (er) { plToast(evWhyNot(EV_NOBACK, er, 'Didn’t come back. Try again.')); return; } await snReload(); if (pnTab === 'suna' && !snOpen) snRender(); plToast('It’s back'); }); return ''; }, why ? 'Close' : '');
+  if (why) document.querySelector('.cm-box [data-yes]').remove();
 }
 async function snShow(id) {
   const e = snRows.find((x) => x.id === id); if (!e) return snRender();
@@ -21827,7 +21850,7 @@ async function snSave(publish) {
   if (publish && data && data.status === 'approved') snConfetti();
   snEdit = null; erSide(null, 'sn'); await snShow(data.id);
 }
-async function snReload() { try { const { data } = await db.rpc('panel_hosted_events', { p_include_past: true }); if (Array.isArray(data)) snRows = pnHideTest(data, pnTestEvent); } catch (e) { /* keep what we have */ } }
+async function snReload() { try { const { data } = await db.rpc('panel_hosted_events', { p_include_past: true }); if (Array.isArray(data)) snRows = snKeep(data); } catch (e) { /* keep what we have */ } }
 function snShake() { const s = document.querySelector('#sn-side .sn-top, #sn-side .sn-f.bad'); if (!s || matchMedia('(prefers-reduced-motion: reduce)').matches) return; s.classList.remove('shake'); void s.offsetWidth; s.classList.add('shake'); }
 function snConfetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -21837,9 +21860,8 @@ function snConfetti() {
 }
 $('pane-suna').addEventListener('click', async (ev) => {
   const t = ev.target;
-  if (t.closest('[data-sn-stop]')) return;
   if (t.closest('[data-er-x]')) { snEdit = null; erSide(null, 'sn'); snGo(snOpen ? '/panel/events/suna/' + snOpen.id : '/panel/events/suna'); if (!snOpen) snRender(); return; }
-  const c = t.closest('[data-sn-chip]'); if (c) { snChip = c.dataset.snChip; snRender(); return; }
+  const dl = t.closest('[data-sn-del]'); if (dl) { const e = snRows.find((x) => x.id === dl.dataset.snDel); if (e) snDelete(e); return; }
   if (t.closest('[data-sn-new]')) { snEditOpen(null); return; }
   const ed = t.closest('[data-sn-edit]'); if (ed) { snEditOpen(ed.dataset.snEdit); return; }
   if (t.closest('[data-sn-back]')) { snGo('/panel/events/suna'); snRender(); return; }
@@ -23795,17 +23817,17 @@ function pnHead(which) {
   const pz = p[0] === 'places', se = p[0] === 'earn', camp = pnIsCamp(p) && !se, top = se ? 'Campaigns' : p[1]; head.hidden = which === 'newp' && !!npOpen && npRows.some((r) => r.id === npOpen);   // P-007: a place's own page has its own heading
   fdBuild(); $('pn-h1').textContent = top; document.title = top + ' · Suna Panel';
   let act = $('pn-act'); if (!act) { act = document.createElement('button'); act.type = 'button'; act.id = 'pn-act'; act.className = 'primary pn-act'; head.insertBefore(act, $('pn-tabs')); }
-  act.classList.toggle('hm-b', ['inbox', 'plead', 'camp', 'spots', 'users'].includes(which)); act.classList.toggle('go', ['plead', 'camp', 'spots', 'users'].includes(which)); act.classList.toggle('primary', !['inbox', 'plead', 'camp', 'spots', 'users'].includes(which));   // P-010: Mark all read is a quiet button
-  const plIn = (which === 'plead' && !!plPath()) || (which === 'camp' && !!cmPath()) || (which === 'users' && !!usPath()) || (which === 'spots' && !['', 'find'].includes(pzPath()));   // P-012: a business's own page and Add a lead have their own buttons
-  act.hidden = plIn || which === 'expenses' || !['team', 'leads'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'camp' && which !== 'spots' && which !== 'users'; act.textContent = which === 'users' ? (DK.matches ? 'Add a user' : 'Add') : which === 'spots' ? 'Add a place' : which === 'camp' ? (DK.matches ? 'New campaign' : 'New') : which === 'suna' ? (DK.matches ? 'New Suna event' : 'New event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : 'Add') : p[0] === 'leads' ? 'Add a lead' : 'Add a task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
+  act.classList.toggle('hm-b', ['inbox', 'plead', 'camp', 'spots', 'users', 'suna', 'leads'].includes(which)); act.classList.toggle('go', ['plead', 'camp', 'spots', 'users', 'suna', 'leads'].includes(which)); act.classList.toggle('primary', !['inbox', 'plead', 'camp', 'spots', 'users', 'suna', 'leads'].includes(which));   // P-010: Mark all read is a quiet button
+  const plIn = (which === 'leads' && !!ldAt) || (which === 'plead' && !!plPath()) || (which === 'camp' && !!cmPath()) || (which === 'users' && !!usPath()) || (which === 'spots' && !['', 'find'].includes(pzPath()));   // P-012: a business's own page and Add a lead have their own buttons
+  act.hidden = plIn || which === 'expenses' || !['team', 'leads'].includes(p[0]) && !(which === 'inbox' && !$('ib-all-read').hidden) && which !== 'suna' && which !== 'camp' && which !== 'spots' && which !== 'users'; act.textContent = which === 'leads' ? 'Add a lead' : which === 'users' ? (DK.matches ? 'Add a user' : 'Add') : which === 'spots' ? 'Add a place' : which === 'camp' ? (DK.matches ? 'New campaign' : 'New') : which === 'suna' ? (DK.matches ? 'New Suna event' : 'New event') : which === 'inbox' ? 'Mark all read' : p[0] === 'earn' ? (DK.matches ? 'Add a venue' : 'Add') : p[0] === 'leads' ? 'Add a lead' : 'Add a task';   // W-446: Mark all read top right on Inbox   // W-439b; W440-2 Export CSV top right
   let act2 = $('pn-act2'); if (!act2) { act2 = document.createElement('button'); act2.type = 'button'; act2.id = 'pn-act2'; act2.className = 'ghost pn-act2'; head.insertBefore(act2, $('pn-tabs')); act2.onclick = () => { if (pnTab === 'plead') { plCsv(); return; } if (pnTab !== 'team') switchTab('team'); setTimeout(() => $('tm-add').click(), 50); }; }
-  act2.textContent = p[0] === 'leads' ? 'Export' : 'Add a person'; act2.classList.toggle('hm-b', p[0] === 'leads'); act2.classList.toggle('ghost', p[0] !== 'leads'); act2.hidden = plIn || which === 'expenses' || !((p[0] === 'team' || p[0] === 'leads') && DK.matches);   // W439b-2: Add a person beside Add a task
+  act2.textContent = p[0] === 'leads' ? 'Export' : 'Add a person'; act2.classList.toggle('hm-b', p[0] === 'leads'); act2.classList.toggle('ghost', p[0] !== 'leads'); act2.hidden = plIn || which === 'expenses' || which === 'leads' || !((p[0] === 'team' || p[0] === 'leads') && DK.matches);   // W439b-2: Add a person beside Add a task
   requestAnimationFrame(() => { const fb = $('pn-find-btn'), fd = $('pn-find'), a2 = $('pn-act2'); if (fb) fb.style.right = act.hidden || DK.matches ? '16px' : (act.offsetWidth + 24) + 'px';   // W-439c: Find left of the page's actions
     if (fd && DK.matches) fd.style.right = (32 + (act.hidden ? 0 : act.offsetWidth + 12) + (a2 && !a2.hidden ? a2.offsetWidth + 24 : 0)) + 'px';
     const tt = document.querySelector('#app.pn .pn-title'); if (tt) { let r = '';   // Ops W471-1: on phones the page name stops short of Find and the page's button
       if (!DK.matches) { const lefts = [fb, act].filter((e) => e && !e.hidden && e.offsetWidth).map((e) => e.getBoundingClientRect().left); if (lefts.length) { const tr = tt.parentElement.getBoundingClientRect().right - Math.min(...lefts) + 8; if (tr > 96) r = tr + 'px'; } }
       tt.style.right = r; tt.style.overflow = r ? 'hidden' : ''; tt.style.textOverflow = r ? 'ellipsis' : ''; tt.style.whiteSpace = r ? 'nowrap' : ''; } });
-  act.onclick = () => { if (which === 'users') { usGo('new'); return; } if (which === 'spots') { switchTab('capture'); return; } if (which === 'camp') { cmGo('new'); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
+  act.onclick = () => { if (which === 'leads') { ldGo('new'); return; } if (which === 'users') { usGo('new'); return; } if (which === 'spots') { switchTab('capture'); return; } if (which === 'camp') { cmGo('new'); return; } if (which === 'suna') { snEditOpen(null); return; } if (which === 'inbox') { $('ib-all-read').click(); return; } if (p[0] === 'earn') { erTab = 'evenues'; if (pnTab !== 'evenues') switchTab('evenues'); setTimeout(() => erAddVenue(), 300); return; }   // W441-8
     if (p[0] === 'leads') { plGo('new'); return; } if (pnTab !== 'team') switchTab('team'); if (DK.matches) setTimeout(() => { $('qt-title').focus(); }, 50); else qtSheet(); };
   const own = p[0] === 'explore';   // P-023: each has its own Back and heading, no tabs
   const sec = $('pn-sec'); sec.replaceChildren(); sec.hidden = own || !camp && !(pz && which !== 'spots'); $('pn-tabs').classList.toggle('sub', camp);

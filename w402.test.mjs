@@ -454,16 +454,12 @@ else {
     await t(`${w}: part 5: Leads (frame 3) and New business lead (frame 12)`, async () => {
       const { ctx, p, errs } = await open('', w);
       await p.evaluate(() => switchTab('leads')); await p.waitForTimeout(500);
-      const cards = await p.$$eval('#ld-list .ld-card', (c) => c.map((x) => x.textContent));
-      assert.equal(cards.length, 2);
-      assert.match(cards[0], /Kopi Kaki Collective, BangsarFrom Aina, today 11 AMDaniel, owner\. 012-000 0000Wants: List events, PartnerNote: Busy Sat mornings/);
-      assert.match(cards[0], /I’ll follow upGive to OpsNot now/);
-      assert.match(cards[1], /Rooftop Jazz KLFrom Mei, \d+ Dec\. Won/);
-      await p.click('#ld-bar .ls-chip[data-k="won"]'); await p.waitForTimeout(150);
-      assert.deepEqual(await p.$$eval('#ld-list .ld-t b', (b) => b.map((x) => x.textContent)), ['Rooftop Jazz KL'], 'W-407: Won');
-      await p.click('#ld-bar .ls-chip[data-k="won"]'); await p.waitForTimeout(150);
+      const rows = await p.$$eval('#ld-list .hm-r', (c) => c.map((x) => x.innerText.replace(/\s+/g, ' ').trim()));
+      assert.deepEqual(rows, ['Kopi Kaki Collective, Bangsar Aina New Open Edit Delete', 'Rooftop Jazz KL Mei Won Open Edit Delete']);
       await shot(p, `${w}-leads`);
-      await p.click('#ld-list .ld-card .primary'); await p.waitForTimeout(300);
+      await p.click('#ld-list .hm-n >> nth=0'); await p.waitForTimeout(200);
+      assert.match((await p.innerText('#ld-list')).replace(/\s+/g, ' '), /Who Daniel, owner Contact 012-000 0000 Wants List events, Partner Note Busy Sat mornings.*I’ll follow up Give to Ops Not now/);
+      await p.click('#ld-list [data-st="following"]'); await p.waitForTimeout(300); assert.match(await p.innerText('#ld-list'), /Following up[\s\S]*Won/);
       assert.deepEqual(errs, []); await ctx.close();
       const s = await open('&as=staff', w, null, '09:45');
       await s.p.click('#sm-tabs [data-sm="me"]'); await s.p.waitForTimeout(400);
