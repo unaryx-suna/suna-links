@@ -31,7 +31,7 @@ else {
   for (const [theme, w] of [['light', 1440], ['dark', 390]]) await t(theme + ' ' + w + ': a note after Not really says Asked by Pipi, the others don’t', async () => {
     const { ctx, p } = await panel(theme, w, '/panel', '&p010=1&pipi=1'); await go(p);
     assert.equal(await p.locator('#hm-page .hm-r', { hasText: 'Asked by Pipi' }).count(), 1); const row = p.locator('#hm-page .hm-r', { hasText: 'the same cafes' }); assert.match(await row.innerText(), /Asked by Pipi/);
-    await row.locator('.hm-b').click(); await p.waitForTimeout(300); assert.match(await text(p, '#hm-page'), /Asked by Pipi @mei\.w I keep seeing the same cafes\. Kind Idea/); assert.ok(await wide(p));
+    await row.locator('.hm-b').first().click(); await p.waitForTimeout(300); assert.match(await text(p, '#hm-page'), /Asked by Pipi @mei\.w I keep seeing the same cafes\. Kind Idea/); assert.ok(await wide(p));
     if (SHOTS) await p.screenshot({ path: SHOTS + '/note-' + theme + '-' + w + '.png', fullPage: true }); await ctx.close();
   });
   assert.deepEqual(errs, []); await browser.close(); srv.close();
